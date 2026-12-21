@@ -60,7 +60,9 @@ export const LIQUID_PRESETS: { id: string; label: string; hint: string; style: O
 export const liquidDefaults = (st: Pick<LiquidStyle, 'edition'>): LiquidStyle => (st.edition === 2 ? LIQUID_START : liquidStyle())
 /**
  * The `liquid` section an edit adds: a piece that turns liquid, or gets its first knobs, starts from LIQUID_START. One that
- * already is liquid gets nothing, even with no section stored: it keeps rendering as it did.
+ * already is liquid gets nothing, even with no section stored: it keeps rendering as it did. When such a piece leaves,
+ * its first-edition knobs are written down, or it would come back as a new one.
  */
 export const startLiquid = (was: { liquid: boolean; section?: LiquidStyleInput }, now: { liquid: boolean; section?: LiquidStyleInput }): { liquid?: LiquidStyleInput } =>
-  was.liquid || was.section || !(now.liquid || now.section) ? {} : { liquid: { ...LIQUID_START, ...now.section } }
+  was.liquid && !now.liquid && !now.section ? { liquid: liquidStyle() }
+  : was.liquid || was.section || !(now.liquid || now.section) ? {} : { liquid: { ...LIQUID_START, ...now.section } }

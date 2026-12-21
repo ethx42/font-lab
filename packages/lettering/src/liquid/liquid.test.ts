@@ -168,11 +168,20 @@ describe('liquid species', () => {
     const back = mergeComposition(mergeComposition(partial, { source: { kind: 'organic' } }), liquid)
     expect(back.liquid).toEqual(partial.liquid)
     expect(mergeComposition(partial, { liquid: { edition: 2 } }).liquid).toEqual({ ...partial.liquid!, edition: 2 })
+    // away and back, with nothing stored to remember: still the first edition
+    for (const away of [{ source: { kind: 'organic' } }, { source: { kind: 'font', project: 'demo' } }]) {
+      expect(liquidStyle(mergeComposition(mergeComposition(bare, away), liquid).liquid)).toEqual(liquidStyle())
+      expect(liquidStyle(mergeComposition(mergeComposition(bare, { ...away, liquid: { tips: 0.9 } }), liquid).liquid)).toEqual(liquidStyle({ tips: 0.9 }))
+    }
   })
 
   test('Ritmo: 0 leaves the letters alone, more of it spreads every channel, copies never repeat', () => {
-    const of = (word: string, seed: number, rhythm: number) => beatsOf([...word].map((char, index) => ({ char, index, adv: 790, blade: false })), seed, rhythm)
+    const of = (word: string, seed: number, rhythm: number, extend?: number) => beatsOf([...word].map((char, index) => ({ char, index, adv: 790, blade: false })), seed, rhythm, extend)
     for (const b of of('nasqa', 3, 0)) for (const [k, v] of Object.entries(b)) expect(v, k).toBeCloseTo({ w: 1, h: 1, mass: 1, warp: 1 }[k] ?? 0, 2)
+    // narrow Extensión: the width guard thins every letter alike, so they stay one another's equal
+    const narrow = of('nasqa', 3, 0, 0.6)
+    for (const b of narrow) for (const [k, v] of Object.entries(b)) expect(v, k).toBeCloseTo(narrow[0][k as keyof typeof b] as number, 9)
+    expect(narrow[0].mass).toBeLessThan(1.35 * 0.6)
     const spread = (word: string, seed: number, r: number, k: 'w' | 'h' | 'mass' | 'lean' | 'dy') => { const v = of(word, seed, r).map((b) => b[k]); return Math.max(...v) - Math.min(...v) }
     // weight is capped by the letter's width, so it is judged over several seeds
     const mass = (r: number) => [1, 2, 3, 4, 5].reduce((s, seed) => s + spread('nasqa', seed, r, 'mass') / 5, 0)
