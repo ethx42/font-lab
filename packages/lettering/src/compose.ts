@@ -28,7 +28,7 @@ const mapBlob = (m: Mat, b: Blob): Blob => ({ ...b, poly: b.poly.map((p) => appl
 const textOf = (c: Composition) => (c.layout.case === 'upper' ? c.text.toUpperCase() : c.layout.case === 'lower' ? c.text.toLowerCase() : c.text)
 
 export const compose = (comp: Composition, source: LetterSource, opts: { fast?: boolean } = {}): Scene => {
-  if (source.kind === 'liquid') return composeLiquid(comp, liquidStyle(comp.liquid), { caption: (source as LiquidSource).caption, fast: opts.fast })
+  if (source.kind === 'liquid') return { ...composeLiquid(comp, liquidStyle(comp.liquid), { caption: (source as LiquidSource).caption, fast: opts.fast }), seed: comp.seed }
   const t0 = now()
   const chars = [...textOf(comp)]
   // CPPN fields over a nominal word frame (letters on a 560 u pitch, centred, so |x| is the word's axis; ~700 u per
@@ -152,6 +152,7 @@ export const compose = (comp: Composition, source: LetterSource, opts: { fast?: 
     blobs: blobs.map((b) => mapBlob(fit, b)),
     fills: fills.map((f) => ({ ...f, outlines: f.outlines.map((o) => mapOutline(fit, o)) })),
     letters,
+    seed: comp.seed,
     stats: { ribbons: ribbons.length, points, blobs: blobs.length, letters: placements.length, ms: Math.round(now() - t0) },
   }
 }

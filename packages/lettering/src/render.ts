@@ -83,6 +83,9 @@ export const liquidOpts = (finish: Finish, fast: boolean): LiquidOpts => ({
   env: finish.env,
   tones: finish.tones,
   intensity: finish.intensity,
+  blacks: finish.blacks,
+  dryness: finish.dryness,
+  variation: finish.variation,
   cells: fast ? LIQUID_FAST_CELLS : LIQUID_CELLS,
 })
 

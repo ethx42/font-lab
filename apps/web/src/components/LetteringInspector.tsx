@@ -1,4 +1,4 @@
-import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LiquidCaptionSchema, LiquidStyleSchema, StyleSchema, liquidStyle, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
+import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LIQUID_PRESETS, LIQUID_PRINT, LiquidCaptionSchema, StyleSchema, liquidDefaults, liquidStyle, liquidVariants, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
@@ -10,7 +10,6 @@ import * as Ic from './Icons'
 
 const STYLE_DEFAULTS = StyleSchema.parse({})
 const FINISH_DEFAULTS = FinishSchema.parse({})
-const LIQUID_DEFAULTS = LiquidStyleSchema.parse({})
 const LAYOUT_DEFAULTS = LayoutSchema.parse({})
 const CANVAS_DEFAULTS = CanvasSchema.parse({})
 
@@ -33,20 +32,26 @@ const STYLE: Knob<Exclude<keyof Style, 'genome'>>[] = [
   { key: 'reach', label: 'Alcance', hint: 'Hasta dónde llega el campo más allá del borde de cada hueco (fracción de su radio).', min: 0, max: 1, step: 0.01 },
   { key: 'noise', label: 'Ruido', hint: 'Temblor y curvatura: 0 ondas senoidales, 1 ruido coherente sin periodo visible.', min: 0, max: 1, step: 0.01 },
 ]
-const LIQUID: Knob<Exclude<keyof LiquidStyle, 'caption'>>[] = [
+const LIQUID: Knob<Exclude<keyof LiquidStyle, 'caption' | 'edition'>>[] = [
   { key: 'tension', label: 'Tensión', hint: 'Contraste: bajo, trazo parejo; alto, vientres hinchados y cuellos de hilo.', min: 0, max: 1, step: 0.01 },
   { key: 'tips', label: 'Puntas', hint: 'Largo y filo de puntas, púas y llamas.', min: 0, max: 1, step: 0.01 },
   { key: 'lean', label: 'Inclinación', hint: 'Cuánto se tumban las letras a la derecha.', min: -0.2, max: 0.5, step: 0.01 },
   { key: 'extend', label: 'Extensión', hint: 'Estira las letras a lo ancho; el trazo conserva su peso.', min: 0.6, max: 1.8, step: 0.01 },
   { key: 'entries', label: 'Entradas', hint: 'Rúbrica de entrada de la primera letra y salida de la última.', min: 0, max: 1, step: 0.01 },
-  { key: 'fusion', label: 'Fusión', hint: 'Cuánto se derriten las letras vecinas donde se tocan.', min: 0, max: 1, step: 0.01 },
+  { key: 'fusion', label: 'Fusión', hint: 'Cuánto se derriten las letras vecinas. Por encima de 1 también salva los huecos pequeños entre ellas.', min: 0, max: 2, step: 0.01 },
   { key: 'overlap', label: 'Solape', hint: 'Cuánto se montan unas letras en otras; muy alto resta lectura.', min: 0, max: 1, step: 0.01 },
-  { key: 'rhythm', label: 'Ritmo', hint: 'Variación de alturas entre letras.', min: 0, max: 1, step: 0.01 },
+  { key: 'rhythm', label: 'Ritmo', hint: 'Cuánto difieren las letras: ancho, peso, inclinación, altura y ojo, con contraste entre vecinas. 1 iguala la variación de referencia; hasta 2 la exagera y resta lectura.', min: 0, max: 2, step: 0.01 },
 ]
 const PATHS: { kind: BaselinePath['kind']; label: string; make: () => BaselinePath }[] = [
   { kind: 'line', label: 'Recta', make: () => ({ kind: 'line' }) },
   { kind: 'arc', label: 'Arco', make: () => ({ kind: 'arc', bend: 0.3 }) },
   { kind: 'diagonal', label: 'Diagonal', make: () => ({ kind: 'diagonal', angle: 24 }) },
+]
+// absent in pieces older than these knobs: 0
+const PRINT: Knob<keyof typeof LIQUID_PRINT>[] = [
+  { key: 'blacks', label: 'Negros', hint: 'Negro macizo en vientres, uniones y el lado en sombra, con reflejos finos por dentro. 0: contorno limpio.', min: 0, max: 1, step: 0.01 },
+  { key: 'dryness', label: 'Sequedad', hint: 'Fotocopia gastada: los cortes de tono se deshilachan y se rayan a lo largo del trazo. 0: bordes limpios.', min: 0, max: 1, step: 0.01 },
+  { key: 'variation', label: 'Variación', hint: 'La luz gira y cambia poco a poco a lo largo de la palabra. 0: el mismo reflejo en todas las letras.', min: 0, max: 1, step: 0.01 },
 ]
 const ENVS: { id: Composition['finish']['env']; label: string; hint: string }[] = [
   { id: 'horizon', label: 'Horizonte', hint: 'Cielo blanco y suelo negro: charcos negros bajo cada curva.' },
@@ -132,7 +137,21 @@ const Controls = ({ comp }: { comp: Composition }) => {
       {selected !== null && selected < [...comp.text].length && <LetterGroup comp={comp} i={selected} />}
       {liquid && (
         <Group title="Líquida">
-          {LIQUID.map((k) => row(k, liquid[k.key], LIQUID_DEFAULTS[k.key], (c, v) => withLiquid(c, { [k.key]: v }), 'liquid'))}
+          <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
+            <span className="plabel">Partir de</span>
+            <div className="lt-presets" role="group" aria-label="Puntos de partida">
+              {LIQUID_PRESETS.map((p) => (
+                <button key={p.id} className="btn sm" aria-pressed={LIQUID.every((k) => liquid[k.key] === p.style[k.key]) && liquid.edition === p.style.edition} title={p.hint} onClick={() => edit(`Líquida: ${p.label}`, (c) => withLiquid(c, p.style))}>{p.label}</button>
+              ))}
+            </div>
+          </div>
+          {liquid.edition !== 2 && (
+            <div className="prow" style={{ gridTemplateColumns: '1fr auto' }} title="Esta pieza conserva las letras con las que se hizo. En ella Ritmo solo cambia las alturas.">
+              <span className="plabel">Primera edición</span>
+              <button className="btn sm" onClick={() => edit('Líquida: edición nueva', (c) => withLiquid(c, { edition: 2 }))} title="Mismos ajustes con las letras nuevas y el ritmo completo. Se puede deshacer.">Pasar a la nueva</button>
+            </div>
+          )}
+          {LIQUID.map((k) => row(k, liquid[k.key], liquidDefaults(liquid)[k.key], (c, v) => withLiquid(c, { [k.key]: v }), 'liquid'))}
           <Pie caption={liquid.caption} />
         </Group>
       )}
@@ -177,6 +196,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
             {/* the liquid species arrives already fused: its own Fusión rules */}
             {!liquid && row({ key: 'fusion', label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.', min: 0, max: 1, step: 0.01 }, comp.finish.fusion, FINISH_DEFAULTS.fusion, (c, v) => ({ ...c, finish: { ...c.finish, fusion: v } }), 'finish')}
             {row({ key: 'inflate', label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.', min: 0, max: 1, step: 0.01 }, comp.finish.inflate, FINISH_DEFAULTS.inflate, (c, v) => ({ ...c, finish: { ...c.finish, inflate: v } }), 'finish')}
+            {PRINT.map((k) => row(k, comp.finish[k.key] ?? 0, LIQUID_PRINT[k.key], (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish'))}
             <div className="prow discrete" title="Lo que refleja el cromo.">
               <span className="plabel">Entorno</span>
               <div className="seg" role="group" aria-label="Entorno" style={{ gridColumn: '2 / 4' }}>
@@ -275,7 +295,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
       <div className="prow discrete">
         <span className="plabel">Variante</span>
         <div className="seg" role="group" aria-label="Variante" style={{ gridColumn: '2 / 4' }}>
-          {(comp.source.kind === 'liquid' ? [0, 1, 2] : [0, 1, 2, 3]).map((v) => (
+          {Array.from({ length: comp.source.kind === 'liquid' ? liquidVariants(ch, liquidStyle(comp.liquid)) : 4 }, (_, v) => v).map((v) => (
             <button key={v} aria-pressed={(comp.source.kind === 'liquid' ? o.variant : (o.variant ?? 0)) === v} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
           ))}
         </div>

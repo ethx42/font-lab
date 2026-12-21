@@ -22,31 +22,33 @@ export type StrokeDef = {
   cut?: boolean
   /** thin spike rising into a bowl: its length follows Puntas */
   spur?: boolean
+  /** an exit that keeps its own point instead of bridging into the next letter */
+  free?: boolean
 }
-export type LiquidSkel = { adv: number; strokes: StrokeDef[]; /** strong right-leaning blade (i, l, t…) */ blade?: boolean }
+export type LiquidSkel = { adv: number; strokes: StrokeDef[]; /** strong right-leaning blade (i, l, t…) */ blade?: boolean; /** clearance (units) the letter needs on its right to stay open */ open?: number }
 
-const S = (keys: Key[], opts: Omit<StrokeDef, 'keys'> = {}): StrokeDef => ({ keys, ...opts })
+export const S = (keys: Key[], opts: Omit<StrokeDef, 'keys'> = {}): StrokeDef => ({ keys, ...opts })
 /** pointed foot or head: the stroke swells, then runs out into a blade tip */
-const SHARD = { lb: 0.13, cb: 0.15 }
-const spur = (keys: Key[], lb = 0.16, cb = 0.35): StrokeDef => ({ keys, a: 'join', b: 'tail', lb, cb, spur: true })
+export const SHARD = { lb: 0.13, cb: 0.15 }
+export const spur = (keys: Key[], lb = 0.16, cb = 0.35): StrokeDef => ({ keys, a: 'join', b: 'tail', lb, cb, spur: true })
 /** short pointed tip pulled out of a turn (the liquid cusps at corners) */
-const horn = (keys: Key[], lb = 0.14, cb = 0.3): StrokeDef => ({ keys, a: 'join', b: 'tail', lb, cb, spur: true })
-const eye = (keys: Key[]): StrokeDef => ({ keys, cut: true })
+export const horn = (keys: Key[], lb = 0.14, cb = 0.3): StrokeDef => ({ keys, a: 'join', b: 'tail', lb, cb, spur: true })
+export const eye = (keys: Key[]): StrokeDef => ({ keys, cut: true })
 
 /** Flame dots: a tear with a hairline start that arcs over into a hanging bulb, and a small almond eye. */
-const flameA: StrokeDef[] = [
+export const flameA: StrokeDef[] = [
   S([[330, -1100, 0.35], [450, -1215, 1.2], [580, -1190, 1.8], [615, -1085, 2.0]], { a: 'tail', la: 0.24, ca: -0.9, b: 'drop' }),
   eye([[560, -1165, 0.08], [606, -1110, 0.75], [600, -1035, 0.08]]),
 ]
-const flameB: StrokeDef[] = [
+export const flameB: StrokeDef[] = [
   S([[500, -1270, 0.4], [600, -1180, 1.7], [550, -1070, 2.0]], { a: 'tail', la: 0.24, ca: 0.7, b: 'drop' }),
   eye([[590, -1120, 0.08], [560, -1065, 0.7], [520, -1025, 0.08]]),
 ]
 
 /** Bowls are crescents: a swollen left side that pinches to hairlines at the stem, so the eye closes to an almond. */
-const bowl: Key[] = [[650, -850, 0.3], [470, -975, 0.8], [230, -850, 2.4], [110, -520, 2.3], [200, -150, 2.0], [390, -50, 1.5], [560, -200, 0.6], [645, -470, 0.3]]
-const bowlB: Key[] = [[650, -900, 0.3], [430, -990, 1.2], [200, -820, 2.5], [90, -480, 1.6], [190, -130, 2.3], [390, -20, 1.8], [570, -220, 0.6], [645, -560, 0.3]]
-const bowlSpur = spur([[300, -40, 0.7], [370, -290, 0.22]], 0.22, 0.3)
+export const bowl: Key[] = [[650, -850, 0.3], [470, -975, 0.8], [230, -850, 2.4], [110, -520, 2.3], [200, -150, 2.0], [390, -50, 1.5], [560, -200, 0.6], [645, -470, 0.3]]
+export const bowlB: Key[] = [[650, -900, 0.3], [430, -990, 1.2], [200, -820, 2.5], [90, -480, 1.6], [190, -130, 2.3], [390, -20, 1.8], [570, -220, 0.6], [645, -560, 0.3]]
+export const bowlSpur = spur([[300, -40, 0.7], [370, -290, 0.22]], 0.22, 0.3)
 
 export const SKELETONS: Record<string, LiquidSkel[]> = {
   a: [
