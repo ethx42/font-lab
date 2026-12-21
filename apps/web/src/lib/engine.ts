@@ -126,8 +126,15 @@ let lastKern: { editsKey: string; table: KernTable } | null = null
 /** While a slider is being dragged we reuse the last kerning table instead of recomputing auto-kerning on every frame. */
 export const dragState = { active: false }
 
+const kernEdits = (p: Project) => `${p.library ?? 'sans'}|${p.charset}|${p.kerning.auto}|${p.kerning.strength}|${JSON.stringify(p.glyphEdits)}`
+const kernKey = (p: Project, pkey: string) => `${pkey}|${kernEdits(p)}`
+const keepKern = (key: string, table: KernTable) => {
+  if (kernCache.size > 60) kernCache.delete(kernCache.keys().next().value!)
+  kernCache.set(key, table)
+}
+
 const kernTable = (p: Project, params: Params, pkey: string, view: FontView): KernTable => {
-  const editsKey = `${p.library ?? 'sans'}|${p.charset}|${p.kerning.auto}|${p.kerning.strength}|${JSON.stringify(p.glyphEdits)}`
+  const editsKey = kernEdits(p)
   const key = `${pkey}|${editsKey}`
   const hit = kernCache.get(key)
   if (hit) return hit
@@ -145,8 +152,7 @@ const kernTable = (p: Project, params: Params, pkey: string, view: FontView): Ke
     console.warn('[font-lab] auto kerning failed', err)
   }
   const table = { map, kr, kl }
-  if (kernCache.size > 60) kernCache.clear()
-  kernCache.set(key, table)
+  keepKern(key, table)
   lastKern = { editsKey, table }
   return table
 }
@@ -194,6 +200,56 @@ export const makeFont = (id: string, p: Project, params: Params): FontView => {
 }
 
 export const fontAt = (id: string, p: Project, location: Record<string, number>) => makeFont(id, p, paramsAt(p, location))
+
+// ---------- off-thread warming ----------
+
+/** What a view of `text` reads from the caches, under the caches' own keys: built in a worker, adopted here. Outlines travel as
+ * path data; contours, which no text view reads, are rebuilt on first access. */
+export type Warm = { glyphs: [string, Omit<RGlyph, 'contours'> | null][]; kern: [string, [string, number][], [string, string][], [string, string][]] | null }
+
+/** Identity of everything a warm job builds. */
+export const warmKey = (font: FontView, text: string) => `${kernKey(font.project, font.pkey)}#${text}`
+
+/** Worker side: builds the text's glyphs and, with auto kerning, the font's kerning table. */
+export const warmData = (p: Project, params: Params, text: string): Warm => {
+  const f = makeFont('warm', p, params)
+  const glyphs = glyphNamesIn(f, text).flatMap((n): Warm['glyphs'] => {
+    const def = glyphDef(n, p.library)
+    const g = f.glyph(n)
+    if (!def) return []
+    if (!g) return [[glyphKey(p, f.pkey, def), null]]
+    const { contours: _, ...rest } = g
+    return [[glyphKey(p, f.pkey, def), rest]]
+  })
+  const t = p.kerning.auto ? kernTable(p, params, f.pkey, f) : null
+  return { glyphs, kern: t && [kernKey(p, f.pkey), [...t.map], [...t.kr], [...t.kl]] }
+}
+
+/** Main side: the worker's glyphs and table join the caches, so the view then renders synchronously from them. */
+export const adoptWarm = (p: Project, params: Params, w: Warm) => {
+  const pkey = paramsKey(params)
+  for (const [key, g] of w.glyphs) {
+    if (glyphCache.has(key)) continue
+    const def = g && glyphDef(g.name, p.library)
+    if (!g || !def) {
+      remember(key, null)
+      continue
+    }
+    let contours: RGlyph['contours'] | undefined
+    remember(key, Object.defineProperty({ ...g }, 'contours', { enumerable: true, get: () => (contours ??= buildFresh(p, params, pkey, def)?.contours ?? []) }) as RGlyph)
+  }
+  if (w.kern && !kernCache.has(w.kern[0])) keepKern(w.kern[0], { map: new Map(w.kern[1]), kr: new Map(w.kern[2]), kl: new Map(w.kern[3]) })
+}
+
+/** True when rendering `text` with this view only reads the caches. */
+export const isWarm = (font: FontView, text: string) => {
+  const { project: p, pkey } = font
+  if (p.kerning.auto && !kernCache.has(kernKey(p, pkey))) return false
+  return glyphNamesIn(font, text).every((n) => {
+    const def = glyphDef(n, p.library)
+    return !def || glyphCache.has(glyphKey(p, pkey, def))
+  })
+}
 
 // ---------- text layout ----------
 

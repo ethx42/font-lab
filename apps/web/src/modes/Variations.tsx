@@ -66,8 +66,8 @@ const Cell = memo(function Cell({ id, p, base, text, size, n, onClick, current, 
   return (
     <button className={`vcell${current ? ' current' : ''}`} aria-pressed={!!n} onClick={onClick}>
       {n ? <span className="sel-n">{n}</span> : null}
-      <FontDefs font={font} text={text} />
-      <TextLine font={font} text={text} size={size} missing="hide" />
+      <FontDefs font={font} text={text} offThread />
+      <TextLine font={font} text={text} size={size} missing="hide" offThread />
       <div className="vmeta">
         {caption ? <b>{caption}</b> : current ? <b>Diseño actual</b> : top.map(({ s }) => (
           <span key={s.key}>{s.label} <b>{fmtVal(dv(p)[s.key])}</b></span>
