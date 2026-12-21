@@ -224,6 +224,30 @@ describe('Negros, Sequedad, Variación', () => {
     expect(Math.max(...out)).toBeLessThan(1.5)
   })
 
+  test('Fusión: the crop holds what the melted letters gain, so the body keeps its outer contour', () => {
+    const square = rect(400, 400, 600, 600), twice = shapes(1000, 1000, [square, square])
+    const reach = (print: Partial<typeof CLEAN>) => {
+      const xs = liquidLayers(twice, { ...OPTS, fusion: 1, ...print }).fused.flat().map((p) => p.x)
+      return [Math.min(...xs), Math.max(...xs)]
+    }
+    const [a, b] = reach({}), [c, d] = reach({ blacks: 0.75 })
+    expect(a).toBeLessThan(350)
+    expect(Math.abs(c - a)).toBeLessThan(4)
+    expect(Math.abs(d - b)).toBeLessThan(4)
+  })
+
+  test('Sequedad: ink on the canvas edge wears like ink inside it', () => {
+    // share of the black a bar loses to scratches, away from its own edges
+    const worn = (x: number, y: number, w: number, h: number) => {
+      const { gw, c, x0, y0, lum } = liquidLayers(shapes(800, 800, [rect(x, y, x + w, y + h)]), { ...OPTS, env: 'strips', intensity: 1, blacks: 1, dryness: 1 }).field
+      let n = 0, white = 0
+      for (let v = y + 20; v < y + h - 20; v += c) for (let u = x + 20; u < x + w - 20; u += c) (n++), (white += +(lum[Math.floor((v - y0) / c) * gw + Math.floor((u - x0) / c)] > 0.5))
+      return white / n
+    }
+    const inside = worn(100, 300, 600, 100)
+    for (const [x, y, w, h] of [[100, 0, 600, 100], [100, 700, 600, 100], [0, 300, 600, 100], [200, 300, 600, 100]]) expect(Math.abs(worn(x, y, w, h) - inside), `bar at ${x},${y}`).toBeLessThan(0.1)
+  })
+
   test('point cap: the smallest whites go first', () => {
     const big = circle({ x: 0, y: 0 }, 50), mid = circle({ x: 0, y: 0 }, 20), small = circle({ x: 0, y: 0 }, 5)
     expect(within([small, big, mid], 1e6)).toEqual([small, big, mid])

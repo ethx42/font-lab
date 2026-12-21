@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react'
+import { useEffect, useMemo, useReducer, useState } from 'react'
 import { hash } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { inField } from '../lib/nav'
@@ -28,6 +28,24 @@ const framed = ({ svg, frame, pins }: Extract<Drawn, { svg: string }>, ref: Ref 
   const x = a.x + (f.x0 - b.x) / k, y = a.y + (f.y0 - b.y) / k, w = (f.x1 - f.x0) / k, h = (f.y1 - f.y0) / k
   const r = (v: number) => Math.round(v * 10) / 10
   return svg.replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg $1width="${r(w)}" height="${r(h)}" viewBox="${r(x)} ${r(y)} ${r(w)} ${r(h)}"`)
+}
+
+/** Columns that show a word of this shape largest in the stage: two for long words, three for short ones. */
+const columnsFor = (n: number, aspect: number, w: number, h: number) =>
+  [1, 2, 3, 4].reduce((best, c) => {
+    const scale = (k: number) => Math.min(w / k / aspect, h / Math.ceil(n / k))
+    return scale(c) > scale(best) * 1.05 ? c : best
+  }, 3)
+
+const useSize = () => {
+  const [el, ref] = useState<HTMLDivElement | null>(null), [size, setSize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
+  return [ref, size] as const
 }
 
 const Tile = ({ n, out, parent, bg, pickedAs, caption, saved, onPick, onBreed }: { n: number; out?: Drawn; parent: Ref | null; bg: string; pickedAs?: string; caption?: string; saved: boolean; onPick: (add: boolean) => void; onBreed: () => void }) => {
@@ -83,6 +101,7 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
   const keys = children.map((c) => `${kind?.skin}:${hash(kind?.breed.key(c.genome) ?? '')}`)
   const first = tiles.get(keys[0])
   const parent = useMemo((): Ref | null => (first && 'svg' in first && first.pins ? { frame: first.frame, pins: first.pins } : null), [first])
+  const [stage, size] = useSize()
 
   // one piece of work per task, each after a paint: skeletons first, then the parent, the litter and its tiles in order
   useEffect(() => {
@@ -120,6 +139,8 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
   const picks = pickedSlots(gen.picks, children)
   const n = (i: number) => `#${i + 1}`
   const slots = done ? children.length : LITTER_SIZE
+  const f = first && 'svg' in first ? first.frame : null
+  const cols = f && size.w ? columnsFor(slots, (f.x1 - f.x0) / Math.max(1, f.y1 - f.y0), size.w, size.h) : 3
   const why = [...rejected.map((r) => `${r.reason} ×${r.count}`), ...(near ? [`casi iguales ×${near}`] : [])].join(' · ')
   const short = done && children.length < LITTER_SIZE ? `Camada corta, sin relleno: ${why || 'no hay más crías'}. Prueba otra tirada u otra variación.` : ''
   const status = picks.length === 0 ? 'Elige la que más te guste: clic o 1–9. ⇧ añade una segunda para cruzarlas.'
@@ -169,8 +190,8 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
         <div style={{ flex: 1 }} />
         {saved && <span>Guardada como propuesta <b className="code">{saved.id}</b> <button className="btn sm ghost" onClick={() => useCriadero.setState({ saved: null })} aria-label="Ocultar"><Ic.X /></button></span>}
       </div>
-      <div className="cr-stage">
-        <div className="cr-grid" aria-busy={!done} style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: `repeat(${Math.max(1, Math.ceil(slots / 3))}, minmax(0, 1fr))` }}>
+      <div className="cr-stage" ref={stage}>
+        <div className="cr-grid" aria-busy={!done} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${Math.max(1, Math.ceil(slots / cols))}, minmax(0, 1fr))` }}>
           {children.map((c, i) => (
             <Tile
               key={i}

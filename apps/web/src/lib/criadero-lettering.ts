@@ -1,7 +1,8 @@
-import { CPPN_AMOUNT, VARIATION, criaderoProposal, hash, organicBreed, organicSource, rootGenome, tileComposition, type Composition, type Genome, type Scene } from '@lab/lettering'
+import { CPPN_AMOUNT, LIQUID_VARIATION, VARIATION, criaderoProposal, hash, letterLock, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidStyle, liquidVariants, organicBreed, organicSource, rootGenome, tileComposition, type Composition, type Genome, type LiquidGenome, type Scene } from '@lab/lettering'
 import { api } from './api'
 import type { Box, Drawn, Kind, Steps } from './criadero'
-import { renderLocal, saveLettering, useLettering } from './lettering'
+import type { TileJob } from './criadero.worker'
+import { projectFor, renderLocal, saveLettering, useLettering } from './lettering'
 
 /** Where the ink is, with a little air (the canvas fit leaves room the tiles need for detail). */
 const frameOf = (scene: Scene): Box => {
@@ -56,10 +57,73 @@ const organicKind = (comp: Composition): Kind<Genome> => ({
   propose: (g, steps: Steps) => propose((c) => criaderoProposal(c, g, steps.map(({ level, ...s }) => ({ ...s, sigma: VARIATION[level] })))),
 })
 
+// ---- the liquid species: tiles drawn by a few workers ---------------------------------------------
+
+const WORKERS = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2))
+type Waiting = { resolve: (d: Drawn) => void; worker: Worker }
+const pool: { worker: Worker; busy: number }[] = []
+const waiting = new Map<number, Waiting>()
+let jobId = 0
+const spawn = () => {
+  const worker = new Worker(new URL('./criadero.worker.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = ({ data }: MessageEvent<{ id: number } & Drawn>) => {
+    const w = waiting.get(data.id)
+    waiting.delete(data.id)
+    const slot = pool.find((p) => p.worker === worker)
+    if (slot) slot.busy--
+    const { id: _, ...out } = data
+    w?.resolve(out as Drawn)
+  }
+  worker.onerror = (e) => {
+    // a worker that cannot start or breaks fails its tiles, which say so, and is replaced
+    const i = pool.findIndex((p) => p.worker === worker)
+    if (i >= 0) pool.splice(i, 1)
+    for (const [id, w] of waiting) if (w.worker === worker) waiting.delete(id), w.resolve({ error: e.message || 'No se pudo pintar la cría' })
+    worker.terminate()
+  }
+  const slot = { worker, busy: 0 }
+  pool.push(slot)
+  return slot
+}
+const inWorker = (job: Omit<TileJob, 'id'>) =>
+  new Promise<Drawn>((resolve) => {
+    const slot = pool.length < WORKERS ? spawn() : pool.reduce((a, b) => (b.busy < a.busy ? b : a)), id = ++jobId
+    slot.busy++
+    waiting.set(id, { resolve, worker: slot.worker })
+    slot.worker.postMessage({ ...job, id } satisfies TileJob)
+  })
+
+const LEVEL_TIPS = Object.fromEntries((['menos', 'media', 'mas'] as const).map((l) => {
+  const v = LIQUID_VARIATION[l]
+  return [l, `Mandos ±${Math.round(v.knobs * 100)} % · ${v.letters} letras de media${v.seed ? ` · semilla nueva ${Math.round(v.seed * 100)} %` : ''}`]
+})) as Record<'menos' | 'media' | 'mas', string>
+
+const liquidKind = (comp: Composition): Kind<LiquidGenome> => {
+  const st = liquidStyle(comp.liquid), cap = st.caption
+  const chars = [...(comp.layout.case === 'upper' ? comp.text.toUpperCase() : comp.layout.case === 'lower' ? comp.text.toLowerCase() : comp.text)]
+  const caption = cap && projectFor(cap.font).then((project) => project && { key: `${project.id}@${project.rev}@${hash(JSON.stringify(project.masters))}`, project })
+  const placed = comp.letters.map((l) => l && { ...l, seed: undefined, variant: undefined })
+  return {
+    host: 'lettering',
+    piece: `${comp.name}:${JSON.stringify([comp.text, comp.layout.case, st.edition ?? 1, placed])}`,
+    root: liquidRoot(comp),
+    breed: liquidBreed(comp),
+    draw: async (g) => inWorker({ comp: liquidChild(comp, g), caption: caption ? await caption : null }),
+    parallel: WORKERS,
+    skin: `${hash(JSON.stringify({ ...bare(comp), seed: 0, liquid: { caption: st.caption }, letters: placed }))}`,
+    background: comp.finish.background,
+    rootLabel: 'Actual',
+    levels: LEVEL_TIPS,
+    locks: chars.flatMap((ch, i) => (liquidVariants(ch, st) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : [])),
+    notes: st.edition === 2 ? [] : [{ text: 'Pieza de la primera edición: aquí Ritmo solo cambia alturas y las crías varían menos. «Pasar a la nueva», en el inspector, la lleva a las letras y el ritmo actuales (cambia su aspecto; se puede deshacer).', warn: true }],
+    propose: (g, steps) => propose((c) => liquidProposal(c, g, steps)),
+  }
+}
+
 /** The kind that breeds this piece, or why it cannot be bred. */
-export const letteringKind = (comp: Composition): Kind<Genome> | string =>
+export const letteringKind = (comp: Composition): Kind<Genome> | Kind<LiquidGenome> | string =>
   comp.source.kind === 'organic'
     ? organicKind(comp)
     : comp.source.kind === 'liquid'
-      ? 'El Criadero todavía no cría la especie Líquida.'
-      : 'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí. Elige «Orgánico (pincel)» para criarla.'
+      ? liquidKind(comp)
+      : 'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí: Orgánico (pincel) o Líquida.'
