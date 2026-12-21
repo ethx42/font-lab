@@ -38,18 +38,51 @@ export const applyDeltas = (p: Params, d?: GlyphEdit['paramDeltas']): Params => 
 /** Edit that drives the outline of `def` (own edit, else the composite base's). */
 export const outlineEdit = (p: Project, def: GlyphDef) => p.glyphEdits[def.name] ?? p.glyphEdits[def.base ?? '']
 
+// Least recently used glyphs go first once their path data passes the budget: an organic font is about 7 M characters of `d`
+// (45 MB with its contours), so the old 30 000-entry cap let every variant and weight ever drawn pile up to gigabytes.
+const GLYPH_BUDGET = 16e6
 const glyphCache = new Map<string, RGlyph | null>()
+let glyphChars = 0
+const weight = (g: RGlyph | null) => 64 + (g?.d.length ?? 0)
+const cached = (key: string) => {
+  const g = glyphCache.get(key)
+  if (g !== undefined) glyphCache.delete(key), glyphCache.set(key, g)
+  return g
+}
+const remember = (key: string, g: RGlyph | null) => {
+  const old = glyphCache.get(key)
+  if (old !== undefined) glyphChars -= weight(old), glyphCache.delete(key)
+  glyphCache.set(key, g)
+  glyphChars += weight(g)
+  for (const [k, x] of glyphCache) {
+    if (glyphChars <= GLYPH_BUDGET) break
+    glyphCache.delete(k)
+    glyphChars -= weight(x)
+  }
+}
 const failed = new Set<string>()
+
+const glyphKey = (p: Project, pkey: string, def: GlyphDef) => {
+  const e = outlineEdit(p, def)
+  const own = p.glyphEdits[def.name]
+  return `${p.library ?? 'sans'}#${pkey}#${def.name}#${e ? JSON.stringify(e) : ''}#${own && own !== e ? JSON.stringify(own) : ''}`
+}
 
 export const buildOne = (p: Project, params: Params, pkey: string, name: string): RGlyph | null => {
   const def = glyphDef(name, p.library)
   if (!def) return null
+  const key = glyphKey(p, pkey, def)
+  const hit = cached(key)
+  if (hit !== undefined) return hit
+  const out = buildFresh(p, params, pkey, def)
+  remember(key, out)
+  return out
+}
+
+const buildFresh = (p: Project, params: Params, pkey: string, def: GlyphDef): RGlyph | null => {
+  const { name } = def
   const e = outlineEdit(p, def)
   const own = p.glyphEdits[def.name]
-  const key = `${p.library ?? 'sans'}#${pkey}#${name}#${e ? JSON.stringify(e) : ''}#${own && own !== e ? JSON.stringify(own) : ''}`
-  const hit = glyphCache.get(key)
-  if (hit !== undefined) return hit
-  if (glyphCache.size > 30000) glyphCache.clear()
   let out: RGlyph | null = null
   try {
     const ctx = e?.paramDeltas ? resolve(applyDeltas(params, e.paramDeltas)) : ctxFor(params, pkey)
@@ -59,7 +92,6 @@ export const buildOne = (p: Project, params: Params, pkey: string, name: string)
     if (!failed.has(name)) console.warn(`[font-lab] glyph ${name} failed to build`, err)
     failed.add(name)
   }
-  glyphCache.set(key, out)
   return out
 }
 
@@ -104,7 +136,8 @@ const kernTable = (p: Project, params: Params, pkey: string, view: FontView): Ke
   const kr = new Map(ds.filter((d) => d.kr).map((d) => [d.name, d.kr!]))
   const kl = new Map(ds.filter((d) => d.kl).map((d) => [d.name, d.kl!]))
   let map = new Map<string, number>()
-  try {
+  // without auto kerning (and manual pairs applied by the view) the table is empty: never build the whole font for it
+  if (p.kerning.auto) try {
     const glyphs = view.names.map((n) => view.glyph(n)).filter((g): g is RGlyph => !!g)
     const pairs = kernFor({ ...p, kerning: { ...p.kerning, manual: {} } }, glyphs, params)
     map = new Map(pairs.map((k) => [`${k.left} ${k.right}`, k.value]))
