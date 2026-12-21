@@ -8,8 +8,8 @@ export type Box = { x0: number; y0: number; x1: number; y1: number }
 /** A drawn tile: `frame` is the part to show. With `pins` (the centres of its first and last letters, say) it takes the parent's
  * frame, laid on the parent's pins, so it shows only its own change; without them it shows its own frame. */
 export type Drawn = { svg: string; frame: Box; pins?: [Pt, Pt] } | { error: string }
-/** How the kept child was reached: the picks (0-based slots) in each generation and the level that bred it. */
-export type Steps = { generation: number; picks: number[]; level: Level }[]
+/** How the kept child was reached: the picks (0-based slots) in each generation, the level that bred it and the locks it had. */
+export type Steps = { generation: number; picks: number[]; level: Level; locks?: string[] }[]
 
 /** What the Criadero needs to know about one kind of letter, built from the open piece (a new object whenever the piece changes). */
 export type Kind<G> = {
@@ -33,6 +33,10 @@ export type Kind<G> = {
   /** parts the designer can hold still, offered as chips; ids as the breed names them */
   locks?: { id: string; label: string; title: string }[]
   notes?: { text: string; warn?: boolean }[]
+  /** one-time work before the first litter, a small piece per call; true while some is left */
+  prepare?: () => boolean
+  /** a word on one child's tile, when it carries something the tile does not show */
+  mark?: (g: G) => { text: string; title: string } | undefined
   /** creates the proposal, a patch of the genome alone, and says how to look at it */
   propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
 }
@@ -67,7 +71,7 @@ export const LEVELS: { id: Level; label: string }[] = [
 
 // ---- litters: drawn in slices, so a kind that measures its candidates never blocks the page ----------
 
-type Job = { kind: AnyKind; gen: Gen; at: number; pool: Candidate<unknown>[]; litter?: Litter<unknown> }
+type Job = { kind: AnyKind; gen: Gen; at: number; pool: Candidate<unknown>[]; litter?: Litter<unknown>; error?: string }
 const jobs = new Map<string, Job>()
 const jobOf = (kind: AnyKind, gen: Gen, at: number): Job => {
   const k = `${hash(kind.piece)}:${gen.parents.map((p) => hash(kind.breed.key(p))).join('x')}:${at}:${gen.seed}:${gen.level}:${[...gen.locks].sort().join(',')}`
@@ -81,15 +85,22 @@ const jobOf = (kind: AnyKind, gen: Gen, at: number): Job => {
   return jobs.get(k)!
 }
 const work = (job: Job, ms: number) => {
-  const { kind, gen, at, pool } = job, spec = { ...gen, locks: new Set(gen.locks), generation: at }, total = poolSize(kind.breed, spec), t0 = performance.now()
-  while (pool.length < total && (pool.length === 0 || performance.now() - t0 < ms)) pool.push(candidate(kind.breed, spec, pool.length))
-  if (pool.length === total) job.litter = choose(pool)
+  const { kind, gen, at, pool } = job
+  try {
+    const spec = { ...gen, locks: new Set(gen.locks), generation: at }, total = poolSize(kind.breed, spec), t0 = performance.now()
+    while (pool.length < total && (pool.length === 0 || performance.now() - t0 < ms)) pool.push(candidate(kind.breed, spec, pool.length))
+    if (pool.length === total) job.litter = choose(pool)
+  } catch (e) {
+    // a kind that throws ends its litter with the parent and the reason, never with skeletons forever
+    job.error = e instanceof Error ? e.message : String(e)
+    job.litter = { children: [{ id: 0, genome: gen.parents[0] }], rejected: [], near: 0 }
+  }
 }
-/** The litter of generation `at`; until it is drawn, the first parent alone and `done: false`. */
-export const litterOf = ({ kind, gens, at }: Pick<CState, 'kind' | 'gens' | 'at'>): Litter<unknown> & { done: boolean } => {
+/** The litter of generation `at`; until it is drawn, the first parent alone and `done: false`. `error`: why it could not be bred. */
+export const litterOf = ({ kind, gens, at }: Pick<CState, 'kind' | 'gens' | 'at'>): Litter<unknown> & { done: boolean; error?: string } => {
   if (!kind || !gens[at]) return { children: [], rejected: [], near: 0, done: true }
-  const { litter } = jobOf(kind, gens[at], at)
-  return litter ? { ...litter, done: true } : { children: [{ id: 0, genome: gens[at].parents[0] }], rejected: [], near: 0, done: false }
+  const { litter, error } = jobOf(kind, gens[at], at)
+  return litter ? { ...litter, done: true, ...(error && { error }) } : { children: [{ id: 0, genome: gens[at].parents[0] }], rejected: [], near: 0, done: false }
 }
 /** Draws a few more candidates of the current litter; true while some are left. */
 export const advanceLitter = (ms = 8) => {
@@ -157,13 +168,13 @@ export const toggleLock = (id: string) => {
 export const go = (k: number) => C.setState((s) => ({ at: Math.max(0, Math.min(s.gens.length - 1, k)) }))
 
 const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
-  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level })),
-  { generation: at, picks: [slot], level: gens[at].level },
+  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level, locks: gens[k].locks })),
+  { generation: at, picks: [slot], level: gens[at].level, locks: gens[at].locks },
 ]
 
 /** One proposal per explicit save (never per pick). */
 export const saveCriadero = async () => {
-  const s = C.getState(), { kind } = s
+  const s = C.getState(), { kind, root } = s
   if (s.saving || !kind || !s.gens[s.at]) return
   const kids = litterOf(s).children, slots = pickedSlots(s.gens[s.at].picks, kids)
   if (slots.length !== 1) return
@@ -171,7 +182,8 @@ export const saveCriadero = async () => {
   try {
     const { genome } = kids[slots[0]]
     const { id, show } = await kind.propose(genome, stepsTo(s.gens, s.at, slots[0]))
-    C.setState({ saved: { key: kind.breed.key(genome), id } })
+    // the mark belongs to the session it was saved from, not to one opened meanwhile
+    if (C.getState().root === root) C.setState({ saved: { key: kind.breed.key(genome), id } })
     useStore.getState().toast({ text: `Propuesta ${id} creada. Acéptala o recházala en Propuestas.`, ...(show && { action: { label: 'Ver', run: show } }) })
   } catch (e) {
     useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
