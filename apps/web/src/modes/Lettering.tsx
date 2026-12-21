@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LIMITS, type Composition, type LetterOverride } from '@lab/lettering'
+import { FinishSchema, LIMITS, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
@@ -11,13 +11,20 @@ import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { openCriadero, useCriadero } from '../lib/criadero'
 
+/** Select value of the liquid species: the colon keeps it apart from every project id. */
+const LIQUID = ':liquida'
 const FINISHES: { id: Composition['finish']['kind']; label: string }[] = [
   { id: 'mono', label: 'Mono' },
   { id: 'engrave', label: 'Grabado' },
   { id: 'silver', label: 'Plata' },
   { id: 'chrome', label: 'Cromo' },
+  { id: 'liquid', label: 'Cromo líquido' },
 ]
-const isLit = (c: Composition) => c.finish.kind === 'silver' || c.finish.kind === 'chrome'
+const isLit = (c: Composition) => c.finish.kind === 'silver' || c.finish.kind === 'chrome' || c.finish.kind === 'liquid'
+const FINISH_DEFAULTS = FinishSchema.parse({})
+// Cromo líquido prints dark reflections on paper: over the untouched light-on-black defaults it would come out as a negative
+const withKind = (f: Composition['finish'], kind: Composition['finish']['kind']): Composition['finish'] =>
+  kind === 'liquid' && f.ink === FINISH_DEFAULTS.ink && f.background === FINISH_DEFAULTS.background ? { ...f, kind, ink: '#111111', background: '#f2f0eb' } : { ...f, kind }
 const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
 const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
@@ -117,16 +124,17 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       <select
         className="field"
         disabled={preview}
-        value={comp.source.kind === 'organic' ? '' : comp.source.project}
-        onChange={(e) => edit('Fuente de letras', (c) => ({ ...c, source: e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
+        value={comp.source.kind === 'font' ? comp.source.project : comp.source.kind === 'liquid' ? LIQUID : ''}
+        onChange={(e) => edit('Fuente de letras', (c) => ({ ...c, source: e.target.value === LIQUID ? { kind: 'liquid' } : e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
         aria-label="Fuente de letras"
       >
         <option value="">Orgánico (pincel)</option>
+        <option value={LIQUID}>Líquida (a–z)</option>
         {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
       </select>
       <div className="seg" role="group" aria-label="Acabado">
         {FINISHES.map((f) => (
-          <button key={f.id} aria-pressed={comp.finish.kind === f.id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: { ...c.finish, kind: f.id } }))}>{f.label}</button>
+          <button key={f.id} aria-pressed={comp.finish.kind === f.id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: withKind(c.finish, f.id) }))}>{f.label}</button>
         ))}
       </div>
       <button className="btn" disabled={preview} onClick={() => edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() }))} title="Nueva semilla global (R sin letra elegida)"><Ic.Dice /> {comp.seed}</button>
@@ -174,7 +182,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   }, [deferred, tick, live])
   const fastUrl = useBlobUrl(local && 'svg' in local ? local.svg : null)
 
-  // heavy Plata/Cromo: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
+  // heavy Plata/Cromo/Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
   const key = keyOf(comp)
   const [heavy, setHeavy] = useState<{ key: string; blob: Blob } | null>(null)
   const [heavyState, setHeavyState] = useState<HeavyState>('idle')

@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib'
-import { BudgetError, assertSafeSvg, compose, fontSource, organicSource, renderPdf, renderSvg, type Composition, type LetterSource } from '@lab/lettering'
+import { BudgetError, assertSafeSvg, compose, fontSource, liquidSource, liquidStyle, organicSource, renderPdf, renderSvg, type Composition, type LetterSource } from '@lab/lettering'
 import { HttpError } from '../errors'
 import type { Store } from '../store'
 import { rasterize, rasterWidth } from './raster'
@@ -8,22 +8,27 @@ export type Format = 'svg' | 'png' | 'pdf'
 
 /** Font sources are cached per project rev and location (glyphs build lazily inside). */
 const fonts = new Map<string, LetterSource>()
-const sourceFor = async (store: Store, comp: Composition): Promise<LetterSource> => {
-  if (comp.source.kind === 'organic') return organicSource()
-  const p = await store.get(comp.source.project)
-  const key = `${p.id}@${p.rev}@${JSON.stringify(comp.source.location ?? null)}`
+const fontFor = async (store: Store, project: string, location?: Record<string, number>): Promise<LetterSource> => {
+  const p = await store.get(project)
+  const key = `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}`
   if (!fonts.has(key)) {
     if (fonts.size >= 8) fonts.delete(fonts.keys().next().value!)
-    fonts.set(key, fontSource(p, comp.source.location))
+    fonts.set(key, fontSource(p, location))
   }
   return fonts.get(key)!
 }
+const sourceFor = async (store: Store, comp: Composition): Promise<LetterSource> => {
+  if (comp.source.kind === 'organic') return organicSource()
+  if (comp.source.kind === 'font') return fontFor(store, comp.source.project, comp.source.location)
+  const { caption } = liquidStyle(comp.liquid)
+  return liquidSource(caption ? await fontFor(store, caption.font) : undefined)
+}
 
 /** Compose; the point budget (BudgetError) maps to 422. */
-const toScene = async (store: Store, comp: Composition) => {
+const toScene = async (store: Store, comp: Composition, fast = false) => {
   const source = await sourceFor(store, comp)
   try {
-    return compose(comp, source)
+    return compose(comp, source, { fast })
   } catch (e) {
     if (e instanceof BudgetError) throw new HttpError(422, e.message)
     throw e
@@ -32,7 +37,7 @@ const toScene = async (store: Store, comp: Composition) => {
 
 /** Compose + render to sanitized SVG. */
 export const toSvg = async (store: Store, comp: Composition, fast = false) => {
-  const scene = await toScene(store, comp)
+  const scene = await toScene(store, comp, fast)
   const svg = renderSvg(scene, { finish: comp.finish, fast, title: comp.text })
   assertSafeSvg(svg)
   return { svg, scene }

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type Scene } from '@lab/lettering'
+import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type Scene } from '@lab/lettering'
 import { api, ApiError, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
@@ -194,8 +194,15 @@ const remote = new Map<string, Project | Promise<Project | null>>()
 /** Letter source for a composition; a font source uses the live (unsaved) project when it is the open one. */
 export const sourceFor = (comp: Composition, onReady: () => void): LetterSource | null => {
   if (comp.source.kind === 'organic') return organicSource()
+  if (comp.source.kind === 'font') return fontFor(comp.source.project, comp.source.location, onReady)
+  const { caption } = liquidStyle(comp.liquid)
+  if (!caption) return liquidSource()
+  const font = fontFor(caption.font, undefined, onReady)
+  return font && liquidSource(font)
+}
+
+const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
   const { project: live } = useStore.getState()
-  const id = comp.source.project
   let p: Project | undefined
   if (live.id === id) p = live
   else {
@@ -207,10 +214,10 @@ export const sourceFor = (comp: Composition, onReady: () => void): LetterSource 
     if (got instanceof Promise) return null
     p = got
   }
-  const key = `${p.id}@${p.rev}@${JSON.stringify(comp.source.location ?? null)}@${live.id === id ? fingerprint(p) : ''}`
+  const key = `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}`
   if (!fonts.has(key)) {
     if (fonts.size > 6) fonts.delete(fonts.keys().next().value!)
-    fonts.set(key, fontSource(p, comp.source.location))
+    fonts.set(key, fontSource(p, location))
   }
   return fonts.get(key)!
 }
@@ -228,7 +235,7 @@ export type LocalRender = { scene: Scene; svg: string; ms: number } | { error: s
 export const renderLocal = (comp: Composition, source: LetterSource, fast: boolean): LocalRender => {
   const t0 = performance.now()
   try {
-    const scene = compose(comp, source)
+    const scene = compose(comp, source, { fast })
     const svg = renderSvg(scene, { finish: comp.finish, fast, title: comp.text })
     return { scene, svg, ms: Math.round(performance.now() - t0) }
   } catch (e) {

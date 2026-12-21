@@ -412,7 +412,7 @@ describe('reaction-diffusion striae (experiment 3)', () => {
 
 describe('pdf', () => {
   test('vector page for every finish: paths only, no raster', () => {
-    for (const kind of ['mono', 'engrave', 'silver', 'chrome'] as const) {
+    for (const kind of ['mono', 'engrave', 'silver', 'chrome', 'liquid'] as const) {
       const c = base({ finish: { kind } })
       const pdf = new TextDecoder('latin1').decode(renderPdf(compose(c, organicSource()), { finish: c.finish, title: 'nasqa' }))
       expect(pdf.startsWith('%PDF-1.4')).toBe(true)
@@ -428,7 +428,7 @@ describe('sanitizer', () => {
   const wrap = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10">${inner}</svg>`
 
   test('rendered output passes for every finish and the fast path', () => {
-    for (const kind of ['mono', 'engrave', 'silver', 'chrome'] as const) expect(() => assertSafeSvg(svgOf(base({ finish: { kind } })))).not.toThrow()
+    for (const kind of ['mono', 'engrave', 'silver', 'chrome', 'liquid'] as const) expect(() => assertSafeSvg(svgOf(base({ finish: { kind } })))).not.toThrow()
     expect(() => assertSafeSvg(svgOf(base(), true))).not.toThrow()
   })
 

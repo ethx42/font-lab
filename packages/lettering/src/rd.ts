@@ -106,7 +106,7 @@ const distanceIn = (mask: Uint8Array, gw: number, gh: number) => {
 }
 
 /** Marching squares on the v field at `level`, contours in canvas px (cells outside the active set read 0). */
-const contours = (V: Float32Array, gw: number, gh: number, c: number, level: number): Pt[][] => {
+export const contours = (V: Float32Array, gw: number, gh: number, c: number, level: number): Pt[][] => {
   // edge id: horizontal edge (i,j)-(i+1,j) → 2k, vertical (i,j)-(i,j+1) → 2k+1; segments chained by shared edge ids
   const next = new Map<number, number>()
   const pos = new Map<number, Pt>()

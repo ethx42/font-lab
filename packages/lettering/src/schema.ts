@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { GENES, WMAX } from './cppn'
+import { LiquidStyleSchema } from './liquid/style'
 
 export const SCHEMA_VERSION = 1
 /** Hard caps shared by the browser, the server and the MCP tools. */
@@ -19,6 +20,8 @@ const Text = z
 
 export const SourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('organic') }),
+  /** Líquida: the liquid letter species (lowercase a–z), shaped by the `liquid` section */
+  z.object({ kind: z.literal('liquid') }),
   z.object({
     kind: z.literal('font'),
     project: Name,
@@ -95,7 +98,8 @@ export const LetterOverrideSchema = z.object({
 })
 
 export const FinishSchema = z.object({
-  kind: z.enum(['mono', 'engrave', 'silver', 'chrome']).default('silver'),
+  /** liquid (Cromo líquido): a high-key chrome printed in flat tones, dark reflections in `ink`, light ones in `background` */
+  kind: z.enum(['mono', 'engrave', 'silver', 'chrome', 'liquid']).default('silver'),
   intensity: unit.default(0.7),
   ink: Hex.default('#eef0f2'),
   background: Hex.default('#000000'),
@@ -103,6 +107,14 @@ export const FinishSchema = z.object({
   /** striations of Plata and Grabado: 'hatch' = offset lines per stroke; 'rd' = a reaction-diffusion field over the
    * ink whose striae follow the strokes and flow through joins (slower: seconds per render) */
   texture: z.enum(['hatch', 'rd']).default('hatch'),
+  /** Cromo líquido: how far letters melt into each other (smooth union; 0 = the plain union) */
+  fusion: unit.default(0.4),
+  /** Cromo líquido: volume of the pillow (thin rim → fat balloon) */
+  inflate: unit.default(0.4),
+  /** Cromo líquido: the black-and-white surroundings the chrome reflects */
+  env: z.enum(['horizon', 'studio', 'strips']).default('horizon'),
+  /** Cromo líquido: flat tones of the print (ink, [a mid tone,] background) */
+  tones: z.int().min(2).max(3).default(2),
 })
 
 export const CanvasSchema = z.object({
@@ -120,6 +132,8 @@ export const CompositionSchema = z.object({
   source: SourceSchema.default({ kind: 'organic' }),
   layout: LayoutSchema.default(LayoutSchema.parse({})),
   style: StyleSchema.default(StyleSchema.parse({})),
+  /** knobs of the liquid species (source.kind 'liquid'); absent = its defaults */
+  liquid: LiquidStyleSchema.optional(),
   letters: z.array(LetterOverrideSchema.nullable()).max(LIMITS.text).default([]),
   finish: FinishSchema.default(FinishSchema.parse({})),
   canvas: CanvasSchema.default(CanvasSchema.parse({})),

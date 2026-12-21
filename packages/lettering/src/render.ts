@@ -7,10 +7,13 @@
  *   a filter blurs it, maps it through a tone curve, adds light and airbrush grain, and clips to the ink. Plata is
  *   airbrushed graphite (a hard silhouette, a soft ridge falling off to a darker rim inside the stroke, dense hatching
  *   along the strokes, no glow); Cromo is polished tubes (banded horizon, sharp specular, halo). Hairs stay flat on top.
+ * - liquid (Cromo líquido): the silhouette in ink, the fused fillets and two or three flat light tones traced from a
+ *   field (liquid-finish.ts) as even-odd paths, print grain as a filter. Vector all the way down.
  * Filters work in user space with the canvas as region, so a small preview and a 4000 px export look alike.
  */
 import { type Blob, type Ribbon, insetRibbon, offsetLine, ribbonOutline } from './brush'
 import { type Outline, type Pt, TAU, clamp, lerp, simplify, smoothstep } from './geom'
+import { LIQUID_CELLS, LIQUID_FAST_CELLS, type LiquidOpts, liquidLayers, liquidPaint } from './liquid-finish'
 import { rdStriae } from './rd'
 import type { Finish } from './schema'
 import type { Scene } from './types'
@@ -71,6 +74,17 @@ const blobsD = (bs: Blob[], tol: number, k = 1) =>
 export const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 const toHex = (rgb: number[]) => '#' + rgb.map((v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('')
 const shade = (h: string, k: number) => toHex(hex(h).map((v) => v * k))
+const mixHex = (a: string, b: string, t: number) => toHex(hex(a).map((v, i) => lerp(v, hex(b)[i], t)))
+
+/** Cromo líquido options from the finish: the field is coarser on the browser fast path. */
+export const liquidOpts = (finish: Finish, fast: boolean): LiquidOpts => ({
+  fusion: finish.fusion,
+  inflate: finish.inflate,
+  env: finish.env,
+  tones: finish.tones,
+  intensity: finish.intensity,
+  cells: fast ? LIQUID_FAST_CELLS : LIQUID_CELLS,
+})
 
 /** Thin tapered ribbons following a thick ribbon at fractions of its half-width (cuts, striations). */
 export const cutsFor = (rs: Ribbon[], minHw: number, width: (hw: number) => number, fracs: (hw: number) => number[]) =>
@@ -237,6 +251,27 @@ export const renderSvg = (scene: Scene, opts: RenderOpts): string => {
     const filter = `<filter id="inline" ${region}>${rings}<feFlood flood-color="${bg}"/><feComposite in2="r" operator="in"/></filter>`
     const inlines = scene.fills.length ? `<g filter="url(#inline)">${fillUses('')}</g>` : ''
     return `${svgOpen(scene, opts.title)}<defs>${fillDefs}${filter}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/><g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>${inlines}${rd ? `<path fill="${bg}" fill-rule="evenodd" d="${rdCuts(scene, hwPx, I).map((q) => polyD(q, tol)).join('')}"/>` : `<path fill="${bg}" d="${cuts.map((c) => polyD(ribbonOutline(c), tol)).join('')}"/>`}</svg>`
+  }
+
+  if (finish.kind === 'liquid') {
+    const lq = liquidLayers(scene, liquidOpts(finish, !!opts.fast))
+    const evenOdd = (fill: string, polys: Pt[][]) => (polys.length ? `<path fill="${fill}" fill-rule="evenodd" d="${polys.map((q) => polyD(q, tol)).join('')}"/>` : '')
+    const flat = scene.ribbons.filter((r) => r.level === 3 || r.web), dew = scene.blobs.filter((b) => b.level === 3 || b.web)
+    // print grain: ink specks on the paper and paper specks in the ink (raster filter, PNG only in effect)
+    const G = opts.fast ? 0 : finish.grain
+    const speck = (id: string, color: string, seed: number) => {
+      const [r, gg, b] = hex(color).map(f2)
+      return `<filter id="${id}" ${region}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${seed}"/><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${gg} 0 0 0 0 ${b} ${f2(6 * G)} 0 0 0 ${f2(-6 * G * 0.74)}"/></filter>`
+    }
+    return (
+      `${svgOpen(scene, opts.title)}<defs>${fillDefs}${G > 0 ? speck('pi', ink, 3) + speck('pp', bg, 9) : ''}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/>` +
+      `<g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>` +
+      evenOdd(ink, lq.fused) +
+      lq.tones.map((polys, i) => evenOdd(mixHex(ink, bg, liquidPaint(finish.tones)[i]), polys)).join('') +
+      (flat.length || dew.length ? `<path fill="${ink}" d="${ribbonsD(flat, tol)}${blobsD(dew, tol)}"/>` : '') +
+      (G > 0 ? `<rect width="${scene.width}" height="${scene.height}" filter="url(#pi)"/><rect width="${scene.width}" height="${scene.height}" filter="url(#pp)"/>` : '') +
+      `</svg>`
+    )
   }
 
   // ---- silver (Plata: airbrushed graphite) / chrome (Cromo: polished tubes) ----------------------

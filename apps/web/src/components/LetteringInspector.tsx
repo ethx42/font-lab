@@ -1,4 +1,4 @@
-import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, StyleSchema, type BaselinePath, type Composition, type LetterOverride, type Style } from '@lab/lettering'
+import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LiquidCaptionSchema, LiquidStyleSchema, StyleSchema, liquidStyle, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
@@ -10,6 +10,7 @@ import * as Ic from './Icons'
 
 const STYLE_DEFAULTS = StyleSchema.parse({})
 const FINISH_DEFAULTS = FinishSchema.parse({})
+const LIQUID_DEFAULTS = LiquidStyleSchema.parse({})
 const LAYOUT_DEFAULTS = LayoutSchema.parse({})
 const CANVAS_DEFAULTS = CanvasSchema.parse({})
 
@@ -32,10 +33,25 @@ const STYLE: Knob<Exclude<keyof Style, 'genome'>>[] = [
   { key: 'reach', label: 'Alcance', hint: 'Hasta dónde llega el campo más allá del borde de cada hueco (fracción de su radio).', min: 0, max: 1, step: 0.01 },
   { key: 'noise', label: 'Ruido', hint: 'Temblor y curvatura: 0 ondas senoidales, 1 ruido coherente sin periodo visible.', min: 0, max: 1, step: 0.01 },
 ]
+const LIQUID: Knob<Exclude<keyof LiquidStyle, 'caption'>>[] = [
+  { key: 'tension', label: 'Tensión', hint: 'Contraste: bajo, trazo parejo; alto, vientres hinchados y cuellos de hilo.', min: 0, max: 1, step: 0.01 },
+  { key: 'tips', label: 'Puntas', hint: 'Largo y filo de puntas, púas y llamas.', min: 0, max: 1, step: 0.01 },
+  { key: 'lean', label: 'Inclinación', hint: 'Cuánto se tumban las letras a la derecha.', min: -0.2, max: 0.5, step: 0.01 },
+  { key: 'extend', label: 'Extensión', hint: 'Estira las letras a lo ancho; el trazo conserva su peso.', min: 0.6, max: 1.8, step: 0.01 },
+  { key: 'entries', label: 'Entradas', hint: 'Rúbrica de entrada de la primera letra y salida de la última.', min: 0, max: 1, step: 0.01 },
+  { key: 'fusion', label: 'Fusión', hint: 'Cuánto se derriten las letras vecinas donde se tocan.', min: 0, max: 1, step: 0.01 },
+  { key: 'overlap', label: 'Solape', hint: 'Cuánto se montan unas letras en otras; muy alto resta lectura.', min: 0, max: 1, step: 0.01 },
+  { key: 'rhythm', label: 'Ritmo', hint: 'Variación de alturas entre letras.', min: 0, max: 1, step: 0.01 },
+]
 const PATHS: { kind: BaselinePath['kind']; label: string; make: () => BaselinePath }[] = [
   { kind: 'line', label: 'Recta', make: () => ({ kind: 'line' }) },
   { kind: 'arc', label: 'Arco', make: () => ({ kind: 'arc', bend: 0.3 }) },
   { kind: 'diagonal', label: 'Diagonal', make: () => ({ kind: 'diagonal', angle: 24 }) },
+]
+const ENVS: { id: Composition['finish']['env']; label: string; hint: string }[] = [
+  { id: 'horizon', label: 'Horizonte', hint: 'Cielo blanco y suelo negro: charcos negros bajo cada curva.' },
+  { id: 'studio', label: 'Estudio', hint: 'Fondo blanco con paredes oscuras: cantos negros parejos.' },
+  { id: 'strips', label: 'Ventanas', hint: 'Estudio a oscuras con tres luces altas: cuerpo negro con franjas.' },
 ]
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -110,10 +126,17 @@ const Controls = ({ comp }: { comp: Composition }) => {
     />
   )
   const path = comp.layout.path
+  const liquid = comp.source.kind === 'liquid' ? liquidStyle(comp.liquid) : null
   return (
     <>
       {selected !== null && selected < [...comp.text].length && <LetterGroup comp={comp} i={selected} />}
-      <Group title="Trazado">
+      {liquid && (
+        <Group title="Líquida">
+          {LIQUID.map((k) => row(k, liquid[k.key], LIQUID_DEFAULTS[k.key], (c, v) => withLiquid(c, { [k.key]: v }), 'liquid'))}
+          <Pie caption={liquid.caption} />
+        </Group>
+      )}
+      {!liquid && <Group title="Trazado">
         <div className="prow discrete">
           <span className="plabel">Línea base</span>
           <div className="seg" role="group" aria-label="Línea base" style={{ gridColumn: '2 / 4' }}>
@@ -142,13 +165,36 @@ const Controls = ({ comp }: { comp: Composition }) => {
             ))}
           </div>
         </div>
-      </Group>
-      <Group title="Estilo">
+      </Group>}
+      {!liquid && <Group title="Estilo">
         {STYLE.map((k) => row(k, comp.style[k.key], STYLE_DEFAULTS[k.key], (c, v) => ({ ...c, style: { ...c.style, [k.key]: k.step === 1 ? Math.round(v) : v } }), 'style'))}
-      </Group>
+      </Group>}
       <Group title="Acabado">
-        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish')}
-        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish')}
+        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish')}
+        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish')}
+        {comp.finish.kind === 'liquid' && (
+          <>
+            {/* the liquid species arrives already fused: its own Fusión rules */}
+            {!liquid && row({ key: 'fusion', label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.', min: 0, max: 1, step: 0.01 }, comp.finish.fusion, FINISH_DEFAULTS.fusion, (c, v) => ({ ...c, finish: { ...c.finish, fusion: v } }), 'finish')}
+            {row({ key: 'inflate', label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.', min: 0, max: 1, step: 0.01 }, comp.finish.inflate, FINISH_DEFAULTS.inflate, (c, v) => ({ ...c, finish: { ...c.finish, inflate: v } }), 'finish')}
+            <div className="prow discrete" title="Lo que refleja el cromo.">
+              <span className="plabel">Entorno</span>
+              <div className="seg" role="group" aria-label="Entorno" style={{ gridColumn: '2 / 4' }}>
+                {ENVS.map((e) => (
+                  <button key={e.id} aria-pressed={comp.finish.env === e.id} title={e.hint} onClick={() => edit(`Entorno: ${e.label}`, (c) => ({ ...c, finish: { ...c.finish, env: e.id } }))}>{e.label}</button>
+                ))}
+              </div>
+            </div>
+            <div className="prow discrete" title="Tonos planos de la impresión: tinta y fondo, o con un gris intermedio.">
+              <span className="plabel">Tonos</span>
+              <div className="seg" role="group" aria-label="Tonos" style={{ gridColumn: '2 / 4' }}>
+                {[2, 3].map((n) => (
+                  <button key={n} aria-pressed={comp.finish.tones === n} onClick={() => edit('Tonos', (c) => ({ ...c, finish: { ...c.finish, tones: n } }))}>{n}</button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
         {(['ink', 'background'] as const).map((k) => (
           <div className="prow" key={k} style={{ gridTemplateColumns: '1fr auto' }}>
             <label className="plabel" htmlFor={`lt-${k}`}>{k === 'ink' ? 'Tinta' : 'Fondo'}</label>
@@ -161,6 +207,39 @@ const Controls = ({ comp }: { comp: Composition }) => {
         {row({ key: 'height', label: 'Alto', hint: 'px', min: LIMITS.minCanvas, max: LIMITS.canvas, step: 10 }, comp.canvas.height, CANVAS_DEFAULTS.height, (c, v) => ({ ...c, canvas: { ...c.canvas, height: Math.round(v) } }), 'canvas')}
         {row({ key: 'padding', label: 'Margen', hint: 'Fracción del lado corto.', min: 0, max: 0.4, step: 0.005 }, comp.canvas.padding, CANVAS_DEFAULTS.padding, (c, v) => ({ ...c, canvas: { ...c.canvas, padding: v } }), 'canvas')}
       </Group>
+    </>
+  )
+}
+
+const withLiquid = (c: Composition, patch: Partial<LiquidStyle>): Composition => ({ ...c, liquid: { ...liquidStyle(c.liquid), ...patch } })
+
+const Pie = ({ caption }: { caption: LiquidCaption | null }) => {
+  const edit = useLettering((s) => s.edit)
+  const endGesture = useLettering((s) => s.endGesture)
+  const set = (patch: Partial<LiquidCaption>) => edit('Pie', (c) => withLiquid(c, { caption: { ...(liquidStyle(c.liquid).caption ?? LiquidCaptionSchema.parse({})), ...patch } }), { transient: true })
+  const field = (id: string, label: string, value: string, max: number, apply: (v: string) => Partial<LiquidCaption>) => (
+    <div className="prow" style={{ gridTemplateColumns: '1fr 1.6fr' }}>
+      <label className="plabel" htmlFor={`lt-pie-${id}`}>{label}</label>
+      <input id={`lt-pie-${id}`} className="field" value={value} maxLength={max} onChange={(e) => set(apply(e.target.value))} onBlur={() => endGesture('Pie')} />
+    </div>
+  )
+  return (
+    <>
+      <div className="prow discrete" title="Línea técnica pequeña bajo la palabra, compuesta en Lab Sans.">
+        <span className="plabel">Pie</span>
+        <div className="seg" role="group" aria-label="Pie" style={{ gridColumn: '2 / 4' }}>
+          {[false, true].map((on) => (
+            <button key={String(on)} aria-pressed={!!caption === on} onClick={() => edit('Pie', (c) => withLiquid(c, { caption: on ? LiquidCaptionSchema.parse({}) : null }))}>{on ? 'Con pie' : 'Sin pie'}</button>
+          ))}
+        </div>
+      </div>
+      {caption && (
+        <>
+          {field('lead', 'Entrada', caption.lead, 48, (lead) => ({ lead }))}
+          {field('1', 'Línea 1', caption.lines[0], 48, (v) => ({ lines: [v, caption.lines[1]] }))}
+          {field('2', 'Línea 2', caption.lines[1], 48, (v) => ({ lines: [caption.lines[0], v] }))}
+        </>
+      )}
     </>
   )
 }
@@ -196,13 +275,13 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
       <div className="prow discrete">
         <span className="plabel">Variante</span>
         <div className="seg" role="group" aria-label="Variante" style={{ gridColumn: '2 / 4' }}>
-          {[0, 1, 2, 3].map((v) => (
-            <button key={v} aria-pressed={(o.variant ?? 0) === v} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
+          {(comp.source.kind === 'liquid' ? [0, 1, 2] : [0, 1, 2, 3]).map((v) => (
+            <button key={v} aria-pressed={(comp.source.kind === 'liquid' ? o.variant : (o.variant ?? 0)) === v} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
           ))}
         </div>
       </div>
       {knob('scale', 'Escala', 0.25, 4, 0.01, 1)}
-      {knob('rotate', 'Giro', -180, 180, 1, 0)}
+      {comp.source.kind !== 'liquid' && knob('rotate', 'Giro', -180, 180, 1, 0)}
       {knob('dx', 'Desplazar X', -3, 3, 0.005, 0)}
       {knob('dy', 'Desplazar Y', -3, 3, 0.005, 0)}
       {comp.source.kind === 'organic' && knob('grow', 'Crecimiento', 0, 1, 0.01, comp.style.grow)}

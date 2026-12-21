@@ -9,7 +9,8 @@
  */
 import { ribbonOutline } from './brush'
 import { type Outline, type Pt, clamp, simplify } from './geom'
-import { engraveCuts, fillRings, hairShade, hatchLines, hatchStyle, hex, litLayers, litPlan, primaryHw, rdCuts, rdHatch, striae, striaeOpacity } from './render'
+import { liquidLayers, liquidPaint } from './liquid-finish'
+import { engraveCuts, fillRings, hairShade, hatchLines, hatchStyle, hex, liquidOpts, litLayers, litPlan, primaryHw, rdCuts, rdHatch, striae, striaeOpacity } from './render'
 import type { Finish } from './schema'
 import type { Scene } from './types'
 
@@ -54,7 +55,15 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
   const evenOdd = (color: number[], ops: string) => ops && out.push(`${rgb(color)} rg\n${ops}f*\n`)
   const fontFills = (color: number[]) => scene.fills.forEach((f) => fill(color, f.outlines.map(outlineOps).join('')))
 
-  if (finish.kind === 'mono' || finish.kind === 'engrave') {
+  if (finish.kind === 'liquid') {
+    // Cromo líquido is flat tones already: exact in vector, only the print grain (a raster filter) is left out
+    const lq = liquidLayers(scene, liquidOpts(finish, false))
+    fill(ink, scene.ribbons.map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.map((b) => polyOps(b.poly, tol)).join(''))
+    fontFills(ink)
+    evenOdd(ink, lq.fused.map((q) => polyOps(q, tol)).join(''))
+    lq.tones.forEach((polys, i) => evenOdd(ink.map((v, c) => v + (bg[c] - v) * liquidPaint(finish.tones)[i]), polys.map((q) => polyOps(q, tol)).join('')))
+    fill(ink, scene.ribbons.filter((r) => r.level === 3 || r.web).map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.filter((b) => b.level === 3 || b.web).map((b) => polyOps(b.poly, tol)).join(''))
+  } else if (finish.kind === 'mono' || finish.kind === 'engrave') {
     fill(ink, scene.ribbons.map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.map((b) => polyOps(b.poly, tol)).join(''))
     fontFills(ink)
     if (finish.kind === 'engrave')
