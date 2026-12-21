@@ -124,6 +124,9 @@ export const api = {
     proposals: (id: string) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`),
     accept: (pid: string) => req<{ composition?: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
+    /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */
+    propose: (id: string, input: { name: string; patch: Record<string, unknown>; title: string; rationale: string }) =>
+      req<{ text: string; data?: { proposalId?: string } }>('/api/tools/compose_lettering', { method: 'POST', json: { projectId: id, input, mode: 'propose', author: 'designer' }, timeout: 60000 }),
   },
 }
 

@@ -3,10 +3,13 @@ import { LIMITS, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
+import { useBlobUrl } from '../lib/hooks'
 import {
   acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, renderLocal, resolveLetteringConflict, sourceFor, useLettering,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
+import { Criadero } from './Criadero'
+import { openCriadero, useCriadero } from '../lib/criadero'
 
 const FINISHES: { id: Composition['finish']['kind']; label: string }[] = [
   { id: 'mono', label: 'Mono' },
@@ -40,17 +43,6 @@ const useSize = (ref: React.RefObject<HTMLElement | null>) => {
     return () => ro.disconnect()
   }, [ref])
   return size
-}
-
-const useBlobUrl = (data: string | Blob | null, type = 'image/svg+xml') => {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!data) return setUrl(null)
-    const u = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data)
-    setUrl(u)
-    return () => URL.revokeObjectURL(u)
-  }, [data, type])
-  return url
 }
 
 const Empty = () => {
@@ -138,6 +130,14 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         ))}
       </div>
       <button className="btn" disabled={preview} onClick={() => edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() }))} title="Nueva semilla global (R sin letra elegida)"><Ic.Dice /> {comp.seed}</button>
+      <button
+        className="btn"
+        disabled={preview || comp.source.kind !== 'organic'}
+        onClick={openCriadero}
+        title={comp.source.kind !== 'organic' ? 'El Criadero cría la ornamentación del pincel orgánico: elige «Orgánico (pincel)»' : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
+      >
+        <Ic.Brood /> Criadero
+      </button>
       <div style={{ flex: 1 }} />
       <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
       {isLit(comp) && (
@@ -285,9 +285,10 @@ const useKeys = () =>
     const onKey = (e: KeyboardEvent) => {
       if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || useStore.getState().paletteOpen) return
       const s = useLettering.getState()
-      if (!s.comp || s.previewProposal) return
+      if (!s.comp || s.previewProposal || useCriadero.getState().open) return
       const i = s.selected
       if (e.key === 'Escape') return useLettering.setState({ selected: null })
+      if (e.key.toLowerCase() === 'c' && s.comp.source.kind === 'organic') return openCriadero()
       if (e.key.toLowerCase() === 'r') return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
       if (i === null) return
       if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min([...s.comp.text].length - 1, i + (e.key === ']' ? 1 : -1))) })
@@ -313,6 +314,8 @@ export const Lettering = () => {
   const prop = useLettering((s) => s.proposals.find((p) => p.id === s.previewProposal))
   const readOnly = useStore((s) => s.readOnly)
   const booted = useStore((s) => s.booted)
+  const working = useLettering((s) => s.comp)
+  const criadero = useCriadero((s) => s.open)
   useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
   useKeys()
   if (!comp) return <Empty />
@@ -333,7 +336,7 @@ export const Lettering = () => {
           <button className="btn sm ai" disabled={readOnly} onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
         </div>
       )}
-      <LetteringView comp={comp} />
+      {criadero && !pid && working ? <Criadero comp={working} /> : <LetteringView comp={comp} />}
     </>
   )
 }

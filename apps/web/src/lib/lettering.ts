@@ -177,7 +177,8 @@ export const rejectLetteringProposal = async (pid: string) => {
 export const onLetteringEvent = (type: string, data: Record<string, unknown>) => {
   const s = L.getState()
   if (!s.projectId || String(data.projectId ?? '') !== s.projectId) return
-  if (type === 'lettering:proposal') toast(`${String(data.author ?? 'Un agente')} propone lettering: ${String(data.title ?? '')}`, 'agent')
+  // the designer's own proposals (the Criadero) already announce themselves
+  if (type === 'lettering:proposal' && data.author !== 'designer') toast(`${String(data.author ?? 'Un agente')} propone lettering: ${String(data.title ?? '')}`, 'agent')
   if (type.startsWith('lettering:proposal')) return void api.lettering.proposals(s.projectId).then((proposals) => L.setState({ proposals })).catch(() => {})
   if (type === 'lettering:updated') {
     void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})

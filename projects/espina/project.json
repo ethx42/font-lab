@@ -1,6 +1,6 @@
 {
   "id": "espina",
-  "rev": 14,
+  "rev": 24,
   "meta": {
     "family": "Espina",
     "designer": "",
@@ -89,7 +89,7 @@
         "hook": 0.6,
         "engrave": 0.55,
         "chaos": 0.4,
-        "webs": "grown"
+        "webs": "classic"
       }
     },
     {
@@ -133,7 +133,7 @@
         "hook": 0.6,
         "engrave": 0.55,
         "chaos": 0.4,
-        "webs": "grown"
+        "webs": "classic"
       }
     },
     {
@@ -177,7 +177,7 @@
         "hook": 0.6,
         "engrave": 0.55,
         "chaos": 0.4,
-        "webs": "grown"
+        "webs": "classic"
       }
     },
     {
@@ -221,7 +221,7 @@
         "hook": 0.6,
         "engrave": 0.55,
         "chaos": 0.4,
-        "webs": "grown"
+        "webs": "classic"
       }
     }
   ],
@@ -285,6 +285,6 @@
   "features": {
     "extra": ""
   },
-  "updatedAt": "2026-12-21T16:19:44.108Z",
+  "updatedAt": "2026-12-21T17:27:27.299Z",
   "library": "organic"
 }

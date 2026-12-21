@@ -3,7 +3,7 @@ import type { Glyph } from '../build'
 import type { GlyphCategory } from '../glyphs/types'
 import { type Contour, bounds, pt } from '../geometry'
 import { perceptFont } from '../perception'
-import { newProject } from '../project'
+import { buildMaster, newProject } from '../project'
 import { balanceFonts, solveSpacing } from './solve'
 
 const poly = (...xy: number[]): Contour => {
@@ -26,6 +26,18 @@ const synthetic = (loose: number) => {
   )
 }
 
+describe('tabular figures', () => {
+  test('a centred glyph keeps its cell: sidebearing deltas move its ink by half their difference, equal deltas change nothing', () => {
+    const p = newProject('cell')
+    const one = (lsb?: number, rsb?: number) => buildMaster({ ...p, glyphEdits: lsb === undefined ? {} : { one: { lsb, rsb } } }, p.masters[1]).find((g) => g.name === 'one')!
+    const base = one(), moved = one(30, -10)
+    expect(moved.advance).toBe(base.advance)
+    expect(moved.xMin - base.xMin).toBeCloseTo(20, 6)
+    expect([moved.lsb - base.lsb, moved.rsb - base.rsb]).toEqual([20, -20])
+    expect(JSON.stringify(one(12, 12))).toBe(JSON.stringify(base))
+  })
+})
+
 describe('white equilibrium spacing', () => {
   test('a side set too loose is pulled back to the white of the controls; sides spaced like them stay put', () => {
     const r = balanceFonts([{ id: 'm', font: synthetic(80) }])
@@ -44,12 +56,26 @@ describe('white equilibrium spacing', () => {
   })
 
   test(
-    'Lab Sans: the j gap narrows within the descender clearance, G| returns to the control spread, tabular figures are only centred',
+    'Lab Sans: the j gap narrows within the descender clearance, G| returns to the control spread, tabular figures only move their ink',
     () => {
       const sol = solveSpacing(newProject('spacing'))
       expect(sol.sides.some((s) => 'noHO0'.includes(s.char))).toBe(false)
-      expect(sol.sides.some((s) => s.band === 'fig')).toBe(false)
       expect(sol.centring.find((c) => c.char === '1')!.perMaster.every((m) => m.offset! < -30)).toBe(true)
+
+      // tabular figures: one degree of freedom, so their sides always move by opposite amounts, and the build honours it
+      const figs = sol.sides.filter((s) => s.band === 'fig')
+      expect(figs.every((s) => s.centred)).toBe(true)
+      for (const l of figs.filter((s) => s.side === 'left')) {
+        const r = figs.find((s) => s.glyph === l.glyph && s.side === 'right')!
+        expect([r.status, r.delta]).toEqual([l.status, -l.delta || 0])
+      }
+      const one = figs.find((s) => s.char === '1' && s.side === 'left')!
+      expect(one.status).toBe('proposed')
+      expect(one.delta).toBeLessThan(-30)
+      const oneR = figs.find((s) => s.char === '1' && s.side === 'right')!
+      one.after.forEach((a, i) => expect(Math.abs(a.dev - oneR.after[i].dev)).toBeLessThan(0.05))
+      const fe = sol.groups.find((g) => g.id === 'figures')!.edits
+      for (const e of Object.values(fe)) expect(e.lsb).toBe(-e.rsb!)
 
       const j = sol.sides.find((s) => s.glyph === 'j' && s.side === 'left')!
       expect(j.status).toBe('proposed')

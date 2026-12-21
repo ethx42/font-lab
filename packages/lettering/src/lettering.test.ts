@@ -17,6 +17,7 @@ import { type CounterRead, readCounter, speciesFor, spin } from './organic/silk'
 import { stream } from './rng'
 import { circle } from './brush'
 import { GENES, crossover, genomeFrom, mutate } from './cppn'
+import { CPPN_AMOUNT, LITTER, VARIATION, criaderoProposal, litter, rootGenome, tileComposition } from './breed'
 import { rdField } from './rd'
 import { align, census, hatchMask, inkDistance, inkMask, sceneOf } from '../../../scripts/lettering-cppn'
 
@@ -316,6 +317,66 @@ describe('CPPN genotype (experiment 2)', () => {
     const ph = hatchMask(p), dh = (s: ReturnType<typeof sceneOf>) => inkDistance(ph, hatchMask(align(s, p)))
     expect(median(small.map(dh))).toBeLessThan(median(large.map(dh)) * 0.75)
   }, 90000)
+})
+
+describe('Criadero (interactive selection over the CPPN genome)', () => {
+  const parent = genomeFrom(7), other = genomeFrom(8)
+  const spec = { parents: [parent], generation: 2, seed: 5, sigma: VARIATION.media }
+  const l2 = (a: number[], b: number[]) => Math.hypot(...a.map((w, i) => w - b[i]))
+
+  test('a litter is deterministic per (parents, generation, seed); slot 0 keeps the first parent', () => {
+    const a = litter(spec)
+    expect(a).toHaveLength(LITTER.size)
+    expect(litter(spec)).toEqual(a)
+    expect(a[0]).toEqual(parent)
+    expect(new Set(a.map((g) => g.join())).size).toBe(a.length)
+    expect(litter({ ...spec, seed: 6 }).slice(1)).not.toEqual(a.slice(1))
+    expect(litter({ ...spec, generation: 3 }).slice(1)).not.toEqual(a.slice(1))
+    expect(litter({ ...spec, size: 99 })).toHaveLength(LITTER.max)
+    expect(() => litter({ ...spec, parents: [] })).toThrow()
+    expect(() => litter({ ...spec, parents: [parent, other, parent] })).toThrow()
+    // two parents: with σ 0 every gene of every child comes from one of them
+    const crossed = litter({ ...spec, parents: [parent, other], sigma: 0 })
+    expect(crossed.slice(1).every((g) => g.every((w, i) => w === parent[i] || w === other[i]))).toBe(true)
+    expect(crossed.slice(1).some((g) => g.some((w, i) => w !== parent[i]))).toBe(true)
+  })
+
+  test('σ moves the children monotonically: the same litter, farther from the parent at each level', () => {
+    const [menos, media, mas] = [VARIATION.menos, VARIATION.media, VARIATION.mas].map((sigma) => litter({ ...spec, sigma }).slice(1).map((g) => l2(g, parent)))
+    menos.forEach((d, i) => {
+      expect(d).toBeLessThan(media[i])
+      expect(media[i]).toBeLessThan(mas[i])
+    })
+    // and the render follows: less variation, less ink moved (aligned on the letters, median over the litter)
+    const median = (xs: number[]) => xs.slice().sort((a, b) => a - b)[xs.length >> 1]
+    const p = sceneOf(parent), pm = inkMask(p)
+    const ink = (sigma: number) => median(litter({ ...spec, sigma, size: 5 }).slice(1).map((g) => inkDistance(pm, inkMask(align(sceneOf(g), p)))))
+    expect(ink(VARIATION.menos)).toBeLessThan(ink(VARIATION.mas))
+  }, 90000)
+
+  test('tiles never render reaction-diffusion and switch the CPPN on; without it the piece renders as before', () => {
+    const rd = base({ finish: { kind: 'silver', texture: 'rd' } })
+    const tile = tileComposition(rd, parent)
+    expect(tile.finish.texture).toBe('hatch')
+    expect(tile.style).toMatchObject({ cppn: CPPN_AMOUNT, genome: parent })
+    expect(rd.finish.texture).toBe('rd')
+    expect(tileComposition(base({ style: { cppn: 0.4 } }), parent).style.cppn).toBe(0.4)
+    expect(rootGenome(rd)).toEqual(genomeFrom(rd.seed))
+    expect(rootGenome(base({ style: { genome: other } }))).toEqual(other)
+    // the fast tile of the root genome is the piece with its CPPN switched on, byte for byte
+    expect(svgOf(tileComposition(rd, rootGenome(rd)), true)).toBe(svgOf(base({ style: { cppn: CPPN_AMOUNT } }), true))
+  })
+
+  test('the save patch is a style patch that merges into the tile the designer picked', () => {
+    const c = base({ finish: { kind: 'engrave', texture: 'rd' } })
+    const kid = litter({ parents: [rootGenome(c)], generation: 0, seed: 1, sigma: VARIATION.media })[3]
+    const input = criaderoProposal(c, kid, [{ generation: 0, picks: [3], sigma: VARIATION.media }])
+    expect(Object.keys(input.patch)).toEqual(['style'])
+    expect(input.title).toContain('#4')
+    const merged = mergeComposition(c, input.patch)
+    expect(merged.finish.texture).toBe('rd')
+    expect(svgOf(merged, true)).toBe(svgOf(tileComposition(c, kid), true))
+  })
 })
 
 describe('reaction-diffusion striae (experiment 3)', () => {

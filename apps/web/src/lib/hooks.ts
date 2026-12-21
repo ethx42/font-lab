@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from './store'
 import { fontAt } from './engine'
@@ -23,3 +23,15 @@ export const useFont = (id = 'cur') => {
 
 export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 export const MOD = isMac ? '⌘' : 'Ctrl'
+
+/** Object URL for an SVG string or a blob, revoked when it changes or unmounts. */
+export const useBlobUrl = (data: string | Blob | null, type = 'image/svg+xml') => {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!data) return setUrl(null)
+    const u = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [data, type])
+  return url
+}

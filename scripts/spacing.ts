@@ -114,14 +114,15 @@ for (const [i, f] of before.entries()) {
   rule()
 }
 
-head('Pares problema', 'j (gancho), f (capucha), G, ø/Ø (barra), cifras tabulares (solo se centran, la celda no cambia)')
-const PAIRS = ['nnjnn ojo gj qj jj  nfn fh fl', 'HGH OGO nøn oøo HØH H1H 171']
+head('Pares problema', 'j (gancho), f (capucha), G, ø/Ø (barra), cifras tabulares (la celda no cambia: solo se mueve la tinta dentro de ella)')
+const PAIRS = ['nnjnn ojo gj qj jj  nfn fh fl', 'HGH OGO nøn oøo HØH H1H', '0101 0303 1171 2013 1977']
 for (const [i, f] of before.entries()) {
   for (const s of PAIRS) pair(f.font, solved[i].font, s, 54, f.name)
   rule()
 }
 
-head('Deltas de percepción', `blanco percibido del lado frente a los pares de control (sin kerning → con kerning), z robusto; atípico |z| ≥ ${OUTLIER_Z}`)
+const cal = sol.masters[0]?.calibration
+head('Deltas de percepción', `blanco percibido del lado frente a ${cal ? `su objetivo calibrado (${cal}: lados rectos y redondos como su control n o / H O, abiertos más blancos)` : 'los pares de control'} (sin kerning → con kerning), z robusto; atípico |z| ≥ ${OUTLIER_Z}${cal ? ' frente al objetivo y frente a los pares de control' : ''}`)
 y += 14
 const colW = (W - 2 * PAD - 330) / sol.masters.length
 const row = (cells: string[], bold = false, fill = '#222') => {
@@ -134,7 +135,7 @@ row(['lado', 'movimiento', ...sol.masters.map((m) => `${m.id} (control ±${m.spr
 const side = (s: SideSolution) =>
   row([
     label(s),
-    s.status === 'blocked' ? `bloqueado (pide ${Math.round(s.solved)} u)` : `${s.side === 'left' ? 'lsb' : 'rsb'} ${s.delta}${s.delta !== Math.round(s.solved) ? ` de ${Math.round(s.solved)} u` : ' u'}`,
+    s.status === 'blocked' ? `bloqueado (pide ${Math.round(s.solved)} u)` : `${s.side === 'left' ? 'lsb' : 'rsb'} ${s.delta}${(s.centred ? !!s.limitPair : s.delta !== Math.round(s.solved)) ? ` de ${Math.round(s.solved)} u` : ' u'}`,
     ...s.perMaster.map((m, i) => {
       const a = s.after[i]
       return a ? `${pct(m.dev)} → ${pct(a.dev)}  (${pct(m.devKerned)} → ${pct(a.devKerned)})  resto ${a.residual > 0 ? '+' : ''}${Math.round(a.residual)} u` : `${pct(m.dev)} (${pct(m.devKerned)}) z ${m.z}`
@@ -156,7 +157,7 @@ if (sol.centring.length) {
   const offs = sol.centring.filter((c) => c.perMaster.some((m) => Math.abs(m.offset ?? 0) >= 5))
   parts.push(text(PAD + 330, y, offs.map((c) => `${c.char} ${c.perMaster.map((m) => (m.offset === null ? '—' : Math.round(m.offset))).join('/')} u`).join('   '), 12, '#222'))
   y += 17
-  parts.push(text(PAD, y, 'Unidades para mover la tinta a la derecha dentro de la celda fija. El motor centra la caja de tinta e ignora lsb/rsb en estas cifras, así que el solver solo lo informa.', 11, '#777'))
+  parts.push(text(PAD, y, 'Unidades para mover la tinta a la derecha dentro de la celda fija. Pasada la banda muerta, el solver lo propone como lsb +o / rsb −o: el avance no cambia, el motor solo mueve la tinta.', 11, '#777'))
   y += 16
 }
 

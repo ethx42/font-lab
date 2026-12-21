@@ -195,6 +195,7 @@ type LibraryModule = {
 
 **Fase 4: la vida para todos.**
 - **Qué:** MAP-Elites en `generate_variations`, el «Criadero» (selección interactiva) en el dashboard empezando por sans, el contrato `LibraryModule` y la mano de Noordzij como diales.
+- **Cambio de orden: el Criadero empieza por el lettering, no por sans.** La CPPN del lettering es hoy el único genotipo con localidad comprobada (experimento 2: σ 0,03–0,05 mueve un 4–7 % de la tinta, σ 0,8 equivale a un genoma nuevo); en sans esa localidad no se ha medido todavía, y criar sin ella es tirar dados.
 
 **En curso:** pruebas A (campo de contraformas) y B (ruido) en Espina y lettering, y la nueva taxonomía de telarañas. Todo detrás de opciones apagadas.
 
@@ -204,6 +205,24 @@ type LibraryModule = {
 - **Homogeneización.** Si todas las familias se optimizan hacia el mismo «color ideal», pierden voz. Por eso los objetivos son por familia y el diseñador fija los descriptores.
 - **Coste de cómputo.** El raster y el desenfoque son baratos; CMA-ES y MAP-Elites no. Van en worker o fuera de línea, con caché.
 - **Deriva entre motores de JavaScript.** Se mitiga con cuantización e iteraciones fijas.
+
+## 8. Resultado: espaciado calibrado (2026-12-21)
+
+**Cifras tabulares.**
+- Antes el motor centraba la tinta de las cifras tabulares e ignoraba lsb/rsb. Ahora la celda no cambia, pero la tinta se mueve (lsbΔ − rsbΔ)/2. Sin deltas, la salida es idéntica byte a byte en los 7 proyectos.
+- El solver lo trata como un solo grado de libertad: propone lsb +o y rsb −o, nunca dos lados sueltos. Solo propone si o supera la banda muerta y el 9 % del blanco de 00 (el percentil 95 de lo que dejan las cifras de Source Sans 3, Plex y Noto).
+- En `demo`, el 1 se mueve −44 u y el 3 −17 u. El 1 queda equilibrado (+84 % / +30 % → +57 % / +57 % frente a 00 en Regular), pero su exceso total no baja: es la celda. El 7 no se mueve (−6 u). Para quitar ese blanco hace falta `pnum` o cambiar la forma, no espaciado.
+- Afecta también a deco, que centra sus cifras igual: Órbita (1, 3, 4), Prisma (1, 4) y Sigilo (1) reciben propuestas de recentrado. El umbral salió de fuentes sans.
+
+**Calibración con espaciado profesional.**
+- Fuentes de ajuste: IBM Plex Sans 3.201, Inter 4.001, Noto Sans 2.015 y Work Sans 2.012, en 400 y 700. Source Sans 3 (3.052) queda fuera para probar. Solo se guardan los coeficientes (`packages/engine/src/spacing/calibration.ts`) y las medidas de blanco de la prueba (3,8 KB); ninguna fuente entra al repo.
+- El modelo es mínimo. Los lados rectos y redondos se espacian como su propio control (n/H, o/O): es aritmética, no aprendizaje, porque en las fuentes profesionales OO suele ser más suelto que HH. Las clases con sesgo del mismo signo en todas las fuentes reciben un desplazamiento: mayúsculas abiertas +14,8 u, minúsculas abiertas +9,5 u, minúsculas rectas −1,6 u. Las diagonales quedan como estaban porque su sesgo cambia de signo según la fuente (de −26 a +15 u).
+- Prueba nula en Source Sans 3, fuera del ajuste: MAE de 5,24 → 3,81 u en Regular y de 6,55 → 4,59 u en Bold. Las cinco familias mejoran al dejarlas fuera por turno (detalle en la lámina). Ninguna tabla por clase baja de unos 3,5 u.
+- Las mayúsculas abiertas pierden su sesgo (−18 → −3 u). Las minúsculas abiertas se pasan en Source Sans (−4 → +5 u).
+- Con la calibración, un lado solo se propone si es atípico para el ojo y también frente a lo que hacen los profesionales. En Source Sans las propuestas bajan de 5 a 0, pero esta regla se eligió mirando esa fuente: no es una prueba ciega.
+- Alcance: activa por defecto solo en `sans`. Fractura, elástica, deco y orgánica siguen con blanco puro (riesgo de homogeneización, §7). Se puede pedir en otra librería con `calibrated: true`.
+- Regresiones: `cubierta` 0 propuestas; `quebrada` 24 lados, idéntico; en `demo` la G sigue corregida (−49 → −56 u, igual que la H) y la j sigue en −79 u (su gancho es un problema de forma).
+- Láminas: `espaciado-calibrado.png`, `espaciado-demo.png`, `espaciado-quebrada.png`, `espaciado-orbita-display.png`.
 
 ## 9. Revisión adversarial: «autómatas celulares, redes neuronales y neuroevolución no resuelven ningún problema que tengamos»
 

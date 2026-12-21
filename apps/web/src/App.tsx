@@ -89,6 +89,7 @@ export const App = () => {
   const leftOpen = useStore((s) => s.leftOpen)
   const agentOpen = useStore((s) => s.agentOpen)
   const mode = useStore((s) => s.mode)
+  const booted = useStore((s) => s.booted)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
@@ -99,6 +100,15 @@ export const App = () => {
     return () => stops.forEach((f) => f())
   }, [])
   useGlobalKeys()
+  // while (re)connecting, the store still holds the default project: never flash it as if it were the designer's
+  if (!booted)
+    return (
+      <div className="boot" role="status" aria-label="Conectando con el laboratorio">
+        <div className="skel" style={{ height: 32 }} />
+        <div className="skel" />
+        <span className="muted">Conectando con el laboratorio…</span>
+      </div>
+    )
   return (
     <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
       <TopBar />

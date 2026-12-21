@@ -4,6 +4,7 @@
  *   bun scripts/lettering-cppn.ts sheet [out.png]          parent + 8 children at small σ + 4 at large σ (+ seed+1)
  *   bun scripts/lettering-cppn.ts breed <dir> [i …]        selection loop: no indices = a fresh litter of 8; with the
  *                                                          indices chosen from the last litter, breed the next one
+ *                                                          (the dashboard's Criadero breeds with the same offspring())
  *   bun scripts/lettering-cppn.ts simulate [gens] [σ]      proxy for convergence: a synthetic chooser picks the children
  *                                                          closest to a hidden target render
  *   bun scripts/lettering-cppn.ts locality                 Δink and ornament changes by σ, against seed+1
@@ -11,8 +12,8 @@
 import { join, resolve } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { Resvg } from '@resvg/resvg-js'
-import { compose, newComposition, organicSource, renderSvg, type CompositionInput, type Scene } from '@lab/lettering'
-import { crossover, genomeFrom, mutate, type Genome } from '../packages/lettering/src/cppn'
+import { compose, newComposition, offspring, organicSource, renderSvg, type CompositionInput, type Scene } from '@lab/lettering'
+import { genomeFrom, mutate, type Genome } from '../packages/lettering/src/cppn'
 import { hatchLines } from '../packages/lettering/src/render'
 import { PIECES } from './lettering'
 
@@ -135,10 +136,8 @@ const runBreed = async (dir: string, chosen: number[]) => {
       return prev.population[i]
     })
     // the first pick survives as child 0; the rest are its mutants, or crosses of the picks then mutated
-    population = [parents[0], ...Array.from({ length: 7 }, (_, i) => {
-      const base = parents.length > 1 ? crossover(parents[i % parents.length], parents[(i + 1) % parents.length], gen * 100 + i) : parents[0]
-      return mutate(base, i < 4 ? SIGMA.small : SIGMA.small * 2.5, gen * 100 + i)
-    })]
+    population = [parents[0], ...Array.from({ length: 7 }, (_, i) =>
+      offspring(parents.length > 1 ? [parents[i % parents.length], parents[(i + 1) % parents.length]] : parents, i < 4 ? SIGMA.small : SIGMA.small * 2.5, gen * 100 + i))]
   }
   const state: State = { generation: gen, population, history: [...(prev?.history ?? []), ...(prev && chosen.length ? [{ generation: prev.generation, chosen }] : [])] }
   await Bun.write(file, JSON.stringify(state))
@@ -184,7 +183,7 @@ const runSimulate = async (generations: number, sigma = SIGMA.small) => {
       const trace = [scored[0].d]
       for (let gen = 1; gen <= generations; gen++) {
         const parents = scored.slice(0, 2).map((s) => s.g)
-        const population = [parents[0], ...Array.from({ length: 7 }, (_, i) => mutate(crossover(parents[i % 2], parents[(i + 1) % 2], gen * 100 + i), i < 4 ? sigma : sigma * 2.5, gen * 100 + i))]
+        const population = [parents[0], ...Array.from({ length: 7 }, (_, i) => offspring([parents[i % 2], parents[(i + 1) % 2]], i < 4 ? sigma : sigma * 2.5, gen * 100 + i))]
         scored = population.map((g) => ({ g, d: dist(sceneOf(g)) })).sort((a, b) => a.d - b.d)
         trace.push(scored[0].d)
       }

@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isSafeSvg, type Composition } from '@lab/lettering'
+import { VARIATION, compose, criaderoProposal, isSafeSvg, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
 import { createApp } from '../app'
 import { createLab } from '../lab'
 import { rasterWidth } from './raster'
+import { LETTERING_TOOL_SPECS } from './specs'
 
 let root: string
 let lab: ReturnType<typeof createLab>
@@ -131,6 +132,24 @@ describe('lettering tools', () => {
     expect(served.status).toBe(200)
     expect(served.headers.get('content-security-policy')).toContain("script-src 'none'")
     expect(isSafeSvg(await served.text())).toBe(true)
+  })
+
+  test('Criadero save: the kept genome lands as an open proposal (nothing saved) that renders as its tile', async () => {
+    await req('/api/projects/demo/lettering/brood', { method: 'PUT', json: { composition: comp({ name: 'brood', seed: 4 }), message: 'Base' } })
+    const before: Composition = await (await req('/api/projects/demo/lettering/brood')).json()
+    const kid = litter({ parents: [rootGenome(before)], generation: 1, seed: 1, sigma: VARIATION.media })[2]
+    const input = criaderoProposal(before, kid, [{ generation: 0, picks: [0], sigma: VARIATION.media }, { generation: 1, picks: [2], sigma: VARIATION.media }])
+    expect(LETTERING_TOOL_SPECS.compose_lettering.input.safeParse(input).success).toBe(true)
+    const r = await req('/api/tools/compose_lettering', { json: { projectId: 'demo', input, mode: 'propose', author: 'designer' } })
+    expect(r.status).toBe(200)
+    const { data } = await r.json()
+    const open = await (await req('/api/projects/demo/lettering/proposals?status=open')).json()
+    const p = open.find((x: { id: string }) => x.id === data.proposalId)
+    expect(p).toMatchObject({ name: 'brood', author: 'designer', title: input.title })
+    expect(p.composition.style).toMatchObject({ cppn: 0.8, genome: kid })
+    expect((await (await req('/api/projects/demo/lettering/brood')).json()).rev).toBe(before.rev)
+    const fast = (c: Composition) => renderSvg(compose(c, organicSource()), { finish: c.finish, fast: true })
+    expect(fast(p.composition)).toBe(fast(tileComposition(before, kid)))
   })
 
   test('tool list exposes the lettering tools with JSON schemas', async () => {

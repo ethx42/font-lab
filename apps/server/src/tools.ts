@@ -188,9 +188,9 @@ const impl: Impl = {
       kerning: { manual, auto, strength },
     }),
 
-  solve_spacing: async (ctx, { groups, masters, all, dryRun }) => {
+  solve_spacing: async (ctx, { groups, masters, all, calibrated, dryRun }) => {
     const p = await ctx.lab.store.get(ctx.projectId)
-    const sol = engine.solveSpacing(p, { masters, all })
+    const sol = engine.solveSpacing(p, { masters, all, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
     const unknown = (groups ?? []).filter((id) => !sol.groups.some((g) => g.id === id))
     if (unknown.length) throw badRequest(`no spacing group ${unknown.join(', ')} (have: ${sol.groups.map((g) => g.id).join(', ') || 'none'})`)
     const chosen = sol.groups.filter((g) => !groups?.length || groups.includes(g.id))
@@ -198,11 +198,12 @@ const impl: Impl = {
     if (!dryRun) for (const g of chosen) proposals.push({ group: g.id, result: await commit(ctx, g.title, g.rationale, { glyphEdits: g.edits }) })
     const side = (s: engine.SideSolution) => `${s.side === 'left' ? '|' : ''}${s.char}${s.side === 'right' ? '|' : ''}`
     const lines = [
+      `Targets: ${sol.masters[0]?.calibration ? `calibrated on professional spacing (${sol.masters[0].calibration})` : 'pure white equalisation (no calibration)'}.`,
       `Masters: ${sol.masters.map((m) => `${m.id} (white x ${m.target.x} ±${m.spread.x} u, caps ${m.target.cap} ±${m.spread.cap} u${m.votes ? '' : `; not voting, control noise ${m.noise === null ? 'blind' : `${Math.round(m.noise * 100)} %`}`})`).join(', ')}.`,
       `${sol.sides.length} sides measured: ${sol.sides.filter((s) => s.status === 'proposed').length} proposed, ${sol.blocked.length} blocked, ${sol.sides.filter((s) => s.status === 'within-deadband').length} within the control spread, ${sol.sides.filter((s) => s.status === 'not-outlier').length} not outliers.`,
       ...chosen.map((g) => `\n[${g.id}] ${g.title}${dryRun ? '' : ` → ${proposals.find((x) => x.group === g.id)?.result.text}`}\n${g.rationale}`),
       sol.blocked.length ? `\nBlocked (the full-height clearance leaves less than the control spread to move): ${sol.blocked.map((s) => `${side(s)} needs ${s.solved} u, stopped by ${s.limitPair}`).join('; ')}.` : '',
-      sol.centring.length ? `\nTabular figures keep their cell and the engine centres their ink, so sidebearing deltas don't apply. Optical centring offsets (units to move the ink right): ${sol.centring.map((c) => `${c.char} ${c.perMaster.map((m) => m.offset).join('/')}`).join(', ')}.` : '',
+      sol.centring.length ? `\nTabular figures keep their cell: a centring proposal moves only the ink (lsb +o, rsb −o, the advance stays). Optical centring offsets measured (units to move the ink right): ${sol.centring.map((c) => `${c.char} ${c.perMaster.map((m) => m.offset).join('/')}`).join(', ')}.` : '',
     ]
     return {
       text: lines.filter(Boolean).join('\n'),

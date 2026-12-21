@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, rejectLetteringProposal } from '../lib/lettering'
+import { useCriadero } from '../lib/criadero'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
 import * as Ic from './Icons'
@@ -46,6 +47,7 @@ export const LetteringInspector = () => {
   const saving = useLettering((s) => s.saving)
   const error = useLettering((s) => s.error)
   const preview = useLettering((s) => !!s.previewProposal)
+  const criadero = useCriadero((s) => s.open) && !preview
   return (
     <aside className="inspector" aria-label="Inspector de lettering">
       <div className="insp-head">
@@ -53,11 +55,11 @@ export const LetteringInspector = () => {
           <strong>Lettering</strong>
           <span className="muted">{working ? `${working.name} · ${saving ? 'guardando…' : dirty ? 'sin guardar' : `rev ${saved}`}` : ''}</span>
         </div>
-        <div className="insp-note">{error ? <span style={{ color: 'var(--red)' }}>{error}</span> : preview ? <>Viendo una <b>propuesta</b>; los controles se activan al salir.</> : <>Clic en una letra para elegirla, arrastra para moverla. <b>R</b> otra semilla.</>}</div>
+        <div className="insp-note">{error ? <span style={{ color: 'var(--red)' }}>{error}</span> : preview ? <>Viendo una <b>propuesta</b>; los controles se activan al salir.</> : criadero ? <>En el <b>Criadero</b>: eliges crías en el lienzo; los controles vuelven al salir. Lo que guardes aparece aquí como propuesta.</> : <>Clic en una letra para elegirla, arrastra para moverla. <b>R</b> otra semilla, <b>C</b> Criadero.</>}</div>
       </div>
       <div className="scroll">
         <Proposals />
-        {comp && !preview && <Controls comp={comp} />}
+        {comp && !preview && !criadero && <Controls comp={comp} />}
       </div>
     </aside>
   )

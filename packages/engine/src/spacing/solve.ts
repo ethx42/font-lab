@@ -3,6 +3,7 @@ import { buildForChecks } from '../checks'
 import type { Side as SideKind } from '../glyphs/types'
 import { type GlyphEdit, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
 import { resolve } from '../params'
+import { type ControlSides, SPACING_CALIBRATION, type SpacingCalibration, calibratedTarget } from './calibration'
 import { type Band, OUTLIER_Z, type PerceptFont, UNRELIABLE_NOISE, type ViewingId, type WhiteMeter, fontForMaster, gridFor, measureBody, rasterize, robustZ, whiteMeter } from '../perception'
 
 /**
@@ -10,13 +11,24 @@ import { type Band, OUTLIER_Z, type PerceptFont, UNRELIABLE_NOISE, type ViewingI
  * perceived white of its band's control pairs (nn oo / HH OO / 00), measured on every master: one delta serves all
  * masters, so the joint optimum weighs each master by its own control spread. Sides of one kerning class are tied
  * by weak springs (Gauss–Seidel relaxation), so a class moves together. The controls are the designer's yardstick
- * and never move; tabular figures keep their cell and are only centred. Only perceptual outliers (|z| ≥ 3.5, the
+ * and never move; tabular figures keep their cell, so their two sides share one degree of freedom: the ink's offset in
+ * the cell (lsb +o, rsb −o, which the build honours exactly). With a calibration (calibration.ts, sans by default)
+ * each side kind aims at the white it gets in professionally spaced fonts instead, and a side must be unusual both
+ * against that and to the eye. Only perceptual outliers (|z| ≥ 3.5, the
  * report's rule) that move more than the control spread are proposed, grouped by side kind. Masters whose controls
  * are blind or noisier than UNRELIABLE_NOISE don't vote. The band cannot see hooks and hoods, so a move may never
  * bring a pair with a basic letter of its case closer than MIN_GAP × the control white over the full height once
  * autoKern has reacted (or closer at all when it already was), on any master: such a move is cut back or blocked.
  */
-export type SpacingOpts = { ppem?: number; viewing?: ViewingId; masters?: string[]; /** propose every side past the dead band, not only outliers */ all?: boolean }
+export type SpacingOpts = {
+  ppem?: number
+  viewing?: ViewingId
+  masters?: string[]
+  /** propose every side past the dead band, not only outliers */
+  all?: boolean
+  /** targets learned from professional spacing; default: the library's (SPACING_CALIBRATION), null = pure white equalisation */
+  calibration?: SpacingCalibration | null
+}
 
 type SideName = 'left' | 'right'
 export type SideSolution = {
@@ -26,7 +38,8 @@ export type SideSolution = {
   band: Band
   kind: SideKind | 'overhang'
   /** before the move: white and deviation (raw: sidebearings alone; kerned: with autoKern), ideal delta on this master */
-  perMaster: { master: string; white: number; target: number; dev: number; devKerned: number; z: number; ideal: number }[]
+  /** z: robust z of dev among all sides; zBand: the same against the band's control white (= z without a calibration) */
+  perMaster: { master: string; white: number; target: number; dev: number; devKerned: number; z: number; zBand: number; ideal: number }[]
   /** joint optimum (units), before gating */
   solved: number
   /** proposed delta (0 = left alone) */
@@ -38,11 +51,19 @@ export type SideSolution = {
   after: { master: string; dev: number; devKerned: number; residual: number }[]
   /** pairs still closer than allowed in that build (only when the cut-back did not settle) */
   clashes: string[]
+  /** a glyph centred in a fixed cell (tabular figure): its sides move together, delta right = −delta left */
+  centred: boolean
 }
 export type SpacingGroup = { id: string; title: string; glyphs: string[]; edits: Record<string, GlyphEdit>; rationale: string; sides: SideSolution[] }
-export type SpacingCandidate = { name: string; kl?: string; kr?: string; left: SideKind; right: SideKind }
+export type SpacingCandidate = { name: string; kl?: string; kr?: string; left: SideKind; right: SideKind; centred?: boolean }
 
 const ANCHORS = new Set(['n', 'o', 'H', 'O', '0'])
+/**
+ * Smallest centring move proposed for a tabular figure, × the 00 white: the 95th percentile of the offsets the solver
+ * finds in professional tabular figures (Source Sans 3, IBM Plex Sans, Noto Sans at 400 and 700: 54 figures, median 0.027,
+ * max 0.167). Designers do not centre figures by white alone; past this the figure is off-centre by any standard.
+ */
+export const CENTRING_TOL = 0.09
 /** Closest full-height approach a move may leave, × the band's control white. Source Sans 3: 0.5 % of its lowercase pairs come closer (r's arm 0.13; gj 0.18). */
 export const MIN_GAP = 0.15
 /** Coupling of the sides of one kerning class, relative to each side's own spring. */
@@ -51,7 +72,9 @@ const bandOfCategory = (cat: string): Band | null => (cat === 'lower' ? 'x' : ca
 const r1 = (v: number) => Math.round(v * 10) / 10
 const r3 = (v: number) => Math.round(v * 1000) / 1000
 
-type Ctx = { id: string; font: PerceptFont; meter: WhiteMeter; target: Record<Band, number>; spread: Record<Band, number>; noise: number | null }
+type Ctx = { id: string; font: PerceptFont; meter: WhiteMeter; target: Record<Band, number>; spread: Record<Band, number>; noise: number | null; cal: SpacingCalibration | null; follow: Record<'x' | 'cap', ControlSides> | null }
+
+const CONTROL_OF = { x: { stem: 'n', round: 'o' }, cap: { stem: 'H', round: 'O' } } as const
 
 const ctxOf = (id: string, font: PerceptFont, opts: SpacingOpts & { body?: boolean }): Ctx => {
   const meter = whiteMeter(font, { ppem: opts.ppem, viewing: opts.viewing, body: opts.body })
@@ -62,7 +85,21 @@ const ctxOf = (id: string, font: PerceptFont, opts: SpacingOpts & { body?: boole
   // one figure control: figures share the capitals' tolerance
   spread.fig = spread.cap
   const noise = meter.blind ? null : Math.max(0, ...devs(['nn', 'oo'], meter.refs.x.kerned, true).map((d) => d / meter.refs.x.kerned), ...devs(['HH', 'OO'], meter.refs.cap.kerned, true).map((d) => d / meter.refs.cap.kerned))
-  return { id, font, meter, target, spread, noise }
+  const cal = opts.calibration ?? null
+  const own = (band: 'x' | 'cap', kind: 'stem' | 'round'): Record<SideName, number | null> => {
+    const g = meter.glyph(CONTROL_OF[band][kind])
+    return { left: g ? meter.side(g, 'left', band, false) : null, right: g ? meter.side(g, 'right', band, false) : null }
+  }
+  const follow = cal ? { x: { stem: own('x', 'stem'), round: own('x', 'round') }, cap: { stem: own('cap', 'stem'), round: own('cap', 'round') } } : null
+  return { id, font, meter, target, spread, noise, cal, follow }
+}
+/** The white a side should make: its band's control white, or with a calibration the white of its kind in professional spacing. */
+const targetOf = (c: Ctx, s: { band: Band; kind: SideKind | 'overhang'; side: SideName }) =>
+  calibratedTarget(c.cal, s, c.target[s.band], s.band === 'fig' ? null : (c.follow?.[s.band] ?? null))
+/** The same target with kerning (the band's kerned control white, scaled alike). */
+const kernedTargetOf = (c: Ctx, s: { band: Band; kind: SideKind | 'overhang'; side: SideName }) => {
+  const t = targetOf(c, s)
+  return t === c.target[s.band] ? c.meter.refs[s.band].kerned : (t * c.meter.refs[s.band].kerned) / c.target[s.band]
 }
 const votes = (c: Ctx) => c.noise !== null && c.noise < UNRELIABLE_NOISE
 
@@ -135,20 +172,25 @@ const balanceSides = (ctxs: Ctx[], di: number, cands: SpacingCandidate[], opts: 
     if (band === 'fig' && !(dctx.target.fig >= 1)) continue
     const over = overhangs(g, dctx.meter.bands[band])
     for (const side of ['left', 'right'] as const) {
+      const kind = over[side] ? 'overhang' : cand[side]
       const perMaster = ctxs.map((c) => {
         const G = c.font.byName.get(g.name)
-        const r = G ? idealDelta(c.meter, G, side, band, c.target[band]) : null
+        const t = targetOf(c, { band, kind, side })
+        const r = G ? idealDelta(c.meter, G, side, band, t) : null
         const k = G ? c.meter.side(G, side, band, true) : null
-        return r && k !== null && { master: c.id, white: r.white, target: c.target[band], dev: r.white / c.target[band] - 1, devKerned: k / c.meter.refs[band].kerned - 1, z: 0, ideal: r.ideal }
+        return r && k !== null && { master: c.id, white: r.white, target: t, dev: r.white / t - 1, devKerned: k / kernedTargetOf(c, { band, kind, side }) - 1, z: 0, zBand: 0, ideal: r.ideal }
       })
       if (perMaster.some((m) => !m)) continue
-      sides.push({ glyph: g.name, char: String.fromCodePoint(g.unicode), side, band, kind: over[side] ? 'overhang' : cand[side], perMaster: perMaster as SideSolution['perMaster'], solved: 0, delta: 0, status: 'not-outlier', limitPair: null, after: [], clashes: [] })
+      sides.push({ glyph: g.name, char: String.fromCodePoint(g.unicode), side, band, kind, perMaster: perMaster as SideSolution['perMaster'], solved: 0, delta: 0, status: 'not-outlier', limitPair: null, after: [], clashes: [], centred: !!cand.centred })
     }
+    // a centred glyph needs both sides
+    if (cand.centred && sides.at(-1)?.glyph === g.name && sides.at(-2)?.glyph !== g.name) sides.pop()
   }
-  // per master, how unusual each side's white is among all sides (the perception report's rule, raw white)
-  ctxs.forEach((_, mi) => {
-    const z = robustZ(sides.map((s) => s.perMaster[mi].dev))
-    sides.forEach((s, i) => (s.perMaster[mi].z = Math.round(z[i] * 100) / 100))
+  // per master, how unusual each side's white is among all sides (the perception report's rule, raw white); a cell's white is not a spacing choice
+  const ranked = sides.filter((s) => !s.centred)
+  ctxs.forEach((c, mi) => {
+    const z = robustZ(ranked.map((s) => s.perMaster[mi].dev)), zb = robustZ(ranked.map((s) => s.perMaster[mi].white / c.target[s.band] - 1))
+    ranked.forEach((s, i) => ((s.perMaster[mi].z = Math.round(z[i] * 100) / 100), (s.perMaster[mi].zBand = Math.round(zb[i] * 100) / 100)))
   })
 
   // springs: each master pulls toward its ideal with stiffness 1/σ² (σ = its control spread), classes tie their sides
@@ -158,7 +200,7 @@ const balanceSides = (ctxs: Ctx[], di: number, cands: SpacingCandidate[], opts: 
   const byName = new Map(cands.map((c) => [c.name, c]))
   const classOf = (s: SideSolution) => {
     const k = s.side === 'left' ? byName.get(s.glyph)?.kl : byName.get(s.glyph)?.kr
-    return k ? `${s.side}:${k}` : null
+    return k && !s.centred ? `${s.side}:${k}` : null
   }
   const peers = sides.map((s) => {
     const k = classOf(s)
@@ -176,17 +218,28 @@ const balanceSides = (ctxs: Ctx[], di: number, cands: SpacingCandidate[], opts: 
     })
     if (change < 0.1) break
   }
+  // a centred glyph moves its ink, not its cell: the least-squares compromise of its two ideals (lsb +o, rsb −o)
+  sides.forEach((s, i) => {
+    if (!s.centred || s.side !== 'left') return
+    const o = (x[i] - x[i + 1]) / 2
+    ;(x[i] = o), (x[i + 1] = -o)
+  })
 
-  // gate: a perceptual outlier on some master, moving more than the control spread of its band
+  // gate: a perceptual outlier on some master (any centring past the dead band), moving more than the control spread of its band
   for (const [i, s] of sides.entries()) {
     s.solved = r1(x[i])
-    const outlier = s.perMaster.some((m) => Math.abs(m.z) >= OUTLIER_Z)
-    s.status = Math.abs(s.solved) < deadband(ctxs, s.band) ? 'within-deadband' : outlier || opts.all ? 'proposed' : 'not-outlier'
-    s.delta = s.status === 'proposed' ? Math.round(s.solved) : 0
+    // with a calibration a side must be unusual both to the eye (the report's rule) and against what professionals do
+    const outlier = s.perMaster.some((m) => Math.abs(m.z) >= OUTLIER_Z) && s.perMaster.some((m) => Math.abs(m.zBand) >= OUTLIER_Z)
+    s.status = s.centred && s.side === 'right' ? sides[i - 1].status : Math.abs(s.solved) < minMove(ctxs, s) ? 'within-deadband' : outlier || opts.all || s.centred ? 'proposed' : 'not-outlier'
+    s.delta = s.status !== 'proposed' ? 0 : s.centred && s.side === 'right' ? -sides[i - 1].delta : Math.round(s.solved)
   }
   return sides
 }
+/** The opposite side of a centred glyph (its sides sit next to each other). */
+const twinOf = (sides: SideSolution[], s: SideSolution) => sides[sides.indexOf(s) + (s.side === 'left' ? 1 : -1)]
 const deadband = (ctxs: Ctx[], band: Band) => Math.max(2, ...ctxs.map((c) => c.spread[band]))
+/** Below this a move is not worth proposing: the control spread, and for a figure centred in its cell also CENTRING_TOL. */
+const minMove = (ctxs: Ctx[], s: SideSolution) => Math.max(deadband(ctxs, s.band), s.centred ? (CENTRING_TOL * ctxs.reduce((a, c) => a + c.target.fig, 0)) / ctxs.length : 0)
 const mastersOut = (ctxs: Ctx[]) =>
   ctxs.map((c) => ({
     id: c.id,
@@ -195,14 +248,19 @@ const mastersOut = (ctxs: Ctx[]) =>
     noise: c.noise === null ? null : r3(c.noise),
     votes: votes(c),
     body: c.meter.body,
+    calibration: c.cal?.id ?? null,
   }))
 
-/** The same balance on bare fonts (e.g. a professionally spaced reference): nothing is built or moved, sides only. */
-export const balanceFonts = (fonts: { id: string; font: PerceptFont }[], opts: SpacingOpts & { body?: boolean } = {}) => {
+/**
+ * The same balance on bare fonts (e.g. a professionally spaced reference): nothing is built or moved, sides only.
+ * `kinds`: side kinds by character (default none); tabular figures are centred in their cell.
+ */
+export const balanceFonts = (fonts: { id: string; font: PerceptFont }[], opts: SpacingOpts & { body?: boolean; kinds?: Record<string, { left: SideKind; right: SideKind }> } = {}) => {
   const all = fonts.map((f) => ctxOf(f.id, f.font, opts))
   const ctxs = all.filter(votes)
   if (!ctxs.length) return { masters: mastersOut(all), sides: [] as SideSolution[] }
-  const cands = ctxs[0].font.glyphs.filter((g) => !(g.category === 'figure' && ctxs[0].meter.tabular)).map((g): SpacingCandidate => ({ name: g.name, left: 'none', right: 'none' }))
+  const kindOf = (g: Glyph) => (g.unicode === null ? undefined : opts.kinds?.[String.fromCodePoint(g.unicode)])
+  const cands = ctxs[0].font.glyphs.map((g): SpacingCandidate => ({ name: g.name, left: kindOf(g)?.left ?? 'none', right: kindOf(g)?.right ?? 'none', centred: g.category === 'figure' && ctxs[0].meter.tabular }))
   return { masters: mastersOut(all), sides: balanceSides(ctxs, 0, cands, opts) }
 }
 
@@ -210,7 +268,9 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const masters = opts.masters?.length ? p.masters.filter((m) => opts.masters!.includes(m.id)) : p.masters
   if (!masters.length) throw new Error(`no master among ${opts.masters?.join(', ')}`)
   const body = measureBody(p)
-  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, b), { ...opts, body }))
+  // calibrated targets only for the libraries opted in, unless the caller asks
+  const calibration = opts.calibration === undefined ? (SPACING_CALIBRATION[p.library ?? 'sans'] ?? null) : opts.calibration
+  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, b), { ...opts, calibration, body }))
   const all = build({})
   // masters whose controls show no reliable white don't vote (they still have to clear every pair)
   const voting = all.map((c, i) => (votes(c) ? i : -1)).filter((i) => i >= 0)
@@ -225,7 +285,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const empty = { masters: mastersOut(all), tabular: dctx.meter.tabular, sides: [] as SideSolution[], centring: [] as { glyph: string; char: string; perMaster: { master: string; offset: number | null }[] }[], groups: [] as SpacingGroup[], blocked: [] as SideSolution[] }
   if (!ctxs.length) return empty
 
-  // the letters and figures that own their spacing (composites follow their base); tabular figures only get centred
+  // the letters and figures that own their spacing (composites follow their base); tabular figures move only their ink
   const own = dctx.font.glyphs.filter((g) => {
     const d = defByName.get(g.name)
     return d && !d.base && g.unicode !== null && bandOfCategory(g.category) && g.contours.length > 0
@@ -245,9 +305,9 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
         return { master: c.id, offset: l !== null && r !== null ? r1((r - l) / 2) : null }
       }),
     }))
-  const cands = own.filter((g) => !fixed(g)).map((g): SpacingCandidate => {
+  const cands = own.map((g): SpacingCandidate => {
     const d = defByName.get(g.name)!, dr = drawn(g.name)
-    return { name: g.name, kl: d.kl, kr: d.kr, left: dr.left, right: dr.right }
+    return { name: g.name, kl: d.kl, kr: d.kr, left: dr.left, right: dr.right, centred: fixed(g) }
   })
   const sides = balanceSides(ctxs, ctxs.indexOf(dctx), cands, opts)
 
@@ -300,7 +360,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
       changed = true
       t.s.limitPair = worst.pair
       t.s.delta = Math.min(0, t.s.delta + Math.ceil(worst.short))
-      if (Math.abs(t.s.delta) < deadband(ctxs, t.s.band)) (t.s.status = 'blocked'), (t.s.delta = 0)
+      if (Math.abs(t.s.delta) < minMove(ctxs, t.s)) (t.s.status = 'blocked'), (t.s.delta = 0)
     }
     // a glyph too loose on both sides keeps its ink centred in its cell: both sides keep the same share of their move
     for (const t of tightening) {
@@ -312,7 +372,15 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
       changed = true
       t.s.delta = next
       t.s.limitPair = `${twin.s.limitPair} (other side)`
-      if (Math.abs(next) < deadband(ctxs, t.s.band)) (t.s.status = 'blocked'), (t.s.delta = 0)
+      if (Math.abs(next) < minMove(ctxs, t.s)) (t.s.status = 'blocked'), (t.s.delta = 0)
+    }
+    // a centred glyph's loosened side gives back what its tightened side was cut back
+    for (const t of tightening) {
+      if (!t.s.centred) continue
+      const o = twinOf(sides, t.s)
+      if (o.status === t.s.status && o.delta === -t.s.delta) continue
+      changed = true
+      ;(o.status = t.s.status), (o.delta = -t.s.delta || 0), (o.limitPair = t.s.limitPair && `${t.s.limitPair} (other side)`)
     }
     if (!changed) break
     after = build(editsOf([...new Set(proposed().map((s) => s.glyph))]))
@@ -326,7 +394,8 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
     s.after = afterVoting.map((c) => {
       const G = c.font.byName.get(s.glyph)!
       const k = c.meter.side(G, s.side, s.band, true)!, r = c.meter.side(G, s.side, s.band, false)!
-      return { master: c.id, dev: r3(r / c.target[s.band] - 1), devKerned: r3(k / c.meter.refs[s.band].kerned - 1), residual: r1(r - c.target[s.band]) }
+      const t = targetOf(c, s)
+      return { master: c.id, dev: r3(r / t - 1), devKerned: r3(k / kernedTargetOf(c, s) - 1), residual: r1(r - t) }
     })
 
   // groups: one per side kind and case, each glyph in the group of its largest move
@@ -336,7 +405,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
     return cat === 'figure' ? 'figures' : `${cat}:${s.kind}`
   }
   const TITLES: Record<string, string> = { stem: 'straight sides', round: 'round sides', diag: 'diagonal sides', open: 'open sides', none: 'other sides', overhang: 'overhangs (hooks, hoods)' }
-  const titleOf = (key: string) => (key === 'figures' ? 'Spacing · figures' : `Spacing · ${key.startsWith('lower') ? 'lowercase' : 'capitals'} ${TITLES[key.split(':')[1]] ?? key.split(':')[1]}`)
+  const titleOf = (key: string) => (key === 'figures' ? `Spacing · ${moved.every((s) => s.band !== 'fig' || s.centred) ? 'tabular figures (centring in the cell)' : 'figures'}` : `Spacing · ${key.startsWith('lower') ? 'lowercase' : 'capitals'} ${TITLES[key.split(':')[1]] ?? key.split(':')[1]}`)
   const names = [...new Set(moved.map((s) => s.glyph))].sort()
   const keys = [...new Set(names.map(groupKey))].sort()
   const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v * 100))} %`
@@ -346,14 +415,21 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
     const glyphs = names.filter((n) => groupKey(n) === key)
     const edits = editsOf(glyphs)
     const gs = moved.filter((s) => glyphs.includes(s.glyph))
+    const centredLine = (l: SideSolution) => {
+      const r = twinOf(sides, l), sgn = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`
+      return `${l.char} sits in a fixed cell: its ink moves ${sgn(l.delta)} u (lsb ${sgn(l.delta)}, rsb ${sgn(r.delta)}; the advance stays)` +
+        (l.delta !== Math.round(l.solved) ? ` (balanced white needs ${sgn(Math.round(l.solved))} u; cut back where ${l.limitPair ?? r.limitPair} would come too close)` : '') +
+        `. White left / right vs the control pair, raw → after: ${l.perMaster.map((m, i) => { const a = l.after[i], b = r.after[i], rm = r.perMaster[i]; return `${m.master} ${Math.round(m.white)} / ${Math.round(rm.white)} u vs ${Math.round(m.target)} u, ${pct(m.dev)} / ${pct(rm.dev)} → ${a ? pct(a.dev) : '?'} / ${b ? pct(b.dev) : '?'}` }).join('; ')}.`
+    }
     const line = (s: SideSolution) =>
+      s.centred ? (s.side === 'left' ? centredLine(s) : '') :
       `${s.side === 'left' ? '|' : ''}${s.char}${s.side === 'right' ? '|' : ''} ${s.side === 'left' ? 'lsb' : 'rsb'} ${s.delta > 0 ? '+' : ''}${s.delta} u` +
       (s.delta !== Math.round(s.solved) ? ` (equal white needs ${Math.round(s.solved)} u; cut back where ${s.limitPair} would come too close even after autoKern)` : '') +
-      `. White vs the control pairs, raw → after (kerned → after): ${s.perMaster.map((m, i) => { const a = s.after[i]; return `${m.master} ${Math.round(m.white)} u vs ${Math.round(m.target)} u, ${pct(m.dev)} → ${a ? pct(a.dev) : '?'} (${pct(m.devKerned)} → ${a ? pct(a.devKerned) : '?'}), z ${m.z}${a ? `, residual ${a.residual > 0 ? '+' : ''}${Math.round(a.residual)} u` : ''}` }).join('; ')}.` +
+      `. White vs its target, raw → after (kerned → after): ${s.perMaster.map((m, i) => { const a = s.after[i]; return `${m.master} ${Math.round(m.white)} u vs ${Math.round(m.target)} u, ${pct(m.dev)} → ${a ? pct(a.dev) : '?'} (${pct(m.devKerned)} → ${a ? pct(a.devKerned) : '?'}), z ${m.z}${a ? `, residual ${a.residual > 0 ? '+' : ''}${Math.round(a.residual)} u` : ''}` }).join('; ')}.` +
       (s.clashes.length ? ` Still too close after the cut-back: ${s.clashes.join(' ')}.` : '')
     const composites = Object.keys(edits).filter((n) => !glyphs.includes(n))
     const rationale = [
-      `White equilibrium (perceived white at ${dctx.meter.ppem} ppem, reading distance${dctx.meter.body ? ', letter body without ornament' : ''}): each side moved toward the white of its band's control pairs, one delta for all masters.`,
+      `White equilibrium (perceived white at ${dctx.meter.ppem} ppem, reading distance${dctx.meter.body ? ', letter body without ornament' : ''}): each side moved toward ${calibration ? `the white its kind gets in professionally spaced fonts (calibration ${calibration.id}: ${calibration.follow.join(' and ')} sides like their own control n o / H O${Object.keys(calibration.offset).length ? `; ${Object.entries(calibration.offset).map(([k, v]) => `${k} ${v! > 0 ? '+' : ''}${v} u`).join(', ')}` : ''}; other sides the band's control pairs)` : "the white of its band's control pairs"}, one delta for all masters.`,
       ...gs.map(line),
       composites.length ? `Composites follow their base: ${composites.join(' ')}.` : '',
       `Control spread (the dead band, below which nothing moves): ${ctxs.map((c) => `${c.id} ±${Math.round(c.spread[gs[0].band])} u`).join(', ')}.`,
