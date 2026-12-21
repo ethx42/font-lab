@@ -42,6 +42,16 @@ describe('Criadero core', () => {
     expect(tight.near).toBe(poolSize(toy(look), spec) - tight.children.length)
   })
 
+  test('a cross that looks like either parent is dropped, the second one included', () => {
+    const b: G = [6, 0, 0], two: LitterSpec<G> = { ...spec, parents: [[0, 0, 0], b], level: 'menos' }
+    const wide = toy({ describe: (g) => g.map((v) => v / 2) }), litter = breedLitter(wide, two)
+    expect(litter.near).toBeGreaterThan(0)
+    expect(litter.children.slice(1).every((c) => two.parents.every((p) => gap(c.genome, p) >= 2))).toBe(true)
+    // plain copies of the second parent, without describe
+    const copy: Breed<G> = toy({ mutate: (g) => g, cross: (_, y) => y })
+    expect(breedLitter(copy, two)).toEqual({ children: [{ id: 0, genome: [0, 0, 0] }], rejected: [], near: LITTER.size - 1 })
+  })
+
   test('accept replaces the children that fail and says why; with few passing the litter is short, never padded', () => {
     const calls: G[][] = []
     const half = breedLitter(toy({ ...look, accept: (g, parents) => (calls.push(parents), g[0] < 0 ? 'ilegible' : null) }), spec)

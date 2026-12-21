@@ -26,8 +26,10 @@ export const LITTER = { size: 9, max: 12, pool: 4 } as const
 export type LitterSpec<G> = { parents: G[]; generation: number; seed: number; level: Level; locks?: Locks; size?: number }
 /** `id` names the draw (0 = the first parent): the same id at another level is the same child, nearer or farther. */
 export type Child<G> = { id: number; genome: G }
-export type Candidate<G> = Child<G> & { key: string; look?: ArrayLike<number>; reason: string | null }
-/** `near` = passed, but too like the first parent or a sister. */
+type Face = { key: string; look?: ArrayLike<number> }
+/** Candidate 0 also carries the second parent's face: a cross that looks like either parent is a wasted tile. */
+export type Candidate<G> = Child<G> & Face & { reason: string | null; other?: Face }
+/** `near` = passed, but too like a parent or a sister. */
 export type Litter<G> = { children: Child<G>[]; rejected: { reason: string; count: number }[]; near: number }
 
 const OPEN: Locks = new Set()
@@ -49,7 +51,8 @@ export const candidate = <G>(breed: Breed<G>, { parents, generation, seed, level
   const [a, b] = parents, own = childSeed('criadero', seed, generation, id - 1)
   const genome = id === 0 ? a : breed.mutate(b === undefined ? a : breed.cross(a, b, locks, own), level, locks, own)
   const reason = id === 0 ? null : (breed.accept?.(genome, parents) ?? null)
-  return { id, genome, key: breed.key(genome), look: reason === null ? breed.describe?.(genome) : undefined, reason }
+  const face = (g: G): Face => ({ key: breed.key(g), look: breed.describe?.(g) })
+  return { id, genome, ...(reason === null ? face(genome) : { key: breed.key(genome) }), reason, ...(id === 0 && b !== undefined && { other: face(b) }) }
 }
 
 const distance = (a: ArrayLike<number>, b: ArrayLike<number>) => {
@@ -58,10 +61,12 @@ const distance = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   return Math.sqrt(s)
 }
 
-/** The parent, then the candidates that pass, each the farthest from everything already in; fewer than asked when they run out. */
+/** The first parent, then the candidates that pass, each the farthest from both parents and everything already in; fewer than
+ * asked when they run out. */
 export const choose = <G>(candidates: Candidate<G>[], size?: number): Litter<G> => {
   const [first, ...rest] = candidates
-  const seen = new Set([first.key]), counts = new Map<string, number>()
+  const parents: Face[] = first.other ? [first, first.other] : [first]
+  const seen = new Set(parents.map((p) => p.key)), counts = new Map<string, number>()
   const fresh = rest.filter(({ key, reason }) => {
     if (reason !== null) return counts.set(reason, (counts.get(reason) ?? 0) + 1), false
     return !seen.has(key) && !!seen.add(key)
@@ -75,7 +80,7 @@ export const choose = <G>(candidates: Candidate<G>[], size?: number): Litter<G> 
   })
   if (!first.look) return done(fresh.slice(0, want), Math.max(0, fresh.length - want))
   const kids: Candidate<G>[] = []
-  let left = fresh.map((c) => ({ c, d: distance(c.look!, first.look!) })).filter(({ d }) => d >= 1)
+  let left = fresh.map((c) => ({ c, d: Math.min(...parents.map((p) => distance(c.look!, p.look!))) })).filter(({ d }) => d >= 1)
   while (kids.length < want && left.length) {
     const { c } = left.reduce((a, b) => (b.d > a.d ? b : a))
     kids.push(c)
