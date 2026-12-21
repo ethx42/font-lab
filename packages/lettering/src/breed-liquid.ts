@@ -13,7 +13,7 @@ import type { Composition } from './schema'
 
 export const KNOBS = ['tension', 'tips', 'lean', 'extend', 'entries', 'fusion', 'overlap', 'rhythm'] as const
 export type Knob = (typeof KNOBS)[number]
-type LetterGene = { seed?: number; variant?: number }
+export type LetterGene = { seed?: number; variant?: number }
 export type LiquidGenome = { seed: number; knobs: Record<Knob, number>; letters: LetterGene[] }
 
 /** Range of each knob and the step a full move takes in it: less where the designer moves little or legibility pays most. */
@@ -55,17 +55,19 @@ export const liquidRoot = (c: Composition): LiquidGenome => {
   }
 }
 
-/** The patch a genome is: knobs, seed, and each letter's seed and variant over whatever else the letter carries. */
-export const liquidPatch = (c: Composition, g: LiquidGenome) => {
-  const letters = Array.from({ length: Math.max(c.letters.length, g.letters.length) }, (_, i) => {
-    if (i >= g.letters.length) return c.letters[i]
-    const { seed: _s, variant: _v, ...rest } = c.letters[i] ?? {}, { seed, variant } = g.letters[i]
+/** The piece's letter overrides with each letter's seed and variant from the genome, over whatever else the letter carries. */
+export const letterPatch = (c: Composition, genes: LetterGene[]) => {
+  const letters = Array.from({ length: Math.max(c.letters.length, genes.length) }, (_, i) => {
+    if (i >= genes.length) return c.letters[i]
+    const { seed: _s, variant: _v, ...rest } = c.letters[i] ?? {}, { seed, variant } = genes[i]
     const own = { ...rest, ...(seed !== undefined && { seed }), ...(variant !== undefined && { variant }) }
     return Object.keys(own).length ? own : null
   })
   while (letters.length > c.letters.length && !letters.at(-1)) letters.pop()
-  return { seed: g.seed, liquid: g.knobs, letters }
+  return letters
 }
+/** The patch a genome is: knobs, seed, and each letter's seed and variant over whatever else the letter carries. */
+export const liquidPatch = (c: Composition, g: LiquidGenome) => ({ seed: g.seed, liquid: g.knobs, letters: letterPatch(c, g.letters) })
 /** The piece with a genome: what a tile draws, and what the proposal becomes once merged. */
 export const liquidChild = (c: Composition, g: LiquidGenome): Composition => {
   const { liquid, ...rest } = liquidPatch(c, g)

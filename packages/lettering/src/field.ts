@@ -110,18 +110,27 @@ export const clearCounters = (ribbons: Ribbon[], blobs: Blob[], letters: { index
   }
   const f: Field = { zones, strength, reach }
   // what the field cannot bend gracefully clear is dropped, with the twigs rooted on it (letters build parents first)
-  const dropped: Ribbon[] = []
-  const onDropped = (p: Pt) => dropped.some((d) => d.pts.some((q, i) => Math.hypot(p.x - q.x, p.y - q.y) < d.hw[i] + 1.5))
+  // their points on a grid as wide as the reach of the widest, so a lookup reads only its own and the next cells
+  const D = Math.max(1, ...ribbons.flatMap((r) => r.hw)) + 1.5, near = new Map<string, { q: Pt; hw: number }[]>()
+  const drop = (r: Ribbon) => r.pts.forEach((q, i) => {
+    const k = `${Math.floor(q.x / D)},${Math.floor(q.y / D)}`
+    near.get(k)?.push({ q, hw: r.hw[i] }) ?? near.set(k, [{ q, hw: r.hw[i] }])
+  })
+  const onDropped = (p: Pt) => {
+    const gx = Math.floor(p.x / D), gy = Math.floor(p.y / D)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const d of near.get(`${gx + i},${gy + j}`) ?? []) if (Math.hypot(p.x - d.q.x, p.y - d.q.y) < d.hw + 1.5) return true
+    return false
+  }
   const kept = ribbons.filter((r) => {
     if (!GROWTH.has(r.kind) || r.web) return true
-    if (onDropped(r.pts[0])) return void dropped.push(r)
+    if (onDropped(r.pts[0])) return void drop(r)
     const w = r.pts.map((p) => weight(p))
     const moved = repel(r.pts, f, { skip: r.letter, weight: (_, i) => w[i] })
     // pinned points count too: growth rooted where a mirror twin lands inside another letter's counter has to go
     const stuck = moved.some((p, i) => inZone(p, f, r.letter, 0.85) || (i > 0 && inZone({ x: (p.x + moved[i - 1].x) / 2, y: (p.y + moved[i - 1].y) / 2 }, f, r.letter, 0.85)))
     // pressed against a rim, a stroke loses its tremor: one ironed into a straight run (§8: 8.5 % of the cap, hairs exempt) goes too
     const ironed = Math.max(...r.hw) >= 5 * unit && edgeStraight(moved, r.hw, unit) > Math.max(FLAT * unit, edgeStraight(r.pts, r.hw, unit) + 2 * unit)
-    if (stuck || ironed || !graceful(r.pts, moved)) return void dropped.push(r)
+    if (stuck || ironed || !graceful(r.pts, moved)) return void drop(r)
     r.pts = moved
     return true
   })
