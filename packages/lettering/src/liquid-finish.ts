@@ -428,13 +428,13 @@ const coarse = (f: (q: number) => number, gw: number, gh: number, s: number, sig
  * - Sequedad drags the tones along the stroke by a streak noise (white noise convolved along the stroke direction):
  *   edges that cross a stroke feather into fingers, edges that run with it stay clean, contours thin out and skip.
  */
-const printField = (scene: Scene, o: LiquidOpts): LiquidField => {
+const printField = (scene: Scene, o: LiquidOpts, room = 0): LiquidField => {
   const B = o.blacks ?? 0, D = o.dryness ?? 0, V = o.variation ?? 0, seed = scene.seed ?? 0
   const abs = fusionGroups(scene), box = emptyBox()
   for (const sets of abs) for (const set of sets) for (const p of set) for (const q of p) growBox(box, q)
   if (!boxValid(box)) return liquidField(scene, o)
   const cells = o.cells ?? LIQUID_CELLS
-  const pad = 0.05 * Math.max(box.x1 - box.x0, box.y1 - box.y0) + 6
+  const pad = Math.max(room, 0.05 * Math.max(box.x1 - box.x0, box.y1 - box.y0) + 6)
   const x0 = Math.max(0, box.x0 - pad), y0 = Math.max(0, box.y0 - pad)
   const W = Math.max(1, Math.min(scene.width, box.x1 + pad) - x0), H = Math.max(1, Math.min(scene.height, box.y1 + pad) - y0)
   const c = Math.max(Math.max(W, H) / (2 * cells), Math.sqrt(W * H) / cells, 0.5)
@@ -445,6 +445,8 @@ const printField = (scene: Scene, o: LiquidOpts): LiquidField => {
   const hw = strokeHalfWidth(union)
   const k = fusionWidth(o.fusion, hw)
   const sdf = k > 0 && groups.length > 1 ? signedDistance(fuse(groups, gw, gh, c, k).map((d) => clamp(0.5 - d, 0, 1)), gw, gh) : union
+  // heavy letters can melt past the crop (by the blend width at most): only then, again with room for it
+  if (!room && sdf !== union && spills(sdf, gw, gh, [x0 > 0, y0 > 0, x0 + W < scene.width, y0 + H < scene.height])) return printField(scene, o, pad + (k + 3) * c)
   const h = pillowHeight(sdf, gw, gh, Math.max(1, rollRadius(o.inflate, hw)), hw)
   const [gx, gy] = slopes(h, gw, gh)
   // cells of the clean print's grid: its keyline and prefilter are kept at the same size on paper
@@ -505,6 +507,13 @@ const printField = (scene: Scene, o: LiquidOpts): LiquidField => {
   return { gw, gh, c, x0, y0, cov, sdf, h, lum }
 }
 
+/** Whether the shape reaches the three outer cells of a side that cuts the canvas short (left, top, right, bottom). */
+const spills = (sdf: Float32Array, gw: number, gh: number, [left, top, right, bottom]: boolean[]) => {
+  for (let j = 0, q = 0; j < gh; j++)
+    for (let i = 0; i < gw; i++, q++) if (sdf[q] < 0 && ((left && i < 3) || (top && j < 3) || (right && i >= gw - 3) || (bottom && j >= gh - 3))) return true
+  return false
+}
+
 /** Negros: how the dark offset follows the local thickness and the side away from the light. */
 const POOL = { base: 3.4, thick: 3, lit: 2.8 }
 
@@ -514,7 +523,9 @@ type DryIn = { sdf: Float32Array; lit: Float32Array; ink: number[]; gw: number; 
 const dry = (lum: Float32Array, { sdf, lit, ink, gw, gh, hw, rim, D, seed, s, size, ox, oy }: DryIn) => {
   const n = gw * gh
   // stroke direction: least-change axis of the distance field (structure tensor), steady across the spine
-  const fx = (q: number) => (sdf[q] < 0 ? sdf[q + 1] - sdf[q - 1] : 0), fy = (q: number) => (sdf[q] < 0 ? sdf[q + gw] - sdf[q - gw] : 0)
+  // ink can touch the canvas edge, where a cell has no neighbour to compare with
+  const slope = (q: number, d: number) => (sdf[q] < 0 && q >= gw && q < n - gw && q % gw > 0 && q % gw < gw - 1 ? sdf[q + d] - sdf[q - d] : 0)
+  const fx = (q: number) => slope(q, 1), fy = (q: number) => slope(q, gw)
   const xx = coarse((q) => fx(q) ** 2, gw, gh, s, hw * 0.45), xy = coarse((q) => fx(q) * fy(q), gw, gh, s, hw * 0.45), yy = coarse((q) => fy(q) ** 2, gw, gh, s, hw * 0.45)
   const dx = new Float32Array(n), dy = new Float32Array(n), grain = new Float32Array(n), flow = new Float32Array(n)
   // a streak under two cells wide would not survive the cut
@@ -530,7 +541,7 @@ const dry = (lum: Float32Array, { sdf, lit, ink, gw, gh, hw, rim, D, seed, s, si
     dx[q] = -Math.sin(t)
     dy[q] = Math.cos(t)
     // only where there is a direction to follow, and where the tone changes along it: edges that run with the stroke stay clean
-    const tx = tone(i + s, j) - tone(i - s, j), ty = tone(i, j + s) - tone(i, j - s)
+    const tx = tone(Math.min(gw - 1, i + s), j) - tone(i - s, j), ty = tone(i, Math.min(gh - 1, j + s)) - tone(i, j - s)
     const cross = Math.abs(tx * dx[q] + ty * dy[q]) / (Math.hypot(tx, ty) + 1e-6)
     grain[q] = smoothstep(0.1, 0.45, Math.hypot(a - d, 2 * b) / Math.max(1e-6, a + d))
     flow[q] = grain[q] * lerp(0.12, 1, smoothstep(0.15, 0.6, cross))
