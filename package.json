@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@lab/engine": "workspace:*",
+    "@lab/lettering": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2"

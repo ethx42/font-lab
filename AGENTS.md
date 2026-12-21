@@ -34,11 +34,20 @@ The in-app agent gives each role only the tools of its stage. Through MCP you se
 | Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and the control glyphs |
 | Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params` | picks or crosses |
 | Drafter | Per-glyph optical corrections | `set_glyph_edit`, `run_checks` | final corrections |
-| Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
+| Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `solve_spacing`, `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer | Metadata, OpenType features, release build | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor | OTS + Font Bakery; report FAILs first; never change the design | `run_checks`, `build_release`, `run_qa` | decides the release |
 
 Every role also reads with `get_project`, `render_specimen`, `list_history` and `list_proposals`. `restore` brings back an earlier revision, also as a proposal.
+
+## Lettering
+
+One-off compositions (logotypes, titles such as "nasqa") stored per project in `projects/<id>/lettering/<name>.json` with their own history. Letters come from any font project (`source: {"kind":"font","project":"<id>"}`) from the organic brush (`{"kind":"organic"}`: whips, branches, membranes, nests, drips) or from the liquid species (`{"kind":"liquid"}`, a–z, knobs in the `liquid` section). Finishes: `mono`, `engrave` (Grabado), `silver` (Plata, airbrushed graphite), `chrome` (Cromo, polished tubes), `liquid` (Cromo líquido, high-key inflated chrome: dark ink on a light background). `layout.mirror: true` mirrors the grown organism about the word's axis (emblems).
+
+- MCP only (not in in-app agent roles): `list_lettering`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`.
+- `compose_lettering {name, patch}` merges the patch per section (`{"style": {"grow": 0.8}}` keeps the other style knobs); a new composition needs `patch.text`. Like font tools, it creates a lettering proposal unless the mode is `auto`, and returns a preview image: look at it before the next change, and judge against the brief and `propuestas/analisis-espina.md` §8.
+- `reroll_letter {name, index}` re-seeds one letter; only its connections to neighbours change. Use it to fix a single weak form instead of changing the global seed. `letters[i].grow` / `letters[i].web` give one organic letter its own growth and web budget (loosen a crowded letter without thinning the rest).
+- Never write SVG paths or composition files by hand; the composition model carries knobs and seeds, never geometry. Caps: text ≤ 40, canvas ≤ 4000 px, a point budget per composition and a time budget per render.
 
 ## QA gates (release)
 
@@ -52,6 +61,7 @@ Every role also reads with `get_project`, `render_specimen`, `list_history` and 
 
 - Stack: Bun workspaces + TypeScript (`packages/engine`, `apps/server`, `apps/mcp`, `apps/web`) and a Python pipeline in `pipeline/` (uv, fontTools).
 - Checks before you call work done: `bunx tsc -p tsconfig.json`, `bunx tsc -p apps/web`, `bun test packages apps/server`.
-- The tool contracts live in `apps/server/src/specs.ts` and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
+- The tool contracts live in `apps/server/src/specs.ts` (lettering: `apps/server/src/lettering/specs.ts`) and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
+- Lettering geometry and rendering live in `packages/lettering` (pure TS, no DOM; design: `docs/superpowers/specs/2026-12-20-lettering-design.md`). Only `engine-adapter.ts` imports `@lab/engine`.
 - Secrets live only in the repo's `.env` (see `.env.example`). Never export provider keys globally, and never commit `.env`.
 - Generated output (`out/`, `projects/*/build/`) is not versioned.

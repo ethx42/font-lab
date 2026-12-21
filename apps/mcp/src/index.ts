@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
+import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
 import { TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
 
 const REPO = resolve(import.meta.dir, '../../..')
@@ -32,6 +33,7 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 - Projects: list_projects shows them, use_project switches this session's active project (no file edits). Every tool also takes an optional "project". Active at start: "${active}".
 - Look before judging: call render_specimen (or generate_variations) and study the image before proposing changes to shapes, spacing or kerning, and render proposals ({"proposalId": ...}) to verify them.
 - Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools; never hand-draw outlines.
+- Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
 - Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode)' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
 - Server: ${BASE}.`
 
@@ -91,7 +93,7 @@ const build = () => {
     },
   )
 
-  for (const [name, spec] of Object.entries(TOOL_SPECS)) {
+  for (const [name, spec] of Object.entries({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS })) {
     server.registerTool(
       name,
       {

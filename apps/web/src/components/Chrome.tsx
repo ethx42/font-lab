@@ -3,6 +3,9 @@ import { reconnect, resolveConflict, saveNow } from '../lib/persistence'
 import { diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
+import { useShallow } from 'zustand/react/shallow'
+import { saveLettering, useLettering } from '../lib/lettering'
+import { useCriadero } from '../lib/criadero'
 
 export const Banner = () => {
   const server = useStore((s) => s.server)
@@ -48,16 +51,22 @@ export const StatusBar = () => {
   const readOnly = useStore((s) => s.readOnly)
   const rev = useStore((s) => s.serverRev)
   const dragging = useStore((s) => !!s.gestureStart)
+  const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, name: s.comp?.name, preview: !!s.previewProposal })))
+  const criadero = useCriadero((s) => s.open) && mode === 'lettering' && !lt.preview
   const hints: Record<string, string> = {
-    tester: `1–6 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
+    tester: `1–7 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
     glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',
     glyph: `Arrastra nodos del esqueleto · Espacio+arrastrar mueve · ${MOD}+/− zoom · ${MOD}0 encajar · [ ] glifo`,
     rhythm: 'Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo',
     variations: 'Clic elige (hasta 2) · ↵ adopta · R nueva tirada · I interpola · B cruza',
     release: 'QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS',
+    lettering: `Clic elige letra · arrastra mueve · R otra semilla · ←/→/↑/↓ ajustar (⇧ ×10) · [ ] letra · ⌫ restablecer · C Criadero · ${MOD}Z deshacer`,
+    criadero: `Clic o 1–9 elige · ⇧ añade un segundo padre (cruce) · doble clic o ↵ nueva camada · R otra tirada · − / + variación · ⌫ o ${MOD}Z atrás · Esc salir`,
   }
+  const lettering = mode === 'lettering' && !!lt.name
   const save =
-    server === 'offline' ? 'Guardado en este navegador'
+    lettering ? (server !== 'online' ? 'Sin servidor: no se guarda' : readOnly ? 'Solo lectura' : lt.error ? `Error al guardar: ${lt.error}` : lt.saving ? 'Guardando…' : lt.dirty ? 'Cambios sin guardar' : `${lt.name} · rev ${lt.rev}`)
+    : server === 'offline' ? 'Guardado en este navegador'
     : readOnly ? (dirty ? 'Solo lectura · cambios sólo en este navegador' : `Solo lectura · rev ${rev}`)
     : saveError ? `Error al guardar: ${saveError}`
     : saving ? 'Guardando…'
@@ -66,10 +75,10 @@ export const StatusBar = () => {
     : `Guardado · rev ${rev}`
   return (
     <footer className="statusbar">
-      <span className="grow">{hints[mode]}</span>
+      <span className="grow">{hints[criadero ? 'criadero' : mode]}</span>
       <span style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
-      {dirty && server === 'online' && !readOnly && !saving && (
-        <button className="btn sm ghost" onClick={() => void saveNow()} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
+      {(lettering ? lt.dirty : dirty) && server === 'online' && !readOnly && !(lettering ? lt.saving : saving) && (
+        <button className="btn sm ghost" onClick={() => void (lettering ? saveLettering() : saveNow())} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
       )}
       <span title={events ? 'Recibiendo cambios en vivo (SSE)' : 'Sin canal de eventos'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className={`dot ${server === 'online' ? (events ? 'cyan' : 'yellow') : server === 'offline' ? 'yellow' : 'dim'}`} />
@@ -120,8 +129,8 @@ export const HelpSheet = () => {
   const open = useStore((s) => s.helpOpen)
   if (!open) return null
   const rows: [string, string][][] = [
-    [[`${MOD}K`, 'Paleta de comandos'], ['1 – 6', 'Cambiar de modo'], ['/', 'Buscar glifo'], ['[  ]', 'Glifo anterior / siguiente'], [`${MOD}Z  ⇧${MOD}Z`, 'Deshacer / rehacer'], [`${MOD}S`, 'Guardar ahora'], [`${MOD}B`, 'Panel de glifos'], [`${MOD}J`, 'Panel de agentes'], ['?', 'Esta ayuda']],
-    [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar']],
+    [[`${MOD}K`, 'Paleta de comandos'], ['1 – 7', 'Cambiar de modo'], ['/', 'Buscar glifo'], ['[  ]', 'Glifo anterior / siguiente'], [`${MOD}Z  ⇧${MOD}Z`, 'Deshacer / rehacer'], [`${MOD}S`, 'Guardar ahora'], [`${MOD}B`, 'Panel de glifos'], [`${MOD}J`, 'Panel de agentes'], ['?', 'Esta ayuda']],
+    [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar'], ['C', 'Criadero (Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada']],
   ]
   return (
     <div className="overlay" onMouseDown={() => useStore.setState({ helpOpen: false })}>

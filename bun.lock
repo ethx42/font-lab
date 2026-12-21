@@ -6,6 +6,7 @@
       "name": "font-lab",
       "devDependencies": {
         "@lab/engine": "workspace:*",
+        "@lab/lettering": "workspace:*",
         "@resvg/resvg-js": "^2.6.2",
         "@types/bun": "^1.5.0",
         "typescript": "^7.1.2",
@@ -25,6 +26,7 @@
       "dependencies": {
         "@anthropic-ai/sdk": "^1.23.0",
         "@lab/engine": "workspace:*",
+        "@lab/lettering": "workspace:*",
         "hono": "^5.0.3",
         "zod": "^4.6.7",
       },
@@ -34,6 +36,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@lab/engine": "workspace:*",
+        "@lab/lettering": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "zustand": "^5.1.0",
@@ -50,6 +53,14 @@
       "name": "@lab/engine",
       "version": "0.1.0",
     },
+    "packages/lettering": {
+      "name": "@lab/lettering",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lab/engine": "workspace:*",
+        "zod": "^4.6.7",
+      },
+    },
   },
   "packages": {
     "@anthropic-ai/sdk": ["@anthropic-ai/sdk@1.23.0", "", { "dependencies": { "@opentelemetry/api": "^1.4.1", "json-schema-to-ts": "^3.1.1", "standardwebhooks": ">=1.0.0 <1.4.0" }, "peerDependencies": { "zod": "^3.25.0 || ^4.0.0" }, "optionalPeers": ["zod"], "bin": { "anthropic-ai-sdk": "bin/cli" } }, "sha512-R0eEORr+MLywbXVkUHniDBcCpsan3kLsBrgTS9UUkrCXpO63ZNkN45CfbfRYGZQb47bg2tsBkjYESmUgxJad9A=="],
@@ -57,6 +68,8 @@
     "@babel/runtime": ["@babel/runtime@7.29.20", "", {}, "sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ=="],
 
     "@lab/engine": ["@lab/engine@workspace:packages/engine"],
+
+    "@lab/lettering": ["@lab/lettering@workspace:packages/lettering"],
 
     "@lab/mcp": ["@lab/mcp@workspace:apps/mcp"],
 

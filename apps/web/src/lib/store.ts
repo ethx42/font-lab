@@ -4,7 +4,7 @@ import { dragState, type Missing } from './engine'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
-export type Mode = 'tester' | 'glyphs' | 'glyph' | 'rhythm' | 'variations' | 'release'
+export type Mode = 'tester' | 'glyphs' | 'glyph' | 'rhythm' | 'variations' | 'release' | 'lettering'
 export const MODES: { id: Mode; label: string; key: string }[] = [
   { id: 'tester', label: 'Tester', key: '1' },
   { id: 'glyphs', label: 'Glifos', key: '2' },
@@ -12,6 +12,7 @@ export const MODES: { id: Mode; label: string; key: string }[] = [
   { id: 'rhythm', label: 'Ritmo', key: '4' },
   { id: 'variations', label: 'Variaciones', key: '5' },
   { id: 'release', label: 'Release', key: '6' },
+  { id: 'lettering', label: 'Lettering', key: '7' },
 ]
 
 export type TesterSection = 'text' | 'waterfall' | 'paragraphs' | 'ui' | 'spacing'

@@ -29,10 +29,17 @@ export type GlyphDef = {
   unicode: number | null
   category: GlyphCategory
   draw: (c: Ctx) => Drawn
+  /** extra code points mapped to the same glyph (unicase: lowercase → caps) */
+  alts?: number[]
   /** base glyph for composites (edits and kerning groups inherit from it) */
   base?: string
+  /** proportional figure reached by OpenType pnum from `base`: the base's drawing and edits, its own spacing and kerning */
+  feature?: 'pnum'
   /** kerning group of the left side (as the right glyph of a pair) */
   kl?: string
   /** kerning group of the right side (as the left glyph of a pair) */
   kr?: string
 }
+
+/** Every code point a glyph (or its def) answers to: its own plus the aliases. */
+export const glyphCodepoints = (g: { unicode: number | null; alts?: number[] }): number[] => [...(g.unicode === null ? [] : [g.unicode]), ...(g.alts ?? [])]

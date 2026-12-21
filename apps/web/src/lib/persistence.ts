@@ -1,5 +1,6 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
+import { onLetteringEvent } from './lettering'
 import { useStore, ls, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -37,7 +38,25 @@ const adopt = (p: Project) => {
     glyph: urlState.glyph && project ? urlState.glyph : S.getState().glyph,
   })
   S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
-  ls.set('fontlab:lastProject', project.id)
+  // the offline placeholder must not become the project to reopen
+  if (project.id !== 'local') ls.set('fontlab:lastProject', project.id)
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** The dev server restarts on every source change (bun --watch): wait a restart out before falling back to local. */
+const GRACE_MS = 8000
+/** Only a restart is worth waiting for: no response, or the dev proxy's 5xx. A 403 or 409 is an answer. */
+const transient = (err: unknown) => !(err instanceof ApiError) || err.status >= 500
+const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
+  const until = Date.now() + GRACE_MS
+  for (let wait = 300; ; wait = Math.min(wait * 1.6, 2000)) {
+    try {
+      return await run()
+    } catch (err) {
+      if (!transient(err) || Date.now() + wait > until) throw err
+    }
+    await sleep(wait)
+  }
 }
 
 export const openProject = async (id: string) => {
@@ -54,7 +73,8 @@ let stopEvents: (() => void) | null = null
 const goOffline = (reason?: string) => {
   const s = S.getState()
   if (!s.booted) {
-    const lastId = ls.get<string>('fontlab:lastProject', 'local')
+    // this tab's own project first: fontlab:lastProject is shared by every tab
+    const lastId = readUrl().project ?? ls.get<string>('fontlab:lastProject', 'local')
     const local = ls.get<Project | null>(LOCAL_KEY(lastId), null) ?? ls.get<Project | null>(LOCAL_KEY('local'), null)
     adopt(isProject(local) ? local : newProject('local', 'Lab Sans'))
   }
@@ -70,20 +90,20 @@ const goOffline = (reason?: string) => {
     } catch {
       /* still offline */
     }
-  }, 5000)
+  }, 2500)
 }
 
+/** Stays booted: a failed retry must not swap the open project for a local fallback. */
 export const reconnect = async () => {
   const s = S.getState()
   if (s.dirty || s.project.id === 'local') s.takeSnapshot('Trabajo sin conexión')
-  S.setState({ booted: false })
   await boot()
 }
 
 export const boot = async () => {
   S.setState({ server: 'connecting' })
   try {
-    const [list, health] = await Promise.all([api.listProjects(), api.health().catch(() => null)])
+    const [list, health] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null)]))
     const readOnly = !!health?.readOnly
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
@@ -94,7 +114,7 @@ export const boot = async () => {
       S.setState({ projects: [{ id, family: created.meta?.family ?? 'Lab Sans' }] })
     }
     if (!id) throw new Error('no projects on a read-only server')
-    await openProject(id)
+    await retrying(() => openProject(id))
     S.setState({ booted: true })
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
     if (!readOnly) stopEvents ??= startEvents()
@@ -116,7 +136,7 @@ export const saveNow = async (): Promise<void> => {
   S.setState({ saving: true, saveError: null })
   inflight = (async () => {
     try {
-      const { rev } = await api.putProject(project, s.lastLabel || 'Edición del diseñador')
+      const { rev } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador'))
       const now = S.getState()
       S.setState({ serverRev: rev, saving: false, dirty: now.project === s.project ? false : now.dirty })
     } catch (err) {
@@ -175,6 +195,7 @@ export const startEvents = () =>
     ({ type, data }) => {
       const s = S.getState()
       const pid = String(data.projectId ?? data.id ?? '')
+      if (type.startsWith('lettering:')) return onLetteringEvent(type, data)
       if (type === 'project:updated') return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
@@ -254,7 +275,9 @@ const writeUrl = () => {
   urlTimer = setTimeout(() => {
     const s = S.getState()
     const q = new URLSearchParams()
-    q.set('p', s.project.id)
+    // offline placeholder: keep naming the project this tab wants back
+    const p = s.project.id === 'local' ? readUrl().project : s.project.id
+    if (p) q.set('p', p)
     q.set('m', s.mode)
     if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
     for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))

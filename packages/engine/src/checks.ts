@@ -1,6 +1,6 @@
 import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
-import type { GlyphDef } from './glyphs/types'
+import { type GlyphDef, glyphCodepoints } from './glyphs/types'
 import { kernGroups, type KernPair } from './kerning'
 import { type Master, type Project, buildMaster, defaultMaster, glyphDefs, kernFor } from './project'
 
@@ -31,7 +31,7 @@ const isLatin = (u: number) => u < 0x250 || (u >= 0x1e00 && u <= 0x1eff)
 const byName = (gs: Glyph[]) => new Map(gs.map((g) => [g.name, g]))
 
 export const checkCoverage = (p: Project, built: BuiltMaster[]): Check[] => {
-  const cmap = new Set(built[0].glyphs.flatMap((g) => (g.unicode === null ? [] : [g.unicode])))
+  const cmap = new Set(built[0].glyphs.flatMap(glyphCodepoints))
   const target = TARGET_CODEPOINTS[p.charset] ?? TARGET_CODEPOINTS['latin-core']
   const missing = target.filter((u) => !cmap.has(u))
   const out: Check[] = []
@@ -144,7 +144,7 @@ export const checkKerning = (p: Project, built: BuiltMaster[], defs: GlyphDef[])
   }
   const dm = defaultMaster(p)
   const ref = (built.find((b) => b.master.id === dm.id) ?? built[0]).kern
-  const stemOf = (key: string) => (/^[A-Z]/.test(key) ? 'H' : 'n')
+  const stemOf = (key: string) => (/^[A-Z]|\.pnum$/.test(key) ? 'H' : 'n')
   const sides = ref.flatMap((k) => {
     const [l, r] = [k.left.slice(4), k.right.slice(4)]
     if (k.left.startsWith('@KR_') && k.right === `@KL_${stemOf(l)}` && l !== stemOf(l)) return [`${l} der. ${k.value}`]

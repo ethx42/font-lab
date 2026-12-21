@@ -3,12 +3,13 @@ import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
 import type { Stroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
-import { GLYPHS, CHARSETS, type CharsetId } from './glyphs'
+import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
 import { glyphToIR, cmapOf, type FontIR } from './ir'
 import { DECO_GLYPHS } from './styles/deco'
 import { ELASTIC_GLYPHS, elasticFeatures, inkMetrics } from './styles/elastic'
 import { FRACTURA_GLYPHS, fracturaFea } from './styles/fractura'
+import { ORGANIC_GLYPHS, organicFea } from './styles/organic'
 
 export type Axis = { tag: string; name: string; min: number; default: number; max: number }
 export type Master = { id: string; name: string; location: Record<string, number>; params: Params }
@@ -39,7 +40,7 @@ export type Brief = {
 }
 
 /** Glyph library (family-wide): the parametric sans or the geometric display system (Prisma/Esténcil/Órbita/Sigilo). */
-export type Library = 'sans' | 'deco' | 'elastic' | 'fractura'
+export type Library = 'sans' | 'deco' | 'elastic' | 'fractura' | 'organic'
 
 export type Project = {
   id: string
@@ -95,6 +96,7 @@ export const glyphDefs = (charset: CharsetId, library: Library = 'sans'): GlyphD
   if (library === 'deco') return DECO_GLYPHS
   if (library === 'elastic') return ELASTIC_GLYPHS
   if (library === 'fractura') return FRACTURA_GLYPHS
+  if (library === 'organic') return ORGANIC_GLYPHS
   const names = new Set(CHARSETS[charset])
   return GLYPHS.filter((g) => names.has(g.name))
 }
@@ -261,7 +263,7 @@ export const projectToIR = (p: Project): FontIR => {
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: p.axes,
     instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {

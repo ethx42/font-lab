@@ -1,0 +1,58 @@
+{
+  "rev": 102,
+  "author": "designer",
+  "message": "Restablecer letra 3",
+  "at": "2026-12-21T16:12:33.587Z",
+  "composition": {
+    "schemaVersion": 1,
+    "name": "naswa",
+    "text": "CACTACTUMBA",
+    "seed": 558333812,
+    "source": {
+      "kind": "organic"
+    },
+    "layout": {
+      "path": {
+        "kind": "line"
+      },
+      "tracking": -0.04,
+      "lead": 1,
+      "case": "upper",
+      "mirror": false
+    },
+    "style": {
+      "grow": 1,
+      "interlock": 1,
+      "symmetry": 0.45,
+      "chaos": 1,
+      "weight": 0.09,
+      "whip": 1,
+      "swell": 0.6,
+      "web": 1,
+      "drip": 0,
+      "hook": 0.65,
+      "sigils": 2,
+      "field": 1,
+      "reach": 0.95,
+      "silk": 1,
+      "noise": 0.94,
+      "cppn": 0
+    },
+    "letters": [],
+    "finish": {
+      "kind": "mono",
+      "intensity": 0.7,
+      "ink": "#eef0f2",
+      "background": "#000000",
+      "grain": 0.5,
+      "texture": "hatch"
+    },
+    "canvas": {
+      "width": 1600,
+      "height": 1000,
+      "padding": 0.08
+    },
+    "rev": 102,
+    "updatedAt": "2026-12-21T16:12:33.587Z"
+  }
+}

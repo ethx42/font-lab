@@ -6,6 +6,8 @@ import type { Lab } from './lab'
 import { applyPatch, clampParams, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
 import { defaultText, renderPng, type RenderRow } from './render'
+import { letteringToolList, runLetteringTool } from './lettering/tools'
+import { isLetteringTool } from './lettering/specs'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
 
 export type Mode = 'propose' | 'auto'
@@ -186,6 +188,29 @@ const impl: Impl = {
       kerning: { manual, auto, strength },
     }),
 
+  solve_spacing: async (ctx, { groups, masters, all, calibrated, figures, dryRun }) => {
+    const p = await ctx.lab.store.get(ctx.projectId)
+    const sol = engine.solveSpacing(p, { masters, all, figures, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
+    const unknown = (groups ?? []).filter((id) => !sol.groups.some((g) => g.id === id))
+    if (unknown.length) throw badRequest(`no spacing group ${unknown.join(', ')} (have: ${sol.groups.map((g) => g.id).join(', ') || 'none'})`)
+    const chosen = sol.groups.filter((g) => !groups?.length || groups.includes(g.id))
+    const proposals: { group: string; result: ToolResult }[] = []
+    if (!dryRun) for (const g of chosen) proposals.push({ group: g.id, result: await commit(ctx, g.title, g.rationale, { glyphEdits: g.edits }) })
+    const side = (s: engine.SideSolution) => `${s.side === 'left' ? '|' : ''}${s.char}${s.side === 'right' ? '|' : ''}`
+    const lines = [
+      `Targets: ${sol.masters[0]?.calibration ? `calibrated on professional spacing (${sol.masters[0].calibration})` : 'pure white equalisation (no calibration)'}.`,
+      `Masters: ${sol.masters.map((m) => `${m.id} (white x ${m.target.x} ±${m.spread.x} u, caps ${m.target.cap} ±${m.spread.cap} u${m.votes ? '' : `; not voting, control noise ${m.noise === null ? 'blind' : `${Math.round(m.noise * 100)} %`}`})`).join(', ')}.`,
+      `${sol.sides.length} sides measured: ${sol.sides.filter((s) => s.status === 'proposed').length} proposed, ${sol.blocked.length} blocked, ${sol.sides.filter((s) => s.status === 'within-deadband').length} within the control spread, ${sol.sides.filter((s) => s.status === 'not-outlier').length} not outliers.`,
+      ...chosen.map((g) => `\n[${g.id}] ${g.title}${dryRun ? '' : ` → ${proposals.find((x) => x.group === g.id)?.result.text}`}\n${g.rationale}`),
+      sol.blocked.length ? `\nBlocked (the full-height clearance leaves less than the control spread to move): ${sol.blocked.map((s) => `${side(s)} needs ${s.solved} u, stopped by ${s.limitPair}`).join('; ')}.` : '',
+      sol.centring.length ? `\nTabular figures keep their cell: a centring proposal moves only the ink (lsb +o, rsb −o, the advance stays). Optical centring offsets measured (units to move the ink right): ${sol.centring.map((c) => `${c.char} ${c.perMaster.map((m) => m.offset).join('/')}`).join(', ')}.` : '',
+    ]
+    return {
+      text: lines.filter(Boolean).join('\n'),
+      data: { masters: sol.masters, groups: sol.groups.map(({ id, title, glyphs, edits }) => ({ id, title, glyphs, edits })), blocked: sol.blocked, centring: sol.centring, proposals: proposals.map((x) => ({ group: x.group, ...(x.result.data as object) })) },
+    }
+  },
+
   set_meta: (ctx, { meta, title, rationale }) => commit(ctx, title ?? `Meta: ${describeChange(meta)}`, rationale, { meta }),
 
   set_features: (ctx, { extra, title, rationale }) => commit(ctx, title ?? 'OpenType features', rationale, { features: { extra } }),
@@ -248,11 +273,14 @@ export const isTool = (name: string): name is ToolName => name in TOOL_SPECS
 
 /** Validate input against the shared spec and run the tool. Throws HttpError(400) on invalid input. */
 export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+  if (isLetteringTool(name)) return runLetteringTool(ctx, name, input)
   if (!isTool(name)) throw badRequest(`unknown tool "${name}"`)
   const parsed = TOOL_SPECS[name].input.safeParse(input ?? {})
   if (!parsed.success) throw badRequest(`invalid input for ${name}: ${z.prettifyError(parsed.error)}`)
   return (impl[name] as (c: ToolCtx, i: unknown) => Promise<ToolResult>)(ctx, parsed.data)
 }
 
-export const toolList = () =>
-  Object.entries(TOOL_SPECS).map(([name, s]) => ({ name, description: s.description, mutating: s.mutating, inputSchema: z.toJSONSchema(s.input) }))
+export const toolList = () => [
+  ...Object.entries(TOOL_SPECS).map(([name, s]) => ({ name, description: s.description, mutating: s.mutating, inputSchema: z.toJSONSchema(s.input) })),
+  ...letteringToolList(),
+]

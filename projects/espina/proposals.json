@@ -1,0 +1,30 @@
+[
+  {
+    "author": "agent:engineer",
+    "title": "Agujas más finas al invadir",
+    "rationale": "En GROW 100 las ramas se cruzan con los vecinos; un taper mayor afila las puntas y deja respirar la red sin perder densidad.",
+    "patch": {
+      "masters": [
+        {
+          "id": "invadida",
+          "params": {
+            "taper": 0.72
+          }
+        },
+        {
+          "id": "invadida-black",
+          "params": {
+            "taper": 0.72
+          }
+        }
+      ]
+    },
+    "id": "espina~cf4fc11e",
+    "projectId": "espina",
+    "status": "accepted",
+    "baseRev": 3,
+    "createdAt": "2026-12-21T04:14:42.990Z",
+    "resolvedAt": "2026-12-21T04:14:43.056Z",
+    "appliedRev": 4
+  }
+]

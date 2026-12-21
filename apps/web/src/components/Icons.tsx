@@ -23,6 +23,7 @@ export const Agent = () => <I d="M8 2.5v2M8 11.5v2M2.5 8h2M11.5 8h2M4.2 4.2l1.4 
 export const Copy = () => <I d="M5.5 5.5h7v7h-7zM3.5 10.5v-7h7" />
 export const Download = () => <I d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
 export const Eye = () => <I d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Zm6.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
+export const Brood = () => <I d="M2.5 2.5h3v3h-3zM6.5 2.5h3v3h-3zM10.5 2.5h3v3h-3zM2.5 6.5h3v3h-3zM6.5 6.5h3v3h-3zM10.5 6.5h3v3h-3zM2.5 10.5h3v3h-3zM6.5 10.5h3v3h-3zM10.5 10.5h3v3h-3z" />
 export const Dice = () => <I d="M3 3h10v10H3zM6 6h.01M10 10h.01M10 6h.01M6 10h.01" />
 export const Camera = () => <I d="M2.5 5.5h2l1-1.5h5l1 1.5h2v7h-11zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
 export const Link = () => <I d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.5.5M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.5-.5" />

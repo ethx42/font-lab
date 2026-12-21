@@ -6,6 +6,7 @@ import type { GlyphDef, Side, GlyphCategory } from './glyphs/types'
 export type Glyph = {
   name: string
   unicode: number | null
+  alts?: number[]
   category: GlyphCategory
   advance: number
   lsb: number
@@ -36,15 +37,18 @@ export const buildGlyph = (def: GlyphDef, c: Ctx, sp: SpacingOverride = {}): Gly
   const rsb = (sp.rsb ?? d.rsb ?? sideBearing(c, d.right, def.category)) + (sp.rsbDelta ?? 0)
   if (!b) {
     const advance = d.advance ?? lsb + rsb
-    return { name: def.name, unicode: def.unicode, category: def.category, advance, lsb, rsb, contours: [], xMin: 0, xMax: 0, yMin: 0, yMax: 0, anchorX: advance / 2 }
+    return { name: def.name, unicode: def.unicode, alts: def.alts, category: def.category, advance, lsb, rsb, contours: [], xMin: 0, xMax: 0, yMin: 0, yMax: 0, anchorX: advance / 2 }
   }
-  const dx = d.advance !== undefined && d.center ? (d.advance - (b.xMax - b.xMin)) / 2 - b.xMin : lsb - b.xMin
+  // a centred glyph keeps its cell: sidebearing deltas only move the ink, by half their difference
+  const centring = ((sp.lsbDelta ?? 0) - (sp.rsbDelta ?? 0)) / 2
+  const dx = d.advance !== undefined && d.center ? (d.advance - (b.xMax - b.xMin)) / 2 - b.xMin + centring : lsb - b.xMin
   const skew = skewX(c.p.slant)
   const contours = raw.map((ct) => mapContour(ct, (p) => skew({ x: p.x + dx, y: p.y })))
   const fb = bounds(contours)!
   return {
     name: def.name,
     unicode: def.unicode,
+    alts: def.alts,
     category: def.category,
     advance: d.advance ?? Math.round(b.xMax - b.xMin + lsb + rsb),
     lsb: Math.round(b.xMin + dx),

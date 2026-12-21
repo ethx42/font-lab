@@ -1,0 +1,53 @@
+{
+  "rev": 16,
+  "author": "designer",
+  "message": "Acabado Plata",
+  "at": "2026-12-21T06:13:27.846Z",
+  "composition": {
+    "schemaVersion": 1,
+    "name": "nasqa",
+    "text": "nasqa",
+    "seed": 11,
+    "source": {
+      "kind": "organic"
+    },
+    "layout": {
+      "path": {
+        "kind": "arc",
+        "bend": 0.12
+      },
+      "tracking": -0.06,
+      "lead": 1.08,
+      "case": "as-is",
+      "mirror": false
+    },
+    "style": {
+      "grow": 0.78,
+      "interlock": 0.62,
+      "symmetry": 0.35,
+      "chaos": 0.45,
+      "weight": 0.092,
+      "whip": 0.7,
+      "swell": 0.65,
+      "web": 0.65,
+      "drip": 0.5,
+      "hook": 0.75,
+      "sigils": 2
+    },
+    "letters": [],
+    "finish": {
+      "kind": "silver",
+      "intensity": 0.75,
+      "ink": "#eef0f2",
+      "background": "#000000",
+      "grain": 0.5
+    },
+    "canvas": {
+      "width": 2400,
+      "height": 1400,
+      "padding": 0.06
+    },
+    "rev": 16,
+    "updatedAt": "2026-12-21T06:13:27.846Z"
+  }
+}

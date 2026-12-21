@@ -1,0 +1,362 @@
+{
+  "rev": 2,
+  "author": "agent:engineer",
+  "message": "Ramas recursivas, telarañas y raíces en abanico",
+  "at": "2026-12-21T04:02:36.785Z",
+  "project": {
+    "id": "espina",
+    "rev": 2,
+    "meta": {
+      "family": "Espina",
+      "designer": "",
+      "vendor": "NONE",
+      "version": "1.000",
+      "license": "All rights reserved",
+      "licenseUrl": "",
+      "description": "Espina: unicase orgánica de autor. Trazos en huso que se afinan en agujas, espinas, goteos, ramas y raíces que crecen con el eje GROW (sobria → invadida). calt rota tres variantes, ss01 Simetría, ss02 Ramas, swsh remates de palabra."
+    },
+    "brief": {
+      "purpose": "Display experimental / logotipos",
+      "useCases": [
+        "display",
+        "poster",
+        "logo"
+      ],
+      "personality": [
+        "orgánica",
+        "espinosa",
+        "black metal",
+        "simétrica",
+        "de autor"
+      ],
+      "languages": [
+        "es",
+        "en"
+      ],
+      "references": "Logotipo orgánico black metal: trazos espinosos que se ramifican como raíces o venas, goteos, simetría casi especular, filamentos.",
+      "constraints": "Esqueleto legible a gran tamaño; topología fija entre masters; OTS y Font Bakery sin FAIL."
+    },
+    "axes": [
+      {
+        "tag": "wght",
+        "name": "Weight",
+        "min": 400,
+        "default": 400,
+        "max": 900
+      },
+      {
+        "tag": "GROW",
+        "name": "Grow",
+        "min": 0,
+        "default": 50,
+        "max": 100
+      }
+    ],
+    "masters": [
+      {
+        "id": "regular",
+        "name": "Regular",
+        "location": {
+          "wght": 400,
+          "GROW": 50
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 96,
+          "contrast": 0.45,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 0.7,
+          "drip": 0.3,
+          "branch": 0.25,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      },
+      {
+        "id": "black",
+        "name": "Black",
+        "location": {
+          "wght": 900,
+          "GROW": 50
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 172,
+          "contrast": 0.5,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 0.7,
+          "drip": 0.3,
+          "branch": 0.25,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      },
+      {
+        "id": "sobria",
+        "name": "Sobria",
+        "location": {
+          "wght": 400,
+          "GROW": 0
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 96,
+          "contrast": 0.45,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 0,
+          "drip": 0,
+          "branch": 0,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      },
+      {
+        "id": "sobria-black",
+        "name": "Sobria Black",
+        "location": {
+          "wght": 900,
+          "GROW": 0
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 172,
+          "contrast": 0.5,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 0,
+          "drip": 0,
+          "branch": 0,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      },
+      {
+        "id": "invadida",
+        "name": "Invadida",
+        "location": {
+          "wght": 400,
+          "GROW": 100
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 96,
+          "contrast": 0.45,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 1,
+          "drip": 1,
+          "branch": 1,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      },
+      {
+        "id": "invadida-black",
+        "name": "Invadida Black",
+        "location": {
+          "wght": 900,
+          "GROW": 100
+        },
+        "params": {
+          "xHeight": 620,
+          "capHeight": 700,
+          "ascender": 860,
+          "descender": -300,
+          "width": 1,
+          "weight": 172,
+          "contrast": 0.5,
+          "stress": 0,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0,
+          "thorns": 1,
+          "drip": 1,
+          "branch": 1,
+          "taper": 0.6,
+          "chaos": 0.45
+        }
+      }
+    ],
+    "instances": [
+      {
+        "name": "Regular",
+        "location": {
+          "wght": 400,
+          "GROW": 50
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Bold",
+        "location": {
+          "wght": 700,
+          "GROW": 50
+        },
+        "weightClass": 700
+      },
+      {
+        "name": "Black",
+        "location": {
+          "wght": 900,
+          "GROW": 50
+        },
+        "weightClass": 900
+      },
+      {
+        "name": "Sobria",
+        "location": {
+          "wght": 400,
+          "GROW": 0
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Sobria Black",
+        "location": {
+          "wght": 900,
+          "GROW": 0
+        },
+        "weightClass": 900
+      },
+      {
+        "name": "Invadida",
+        "location": {
+          "wght": 400,
+          "GROW": 100
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Invadida Black",
+        "location": {
+          "wght": 900,
+          "GROW": 100
+        },
+        "weightClass": 900
+      }
+    ],
+    "charset": "latin-es",
+    "glyphEdits": {},
+    "kerning": {
+      "auto": true,
+      "strength": 1,
+      "manual": {}
+    },
+    "features": {
+      "extra": ""
+    },
+    "updatedAt": "2026-12-21T04:02:36.785Z",
+    "library": "organic"
+  }
+}

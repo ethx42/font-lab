@@ -2,7 +2,7 @@ import { lerp, pt } from '../geometry'
 import type { Ctx } from '../params'
 import { onEllipse, sk } from '../skeleton'
 import type { Stroke } from '../stroke'
-import type { Drawn } from './types'
+import type { Drawn, Side } from './types'
 import { apt } from './lower'
 import { beak, bowl, bowlFit, diagFit, hbar, rot180, serifT, slab, stem, terms, tc } from './shapes'
 
@@ -125,3 +125,29 @@ export const drawEight = (c: Ctx): Drawn => {
   const rxL = (W - c.Vr) / 2, rxU = rxL * 0.87
   return fig(c, [bowl(c, W / 2, (bot + yw) / 2, rxL, (yw - bot) / 2), bowl(c, W / 2, (yw + top) / 2, rxU, (top - yw) / 2)])
 }
+
+/**
+ * Side kinds of the proportional figures (pnum), read off the drawings and their side profiles over the cap band
+ * (mean ink depth, Regular: stem 0; round O/D 60–70 u; diagonal V/A ≈ 125 u, a straight slope; open Z/T/C/E ≥ 150 u,
+ * a bar end or terminal over a hollow). Open: the 1's flag over an empty foot (a slab foot does not close it: the flag
+ * outreaches it by ~75 u), the 7's bar, the 2's and 3's terminals, and both sides of the 4 (the bar end over nothing,
+ * then its diagonal; on the right the bar end standing ~90 u past the stem, like E's arms). Stem: the 1's right.
+ * Diagonal: the 7's right (depth 122 u, a straight slope like V). Round: the bowls (0 and 8, the 3's right, the 6's left,
+ * the 9's right) and the sides where a bowl fills most of the height around a terminal or a bar end (2 right, 5 both,
+ * 6 right, 9 left: 80–120 u, S-like).
+ */
+export const PNUM_SIDES: Record<string, [Side, Side]> = {
+  zero: ['round', 'round'],
+  one: ['open', 'stem'],
+  two: ['open', 'round'],
+  three: ['open', 'round'],
+  four: ['open', 'open'],
+  five: ['round', 'round'],
+  six: ['round', 'round'],
+  seven: ['open', 'diag'],
+  eight: ['round', 'round'],
+  nine: ['round', 'round'],
+}
+
+/** The tabular drawing out of its cell: spaced by its own side kinds instead of centred. */
+export const proportional = (draw: (c: Ctx) => Drawn, [left, right]: [Side, Side]) => (c: Ctx): Drawn => ({ ...draw(c), advance: undefined, center: undefined, left, right })

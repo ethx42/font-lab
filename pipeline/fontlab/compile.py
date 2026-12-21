@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import re
+import sys
 import time
 from datetime import datetime, timezone
 
@@ -23,7 +24,7 @@ from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
-from fontTools.ttLib.removeOverlaps import removeOverlaps
+from fontTools.ttLib.removeOverlaps import RemoveOverlapsError, removeOverlaps
 from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
 from fontTools import varLib
 from fontTools.subset import Options, Subsetter
@@ -237,6 +238,27 @@ def _to_bytes(font: TTFont, flavor: str | None = None) -> bytes:
     return buf.getvalue()
 
 
+def _remove_overlaps(font: TTFont) -> list[str]:
+    """Merge overlapping contours. Skia's pathops occasionally gives up on a busy glyph (many thin overlapping
+    contours); that glyph keeps its overlaps, flagged OVERLAP_SIMPLE like a variable font's. Returns those glyphs."""
+    try:
+        removeOverlaps(font)
+        return []
+    except RemoveOverlapsError:
+        pass
+    kept = []
+    for name in font.getGlyphOrder():
+        try:
+            removeOverlaps(font, [name], removeUnusedSubroutines=False)
+        except RemoveOverlapsError:
+            g = font["glyf"][name]
+            if g.numberOfContours > 0:
+                g.flags[0] |= flagOverlapSimple
+            kept.append(name)
+    print(f"removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE)", file=sys.stderr)
+    return kept
+
+
 def compile_static(ir: dict, master_index: int = 0, preview: bool = False) -> dict:
     t0 = time.perf_counter()
     masters = ir["masters"]
@@ -244,7 +266,7 @@ def compile_static(ir: dict, master_index: int = 0, preview: bool = False) -> di
     glyphs = {name: _quadratic_glyphs([master], name)[0] for name in ir["glyphOrder"]}
     font = build_master(ir, master, glyphs, master.get("style", "Regular"), master.get("weightClass", 400), bool(master.get("italic")), variable=False)
     if not preview:
-        removeOverlaps(font)
+        _remove_overlaps(font)
         fix_unhinted(font)
     ttf = _to_bytes(font)
     out = {"ttf": ttf, "ms": round((time.perf_counter() - t0) * 1000)}

@@ -1,0 +1,68 @@
+{
+  "rev": 138,
+  "author": "designer",
+  "message": "Otra semilla: letra 2",
+  "at": "2026-12-21T16:19:59.156Z",
+  "composition": {
+    "schemaVersion": 1,
+    "name": "naswa",
+    "text": "CACTUCBA",
+    "seed": 558333812,
+    "source": {
+      "kind": "organic"
+    },
+    "layout": {
+      "path": {
+        "kind": "line"
+      },
+      "tracking": -0.22,
+      "lead": 1,
+      "case": "upper",
+      "mirror": false
+    },
+    "style": {
+      "grow": 1,
+      "interlock": 1,
+      "symmetry": 0.45,
+      "chaos": 0.44,
+      "weight": 0.09,
+      "whip": 1,
+      "swell": 0.35,
+      "web": 1,
+      "drip": 0,
+      "hook": 0.65,
+      "sigils": 2,
+      "field": 1,
+      "reach": 0.35,
+      "silk": 1,
+      "noise": 0,
+      "cppn": 0
+    },
+    "letters": [
+      null,
+      {
+        "seed": 504037415,
+        "variant": 1
+      },
+      {
+        "seed": 3157637,
+        "variant": 1
+      }
+    ],
+    "finish": {
+      "kind": "mono",
+      "intensity": 0.7,
+      "ink": "#eef0f2",
+      "background": "#000000",
+      "grain": 0.5,
+      "texture": "hatch"
+    },
+    "canvas": {
+      "width": 1600,
+      "height": 1000,
+      "padding": 0.08
+    },
+    "rev": 138,
+    "updatedAt": "2026-12-21T16:19:59.156Z"
+  }
+}

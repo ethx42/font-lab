@@ -11,7 +11,8 @@ from pathlib import Path
 from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, subset_woff2
 from fontlab.qa import run_qa
 
-LATIN_BASIC = list(range(0x20, 0x7F)) + [0xA0]
+# web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
+LATIN = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x20AC]
 
 
 def _b64(b: bytes) -> str:
@@ -41,14 +42,14 @@ def build_release(p: dict) -> dict:
         write(f"static/{base}.ttf", res["ttf"], "ttf")
         write(f"web/{base}.woff2", res["woff2"], "woff2")
         if p.get("subsets"):
-            write(f"web/{base}.latin.woff2", subset_woff2(res["ttf"], LATIN_BASIC), "woff2-subset")
+            write(f"web/{base}.latin.woff2", subset_woff2(res["ttf"], LATIN), "woff2-subset")
     if ir.get("axes") and len(ir["masters"]) > 1:
         tags = ",".join(a["tag"] for a in ir["axes"])
         res = compile_variable(ir)
         write(f"variable/{family}[{tags}].ttf", res["ttf"], "variable-ttf")
         write(f"web/{family}[{tags}].woff2", res["woff2"], "variable-woff2")
         if p.get("subsets"):
-            write(f"web/{family}[{tags}].latin.woff2", subset_woff2(res["ttf"], LATIN_BASIC), "variable-woff2-subset")
+            write(f"web/{family}[{tags}].latin.woff2", subset_woff2(res["ttf"], LATIN), "variable-woff2-subset")
     return {"files": files}
 
 
@@ -58,11 +59,11 @@ def font_metrics(p: dict) -> dict:
 
     fonts = []
     for path in p["paths"]:
-        f = TTFont(path, lazy=True)
-        cmap, hmtx = f.getBestCmap(), f["hmtx"]
-        widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
-        hhea = f["hhea"]
-        fonts.append({"path": path, "upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": hhea.descent, "lineGap": hhea.lineGap, "widths": widths})
+        with TTFont(path, lazy=True) as f:  # close the handle now: on Windows an open file blocks deleting the build folder
+            cmap, hmtx = f.getBestCmap(), f["hmtx"]
+            widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
+            hhea = f["hhea"]
+            fonts.append({"path": path, "upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": hhea.descent, "lineGap": hhea.lineGap, "widths": widths})
     return {"fonts": fonts}
 
 
@@ -86,6 +87,7 @@ def handle(req: dict) -> dict:
 
 
 def main():
+    sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in sys.stdin:
         line = line.strip()
         if not line:
