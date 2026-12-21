@@ -2,12 +2,15 @@
  * The only file that imports @lab/engine (the font engine is being rebuilt in parallel; breakage lands here).
  * - fontSource: glyph outlines of any project at any design location, with terminal anchors for connectors.
  * - sansSkeleton: centerlines of the parametric sans, so the organic source can draw any character it was not hand-authored for.
+ * - the Criadero's core (litters, generic over the genome).
  */
 import { DEFAULT_PARAMS, GLYPHS, buildWithParams, defaultMaster, glyphCodepoints, glyphDefs, paramsAt, resolve, type Contour, type Project, type Stroke } from '@lab/engine'
 import { type Outline, type Pt, flattenOutline, nearestOn } from './geom'
 import type { Bone, Skel } from './organic/skeletons'
 import { XH } from './organic/skeletons'
 import type { End, LetterPlan, LetterSource } from './types'
+
+export { LITTER, breedLitter, type Breed, type Level, type Locks } from '@lab/engine'
 
 const toOutline = (c: Contour): Outline => ({
   start: { x: c[0].p0.x, y: -c[0].p0.y },
