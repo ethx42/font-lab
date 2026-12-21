@@ -11,6 +11,8 @@ type Ref = { frame: Box; pins: [Pt, Pt] }
 const tiles = new Map<string, Drawn>()
 /** Tiles a worker is drawing: a litter that changes meanwhile does not ask for them again. */
 const flying = new Set<string>()
+/** Tiles that failed once: a worker that breaks or is replaced fails every tile it held, so a failure is drawn again once. */
+const failed = new Set<string>()
 const remember = (k: string, v: Drawn) => {
   tiles.delete(k)
   tiles.set(k, v)
@@ -97,7 +99,7 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
   useEffect(() => syncCriadero(next), [next])
   const gen = gens[at]
   const [, bump] = useReducer((x: number) => x + 1, 0)
-  const { children, rejected, near, done } = litterOf({ kind, gens, at })
+  const { children, rejected, near, done, error } = litterOf({ kind, gens, at })
   const keys = children.map((c) => `${kind?.skin}:${hash(kind?.breed.key(c.genome) ?? '')}`)
   const first = tiles.get(keys[0])
   const parent = useMemo((): Ref | null => (first && 'svg' in first && first.pins ? { frame: first.frame, pins: first.pins } : null), [first])
@@ -121,7 +123,8 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
           void out.catch((e): Drawn => ({ error: e instanceof Error ? e.message : String(e) })).then((r) => {
             busy--
             flying.delete(k)
-            remember(k, r)
+            if ('error' in r && !failed.has(k)) failed.add(k)
+            else failed.delete(k), remember(k, r)
             bump()
             if (alive) tick()
           })
@@ -142,7 +145,7 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
   const f = first && 'svg' in first ? first.frame : null
   const cols = f && size.w ? columnsFor(slots, (f.x1 - f.x0) / Math.max(1, f.y1 - f.y0), size.w, size.h) : 3
   const why = [...rejected.map((r) => `${r.reason} ×${r.count}`), ...(near ? [`casi iguales ×${near}`] : [])].join(' · ')
-  const short = done && children.length < LITTER_SIZE ? `Camada corta, sin relleno: ${why || 'no hay más crías'}. Prueba otra tirada u otra variación.` : ''
+  const short = error ? `No se pudo criar esta camada: ${error}` : done && children.length < LITTER_SIZE ? `Camada corta, sin relleno: ${why || 'no hay más crías'}. Prueba otra tirada u otra variación.` : ''
   const status = picks.length === 0 ? 'Elige la que más te guste: clic o 1–9. ⇧ añade una segunda para cruzarlas.'
     : picks.length === 1 ? `${n(picks[0])} elegida: ↵ cría una nueva camada de ella, o guárdala como propuesta.`
     : `${n(picks[0])} × ${n(picks[1])}: ↵ cruza las dos en una nueva camada.`
