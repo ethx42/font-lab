@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useMemo, useState } from 'react'
+import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { GlyphCategory } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
@@ -46,6 +46,25 @@ const Cell = memo(function Cell({ font, name, current, edited }: { font: FontVie
   )
 })
 
+/** Glyphs with ink, counted in 8 ms slices once the cells have built them; counting in the render forced every build into one
+ * task (1.25 s per weight or parameter step for espina). Null until the first count. */
+const useDrawn = (font: FontView, names: string[]) => {
+  const [drawn, setDrawn] = useState<number | null>(null)
+  useEffect(() => {
+    let i = 0, n = 0
+    let t: ReturnType<typeof setTimeout>
+    const step = () => {
+      const t0 = performance.now()
+      while (i < names.length && performance.now() - t0 < 8) n += (font.glyph(names[i++])?.contours.length ?? 0) > 0 ? 1 : 0
+      if (i < names.length) t = setTimeout(step)
+      else setDrawn(n)
+    }
+    t = setTimeout(step)
+    return () => clearTimeout(t)
+  }, [font, names])
+  return drawn
+}
+
 export const GlyphRail = () => {
   const live = useFont('rail')
   const font = useDeferredValue(live)
@@ -54,9 +73,9 @@ export const GlyphRail = () => {
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState<Record<string, boolean>>({})
   const groups = useMemo(() => groupGlyphs(font, q), [font, q])
-  const isGlyph = (n: string) => n !== '.notdef' && glyphDef(n, font.project.library)?.category !== 'space'
-  const total = font.names.filter(isGlyph).length
-  const drawn = font.names.filter((n) => isGlyph(n) && (font.glyph(n)?.contours.length ?? 0) > 0).length
+  const glyphNames = useMemo(() => font.names.filter((n) => n !== '.notdef' && glyphDef(n, font.project.library)?.category !== 'space'), [font])
+  const total = glyphNames.length
+  const drawn = useDrawn(font, glyphNames)
   return (
     <aside className="rail" aria-label="Glifos">
       <div className="rail-head">
@@ -77,8 +96,8 @@ export const GlyphRail = () => {
         />
       </div>
       <div className="cov" title="Glifos con contorno sobre el total del juego de caracteres">
-        <span>{drawn}/{total} dibujados</span>
-        <span className="meter"><i style={{ width: `${total ? (drawn / total) * 100 : 0}%` }} /></span>
+        {drawn === null ? <span className="skel" style={{ width: 96, height: 10 }} /> : <span>{drawn}/{total} dibujados</span>}
+        <span className="meter"><i style={{ width: `${total && drawn ? (drawn / total) * 100 : 0}%` }} /></span>
       </div>
       <div className="scroll">
         {groups.map(({ cat, names }) => (
