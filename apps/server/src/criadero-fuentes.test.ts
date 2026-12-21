@@ -28,7 +28,7 @@ test('a bred child travels as one ordinary proposal and, accepted, is exactly th
   const p: Project = await (await req('/api/projects/demo')).json()
   const locks = new Set([fontLock.glyph('a')])
   const kid = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks }).children[3].genome
-  const { title, rationale, patch } = fontProposal(p, kid, [{ generation: 0, picks: [3], level: 'mas' }], locks)
+  const { title, rationale, patch } = fontProposal(p, kid, [{ generation: 0, picks: [3], level: 'mas', locks: [...locks] }])
   expect(ProposalPatchSchema.safeParse(patch).success).toBe(true)
   expect(outlines(applyPatch(p, patch))).toEqual(outlines(fontProject(p, kid)))
   const made = await req('/api/projects/demo/proposals', { author: 'designer:criadero', title, rationale, patch })

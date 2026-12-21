@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { hash } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { inField } from '../lib/nav'
@@ -48,7 +48,7 @@ const useSize = () => {
   return [ref, size] as const
 }
 
-const Tile = ({ n, out, parent, bg, pickedAs, caption, saved, onPick, onBreed }: { n: number; out?: Drawn; parent: Ref | null; bg: string; pickedAs?: string; caption?: string; saved: boolean; onPick: (add: boolean) => void; onBreed: () => void }) => {
+const Tile = ({ n, out, parent, bg, pickedAs, caption, mark, saved, onPick, onBreed }: { n: number; out?: Drawn; parent: Ref | null; bg: string; pickedAs?: string; caption?: string; mark?: { text: string; title: string }; saved: boolean; onPick: (add: boolean) => void; onBreed: () => void }) => {
   const ok = out && 'svg' in out ? out : null
   const url = useBlobUrl(useMemo(() => ok && framed(ok, parent), [ok, parent]))
   return (
@@ -57,6 +57,7 @@ const Tile = ({ n, out, parent, bg, pickedAs, caption, saved, onPick, onBreed }:
       <span className="kbd cr-n">{n}</span>
       {pickedAs && <span className="cr-pick">{pickedAs}</span>}
       {(caption || saved) && <span className="cr-cap">{[caption, saved && 'Propuesta'].filter(Boolean).join(' · ')}</span>}
+      {mark && <span className="cr-mark" title={mark.title}>{mark.text}</span>}
     </button>
   )
 }
@@ -88,8 +89,9 @@ const useCriaderoKeys = () =>
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
-/** `next` is the kind of the open piece; the session's own is the one its genomes belong to, until it syncs. */
-export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
+/** `next` is the kind of the open piece; the session's own is the one its genomes belong to, until it syncs. `tools`: the host's own
+ * controls, in the bar. */
+export const Criadero = ({ kind: next, tools }: { kind: Kind<any>; tools?: ReactNode }) => {
   const { kind, gens, at, saving, saved } = useCriadero()
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
@@ -147,6 +149,12 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
     : picks.length === 1 ? `${n(picks[0])} elegida: ↵ cría una nueva camada de ella, o guárdala como propuesta.`
     : `${n(picks[0])} × ${n(picks[1])}: ↵ cruza las dos en una nueva camada.`
   const saveBlock = picks.length !== 1 ? 'Elige una sola para guardarla' : server !== 'online' ? 'Sin servidor: no se puede proponer' : readOnly ? 'Solo lectura' : ''
+  const fix = !!kind.locks?.length && (
+    <span className="ctl cr-locks" role="group" aria-label="Fijar">
+      Fijar
+      {kind.locks.map((l) => <button key={l.id} aria-pressed={gen.locks.includes(l.id)} onClick={() => toggleLock(l.id)} title={l.title}>{l.label}</button>)}
+    </span>
+  )
   return (
     <>
       <div className="subbar">
@@ -169,12 +177,7 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
             ))}
           </span>
         </span>
-        {!!kind.locks?.length && (
-          <span className="ctl cr-locks" role="group" aria-label="Fijar">
-            Fijar
-            {kind.locks.map((l) => <button key={l.id} aria-pressed={gen.locks.includes(l.id)} onClick={() => toggleLock(l.id)} title={l.title}>{l.label}</button>)}
-          </span>
-        )}
+        {!tools && fix}
         <button className="btn sm" onClick={reroll} title="Otra camada de los mismos padres (R)"><Ic.Dice /> Otra tirada</button>
         <div style={{ flex: 1 }} />
         <button className="btn primary" disabled={!picks.length} onClick={breed} title={picks.length === 2 ? 'Cruzar las dos elegidas (↵)' : 'Criar de la elegida (↵)'}>Nueva camada <span className="kbd">↵</span></button>
@@ -182,9 +185,10 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
           {saving ? <span className="skel" style={{ width: 120, height: 10, display: 'inline-block' }} /> : <><Ic.Check /> Guardar como propuesta</>}
         </button>
       </div>
+      {tools && <div className="subbar">{tools}{fix}</div>}
       <div className="subbar cr-note" role="status">
         <span>{status}</span>
-        <span className="muted">Vista rápida, sin filtros.</span>
+        {kind.host === 'lettering' && <span className="muted">Vista rápida, sin filtros.</span>}
         {kind.notes?.map((x) => <span key={x.text} className={x.warn ? 'warn' : 'muted'}>{x.text}</span>)}
         {short && <span className="warn">{short}</span>}
         <div style={{ flex: 1 }} />
@@ -201,6 +205,7 @@ export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
               bg={kind.background}
               pickedAs={picks.includes(i) ? (picks.length > 1 ? 'AB'[picks.indexOf(i)] : '✓') : undefined}
               caption={i === 0 ? (at > 0 ? (gen.parents.length > 1 ? 'Padre A' : 'Padre') : kind.rootLabel) : undefined}
+              mark={kind.mark?.(c.genome)}
               saved={saved?.key === kind.breed.key(c.genome)}
               onPick={(add) => pick(i, add)}
               onBreed={() => breedFrom(i)}

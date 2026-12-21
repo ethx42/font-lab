@@ -94,6 +94,9 @@ const live = (p: Project, g: FontGenome): FontGenome => {
   return { ...g, shift: keep(g.shift), held: Object.fromEntries(Object.entries(g.held).map(([l, s]) => [l, keep(s)])) }
 }
 
+/** Params the genome shifts that this child does not read (they wait for a flip and are not proposed). */
+export const dormant = (p: Project, g: FontGenome) => Object.keys(g.shift).filter((k) => !(k in live(p, g).shift)) as NumericParam[]
+
 /** What the genome changes, as a ProposalPatch: every master at once, and the edits that hold the locked letters. */
 export const fontPatch = (p: Project, genome: FontGenome) => {
   const g = live(p, genome), keys = [...Object.keys(g.shift), ...Object.keys(g.options)] as (keyof Params)[]
@@ -357,21 +360,25 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
 // ---- the kept child -----------------------------------------------------------------------
 
 const LEVEL_NAME: Record<Level, string> = { menos: 'Menos', media: 'Media', mas: 'Más' }
-/** How it was reached: the picks (0-based slots) of each generation and the level that bred it. */
-export type FontLineage = { generation: number; picks: number[]; level: Level }[]
+/** How it was reached: the picks (0-based slots) of each generation, the level that bred it and what was held still. */
+export type FontLineage = { generation: number; picks: number[]; level: Level; locks?: readonly string[] }[]
+
+const labelOf = (key: string) => PARAM_SPECS.find((s) => s.key === key)?.label ?? key
+/** A lock as the designer reads it: the param's label, the group, or the letter. */
+const lockName = (id: string) => (id.startsWith('param:') ? labelOf(id.slice(6)) : id.slice(id.indexOf(':') + 1))
 
 /** An ordinary proposal: every master's changed params and the locked letters' edits in one patch, the lineage in the rationale. */
-export const fontProposal = (p: Project, g: FontGenome, lineage: FontLineage, locks: Locks = new Set()) => {
+export const fontProposal = (p: Project, g: FontGenome, lineage: FontLineage) => {
   const patch = fontPatch(p, g), last = lineage.at(-1), m = patch.masters.find((x) => x.id === defaultMaster(p).id) ?? patch.masters[0]
   const steps = lineage.map((l) => `G${l.generation} ${l.picks.map((i) => `#${i + 1}`).join('×')} (${LEVEL_NAME[l.level]})`).join(' → ')
-  const changed = Object.entries(m.params).map(([k, v]) => `${k} ${typeof v === 'number' ? tidy(v) : v}`).join(', ')
-  const held = Object.keys(g.held), still = [...locks].filter((l) => !l.startsWith('glyph:')).map((l) => l.split(':')[1])
+  const changed = Object.entries(m.params).map(([k, v]) => `${labelOf(k)} ${typeof v === 'number' ? tidy(v) : v}`).join(', ')
+  const held = Object.keys(g.held), still = (last?.locks ?? []).filter((l) => !l.startsWith('glyph:')).map(lockName)
   return {
     title: `Criadero: generación ${last?.generation ?? 0}, cría #${(last?.picks[0] ?? 0) + 1}`,
     rationale: [
       `Elegida en el Criadero por selección, sin escribir números: ${steps}.`,
-      `Cambia lo mismo en todos los masters (${defaultMaster(p).name}: ${changed || 'nada'}).`,
-      held.length ? `Letras bloqueadas, idénticas a como estaban: ${held.join(' ')} (llevan un delta por glifo que deshace el cambio).` : '',
+      `Cambia la familia entera a la vez: lo mismo en cada master, y el peso en proporción a cada uno (${defaultMaster(p).name}: ${changed || 'nada'}).`,
+      held.length ? `Letras fijadas, idénticas a como estaban al fijarlas: ${held.join(' ')} (llevan un delta por glifo que deshace el cambio).` : '',
       still.length ? `Quietos: ${still.join(', ')}.` : '',
       'Ediciones por glifo, kerning, metadatos y features quedan como estaban.',
     ].filter(Boolean).join(' ').slice(0, 2000),

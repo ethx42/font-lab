@@ -52,13 +52,14 @@ export const StatusBar = () => {
   const rev = useStore((s) => s.serverRev)
   const dragging = useStore((s) => !!s.gestureStart)
   const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, name: s.comp?.name, preview: !!s.previewProposal })))
-  const criadero = useCriadero((s) => s.open === 'lettering') && mode === 'lettering' && !lt.preview
+  const open = useCriadero((s) => s.open)
+  const criadero = (open === 'lettering' && mode === 'lettering' && !lt.preview) || (open === 'fuente' && mode === 'variations')
   const hints: Record<string, string> = {
     tester: `1–7 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
     glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',
     glyph: `Arrastra nodos del esqueleto · Espacio+arrastrar mueve · ${MOD}+/− zoom · ${MOD}0 encajar · [ ] glifo`,
     rhythm: 'Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo',
-    variations: 'Clic elige (hasta 2) · ↵ adopta · R nueva tirada · I interpola · B cruza',
+    variations: 'Clic elige (hasta 2) · ↵ adopta · R nueva tirada · I interpola · B cruza · C Criadero',
     release: 'QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS',
     lettering: `Clic elige letra · arrastra mueve · R otra semilla · ←/→/↑/↓ ajustar (⇧ ×10) · [ ] letra · ⌫ restablecer · C Criadero · ${MOD}Z deshacer`,
     criadero: `Clic o 1–9 elige · ⇧ añade un segundo padre (cruce) · doble clic o ↵ nueva camada · R otra tirada · − / + variación · ⌫ o ${MOD}Z atrás · Esc salir`,
@@ -130,7 +131,7 @@ export const HelpSheet = () => {
   if (!open) return null
   const rows: [string, string][][] = [
     [[`${MOD}K`, 'Paleta de comandos'], ['1 – 7', 'Cambiar de modo'], ['/', 'Buscar glifo'], ['[  ]', 'Glifo anterior / siguiente'], [`${MOD}Z  ⇧${MOD}Z`, 'Deshacer / rehacer'], [`${MOD}S`, 'Guardar ahora'], [`${MOD}B`, 'Panel de glifos'], [`${MOD}J`, 'Panel de agentes'], ['?', 'Esta ayuda']],
-    [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar'], ['C', 'Criadero (Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada']],
+    [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar'], ['C', 'Criadero (Variaciones y Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada']],
   ]
   return (
     <div className="overlay" onMouseDown={() => useStore.setState({ helpOpen: false })}>

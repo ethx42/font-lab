@@ -131,14 +131,14 @@ describe('Criadero de fuentes', () => {
 
   test('the proposal patches every master at once and leaves kerning, metadata and features alone', () => {
     const g: FontGenome = { shift: { weight: 10, width: 0.05 }, options: { terminal: 'round' }, held: { e: {} } }
-    const { patch, rationale, title } = fontProposal(demo, g, [{ generation: 0, picks: [3], level: 'mas' }, { generation: 1, picks: [1], level: 'menos' }], new Set([fontLock.group('Color'), fontLock.glyph('e')]))
+    const { patch, rationale, title } = fontProposal(demo, g, [{ generation: 0, picks: [3], level: 'mas' }, { generation: 1, picks: [1], level: 'menos', locks: [fontLock.group('Color'), fontLock.param('width'), fontLock.glyph('e')] }])
     expect(patch.masters.map((m) => m.id)).toEqual(demo.masters.map((m) => m.id))
     expect(patch.masters.map((m) => m.params.weight)).toEqual(demo.masters.map((m) => Math.round(m.params.weight * (1 + 10 / 88))))
     expect(patch.glyphEdits?.e.paramDeltas).toEqual({ weight: -10, width: -0.05 })
     expect(Object.keys(patch).sort()).toEqual(['glyphEdits', 'masters'])
     expect(title).toBe('Criadero: generación 1, cría #2')
     expect(rationale).toContain('G0 #4 (Más) → G1 #2 (Menos)')
-    expect(rationale).toContain('Quietos: Color')
+    expect(rationale).toContain('Quietos: Color, Ancho.')
     expect(fontPatch(demo, FONT_ROOT).masters.every((m) => !Object.keys(m.params).length)).toBe(true)
     expect(defaultMaster(fontProject(demo, g)).params.terminal).toBe('round')
   })
