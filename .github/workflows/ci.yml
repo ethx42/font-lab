@@ -62,7 +62,7 @@ jobs:
 
       # default 5 s per test is tight on hosted runners; explicit per-test timeouts still win
       - name: Test
-        run: bun test --timeout 30000 packages apps/server apps/mcp
+        run: bun test --timeout 30000 packages apps/server apps/mcp apps/web
 
       - name: Build the demo font (TTF + WOFF2) and run OTS
         run: bun scripts/ci-build.ts demo
