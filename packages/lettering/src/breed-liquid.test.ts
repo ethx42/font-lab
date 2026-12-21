@@ -96,6 +96,24 @@ describe('Criadero of the liquid species', () => {
     expect(liquidPatch(piece(), liquidRoot(piece())).letters).toEqual(piece().letters)
   }, 30000)
 
+  test('a word with gaps: letters are counted on the whole text, so a held letter after a space or an undrawn one holds', () => {
+    // index 3 is ñ (not in the species), 5 a space; 6 is the l after them
+    const c = newComposition('gap', 'araña lab', { seed: 11, source: { kind: 'liquid' }, liquid: { edition: 2 }, canvas: { width: 900, height: 400, padding: 0.08 } })
+    const root = liquidRoot(c), locks = [letterLock(6)], breed = liquidBreed(c)
+    expect(root.letters).toHaveLength(9)
+    const other: LiquidGenome = { ...root, seed: 5, letters: root.letters.map(() => ({ seed: 77, variant: 1 })) }
+    const litters = [breedLitter(breed, { ...spec(c, 'mas', locks), size: 12 }), breedLitter(breed, { ...spec(c, 'media', locks), parents: [root, other] })]
+    for (const { children } of litters) for (const { genome: g } of children) expect(g.letters[6]).toEqual(root.letters[6])
+    expect(breedLitter(breed, { ...spec(c, 'mas'), size: 12 }).children.some((k) => k.genome.letters[6].variant !== root.letters[6].variant || k.genome.letters[6].seed !== root.letters[6].seed)).toBe(true)
+    const kids = litters.flatMap((l) => l.children.slice(1).map((k) => k.genome))
+    expect(kids.some((g) => g.letters.some((l, i) => i !== 6 && i !== 5 && i !== 3 && (l.seed !== root.letters[i].seed || l.variant !== root.letters[i].variant)))).toBe(true)
+    for (const g of kids.slice(0, 4)) {
+      const merged = mergeComposition(c, liquidPatch(c, g))
+      expect(merged.letters.length).toBeLessThanOrEqual(9)
+      expect(svg(merged)).toBe(svg(liquidChild(c, g)))
+    }
+  }, 30000)
+
   test('first-edition pieces breed too, without moving to the new edition', () => {
     const c = first(), { children } = breedLitter(liquidBreed(c), spec(c, 'mas'))
     expect(children.length).toBeGreaterThan(1)
