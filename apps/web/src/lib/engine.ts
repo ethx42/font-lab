@@ -40,7 +40,8 @@ export const outlineEdit = (p: Project, def: GlyphDef) => p.glyphEdits[def.name]
 
 // Least recently used glyphs go first once their path data passes the budget: an organic font is about 7 M characters of `d`
 // (45 MB with its contours), so the old 30 000-entry cap let every variant and weight ever drawn pile up to gigabytes.
-const GLYPH_BUDGET = 16e6
+/** Characters of path data the cache may hold; a font worker, whose results live on the main thread, keeps far less. */
+export const glyphBudget = { chars: 16e6 }
 const glyphCache = new Map<string, RGlyph | null>()
 let glyphChars = 0
 const weight = (g: RGlyph | null) => 64 + (g?.d.length ?? 0)
@@ -55,7 +56,7 @@ const remember = (key: string, g: RGlyph | null) => {
   glyphCache.set(key, g)
   glyphChars += weight(g)
   for (const [k, x] of glyphCache) {
-    if (glyphChars <= GLYPH_BUDGET) break
+    if (glyphChars <= glyphBudget.chars) break
     glyphCache.delete(k)
     glyphChars -= weight(x)
   }
