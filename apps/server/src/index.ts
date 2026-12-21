@@ -1,5 +1,5 @@
 import { createApp } from './app'
-import { PORT, READONLY } from './config'
+import { HOST, PORT, READONLY } from './config'
 import { createLab } from './lab'
 
 const lab = createLab()
@@ -11,6 +11,7 @@ const LONG = /^\/api\/(events|projects\/[^/]+\/(release|qa)|tools\/(build_releas
 
 const server = Bun.serve({
   port: PORT,
+  hostname: HOST,
   idleTimeout: 30,
   fetch: (req, srv) => {
     if (LONG.test(new URL(req.url).pathname)) srv.timeout(req, 0)
@@ -18,7 +19,7 @@ const server = Bun.serve({
   },
 })
 
-console.log(`Font Lab server on http://localhost:${server.port}${READONLY ? ' (solo lectura: FONTLAB_READONLY=1)' : ''}`)
+console.log(`Font Lab server on http://${server.hostname}:${server.port}${READONLY ? ' (solo lectura: FONTLAB_READONLY=1)' : ''}`)
 
 const shutdown = () => {
   lab.stop()

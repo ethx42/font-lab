@@ -107,8 +107,12 @@ export const defaultMaster = (p: Project) => {
 /** Params of a master with any key it predates filled from the defaults. */
 export const masterParams = (m: Master): Params => ({ ...DEFAULT_PARAMS, ...m.params })
 
+/** Most design axes a project may have: bounds the 2^axes corner search of the master grid. */
+export const MAX_AXES = 4
+
 /** Multilinear blend when masters sit on every corner of the location's cell; null otherwise. */
 const gridParams = (p: Project, location: Record<string, number>): Params | null => {
+  if (p.axes.length > MAX_AXES || 2 ** p.axes.length > p.masters.length) return null
   const cell = p.axes.map((a) => {
     const vs = [...new Set(p.masters.map((m) => m.location[a.tag]))].sort((x, y) => x - y)
     const v = Math.min(Math.max(location[a.tag] ?? a.default, vs[0]), vs[vs.length - 1])

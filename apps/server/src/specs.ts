@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 export { z }
-import { NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
+import { MAX_AXES, NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
 
 const paramField = (s: (typeof PARAM_SPECS)[number]) =>
   (s.options ? z.enum(s.options as [string, ...string[]]) : z.number().min(s.min!).max(s.max!)).describe(`${s.label} — ${s.hint}${s.options ? '' : ` [${s.min}..${s.max}]`}`).optional()
@@ -28,8 +28,12 @@ export const BriefPatch = z.object({
   constraints: z.string(),
 }).partial()
 
+/** The family name lands in font names and generated HTML/CSS: letters (accents too), digits, space, - _ . */
+export const Family = z.string().max(64).regex(/^(?=.*[\p{L}0-9])[\p{L}\p{M}0-9 ._-]+$/u, 'letters, digits, spaces and - _ . only')
+const FeaCode = z.string().max(100_000)
+
 export const MetaPatch = z.object({
-  family: z.string().min(1),
+  family: Family,
   designer: z.string(),
   vendor: z.string().max(4),
   version: z.string().regex(/^\d+\.\d{3}$/),
@@ -44,8 +48,23 @@ export const ProposalPatchSchema = z.object({
   kerning: z.object({ auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), manual: z.record(z.string(), z.number().nullable()).optional() }).optional(),
   meta: MetaPatch.optional(),
   brief: BriefPatch.optional(),
-  features: z.object({ extra: z.string() }).partial().optional(),
+  features: z.object({ extra: FeaCode }).partial().optional(),
   restore: z.int().min(0).optional(),
+})
+
+const Loc = z.record(z.string(), z.number())
+/**
+ * Structural checks on a whole project sent by a client (PUT, unsaved preview state): caps what the engine iterates
+ * and types what the release HTML interpolates. Loose: unknown keys pass; callers keep the original object.
+ */
+export const ProjectSchema = z.looseObject({
+  id: z.string(),
+  rev: z.number(),
+  meta: z.looseObject({ family: Family }),
+  axes: z.array(z.looseObject({ tag: z.string(), name: z.string(), min: z.number(), default: z.number(), max: z.number() })).max(MAX_AXES),
+  masters: z.array(z.looseObject({ id: z.string(), name: z.string(), location: Loc, params: z.record(z.string(), z.unknown()) })).min(1).max(2 ** MAX_AXES),
+  instances: z.array(z.looseObject({ name: z.string(), location: Loc, weightClass: z.int().min(1).max(1000) })).max(64),
+  features: z.looseObject({ extra: FeaCode }).optional(),
 })
 
 const Location = z.union([z.number(), z.record(z.string(), z.number())]).describe('Design location: a wght value (e.g. 550) or {"wght": 550}')
@@ -100,8 +119,8 @@ export const TOOL_SPECS = {
     mutating: true,
   },
   set_features: {
-    description: 'Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern).',
-    input: z.object({ extra: z.string(), ...why }),
+    description: 'Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed).',
+    input: z.object({ extra: FeaCode, ...why }),
     mutating: true,
   },
   render_specimen: {

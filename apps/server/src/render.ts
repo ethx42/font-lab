@@ -6,6 +6,10 @@ import type { Location } from './preview'
 export type RenderRow = { label?: string; location?: Location; params?: Params }
 export type RenderOpts = { text?: string; size?: number; rows: RenderRow[]; maxWidth?: number; labels?: boolean }
 
+/** Output caps (px): a 4000×4000 PNG is the most one render may allocate. */
+const MAX_WIDTH = 4000
+const MAX_HEIGHT = 4000
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Pair value with feature-file precedence: glyph-glyph, glyph-class, class-glyph, class-class. */
@@ -62,8 +66,10 @@ export const renderSvg = (p: Project, opts: RenderOpts) => {
   const pad = 32
   const labelH = opts.labels === false ? 0 : 22
   const natural = Math.max(1, ...rows.flatMap((r) => r.lines.map((l) => l.width)))
-  const maxWidth = opts.maxWidth ?? 1600
-  const size = Math.min(opts.size ?? 96, ((maxWidth - pad * 2) / natural) * 1000)
+  const maxWidth = Math.min(opts.maxWidth ?? 1600, MAX_WIDTH)
+  // the em size fits the width and the total height of every row's lines
+  const fitHeight = (MAX_HEIGHT - pad * 2 - rows.length * labelH) / (rows.length * (text.length * 1.25 + 0.2))
+  const size = Math.max(1, Math.min(opts.size ?? 96, ((maxWidth - pad * 2) / natural) * 1000, fitHeight))
   const s = size / 1000
   const lineH = size * 1.25
   const width = Math.ceil(Math.min(maxWidth, natural * s + pad * 2))
@@ -80,7 +86,7 @@ export const renderSvg = (p: Project, opts: RenderOpts) => {
     y += size * 0.2
     return label + body.join('')
   })
-  const height = Math.ceil(y + pad)
+  const height = Math.min(MAX_HEIGHT, Math.ceil(y + pad))
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#fff"/><g fill="#111">${blocks.join('')}</g></svg>`
 }
 

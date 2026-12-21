@@ -84,3 +84,9 @@ test('agent run without a key is a clear 503', async () => {
   const agents = createAgents(lab, { key: async () => undefined })
   await expect(agents.start({ projectId: 'demo', goal: 'x' })).rejects.toMatchObject({ status: 503 })
 })
+
+test('agent runs refuse auto mode without the server-side opt-in (FONTLAB_ALLOW_AUTO)', async () => {
+  const agents = createAgents(lab, { key: async () => 'test-key', allowAuto: false })
+  await expect(agents.start({ projectId: 'demo', goal: 'x', mode: 'auto' })).rejects.toMatchObject({ status: 403 })
+  expect(agents.list()).toHaveLength(0)
+})

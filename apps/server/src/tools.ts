@@ -26,8 +26,17 @@ const locLabel = (p: Project, loc: Location) =>
 
 export type SpecimenOpts = { text?: string; size?: number; locations?: unknown[]; proposalId?: string; params?: Partial<Params>; master?: string; maxWidth?: number }
 
+/** render_specimen's caps for every caller (MCP, agent, render.png); HTTP extras: string locations ("wght:550") and an output width. */
+const SpecimenInput = TOOL_SPECS.render_specimen.input.extend({
+  locations: z.array(z.union([z.number(), z.string().max(200), z.record(z.string(), z.number())])).max(8).optional(),
+  maxWidth: z.number().min(200).max(4000).optional(),
+})
+
 /** Engine render of the project (optionally with a proposal applied or a hypothetical param set). */
-export const specimen = async (lab: Lab, projectId: string, o: SpecimenOpts) => {
+export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) => {
+  const parsed = SpecimenInput.safeParse(opts)
+  if (!parsed.success) throw badRequest(`invalid specimen options: ${z.prettifyError(parsed.error)}`)
+  const o = parsed.data as SpecimenOpts
   let p = await lab.store.get(projectId)
   if (o.proposalId) {
     const prop = await lab.store.proposalById(o.proposalId)

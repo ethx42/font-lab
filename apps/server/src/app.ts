@@ -9,13 +9,20 @@ import { CORS_ORIGINS, READONLY } from './config'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
 import { parseLocation } from './preview'
-import { ProposalPatchSchema } from './specs'
+import { Family, ProjectSchema, ProposalPatchSchema } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
 const body = async <T = Record<string, unknown>>(c: Context): Promise<T> => (await c.req.json().catch(() => ({}))) as T
 
 const ProposalBody = z.object({ author: z.string().default('agent:claude'), title: z.string().min(1), rationale: z.string().default(''), patch: ProposalPatchSchema })
+
+/** Structural check of a client-sent project (caps axes/masters/instances, family charset); returns it untouched. */
+const checkProject = (p: Project) => {
+  const r = ProjectSchema.safeParse(p)
+  if (!r.success) throw badRequest(`invalid project: ${z.prettifyError(r.error)}`)
+  return p
+}
 
 const parseJsonParam = (raw: string | undefined, what: string) => {
   if (!raw) return undefined
@@ -29,7 +36,11 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/preview$/
 const READ_ONLY_TOOLS = new Set(['get_project', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals'])
+/** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
+const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+/** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
+const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
 
 export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
   const { store } = lab
@@ -37,6 +48,15 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
   const app = new Hono()
 
   app.use('*', cors({ origin: CORS_ORIGINS, exposeHeaders: ['X-Preview-Key', 'X-Preview-Ms', 'X-Preview-Cache'], maxAge: 600 }))
+
+  // CSRF: no auth, so non-GET requests must be JSON (forces a CORS preflight) and come from no browser or an allowed origin
+  app.use('*', async (c, next) => {
+    if (SAFE_METHODS.has(c.req.method)) return next()
+    const origin = c.req.header('origin')
+    if (origin !== undefined && !CORS_ORIGINS.includes(origin) && !(readOnly && TUNNEL.test(origin))) throw new HttpError(403, 'Origin not allowed')
+    if (c.req.header('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new HttpError(415, 'Content-Type must be application/json')
+    return next()
+  })
 
   app.use('*', async (c, next) => {
     if (!readOnly || SAFE_METHODS.has(c.req.method) || READ_ONLY_POST.test(c.req.path)) return next()
@@ -48,7 +68,8 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
     console.error(err)
-    return c.json({ error: err instanceof Error ? err.message : String(err) }, 500)
+    // raw exception text can carry server paths: details stay in the server log
+    return c.json({ error: 'Internal server error (see the server log)' }, 500)
   })
 
   app.get('/api/health', (c) => c.json({ ok: true, readOnly, preview: lab.fast.busy ? 'busy' : 'idle', batch: lab.batch.busy ? 'busy' : 'idle' }))
@@ -58,8 +79,9 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
 
   app.post('/api/projects', async (c) => {
     const { family, id } = await body<{ family?: string; id?: string }>(c)
-    if (!family?.trim()) throw badRequest('family is required')
-    return c.json(await store.create(family.trim(), id), 201)
+    const parsed = Family.safeParse(family?.trim())
+    if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
+    return c.json(await store.create(parsed.data, id), 201)
   })
 
   app.get('/api/projects/:id', async (c) => c.json(await store.get(c.req.param('id'))))
@@ -68,7 +90,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const { project, author = 'designer', message = 'Edit' } = await body<{ project?: Project; author?: string; message?: string }>(c)
     if (!project || typeof project.rev !== 'number') throw badRequest('body must be {project, author, message} with project.rev')
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
-    return c.json(await store.save(project, { author, message }))
+    return c.json(await store.save(checkProject(project), { author, message }))
   })
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
@@ -84,8 +106,11 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
   /** Real TTF of any design location for FontFace. Body: {location, project?} (project = unsaved state to preview). */
   app.post('/api/projects/:id/preview', async (c) => {
     const t0 = performance.now()
+    const id = c.req.param('id')
     const b = await body<{ location?: unknown; project?: Project }>(c)
-    const p = b.project && b.project.id === c.req.param('id') ? b.project : await store.get(c.req.param('id'))
+    const draft = b.project?.id === id ? checkProject(b.project) : undefined
+    // read-only demo: unsaved shapes may be previewed, client feature code is never compiled
+    const p = !draft ? await store.get(id) : readOnly ? { ...draft, features: (await store.get(id)).features } : draft
     const { ttf, key, cached } = await lab.preview.get(p, parseLocation(p, b.location))
     return c.body(ttf, 200, {
       'Content-Type': 'font/ttf',
@@ -173,7 +198,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const full = resolve(base, rel)
     const file = Bun.file(full)
     if (!full.startsWith(base + sep) || !(await file.exists())) throw notFound('file')
-    return new Response(file, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache' } })
+    return new Response(file, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })
 
   return app

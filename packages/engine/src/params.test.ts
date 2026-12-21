@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { PARAM_SPECS, paramApplies, type Params } from './params'
-import { newProject, projectToIR, type Project } from './project'
+import { MAX_AXES, newProject, paramsAt, projectToIR, type Project } from './project'
 import { decoProject } from './styles/deco/presets'
 
 /** Everything a param can reach: metrics, glyph outlines and advances, kerning, features. */
@@ -32,4 +32,26 @@ describe('paramApplies', () => {
       const live = PARAM_SPECS.filter((s) => output(p, { ...params, [s.key]: nudge(params, s.key) }) !== ref).map((s) => s.key)
       expect(PARAM_SPECS.filter((s) => paramApplies(p.library, params, s.key)).map((s) => s.key)).toEqual(live)
     })
+})
+
+describe('paramsAt', () => {
+  const base = newProject('g')
+  const corner = (wght: number, wdth: number, weight: number) => ({ id: `${wght}-${wdth}`, name: `${wght} ${wdth}`, location: { wght, wdth }, params: { ...base.masters[1].params, weight } })
+  const grid: Project = {
+    ...base,
+    axes: [base.axes[0], { tag: 'wdth', name: 'Width', min: 75, default: 100, max: 100 }],
+    masters: [corner(300, 75, 40), corner(800, 75, 140), corner(300, 100, 60), corner(800, 100, 160)],
+  }
+
+  test('blends a full master grid multilinearly', () => {
+    expect(paramsAt(grid, { wght: 550, wdth: 87.5 }).weight).toBeCloseTo(100)
+  })
+
+  test('too many axes (or too few masters for the grid) fall back to the first axis instead of 2^axes corners', () => {
+    const axes = Array.from({ length: 40 }, (_, i) => ({ tag: `a${i}`, name: `A${i}`, min: 0, default: 0, max: 1 }))
+    const huge: Project = { ...base, axes: [base.axes[0], ...axes], masters: [base.masters[0], base.masters[2]] }
+    expect(huge.axes.length).toBeGreaterThan(MAX_AXES)
+    expect(paramsAt(huge, { wght: 300 }).weight).toBe(base.masters[0].params.weight)
+    expect(paramsAt({ ...grid, masters: grid.masters.slice(0, 3) }, { wght: 300, wdth: 75 }).weight).toBe(40)
+  })
 })

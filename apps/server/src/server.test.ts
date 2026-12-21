@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Project } from '@lab/engine'
+import type { FontIR, Project } from '@lab/engine'
 import { createApp } from './app'
 import { createLab } from './lab'
-import type { Release } from './release'
+import { fontsCss, specimenHtml, type Release } from './release'
+import { renderSvg } from './render'
 
 let root: string
 let lab: ReturnType<typeof createLab>
@@ -110,12 +111,93 @@ describe('read-only mode', () => {
   })
 })
 
+describe('csrf', () => {
+  const send = (path: string, headers: Record<string, string>, json: unknown = {}, method = 'POST', target = app) => target.request(path, { method, headers, body: JSON.stringify(json) })
+  const JSON_CT = { 'Content-Type': 'application/json' }
+
+  test('non-GET requests need a JSON content type and an allowed (or no) Origin', async () => {
+    expect((await send('/api/projects/demo/restore', { 'Content-Type': 'text/plain' }, { rev: 0 })).status).toBe(415)
+    expect((await send('/api/projects/demo/restore', { 'Content-Type': 'application/x-www-form-urlencoded' }, { rev: 0 })).status).toBe(415)
+    expect((await send('/api/projects', { ...JSON_CT, Origin: 'https://evil.example' }, { family: 'Evil' })).status).toBe(403)
+    expect((await send('/api/projects', { ...JSON_CT, Origin: 'null' }, { family: 'Evil' })).status).toBe(403)
+    expect((await (await req('/api/projects')).json()).some((x: { family: string }) => x.family === 'Evil')).toBe(false)
+    const p: Project = await (await req('/api/projects/demo')).json()
+    // stale rev: the request got through the middleware and the schema to the store
+    expect((await send('/api/projects/demo', { 'Content-Type': 'application/json; charset=utf-8', Origin: 'http://localhost:5317' }, { project: { ...p, rev: p.rev - 1 } }, 'PUT')).status).toBe(409)
+    expect((await send('/api/tools/list_history', { ...JSON_CT, Origin: 'http://127.0.0.1:5317' }, { projectId: 'demo', input: {} })).status).toBe(200)
+  })
+
+  test('the Cloudflare tunnel origin is accepted only by the read-only demo', async () => {
+    const tunnel = { ...JSON_CT, Origin: 'https://some-words-here.trycloudflare.com' }
+    expect((await send('/api/tools/list_history', tunnel, { projectId: 'demo', input: {} })).status).toBe(403)
+    const ro = createApp(lab, { readOnly: true })
+    expect((await send('/api/tools/list_history', tunnel, { projectId: 'demo', input: {} }, 'POST', ro)).status).toBe(200)
+    expect((await send('/api/tools/set_meta', tunnel, { projectId: 'demo', input: { meta: { designer: 'x' }, rationale: 'x' } }, 'POST', ro)).status).toBe(403)
+  })
+})
+
+describe('project schema', () => {
+  test('family names are restricted on create, PUT and set_meta', async () => {
+    expect((await req('/api/projects', { json: { family: '</style><script>alert(1)</script>' } })).status).toBe(400)
+    expect((await req('/api/tools/set_meta', { json: { projectId: 'demo', input: { meta: { family: 'A</style>' }, rationale: 'x' } } })).status).toBe(400)
+    const p: Project = await (await req('/api/projects/demo')).json()
+    expect((await req('/api/projects/demo', { method: 'PUT', json: { project: { ...p, meta: { ...p.meta, family: 'x<y' } } } })).status).toBe(400)
+    expect((await req('/api/tools/set_meta', { json: { projectId: 'demo', input: { meta: { family: 'Diseño Ñandú 2.0' }, rationale: 'x' } } })).status).toBe(200)
+  })
+
+  test('PUT and preview cap axes, masters and instances and type what the release HTML prints', async () => {
+    const p: Project = await (await req('/api/projects/demo')).json()
+    const axes = Array.from({ length: 5 }, (_, i) => ({ tag: `ax${i}`, name: `Axis ${i}`, min: 0, default: 0, max: 1 }))
+    const bad: Partial<Project>[] = [
+      { axes },
+      { masters: Array.from({ length: 17 }, () => p.masters[0]) },
+      { instances: [{ ...p.instances[0], weightClass: '400"><script>' as unknown as number }] },
+    ]
+    for (const over of bad) {
+      expect((await req('/api/projects/demo', { method: 'PUT', json: { project: { ...p, ...over } } })).status).toBe(400)
+      expect((await req('/api/projects/demo/preview', { json: { location: 400, project: { ...p, ...over } } })).status).toBe(400)
+    }
+    expect((await (await req('/api/projects/demo')).json()).rev).toBe(p.rev)
+  })
+})
+
 describe('rendering', () => {
   test('render.png returns a PNG', async () => {
     const res = await req('/api/projects/demo/render.png?text=noon&size=64&location=wght:550')
     expect(res.status).toBe(200)
     const bytes = new Uint8Array(await res.arrayBuffer())
     expect([...bytes.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
+  })
+
+  test('render.png enforces the render_specimen caps', async () => {
+    const nine = Array.from({ length: 9 }, (_, i) => 300 + i * 50).join(';')
+    for (const q of [`text=${'n'.repeat(401)}`, 'size=10000', 'size=abc', `locations=${nine}`, `params=${encodeURIComponent('{"weight":1e9}')}`])
+      expect([q.slice(0, 20), (await req(`/api/projects/demo/render.png?${q}`)).status]).toEqual([q.slice(0, 20), 400])
+  })
+
+  test('renderSvg keeps the output within 4000×4000 px', async () => {
+    const p: Project = await (await req('/api/projects/demo')).json()
+    const svg = renderSvg(p, { text: Array(12).fill('Hamburgefonstiv').join('\n'), size: 320, maxWidth: 99999, rows: Array.from({ length: 8 }, (_, i) => ({ label: `r${i}`, location: { wght: 300 + i * 60 } })) })
+    const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/)!.map(Number)
+    expect(w).toBeLessThanOrEqual(4000)
+    expect(h).toBeLessThanOrEqual(4000)
+    expect(h).toBeGreaterThan(3000) // the em shrank to fit, rows were not cut
+  })
+})
+
+describe('release html', () => {
+  test('the family name cannot break out of the specimen <style> or the fonts.css comment', async () => {
+    const p: Project = await (await req('/api/projects/demo')).json()
+    const family = 'X</style><script>alert(1)</script>*/body{}'
+    const ir = { family, version: '1.000', axes: p.axes, cmap: { 97: 'a' }, masters: [] } as unknown as FontIR
+    const html = specimenHtml({ ...p, meta: { ...p.meta, family } }, ir)
+    expect(html).not.toContain('<script')
+    expect(html.match(/<\/style/gi)).toHaveLength(1) // only the real closing tag
+    expect(html).toContain('"X\\3c /style\\3e ')
+    expect(html).not.toMatch(/\son\w+=/) // no inline handlers: /files serves it with script-src 'none'
+    const css = fontsCss(ir, [], { local: ['Arial'], sizeAdjust: 100, ascentOverride: 90, descentOverride: 20, lineGapOverride: 0, reference: 'Arial' })
+    expect(css.split('\n')[0]).toBe('/* X</style><script>alert(1)</script>* /body{} 1.000 — generated by Font Lab */')
+    expect(css).toContain('font-family: "X\\3c /style\\3e ')
   })
 })
 
@@ -130,6 +212,25 @@ describe('python worker', () => {
       expect([...bytes.slice(0, 4)]).toEqual([0x00, 0x01, 0x00, 0x00])
       const again = await req('/api/projects/demo/preview', { json: { location: 550 } })
       expect(again.headers.get('x-preview-cache')).toBe('hit')
+    },
+    60_000,
+  )
+
+  test(
+    'feature code with include() is rejected with a generic message; the read-only demo ignores client features',
+    async () => {
+      const p: Project = await (await req('/api/projects/demo')).json()
+      for (const extra of ['include(/etc/passwd);', 'feature liga { include(/etc/passwd); } liga;']) {
+        const res = await req('/api/projects/demo/preview', { json: { location: 400, project: { ...p, features: { extra } } } })
+        expect(res.status).toBe(400)
+        const { error } = await res.json()
+        expect(error).toContain('OpenType features')
+        expect(error).not.toMatch(/etc|root:|\.py|Traceback/)
+      }
+      const ro = createApp(lab, { readOnly: true })
+      const res = await ro.request('/api/projects/demo/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 400, project: { ...p, features: { extra: 'include(/etc/passwd);' } } }) })
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toBe('font/ttf')
     },
     60_000,
   )
@@ -178,6 +279,9 @@ describe('python worker', () => {
       expect(variable.url).toContain('%5Bwght%5D')
       const served = await req(variable.url)
       expect(served.status).toBe(200)
+      const specimen = await req(r.specimenUrl)
+      expect(specimen.headers.get('content-security-policy')).toContain("script-src 'none'")
+      expect(await specimen.text()).toContain('type="radio"')
       expect(new TextDecoder().decode(new Uint8Array(await served.arrayBuffer()).slice(0, 4))).toBe('wOF2')
       expect((await req('/files/demo/build/..%2F..%2Fproject.json')).status).toBe(404)
     },

@@ -8,7 +8,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from fontlab.compile import compile_static, compile_variable, family_win, subset_woff2
+from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, subset_woff2
 from fontlab.qa import run_qa
 
 LATIN_BASIC = list(range(0x20, 0x7F)) + [0xA0]
@@ -93,6 +93,8 @@ def main():
         req = json.loads(line)
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
+        except FeatureError as e:  # the client's own input: a safe message, no trace
+            resp = {"id": req.get("id"), "ok": False, "error": str(e), "user": True}
         except Exception as e:  # report every failure back to the caller
             resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:]}
         sys.stdout.write(json.dumps(resp) + "\n")

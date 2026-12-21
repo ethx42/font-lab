@@ -36,6 +36,8 @@ bun test packages apps/server
 
 Everything works without configuration. To change defaults, copy `.env.example` to `.env` in the repo root. The server reads `ANTHROPIC_API_KEY` straight from that file and never from the global environment. Bun loads the same file when it starts the API, so `PORT` and the `FONTLAB_*` server variables apply too. See `.env.example` for the full list, including the variables that live elsewhere (`LAB_API` for Vite, the MCP variables in `.mcp.json`).
 
+Security defaults: the API binds to `127.0.0.1` (set `HOST` to expose it), mutating routes require `Content-Type: application/json` and reject foreign `Origin` headers (extra origins via `FONTLAB_CORS`), OpenType `include` statements are refused, and autonomous agent runs (`mode: "auto"`) are disabled unless `FONTLAB_ALLOW_AUTO=1`.
+
 ## Architecture
 
 ```

@@ -1,5 +1,6 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
+import { HttpError } from './errors'
 
 export class WorkerError extends Error {
   constructor(message: string, public trace?: string) {
@@ -42,7 +43,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -52,7 +53,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     if (!job || msg.id !== job.id) return
     current = null
     clearTimeout(job.timer)
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace))))
+    // `user`: the request's own input was rejected (e.g. feature code) with a message safe to show the client
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace))))
     pump()
   }
 

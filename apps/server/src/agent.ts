@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import { PARAM_SPECS } from '@lab/engine'
-import { MODEL, anthropicKey } from './config'
+import { ALLOW_AUTO, MODEL, anthropicKey } from './config'
 import { HttpError, badRequest } from './errors'
 import type { Lab } from './lab'
 import { TOOL_SPECS, type ToolName } from './specs'
@@ -98,8 +98,9 @@ type Run = {
   controller: AbortController
 }
 
-export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | undefined> } = {}) => {
+export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | undefined>; allowAuto?: boolean } = {}) => {
   const key = opts.key ?? anthropicKey
+  const allowAuto = opts.allowAuto ?? ALLOW_AUTO
   const runs = new Map<string, Run>()
   const view = ({ controller: _, log, ...r }: Run) => ({ ...r, events: log.length })
 
@@ -190,6 +191,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
   }
 
   const start = async (body: { projectId?: string; goal?: string; mode?: string; role?: string }) => {
+    if (body.mode === 'auto' && !allowAuto) throw new HttpError(403, 'Auto mode is off: start the server with FONTLAB_ALLOW_AUTO=1 to let agent runs apply changes directly (propose mode works as usual).')
     const apiKey = await key()
     if (!apiKey)
       throw new HttpError(503, 'In-app agent unavailable: ANTHROPIC_API_KEY is not set in this repo\'s .env (copy .env.example). Everything else works, and Claude Code can drive the lab through the MCP server without a key.')

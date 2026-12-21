@@ -14,6 +14,10 @@ from datetime import datetime, timezone
 
 from fontTools.cu2qu import curves_to_quadratic
 from fontTools.designspaceLib import AxisDescriptor, DesignSpaceDocument, InstanceDescriptor, SourceDescriptor
+from fontTools.feaLib import ast as fea_ast
+from fontTools.feaLib.builder import addOpenTypeFeatures
+from fontTools.feaLib.error import FeatureLibError
+from fontTools.feaLib.parser import Parser
 from fontTools.fontBuilder import FontBuilder
 from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -160,7 +164,7 @@ def build_master(ir: dict, master: dict, glyphs: dict, style: str, weight_class:
     )
     fea = _features(ir, master)
     if fea:
-        fb.addOpenTypeFeatures(fea)
+        _add_features(fb.font, fea)
     fb.setupPost(
         italicAngle=-float(ir.get("slant", 0)),
         underlinePosition=-int(abs(m["descender"]) * 0.45),
@@ -204,6 +208,25 @@ def _features(ir: dict, master: dict) -> str:
     if not parts:
         return ""
     return "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n" + "\n".join(parts)
+
+
+class FeatureError(ValueError):
+    """Rejected or uncompilable feature code. The message is safe to show to clients (no paths, no file content)."""
+
+
+def _includes(statements) -> bool:
+    return any(isinstance(s, fea_ast.IncludeStatement) or _includes(getattr(s, "statements", ())) for s in statements)
+
+
+def _add_features(font: TTFont, fea: str) -> None:
+    """Feature code comes from the project (API clients, agents): never follow include(), build from the parsed AST."""
+    try:
+        doc = Parser(io.StringIO(fea), font.getReverseGlyphMap(), followIncludes=False).parse()
+        if _includes(doc.statements):
+            raise FeatureError("OpenType features: include() is not allowed")
+        addOpenTypeFeatures(font, doc)
+    except FeatureLibError as e:
+        raise FeatureError(f"OpenType features do not compile: {e.args[0] if e.args else 'syntax error'}") from None
 
 
 def _to_bytes(font: TTFont, flavor: str | None = None) -> bytes:
