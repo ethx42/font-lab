@@ -43,7 +43,7 @@ export type Kind<G> = {
   propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
   /** the designer's own pick: the same patch, applied to the piece as one undoable edit called `label`; throws when the piece is
    * not the one bred. `undo` takes back that edit while it is still the last. Only this screen calls it: agents propose. */
-  apply?: (g: G, label: string) => { undo: () => void }
+  apply?: (g: G, label: string) => { undo: () => boolean }
 }
 
 /** One generation: its parents, the slots picked in the previous one, how it is drawn, and the current picks (ids of children). */
@@ -221,7 +221,7 @@ const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
 export const lineage = (steps: Steps) => `Criadero ${steps.map((s) => `G${s.generation} ${s.picks.map((i) => `#${i + 1}`).join('×')}`).join(' → ')}`
 
 /** The last child applied, and the session it was applied from: ⌘Z in the session that grew from it takes it back. */
-let applied: { undo: () => void; from: string } | null = null
+let applied: { undo: () => boolean; from: string } | null = null
 
 /** The designer's pick, applied to the piece in one undoable edit; the session moves on to it, and undoing brings this one back. */
 export const applyCriadero = () => {
@@ -234,12 +234,13 @@ export const applyCriadero = () => {
   try {
     const { undo } = kind.apply(genome, label)
     applied = { undo, from: s.root }
-    useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', run: () => ((applied = null), undo()) } })
+    useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', run: () => void ((applied = null), undo()) } })
   } catch (e) {
     useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
   }
 }
-/** Takes back the last applied child, from the first generation of the session that grew from it; false when there is none. */
+/** Takes back the last applied child, from the first generation of the session that grew from it; false when there is none (the
+ * piece's own undo says why when it cannot). */
 export const undoApplied = () => {
   const s = C.getState()
   if (!applied || s.at !== 0 || s.root === applied.from) return false

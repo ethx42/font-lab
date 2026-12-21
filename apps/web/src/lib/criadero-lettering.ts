@@ -38,17 +38,19 @@ const propose = async (piece: string, input: (comp: Composition) => Parameters<t
 
 const bare = (comp: Composition) => ({ ...comp, rev: 0, updatedAt: '' })
 
-/** The designer's pick applied to the open piece, if it is still the one bred, as one edit; undone only while it is the last. */
+/** The designer's pick applied to the open piece, if it is still the one bred, as one edit; undone only while that edit is the
+ * last (a save in between keeps it so). */
 const applyTo = (piece: string, label: string, recipe: (c: Composition) => Composition) => {
   const s = useLettering.getState()
   if (s.comp?.name !== piece) throw new Error(`La cría era para «${piece}», pero ahora está abierta otra pieza: no se ha aplicado.`)
   s.edit(label, recipe)
-  const applied = useLettering.getState().comp
+  const entry = useLettering.getState().past.at(-1)
   return {
     undo: () => {
       const now = useLettering.getState()
-      if (now.comp === applied) now.undo()
-      else useStore.getState().toast({ text: `La pieza cambió después de aplicar «${label}»: deshazlo con ⌘Z en el lienzo.` })
+      if (now.past.at(-1) === entry && now.comp?.name === piece && !now.gestureStart) return now.undo(), true
+      useStore.getState().toast({ text: `La pieza cambió después de aplicar «${label}»: deshazlo con ⌘Z en el lienzo.` })
+      return false
     },
   }
 }

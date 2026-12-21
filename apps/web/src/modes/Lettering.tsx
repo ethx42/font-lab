@@ -86,6 +86,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   const server = useStore((s) => s.server)
   const [exporting, setExporting] = useState<string | null>(null)
   const preview = useLettering((s) => !!s.previewProposal)
+  const selected = useLettering((s) => s.selected)
 
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
     setExporting(format)
@@ -142,8 +143,8 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       <button
         className="btn"
         disabled={preview}
-        onClick={(e) => (typeof kind === 'string' || e.shiftKey ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
-        title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic: una sola semilla nueva al azar (⇧R)'}
+        onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
+        title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
       >
         <Ic.Dice /> {comp.seed}
       </button>

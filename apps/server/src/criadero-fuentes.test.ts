@@ -31,6 +31,9 @@ test('a bred child travels as one ordinary proposal and, accepted, is exactly th
   const { title, rationale, patch } = fontProposal(p, kid, [{ generation: 0, picks: [3], level: 'mas', locks: [...locks] }])
   expect(ProposalPatchSchema.safeParse(patch).success).toBe(true)
   expect(outlines(applyPatch(p, patch))).toEqual(outlines(fontProject(p, kid)))
+  // the dashboard applies fontProject: the same masters and per-glyph edits an accepted proposal leaves
+  const [merged, applied] = [applyPatch(p, patch), fontProject(p, kid)]
+  expect([merged.masters, merged.glyphEdits]).toEqual([applied.masters, applied.glyphEdits])
   const made = await req('/api/projects/demo/proposals', { author: 'designer:criadero', title, rationale, patch })
   expect(made.status).toBe(201)
   const { project } = await (await req(`/api/proposals/${(await made.json()).id}/accept`, {})).json()

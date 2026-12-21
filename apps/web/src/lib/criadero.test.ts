@@ -6,7 +6,8 @@ import { api } from './api'
 import { advanceLitter, applyCriadero, breed, go, lineage, litterOf, openCriadero, pick, saveCriadero, syncCriadero, undoApplied, useCriadero, type Kind } from './criadero'
 import { fontKind } from './criadero-fuente'
 import { letteringKind } from './criadero-lettering'
-import { useLettering } from './lettering'
+import { saveLettering, useLettering } from './lettering'
+import { saveNow } from './persistence'
 import { useStore } from './store'
 
 const liquid = (patch: Record<string, unknown> = {}) =>
@@ -28,10 +29,12 @@ const numbers = (piece: string, over: Partial<Kind<number>> = {}, breed: Partial
 })
 
 describe('Criadero session', () => {
-  const realPropose = api.lettering.propose, realProposals = api.lettering.proposals
+  const realPropose = api.lettering.propose, realProposals = api.lettering.proposals, realPut = api.lettering.put, realPutProject = api.putProject
   afterEach(() => {
     api.lettering.propose = realPropose
     api.lettering.proposals = realProposals
+    api.lettering.put = realPut
+    api.putProject = realPutProject
     useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
   })
 
@@ -192,5 +195,38 @@ describe('Criadero session', () => {
     useStore.setState({ project: moved })
     expect(() => k.apply!(kid, 'Criadero G0 #4')).toThrow(/cambió/)
     expect(useStore.getState().project).toBe(moved)
+  })
+
+  test('an applied child can still be taken back after the autosave lands, and not after another edit', async () => {
+    const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, rev: 1 })
+    useStore.setState({ server: 'online', readOnly: false })
+    // listed already, so the save does not fetch the list
+    useLettering.setState({ projectId: 'demo', comp: c, list: [{ name: 'naswa' }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
+    api.lettering.put = mock(async () => ({ rev: 2 })) as unknown as typeof api.lettering.put
+    const k = kindOf(c) as Kind<OrganicGenome>
+    const first = k.apply!({ ...k.root, seed: 8 }, 'Criadero G0 #2')
+    await saveLettering()
+    expect(useLettering.getState().comp).toMatchObject({ seed: 8, rev: 2 })
+    expect(first.undo()).toBe(true)
+    expect(useLettering.getState().comp).toBe(c)
+    // another edit after the apply: its undo refuses rather than taking back the wrong step
+    const second = k.apply!({ ...k.root, seed: 9 }, 'Criadero G0 #3')
+    useLettering.getState().edit('Peso', (x) => ({ ...x, style: { ...x.style, weight: 0.2 } }))
+    expect(second.undo()).toBe(false)
+    expect(useLettering.getState().comp?.style.weight).toBe(0.2)
+  })
+
+  test('the font: an applied child is taken back after its save too', async () => {
+    const p = newProject('demo', 'Lab Sans')
+    useStore.setState({ project: p, past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null, serverRev: 1 })
+    api.putProject = mock(async () => ({ rev: 2 })) as unknown as typeof api.putProject
+    const kid = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'media' }).children[2].genome
+    const k = fontKind(p, 'Hamburgesa', [])
+    if (typeof k === 'string') throw new Error(k)
+    const { undo } = k.apply!(kid, 'Criadero G0 #3')
+    await saveNow()
+    expect(useStore.getState().serverRev).toBe(2)
+    expect(undo()).toBe(true)
+    expect(useStore.getState().project).toBe(p)
   })
 })

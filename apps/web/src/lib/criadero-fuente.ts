@@ -148,12 +148,13 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
       const s = useStore.getState()
       if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
       s.edit(label, (cur) => fontProject(cur, g))
-      const applied = useStore.getState().project
+      const entry = useStore.getState().past.at(-1)
       return {
         undo: () => {
           const now = useStore.getState()
-          if (now.project === applied) now.undo()
-          else now.toast({ text: `La fuente cambió después de aplicar «${label}»: deshazlo con ⌘Z.` })
+          if (now.past.at(-1) === entry && !now.gestureStart) return now.undo(), true
+          now.toast({ text: `La fuente cambió después de aplicar «${label}»: deshazlo con ⌘Z.` })
+          return false
         },
       }
     },

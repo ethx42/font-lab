@@ -61,14 +61,17 @@ const Compare = ({ n, child, parent, bg, parentLabel, onClose, onStep }: { n: nu
   const [body, size] = useSize(), aspect = ok?.[2] ?? 1.6
   const stacked = size.w > 0 && Math.min(size.w / aspect, size.h / 2) > Math.min(size.w / 2 / aspect, size.h)
   useEffect(() => {
+    // while open it takes every key but Tab and the browser's own: digits, ↵, ⌫ or ⌘Z must not reach the modes or the piece
     const onKey = (e: KeyboardEvent) => {
-      if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return
-      const k = e.key.toLowerCase()
-      if (e.key === 'Escape' || e.key === ' ') onClose()
-      else if (k === 'v') setFlip((x) => !x)
-      else if (k === 'a') setFlip(true), setShowParent((x) => !x)
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') onStep(e.key === 'ArrowRight' ? 1 : -1)
-      else return
+      if (inField(document.activeElement) || e.key === 'Tab') return
+      const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey || e.altKey
+      if (mod && k !== 'z') return
+      if (!mod) {
+        if (e.key === 'Escape' || e.key === ' ') onClose()
+        else if (k === 'v') setFlip((x) => !x)
+        else if (k === 'a') setFlip(true), setShowParent((x) => !x)
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') onStep(e.key === 'ArrowRight' ? 1 : -1)
+      }
       e.preventDefault()
       e.stopImmediatePropagation()
     }
