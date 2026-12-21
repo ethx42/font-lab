@@ -9,7 +9,8 @@ import {
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
-import { openCriadero, useCriadero } from '../lib/criadero'
+import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
+import { letteringKind } from '../lib/criadero-lettering'
 
 /** Select value of the liquid species: the colon keeps it apart from every project id. */
 const LIQUID = ':liquida'
@@ -75,6 +76,7 @@ const Empty = () => {
 }
 
 const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; heavy: HeavyState }) => {
+  const kind = useMemo(() => letteringKind(comp), [comp])
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const list = useLettering((s) => s.list)
@@ -140,9 +142,9 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       <button className="btn" disabled={preview} onClick={() => edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() }))} title="Nueva semilla global (R sin letra elegida)"><Ic.Dice /> {comp.seed}</button>
       <button
         className="btn"
-        disabled={preview || comp.source.kind !== 'organic'}
-        onClick={openCriadero}
-        title={comp.source.kind !== 'organic' ? 'El Criadero cría la ornamentación del pincel orgánico: elige «Orgánico (pincel)»' : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
+        disabled={preview || typeof kind === 'string'}
+        onClick={() => typeof kind !== 'string' && enter(kind)}
+        title={typeof kind === 'string' ? kind : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
       >
         <Ic.Brood /> Criadero
       </button>
@@ -288,15 +290,20 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   )
 }
 
+const enter = (kind: Exclude<ReturnType<typeof letteringKind>, string>) => (useLettering.setState({ selected: null }), openCriadero(kind))
+
 const useKeys = () =>
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || useStore.getState().paletteOpen) return
       const s = useLettering.getState()
-      if (!s.comp || s.previewProposal || useCriadero.getState().open) return
+      if (!s.comp || s.previewProposal || useCriadero.getState().open === 'lettering') return
       const i = s.selected
       if (e.key === 'Escape') return useLettering.setState({ selected: null })
-      if (e.key.toLowerCase() === 'c' && s.comp.source.kind === 'organic') return openCriadero()
+      if (e.key.toLowerCase() === 'c') {
+        const kind = letteringKind(s.comp)
+        return typeof kind === 'string' ? undefined : enter(kind)
+      }
       if (e.key.toLowerCase() === 'r') return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
       if (i === null) return
       if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min([...s.comp.text].length - 1, i + (e.key === ']' ? 1 : -1))) })
@@ -323,7 +330,7 @@ export const Lettering = () => {
   const readOnly = useStore((s) => s.readOnly)
   const booted = useStore((s) => s.booted)
   const working = useLettering((s) => s.comp)
-  const criadero = useCriadero((s) => s.open)
+  const criadero = useCriadero((s) => s.open === 'lettering')
   useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
   useKeys()
   if (!comp) return <Empty />
@@ -344,8 +351,20 @@ export const Lettering = () => {
           <button className="btn sm ai" disabled={readOnly} onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
         </div>
       )}
-      {criadero && !pid && working ? <Criadero comp={working} /> : <LetteringView comp={comp} />}
+      {criadero && !pid && working ? <Brood comp={working} /> : <LetteringView comp={comp} />}
     </>
+  )
+}
+
+const Brood = ({ comp }: { comp: Composition }) => {
+  const kind = useMemo(() => letteringKind(comp), [comp])
+  if (typeof kind !== 'string') return <Criadero kind={kind} />
+  return (
+    <div className="stage-pad lt-empty">
+      <h3>Criadero</h3>
+      <p className="muted">{kind}</p>
+      <button className="btn" onClick={closeCriadero}>Volver al lienzo</button>
+    </div>
   )
 }
 

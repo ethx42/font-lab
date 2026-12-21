@@ -1,121 +1,180 @@
 import { create } from 'zustand'
-import { VARIATION, criaderoProposal, litter, rootGenome, type Composition, type Genome, type Lineage, type Variation } from '@lab/lettering'
-import { api } from './api'
-import { saveLettering, useLettering } from './lettering'
+import { LITTER, candidate, choose, poolSize, type Breed, type Candidate, type Child, type Level, type Litter } from '@lab/engine'
+import { hash } from '@lab/lettering'
 import { useStore } from './store'
 
-/** One generation: its parents, the slots picked in the previous one, its seed and variation level, and the current picks. */
-export type Gen = { parents: Genome[]; from: number[]; seed: number; level: Variation; picks: number[] }
+export type Pt = { x: number; y: number }
+export type Box = { x0: number; y0: number; x1: number; y1: number }
+/** A drawn tile: `frame` is the part to show. With `pins` (the centres of its first and last letters, say) it takes the parent's
+ * frame, laid on the parent's pins, so it shows only its own change; without them it shows its own frame. */
+export type Drawn = { svg: string; frame: Box; pins?: [Pt, Pt] } | { error: string }
+/** How the kept child was reached: the picks (0-based slots) in each generation and the level that bred it. */
+export type Steps = { generation: number; picks: number[]; level: Level }[]
 
+/** What the Criadero needs to know about one kind of letter, built from the open piece (a new object whenever the piece changes). */
+export type Kind<G> = {
+  /** the mode that shows it; one session at a time, whatever the mode */
+  host: 'lettering' | 'fuente'
+  /** what the session grew from, the root genome aside: another value starts it over */
+  piece: string
+  root: G
+  breed: Breed<G>
+  /** draws a child, fast; an error is shown in its tile */
+  draw: (g: G) => Drawn | Promise<Drawn>
+  /** tiles in flight at once, when `draw` works off the main thread */
+  parallel?: number
+  /** cache key of whatever else changes a tile (finish, colours…) */
+  skin: string
+  background: string
+  /** caption of the first tile of generation 0 */
+  rootLabel: string
+  /** tooltip of each level */
+  levels: Record<Level, string>
+  /** parts the designer can hold still, offered as chips; ids as the breed names them */
+  locks?: { id: string; label: string; title: string }[]
+  notes?: { text: string; warn?: boolean }[]
+  /** creates the proposal, a patch of the genome alone, and says how to look at it */
+  propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
+}
+
+/** One generation: its parents, the slots picked in the previous one, how it is drawn, and the current picks (ids of children). */
+export type Gen = { parents: unknown[]; from: number[]; seed: number; level: Level; locks: string[]; picks: number[] }
+
+// the session holds any kind; each kind's own functions are the only ones that look inside its genomes
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyKind = Kind<any>
 type CState = {
-  open: boolean
-  /** piece name and root genome the session grew from: another piece, or a new genome, starts over */
+  open: Kind<unknown>['host'] | null
+  kind: AnyKind | null
+  /** piece and root genome the session grew from */
   root: string
   gens: Gen[]
   at: number
   saving: boolean
-  /** genome (joined) last kept as a proposal, and the proposal id */
+  /** key of the genome last kept as a proposal, and the proposal id */
   saved: { key: string; id: string } | null
 }
 
-/** Selection session for the open lettering piece. In memory only: nothing reaches the server until "Guardar como propuesta". */
-export const useCriadero = create<CState>()(() => ({ open: false, root: '', gens: [], at: 0, saving: false, saved: null }))
+/** Selection session for the open piece. In memory only: nothing reaches the server until "Guardar como propuesta". */
+export const useCriadero = create<CState>()(() => ({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null }))
 const C = useCriadero
 
-export const LEVELS: { id: Variation; label: string }[] = [
+export const LEVELS: { id: Level; label: string }[] = [
   { id: 'menos', label: 'Menos' },
   { id: 'media', label: 'Media' },
   { id: 'mas', label: 'Más' },
 ]
 
-const litters = new WeakMap<Gen, Genome[]>()
-/** The genomes of generation `at` (generation k's child seeds depend on k, so a gen's place is part of it). */
-export const litterOf = (gens: Gen[], at: number) => {
-  const g = gens[at]
-  if (!litters.has(g)) litters.set(g, litter({ parents: g.parents, generation: at, seed: g.seed, sigma: VARIATION[g.level] }))
-  return litters.get(g)!
-}
+// ---- litters: drawn in slices, so a kind that measures its candidates never blocks the page ----------
 
-const rootKey = (c: Composition) => `${c.name}:${rootGenome(c).join(',')}`
-const toast = (text: string, tone?: 'error') => useStore.getState().toast({ text, tone })
+type Job = { kind: AnyKind; gen: Gen; at: number; pool: Candidate<unknown>[]; litter?: Litter<unknown> }
+const jobs = new Map<string, Job>()
+const jobOf = (kind: AnyKind, gen: Gen, at: number): Job => {
+  const k = `${hash(kind.piece)}:${gen.parents.map((p) => hash(kind.breed.key(p))).join('x')}:${at}:${gen.seed}:${gen.level}:${[...gen.locks].sort().join(',')}`
+  if (!jobs.has(k)) {
+    if (jobs.size > 60) jobs.delete(jobs.keys().next().value!)
+    const job: Job = { kind, gen, at, pool: [] }
+    jobs.set(k, job)
+    // a plain litter costs nothing
+    if (!kind.breed.describe && !kind.breed.accept) work(job, Infinity)
+  }
+  return jobs.get(k)!
+}
+const work = (job: Job, ms: number) => {
+  const { kind, gen, at, pool } = job, spec = { ...gen, locks: new Set(gen.locks), generation: at }, total = poolSize(kind.breed, spec), t0 = performance.now()
+  while (pool.length < total && (pool.length === 0 || performance.now() - t0 < ms)) pool.push(candidate(kind.breed, spec, pool.length))
+  if (pool.length === total) job.litter = choose(pool)
+}
+/** The litter of generation `at`; until it is drawn, the first parent alone and `done: false`. */
+export const litterOf = ({ kind, gens, at }: Pick<CState, 'kind' | 'gens' | 'at'>): Litter<unknown> & { done: boolean } => {
+  if (!kind || !gens[at]) return { children: [], rejected: [], near: 0, done: true }
+  const { litter } = jobOf(kind, gens[at], at)
+  return litter ? { ...litter, done: true } : { children: [{ id: 0, genome: gens[at].parents[0] }], rejected: [], near: 0, done: false }
+}
+/** Draws a few more candidates of the current litter; true while some are left. */
+export const advanceLitter = (ms = 8) => {
+  const { kind, gens, at } = C.getState()
+  if (!kind || !gens[at]) return false
+  const job = jobOf(kind, gens[at], at)
+  if (!job.litter) work(job, ms)
+  return !job.litter
+}
+export const LITTER_SIZE = LITTER.size
+
+// ---- session --------------------------------------------------------------------------------------
+
 const current = (patch: Partial<Gen>) => {
   const { gens, at } = C.getState()
   C.setState({ gens: gens.map((g, i) => (i === at ? { ...g, ...patch } : g)) })
 }
+/** Slots of the current picks. A pick that another level or lock drew out of the litter does not count. */
+export const pickedSlots = (picks: number[], children: Child<unknown>[]) => picks.map((id) => children.findIndex((c) => c.id === id)).filter((i) => i >= 0)
 
 /** Another piece, or a new genome (an accepted proposal, a save from elsewhere), starts the session over from it. */
-export const syncCriadero = (comp: Composition) => {
-  const root = rootKey(comp)
-  if (C.getState().root !== root) C.setState({ root, at: 0, saved: null, gens: [{ parents: [rootGenome(comp)], from: [], seed: 1, level: 'media', picks: [] }] })
+export const syncCriadero = (kind: AnyKind) => {
+  const root = `${kind.host}:${kind.piece}:${kind.breed.key(kind.root)}`
+  C.setState(C.getState().root === root ? { kind } : { kind, root, at: 0, saved: null, gens: [{ parents: [kind.root], from: [], seed: 1, level: 'media', locks: [], picks: [] }] })
 }
-
-export const openCriadero = () => {
-  const comp = useLettering.getState().comp
-  if (!comp || comp.source.kind !== 'organic') return
-  syncCriadero(comp)
-  useLettering.setState({ selected: null })
-  C.setState({ open: true })
-}
-export const closeCriadero = () => C.setState({ open: false })
+export const openCriadero = (kind: AnyKind) => (syncCriadero(kind), C.setState({ open: kind.host }))
+export const closeCriadero = () => C.setState({ open: null })
 
 /** Click picks one parent (again: none); `add` (shift) toggles a second one, keeping the last two. */
 export const pick = (slot: number, add = false) => {
-  const { gens, at } = C.getState()
-  if (slot < 0 || slot >= litterOf(gens, at).length) return
-  const cur = gens[at].picks
-  current({ picks: add ? (cur.includes(slot) ? cur.filter((x) => x !== slot) : [...cur, slot].slice(-2)) : cur.length === 1 && cur[0] === slot ? [] : [slot] })
+  const s = C.getState(), kids = litterOf(s).children, id = kids[slot]?.id
+  if (id === undefined) return
+  const cur = pickedSlots(s.gens[s.at].picks, kids).map((i) => kids[i].id)
+  current({ picks: add ? (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-2)) : cur.length === 1 && cur[0] === id ? [] : [id] })
 }
 export const clearPicks = () => current({ picks: [] })
 
 /** Next generation from the picks: one parent → its mutants; two → crosses of both, mutated. Later generations are dropped. */
 export const breed = () => {
-  const { gens, at } = C.getState()
-  const g = gens[at]
-  if (!g.picks.length) return
-  const kids = litterOf(gens, at)
-  C.setState({ gens: [...gens.slice(0, at + 1), { parents: g.picks.map((i) => kids[i]), from: g.picks, seed: 1, level: g.level, picks: [] }], at: at + 1 })
+  const s = C.getState(), g = s.gens[s.at], kids = litterOf(s).children, from = pickedSlots(g.picks, kids)
+  if (!from.length) return
+  C.setState({ gens: [...s.gens.slice(0, s.at + 1), { parents: from.map((i) => kids[i].genome), from, seed: 1, level: g.level, locks: g.locks, picks: [] }], at: s.at + 1 })
 }
 
 /** Double click: breed from this one alone. */
-export const breedFrom = (slot: number) => (current({ picks: [slot] }), breed())
+export const breedFrom = (slot: number) => {
+  const id = litterOf(C.getState()).children[slot]?.id
+  if (id !== undefined) current({ picks: [id] }), breed()
+}
 
 /** Another litter from the same parents. */
 export const reroll = () => current({ seed: C.getState().gens[C.getState().at].seed + 1, picks: [] })
-/** Picks stay: a child keeps its direction and only moves nearer or farther (child seeds leave σ out). */
-export const setLevel = (level: Variation) => current({ level })
+/** Picks stay: a child keeps its direction and only moves nearer or farther. */
+export const setLevel = (level: Level) => current({ level })
 export const stepLevel = (d: 1 | -1) => {
   const { gens, at } = C.getState()
   const i = LEVELS.findIndex((l) => l.id === gens[at].level)
   setLevel(LEVELS[Math.max(0, Math.min(LEVELS.length - 1, i + d))].id)
 }
+/** Holds a part still in this litter and the next ones, or lets it go. */
+export const toggleLock = (id: string) => {
+  const { gens, at } = C.getState(), { locks } = gens[at]
+  current({ locks: locks.includes(id) ? locks.filter((x) => x !== id) : [...locks, id] })
+}
 export const go = (k: number) => C.setState((s) => ({ at: Math.max(0, Math.min(s.gens.length - 1, k)) }))
 
-const lineageOf = (gens: Gen[], at: number, slot: number): Lineage => [
-  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, sigma: VARIATION[gens[k].level] })),
-  { generation: at, picks: [slot], sigma: VARIATION[gens[at].level] },
+const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
+  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level })),
+  { generation: at, picks: [slot], level: gens[at].level },
 ]
 
-/** One proposal per explicit save (never per pick): compose_lettering with the genome's style patch, merged over the saved piece. */
+/** One proposal per explicit save (never per pick). */
 export const saveCriadero = async () => {
-  const s = C.getState()
-  const g = s.gens[s.at]
-  const { projectId } = useLettering.getState()
-  if (s.saving || g?.picks.length !== 1 || !projectId) return
+  const s = C.getState(), { kind } = s
+  if (s.saving || !kind || !s.gens[s.at]) return
+  const kids = litterOf(s).children, slots = pickedSlots(s.gens[s.at].picks, kids)
+  if (slots.length !== 1) return
   C.setState({ saving: true })
   try {
-    // the server merges the patch over its saved copy: flush the working copy first so the proposal is the picked tile
-    if (useLettering.getState().dirty) await saveLettering()
-    const L = useLettering.getState()
-    if (!L.comp || L.dirty || L.conflict) throw new Error('El lettering tiene cambios sin guardar: guárdalos y vuelve a intentarlo.')
-    const slot = g.picks[0]
-    const genome = litterOf(s.gens, s.at)[slot]
-    const r = await api.lettering.propose(projectId, criaderoProposal(L.comp, genome, lineageOf(s.gens, s.at, slot)))
-    const id = r.data?.proposalId ?? ''
-    C.setState({ saved: { key: genome.join(','), id } })
-    useLettering.setState({ proposals: await api.lettering.proposals(projectId).catch(() => useLettering.getState().proposals) })
-    useStore.getState().toast({ text: `Propuesta ${id} creada. Acéptala o recházala en Propuestas.`, action: { label: 'Ver', run: () => useLettering.setState({ previewProposal: id }) } })
+    const { genome } = kids[slots[0]]
+    const { id, show } = await kind.propose(genome, stepsTo(s.gens, s.at, slots[0]))
+    C.setState({ saved: { key: kind.breed.key(genome), id } })
+    useStore.getState().toast({ text: `Propuesta ${id} creada. Acéptala o recházala en Propuestas.`, ...(show && { action: { label: 'Ver', run: show } }) })
   } catch (e) {
-    toast(e instanceof Error ? e.message : String(e), 'error')
+    useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
   } finally {
     C.setState({ saving: false })
   }
