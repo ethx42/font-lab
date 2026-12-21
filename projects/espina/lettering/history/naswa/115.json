@@ -1,0 +1,65 @@
+{
+  "rev": 115,
+  "author": "designer",
+  "message": "Tracking",
+  "at": "2026-12-21T16:16:03.284Z",
+  "composition": {
+    "schemaVersion": 1,
+    "name": "naswa",
+    "text": "CACTACTUMBA",
+    "seed": 558333812,
+    "source": {
+      "kind": "organic"
+    },
+    "layout": {
+      "path": {
+        "kind": "line"
+      },
+      "tracking": -0.22,
+      "lead": 1,
+      "case": "lower",
+      "mirror": false
+    },
+    "style": {
+      "grow": 1,
+      "interlock": 1,
+      "symmetry": 0.45,
+      "chaos": 0.4,
+      "weight": 0.08,
+      "whip": 1,
+      "swell": 0.6,
+      "web": 1,
+      "drip": 0,
+      "hook": 0.65,
+      "sigils": 2,
+      "field": 1,
+      "reach": 0.95,
+      "silk": 1,
+      "noise": 0.94,
+      "cppn": 0
+    },
+    "letters": [
+      null,
+      null,
+      {
+        "seed": 3157637,
+        "variant": 1
+      }
+    ],
+    "finish": {
+      "kind": "mono",
+      "intensity": 0.7,
+      "ink": "#eef0f2",
+      "background": "#000000",
+      "grain": 0.5,
+      "texture": "hatch"
+    },
+    "canvas": {
+      "width": 1600,
+      "height": 1000,
+      "padding": 0.08
+    },
+    "rev": 115,
+    "updatedAt": "2026-12-21T16:16:03.284Z"
+  }
+}

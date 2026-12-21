@@ -87,6 +87,23 @@ describe('proposals', () => {
     expect((await req('/api/tools/set_meta', { json: { projectId: 'demo', input: { meta: { vendor: 'TOOLONG' } } } })).status).toBe(400)
   })
 
+  test(
+    'solve_spacing reports in dry run and proposes one proposal per chosen group, never touching the controls',
+    async () => {
+      const dry = await (await req('/api/tools/solve_spacing', { json: { projectId: 'demo', input: { dryRun: true } } })).json()
+      expect(dry.data.proposals).toEqual([])
+      expect(dry.data.groups.length).toBeGreaterThan(0)
+      for (const g of dry.data.groups) for (const n of ['n', 'o', 'H', 'O', 'zero']) expect(g.edits[n]).toBeUndefined()
+      expect(dry.text).toContain('Optical centring offsets')
+      const first = dry.data.groups[0].id
+      const r = await (await req('/api/tools/solve_spacing', { json: { projectId: 'demo', input: { groups: [first] } } })).json()
+      expect(r.data.proposals).toHaveLength(1)
+      expect(r.data.proposals[0].proposalId).toContain('demo~')
+      expect((await req('/api/tools/solve_spacing', { json: { projectId: 'demo', input: { groups: ['nope'], dryRun: true } } })).status).toBe(400)
+    },
+    120_000,
+  )
+
   test('propose_params warns about params the library ignores', async () => {
     const r = await (await req('/api/tools/propose_params', { json: { projectId: 'demo', input: { master: 'regular', params: { stencil: 20, weight: 90 }, rationale: 'probe' } } })).json()
     expect(r.data.ignored).toEqual(['stencil'])
@@ -103,9 +120,12 @@ describe('read-only mode', () => {
     const put = await call('/api/projects/demo', 'PUT', { project: p, author: 'designer', message: 'x' })
     expect(put.status).toBe(403)
     expect((await put.json()).error).toContain('Solo lectura')
-    for (const path of ['/api/projects', '/api/projects/demo/restore', '/api/projects/demo/release', '/api/projects/demo/qa', '/api/projects/demo/proposals', '/api/proposals/demo~x/accept', '/api/proposals/demo~x/reject', '/api/agent/run', '/api/agent/runs/r1/stop', '/api/tools/build_release', '/api/tools/run_qa', '/api/tools/set_meta'])
+    for (const path of ['/api/projects', '/api/projects/demo/restore', '/api/projects/demo/release', '/api/projects/demo/qa', '/api/projects/demo/proposals', '/api/proposals/demo~x/accept', '/api/proposals/demo~x/reject', '/api/agent/run', '/api/agent/runs/r1/stop', '/api/tools/build_release', '/api/tools/run_qa', '/api/tools/set_meta', '/api/projects/demo/lettering/x/export', '/api/lettering-proposals/demo~Lx/accept', '/api/tools/compose_lettering', '/api/tools/reroll_letter', '/api/tools/export_lettering'])
       expect([path, (await call(path)).status]).toEqual([path, 403])
+    expect((await call('/api/projects/demo/lettering/x', 'PUT', { composition: { schemaVersion: 1, name: 'x', text: 'x' } })).status).toBe(403)
     expect((await call('/api/tools/list_history', 'POST', { projectId: 'demo', input: {} })).status).toBe(200)
+    expect((await call('/api/tools/list_lettering', 'POST', { projectId: 'demo', input: {} })).status).toBe(200)
+    expect((await call('/api/projects/demo/lettering/render', 'POST', { composition: { schemaVersion: 1, name: 'x', text: 'ok', canvas: { width: 200, height: 100 } }, format: 'svg', fast: true })).status).toBe(200)
     expect((await call('/api/projects/demo/render.png?text=no&size=32', 'GET')).status).toBe(200)
     expect((await (await call('/api/projects/demo', 'GET')).json()).rev).toBe(p.rev)
   })

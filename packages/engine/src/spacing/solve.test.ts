@@ -1,0 +1,71 @@
+import { describe, expect, test } from 'bun:test'
+import type { Glyph } from '../build'
+import type { GlyphCategory } from '../glyphs/types'
+import { type Contour, bounds, pt } from '../geometry'
+import { perceptFont } from '../perception'
+import { newProject } from '../project'
+import { balanceFonts, solveSpacing } from './solve'
+
+const poly = (...xy: number[]): Contour => {
+  const ps = Array.from({ length: xy.length / 2 }, (_, i) => pt(xy[2 * i], xy[2 * i + 1]))
+  return ps.map((p, i) => ({ kind: 'L' as const, p0: p, p1: ps[(i + 1) % ps.length] }))
+}
+const box = (x0: number, y0: number, x1: number, y1: number) => poly(x0, y0, x1, y0, x1, y1, x0, y1)
+const glyph = (name: string, contours: Contour[], advance: number, category: GlyphCategory = 'lower'): Glyph => {
+  const b = bounds(contours)!
+  return { name, unicode: name.codePointAt(0)!, category, advance, lsb: b.xMin, rsb: advance - b.xMax, contours, xMin: b.xMin, xMax: b.xMax, yMin: b.yMin, yMax: b.yMax, anchorX: advance / 2 }
+}
+
+/** Letters drawn and spaced like the controls, and an i set `loose` units too far from its left neighbour. */
+const synthetic = (loose: number) => {
+  const stems = [box(60, 0, 140, 500), box(360, 0, 440, 500)]
+  const caps = [box(70, 0, 160, 700), box(430, 0, 520, 700)]
+  return perceptFont(
+    [...'nohum'].map((c) => glyph(c, stems, 500)).concat(glyph('i', [box(60 + loose, 0, 140 + loose, 500)], 200 + loose), glyph('H', caps, 590, 'upper'), glyph('O', caps, 590, 'upper')),
+    { xHeight: 500, capHeight: 700 },
+  )
+}
+
+describe('white equilibrium spacing', () => {
+  test('a side set too loose is pulled back to the white of the controls; sides spaced like them stay put', () => {
+    const r = balanceFonts([{ id: 'm', font: synthetic(80) }])
+    const by = (c: string, side: string) => r.sides.find((s) => s.char === c && s.side === side)!
+    expect(by('i', 'left').status).toBe('proposed')
+    expect(Math.abs(by('i', 'left').solved + 80)).toBeLessThan(6)
+    expect(by('i', 'right').status).toBe('within-deadband')
+    for (const c of 'hum') for (const side of ['left', 'right']) expect(by(c, side).status).toBe('within-deadband')
+    // the controls are the yardstick: they are never candidates
+    expect(r.sides.some((s) => 'noHO'.includes(s.char))).toBe(false)
+    expect(JSON.stringify(balanceFonts([{ id: 'm', font: synthetic(80) }]))).toBe(JSON.stringify(r))
+  })
+
+  test('nothing to do on a font whose letters are spaced like its controls', () => {
+    expect(balanceFonts([{ id: 'm', font: synthetic(0) }]).sides.filter((s) => s.status === 'proposed')).toEqual([])
+  })
+
+  test(
+    'Lab Sans: the j gap narrows within the descender clearance, G| returns to the control spread, tabular figures are only centred',
+    () => {
+      const sol = solveSpacing(newProject('spacing'))
+      expect(sol.sides.some((s) => 'noHO0'.includes(s.char))).toBe(false)
+      expect(sol.sides.some((s) => s.band === 'fig')).toBe(false)
+      expect(sol.centring.find((c) => c.char === '1')!.perMaster.every((m) => m.offset! < -30)).toBe(true)
+
+      const j = sol.sides.find((s) => s.glyph === 'j' && s.side === 'left')!
+      expect(j.status).toBe('proposed')
+      expect(j.delta).toBeLessThan(-40)
+      expect(j.delta).toBeGreaterThan(j.solved)
+      expect(j.after.every((a, i) => a.dev < j.perMaster[i].dev - 0.25)).toBe(true)
+
+      const G = sol.sides.find((s) => s.glyph === 'G' && s.side === 'right')!
+      expect(G.status).toBe('proposed')
+      G.after.forEach((a, i) => expect(Math.abs(a.residual)).toBeLessThanOrEqual(sol.masters[i].spread.cap))
+
+      // proposals carry sidebearing deltas only, and no glyph sits in two groups
+      const names = sol.groups.flatMap((g) => Object.keys(g.edits))
+      expect(new Set(names).size).toBe(names.length)
+      for (const g of sol.groups) for (const e of Object.values(g.edits)) expect(Object.keys(e).every((k) => k === 'lsb' || k === 'rsb')).toBe(true)
+    },
+    120_000,
+  )
+})

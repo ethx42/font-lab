@@ -1,0 +1,129 @@
+[
+  {
+    "author": "agent:mcp",
+    "title": "Telarañas crecidas ancladas en tinta + campo de contraformas",
+    "rationale": "Approved by the designer (round 6). silk 0.5: each counter spins the web its shape calls for, and every web is fastened on ink: frame threads end inside a stroke, an orb holds on >= 3 anchors over >= 180 degrees, a sector on both walls, a sheet or tangle on >= 3; a counter that cannot supply them downgrades (orb -> sector -> strand -> none); only a single strand may hang from one attachment on ink. field 0.7 (reach 0.35): counters and apertures push growth and connectors out, so s, a and q stay open. Same seed and layout as the stored hero.",
+    "composition": {
+      "schemaVersion": 1,
+      "name": "nasqa",
+      "text": "nasqa",
+      "seed": 11,
+      "source": {
+        "kind": "organic"
+      },
+      "layout": {
+        "path": {
+          "kind": "arc",
+          "bend": 0.12
+        },
+        "tracking": -0.06,
+        "lead": 1.08,
+        "case": "as-is",
+        "mirror": false
+      },
+      "style": {
+        "grow": 0.78,
+        "interlock": 0.62,
+        "symmetry": 0.35,
+        "chaos": 0.45,
+        "weight": 0.092,
+        "whip": 0.7,
+        "swell": 0.65,
+        "web": 0.65,
+        "drip": 0.5,
+        "hook": 0.75,
+        "sigils": 2,
+        "field": 0,
+        "reach": 0.35,
+        "silk": 0,
+        "noise": 0
+      },
+      "letters": [],
+      "finish": {
+        "kind": "silver",
+        "intensity": 0.75,
+        "ink": "#eef0f2",
+        "background": "#000000",
+        "grain": 0.5
+      },
+      "canvas": {
+        "width": 2400,
+        "height": 1400,
+        "padding": 0.06
+      },
+      "rev": 16,
+      "updatedAt": "2026-12-21T06:13:27.846Z"
+    },
+    "id": "demo~L4fb32d35",
+    "projectId": "demo",
+    "name": "nasqa",
+    "baseRev": 16,
+    "status": "rejected",
+    "createdAt": "2026-12-21T14:41:14.987Z",
+    "resolvedAt": "2026-12-21T14:41:47.269Z"
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Telarañas crecidas ancladas en tinta + campo de contraformas",
+    "rationale": "Approved by the designer (round 6). silk 0.5: each counter spins the web its shape calls for, and every web is fastened on ink: frame threads end inside a stroke; an orb holds on >= 3 anchors over >= 180 degrees, a sector on both walls, a sheet or tangle on >= 3; a counter that cannot supply them downgrades (orb -> sector -> strand -> none); only a single strand may hang from one attachment on ink. field 0.7 (reach 0.35): counters and apertures push growth and connectors out, so s, a and q stay open. Same seed and layout as the stored hero.",
+    "composition": {
+      "schemaVersion": 1,
+      "name": "nasqa",
+      "text": "nasqa",
+      "seed": 11,
+      "source": {
+        "kind": "organic"
+      },
+      "layout": {
+        "path": {
+          "kind": "arc",
+          "bend": 0.12
+        },
+        "tracking": -0.06,
+        "lead": 1.08,
+        "case": "as-is",
+        "mirror": false
+      },
+      "style": {
+        "grow": 0.78,
+        "interlock": 0.62,
+        "symmetry": 0.35,
+        "chaos": 0.45,
+        "weight": 0.092,
+        "whip": 0.7,
+        "swell": 0.65,
+        "web": 0.65,
+        "drip": 0.5,
+        "hook": 0.75,
+        "sigils": 2,
+        "field": 0.7,
+        "reach": 0.35,
+        "silk": 0.5,
+        "noise": 0
+      },
+      "letters": [],
+      "finish": {
+        "kind": "silver",
+        "intensity": 0.75,
+        "ink": "#eef0f2",
+        "background": "#000000",
+        "grain": 0.5
+      },
+      "canvas": {
+        "width": 2400,
+        "height": 1400,
+        "padding": 0.06
+      },
+      "rev": 16,
+      "updatedAt": "2026-12-21T06:13:27.846Z"
+    },
+    "id": "demo~Lee1eb3c6",
+    "projectId": "demo",
+    "name": "nasqa",
+    "baseRev": 16,
+    "status": "accepted",
+    "createdAt": "2026-12-21T14:41:47.849Z",
+    "resolvedAt": "2026-12-21T14:41:57.221Z",
+    "appliedRev": 17
+  }
+]

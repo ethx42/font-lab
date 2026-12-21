@@ -18,7 +18,7 @@ export const extent = (s: ParamSpec) => {
 
 const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab' }
 
-const Group = ({ title, children, defaultOpen = true, count }: { title: string; children: React.ReactNode; defaultOpen?: boolean; count?: React.ReactNode }) => {
+export const Group = ({ title, children, defaultOpen = true, count }: { title: string; children: React.ReactNode; defaultOpen?: boolean; count?: React.ReactNode }) => {
   const [open, setOpen] = useState(defaultOpen)
   return (
     <section className="pgroup">

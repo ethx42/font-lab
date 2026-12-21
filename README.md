@@ -28,7 +28,7 @@ Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packa
 
 ## Use with your agent harness
 
-The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 15 lab tools plus `list_projects` and `use_project`, so you switch projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
+The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 15 lab tools, the 5 lettering tools (`list_lettering`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`) plus `list_projects` and `use_project`, so you switch projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
 
 The committed project configs use `bun` and a path relative to the repo, so open the harness at the repo root. If your editor can't find `bun` (GUI apps often lack `~/.bun/bin` on their PATH), use `bun run mcp:config <harness> --write`. It installs the entry in your user config with absolute paths, keeps the other servers, and saves a `.bak` of the old file. Without `--write`, the command prints the snippet to stdout. The options are `--project <id>`, `--mode propose|auto` and `--url <api>` (a non-loopback one also needs `--allow-remote`).
 

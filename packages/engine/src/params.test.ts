@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { PARAM_SPECS, paramApplies, type Params } from './params'
 import { MAX_AXES, newProject, paramsAt, projectToIR, type Project } from './project'
 import { decoProject } from './styles/deco/presets'
+import { organicProject } from './styles/organic/presets'
 
 /** Everything a param can reach: metrics, glyph outlines and advances, kerning, features. */
 const output = (p: Project, params: Params) => {
@@ -25,13 +26,14 @@ describe('paramApplies', () => {
     ['orbita', deco, { terminal: 'round' }],
     ['sigilo', deco, { construction: 'line', contrast: 0 }],
     ['elastic', elastic, {}],
+    ['organic', organicProject('o'), {}],
   ]
   for (const [name, p, over] of states)
     test(`${name}: a param is disabled exactly when changing it changes nothing`, () => {
       const params = { ...p.masters[0].params, ...over }, ref = output(p, params)
       const live = PARAM_SPECS.filter((s) => output(p, { ...params, [s.key]: nudge(params, s.key) }) !== ref).map((s) => s.key)
       expect(PARAM_SPECS.filter((s) => paramApplies(p.library, params, s.key)).map((s) => s.key)).toEqual(live)
-    })
+    }, 60_000)
 })
 
 describe('paramsAt', () => {

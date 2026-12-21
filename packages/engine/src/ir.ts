@@ -1,5 +1,6 @@
 import type { Contour } from './geometry'
 import type { Glyph } from './build'
+import { glyphCodepoints } from './glyphs/types'
 
 /** Interchange format consumed by the Python production pipeline (pipeline/fontlab). */
 export type IRContour = [[number, number], ...(['L', number, number] | ['C', number, number, number, number, number, number])[]]
@@ -51,4 +52,4 @@ export const contourToIR = (c: Contour): IRContour => [
 export const glyphToIR = (g: Glyph): IRGlyph => ({ advance: Math.round(g.advance), contours: g.contours.map(contourToIR) })
 
 export const cmapOf = (glyphs: Glyph[]) =>
-  Object.fromEntries(glyphs.filter((g) => g.unicode !== null).map((g) => [String(g.unicode), g.name]))
+  Object.fromEntries(glyphs.flatMap((g) => glyphCodepoints(g).map((u) => [String(u), g.name])))

@@ -1,6 +1,6 @@
 import {
   GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, withNudges, kernFor, glyphDefs, paramsAt, contoursToSvgPath,
-  sideBearing, expandStroke, bounds, skewX,
+  sideBearing, expandStroke, bounds, skewX, glyphCodepoints,
   type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke,
 } from '@lab/engine'
 
@@ -82,7 +82,7 @@ const cmapFor = (charset: Project['charset'], library: Project['library'] = 'san
   let c = cmapCache.get(k)
   if (!c) {
     const ds = glyphDefs(charset, library)
-    c = { cmap: new Map(ds.filter((d) => d.unicode !== null).map((d) => [String.fromCodePoint(d.unicode!), d.name])), names: ds.map((d) => d.name) }
+    c = { cmap: new Map(ds.flatMap((d) => glyphCodepoints(d).map((u) => [String.fromCodePoint(u), d.name] as const))), names: ds.map((d) => d.name) }
     cmapCache.set(k, c)
   }
   return c

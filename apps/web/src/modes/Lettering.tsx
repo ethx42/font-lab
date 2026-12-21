@@ -1,0 +1,350 @@
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { LIMITS, type Composition, type LetterOverride } from '@lab/lettering'
+import { useStore } from '../lib/store'
+import { api } from '../lib/api'
+import { inField } from '../lib/nav'
+import {
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, renderLocal, resolveLetteringConflict, sourceFor, useLettering,
+} from '../lib/lettering'
+import * as Ic from '../components/Icons'
+
+const FINISHES: { id: Composition['finish']['kind']; label: string }[] = [
+  { id: 'mono', label: 'Mono' },
+  { id: 'engrave', label: 'Grabado' },
+  { id: 'silver', label: 'Plata' },
+  { id: 'chrome', label: 'Cromo' },
+]
+const isLit = (c: Composition) => c.finish.kind === 'silver' || c.finish.kind === 'chrome'
+const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
+const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
+const newSeed = () => Math.floor(Math.random() * 2 ** 30)
+
+/** The composition on screen: the working copy, or a lettering proposal being previewed. */
+export const useViewComposition = () =>
+  useLettering((s) => (s.previewProposal ? s.proposals.find((p) => p.id === s.previewProposal)?.composition ?? s.comp : s.comp))
+
+export const setLetter = (c: Composition, i: number, patch: Partial<LetterOverride> | null): Composition => {
+  const letters = Array.from({ length: Math.max(c.letters.length, i + 1) }, (_, k) => c.letters[k] ?? null)
+  letters[i] = patch === null ? null : { ...(letters[i] ?? {}), ...patch }
+  while (letters.length && letters.at(-1) === null) letters.pop()
+  return { ...c, letters }
+}
+
+const useSize = (ref: React.RefObject<HTMLElement | null>) => {
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return size
+}
+
+const useBlobUrl = (data: string | Blob | null, type = 'image/svg+xml') => {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!data) return setUrl(null)
+    const u = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [data, type])
+  return url
+}
+
+const Empty = () => {
+  const [name, setName] = useState('nasqa')
+  const [text, setText] = useState('nasqa')
+  const loading = useLettering((s) => s.loading)
+  const server = useStore((s) => s.server)
+  const readOnly = useStore((s) => s.readOnly)
+  if (loading) return <div className="stage-pad"><div className="skel" style={{ height: 28, width: 320, marginBottom: 12 }} /><div className="skel" style={{ height: 240 }} /></div>
+  const valid = /^[a-z0-9][a-z0-9_-]{0,63}$/.test(name) && name !== 'render' && name !== 'proposals' && text.trim().length > 0
+  return (
+    <div className="stage-pad lt-empty">
+      <h3>Lettering</h3>
+      <p className="muted">Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.</p>
+      {server !== 'online' && <p className="muted">Sin servidor: la composición se renderiza aquí pero no se guarda.</p>}
+      <div className="row">
+        <input className="field" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} aria-label="Nombre de la composición" placeholder="nombre" />
+        <input className="field" value={text} maxLength={LIMITS.text} onChange={(e) => setText(clean(e.target.value))} aria-label="Texto" placeholder="texto" />
+        <button className="btn primary" disabled={!valid} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => createComposition(name, text)}><Ic.Plus /> Crear</button>
+      </div>
+    </div>
+  )
+}
+
+const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; heavy: HeavyState }) => {
+  const edit = useLettering((s) => s.edit)
+  const endGesture = useLettering((s) => s.endGesture)
+  const list = useLettering((s) => s.list)
+  const finishLabel = FINISHES.find((f) => f.id === comp.finish.kind)?.label ?? ''
+  const projects = useStore((s) => s.projects)
+  const projectId = useStore((s) => s.project.id)
+  const server = useStore((s) => s.server)
+  const [exporting, setExporting] = useState<string | null>(null)
+  const preview = useLettering((s) => !!s.previewProposal)
+
+  const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
+    setExporting(format)
+    try {
+      if (server !== 'online') {
+        if (format !== 'svg') throw new Error('PNG y PDF necesitan el servidor')
+        const src = sourceFor(comp, () => {})
+        const r = src && renderLocal(comp, src, false)
+        if (!r || 'error' in r) throw new Error(r ? r.error : 'Fuente aún no cargada')
+        return download(new Blob([r.svg], { type: 'image/svg+xml' }), `${comp.name}.svg`)
+      }
+      const { blob } = await api.lettering.render(projectId, { composition: comp, format }, undefined)
+      download(blob, `${comp.name}.${format}`)
+    } catch (e) {
+      useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
+    } finally {
+      setExporting(null)
+    }
+  }
+
+  return (
+    <div className="subbar">
+      <select className="field" value={comp.name} disabled={preview} onChange={(e) => (e.target.value === '+' ? useLettering.setState({ comp: null }) : void openComposition(e.target.value))} aria-label="Composición">
+        {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
+        {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+        <option value="+">+ Nueva…</option>
+      </select>
+      <input
+        className="field"
+        style={{ width: 150 }}
+        value={comp.text}
+        maxLength={LIMITS.text}
+        disabled={preview}
+        onChange={(e) => clean(e.target.value).trim() && edit('Texto', (c) => ({ ...c, text: clean(e.target.value) }), { transient: true })}
+        onBlur={() => endGesture('Texto')}
+        aria-label="Texto"
+      />
+      <select
+        className="field"
+        disabled={preview}
+        value={comp.source.kind === 'organic' ? '' : comp.source.project}
+        onChange={(e) => edit('Fuente de letras', (c) => ({ ...c, source: e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
+        aria-label="Fuente de letras"
+      >
+        <option value="">Orgánico (pincel)</option>
+        {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
+      </select>
+      <div className="seg" role="group" aria-label="Acabado">
+        {FINISHES.map((f) => (
+          <button key={f.id} aria-pressed={comp.finish.kind === f.id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: { ...c.finish, kind: f.id } }))}>{f.label}</button>
+        ))}
+      </div>
+      <button className="btn" disabled={preview} onClick={() => edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() }))} title="Nueva semilla global (R sin letra elegida)"><Ic.Dice /> {comp.seed}</button>
+      <div style={{ flex: 1 }} />
+      <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
+      {isLit(comp) && (
+        <span className="lt-heavy-state muted" data-state={heavy} title="Acabado completo (resvg en el servidor)">
+          {heavy === 'busy' ? <span className="skel" style={{ width: 44, height: 10, display: 'inline-block' }} /> : heavy === 'done' ? finishLabel : heavy === 'local' ? `${finishLabel} (navegador)` : heavy === 'error' ? `${finishLabel}: error` : ''}
+        </span>
+      )}
+      {(['svg', 'png', 'pdf'] as const).map((f) => (
+        <button key={f} className="btn sm" disabled={!!exporting} onClick={() => void exportAs(f)} title={f === 'pdf' ? 'Exportar PDF vectorial (Plata y Cromo en bandas de tono; el grano y el difuminado del aerógrafo van solo en PNG)' : `Exportar ${f.toUpperCase()} con el acabado completo`}>
+          {exporting === f ? <span className="skel" style={{ width: 22, height: 8, display: 'inline-block' }} /> : <><Ic.Download /> {f.toUpperCase()}</>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+type HeavyState = 'idle' | 'busy' | 'done' | 'local' | 'error'
+type Stats = { ms?: number; heavy: HeavyState }
+
+const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) => Stats) => void }) => {
+  const live = useStore((s) => (comp.source.kind === 'font' && s.project.id === comp.source.project ? s.project : null))
+  const projectId = useStore((s) => s.project.id)
+  const server = useStore((s) => s.server)
+  const selected = useLettering((s) => s.selected)
+  const preview = useLettering((s) => !!s.previewProposal)
+  const edit = useLettering((s) => s.edit)
+  const endGesture = useLettering((s) => s.endGesture)
+  const deferred = useDeferredValue(comp)
+  const [tick, setTick] = useState(0)
+  const local = useMemo(() => {
+    const src = sourceFor(deferred, () => setTick((t) => t + 1))
+    return src ? renderLocal(deferred, src, true) : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deferred, tick, live])
+  const fastUrl = useBlobUrl(local && 'svg' in local ? local.svg : null)
+
+  // heavy Plata/Cromo: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
+  const key = keyOf(comp)
+  const [heavy, setHeavy] = useState<{ key: string; blob: Blob } | null>(null)
+  const [heavyState, setHeavyState] = useState<HeavyState>('idle')
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const size = useSize(wrapRef)
+  const fit = Math.min(size.w / comp.canvas.width, size.h / comp.canvas.height) || 0
+  const pxWidth = Math.min(comp.canvas.width, Math.max(320, Math.round(comp.canvas.width * fit * (window.devicePixelRatio || 1))))
+  // re-render the heavy image only when the needed width changes by a 200 px step
+  const widthStep = Math.ceil(pxWidth / 200)
+  useEffect(() => {
+    if (!isLit(comp)) return setHeavyState('idle')
+    if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
+    setHeavyState('busy')
+    const ctrl = new AbortController()
+    const t = setTimeout(async () => {
+      try {
+        if (server !== 'online') {
+          const src = sourceFor(comp, () => {})
+          const r = src && renderLocal(comp, src, false)
+          if (!r || 'error' in r) throw new Error('local')
+          setHeavy({ key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) })
+          return setHeavyState('local')
+        }
+        const { blob } = await api.lettering.render(projectId, { composition: comp, format: 'png', width: pxWidth }, ctrl.signal)
+        setHeavy({ key, blob })
+        setHeavyState('done')
+      } catch {
+        if (!ctrl.signal.aborted) setHeavyState('error')
+      }
+    }, 450)
+    return () => (clearTimeout(t), ctrl.abort())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, server, projectId, widthStep])
+  const heavyUrl = useBlobUrl(heavy?.blob ?? null)
+  const ms = local && 'ms' in local ? local.ms : undefined
+  useEffect(() => onStats((s) => (s.ms === ms && s.heavy === heavyState ? s : { ms, heavy: heavyState })), [ms, heavyState, onStats])
+  const showHeavy = !!heavy && heavy.key === key && isLit(comp)
+
+  // letter drag: canvas px → em in the letter's frame, with the scale frozen at gesture start
+  const hitRef = useRef<SVGSVGElement>(null)
+  const drag = useRef<{ i: number; x: number; y: number; dx: number; dy: number; unit: number; angle: number; moved: boolean } | null>(null)
+  const toCanvas = (e: React.PointerEvent) => {
+    const m = hitRef.current?.getScreenCTM()?.inverse()
+    if (!m) return { x: 0, y: 0 }
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m)
+    return { x: p.x, y: p.y }
+  }
+  const scene = local && 'scene' in local ? local.scene : null
+  const onDown = (e: React.PointerEvent, i: number) => {
+    if (preview || !scene) return
+    e.stopPropagation()
+    try {
+      hitRef.current?.setPointerCapture(e.pointerId)
+    } catch {
+      /* synthetic pointers cannot be captured */
+    }
+    useLettering.setState({ selected: i })
+    const q = scene.letters.find((l) => l.index === i)?.quad
+    const angle = q ? Math.atan2(q[1].y - q[0].y, q[1].x - q[0].x) : 0
+    const o = comp.letters[i] ?? {}
+    drag.current = { i, ...toCanvas(e), dx: o.dx ?? 0, dy: o.dy ?? 0, unit: scene.unit * 1000 * (o.scale ?? 1), angle, moved: false }
+  }
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d) return
+    const p = toCanvas(e)
+    const wx = (p.x - d.x) / d.unit, wy = (p.y - d.y) / d.unit
+    if (!d.moved && Math.hypot(wx, wy) < 0.004) return
+    d.moved = true
+    const c = Math.cos(-d.angle), s = Math.sin(-d.angle)
+    const r3 = (v: number) => Math.round(Math.max(-3, Math.min(3, v)) * 1000) / 1000
+    edit('Mover letra', (cur) => setLetter(cur, d.i, { dx: r3(d.dx + wx * c - wy * s), dy: r3(d.dy + wx * s + wy * c) }), { transient: true })
+  }
+  const onUp = () => {
+    if (drag.current?.moved) endGesture('Mover letra')
+    drag.current = null
+  }
+
+  const W = comp.canvas.width, H = comp.canvas.height
+  return (
+    <div className="lt-stage" ref={wrapRef} onPointerDown={() => useLettering.setState({ selected: null })}>
+      <div className="lt-canvas" style={{ width: W * fit, height: H * fit, background: comp.finish.background }}>
+        {fastUrl && <img src={fastUrl} alt={comp.text} draggable={false} />}
+        {heavyUrl && <img src={heavyUrl} alt="" aria-hidden="true" draggable={false} data-on={showHeavy} className="lt-heavy" />}
+        {!local && <div className="skel" style={{ position: 'absolute', inset: '30% 20%', opacity: 0.25 }} />}
+        {local && 'error' in local && <div className="lt-error">{local.error}</div>}
+        {scene && (
+          <svg ref={hitRef} className="lt-hit" viewBox={`0 0 ${W} ${H}`} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+            {scene.letters.map((l) => (
+              <polygon
+                key={l.index}
+                points={l.quad.map((p) => `${p.x},${p.y}`).join(' ')}
+                data-sel={selected === l.index}
+                onPointerDown={(e) => onDown(e, l.index)}
+              >
+                <title>{`${l.char} · letra ${l.index + 1} (arrastra para mover, R para otra semilla)`}</title>
+              </polygon>
+            ))}
+          </svg>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const useKeys = () =>
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || useStore.getState().paletteOpen) return
+      const s = useLettering.getState()
+      if (!s.comp || s.previewProposal) return
+      const i = s.selected
+      if (e.key === 'Escape') return useLettering.setState({ selected: null })
+      if (e.key.toLowerCase() === 'r') return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
+      if (i === null) return
+      if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min([...s.comp.text].length - 1, i + (e.key === ']' ? 1 : -1))) })
+      if (e.key === 'Backspace' || e.key === 'Delete') return s.edit(`Restablecer letra ${i + 1}`, (c) => setLetter(c, i, null))
+      const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+      const a = arrows[e.key]
+      if (!a) return
+      e.preventDefault()
+      const step = e.shiftKey ? 0.1 : 0.01
+      const o = s.comp.letters[i] ?? {}
+      s.edit(`Mover letra ${i + 1}`, (c) => setLetter(c, i, { dx: Math.max(-3, Math.min(3, +((o.dx ?? 0) + a[0] * step).toFixed(3))), dy: Math.max(-3, Math.min(3, +((o.dy ?? 0) + a[1] * step).toFixed(3))) }))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+export const Lettering = () => {
+  const projectId = useStore((s) => s.project.id)
+  const server = useStore((s) => s.server)
+  const comp = useViewComposition()
+  const conflict = useLettering((s) => s.conflict)
+  const pid = useLettering((s) => s.previewProposal)
+  const prop = useLettering((s) => s.proposals.find((p) => p.id === s.previewProposal))
+  const readOnly = useStore((s) => s.readOnly)
+  const booted = useStore((s) => s.booted)
+  useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
+  useKeys()
+  if (!comp) return <Empty />
+  return (
+    <>
+      {conflict && (
+        <div className="proposal-flag" role="alert">
+          <span className="grow">El servidor tiene la rev {conflict.rev} de “{conflict.name}”, que no incluye tus últimos cambios.</span>
+          <button className="btn sm" onClick={() => resolveLetteringConflict('theirs')}>Usar la del servidor</button>
+          <button className="btn sm primary" onClick={() => resolveLetteringConflict('mine')}>Mantener la mía</button>
+        </div>
+      )}
+      {pid && (
+        <div className="proposal-flag" role="status">
+          <span className="grow">Propuesta de lettering de {prop?.author ?? 'un agente'}: {prop?.title ?? 'sin título'}</span>
+          <button className="btn sm" onClick={() => useLettering.setState({ previewProposal: null })}>Salir</button>
+          <button className="btn sm" disabled={readOnly} onClick={() => void rejectLetteringProposal(pid)}>Rechazar</button>
+          <button className="btn sm ai" disabled={readOnly} onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
+        </div>
+      )}
+      <LetteringView comp={comp} />
+    </>
+  )
+}
+
+/** Bar shows the stage's timings. */
+const LetteringView = ({ comp }: { comp: Composition }) => {
+  const [stats, setStats] = useState<Stats>({ heavy: 'idle' })
+  return (
+    <>
+      <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
+      <Stage comp={comp} onStats={setStats} />
+    </>
+  )
+}

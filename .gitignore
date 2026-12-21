@@ -9,3 +9,5 @@ projects/*/build
 *.log
 .DS_Store
 __pycache__
+propuestas/lettering-*.pdf
+pipeline/.espina_vf.py

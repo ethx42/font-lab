@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@lab/engine": "workspace:*",
+    "@lab/lettering": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"

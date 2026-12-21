@@ -113,6 +113,17 @@ export const TOOL_SPECS = {
     input: z.object({ manual: z.record(z.string(), z.number().nullable()).optional(), auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), ...why }),
     mutating: true,
   },
+  solve_spacing: {
+    description:
+      'White equilibrium spacing: measure the perceived white of every letter and figure side against the control pairs (nn oo / HH OO / 00) on every master, and propose sidebearing deltas for the perceptual outliers, one proposal per coherent group (e.g. "lower:overhang", "upper:round", "figures"). The controls never move. Tabular figures keep their cell: only their optical centring offset is reported. A move that would bring a pair too close over the full height, even after autoKern, is cut back or blocked and reported. Render the proposals before trusting them.',
+    input: z.object({
+      groups: z.array(z.string()).optional().describe('Group ids to propose (default: every group); run with dryRun first to see them'),
+      masters: z.array(z.string()).optional().describe('Master ids to measure (default: all)'),
+      all: z.boolean().optional().describe('Also propose sides past the control spread that are not perceptual outliers (|z| < 3.5)'),
+      dryRun: z.boolean().optional().describe('Report the solution only; create no proposal'),
+    }),
+    mutating: true,
+  },
   set_meta: {
     description: 'Update font metadata (family, designer, vendor ID, version "1.000", license, licenseUrl, description).',
     input: z.object({ meta: MetaPatch, ...why }),

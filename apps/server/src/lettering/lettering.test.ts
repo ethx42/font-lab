@@ -1,0 +1,140 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { isSafeSvg, type Composition } from '@lab/lettering'
+import { createApp } from '../app'
+import { createLab } from '../lab'
+import { rasterWidth } from './raster'
+
+let root: string
+let lab: ReturnType<typeof createLab>
+let app: ReturnType<typeof createApp>
+
+const req = (path: string, init?: { method?: string; json?: unknown }) =>
+  app.request(path, init?.json === undefined ? { method: init?.method } : { method: init.method ?? 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(init.json) })
+const comp = (patch: Partial<Composition> = {}) => ({ schemaVersion: 1, name: 'logo', text: 'nasqa', canvas: { width: 400, height: 240, padding: 0.08 }, ...patch })
+const tool = (name: string, input: unknown, mode = 'propose') => req(`/api/tools/${name}`, { json: { projectId: 'demo', input, mode, author: 'agent:test' } })
+
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fontlab-lettering-'))
+  lab = createLab({ root })
+  app = createApp(lab)
+  await lab.store.create('Lab Sans', 'demo')
+})
+
+afterAll(async () => {
+  lab.stop()
+  await rm(root, { recursive: true, force: true })
+})
+
+describe('lettering store', () => {
+  test('create, optimistic rev, history', async () => {
+    const created = await req('/api/projects/demo/lettering/logo', { method: 'PUT', json: { composition: comp(), message: 'First' } })
+    expect(created.status).toBe(200)
+    const c: Composition = await created.json()
+    expect(c.rev).toBe(1)
+    expect(c.style.grow).toBeGreaterThan(0)
+    const again = await req('/api/projects/demo/lettering/logo', { method: 'PUT', json: { composition: comp() } })
+    expect(again.status).toBe(409)
+    expect((await again.json()).rev).toBe(1)
+    const next = await req('/api/projects/demo/lettering/logo', { method: 'PUT', json: { composition: { ...c, seed: 9 }, message: 'Reseed' } })
+    expect((await next.json()).rev).toBe(2)
+    const history = await (await req('/api/projects/demo/lettering/logo/history')).json()
+    expect(history.map((h: { rev: number; message: string }) => [h.rev, h.message])).toEqual([[2, 'Reseed'], [1, 'First']])
+    expect((await (await req('/api/projects/demo/lettering/logo/history/1')).json()).composition.seed).toBe(1)
+    const list = await (await req('/api/projects/demo/lettering')).json()
+    expect(list).toEqual([expect.objectContaining({ name: 'logo', text: 'nasqa', rev: 2 })])
+  })
+
+  test('validation: caps, names, mismatched URL, unknown project', async () => {
+    const put = (name: string, composition: unknown) => req(`/api/projects/demo/lettering/${name}`, { method: 'PUT', json: { composition } })
+    expect((await put('long', comp({ name: 'long', text: 'x'.repeat(41) }))).status).toBe(400)
+    expect((await put('big', comp({ name: 'big', canvas: { width: 5000, height: 100, padding: 0 } }))).status).toBe(400)
+    expect((await put('render', comp({ name: 'render' }))).status).toBe(400)
+    expect((await put('other', comp())).status).toBe(400)
+    expect((await req('/api/projects/demo/lettering/..%2F..%2Fetc')).status).toBe(400)
+    expect((await req('/api/projects/nope/lettering')).status).toBe(404)
+    expect((await req('/api/projects/demo/lettering/missing')).status).toBe(404)
+    const huge = await req('/api/projects/demo/lettering/render', { json: { composition: comp(), pad: 'x'.repeat(300_000) } })
+    expect(huge.status).toBe(400)
+  })
+})
+
+describe('lettering render', () => {
+  test('draft → sanitized SVG, PNG and PDF', async () => {
+    const svg = await req('/api/projects/demo/lettering/render', { json: { composition: comp(), format: 'svg' } })
+    expect(svg.headers.get('content-type')).toBe('image/svg+xml')
+    expect(isSafeSvg(await svg.text())).toBe(true)
+    const png = await req('/api/projects/demo/lettering/render', { json: { name: 'logo', format: 'png', width: 200 } })
+    expect(png.status).toBe(200)
+    expect([...new Uint8Array(await png.arrayBuffer()).slice(1, 4)]).toEqual([80, 78, 71])
+    const pdf = await req('/api/projects/demo/lettering/render', { json: { composition: comp({ finish: { kind: 'mono' } as never }), format: 'pdf', width: 120 } })
+    expect(new TextDecoder().decode((await pdf.arrayBuffer()).slice(0, 5))).toBe('%PDF-')
+  })
+
+  test('raster width respects the side and pixel budgets', () => {
+    expect(rasterWidth({ width: 1000, height: 4000 }, 4000)).toBe(1000)
+    expect(rasterWidth({ width: 4000, height: 1000 }, 9000)).toBe(4000)
+    expect(rasterWidth({ width: 1600, height: 1000 })).toBe(1600)
+  })
+
+  test('a font source renders through the engine', async () => {
+    const r = await req('/api/projects/demo/lettering/render', { json: { composition: comp({ source: { kind: 'font', project: 'demo' }, finish: { kind: 'engrave' } as never }), format: 'svg' } })
+    expect(r.status).toBe(200)
+    expect(isSafeSvg(await r.text())).toBe(true)
+    const missing = await req('/api/projects/demo/lettering/render', { json: { composition: comp({ source: { kind: 'font', project: 'ghost' } }), format: 'svg' } })
+    expect(missing.status).toBe(404)
+  })
+})
+
+describe('lettering tools', () => {
+  test('compose_lettering proposes; accept saves as the agent', async () => {
+    const r = await tool('compose_lettering', { name: 'title', patch: { text: 'nasqa', style: { grow: 0.9 }, canvas: { width: 300, height: 200 } }, rationale: 'test' })
+    expect(r.status).toBe(200)
+    const out = await r.json()
+    expect(out.images[0].mimeType).toBe('image/png')
+    expect((await req('/api/projects/demo/lettering/title')).status).toBe(404)
+    const open = await (await req('/api/projects/demo/lettering/proposals?status=open')).json()
+    expect(open[0].id).toBe(out.data.proposalId)
+    const acc = await (await req(`/api/lettering-proposals/${out.data.proposalId}/accept`, { json: {} })).json()
+    expect(acc.composition).toMatchObject({ rev: 1, text: 'nasqa' })
+    expect(acc.composition.style.grow).toBe(0.9)
+    expect((await req(`/api/lettering-proposals/${out.data.proposalId}/accept`, { json: {} })).status).toBe(409)
+    expect((await (await req('/api/projects/demo/lettering/title/history')).json())[0].author).toBe('agent:test')
+  })
+
+  test('a patch over an existing composition keeps the untouched fields', async () => {
+    const r = await tool('compose_lettering', { name: 'title', patch: { style: { chaos: 0.1 } }, rationale: '' }, 'auto')
+    expect((await r.json()).data.rev).toBe(2)
+    const c: Composition = await (await req('/api/projects/demo/lettering/title')).json()
+    expect([c.style.grow, c.style.chaos, c.canvas.width]).toEqual([0.9, 0.1, 300])
+    expect((await tool('compose_lettering', { name: 'fresh', patch: { style: { grow: 1 } } })).status).toBe(400)
+  })
+
+  test('reroll_letter re-seeds one letter only', async () => {
+    const r = await tool('reroll_letter', { name: 'title', index: 2, rationale: '' }, 'auto')
+    expect(r.status).toBe(200)
+    const c: Composition = await (await req('/api/projects/demo/lettering/title')).json()
+    expect(c.letters.length).toBe(3)
+    expect(c.letters[0]).toBeNull()
+    expect(c.letters[2]?.seed).toBeNumber()
+    expect((await tool('reroll_letter', { name: 'title', index: 9 })).status).toBe(400)
+  })
+
+  test('render_lettering returns an image; export writes files served with the files CSP', async () => {
+    const r = await (await tool('render_lettering', { name: 'title', width: 300 })).json()
+    expect(r.images).toHaveLength(1)
+    const e = await (await tool('export_lettering', { name: 'title', formats: ['svg', 'png'], width: 300 })).json()
+    expect(e.data.files.map((f: { format: string }) => f.format)).toEqual(['svg', 'png'])
+    const served = await req(e.data.files[0].url)
+    expect(served.status).toBe(200)
+    expect(served.headers.get('content-security-policy')).toContain("script-src 'none'")
+    expect(isSafeSvg(await served.text())).toBe(true)
+  })
+
+  test('tool list exposes the lettering tools with JSON schemas', async () => {
+    const names = (await (await req('/api/tools')).json()).map((t: { name: string }) => t.name)
+    expect(names).toEqual(expect.arrayContaining(['list_lettering', 'compose_lettering', 'reroll_letter', 'render_lettering', 'export_lettering']))
+  })
+})

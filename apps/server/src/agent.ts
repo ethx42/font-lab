@@ -33,7 +33,7 @@ export const ROLES = {
   spacer: {
     label: 'Espaciador / Kerner',
     mission: 'Even out rhythm: inspect spacing strings (nnonoo, HHOHOO, words) and problem pairs, then propose sidebearing deltas (set_glyph_edit lsb/rsb) and manual kerning. Kerning values stay modest (well under 40% of the advance).',
-    tools: [...READ, 'set_glyph_edit', 'set_kerning', 'run_checks'],
+    tools: [...READ, 'solve_spacing', 'set_glyph_edit', 'set_kerning', 'run_checks'],
   },
   engineer: {
     label: 'Ingeniero',

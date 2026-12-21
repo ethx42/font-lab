@@ -1,4 +1,5 @@
 import type { Project } from '@lab/engine'
+import type { Composition } from '@lab/lettering'
 
 /** Every assumption about apps/server lives here; parsing is tolerant on purpose. */
 const BASE: string = import.meta.env.VITE_API_URL ?? ''
@@ -105,7 +106,29 @@ export const api = {
   agentStop: (runId: string) => req<unknown>(`/api/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST', json: {} }),
   accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
+  lettering: {
+    list: (id: string) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`),
+    get: (id: string, name: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`),
+    /** rev-checked: 409 → ApiError whose body carries the current rev */
+    put: (id: string, comp: Composition, message: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(comp.name)}`, { method: 'PUT', json: { composition: comp, author: 'designer', message } }),
+    render: async (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
+      const res = await fetch(`${BASE}/api/projects/${encodeURIComponent(id)}/lettering/render`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
+      if (!res.ok) {
+        const text = await res.text().catch(() => '')
+        let parsed: unknown = text
+        try { parsed = JSON.parse(text) } catch { /* plain text */ }
+        throw new ApiError(res.status, parsed, errMessage(parsed, `Render falló (${res.status})`))
+      }
+      return { blob: await res.blob(), ms: Number(res.headers.get('x-render-ms')) || 0 }
+    },
+    proposals: (id: string) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`),
+    accept: (pid: string) => req<{ composition?: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
+    reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
+  },
 }
+
+export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string }
+export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; status: string; createdAt: string }
 
 export type ServerEvent = { type: string; data: Record<string, unknown> }
 
@@ -113,6 +136,7 @@ const EVENT_NAMES = [
   'project:updated', 'project:created', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
   'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
   'qa:done', 'release:done', 'compile:done',
+  'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 
 /** SSE: listens to named events and to plain `message` events carrying `{type, ...}`. */

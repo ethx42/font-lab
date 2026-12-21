@@ -22,6 +22,8 @@ Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeSc
 
 ## @resvg/resvg-js 2.6
 - `new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: [arial] } }).render().asPng()`.
+- `RenderedImage.pixels` is a getter that copies the whole RGBA buffer on every read: take `const px = img.pixels` once before a pixel loop (verified 2026-12-21, a per-pixel read hung for minutes).
+- Its lighting filters (`feDiffuseLighting`/`feSpecularLighting`) can panic (`lighting.rs` size assertion, process abort; it depends on the window) when the root `viewBox` crops a document whose filter region is the full canvas in user space: crop a raster of the whole render instead (nested `<svg viewBox>` around an `<image>`).
 
 ## In-app agent providers (apps/server/src/agent.ts, config.ts) — verified 2026-12-20
 - Non-Anthropic providers: plain `fetch` to `${baseUrl}/chat/completions` (no SDK), non-streaming, Bun `timeout` = socket idle (default 5 min, set 10 min).

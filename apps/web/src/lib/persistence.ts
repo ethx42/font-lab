@@ -1,5 +1,6 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
+import { onLetteringEvent } from './lettering'
 import { useStore, ls, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -175,6 +176,7 @@ export const startEvents = () =>
     ({ type, data }) => {
       const s = S.getState()
       const pid = String(data.projectId ?? data.id ?? '')
+      if (type.startsWith('lettering:')) return onLetteringEvent(type, data)
       if (type === 'project:updated') return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {

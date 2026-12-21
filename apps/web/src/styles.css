@@ -460,3 +460,22 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 
 .vcell { overflow: hidden; }
 .vcell svg.engine-text, .context-line svg.engine-text { max-width: 100%; height: auto; }
+
+/* ---- lettering ---------------------------------------------------------------------------- */
+.lt-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--s5); background: var(--app); overflow: hidden; }
+.lt-canvas { position: relative; flex: none; box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgb(0 0 0 / 0.35); border-radius: 2px; overflow: hidden; }
+.lt-canvas > img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+.lt-canvas > img.lt-heavy { opacity: 0; transition: opacity 160ms ease-out; }
+.lt-canvas > img.lt-heavy[data-on='true'] { opacity: 1; }
+.lt-hit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lt-hit polygon { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+.lt-hit polygon:hover { stroke: color-mix(in srgb, var(--cyan) 55%, transparent); stroke-dasharray: 4 4; }
+.lt-hit polygon[data-sel='true'] { stroke: var(--cyan); stroke-dasharray: none; fill: color-mix(in srgb, var(--cyan) 6%, transparent); }
+.lt-hit polygon:active { cursor: grabbing; }
+.lt-error { position: absolute; left: 12px; bottom: 12px; color: var(--red); font-size: 11px; background: var(--panel); padding: 4px 8px; border-radius: 4px; }
+.lt-heavy-state { min-width: 56px; display: inline-flex; justify-content: flex-end; }
+.lt-heavy-state[data-state='error'] { color: var(--red); }
+.lt-empty { max-width: 560px; }
+.lt-empty h3 { margin: 0 0 8px; font-size: 14px; }
+.lt-empty .row { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.lt-empty .row .field { flex: 1; }

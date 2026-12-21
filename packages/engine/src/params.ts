@@ -38,6 +38,18 @@ export type Params = {
   stencil: number
   // fractura library only
   fracture: number
+  // organic library only (growth: lengths and widths scale, topology never changes)
+  grow: number
+  taper: number
+  swell: number
+  branch: number
+  web: number
+  drip: number
+  hook: number
+  engrave: number
+  chaos: number
+  /** spider webs in the counters: each counter grows its own (grown) or the nests' one recipe (classic) */
+  webs: 'classic' | 'grown'
 }
 
 export type ParamSpec = {
@@ -75,16 +87,28 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'cutWidth', label: 'Corte fino', group: 'Remates', min: 0, max: 30, step: 1, interpolable: true, hint: 'Sólo deco: grosor de los cortes que separan las primitivas (0 = sin corte).' },
   { key: 'stencil', label: 'Esténcil', group: 'Remates', min: 0, max: 60, step: 1, interpolable: true, hint: 'Sólo deco: hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.' },
   { key: 'fracture', label: 'Fractura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo fractura: 0 = curvas de rotunda en facetas suaves, 1 = quiebres de textura en chaflán.' },
+  { key: 'grow', label: 'Crecimiento', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: 0 = letra sobria (espinas cortas, ramas retraídas), 1 = letra invadida. Eje GROW.' },
+  { key: 'taper', label: 'Látigo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de los látigos que salen de los extremos y se afinan hasta hilo.' },
+  { key: 'swell', label: 'Nudo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: contraste entre nudos hinchados en las uniones y cintura cóncava (hueso, tendón).' },
+  { key: 'branch', label: 'Ramas', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de las ramas de segundo y tercer nivel.' },
+  { key: 'web', label: 'Nido', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: densidad de los nidos de filamentos en las contraformas.' },
+  { key: 'drip', label: 'Goteo', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de los goteos y tamaño de sus bulbas.' },
+  { key: 'hook', label: 'Garra', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: curvatura de los ganchos en las puntas (60° a 120°).' },
+  { key: 'engrave', label: 'Grabado', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: ancho de las estrías caladas que recorren los trazos gruesos.' },
+  { key: 'webs', label: 'Telarañas', group: 'Remates', options: ['grown', 'classic'], interpolable: false, hint: 'Sólo organic: cada contraforma cría su telaraña anclada a los trazos (orbe, sector, manto, puente, rocío) o la receta clásica de nidos.' },
+  { key: 'chaos', label: 'Caos', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: desorden de ángulos, largos y curvas con semilla fija (0 = orden).' },
   { key: 'slant', label: 'Inclinación', group: 'Ritmo', min: -4, max: 16, step: 0.5, interpolable: true, hint: 'Grados (oblicua).' },
   { key: 'spacing', label: 'Espaciado', group: 'Ritmo', min: 0.6, max: 1.6, step: 0.01, interpolable: true, hint: 'Multiplicador de márgenes laterales.' },
 ]
 
 /** Params a glyph library never reads (probed: changing them leaves glyphs, kerning and metrics untouched). Libraries not listed read everything. */
+const ORGANIC_ONLY: (keyof Params)[] = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs']
 const IGNORED: Record<string, (keyof Params)[]> = {
-  sans: ['construction', 'cutWidth', 'stencil', 'fracture'],
-  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture'],
-  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture'],
-  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil'],
+  sans: ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
+  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY],
+  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
+  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY],
+  organic: ['contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture'],
 }
 const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
 
@@ -124,6 +148,16 @@ export const DEFAULT_PARAMS: Params = {
   cutWidth: 0,
   stencil: 0,
   fracture: 0,
+  grow: 1,
+  taper: 0.6,
+  swell: 0.6,
+  branch: 0.7,
+  web: 0.8,
+  drip: 0.6,
+  hook: 0.6,
+  engrave: 0.5,
+  chaos: 0.4,
+  webs: 'grown',
 }
 
 /** Resolved drawing context shared by all glyph builders. */

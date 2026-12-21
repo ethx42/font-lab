@@ -1,5 +1,5 @@
 import { Resvg } from '@resvg/resvg-js'
-import { buildWithParams, contoursToSvgPath, glyphDefs, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
+import { buildWithParams, contoursToSvgPath, glyphDefs, glyphCodepoints, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
 import { findArial } from './config'
 import type { Location } from './preview'
 
@@ -29,7 +29,7 @@ const kernLookup = (p: Project, pairs: KernPair[]) => {
 
 /** Default specimen text: control strings, keeping lines the charset can mostly draw. */
 export const defaultText = (p: Project) => {
-  const have = new Set(glyphDefs(p.charset, p.library).flatMap((d) => (d.unicode ? [String.fromCodePoint(d.unicode)] : [])))
+  const have = new Set(glyphDefs(p.charset, p.library).flatMap((d) => glyphCodepoints(d).map((u) => String.fromCodePoint(u))))
   const lines = ['nnonoHOHanoe', 'HHOHOO nnonoo', 'Hamburgefonstiv', 'The quick brown fox jumps', 'Diseño tipográfico 0123']
     .map((l) => ({ full: [...l].length, kept: [...l].filter((ch) => have.has(ch)).join('') }))
     .filter(({ full, kept }) => [...kept].length >= 0.8 * full)
@@ -59,7 +59,7 @@ export const renderSvg = (p: Project, opts: RenderOpts) => {
     const params = row.params ?? paramsAt(p, row.location ?? {})
     const glyphs = buildWithParams(p, params)
     const kern = kernLookup(p, kernFor(p, glyphs, params))
-    const byChar = new Map(glyphs.filter((g) => g.unicode !== null).map((g) => [String.fromCodePoint(g.unicode!), g]))
+    const byChar = new Map(glyphs.flatMap((g) => glyphCodepoints(g).map((u) => [String.fromCodePoint(u), g] as const)))
     const notdef = glyphs.find((g) => g.name === '.notdef')
     return { row, lines: text.map((l) => layoutLine(l, byChar, notdef, kern)) }
   })
