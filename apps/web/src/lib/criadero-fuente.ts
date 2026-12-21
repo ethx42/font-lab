@@ -104,9 +104,15 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
     root: FONT_ROOT,
     breed,
     // the calibration in pieces of about 8 ms: no long task, and not one frame per piece
-    prepare: () => { const t = performance.now(); while (breed.warm()) if (performance.now() - t > 8) return true; return false },
+    // (a font that breaks here breaks again in the litter, which reports it)
+    prepare: () => {
+      const t = performance.now()
+      try { while (breed.warm()) if (performance.now() - t > 8) return true } catch { /* reported by the litter */ }
+      return false
+    },
     draw: drawer(p, text, held, ink),
-    skin: String(hash(JSON.stringify([text, p.kerning, [...held], theme]))),
+    // every input of a drawing: the root genome draws another font once the piece changes
+    skin: `${hash(piece)}:${hash(JSON.stringify([text, p.kerning, [...held], theme]))}`,
     background: paper,
     rootLabel: 'Actual',
     levels: {

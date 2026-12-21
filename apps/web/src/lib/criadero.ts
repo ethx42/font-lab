@@ -9,7 +9,7 @@ export type Box = { x0: number; y0: number; x1: number; y1: number }
  * frame, laid on the parent's pins, so it shows only its own change; without them it shows its own frame. */
 export type Drawn = { svg: string; frame: Box; pins?: [Pt, Pt] } | { error: string }
 /** How the kept child was reached: the picks (0-based slots) in each generation, the level that bred it and the locks it had. */
-export type Steps = { generation: number; picks: number[]; level: Level; locks: string[] }[]
+export type Steps = { generation: number; picks: number[]; level: Level; locks?: string[] }[]
 
 /** What the Criadero needs to know about one kind of letter, built from the open piece (a new object whenever the piece changes). */
 export type Kind<G> = {
