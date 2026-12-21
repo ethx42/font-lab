@@ -277,7 +277,13 @@ const composites: GlyphDef[] = [
   composite('Lcaron', cp('Ľ')!, bases.get('L')!, [vert((c) => c.V + (c.p.serif === 'slab' ? serifE(c) * 0.7 : c.V * 0.1), (c) => c.ch)], true),
 ]
 
-/** Glyph registry. `kl`/`kr` = kerning groups of the left/right side; composites set `base`. */
+/** Proportional figures (pnum): unencoded, the default (tabular) figure's drawing and edits, their own side kinds and kerning classes. */
+const pnum: GlyphDef[] = figures.map((d) => {
+  const name = `${d.name}.pnum`
+  return { name, unicode: null, category: 'figure', draw: slabSpacing(F.proportional(d.draw, F.PNUM_SIDES[d.name]), 'figure'), base: d.name, feature: 'pnum', kl: name, kr: name }
+})
+
+/** Glyph registry. `kl`/`kr` = kerning groups of the left/right side; composites set `base`. New glyphs go last: glyph ids never move. */
 export const GLYPHS: GlyphDef[] = [
   g('.notdef', null, 'symbol', C.drawNotdef),
   g('space', ' ', 'space', C.drawSpace),
@@ -287,7 +293,24 @@ export const GLYPHS: GlyphDef[] = [
   ...figures,
   ...punct,
   ...composites,
+  ...pnum,
 ]
+
+/** Figures are tabular by default; pnum swaps in the proportional ones and tnum swaps them back. Empty without pnum alternates. */
+export const figureFea = (defs: GlyphDef[]) => {
+  const alts = defs.filter((d) => d.feature === 'pnum')
+  return alts.length
+    ? ['feature pnum {', ...alts.map((d) => `  sub ${d.base} by ${d.name};`), '} pnum;', 'feature tnum {', ...alts.map((d) => `  sub ${d.name} by ${d.base};`), '} tnum;'].join('\n')
+    : ''
+}
+
+/** Built glyphs as text set with pnum on sees them: each figure's code point moves to its proportional alternate. */
+export const withPnum = <G extends { name: string; unicode: number | null }>(glyphs: G[], defs: GlyphDef[]): G[] => {
+  const names = new Set(glyphs.map((g) => g.name))
+  const alt = new Map(defs.filter((d) => d.feature === 'pnum' && names.has(d.name)).map((d) => [d.base!, d.name]))
+  const cp = new Map(glyphs.filter((g) => alt.has(g.name)).map((g) => [alt.get(g.name)!, g.unicode]))
+  return glyphs.map((g) => (cp.has(g.name) ? { ...g, unicode: cp.get(g.name)! } : alt.has(g.name) ? { ...g, unicode: null } : g))
+}
 
 const WESTERN_EXTRA = new Set([...'‘’‚“”„•…‹›€™–—ˆ˜ŒœŠšŽžŸı←↑→↓↔∆Δ'].map((ch) => cp(ch)))
 const isBasic = (u: number | null) => u === null || (u >= 0x20 && u <= 0x7e) || u === 0xa0

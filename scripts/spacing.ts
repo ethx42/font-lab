@@ -1,24 +1,28 @@
 // Equilibrio de blancos (Fase 2): the solver's proposals for a project, before and after, as the designer would review them.
-// bun scripts/spacing.ts <projectId> [--no-png]
+// bun scripts/spacing.ts <projectId> [--pnum] [--no-png]
 // → out/spacing/<id>.json and propuestas/espaciado-<id>.png (every master; nothing is written to the project)
+// --pnum: the proportional figures (pnum alternates, as text set with the feature on) instead of the tabular ones → <id>-pnum
 import { deflateSync } from 'node:zlib'
 import { mkdir } from 'node:fs/promises'
 import { Resvg } from '@resvg/resvg-js'
 import {
-  type Project, type PerceptFont, type SideSolution, applySpacing, buildForChecks, fontForMaster, gridFor, layoutText, measureBody, perceivedWhite, renderPlaced, solveSpacing, OUTLIER_Z,
+  type Project, type PerceptFont, type SideSolution, applySpacing, buildForChecks, fontForMaster, glyphDefs, gridFor, layoutText, measureBody, perceivedWhite, renderPlaced, solveSpacing, withPnum, OUTLIER_Z,
 } from '@lab/engine'
 
 const ROOT = `${import.meta.dir}/..`
 const id = process.argv[2]
-if (!id) throw new Error('usage: bun scripts/spacing.ts <projectId> [--no-png]')
+if (!id) throw new Error('usage: bun scripts/spacing.ts <projectId> [--pnum] [--no-png]')
 const p: Project = await Bun.file(`${ROOT}/projects/${id}/project.json`).json()
+const figures = process.argv.includes('--pnum') ? 'proportional' : 'tabular'
+const tag = figures === 'proportional' ? `${id}-pnum` : id
 
 const t0 = performance.now()
-const sol = solveSpacing(p)
+const sol = solveSpacing(p, { figures })
 const ms = Math.round(performance.now() - t0)
 const after = applySpacing(p, sol)
 const body = measureBody(p)
-const fonts = (q: Project) => buildForChecks(q).map((b) => ({ id: b.master.id, name: b.master.name, font: fontForMaster(q, b) }))
+const defs = glyphDefs(p.charset, p.library)
+const fonts = (q: Project) => buildForChecks(q).map((b) => ({ id: b.master.id, name: b.master.name, font: fontForMaster(q, figures === 'proportional' ? { ...b, glyphs: withPnum(b.glyphs, defs) } : b) }))
 const before = fonts(p), solved = fonts(after)
 const white = (fs: typeof before) => fs.map((f) => perceivedWhite(f.font, { body }))
 const wBefore = white(before), wAfter = white(solved)
@@ -28,6 +32,7 @@ const label = (s: { glyph?: string; char: string; side: string }) => `${s.side =
 const report = {
   project: p.id,
   rev: p.rev,
+  figures,
   ms,
   masters: sol.masters,
   groups: sol.groups.map(({ id, title, glyphs, edits, rationale }) => ({ id, title, glyphs, edits, rationale })),
@@ -36,8 +41,8 @@ const report = {
   outliers: before.map((f, i) => ({ master: f.id, before: outliers(wBefore[i]), after: outliers(wAfter[i]) })),
 }
 await mkdir(`${ROOT}/out/spacing`, { recursive: true })
-await Bun.write(`${ROOT}/out/spacing/${id}.json`, JSON.stringify(report, null, 1))
-console.log('wrote', `out/spacing/${id}.json`, `(solve ${ms} ms)`)
+await Bun.write(`${ROOT}/out/spacing/${tag}.json`, JSON.stringify(report, null, 1))
+console.log('wrote', `out/spacing/${tag}.json`, `(solve ${ms} ms)`)
 if (process.argv.includes('--no-png')) process.exit(0)
 
 // ---------- PNG ----------
@@ -114,7 +119,7 @@ for (const [i, f] of before.entries()) {
   rule()
 }
 
-head('Pares problema', 'j (gancho), f (capucha), G, ø/Ø (barra), cifras tabulares (la celda no cambia: solo se mueve la tinta dentro de ella)')
+head('Pares problema', `j (gancho), f (capucha), G, ø/Ø (barra), ${figures === 'proportional' ? 'cifras proporcionales (pnum, sus propios márgenes)' : 'cifras tabulares (la celda no cambia: solo se mueve la tinta dentro de ella)'}`)
 const PAIRS = ['nnjnn ojo gj qj jj  nfn fh fl', 'HGH OGO nøn oøo HØH H1H', '0101 0303 1171 2013 1977']
 for (const [i, f] of before.entries()) {
   for (const s of PAIRS) pair(f.font, solved[i].font, s, 54, f.name)
@@ -168,5 +173,5 @@ y += PAD + 14
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.ceil(y)}"><rect width="100%" height="100%" fill="#fff"/>${parts.join('')}</svg>`
 const png = new Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng()
-await Bun.write(`${ROOT}/propuestas/espaciado-${id}.png`, png)
-console.log('wrote', `propuestas/espaciado-${id}.png`, `${(png.length / 1024).toFixed(0)} KB`)
+await Bun.write(`${ROOT}/propuestas/espaciado-${tag}.png`, png)
+console.log('wrote', `propuestas/espaciado-${tag}.png`, `${(png.length / 1024).toFixed(0)} KB`)

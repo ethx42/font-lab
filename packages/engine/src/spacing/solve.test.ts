@@ -76,6 +76,8 @@ describe('white equilibrium spacing', () => {
       one.after.forEach((a, i) => expect(Math.abs(a.dev - oneR.after[i].dev)).toBeLessThan(0.05))
       const fe = sol.groups.find((g) => g.id === 'figures')!.edits
       for (const e of Object.values(fe)) expect(e.lsb).toBe(-e.rsb!)
+      // the proportional alternates own their spacing: a centring move never reaches them
+      expect(Object.keys(fe).some((n) => n.endsWith('.pnum'))).toBe(false)
 
       const j = sol.sides.find((s) => s.glyph === 'j' && s.side === 'left')!
       expect(j.status).toBe('proposed')
@@ -93,5 +95,28 @@ describe('white equilibrium spacing', () => {
       for (const g of sol.groups) for (const e of Object.values(g.edits)) expect(Object.keys(e).every((k) => k === 'lsb' || k === 'rsb')).toBe(true)
     },
     120_000,
+  )
+
+  test(
+    'proportional figures (pnum) are measured as text set with the feature: their own side kinds, no cell, and the cell white gone',
+    () => {
+      const p = newProject('pnum')
+      const tab = solveSpacing(p, { masters: ['regular'] }), pro = solveSpacing(p, { masters: ['regular'], figures: 'proportional' })
+      const figs = pro.sides.filter((s) => s.band === 'fig')
+      expect(figs.length).toBeGreaterThan(10)
+      expect(figs.every((s) => s.glyph.endsWith('.pnum') && !s.centred)).toBe(true)
+      expect(pro.centring).toEqual([])
+      expect(figs.some((s) => s.char === '0')).toBe(false)
+      const side = (sol: typeof pro, ch: string, s: 'left' | 'right') => sol.sides.find((x) => x.char === ch && x.side === s)!
+      expect([side(pro, '1', 'left').kind, side(pro, '1', 'right').kind, side(pro, '7', 'left').kind, side(pro, '7', 'right').kind]).toEqual(['open', 'stem', 'open', 'diag'])
+      // in units: the 1 and the 7 shed the white their cell gave them; the 1's stem and the 7's diagonal sit at the 00 white
+      for (const ch of '17') {
+        const white = (sol: typeof pro) => side(sol, ch, 'left').perMaster[0].white + side(sol, ch, 'right').perMaster[0].white
+        expect(white(pro)).toBeLessThan(white(tab) * 0.75)
+        expect(Math.abs(side(pro, ch, 'right').perMaster[0].dev)).toBeLessThan(0.1)
+      }
+      for (const g of pro.groups) for (const n of Object.keys(g.edits)) expect(/^(zero|one|two|three|four|five|six|seven|eight|nine)$/.test(n)).toBe(false)
+    },
+    60_000,
   )
 })

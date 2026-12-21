@@ -1,5 +1,6 @@
 import type { Glyph } from '../build'
-import { buildForChecks } from '../checks'
+import { type BuiltMaster, buildForChecks } from '../checks'
+import { withPnum } from '../glyphs'
 import type { Side as SideKind } from '../glyphs/types'
 import { type GlyphEdit, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
 import { resolve } from '../params'
@@ -12,7 +13,8 @@ import { type Band, OUTLIER_Z, type PerceptFont, UNRELIABLE_NOISE, type ViewingI
  * masters, so the joint optimum weighs each master by its own control spread. Sides of one kerning class are tied
  * by weak springs (Gauss–Seidel relaxation), so a class moves together. The controls are the designer's yardstick
  * and never move; tabular figures keep their cell, so their two sides share one degree of freedom: the ink's offset in
- * the cell (lsb +o, rsb −o, which the build honours exactly). With a calibration (calibration.ts, sans by default)
+ * the cell (lsb +o, rsb −o, which the build honours exactly); their proportional alternates (pnum) are measured instead with
+ * `figures: 'proportional'`, as text set with the feature on, and space like any letter. With a calibration (calibration.ts, sans by default)
  * each side kind aims at the white it gets in professionally spaced fonts instead, and a side must be unusual both
  * against that and to the eye. Only perceptual outliers (|z| ≥ 3.5, the
  * report's rule) that move more than the control spread are proposed, grouped by side kind. Masters whose controls
@@ -28,6 +30,8 @@ export type SpacingOpts = {
   all?: boolean
   /** targets learned from professional spacing; default: the library's (SPACING_CALIBRATION), null = pure white equalisation */
   calibration?: SpacingCalibration | null
+  /** figures to measure: the default ones (tabular, centred in their cell) or their pnum alternates, as text set with the feature on */
+  figures?: 'tabular' | 'proportional'
 }
 
 type SideName = 'left' | 'right'
@@ -270,12 +274,13 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const body = measureBody(p)
   // calibrated targets only for the libraries opted in, unless the caller asks
   const calibration = opts.calibration === undefined ? (SPACING_CALIBRATION[p.library ?? 'sans'] ?? null) : opts.calibration
-  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, b), { ...opts, calibration, body }))
+  const defs = glyphDefs(p.charset, p.library)
+  const view = (b: BuiltMaster): BuiltMaster => (opts.figures === 'proportional' ? { ...b, glyphs: withPnum(b.glyphs, defs) } : b)
+  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, view(b)), { ...opts, calibration, body }))
   const all = build({})
   // masters whose controls show no reliable white don't vote (they still have to clear every pair)
   const voting = all.map((c, i) => (votes(c) ? i : -1)).filter((i) => i >= 0)
   const ctxs = voting.map((i) => all[i])
-  const defs = glyphDefs(p.charset, p.library)
   const defByName = new Map(defs.map((d) => [d.name, d]))
   const dm = defaultMaster(p)
   const dctx = ctxs.find((c) => c.id === dm.id) ?? ctxs[0] ?? all[0]
@@ -285,10 +290,10 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const empty = { masters: mastersOut(all), tabular: dctx.meter.tabular, sides: [] as SideSolution[], centring: [] as { glyph: string; char: string; perMaster: { master: string; offset: number | null }[] }[], groups: [] as SpacingGroup[], blocked: [] as SideSolution[] }
   if (!ctxs.length) return empty
 
-  // the letters and figures that own their spacing (composites follow their base); tabular figures move only their ink
+  // the letters and figures that own their spacing (composites follow their base, proportional figures don't); tabular figures move only their ink
   const own = dctx.font.glyphs.filter((g) => {
     const d = defByName.get(g.name)
-    return d && !d.base && g.unicode !== null && bandOfCategory(g.category) && g.contours.length > 0
+    return d && (!d.base || d.feature === 'pnum') && g.unicode !== null && bandOfCategory(g.category) && g.contours.length > 0
   })
   const fixed = (g: Glyph) => {
     const d = drawn(g.name)
@@ -315,7 +320,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const proposed = () => sides.filter((s) => s.status === 'proposed')
   const deltaOf = (name: string, side: SideName) => proposed().find((s) => s.glyph === name && s.side === side)?.delta ?? 0
   const editFor = (name: string, from: string): GlyphEdit => {
-    const mine = p.glyphEdits[name], base = name === from ? undefined : p.glyphEdits[from]
+    const mine = p.glyphEdits[name], base = p.glyphEdits[defByName.get(name)?.base ?? '']
     const start: GlyphEdit = mine ?? (base ? { ...(base.paramDeltas && { paramDeltas: base.paramDeltas }), ...(base.nudges && { nudges: base.nudges }) } : {})
     const l = deltaOf(from, 'left'), r = deltaOf(from, 'right')
     return { ...start, ...(l && { lsb: (start.lsb ?? 0) + l }), ...(r && { rsb: (start.rsb ?? 0) + r }) }
@@ -324,7 +329,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
     const out: Record<string, GlyphEdit> = {}
     for (const n of names) {
       out[n] = editFor(n, n)
-      for (const d of defs) if (d.base === n) out[d.name] = editFor(d.name, n)
+      for (const d of defs) if (d.base === n && d.feature !== 'pnum') out[d.name] = editFor(d.name, n)
     }
     return out
   }
@@ -405,7 +410,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
     return cat === 'figure' ? 'figures' : `${cat}:${s.kind}`
   }
   const TITLES: Record<string, string> = { stem: 'straight sides', round: 'round sides', diag: 'diagonal sides', open: 'open sides', none: 'other sides', overhang: 'overhangs (hooks, hoods)' }
-  const titleOf = (key: string) => (key === 'figures' ? `Spacing · ${moved.every((s) => s.band !== 'fig' || s.centred) ? 'tabular figures (centring in the cell)' : 'figures'}` : `Spacing · ${key.startsWith('lower') ? 'lowercase' : 'capitals'} ${TITLES[key.split(':')[1]] ?? key.split(':')[1]}`)
+  const titleOf = (key: string) => (key === 'figures' ? `Spacing · ${moved.every((s) => s.band !== 'fig' || s.centred) ? 'tabular figures (centring in the cell)' : opts.figures === 'proportional' ? 'proportional figures (pnum)' : 'figures'}` : `Spacing · ${key.startsWith('lower') ? 'lowercase' : 'capitals'} ${TITLES[key.split(':')[1]] ?? key.split(':')[1]}`)
   const names = [...new Set(moved.map((s) => s.glyph))].sort()
   const keys = [...new Set(names.map(groupKey))].sort()
   const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v * 100))} %`

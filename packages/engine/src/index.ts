@@ -8,7 +8,7 @@ export * from "./ir"
 export * from './project'
 export * from './kerning'
 export * from './checks'
-export { GLYPHS, CHARSETS, type CharsetId } from './glyphs'
+export { GLYPHS, CHARSETS, type CharsetId, figureFea, withPnum } from './glyphs'
 export * from './styles/deco/presets'
 export * from './styles/fractura/presets'
 export * from './styles/organic/presets'

@@ -144,7 +144,7 @@ export const checkKerning = (p: Project, built: BuiltMaster[], defs: GlyphDef[])
   }
   const dm = defaultMaster(p)
   const ref = (built.find((b) => b.master.id === dm.id) ?? built[0]).kern
-  const stemOf = (key: string) => (/^[A-Z]/.test(key) ? 'H' : 'n')
+  const stemOf = (key: string) => (/^[A-Z]|\.pnum$/.test(key) ? 'H' : 'n')
   const sides = ref.flatMap((k) => {
     const [l, r] = [k.left.slice(4), k.right.slice(4)]
     if (k.left.startsWith('@KR_') && k.right === `@KL_${stemOf(l)}` && l !== stemOf(l)) return [`${l} der. ${k.value}`]

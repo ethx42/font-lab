@@ -188,9 +188,9 @@ const impl: Impl = {
       kerning: { manual, auto, strength },
     }),
 
-  solve_spacing: async (ctx, { groups, masters, all, calibrated, dryRun }) => {
+  solve_spacing: async (ctx, { groups, masters, all, calibrated, figures, dryRun }) => {
     const p = await ctx.lab.store.get(ctx.projectId)
-    const sol = engine.solveSpacing(p, { masters, all, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
+    const sol = engine.solveSpacing(p, { masters, all, figures, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
     const unknown = (groups ?? []).filter((id) => !sol.groups.some((g) => g.id === id))
     if (unknown.length) throw badRequest(`no spacing group ${unknown.join(', ')} (have: ${sol.groups.map((g) => g.id).join(', ') || 'none'})`)
     const chosen = sol.groups.filter((g) => !groups?.length || groups.includes(g.id))

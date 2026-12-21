@@ -57,10 +57,12 @@ const profile = (g: Glyph): Profile => {
       }
     }
   }
-  return { left, right, yMin: g.yMin, yMax: g.yMax, advance: g.advance, upper: g.category === 'upper' }
+  return { left, right, yMin: g.yMin, yMax: g.yMax, advance: g.advance, upper: g.category === 'upper' || g.category === 'figure' }
 }
 
+/** Tabular figures never kern (their cell is the point); their proportional alternates (pnum) do. */
 const SKIP = new Set(['figure', 'space'])
+const kerns = (d: GlyphDef) => !SKIP.has(d.category) || d.feature === 'pnum'
 
 const representative = (key: string, members: GlyphDef[]) =>
   members.find((d) => d.name === key) ?? members.find((d) => !d.base) ?? members[0]
@@ -69,7 +71,7 @@ const representative = (key: string, members: GlyphDef[]) =>
 export const autoKern = (glyphs: Glyph[], defs: GlyphDef[], params: Params, strength = 1, tune: Partial<KernTuning> = {}): KernPair[] => {
   const t = { ...KERN_TUNING, ...tune }
   const byName = new Map(glyphs.map((g) => [g.name, g]))
-  const usable = defs.filter((d) => d.name !== '.notdef' && !SKIP.has(d.category) && byName.get(d.name)?.contours.length)
+  const usable = defs.filter((d) => d.name !== '.notdef' && kerns(d) && byName.get(d.name)?.contours.length)
   const side = (prefix: 'KR' | 'KL', key: (d: GlyphDef) => string | undefined) => {
     const groups = new Map<string, GlyphDef[]>()
     for (const d of usable) {

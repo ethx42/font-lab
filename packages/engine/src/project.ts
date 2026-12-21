@@ -3,7 +3,7 @@ import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
 import type { Stroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
-import { GLYPHS, CHARSETS, type CharsetId } from './glyphs'
+import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
 import { glyphToIR, cmapOf, type FontIR } from './ir'
 import { DECO_GLYPHS } from './styles/deco'
@@ -263,7 +263,7 @@ export const projectToIR = (p: Project): FontIR => {
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: p.axes,
     instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {
