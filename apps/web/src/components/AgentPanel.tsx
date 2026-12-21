@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
+import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 
@@ -71,21 +72,35 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
   )
 })
 
-const McpHelp = ({ reason }: { reason: 'offline' | 'nokey' }) => {
+const KEYS: [string, string][] = [
+  ['ANTHROPIC_API_KEY', 'Claude'],
+  ['DEEPSEEK_API_KEY', 'DeepSeek'],
+  ['OPENAI_API_KEY', 'OpenAI'],
+  ['OPENROUTER_API_KEY', 'OpenRouter'],
+  ['GROQ_API_KEY', 'Groq'],
+  ['MISTRAL_API_KEY', 'Mistral'],
+]
+
+const McpHelp = ({ reason, detail }: { reason: 'offline' | 'nokey'; detail?: string }) => {
   const id = useStore((s) => s.project.id)
-  const cmd = `claude mcp add --env FONTLAB_PROJECT=${id} font-lab -- bun apps/mcp/src/index.ts`
+  const cmd = 'bun run mcp:config codex'
   return (
     <div className="mcp">
-      <strong style={{ color: 'var(--text)' }}>{reason === 'offline' ? 'Arranca el servidor para usar agentes' : 'Sin clave de API: usa Claude Code como agente'}</strong>
+      <strong style={{ color: 'var(--text)' }}>{reason === 'offline' ? 'Arranca el servidor para usar agentes' : 'Agente integrado sin configurar'}</strong>
       {reason === 'offline' ? (
         <pre>bun run dev</pre>
       ) : (
-        <span>El agente integrado necesita <span className="code">ANTHROPIC_API_KEY</span> en el <span className="code">.env</span> del repo. Sin clave, Claude Code trabaja con las mismas herramientas a través del servidor MCP del lab, y sus propuestas aparecen aquí.</span>
+        <>
+          {detail && <span>{detail}</span>}
+          <span>Añade <b>una</b> clave al <span className="code">.env</span> del repo (no hace falta reiniciar):</span>
+          <span>{KEYS.map(([k, label], i) => <span key={k}>{i > 0 && ' · '}<span className="code">{k}</span> {label}</span>)}</span>
+          <span>Modelo local: <span className="code">FONTLAB_PROVIDER=ollama</span> y <span className="code">FONTLAB_MODEL</span>. Otro servidor compatible con OpenAI: <span className="code">FONTLAB_BASE_URL</span>. Detalles en <span className="code">.env.example</span>.</span>
+        </>
       )}
-      <span>El repo ya incluye <span className="code">.mcp.json</span>: abre Claude Code en la raíz y aprueba el servidor <b>font-lab</b>. Para apuntar a este proyecto:</span>
+      <span>{reason === 'offline' ? 'Después' : 'O sin clave'}: usa tu propio agente por MCP (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). El repo ya incluye la configuración de proyecto de varios; para el resto, este comando imprime la tuya con rutas absolutas:</span>
       <pre>{cmd}</pre>
       <button className="btn sm" style={{ justifySelf: 'start' }} onClick={() => void copyText(cmd, 'Comando')}><Ic.Copy /> Copiar</button>
-      <span>Luego pide, por ejemplo: «Mira el specimen y propón más contraste en Bold».</span>
+      <span>Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {id}, mira el specimen y propón más contraste en Bold».</span>
     </div>
   )
 }
@@ -103,12 +118,17 @@ export const AgentPanel = () => {
   const [mode, setMode] = useState<AgentMode>('propose')
   const [showDone, setShowDone] = useState(false)
   const [roles, setRoles] = useState(ROLES)
+  const [info, setInfo] = useState<AgentStatus | null>(null)
   const logEnd = useRef<HTMLDivElement>(null)
   const pending = proposals.filter((p) => p.status === 'pending')
   const done = proposals.filter((p) => p.status !== 'pending')
 
   useEffect(() => {
-    if (server === 'online' && !readOnly && open) void checkAgent().then((st) => st?.roles?.length && setRoles(st.roles))
+    if (server === 'online' && !readOnly && open)
+      void checkAgent().then((st) => {
+        setInfo(st)
+        if (st?.roles?.length) setRoles(st.roles)
+      })
   }, [server, open])
   useEffect(() => logEnd.current?.scrollIntoView({ block: 'nearest' }), [log.length])
 
@@ -135,7 +155,7 @@ export const AgentPanel = () => {
         <span className="grow">Agentes</span>
         <span className="muted" style={{ fontWeight: 400, display: 'flex', alignItems: 'center', gap: 6 }}>
           <span className={`dot ${running ? 'magenta' : available ? 'cyan' : 'dim'}`} />
-          {running ? 'Trabajando' : server !== 'online' ? 'Sin servidor' : readOnly ? 'Solo lectura' : available === false ? 'Sin clave' : available ? 'Listo' : '…'}
+          {running ? 'Trabajando' : server !== 'online' ? 'Sin servidor' : readOnly ? 'Solo lectura' : available === false ? 'Sin configurar' : available ? 'Listo' : '…'}
         </span>
         <button className="btn sm ghost icon" onClick={() => useStore.setState({ agentOpen: false })} aria-label="Cerrar panel de agentes" title={`Cerrar (${MOD}J)`}><Ic.X /></button>
       </div>
@@ -161,7 +181,9 @@ export const AgentPanel = () => {
             </div>
           </div>
           <div className="row">
-            <span className="muted" style={{ flex: 1 }}>{MOD}↵ para lanzar</span>
+            <span className="muted" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={info?.model ? `${info.provider} · ${info.model}` : undefined}>
+              {MOD}↵ para lanzar{info?.available && info.model ? ` · ${info.provider} · ${info.model}` : ''}
+            </span>
             {running ? (
               <button className="btn sm" onClick={() => void stopAgent()}><Ic.Pause /> Detener</button>
             ) : (
@@ -171,11 +193,11 @@ export const AgentPanel = () => {
         </div>
         {readOnly ? (
           <div className="mcp"><strong style={{ color: 'var(--text)' }}>Solo lectura — demo pública</strong><span>Los agentes y las propuestas no se pueden lanzar ni resolver en este servidor. Puedes ver las propuestas en el lienzo.</span></div>
-        ) : cantRun && <McpHelp reason={server !== 'online' ? 'offline' : 'nokey'} />}
+        ) : cantRun && <McpHelp reason={server !== 'online' ? 'offline' : 'nokey'} detail={info?.provider && info.provider !== 'none' ? info.reason : undefined} />}
         {pending.length === 0 && (
           <div className="empty-state">
             <b>Sin propuestas pendientes</b>
-            Las propuestas de los agentes (integrado o Claude Code por MCP) llegan aquí con su diff. Puedes verlas en el lienzo antes de aceptar.
+            Las propuestas de los agentes (integrado o tu harness por MCP) llegan aquí con su diff. Puedes verlas en el lienzo antes de aceptar.
           </div>
         )}
         {pending.map((p) => <Card key={p.id} pr={p} />)}

@@ -1,0 +1,57 @@
+# AGENTS.md: how to operate Font Lab
+
+Font Lab is a type-design lab. A human designer owns the font; agents speed up the foundry work around it (art direction, exploration, optical corrections, spacing and kerning, engineering, QA). This file is for any coding agent or harness (Claude Code, Codex, Cursor, Copilot, opencode, Gemini, Devin, DeepSeek Harness…) that drives the lab or edits this repo.
+
+## Connect
+
+1. The lab must be running: `bun run dev` (API on http://127.0.0.1:4317, dashboard on http://localhost:5317). If a tool says the server is not reachable, ask the user to start it. Don't start a second copy.
+2. Use the `font-lab` MCP server. Project-level configs are committed for the harnesses that support them, and `bun run mcp:config <harness>` prints the entry for the rest (see README, "Use with your agent harness").
+3. Pick the project by asking: call `list_projects`, then `use_project {"project": "<id>"}`. Every tool also accepts an optional `project`. Never edit `.mcp.json`, `.env` or `projects/` to switch projects.
+
+## Hard rules
+
+- **Never draw outlines.** Glyphs come from a parametric engine (skeletons, stroke expansion, per-master params). You shape a font only through the tools: master params, per-glyph deltas (param deltas, skeleton nudges, sidebearings), kerning, metadata, OpenType features and the brief. Don't write Bézier points, SVG paths or glyph files by hand, and don't edit `projects/*/project.json` directly: the server owns revisions and history.
+- **Propose, don't overwrite.** Mutating tools create proposals in the default `propose` mode, and the designer accepts or rejects them in the dashboard. Don't switch to `auto` mode, and don't accept or reject proposals unless the designer explicitly asks.
+- **Look before you judge.** Never assess letterforms from numbers alone. Render, look at the image, then critique.
+- **Small, coherent moves.** Make a few well-argued proposals, not a batch of simultaneous changes. Keep masters coherent along the weight axis. Discrete params (terminal, serif) apply to the whole family.
+- **Respect the library.** Not every param applies to every library (sans, deco, elastic, fractura). When `propose_params` warns that a change has no visible effect, drop it.
+
+## The loop
+
+1. **Read:** `get_project` (brief, axes, masters, glyph edits, open proposals), plus `list_proposals` and `list_history` when continuing earlier work.
+2. **Look:** `render_specimen` with text that exercises the question (`nnonoo HHOHOO` for rhythm, `nnXnn ooXoo` for one glyph in context, real words for colour), or `generate_variations` for a contact sheet.
+3. **Critique:** say what you see: stroke contrast, counters, overshoot, spacing, weight progression across masters. Tie it to the brief.
+4. **Propose:** one change per proposal, with a rationale that cites the render.
+5. **Verify:** `render_specimen {"proposalId": "…"}` and check the proposal does what you intended. If it doesn't, say so.
+6. **Report:** what you looked at, what you saw, the proposal ids, and what the designer should check. Answer in the user's language.
+
+## Roles
+
+The in-app agent gives each role only the tools of its stage. Through MCP you see every tool, so keep to the role you were asked to play.
+
+| Role | Mission | Tools | Designer gate |
+|---|---|---|---|
+| Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and the control glyphs |
+| Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params` | picks or crosses |
+| Drafter | Per-glyph optical corrections | `set_glyph_edit`, `run_checks` | final corrections |
+| Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
+| Engineer | Metadata, OpenType features, release build | `set_meta`, `set_features`, `build_release` | none |
+| QA auditor | OTS + Font Bakery; report FAILs first; never change the design | `run_checks`, `build_release`, `run_qa` | decides the release |
+
+Every role also reads with `get_project`, `render_specimen`, `list_history` and `list_proposals`. `restore` brings back an earlier revision, also as a proposal.
+
+## QA gates (release)
+
+- OTS PASS on every TTF and WOFF2, and Font Bakery `universal` with 0 FAIL (`run_qa`, which takes minutes). Review WARNs; they don't block.
+- Vertical metrics follow Google Fonts practice (typo = hhea ≈ 1.2 em, line gap 0, `USE_TYPO_METRICS`, family-wide usWin).
+- Interpolation stays compatible: masters share topology, so prefer param and delta changes that keep it.
+- Kerning is class-based and moderate; coverage at least Latin Core with Spanish.
+- Report QA results as they are. Never call a release ready while it has a FAIL.
+
+## Editing the repo (coding agents)
+
+- Stack: Bun workspaces + TypeScript (`packages/engine`, `apps/server`, `apps/mcp`, `apps/web`) and a Python pipeline in `pipeline/` (uv, fontTools).
+- Checks before you call work done: `bunx tsc -p tsconfig.json`, `bunx tsc -p apps/web`, `bun test packages apps/server`.
+- The tool contracts live in `apps/server/src/specs.ts` and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
+- Secrets live only in the repo's `.env` (see `.env.example`). Never export provider keys globally, and never commit `.env`.
+- Generated output (`out/`, `projects/*/build/`) is not versioned.

@@ -1,51 +1,99 @@
 /**
  * Font Lab MCP server (stdio): a thin client of the lab's HTTP API, exposing the same tool registry
- * as the in-app agent. Mode/author/project come from env (see .mcp.json), never from the model.
+ * as the in-app agent, plus list_projects / use_project to switch the session's project by asking.
+ * Mode/author come from env (harness config), never from the model. Works from any cwd: paths resolve from this file.
  * stdout is the MCP channel: never console.log here.
  */
+import { join, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
+import { readDotenv } from '../../server/src/config'
 import { TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
 
-const BASE = (process.env.FONTLAB_URL ?? 'http://localhost:4317').replace(/\/$/, '')
-const PROJECT = process.env.FONTLAB_PROJECT ?? 'demo'
+const REPO = resolve(import.meta.dir, '../../..')
+const dotenv = await readDotenv(join(REPO, '.env'))
+const BASE = (process.env.FONTLAB_URL ?? `http://127.0.0.1:${dotenv.PORT ?? 4317}`).replace(/\/$/, '')
 const MODE = process.env.FONTLAB_MODE === 'auto' ? 'auto' : 'propose'
-const AUTHOR = process.env.FONTLAB_AUTHOR ?? 'agent:claude-code'
+const AUTHOR = process.env.FONTLAB_AUTHOR ?? 'agent:mcp'
+/** Session-level active project: FONTLAB_PROJECT at start, then whatever use_project picks. */
+let active = process.env.FONTLAB_PROJECT ?? 'demo'
 
-const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps authorship; you accelerate foundry work.
+const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps authorship; you accelerate foundry work. Read AGENTS.md in the lab repo for roles and rules.
+- Projects: list_projects shows them, use_project switches this session's active project (no file edits). Every tool also takes an optional "project". Active at start: "${active}".
 - Look before judging: call render_specimen (or generate_variations) and study the image before proposing changes to shapes, spacing or kerning, and render proposals ({"proposalId": ...}) to verify them.
+- Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools; never hand-draw outlines.
 - Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode)' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
-- Default project: "${PROJECT}" (pass projectId to target another). Server: ${BASE}.`
+- Server: ${BASE}.`
 
 const text = (t: string, isError = false) => ({ content: [{ type: 'text' as const, text: t }], isError })
+const OFFLINE = `Font Lab server is not reachable at ${BASE}. Start it from the lab repo root with \`bun run dev\` (or \`bun run server\`).`
+
+const api = async <T>(path: string, init?: RequestInit): Promise<{ ok: true; body: T } | { ok: false; error: string }> => {
+  const res = await fetch(`${BASE}${path}`, init).catch(() => null)
+  if (!res) return { ok: false, error: OFFLINE }
+  const body = (await res.json().catch(() => ({ error: `HTTP ${res.status}` }))) as T & { error?: string }
+  return res.ok ? { ok: true, body } : { ok: false, error: body.error ?? `HTTP ${res.status}` }
+}
 
 const call = async (name: string, projectId: string, input: unknown) => {
-  const res = await fetch(`${BASE}/api/tools/${name}`, {
+  const r = await api<ToolResult>(`/api/tools/${name}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectId, input, mode: MODE, author: AUTHOR }),
-  }).catch(() => null)
-  if (!res) return text(`Font Lab server is not reachable at ${BASE}. Start it from the repo root with \`bun run server\` (or \`bun run dev\`).`, true)
-  const body = (await res.json().catch(() => ({ error: `HTTP ${res.status}` }))) as ToolResult & { error?: string }
-  if (!res.ok) return text(body.error ?? `HTTP ${res.status}`, true)
+  })
+  if (!r.ok) return text(`[project ${projectId}] ${r.error}`, true)
   return {
-    content: [{ type: 'text' as const, text: body.text }, ...(body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
+    content: [{ type: 'text' as const, text: r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
   }
 }
 
+type Summary = { id: string; family: string; rev: number; updatedAt?: string }
+
 const build = () => {
-  const server = new McpServer({ name: 'font-lab', version: '0.1.0' }, { instructions: INSTRUCTIONS })
+  const server = new McpServer({ name: 'font-lab', version: '0.2.0' }, { instructions: INSTRUCTIONS })
+
+  server.registerTool(
+    'list_projects',
+    { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: { readOnlyHint: true, openWorldHint: false } },
+    async () => {
+      const r = await api<Summary[]>('/api/projects')
+      if (!r.ok) return text(r.error, true)
+      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · rev ${p.rev}`).join('\n') + `\n(* = active project; switch with use_project)`)
+    },
+  )
+
+  server.registerTool(
+    'use_project',
+    {
+      description: 'Make a project the active one for the rest of this session (tools without "project" target it). Does not edit any file.',
+      inputSchema: z.object({ project: z.string().min(1).describe('Project id from list_projects') }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ project }: { project: string }) => {
+      const r = await api<{ id: string; rev: number; library?: string; meta: { family: string }; masters: { id: string }[]; axes: { tag: string; min: number; max: number }[] }>(`/api/projects/${encodeURIComponent(project)}`)
+      if (!r.ok) {
+        const list = await api<Summary[]>('/api/projects')
+        return text(`${r.error}${list.ok ? `\nAvailable projects: ${list.body.map((p) => p.id).join(', ')}` : ''}`, true)
+      }
+      active = r.body.id
+      const p = r.body
+      return text(`Active project: ${p.id} (${p.meta.family}, library ${p.library ?? 'sans'}, rev ${p.rev}; masters ${p.masters.map((m) => m.id).join(', ')}; axes ${p.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(', ') || 'none'}).`)
+    },
+  )
+
   for (const [name, spec] of Object.entries(TOOL_SPECS)) {
     server.registerTool(
       name,
       {
         description: spec.mutating ? `${spec.description} (${MODE === 'auto' ? 'applies immediately' : 'creates a proposal for the designer'})` : spec.description,
-        inputSchema: spec.input.extend({ projectId: z.string().optional().describe(`Project id (default "${PROJECT}")`) }),
+        // loose: an older client may still send `projectId`
+        inputSchema: spec.input.extend({ project: z.string().optional().describe('Project id (default: the active project; see list_projects / use_project)') }).loose(),
         annotations: { readOnlyHint: !spec.mutating, openWorldHint: false },
       },
       async (args: Record<string, unknown>) => {
-        const { projectId, ...input } = args
-        return call(name, typeof projectId === 'string' ? projectId : PROJECT, input)
+        const { project, projectId, ...input } = args
+        const target = [project, projectId].find((v): v is string => typeof v === 'string' && v.length > 0) ?? active
+        return call(name, target, input)
       },
     )
   }

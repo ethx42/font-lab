@@ -1,0 +1,6 @@
+# Codex reads this only for trusted projects, started from the repo root.
+# Elsewhere: bun run mcp:config codex --write (absolute paths in ~/.codex/config.toml).
+[mcp_servers.font-lab]
+command = "bun"
+args = ["apps/mcp/src/index.ts"]
+env = { FONTLAB_PROJECT = "demo", FONTLAB_MODE = "propose", FONTLAB_AUTHOR = "agent:codex" }

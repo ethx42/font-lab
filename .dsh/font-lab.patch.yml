@@ -1,0 +1,15 @@
+# DeepSeek Harness (dsh) overlay that adds the Font Lab MCP server (@deepseek-ai/dsh-mcp-client row).
+# From the repo root:  dsh web --patch .dsh/font-lab.patch.yml
+# Every profile, absolute paths:  bun run mcp:config dsh --write   (appends to $DSH_HOME/cordis.patch.yml)
+- insert:
+    - id: mcp-font-lab
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: font-lab
+        transport: stdio
+        command: bun
+        args: [apps/mcp/src/index.ts]
+        env:
+          FONTLAB_PROJECT: demo
+          FONTLAB_MODE: propose
+          FONTLAB_AUTHOR: agent:dsh

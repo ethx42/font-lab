@@ -2,90 +2,156 @@
 
 [English](README.md) · Español
 
-Laboratorio para diseñar y producir fuentes custom (web primero, también TTF para apps y escritorio) con máxima compatibilidad y diseño de autor. El diseñador experimenta y decide. Los agentes (Claude) aceleran el trabajo de foundry: dirección de arte desde un brief, exploración, dibujo fino, espaciado y kerning, ingeniería, QA y release. Cada cambio de agente es una propuesta visible y reversible.
+Font Lab es un laboratorio para diseñar y publicar fuentes custom: web primero, y también TTF para apps y escritorio. El diseñador decide. Los agentes hacen el trabajo de foundry alrededor de esas decisiones: dirección de arte desde un brief, exploración, correcciones ópticas, espaciado y kerning, ingeniería y QA. Cada cambio de un agente llega como propuesta visible y reversible. Los glifos salen de un motor paramétrico (esqueletos, expansión de trazo, ADN por master): nadie dibuja Béziers a mano, ni tú ni el modelo, y todos los masters siguen siendo compatibles para interpolar.
 
-Los glifos no se dibujan a mano alzada. Salen de un motor paramétrico: esqueletos, expansión de trazo y ADN por master. Así todos los masters son compatibles para interpolar, y el diseñador y los agentes editan la misma fuente (parámetros más deltas por glifo).
+Trae tu propio agente: cualquier harness MCP (Claude Code, Codex, Cursor/Grok Build, Copilot, opencode, Gemini, Devin, DeepSeek Harness…) puede manejar el lab. El agente integrado funciona con Anthropic, DeepSeek, OpenAI, OpenRouter, Ollama o cualquier servidor compatible con OpenAI.
+
+![El dashboard: tester con la fuente real compilada, lista de glifos y sliders de ADN del master](propuestas/ui2/ui2-tester-texto.png)
+
+## Inicio rápido (5 minutos)
+
+Necesitas [Bun](https://bun.sh) 1.3+ y [uv](https://docs.astral.sh/uv/). uv instala Python 3.12 si falta. Desarrollado y probado en macOS (Apple Silicon).
+
+```sh
+bun run setup   # bun install, luego uv sync en pipeline/
+bun run dev     # API en http://127.0.0.1:4317, dashboard en http://localhost:5317
+```
+
+1. Abre http://localhost:5317. Los proyectos de ejemplo de `projects/` cargan al momento.
+2. Mueve los sliders de ADN. El motor redibuja al instante y la "fuente real" (compilada en el servidor) lo sigue.
+3. Conecta un agente, de una de dos formas:
+   - **Tu harness, sin clave.** Abre el repo en un harness con configuración incluida (tabla de abajo) y aprueba el servidor `font-lab`. Para cualquier otro, ejecuta `bun run mcp:config <harness>`. Luego pide: *«Lista los proyectos, usa quebrada, mira el specimen y propón más contraste en Black»*.
+   - **El agente integrado.** Copia `.env.example` a `.env`, pon una clave (por ejemplo `DEEPSEEK_API_KEY`) y lanza una tarea desde el panel Agentes.
+4. Revisa las propuestas en el panel Agentes: puedes verlas en el lienzo antes de aceptarlas o rechazarlas.
+
+Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packages apps/server`.
+
+## Usar con tu harness
+
+El servidor MCP `font-lab` (`apps/mcp`) es un cliente delgado del API HTTP del lab. Expone las 15 herramientas del lab más `list_projects` y `use_project`, así que cambias de proyecto pidiéndolo, sin editar archivos. Todas las herramientas aceptan también un `project` opcional. El servidor resuelve sus propias rutas, así que funciona desde cualquier directorio. Encuentra el API con `FONTLAB_URL`, o con `PORT` del `.env` del repo.
+
+Las configuraciones de proyecto incluidas usan `bun` y una ruta relativa al repo: abre el harness en la raíz del repo. Si tu editor no encuentra `bun` (las apps con interfaz gráfica no suelen tener `~/.bun/bin` en el PATH), usa `bun run mcp:config <harness> --write`. Instala la entrada en tu configuración de usuario con rutas absolutas, conserva los demás servidores y guarda una copia `.bak` del archivo anterior. Sin `--write`, el comando imprime el fragmento por stdout. Opciones: `--project <id>`, `--mode propose|auto` y `--url <api>`.
+
+| Harness | Config de proyecto (incluida) | Ámbito de usuario | Estado |
+|---|---|---|---|
+| Claude Code | `.mcp.json` | `bun run mcp:config claude-code` (imprime el JSON para `claude mcp add-json`) | en uso diario ² |
+| VS Code / GitHub Copilot | `.mcp.json` (formato portable `mcpServers`) | `bun run mcp:config vscode` | sin probar |
+| Cursor / Grok Build | `.cursor/mcp.json` (`${workspaceFolder}`) | `mcp:config cursor --write` → `~/.cursor/mcp.json` | sin probar |
+| OpenAI Codex | `.codex/config.toml` (solo proyectos de confianza) | `mcp:config codex --write` → `~/.codex/config.toml` | sin probar |
+| opencode | `opencode.jsonc` (`mcp.servers`) | `bun run mcp:config opencode` | sin probar |
+| DeepSeek Harness (`dsh`) | `.dsh/font-lab.patch.yml`: ejecuta `dsh web --patch .dsh/font-lab.patch.yml` | `mcp:config dsh --write` → `$DSH_HOME/cordis.patch.yml` | sin probar ¹ |
+| Gemini CLI | `.gemini/settings.json` (también carga `AGENTS.md`) | `mcp:config gemini --write` → `~/.gemini/settings.json` | sin probar |
+| Antigravity CLI | `.agents/mcp_config.json` | `mcp:config antigravity --write` → `~/.gemini/config/mcp_config.json` | sin probar |
+| Devin (antes Windsurf) | `.devin/mcp_config.json` | `mcp:config devin --write` → `~/.config/devin/mcp_config.json` | sin probar |
+| Cline | ninguna (Cline no tiene ámbito de proyecto) | `mcp:config cline --write` → `~/.cline/data/settings/cline_mcp_settings.json` | sin probar |
+| Claude Desktop | ninguna | `mcp:config claude-desktop --write` | sin probar |
+| Zed | ninguna | `bun run mcp:config zed` (pégalo bajo `context_servers`) | sin probar |
+
+El servidor MCP en sí está comprobado por stdio (`initialize` → `tools/list` → `list_projects` → `use_project` → `get_project`). Las filas «sin probar» siguen la documentación actual de cada harness (diciembre de 2026), pero no se han ejecutado. Roo Code cerró en mayo de 2026, así que no aparece.
+
+¹ DeepSeek Harness está en vista previa para desarrolladores (`@deepseek-ai/dsh` 0.3.0-rc). El overlay añade una fila de `@deepseek-ai/dsh-mcp-client`, según el README de ese paquete y la sintaxis de parche `insert` de `@deepseek-ai/dsh-mcp-manager`. dsh carga `AGENTS.md` (y `CLAUDE.md`) del espacio de trabajo por defecto. Con `deepseek-flash` también recibe las imágenes del specimen. Dos puntos están sin verificar: si un overlay puede hacer `insert` de una fila de cliente simple (el ejemplo documentado inserta una fila de servidor del manager) y si los `args` relativos se resuelven desde el directorio donde lanzas `dsh`. Si además importas servidores de Claude Code o Codex desde la interfaz de conectores de dsh, deja solo una copia: dos entradas con el mismo `serverName` no cargan.
+
+² Claude Code usaba este servidor por `.mcp.json` antes de este cambio. La configuración de esta versión la lee `claude mcp get font-lab`, y el servidor pasó la sesión stdio de arriba, pero aún no se ha vuelto a ejecutar dentro de Claude Code. Las sesiones abiertas deben reconectar (y volver a aprobar el servidor del proyecto) para ver `list_projects` y `use_project`.
+
+**Instrucciones para agentes.** [`AGENTS.md`](AGENTS.md) explica a cualquier agente cómo operar el lab: roles, proponer sin sobrescribir, el ciclo render → mirar → criticar, compuertas de QA, y nunca dibujar contornos a mano. Codex, opencode, Copilot, Cursor, Devin, Antigravity, Zed y dsh lo leen de forma nativa. `CLAUDE.md` lo importa para Claude Code, y `.gemini/settings.json` lo añade para Gemini.
+
+| Variable (en la config del harness) | Uso |
+|---|---|
+| `FONTLAB_PROJECT` | proyecto activo al empezar (por defecto `demo`); `use_project` lo cambia para la sesión |
+| `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones) |
+| `FONTLAB_AUTHOR` | autor que queda en el historial, p. ej. `agent:codex` |
+| `FONTLAB_URL` | API del lab (por defecto `http://127.0.0.1:<PORT del .env, o 4317>`) |
+
+**Modelos de DeepSeek en otros harnesses.** DeepSeek documenta cómo configurar Claude Code (con su endpoint compatible con Anthropic), Codex y opencode en sus [guías de integración](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/). Pon esas variables solo para una invocación, nunca en el perfil de tu shell: un `ANTHROPIC_*` global anula el login de una suscripción de Claude.
+
+## Proveedores del agente integrado
+
+El panel Agentes (y `POST /api/agent/run {projectId, goal, role, mode}`) ejecuta el ciclo de roles en el servidor. Las claves se leen solo del `.env` del repo, nunca del entorno global, y el archivo se relee en cada tarea, así que no hace falta reiniciar después de añadir una clave. Si hay varias claves, gana la primera en el orden de la tabla, salvo que pongas `FONTLAB_PROVIDER`.
+
+| Proveedor | `.env` | Modelo por defecto | Estado |
+|---|---|---|---|
+| Anthropic | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | probado con mock |
+| DeepSeek | `DEEPSEEK_API_KEY` | `deepseek-flash` (herramientas e imágenes) | probado con mock |
+| OpenAI | `OPENAI_API_KEY` | `gpt-6.3-astra` | sin probar |
+| OpenRouter | `OPENROUTER_API_KEY` | `~anthropic/claude-sonnet-latest` (`FONTLAB_MODEL` para otros) | sin probar |
+| Groq | `GROQ_API_KEY` + `FONTLAB_MODEL` | ninguno | sin probar |
+| Mistral | `MISTRAL_API_KEY` + `FONTLAB_MODEL` | ninguno | sin probar |
+| Ollama (local) | `FONTLAB_PROVIDER=ollama` + `FONTLAB_MODEL` | ninguno | sin probar |
+| Cualquier servidor compatible con OpenAI | `FONTLAB_BASE_URL` + `FONTLAB_MODEL` (+ `FONTLAB_API_KEY`) | ninguno | sin probar |
+
+- Anthropic usa la Messages API con streaming, thinking adaptativo y fallback en el servidor. El resto de proveedores usa function calling de Chat Completions sobre el mismo registro de herramientas. Los renders vuelven al modelo como imágenes en un mensaje de usuario, porque los mensajes de herramienta solo admiten texto. El turno del asistente se reenvía con su `reasoning_content` (DeepSeek lo exige cuando hay herramientas) o `reasoning_details` (OpenRouter).
+- Elige un modelo con tool calling y entrada de imagen, porque el agente juzga las letras por sus renders. `deepseek-v4-pro` solo acepta texto. Con un modelo de solo texto, pon `FONTLAB_VISION=0` y el agente trabaja a ciegas.
+- "Probado con mock" significa que los tests recorren el ciclo completo contra una imitación local del API. Ningún proveedor se ha ejecutado todavía con una clave real.
+- Sin proveedor todo lo demás funciona, y el panel lista estas opciones, incluida la vía MCP.
 
 ## Arquitectura
 
-```
-packages/engine   TypeScript puro (navegador + Bun): geometría, trazos, parámetros, glifos, bibliotecas, kerning, checks, FontIR
-pipeline/         Python (uv): fontTools (FontBuilder, cu2qu conjunto, varLib), skia-pathops, OTS, Font Bakery
-apps/server       Bun + Hono (:4317): proyectos JSON, historial, propuestas, worker Python persistente, preview, release, QA, SSE, agente in-app
-apps/web          React + Vite (:5317): dashboard (Tester, Glifos, Glifo, Ritmo, Variaciones, Release)
-apps/mcp          Servidor MCP stdio: cliente delgado del API HTTP con el mismo registro de herramientas
-projects/<id>/    project.json (fuente de verdad), history/<rev>.json, proposals.json, build/ (release)
-```
+El diagrama Mermaid está en el [README en inglés](README.md#architecture).
 
-El motor produce un `FontIR`. El worker (`python -m fontlab.worker`, JSON-lines) lo compila a TTF/WOFF2 estáticas y variable, subsets latinos, `fonts.css` y `specimen.html`. El dashboard dibuja SVG directo del motor (instantáneo con sliders) y además carga la "fuente real" compilada en el servidor vía `FontFace`.
-
-## Cómo correr
-
-Requisitos: Bun ≥ 1.3, [uv](https://docs.astral.sh/uv/) y Python ≥ 3.12.
-
-```sh
-bun run setup          # bun install + (cd pipeline && uv sync)
-bun run dev            # server http://localhost:4317 + dashboard http://localhost:5317
-```
-
-- Verificación: `bunx tsc -p tsconfig.json`, `bunx tsc -p apps/web` y `bun test packages apps/server`.
-- `.env` es opcional (copiar `.env.example`). Solo hace falta `ANTHROPIC_API_KEY` para el agente in-app. El server la lee del `.env` del repo, nunca del entorno global. Sin key todo lo demás funciona y el panel de agentes lo explica.
-- Proyectos: `POST /api/projects {family}` crea una sans. Para cambiar de biblioteca, `PUT /api/projects/:id` con `library: 'deco' | 'elastic' | 'fractura'`. Los proyectos deco de ejemplo ya vienen en `projects/`.
-
-### MCP (Claude Code)
-
-`.mcp.json` registra el servidor `font-lab` (`bun apps/mcp/src/index.ts`). Necesita el server corriendo. Se configura por entorno, no lo decide el modelo:
-
-| Variable | Uso |
+| Ruta | Papel |
 |---|---|
-| `FONTLAB_URL` | API del lab (por defecto `http://localhost:4317`) |
-| `FONTLAB_PROJECT` | proyecto por defecto (`demo`); cada tool acepta `projectId` |
-| `FONTLAB_MODE` | `propose` (cambios como propuestas) o `auto` (se aplican como nuevas revisiones) |
-| `FONTLAB_AUTHOR` | autor registrado en el historial |
+| `packages/engine` | TypeScript puro (navegador + Bun): geometría, trazos, parámetros, glifos, bibliotecas, kerning, checks, `FontIR` |
+| `pipeline/` | Python (uv): fontTools (FontBuilder, cu2qu conjunto, varLib), skia-pathops, OTS, Font Bakery |
+| `apps/server` | Bun + Hono: proyectos JSON, historial, propuestas, workers Python persistentes, preview, release, QA, SSE, agente integrado |
+| `apps/web` | Dashboard React + Vite: Tester, Glifos, Glifo, Ritmo, Variaciones, Release |
+| `apps/mcp` | Servidor MCP stdio sobre el mismo registro de herramientas (`apps/server/src/specs.ts`) |
+| `projects/<id>/` | `project.json` (fuente de verdad), `history/<rev>.json`, `proposals.json`, `build/` (no versionado) |
 
-Herramientas (15, compartidas con el agente in-app): `get_project`, `set_brief`, `propose_params`, `generate_variations`, `set_glyph_edit`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`.
+## Bibliotecas de glifos
 
-## Flujo agéntico
+| Quebrada (`fractura`) | Cubierta (`elastic`) |
+|---|---|
+| ![Muestra de Quebrada](propuestas/quebrada-muestra.png) | ![Sistema de Cubierta](propuestas/cubierta/cubierta-sistema.png) |
+| **Tablero deco (`deco`)** | **Terminales de Sigilo (`deco`)** |
+| ![Tablero deco: Prisma, Esténcil, Órbita, Sigilo](propuestas/deco/deco-board.png) | ![Terminales de Sigilo](propuestas/sigilo-terminales.png) |
 
-Los roles son las etapas de una foundry. Todos leen el proyecto y miran renders (`get_project`, `render_specimen`, `list_history`, `list_proposals`) antes de opinar. Cada rol solo recibe las herramientas de su etapa (`apps/server/src/agent.ts`):
+- **sans** (por defecto): sans paramétrica por esqueletos, `wght` 300–800. Es el proyecto `demo` (Lab Sans).
+- **deco**: sistema display unicase geométrico: **Prisma** (con eje `STEN` hasta esténcil), **Órbita** y **Sigilo**.
+- **elastic**: **Cubierta**, monolineal elástica con tejados y skyline por `calt`.
+- **fractura**: **Quebrada**, fraktur display de pluma ancha a 40°, facetada, `ss01` «Relieve», español completo.
+- **organic** (en desarrollo): **Espina**, display experimental espinosa. Ver [el brief](propuestas/brief-espina.md).
+
+## Roles de agente
 
 | Rol | Misión | Herramientas propias | Compuerta del diseñador |
 |---|---|---|---|
 | Director de arte (`art-director`) | Brief → ADN de la familia, juzgado en n o H O a e | `set_brief`, `propose_params`, `generate_variations` | aprueba ADN y glifos de control |
-| Explorador (`explorer`) | Variantes alrededor de la dirección actual, propone las mejores | `generate_variations`, `propose_params` | elige o cruza |
-| Dibujante (`drafter`) | Correcciones ópticas por glifo (deltas, nudges, márgenes) | `set_glyph_edit`, `run_checks` | correcciones finales |
-| Espaciador/Kerner (`spacer`) | Ritmo: márgenes y kerning manual moderado | `set_glyph_edit`, `set_kerning`, `run_checks` | firma pares modelo |
+| Explorador (`explorer`) | Variantes alrededor de la dirección actual | `generate_variations`, `propose_params` | elige o cruza |
+| Dibujante (`drafter`) | Correcciones ópticas por glifo | `set_glyph_edit`, `run_checks` | correcciones finales |
+| Espaciador/Kerner (`spacer`) | Márgenes y kerning manual moderado | `set_glyph_edit`, `set_kerning`, `run_checks` | firma los pares |
 | Ingeniero (`engineer`) | Metadatos, features OpenType, release | `set_meta`, `set_features`, `build_release` | — |
 | Auditor QA (`qa`) | OTS + Font Bakery, reporta FAIL primero, no cambia el diseño | `run_checks`, `build_release`, `run_qa` | decide el release |
 
-En modo `propose`, cada cambio crea una propuesta con su explicación. El diseñador la previsualiza y la acepta o rechaza en el dashboard. Todo queda en el historial con autor (`designer` o `agent:<rol>`) y se puede restaurar. Hay dos superficies para el mismo registro: MCP local (Claude Code, sin API key) y agente in-app (`POST /api/agent/run {projectId, goal, role, mode}`).
+Las propuestas de forma, espaciado y kerning se rechazan hasta que el agente haya mirado un render. Todo queda en el historial con su autor y se puede restaurar.
 
-## Bibliotecas de glifos
+## Criterios de QA
 
-`Project.library` aplica a toda la familia:
+OTS PASS en todos los binarios y Font Bakery `universal` con 0 FAIL. Métricas verticales según Google Fonts. `fsType` coherente con la licencia. Sin hinting manual. WOFF2 variable con STAT y fallbacks estáticos. CSS con `font-display: swap` y un fallback local con métricas ajustadas. Kerning por clases. Cobertura Latin Core. El detalle completo está en el [README en inglés](README.md#release-qa-and-compatibility-criteria).
 
-- **sans** (por defecto): sans paramétrica por esqueletos. Charset Latin Core / latin-es, eje `wght` 300–800 con masters Light, Regular y Bold. Es el proyecto `demo` (Lab Sans).
-- **deco**: sistema geométrico de display, unicase (`decoProject(id, dirección)` en el motor).
-  - **Prisma**: triángulos equiláteros y círculos, astas masivas, cortes a 0°/45°. Ejes `wght` 400–900 y `STEN` 0–100, que pasa de sólida a **Esténcil**.
-  - **Órbita**: vértices redondeados, cortes en arco, unicase más legible (`wght` 400–900).
-  - **Sigilo**: monolínea de geometría sagrada, de hairline a medium (`wght` 100–500).
-- **fractura**: **Quebrada**, fractura de autor para titulares: pluma ancha a 40°, curvas quebradas en facetas, remates en diamante, oblicua de 13° (`wght` 400–900) y `ss01` Relieve (`fracturaProject(id)` en el motor).
-- **elastic**: **Cubierta**, monolineal elástica de display: techos, línea de piso compartida y skyline con `calt` (más `ss01`). En un proyecto, el peso controla el trazo, y el ancho y la altura de mayúsculas controlan la caja. Las métricas verticales salen de la tinta. La variable completa `wdth × HGHT × ROOF` (27 masters) se compila con `bun scripts/cubierta.ts build`.
+## Seguridad por defecto
 
-## Criterios de compatibilidad (aceptación de release)
+El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` del agente integrado exige `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
 
-- OTS PASS en todos los binarios (TTF y WOFF2) y Font Bakery `universal` con 0 FAIL. Ambos se corren desde Release, `POST /api/projects/:id/qa` o `run_qa`.
-- Métricas verticales según Google Fonts: typo = hhea ≈ 1.2 em con line gap 0, `USE_TYPO_METRICS`, y usWin = bbox de toda la familia (igual en todas las estáticas).
-- `fsType` 0 para licencias abiertas y 8 para propietarias. Nombres RIBBI (1/2) más tipográficos (16/17), solo plataforma Windows.
-- Sin hinting manual: `prep` con smart dropout y `gasp`.
-- WOFF2 como único formato web: variable con STAT y estáticas de respaldo en `@supports not (font-variation-settings: normal)`, más subsets `latin`.
-- CSS con `font-display: swap` y un fallback local (Arial/Helvetica) con `size-adjust` y overrides de ascent, descent y line gap, para evitar CLS.
-- Kerning por clases, con valores por debajo de ~40 % del avance. Cobertura Latin Core.
-- Compatibilidad entre navegadores: las WOFF2 cargadas con `FontFace` deben reproducir los avances del motor en cada master. Verificado en Chromium y WebKit con diferencia de 0 px a 1000 px. Firefox no está probado en esta máquina.
+## Solución de problemas
+
+| Síntoma | Solución |
+|---|---|
+| `EADDRINUSE` en 4317 o 5317 | Otro proceso usa el puerto (`lsof -i :4317`). Pon `PORT=4400` en `.env` y arranca el dashboard con `LAB_API=http://localhost:4400 bun run web`. |
+| Banner «Sin servidor en :4317» | El API está caído: el dashboard usa el motor local y guarda en el navegador. `bun run dev` y el banner desaparece solo. |
+| `uv: command not found`, o falla la fuente real o el release | Instala [uv](https://docs.astral.sh/uv/) y ejecuta `bun run setup`. |
+| `run_qa` tarda minutos | Font Bakery es lento. Corre en su propio worker, así que el tester sigue respondiendo. |
+| Una herramienta MCP dice «server is not reachable» | Arranca el lab (`bun run dev`) o apunta `FONTLAB_URL` al API. |
+| El harness no muestra `font-lab` | Aprueba el servidor del proyecto, o usa `bun run mcp:config <harness> --write` y reinicia el harness. |
+| El panel Agentes dice «Sin configurar» | No hay proveedor en `.env`. `GET /api/agent/status` dice qué falta. |
+
+## Limitaciones conocidas
+
+- Probado solo en macOS con Chromium y WebKit.
+- Ningún proveedor del agente integrado se ha ejecutado con una clave real, solo con mocks. La vía MCP con Claude Code es la de uso diario; los demás harnesses están configurados según su documentación, pero sin probar.
+- DeepSeek Harness está en vista previa, y su formato de configuración puede cambiar.
+- Algunos glifos siguen flojos en los pesos más gruesos.
+- Font Bakery da WARN (sin FAIL) en los proyectos incluidos.
 
 ## Documentación
 
-- Diseño: [docs/superpowers/specs/2026-12-20-font-lab-design.md](docs/superpowers/specs/2026-12-20-font-lab-design.md)
-- Informe de investigación: [reports/Laboratorio tipográfico agéntico.md](<reports/Laboratorio tipográfico agéntico.md>)
-- Notas de investigación (flujo profesional, criterios enterprise, IA paramétrica, toolchain, compatibilidad web, UX): [research_notes/](<research_notes/Laboratorio tipográfico agéntico/>)
-- Stack y versiones instaladas: [.claude/stack.md](.claude/stack.md)
+[AGENTS.md](AGENTS.md) · [Diseño](docs/superpowers/specs/2026-12-20-font-lab-design.md) · [Informe de investigación](<reports/Laboratorio tipográfico agéntico.md>) · [Notas de investigación](<research_notes/Laboratorio tipográfico agéntico/>) · [Propuestas](propuestas/) · [Stack y fuentes de las configuraciones](.claude/stack.md)
