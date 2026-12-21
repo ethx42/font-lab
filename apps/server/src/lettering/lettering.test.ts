@@ -3,7 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { breedLitter } from '@lab/engine'
-import { LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
+import {
+  LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicChild, organicGenomeBreed, organicProposal, organicRoot,
+  organicSource, renderSvg, rootGenome, tileComposition, type Composition,
+} from '@lab/lettering'
 import { createApp } from '../app'
 import { createLab } from '../lab'
 import { rasterWidth } from './raster'
@@ -211,6 +214,27 @@ describe('lettering tools', () => {
     expect(fast(p.composition)).toBe(fast(liquidChild(before, kid)))
     expect(fast(p.composition)).not.toBe(fast(before))
   })
+
+  test('Criadero save, organic: seeds, knobs, Espejo and letters only; merged on the server it is the child, the rest stays', async () => {
+    const piece = comp({ name: 'espina', seed: 12, layout: { tracking: 0.2 }, style: { weight: 0.08, web: 0.6 }, letters: [null, { seed: 5, dx: 0.3, grow: 0.8 }], finish: { kind: 'engrave', ink: '#222222', texture: 'rd' } } as unknown as Partial<Composition>)
+    await req('/api/projects/demo/lettering/espina', { method: 'PUT', json: { composition: piece, message: 'Base' } })
+    const before: Composition = await (await req('/api/projects/demo/lettering/espina')).json()
+    const kids = breedLitter(organicGenomeBreed(before), { parents: [organicRoot(before)], generation: 0, seed: 1, level: 'mas' }).children.slice(1).map((k) => k.genome)
+    for (const kid of kids.slice(0, 3)) {
+      const input = organicProposal(before, kid, [{ generation: 0, picks: [2], level: 'mas' }])
+      expect(LETTERING_TOOL_SPECS.compose_lettering.input.safeParse(input).success).toBe(true)
+      const r = await req('/api/tools/compose_lettering', { json: { projectId: 'demo', input, mode: 'propose', author: 'designer' } })
+      expect(r.status).toBe(200)
+      const { data } = await r.json()
+      const p = (await (await req('/api/projects/demo/lettering/proposals?status=open')).json()).find((x: { id: string }) => x.id === data.proposalId)
+      const { text, canvas, finish, source } = before
+      expect(p.composition).toMatchObject({ text, canvas, finish, source, layout: { ...before.layout, mirror: kid.mirror } })
+      expect(p.composition.letters[1]).toMatchObject({ dx: 0.3, grow: 0.8 })
+      const { rev: _r, updatedAt: _u, ...child } = organicChild(before, kid)
+      expect(p.composition).toMatchObject(child)
+    }
+    expect((await (await req('/api/projects/demo/lettering/espina')).json()).rev).toBe(before.rev)
+  }, 60000)
 
   test('tool list exposes the lettering tools with JSON schemas', async () => {
     const names = (await (await req('/api/tools')).json()).map((t: { name: string }) => t.name)

@@ -111,7 +111,10 @@ export const clearCounters = (ribbons: Ribbon[], blobs: Blob[], letters: { index
   const f: Field = { zones, strength, reach }
   // what the field cannot bend gracefully clear is dropped, with the twigs rooted on it (letters build parents first)
   // their points on a grid as wide as the reach of the widest, so a lookup reads only its own and the next cells
-  const D = Math.max(1, ...ribbons.flatMap((r) => r.hw)) + 1.5, near = new Map<string, { q: Pt; hw: number }[]>()
+  let D = 1
+  for (const r of ribbons) for (const w of r.hw) D = Math.max(D, w)
+  D += 1.5
+  const near = new Map<string, { q: Pt; hw: number }[]>()
   const drop = (r: Ribbon) => r.pts.forEach((q, i) => {
     const k = `${Math.floor(q.x / D)},${Math.floor(q.y / D)}`
     near.get(k)?.push({ q, hw: r.hw[i] }) ?? near.set(k, [{ q, hw: r.hw[i] }])

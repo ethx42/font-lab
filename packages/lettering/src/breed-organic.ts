@@ -3,7 +3,7 @@
  * own seed and variant, and the CPPN (its amount and weights) as one gene among them. Text, finish, canvas, the rest of the
  * layout and whatever else a letter carries are the piece's and stay out of it. Pure and deterministic.
  */
-import { compose } from './compose'
+import { BudgetError, compose } from './compose'
 import { crossover, genomeFrom, mutate as mutateWeights, type Genome } from './cppn'
 import { type Breed, type Level, type Locks, sansSkeleton } from './engine-adapter'
 import { clamp } from './geom'
@@ -24,15 +24,16 @@ const RANGE: Record<OrganicKnob, { lo: number; hi: number; step: number; grain: 
 ) as Record<OrganicKnob, { lo: number; hi: number; step: number; grain: number }>
 
 /**
- * How far each level goes. knobs = rms move over the fifteen, in steps (the designer's own single moves on «naswa» are a quarter
- * to two thirds of a knob's range, median 0.43: at Media the largest move of a child is about that). letters = how many letters
- * get another seed or variant on average («Otra semilla: letra», the designer's most frequent roll); seed = chance of a new seed
- * for the whole word; mirror = chance Espejo flips; cppn = chance the CPPN comes on where it is off, and σ of its weights.
+ * How far each level goes, the way the designer moves things by hand: a few knobs at a time. knobs = how many move (this many or
+ * one more), step = how far each goes, in parts of its range, 0.6 to 1.4 times it (the designer's own single moves on «naswa» are
+ * a quarter to two thirds of a range, median 0.43). letters = how many letters get another seed or variant on average («Otra
+ * semilla: letra», the designer's most frequent roll); seed = chance of a new seed for the whole word; mirror = chance Espejo
+ * flips; cppnOn = chance the growth network comes on where it is off, sigma = how far its weights move where it is on.
  */
-export const ORGANIC_VARIATION: Record<Level, { knobs: number; letters: number; seed: number; mirror: number; cppnOn: number; sigma: number }> = {
-  menos: { knobs: 0.06, letters: 1, seed: 0, mirror: 0, cppnOn: 0, sigma: 0.03 },
-  media: { knobs: 0.1, letters: 1.5, seed: 0.25, mirror: 0.08, cppnOn: 0.15, sigma: 0.08 },
-  mas: { knobs: 0.2, letters: 3, seed: 0.5, mirror: 0.2, cppnOn: 0.3, sigma: 0.2 },
+export const ORGANIC_VARIATION: Record<Level, { knobs: number; step: number; letters: number; seed: number; mirror: number; cppnOn: number; sigma: number }> = {
+  menos: { knobs: 1, step: 0.12, letters: 1, seed: 0, mirror: 0, cppnOn: 0, sigma: 0.03 },
+  media: { knobs: 2, step: 0.3, letters: 1.5, seed: 0.25, mirror: 0.08, cppnOn: 0.15, sigma: 0.08 },
+  mas: { knobs: 4, step: 0.45, letters: 3, seed: 0.5, mirror: 0.2, cppnOn: 0.3, sigma: 0.2 },
 }
 /** Lock names: a knob, «semilla», «espejo», «cppn», or «letra:3». A letter is drawn from the word's seed, so holding one holds it. */
 const holdsSeed = (locks: Locks) => locks.has('semilla') || [...locks].some((l) => l.startsWith('letra:'))
@@ -78,14 +79,14 @@ export const organicTile = (c: Composition, g: OrganicGenome): Composition => {
 
 const mutate = (chars: string[]): Breed<OrganicGenome>['mutate'] => (g, level, locks, seed) => {
   const v = ORGANIC_VARIATION[level], r = stream('criadero-organico', seed)
-  // a few knobs carry most of the move, so each child has something of its own
-  const raw = ORGANIC_KNOBS.map(() => { const x = r.tri() + r.tri(); return x * Math.abs(x) }), size = Math.sqrt(raw.reduce((s, x) => s + x * x, 0) / raw.length) || 1
-  const knobs = Object.fromEntries(ORGANIC_KNOBS.map((k, i) => {
-    const { lo, hi, step, grain } = RANGE[k], to = g.knobs[k] + (raw[i] / size) * v.knobs * step
+  // the same child moves the same knobs the same way at every level, more of them and further at the higher ones
+  const order = ORGANIC_KNOBS.map((k) => ({ k, at: r(), up: r() < 0.5, far: 0.6 + 0.8 * r() })).filter(({ k }) => !locks.has(k)).sort((a, b) => a.at - b.at)
+  const knobs = { ...g.knobs }
+  for (const { k, up, far } of order.slice(0, Math.floor(v.knobs + r()))) {
+    const { lo, hi, step, grain } = RANGE[k], to = g.knobs[k] + (up ? 1 : -1) * far * v.step * step
     // off the end of the range, it turns back («naswa» has six knobs at their top)
-    return [k, locks.has(k) ? g.knobs[k] : Math.round(clamp(to > hi ? 2 * hi - to : to < lo ? 2 * lo - to : to, lo, hi) / grain) * grain]
-  })) as Record<OrganicKnob, number>
-  for (const k of ORGANIC_KNOBS) if (RANGE[k].grain < 1) knobs[k] = Math.round(knobs[k] * 1000) / 1000
+    knobs[k] = Math.round(Math.round(clamp(to > hi ? 2 * hi - to : to < lo ? 2 * lo - to : to, lo, hi) / grain) * grain * 1000) / 1000
+  }
   const drawn = chars.filter((ch) => organicVariants(ch)).length || 1, chance = v.letters / drawn
   const letters = g.letters.map((l, i): LetterGene => {
     const q = stream('criadero-organico-letra', seed, i), change = q(), how = q(), step = q(), fresh = newSeed(q), n = organicVariants(chars[i])
@@ -96,7 +97,7 @@ const mutate = (chars: string[]): Breed<OrganicGenome>['mutate'] => (g, level, l
   const s = stream('criadero-organico-semilla', seed), word = s(), fresh = newSeed(s), flip = s(), on = s(), amount = s(), move = s.tri()
   const held = holdsSeed(locks), cp = g.cppn
   const cppn = locks.has('cppn') ? cp
-    : cp.amount > 0 ? { amount: Math.round(clamp(Math.abs(cp.amount + move * v.knobs * 2), 0, 1) * 100) / 100, weights: mutateWeights(cp.weights ?? genomeFrom(g.seed), v.sigma, seed) }
+    : cp.amount > 0 ? { amount: Math.round(clamp(Math.abs(cp.amount + move * v.step), 0, 1) * 100) / 100, weights: mutateWeights(cp.weights ?? genomeFrom(g.seed), v.sigma, seed) }
     : on < v.cppnOn ? { amount: Math.round((0.3 + 0.5 * amount) * 100) / 100, ...(cp.weights && { weights: cp.weights }) }
     : cp
   return { seed: word < v.seed && !held ? fresh : g.seed, knobs, cppn, mirror: flip < v.mirror && !locks.has('espejo') ? !g.mirror : g.mirror, letters }
@@ -146,11 +147,15 @@ export const swallowed = (q: OrganicGauge) => {
   const s = [...q.swallowed].sort((a, b) => b - a), n = Math.max(1, Math.ceil(s.length / 3))
   return s.slice(0, n).reduce((a, b) => a + b, 0) / n
 }
-/** The guard, against the parents: a child goes when ornament fills the ring around its letters much more than theirs. */
-export const ORGANIC_GUARD = { swallowed: 0.1, floor: 0.55 }
+/** The guard, against the parents: a child goes when heavy ornament fills the ring around its letters much more than theirs, or
+ * when heavy ink shuts its letters into one blot (a stroke too heavy for the word, mostly). Seen on the designer's pieces: below
+ * the floors the word still reads. */
+export const ORGANIC_GUARD = { swallowed: 0.1, swallowedFloor: 0.55, shut: 0.08, shutFloor: 0.9 }
 const judge = (child: OrganicGauge, parents: OrganicGauge[]) => {
-  const s = swallowed(child), before = Math.max(...parents.map(swallowed))
-  return s > before + ORGANIC_GUARD.swallowed && s > ORGANIC_GUARD.floor ? 'letras tragadas por el adorno' : null
+  const s = swallowed(child), g = ORGANIC_GUARD
+  if (s > Math.max(...parents.map(swallowed)) + g.swallowed && s > g.swallowedFloor) return 'letras tragadas por el adorno'
+  if (child.shut > Math.max(...parents.map((p) => p.shut)) + g.shut && child.shut > g.shutFloor) return 'letras cerradas en una mancha'
+  return null
 }
 
 /** The organic brush as a kind for the Criadero's core. */
@@ -161,7 +166,14 @@ export const organicGenomeBreed = (c: Composition): Breed<OrganicGenome> => {
     cross,
     key: organicKey,
     describe: (g) => organicLook(measure(g)),
-    accept: (g, parents) => judge(measure(g), parents.map(measure)),
+    // a child that cannot be drawn (too much stroke for the budget, say) is one more rejected, not a failed litter
+    accept: (g, parents) => {
+      try {
+        return judge(measure(g), parents.map(measure))
+      } catch (e) {
+        return e instanceof BudgetError ? 'demasiado trazo para dibujarla' : 'no se pudo dibujar'
+      }
+    },
   }
 }
 

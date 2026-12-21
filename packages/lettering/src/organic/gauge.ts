@@ -24,6 +24,9 @@ export type OrganicGauge = {
   /** per drawn letter: share of the ring around its bones that heavy ornament fills (strokes nearly as thick as its own,
    * membranes, bulbs: thin web and silk leave a letter readable) */
   swallowed: number[]
+  /** share of the letters' own boxes that heavy ink fills (their strokes, heavy ornament): near 1 the word is one blot, its
+   * counters and gaps shut */
+  shut: number
 }
 
 const pct = (xs: number[], q: number) => xs[Math.min(xs.length - 1, Math.max(0, Math.round(q * (xs.length - 1))))]
@@ -35,7 +38,7 @@ export const organicGauge = (scene: Scene): OrganicGauge => {
   const grow = (p: Pt, r = 0) => ((b.x0 = Math.min(b.x0, p.x - r)), (b.y0 = Math.min(b.y0, p.y - r)), (b.x1 = Math.max(b.x1, p.x + r)), (b.y1 = Math.max(b.y1, p.y + r)))
   for (const r of scene.ribbons) r.pts.forEach((p, i) => grow(p, r.hw[i]))
   for (const bl of scene.blobs) bl.poly.forEach((p) => grow(p))
-  if (!(b.x1 > b.x0)) return { ink: 1e-3, reach: 1, spread: 1, tilt: 0, web: 0, thumb: new Float32Array(THUMB.w * THUMB.h), swallowed: [] }
+  if (!(b.x1 > b.x0)) return { ink: 1e-3, reach: 1, spread: 1, tilt: 0, web: 0, thumb: new Float32Array(THUMB.w * THUMB.h), swallowed: [], shut: 0 }
   let cell = H / 14
   while (((b.x1 - b.x0) / cell + 3) * ((b.y1 - b.y0) / cell + 3) > MAX_CELLS) cell *= 1.25
   const W = Math.ceil((b.x1 - b.x0) / cell) + 3, Hc = Math.ceil((b.y1 - b.y0) / cell) + 3, ox = b.x0 - cell, oy = b.y0 - cell
@@ -129,8 +132,18 @@ export const organicGauge = (scene: Scene): OrganicGauge => {
     if (heavy[i]) r.full++
     ring.set(near, r)
   }
+  // the letters' boxes, a cell in from each side (their own outline is ink by definition)
+  let inBox = 0, inked = 0
+  for (const l of scene.letters) {
+    const x0 = Math.ceil((l.box.x0 - ox) / cell) + 1, x1 = Math.floor((l.box.x1 - ox) / cell) - 1, y0 = Math.ceil((l.box.y0 - oy) / cell) + 1, y1 = Math.floor((l.box.y1 - oy) / cell) - 1
+    for (let y = Math.max(0, y0); y <= Math.min(Hc - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
+      inBox++
+      if (bone[y * W + x] || heavy[y * W + x]) inked++
+    }
+  }
   const letters = Math.max(1, scene.letters.length)
   return {
+    shut: inked / Math.max(1, inBox),
     ink: Math.max(1e-3, (ink * cell * cell) / (H * H * letters)),
     reach: (pct(ys, 0.97) - pct(ys, 0.03) + 1) / bh,
     spread: (pct(xs, 0.97) - pct(xs, 0.03) + 1) / bw,

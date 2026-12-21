@@ -67,7 +67,7 @@ describe('Criadero of the organic brush', () => {
     const looks = a.children.map((k) => breed.describe!(k.genome))
     for (let i = 0; i < looks.length; i++) for (let j = i + 1; j < looks.length; j++) expect(dist(looks[i], looks[j])).toBeGreaterThanOrEqual(1)
     expect(a.children.slice(1).every((k) => breed.accept!(k.genome, [organicRoot(c)]) === null)).toBe(true)
-    expect(a.rejected.every((r) => r.reason === 'letras tragadas por el adorno')).toBe(true)
+    expect(a.rejected.every((r) => ['letras tragadas por el adorno', 'letras cerradas en una mancha'].includes(r.reason))).toBe(true)
     // the guard is relative: a piece already dense lets its children be as dense as it is
     const m = organicGaugeOf(c), root = organicRoot(c)
     expect(swallowed(m(root))).toBeLessThan(0.45)

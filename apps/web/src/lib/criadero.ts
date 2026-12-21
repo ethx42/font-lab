@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { LITTER, candidate, choose, poolSize, type Breed, type Candidate, type Child, type Level, type Litter } from '@lab/engine'
+import { LITTER, candidate, choose, poolSize, type Breed, type Candidate, type Child, type Level, type Litter, type LitterSpec } from '@lab/engine'
 import { hash } from '@lab/lettering'
 import { useStore } from './store'
 
@@ -21,6 +21,8 @@ export type Kind<G> = {
   breed: Breed<G>
   /** draws a child, fast; an error is shown in its tile */
   draw: (g: G) => Drawn | Promise<Drawn>
+  /** the core's candidates `ids`, computed off the main thread when describing or judging one costs a render */
+  measure?: (spec: LitterSpec<G>, ids: number[]) => Promise<Candidate<G>[]>
   /** tiles in flight at once, when `draw` works off the main thread */
   parallel?: number
   /** cache key of whatever else changes a tile (finish, colours…) */
@@ -39,6 +41,9 @@ export type Kind<G> = {
   mark?: (g: G) => { text: string; title: string } | undefined
   /** creates the proposal, a patch of the genome alone, and says how to look at it */
   propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
+  /** the designer's own pick: the same patch, applied to the piece as one undoable edit called `label`; throws when the piece is
+   * not the one bred. `undo` takes back that edit while it is still the last. Only this screen calls it: agents propose. */
+  apply?: (g: G, label: string) => { undo: () => void }
 }
 
 /** One generation: its parents, the slots picked in the previous one, how it is drawn, and the current picks (ids of children). */
@@ -57,10 +62,12 @@ type CState = {
   saving: boolean
   /** key of the genome last kept as a proposal, and the proposal id */
   saved: { key: string; id: string } | null
+  /** counts litters measured elsewhere, so the screen draws them when they land */
+  landed: number
 }
 
 /** Selection session for the open piece. In memory only: nothing reaches the server until "Guardar como propuesta". */
-export const useCriadero = create<CState>()(() => ({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null }))
+export const useCriadero = create<CState>()(() => ({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 }))
 const C = useCriadero
 
 export const LEVELS: { id: Level; label: string }[] = [
@@ -71,7 +78,15 @@ export const LEVELS: { id: Level; label: string }[] = [
 
 // ---- litters: drawn in slices, so a kind that measures its candidates never blocks the page ----------
 
-type Job = { kind: AnyKind; gen: Gen; at: number; pool: Candidate<unknown>[]; litter?: Litter<unknown>; error?: string }
+type Job = { kind: AnyKind; gen: Gen; at: number; pool: Candidate<unknown>[]; litter?: Litter<unknown>; error?: string; sent?: boolean }
+/** Kinds whose one-time work is done: a litter is bred only after it (the font kind calibrates there). */
+const prepared = new WeakSet<AnyKind>()
+const ready = (kind: AnyKind) => {
+  if (!kind.prepare || prepared.has(kind)) return true
+  if (kind.prepare()) return false
+  prepared.add(kind)
+  return true
+}
 const jobs = new Map<string, Job>()
 const jobOf = (kind: AnyKind, gen: Gen, at: number): Job => {
   const k = `${hash(kind.piece)}:${gen.parents.map((p) => hash(kind.breed.key(p))).join('x')}:${at}:${gen.seed}:${gen.level}:${[...gen.locks].sort().join(',')}`
@@ -80,20 +95,33 @@ const jobOf = (kind: AnyKind, gen: Gen, at: number): Job => {
     const job: Job = { kind, gen, at, pool: [] }
     jobs.set(k, job)
     // a plain litter costs nothing
-    if (!kind.breed.describe && !kind.breed.accept) work(job, Infinity)
+    if (!kind.breed.describe && !kind.breed.accept && !kind.measure && (!kind.prepare || prepared.has(kind))) work(job, Infinity)
   }
   return jobs.get(k)!
 }
+const fail = (job: Job, e: unknown) => {
+  // a kind that throws ends its litter with the parent and the reason, never with skeletons forever
+  job.error = e instanceof Error ? e.message : String(e)
+  job.litter = { children: [{ id: 0, genome: job.gen.parents[0] }], rejected: [], near: 0 }
+}
+/** Sends the whole pool to the kind's measure once; the screen hears when it lands. */
+const send = (job: Job) => {
+  const { kind, gen, at } = job, spec = { ...gen, locks: new Set(gen.locks), generation: at }
+  job.sent = true
+  void kind.measure!(spec, Array.from({ length: poolSize(kind.breed, spec) }, (_, i) => i))
+    .then((pool) => ((job.pool = [...pool].sort((a, b) => a.id - b.id)), (job.litter = choose(job.pool))))
+    .catch((e) => fail(job, e))
+    .finally(() => C.setState((s) => ({ landed: s.landed + 1 })))
+}
 const work = (job: Job, ms: number) => {
   const { kind, gen, at, pool } = job
+  if (kind.measure) return job.sent || send(job)
   try {
     const spec = { ...gen, locks: new Set(gen.locks), generation: at }, total = poolSize(kind.breed, spec), t0 = performance.now()
     while (pool.length < total && (pool.length === 0 || performance.now() - t0 < ms)) pool.push(candidate(kind.breed, spec, pool.length))
     if (pool.length === total) job.litter = choose(pool)
   } catch (e) {
-    // a kind that throws ends its litter with the parent and the reason, never with skeletons forever
-    job.error = e instanceof Error ? e.message : String(e)
-    job.litter = { children: [{ id: 0, genome: gen.parents[0] }], rejected: [], near: 0 }
+    fail(job, e)
   }
 }
 /** The litter of generation `at`; until it is drawn, the first parent alone and `done: false`. `error`: why it could not be bred. */
@@ -102,13 +130,20 @@ export const litterOf = ({ kind, gens, at }: Pick<CState, 'kind' | 'gens' | 'at'
   const { litter, error } = jobOf(kind, gens[at], at)
   return litter ? { ...litter, done: true, ...(error && { error }) } : { children: [{ id: 0, genome: gens[at].parents[0] }], rejected: [], near: 0, done: false }
 }
-/** Draws a few more candidates of the current litter; true while some are left. */
+/** Draws a few more candidates of the current litter, after the kind's own one-time work; true while there is more to do here (a
+ * litter measured elsewhere is not: `landed` moves when it is back). */
 export const advanceLitter = (ms = 8) => {
   const { kind, gens, at } = C.getState()
   if (!kind || !gens[at]) return false
+  try {
+    if (!ready(kind)) return true
+  } catch {
+    // a calibration that breaks breaks the litter again, which says why
+    prepared.add(kind)
+  }
   const job = jobOf(kind, gens[at], at)
   if (!job.litter) work(job, ms)
-  return !job.litter
+  return !job.litter && !job.sent
 }
 export const LITTER_SIZE = LITTER.size
 
@@ -121,10 +156,20 @@ const current = (patch: Partial<Gen>) => {
 /** Slots of the current picks. A pick that another level or lock drew out of the litter does not count. */
 export const pickedSlots = (picks: number[], children: Child<unknown>[]) => picks.map((id) => children.findIndex((c) => c.id === id)).filter((i) => i >= 0)
 
-/** Another piece, or a new genome (an accepted proposal, a save from elsewhere), starts the session over from it. */
+/** Sessions left by a change of piece or genome, by root: undoing an applied child, or going back to a piece, finds its own. */
+const left = new Map<string, Pick<CState, 'gens' | 'at'>>()
+/** Another piece, or a new genome (an applied child, an accepted proposal, an edit), starts the session over from it, or brings
+ * back the one that grew from it. */
 export const syncCriadero = (kind: AnyKind) => {
-  const root = `${kind.host}:${kind.piece}:${kind.breed.key(kind.root)}`
-  C.setState(C.getState().root === root ? { kind } : { kind, root, at: 0, saved: null, gens: [{ parents: [kind.root], from: [], seed: 1, level: 'media', locks: [], picks: [] }] })
+  const root = `${kind.host}:${kind.piece}:${kind.breed.key(kind.root)}`, s = C.getState()
+  if (s.root === root) return C.setState({ kind })
+  if (s.root && s.gens.length) {
+    left.delete(s.root)
+    left.set(s.root, { gens: s.gens, at: s.at })
+    if (left.size > 8) left.delete(left.keys().next().value!)
+  }
+  const back = left.get(root)
+  C.setState({ kind, root, saved: null, ...(back ?? { at: 0, gens: [{ parents: [kind.root], from: [], seed: 1, level: 'media', locks: [], picks: [] }] }) })
 }
 export const openCriadero = (kind: AnyKind) => (syncCriadero(kind), C.setState({ open: kind.host }))
 export const closeCriadero = () => C.setState({ open: null })
@@ -171,6 +216,38 @@ const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
   ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level, locks: gens[k].locks })),
   { generation: at, picks: [slot], level: gens[at].level, locks: gens[at].locks },
 ]
+
+/** How a child was reached, as the name of its edit: «Criadero G0 #3 → G1 #4». */
+export const lineage = (steps: Steps) => `Criadero ${steps.map((s) => `G${s.generation} ${s.picks.map((i) => `#${i + 1}`).join('×')}`).join(' → ')}`
+
+/** The last child applied, and the session it was applied from: ⌘Z in the session that grew from it takes it back. */
+let applied: { undo: () => void; from: string } | null = null
+
+/** The designer's pick, applied to the piece in one undoable edit; the session moves on to it, and undoing brings this one back. */
+export const applyCriadero = () => {
+  const s = C.getState(), { kind } = s
+  if (!kind?.apply || !s.gens[s.at]) return
+  const kids = litterOf(s).children, slots = pickedSlots(s.gens[s.at].picks, kids)
+  if (slots.length !== 1) return
+  const { genome } = kids[slots[0]], label = lineage(stepsTo(s.gens, s.at, slots[0]))
+  if (s.at === 0 && kind.breed.key(genome) === kind.breed.key(kind.root)) return useStore.getState().toast({ text: 'Esa ya es la pieza actual.' })
+  try {
+    const { undo } = kind.apply(genome, label)
+    applied = { undo, from: s.root }
+    useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', run: () => ((applied = null), undo()) } })
+  } catch (e) {
+    useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
+  }
+}
+/** Takes back the last applied child, from the first generation of the session that grew from it; false when there is none. */
+export const undoApplied = () => {
+  const s = C.getState()
+  if (!applied || s.at !== 0 || s.root === applied.from) return false
+  const { undo } = applied
+  applied = null
+  undo()
+  return true
+}
 
 /** One proposal per explicit save (never per pick). */
 export const saveCriadero = async () => {

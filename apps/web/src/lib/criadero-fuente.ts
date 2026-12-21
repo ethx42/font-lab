@@ -127,7 +127,7 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
     ],
     notes: [
       { text: `Cada cría: ${defaultMaster(p).name} (palabra y control)${ends(p).length ? ` y la palabra en ${ends(p).map((loc) => p.masters.find((m) => m.location.wght === loc.wght)?.name ?? `wght ${loc.wght}`).join(' y ')}` : ''}; las dudosas no salen.` },
-      { text: 'Guardar crea una propuesta: la fuente no cambia hasta que la aceptes («Adoptar», en la cuadrícula, escribe directo).' },
+      { text: 'Aplicar cambia la fuente en un solo paso, que «Deshacer» o ⌘Z devuelven; Proponer la deja como está hasta que aceptes la propuesta.' },
       ...(held.size ? [{ text: 'Con una letra fijada quedan quietos el peso, los remates, las serifas y sus alturas.', warn: true }] : []),
     ],
     mark: (g) => {
@@ -142,6 +142,20 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
       if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
       const { id } = await api.propose(p.id, { author: 'designer:criadero', ...fontProposal(p, g, steps) })
       return { id, show: () => (useStore.getState().setMode('tester'), useStore.setState({ previewProposal: id })) }
+    },
+    // the proposal's patch (every master, and the edits that hold the locked letters) as one edit of the open font
+    apply: (g, label) => {
+      const s = useStore.getState()
+      if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
+      s.edit(label, (cur) => fontProject(cur, g))
+      const applied = useStore.getState().project
+      return {
+        undo: () => {
+          const now = useStore.getState()
+          if (now.project === applied) now.undo()
+          else now.toast({ text: `La fuente cambió después de aplicar «${label}»: deshazlo con ⌘Z.` })
+        },
+      }
     },
   }
 }
