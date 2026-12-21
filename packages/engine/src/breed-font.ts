@@ -62,9 +62,14 @@ const draws = (seed: number, n: number) =>
 
 // ---- genome → project ---------------------------------------------------------------------
 
-const shifted = (p: Params, { shift, options }: Pick<FontGenome, 'shift' | 'options'>): Params => {
+const WEIGHT = PARAM_SPECS.find((s) => s.key === 'weight')!
+/** One master's params under the genome. Every param moves by the same amount on every master, which a locked letter's delta undoes
+ * exactly, except the weight: it scales with the master (`shift.weight` is in the default master's units), so the Light stays light
+ * and the Bold bold, and a master past the range stops at its end. It never moves while a letter is locked. */
+const shifted = (p: Params, { shift, options }: Pick<FontGenome, 'shift' | 'options'>, base: number): Params => {
   const out = { ...p, ...options }
-  for (const [k, v] of Object.entries(shift) as [NumericParam, number][]) out[k] = tidy(out[k] + v)
+  for (const [k, v] of Object.entries(shift) as [NumericParam, number][])
+    out[k] = k === 'weight' ? Math.min(WEIGHT.max!, Math.max(WEIGHT.min!, Math.round(p.weight * (1 + v / base)))) : tidy(out[k] + v)
   return out
 }
 
@@ -81,13 +86,21 @@ const heldEdits = (p: Project, g: FontGenome): Record<string, GlyphEdit> => {
     glyphDefs(p.charset, p.library).filter((d) => d.name === name || (d.base === name && p.glyphEdits[d.name])).map((d) => [d.name, undo(own, p.glyphEdits[d.name])])))
 }
 
+/** Only what shows: a shift the child's terminals or serifs leave unread stays in the genome (a later flip may wake it) but is
+ * not proposed, or it would wait in the project for the designer's next flip. */
+const live = (p: Project, g: FontGenome): FontGenome => {
+  const q = shifted(masterParams(defaultMaster(p)), g, defaultMaster(p).params.weight)
+  const keep = (s: Shift): Shift => Object.fromEntries(Object.entries(s).filter(([k]) => paramApplies(p.library, q, k as NumericParam)))
+  return { ...g, shift: keep(g.shift), held: Object.fromEntries(Object.entries(g.held).map(([l, s]) => [l, keep(s)])) }
+}
+
 /** What the genome changes, as a ProposalPatch: every master at once, and the edits that hold the locked letters. */
-export const fontPatch = (p: Project, g: FontGenome) => {
-  const keys = [...Object.keys(g.shift), ...Object.keys(g.options)] as (keyof Params)[]
+export const fontPatch = (p: Project, genome: FontGenome) => {
+  const g = live(p, genome), keys = [...Object.keys(g.shift), ...Object.keys(g.options)] as (keyof Params)[]
   const glyphEdits = heldEdits(p, g)
   return {
     masters: p.masters.map((m) => {
-      const q = shifted(masterParams(m), g)
+      const q = shifted(masterParams(m), g, defaultMaster(p).params.weight)
       return { id: m.id, params: Object.fromEntries(keys.map((k) => [k, q[k]])) as Partial<Params> }
     }),
     ...(Object.keys(glyphEdits).length && { glyphEdits }),
@@ -173,6 +186,12 @@ const densities = (glyphs: Glyph[], top: number) =>
     const ink = rasterize(g.contours, { x0: 0, y1: h / scale, scale, w, h }).reduce((sum, v) => sum + v, 0)
     return [g.name, ink / (g.advance * scale * h)] as const
   }))
+/** Share of the letter's box in ink. */
+const inkOf = (g: Glyph) => {
+  const scale = 0.05, w = Math.max(1, Math.ceil((g.xMax - g.xMin) * scale)), h = Math.max(1, Math.ceil((g.yMax - g.yMin) * scale))
+  return rasterize(g.contours, { x0: g.xMin, y1: g.yMax, scale, w, h }).reduce((a, b) => a + b, 0) / (w * h)
+}
+type Counter = { n: number; v: number; ink: number }
 const meanOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1)
 
 /** One font measured on the letters and figures of every master. */
@@ -203,7 +222,10 @@ const examine = (p: Project, names: Set<string>) => {
     /** how much bolder each master is than the one before (masters of the same weight aside) */
     step: once(() => Math.min(...stems.slice(1).map((s, i) => Math.log(s / stems[i])).filter((_, i) => byWeight[i + 1].master.params.weight !== byWeight[i].master.params.weight))),
     /** how light the darkest counter of each letter stays in the heaviest master (1 = paper) */
-    light: once(() => COUNTERS.map((n) => { const g = glyph(byWeight[byWeight.length - 1], n); return g ? Math.min(1, ...counters(g, 24).map((c) => c.lightest)) : 1 })),
+    light: once(() => COUNTERS.map((n) => {
+      const g = glyph(byWeight[byWeight.length - 1], n), found = g ? counters(g, 24) : []
+      return { n: found.length, v: Math.min(1, ...found.map((c) => c.lightest)), ink: g ? inkOf(g) : 0 }
+    })),
     alike: once(() => {
       const view = memo(99, (t) => silhouette(font(), t, 16))
       return PAIRS.map(([a, b]) => ([...a, ...b].every((c) => font().byChar.get(c)?.contours.length) ? ncc(view(a), view(b)).score : 0))
@@ -232,7 +254,11 @@ const verdict = (x: Exam, parents: Exam[], held: string[]) => {
   if (uneven(x) > Math.max(LIMITS.uneven, best(uneven) + 0.04)) return 'color desigual'
   // the first parent is the one that lent the letter
   if (held.some((l) => Math.abs((x.tones().get(l) ?? 1) / (parents[0].tones().get(l) ?? 1) - 1) > LIMITS.held)) return 'la letra bloqueada desentona'
-  if (x.light().some((v, i) => v < LIMITS.shut && v < least((q) => q.light()[i]) - 0.05)) return 'contraformas cegadas en el peso mayor'
+  // a counter that fills in may vanish instead of darkening: fewer of them and more ink than a parent had (a stencil cut leaves less).
+  // Not the e: its eye also "vanishes" when a thinned join opens it to the aperture at the raster's 10 units, so its lightness judges it
+  const shut = (c: Counter, i: number) =>
+    (COUNTERS[i] !== 'e' && parents.some((q) => c.n < q.light()[i].n && c.ink > q.light()[i].ink)) || (c.v < LIMITS.shut && c.v < least((q) => q.light()[i].v) - 0.05)
+  if (x.light().some(shut)) return 'contraformas cegadas en el peso mayor'
   // a 16 px silhouette jumps about 0.03 when the letter crosses a pixel: only a larger rise is the letter's doing
   if (x.alike().some((v, i) => v > LIMITS.alike && v > best((q) => q.alike()[i]) + 0.04)) return 'letras que se confunden'
   return null
@@ -274,9 +300,11 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
   }
   const hold = (g: FontGenome, locks: Locks) => Object.fromEntries(lettersIn(locks).filter((l) => defs.some((d) => d.name === l)).map((l) => [l, g.held[l] ?? g.shift]))
 
-  /** On the param's own step, and no farther than the tightest master allows: all of them move together or none does. */
+  /** On the param's own step, and no farther than the tightest master allows: all of them move together or none does. The weight
+   * only keeps the default master in range (the others scale and stop at its ends; a squeezed progression is judged by `accept`). */
   const settle = (s: ParamSpec, v: number) => {
-    const k = s.key as NumericParam, lo = Math.max(...all.map((q) => s.min! - q[k])), hi = Math.min(...all.map((q) => s.max! - q[k]))
+    const k = s.key as NumericParam, bounds = k === 'weight' ? [root] : all
+    const lo = Math.max(...bounds.map((q) => s.min! - q[k])), hi = Math.min(...bounds.map((q) => s.max! - q[k]))
     return tidy(Math.min(Math.max(0, hi), Math.max(Math.min(0, lo), Math.round(v / s.step!) * s.step!)))
   }
   const clean = (shift: Shift): Shift => Object.fromEntries(Object.entries(shift).filter(([, v]) => v))

@@ -31,7 +31,11 @@ describe('Criadero de fuentes', () => {
       for (const s of PARAM_SPECS) {
         const k = s.key as keyof (typeof kid)[0]
         if (s.options) expect(new Set(kid.map((q) => q[k])).size).toBe(1)
-        else {
+        else if (k === 'weight') {
+          // the weight scales with each master, and a master at the end of the range stops there
+          const scale = (kid[1].weight as number) / (ref[1].weight as number)
+          kid.forEach((q, i) => expect(q.weight).toBe(Math.min(s.max!, Math.max(s.min!, Math.round((ref[i].weight as number) * scale)))))
+        } else {
           const moved = kid.map((q, i) => (q[k] as number) - (ref[i][k] as number))
           moved.forEach((d) => expect(d).toBeCloseTo(moved[0], 9))
           for (const q of kid) {
@@ -89,11 +93,28 @@ describe('Criadero de fuentes', () => {
     expect(Object.keys(candidate(b, { parents: [g2[1].genome], generation: 3, seed: 1, level: 'menos' }, 1).genome.held)).toEqual([])
   }, SLOW)
 
+  test('a lock taken after a pick keeps the letter as that pick drew it', () => {
+    const pick = breedLitter(breed, spec('mas')).children[2].genome, locks = new Set([fontLock.glyph('a')])
+    const kids = breedLitter(breed, { parents: [pick], generation: 1, seed: 5, level: 'mas', locks }).children.slice(1)
+    const names = new Set(['a', 'aacute', 'adieresis'])
+    for (const { genome } of kids) expect(drift(fontProject(demo, pick), fontProject(demo, genome), names)).toBeLessThan(1e-9)
+    expect(kids.some((c) => drift(demo, fontProject(demo, c.genome), names) > 5)).toBe(true)
+  }, SLOW)
+
+  test('a shift the child does not read is not proposed', () => {
+    const asleep: FontGenome = { shift: { serifLength: 0.2, weight: 5 }, options: {}, held: { e: { serifLength: 0.1 } } }
+    const { masters, glyphEdits } = fontPatch(demo, asleep)
+    expect(masters.every((m) => !('serifLength' in m.params) && m.params.weight !== undefined)).toBe(true)
+    expect(glyphEdits?.e.paramDeltas).toEqual({ weight: -5 })
+    expect(fontPatch(demo, { ...asleep, options: { serif: 'slab' } }).masters.every((m) => m.params.serifLength !== undefined)).toBe(true)
+  })
+
   test('accept: the parents pass, broken heights and clogged bolds do not', () => {
     const judge = (g: FontGenome) => breed.accept!(g, [FONT_ROOT])
     expect(judge(FONT_ROOT)).toBeNull()
     expect(judge({ shift: { capHeight: 60, ascender: -100 }, options: {}, held: {} })).toBe('alturas imposibles')
-    expect(judge({ shift: { weight: 32, width: -0.3, aperture: -0.5 }, options: {}, held: {} })).not.toBeNull()
+    // the Bold's 8 loses a counter
+    expect(judge({ shift: { weight: 32, width: -0.25 }, options: {}, held: {} })).toBe('contraformas cegadas en el peso mayor')
     // unusual is not wrong: a light, wide, high-contrast display cut passes
     expect(judge({ shift: { weight: -20, width: 0.25, contrast: 0.4, xHeight: -60 }, options: {}, held: {} })).toBeNull()
   }, SLOW)
@@ -112,7 +133,7 @@ describe('Criadero de fuentes', () => {
     const g: FontGenome = { shift: { weight: 10, width: 0.05 }, options: { terminal: 'round' }, held: { e: {} } }
     const { patch, rationale, title } = fontProposal(demo, g, [{ generation: 0, picks: [3], level: 'mas' }, { generation: 1, picks: [1], level: 'menos' }], new Set([fontLock.group('Color'), fontLock.glyph('e')]))
     expect(patch.masters.map((m) => m.id)).toEqual(demo.masters.map((m) => m.id))
-    expect(patch.masters.map((m) => m.params.weight)).toEqual(demo.masters.map((m) => m.params.weight + 10))
+    expect(patch.masters.map((m) => m.params.weight)).toEqual(demo.masters.map((m) => Math.round(m.params.weight * (1 + 10 / 88))))
     expect(patch.glyphEdits?.e.paramDeltas).toEqual({ weight: -10, width: -0.05 })
     expect(Object.keys(patch).sort()).toEqual(['glyphEdits', 'masters'])
     expect(title).toBe('Criadero: generación 1, cría #2')

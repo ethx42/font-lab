@@ -25,6 +25,8 @@ const says = (s: { parent: number; sister: number }) => `distancia mediana al pa
 
 const NAMES: Partial<Record<keyof Params, string>> = { xHeight: 'x', capHeight: 'mayúsc.', ascender: 'asc.', descender: 'desc.', width: 'ancho', weight: 'peso', contrast: 'contraste', stress: 'eje', squareness: 'cuadratura', aperture: 'apertura', joinThin: 'uniones', terminalCut: 'corte', spacing: 'espaciado', serifLength: 'serifa', serifWeight: 'grosor serifa', terminal: 'terminal', serif: 'serif', fracture: 'fractura', cutWidth: 'corte fino', overshoot: 'overshoot', roundComp: 'comp. curvas' }
 
+const FLIPS: Record<string, Record<string, string>> = { terminal: { flat: 'terminal plano', round: 'terminal redondo' }, serif: { none: 'sin serifas', slab: 'serifas slab' }, construction: { solid: 'sólida', line: 'monolínea' } }
+
 const litter = (p: Project, spec: LitterSpec<FontGenome>) => {
   const breed = fontBreed(p), t0 = performance.now()
   const got = choose(Array.from({ length: poolSize(breed, spec) }, (_, id) => candidate(breed, spec, id)), spec.size), ms = performance.now() - t0
@@ -40,7 +42,7 @@ const moves = (p: Project, g: FontGenome, from: FontGenome) => {
     const key = k as keyof FontGenome['shift'], d = (g.shift[key] ?? 0) - (from.shift[key] ?? 0)
     return { k, d, seen: d ? gap(breed.describe!({ ...from, shift: { ...from.shift, [key]: g.shift[key] ?? 0 } }), base) : 0 }
   })
-  const flips = Object.entries(g.options).filter(([k, v]) => from.options[k as keyof Params] !== v).map(([k, v]) => `${NAMES[k as keyof Params]} ${v}`)
+  const flips = Object.entries(g.options).filter(([k, v]) => from.options[k as keyof Params] !== v).map(([k, v]) => FLIPS[k]?.[String(v)] ?? `${k} ${v}`)
   return [...flips, ...one.filter((m) => m.seen > 0.7).sort((a, b) => b.seen - a.seen).slice(0, 4).map((m) => `${NAMES[m.k as keyof Params] ?? m.k} ${m.d > 0 ? '+' : '−'}${Math.abs(m.d) < 2 ? Math.abs(m.d).toFixed(2) : Math.abs(m.d)}`)].join(' · ')
 }
 const tilesOf = (p: Project, l: Litter<FontGenome>, from: FontGenome, picks: number[] = [], first = 'padre'): Tile[] =>
@@ -63,17 +65,19 @@ const line = (p: Project, params: Params, text: string, mark?: string) => {
   }).join('')
   return { d, width: x }
 }
-const LINE = 56, HEAD = 34, TILE = HEAD + LINE * 3 + 8
+const LINE = 56, HEAD = 34, TILE = HEAD + LINE * 4 + 8
 const tile = (t: Tile, s: Section, x: number, y: number, mark?: string) => {
-  const params = masterParams(defaultMaster(t.p)), heavy = paramsAt(t.p, Object.fromEntries(t.p.axes.map((a) => [a.tag, a.tag === 'wght' ? a.max : a.default])))
-  const rows = [line(t.p, params, s.word, mark), line(t.p, params, s.controls, mark), line(t.p, heavy, s.word, mark)]
+  const params = masterParams(defaultMaster(t.p)), end = (side: 'min' | 'max') => paramsAt(t.p, Object.fromEntries(t.p.axes.map((a) => [a.tag, a.tag === 'wght' ? a[side] : a.default])))
+  const rows = [line(t.p, params, s.word, mark), line(t.p, params, s.controls, mark), line(t.p, end('min'), s.word, mark), line(t.p, end('max'), s.word, mark)]
   const body = rows.map((r, i) => { const k = Math.min(0.05, (W - PAD * 2 - 12) / r.width); return `<g transform="translate(${x + PAD} ${y + HEAD + LINE * i + 42}) scale(${k} ${-k})">${r.d}</g>` })
   const frame = `<rect x="${x + 4}" y="${y + 2}" width="${W - 8}" height="${TILE - 6}" fill="#fff" stroke="${t.picked ? '#c2410c' : '#e4e2dd'}" stroke-width="${t.picked ? 3 : 1}" rx="6"/>`
-  return `${frame}<text x="${x + PAD}" y="${y + 20}" font-size="12" fill="${t.picked ? '#c2410c' : '#777'}">${esc(t.label)}${t.picked ? ' · elegida' : ''}${t.note ? ` · ${esc(t.note)}` : ''}</text>${body.join('')}`
+  const head = `${t.label}${t.picked ? ' · elegida' : ''}${t.note ? ` · ${t.note}` : ''}`
+  return `${frame}<text x="${x + PAD}" y="${y + 20}" font-size="12" fill="${t.picked ? '#c2410c' : '#777'}">${esc(head.length > 74 ? `${head.slice(0, 73)}…` : head)}</text>${body.join('')}`
 }
 const draw = async (sections: Section[], out: string, marks: Record<string, string> = {}) => {
-  let y = 10
-  const body = sections.map((s) => {
+  let y = 44
+  const title = `<text x="14" y="30" font-size="22" font-weight="bold" fill="#111">Criadero de fuentes</text><text x="250" y="30" font-size="13" fill="#666">Cada ficha: Regular (palabra y letras de control), Light y Bold. Moves: lo que más se nota frente al padre.</text>`
+  const body = title + sections.map((s) => {
     const cols = s.cols ?? 3, top = y
     y += 58 + Math.ceil(s.tiles.length / cols) * TILE + 12
     return `<text x="14" y="${top + 26}" font-size="19" font-weight="bold" fill="#111">${esc(s.title)}</text><text x="14" y="${top + 46}" font-size="12.5" fill="#666">${esc(s.text)}</text>${s.tiles.map((t, i) => tile(t, s, 10 + (i % cols) * W, top + 56 + Math.floor(i / cols) * TILE, marks[s.id])).join('')}`
@@ -113,10 +117,10 @@ if (want('lock')) {
 }
 if (want('today')) {
   const v = variations(demo, { n: 8, seed: 1, spread: 0.35 }), breed = fontBreed(demo)
-  // the generator moves one master; the same shift on all three is the kindest reading of it for the Bold line
+  // the generator moves one master: the Light and Bold lines keep the parent's
   const kids = v.sets.map((s) => ({ s, p: { ...demo, masters: demo.masters.map((m) => (m.id === v.master ? { ...m, params: s.params } : m)) } }))
   const looks = [breed.describe!(FONT_ROOT), ...kids.map(({ p }) => lookOf(buildWithParams(p, masterParams(defaultMaster(p)))))]
-  sections.push({ id: 'today', title: 'Hoy: generate_variations, 8 al azar (spread 0,35)', text: `Solo mueve el master Regular (por eso la línea Bold no cambia). ${says(spread(looks))}`, word: WORD, controls: CONTROLS, tiles: [{ p: demo, label: '#1 actual' }, ...kids.map(({ s, p }) => ({ p, label: s.id, note: Object.entries(s.changed).slice(0, 4).map(([k, x]) => `${NAMES[k as keyof Params] ?? k} ${x}`).join(' · ') }))] })
+  sections.push({ id: 'today', title: 'Hoy: generate_variations, 8 al azar (spread 0,35)', text: `Solo mueve el master Regular (por eso las líneas Light y Bold no cambian). ${says(spread(looks))}`, word: WORD, controls: CONTROLS, tiles: [{ p: demo, label: '#1 actual' }, ...kids.map(({ s, p }) => ({ p, label: s.id, note: Object.entries(s.changed).slice(0, 4).map(([k, x]) => `${NAMES[k as keyof Params] ?? k} ${x}`).join(' · ') }))] })
 }
 if (want('others')) {
   const slab: Project = { ...demo, masters: demo.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'slab' as const } })) }
