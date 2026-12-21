@@ -118,7 +118,7 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
       ...extra.map((id) => { const name = id.slice(6), u = defs.get(name)?.unicode; return letter(u ? String.fromCodePoint(u) : name, name) }),
     ],
     notes: [
-      { text: 'Cada cría: Regular (palabra y control), Light y Bold; las dudosas no salen.' },
+      { text: `Cada cría: ${defaultMaster(p).name} (palabra y control)${ends(p).length ? ` y la palabra en ${ends(p).map((loc) => p.masters.find((m) => m.location.wght === loc.wght)?.name ?? `wght ${loc.wght}`).join(' y ')}` : ''}; las dudosas no salen.` },
       { text: 'Guardar crea una propuesta: la fuente no cambia hasta que la aceptes («Adoptar», en la cuadrícula, escribe directo).' },
       ...(held.size ? [{ text: 'Con una letra fijada quedan quietos el peso, los remates, las serifas y sus alturas.', warn: true }] : []),
     ],

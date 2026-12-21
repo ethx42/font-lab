@@ -334,7 +334,7 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
         else if (!still(XHEIGHT)) shift.xHeight = settle(XHEIGHT, at(shift, 'capHeight') + over)
       }
       // the ascenders go with the capitals, and never end below them where they did not already
-      if (stepOf('ascender')) {
+      if (stepOf('ascender') && paramApplies(p.library, params, 'ascender')) {
         const room = Math.min(...all.map((q) => Math.max(0, q.ascender - q.capHeight))), low = (k: 'ascender' | 'capHeight') => at(shift, k)
         if (!still(ASCENDER)) shift.ascender = settle(ASCENDER, Math.max(low('ascender') + low('capHeight') - at(g.shift, 'capHeight'), low('capHeight') - room))
         if (!still(CAPITAL)) shift.capHeight = settle(CAPITAL, Math.min(low('capHeight'), low('ascender') + room))

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { breedLitter, candidate, type Level, type LitterSpec } from './breed'
-import { FONT_ROOT, type FontGenome, fontBreed, fontLock, fontPatch, fontProject, fontProposal, lookOf } from './breed-font'
+import { FONT_ROOT, type FontGenome, dormant, fontBreed, fontLock, fontPatch, fontProject, fontProposal, lookOf } from './breed-font'
 import type { Glyph } from './build'
 import { PARAM_SPECS, type Params, paramApplies } from './params'
 import { type Project, buildWithParams, defaultMaster, glyphDefs, masterParams, newProject, paramsAt } from './project'
@@ -107,6 +107,10 @@ describe('Criadero de fuentes', () => {
     expect(masters.every((m) => !('serifLength' in m.params) && m.params.weight !== undefined)).toBe(true)
     expect(glyphEdits?.e.paramDeltas).toEqual({ weight: -5 })
     expect(fontPatch(demo, { ...asleep, options: { serif: 'slab' } }).masters.every((m) => m.params.serifLength !== undefined)).toBe(true)
+    expect(dormant(demo, asleep)).toEqual(['serifLength'])
+    // a first litter only shifts what its own options read, even in a library that ignores the ascenders
+    const elastic: Project = { ...newProject('el', 'Elastic'), library: 'elastic' }, b = fontBreed(elastic)
+    expect([1, 2, 3, 4, 5, 6].flatMap((seed) => dormant(elastic, b.mutate(FONT_ROOT, 'mas', new Set(), seed)))).toEqual([])
   })
 
   test('accept: the parents pass, broken heights and clogged bolds do not', () => {
