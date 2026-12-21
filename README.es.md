@@ -28,9 +28,9 @@ Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun tes
 
 ## Usar con tu harness
 
-El servidor MCP `font-lab` (`apps/mcp`) es un cliente delgado del API HTTP del lab. Expone las 15 herramientas del lab más `list_projects` y `use_project`, así que cambias de proyecto pidiéndolo, sin editar archivos. Todas las herramientas aceptan también un `project` opcional. El servidor resuelve sus propias rutas, así que funciona desde cualquier directorio. Encuentra el API con `FONTLAB_URL`, o con `PORT` del `.env` del repo.
+El servidor MCP `font-lab` (`apps/mcp`) es un cliente delgado del API HTTP del lab. Expone las 15 herramientas del lab más `list_projects` y `use_project`, así que cambias de proyecto pidiéndolo, sin editar archivos. Todas las herramientas aceptan también un `project` opcional. El servidor resuelve sus propias rutas, así que funciona desde cualquier directorio. Encuentra el API con `FONTLAB_URL` (las entradas generadas y versionadas lo fijan), o con `PORT` del `.env` del repo.
 
-Las configuraciones de proyecto incluidas usan `bun` y una ruta relativa al repo: abre el harness en la raíz del repo. Si tu editor no encuentra `bun` (las apps con interfaz gráfica no suelen tener `~/.bun/bin` en el PATH), usa `bun run mcp:config <harness> --write`. Instala la entrada en tu configuración de usuario con rutas absolutas, conserva los demás servidores y guarda una copia `.bak` del archivo anterior. Sin `--write`, el comando imprime el fragmento por stdout. Opciones: `--project <id>`, `--mode propose|auto` y `--url <api>`.
+Las configuraciones de proyecto incluidas usan `bun` y una ruta relativa al repo: abre el harness en la raíz del repo. Si tu editor no encuentra `bun` (las apps con interfaz gráfica no suelen tener `~/.bun/bin` en el PATH), usa `bun run mcp:config <harness> --write`. Instala la entrada en tu configuración de usuario con rutas absolutas, conserva los demás servidores y guarda una copia `.bak` del archivo anterior. Sin `--write`, el comando imprime el fragmento por stdout. Opciones: `--project <id>`, `--mode propose|auto` y `--url <api>` (si no es loopback, añade `--allow-remote`).
 
 | Harness | Config de proyecto (incluida) | Ámbito de usuario | Estado |
 |---|---|---|---|
@@ -60,7 +60,7 @@ El servidor MCP en sí está comprobado por stdio (`initialize` → `tools/list`
 | `FONTLAB_PROJECT` | proyecto activo al empezar (por defecto `demo`); `use_project` lo cambia para la sesión |
 | `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones) |
 | `FONTLAB_AUTHOR` | autor que queda en el historial, p. ej. `agent:codex` |
-| `FONTLAB_URL` | API del lab (por defecto `http://127.0.0.1:<PORT del .env, o 4317>`) |
+| `FONTLAB_URL` | API del lab (por defecto `http://127.0.0.1:<PORT del .env, o 4317>`); solo loopback salvo `FONTLAB_ALLOW_REMOTE=1` |
 
 **Modelos de DeepSeek en otros harnesses.** DeepSeek documenta cómo configurar Claude Code (con su endpoint compatible con Anthropic), Codex y opencode en sus [guías de integración](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/). Pon esas variables solo para una invocación, nunca en el perfil de tu shell: un `ANTHROPIC_*` global anula el login de una suscripción de Claude.
 
@@ -130,13 +130,15 @@ OTS PASS en todos los binarios y Font Bakery `universal` con 0 FAIL. Métricas v
 
 ## Seguridad por defecto
 
-El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` del agente integrado exige `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
+El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` del agente integrado exige `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo y cada una va solo al host de su proveedor: `FONTLAB_BASE_URL` (solo desde `.env`) selecciona openai-compatible con `FONTLAB_API_KEY`, y una clave exige https fuera de loopback. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
+
+Las entradas MCP ejecutan `bun --cwd=<repo> --no-env-file` con un `FONTLAB_URL` explícito, así que nunca se carga un `bunfig.toml` ni un `.env` del directorio desde el que arranca el agente, y el servidor rechaza un `FONTLAB_URL` que no sea loopback salvo `FONTLAB_ALLOW_REMOTE=1`. Regenera las entradas instaladas antes con `bun run mcp:config <harness> --write`.
 
 ## Solución de problemas
 
 | Síntoma | Solución |
 |---|---|
-| `EADDRINUSE` en 4317 o 5317 | Otro proceso usa el puerto (`lsof -i :4317`). Pon `PORT=4400` en `.env` y arranca el dashboard con `LAB_API=http://localhost:4400 bun run web`. |
+| `EADDRINUSE` en 4317 o 5317 | Otro proceso usa el puerto (`lsof -i :4317`). Pon `PORT=4400` en `.env`, vuelve a ejecutar `bun run mcp:config <harness> --write` (las entradas MCP fijan `FONTLAB_URL`; las versionadas dicen 4317) y arranca el dashboard con `LAB_API=http://localhost:4400 bun run web`. |
 | Banner «Sin servidor en :4317» | El API está caído: el dashboard usa el motor local y guarda en el navegador. `bun run dev` y el banner desaparece solo. |
 | `uv: command not found`, o falla la fuente real o el release | Instala [uv](https://docs.astral.sh/uv/) y ejecuta `bun run setup`. |
 | `run_qa` tarda minutos | Font Bakery es lento. Corre en su propio worker, así que el tester sigue respondiendo. |

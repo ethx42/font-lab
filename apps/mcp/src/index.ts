@@ -1,18 +1,28 @@
 /**
  * Font Lab MCP server (stdio): a thin client of the lab's HTTP API, exposing the same tool registry
  * as the in-app agent, plus list_projects / use_project to switch the session's project by asking.
- * Mode/author come from env (harness config), never from the model. Works from any cwd: paths resolve from this file.
+ * Mode/author/URL come from env (harness config), never from the model. Works from any cwd: paths resolve from this file,
+ * but harness entries pin `bun --cwd=<repo>` so a bunfig.toml or .env in the launching directory is never loaded.
  * stdout is the MCP channel: never console.log here.
  */
 import { join, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
-import { readDotenv } from '../../server/src/config'
+import { isLoopback, readDotenv } from '../../server/src/config'
 import { TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
 
 const REPO = resolve(import.meta.dir, '../../..')
 const dotenv = await readDotenv(join(REPO, '.env'))
 const BASE = (process.env.FONTLAB_URL ?? `http://127.0.0.1:${dotenv.PORT ?? 4317}`).replace(/\/$/, '')
+const baseUrl = URL.canParse(BASE) ? new URL(BASE) : undefined
+const refused =
+  !baseUrl || !['http:', 'https:'].includes(baseUrl.protocol) ? `FONTLAB_URL must be an http(s) URL, got "${BASE}".`
+  : !isLoopback(baseUrl.hostname) && process.env.FONTLAB_ALLOW_REMOTE !== '1' ? `FONTLAB_URL ${baseUrl.origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab.`
+  : undefined
+if (refused) {
+  console.error(`font-lab MCP: ${refused}`)
+  process.exit(1)
+}
 const MODE = process.env.FONTLAB_MODE === 'auto' ? 'auto' : 'propose'
 const AUTHOR = process.env.FONTLAB_AUTHOR ?? 'agent:mcp'
 /** Session-level active project: FONTLAB_PROJECT at start, then whatever use_project picks. */

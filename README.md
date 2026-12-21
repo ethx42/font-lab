@@ -28,9 +28,9 @@ Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packa
 
 ## Use with your agent harness
 
-The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 15 lab tools plus `list_projects` and `use_project`, so you switch projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL`, or through `PORT` in the repo's `.env`.
+The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 15 lab tools plus `list_projects` and `use_project`, so you switch projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
 
-The committed project configs use `bun` and a path relative to the repo, so open the harness at the repo root. If your editor can't find `bun` (GUI apps often lack `~/.bun/bin` on their PATH), use `bun run mcp:config <harness> --write`. It installs the entry in your user config with absolute paths, keeps the other servers, and saves a `.bak` of the old file. Without `--write`, the command prints the snippet to stdout. The options are `--project <id>`, `--mode propose|auto` and `--url <api>`.
+The committed project configs use `bun` and a path relative to the repo, so open the harness at the repo root. If your editor can't find `bun` (GUI apps often lack `~/.bun/bin` on their PATH), use `bun run mcp:config <harness> --write`. It installs the entry in your user config with absolute paths, keeps the other servers, and saves a `.bak` of the old file. Without `--write`, the command prints the snippet to stdout. The options are `--project <id>`, `--mode propose|auto` and `--url <api>` (a non-loopback one also needs `--allow-remote`).
 
 | Harness | Project config (committed) | User scope | Status |
 |---|---|---|---|
@@ -62,7 +62,7 @@ The MCP server itself is checked over raw stdio (`initialize` → `tools/list` �
 | `FONTLAB_PROJECT` | project active at session start (default `demo`); `use_project` changes it for the session |
 | `FONTLAB_MODE` | `propose` (changes become proposals, the default) or `auto` (applied as new revisions) |
 | `FONTLAB_AUTHOR` | author recorded in the history, e.g. `agent:codex` |
-| `FONTLAB_URL` | lab API (default `http://127.0.0.1:<PORT from .env, or 4317>`) |
+| `FONTLAB_URL` | lab API (default `http://127.0.0.1:<PORT from .env, or 4317>`); loopback only unless `FONTLAB_ALLOW_REMOTE=1` |
 
 **DeepSeek models in other harnesses.** DeepSeek documents setups for Claude Code (through its Anthropic-compatible endpoint), Codex and opencode in its [agent integration guides](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/). Set those variables for one invocation only, never in your shell profile: a global `ANTHROPIC_*` export overrides a Claude subscription login.
 
@@ -170,7 +170,8 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 - Mutating routes require `Content-Type: application/json` and reject foreign `Origin` headers. Add extra origins with `FONTLAB_CORS`.
 - OpenType `include` statements are refused, and release files are served with a script-free CSP.
 - Agents propose by default. Autonomous in-app runs (`mode: "auto"`) are disabled unless `FONTLAB_ALLOW_AUTO=1`.
-- Provider keys are read only from the repo's `.env` (git-ignored), never from the process environment.
+- Provider keys are read only from the repo's `.env` (git-ignored), never from the process environment. Each key goes only to its provider's host: `FONTLAB_BASE_URL` (read from `.env` only) selects openai-compatible with `FONTLAB_API_KEY`, and a key needs https off loopback.
+- MCP entries run `bun --cwd=<repo> --no-env-file` with an explicit `FONTLAB_URL`, so a `bunfig.toml` or `.env` in the agent's launch directory is never loaded, and the server refuses a non-loopback `FONTLAB_URL` unless `FONTLAB_ALLOW_REMOTE=1`. Regenerate entries installed earlier with `bun run mcp:config <harness> --write`.
 - `FONTLAB_READONLY=1` (`bun run share:prep`) answers 403 on every mutating route, for public demos.
 
 ## Scripts
@@ -195,7 +196,7 @@ Scripts in `scripts/` run from the repo root and write to `out/`. `proof.ts` mak
 
 | Symptom | Fix |
 |---|---|
-| `EADDRINUSE` on 4317 or 5317 | Another lab (or app) holds the port: `lsof -i :4317`. To move the API, set `PORT=4400` in `.env` (the MCP server reads it too) and start the dashboard with `LAB_API=http://localhost:4400 bun run web`. |
+| `EADDRINUSE` on 4317 or 5317 | Another lab (or app) holds the port: `lsof -i :4317`. To move the API, set `PORT=4400` in `.env`, rerun `bun run mcp:config <harness> --write` (MCP entries pin `FONTLAB_URL`; the committed ones say 4317) and start the dashboard with `LAB_API=http://localhost:4400 bun run web`. |
 | Dashboard shows "Sin servidor en :4317" | The API is down, so the dashboard falls back to the local engine and browser storage. Start it with `bun run dev` and the banner clears by itself. |
 | `uv: command not found`, or the real font / release fails | Install [uv](https://docs.astral.sh/uv/), then run `bun run setup` (it runs `uv sync` in `pipeline/`). |
 | `run_qa` takes minutes | Font Bakery is slow by design. It runs on its own worker, so the tester stays responsive. Run it once per release candidate. |

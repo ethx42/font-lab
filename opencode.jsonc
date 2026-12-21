@@ -4,9 +4,10 @@
     "servers": {
       "font-lab": {
         "type": "local",
-        "command": ["bun", "apps/mcp/src/index.ts"],
+        "command": ["bun", "--no-env-file", "apps/mcp/src/index.ts"],
         "cwd": ".",
         "environment": {
+          "FONTLAB_URL": "http://127.0.0.1:4317",
           "FONTLAB_PROJECT": "demo",
           "FONTLAB_MODE": "propose",
           "FONTLAB_AUTHOR": "agent:opencode"

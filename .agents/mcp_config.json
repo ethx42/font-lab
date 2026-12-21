@@ -2,8 +2,9 @@
   "mcpServers": {
     "font-lab": {
       "command": "bun",
-      "args": ["apps/mcp/src/index.ts"],
+      "args": ["--no-env-file", "apps/mcp/src/index.ts"],
       "env": {
+        "FONTLAB_URL": "http://127.0.0.1:4317",
         "FONTLAB_PROJECT": "demo",
         "FONTLAB_MODE": "propose",
         "FONTLAB_AUTHOR": "agent:antigravity"

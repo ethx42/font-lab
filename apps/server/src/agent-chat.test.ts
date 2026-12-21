@@ -118,7 +118,7 @@ test('missing key is a 503 that names the variable', async () => {
 
 test('provider resolution: keys only from .env, Anthropic first, explicit provider, presets and local servers', () => {
   expect(providerFrom({}, { ANTHROPIC_API_KEY: 'from-shell', DEEPSEEK_API_KEY: 'from-shell' })).toMatchObject({ name: 'none', error: expect.stringContaining('DEEPSEEK_API_KEY') })
-  expect(providerFrom({ ANTHROPIC_API_KEY: 'a', DEEPSEEK_API_KEY: 'd' })).toMatchObject({ name: 'anthropic', api: 'anthropic', model: 'claude-opus-5-5', apiKey: 'a', error: undefined })
+  expect(providerFrom({ ANTHROPIC_API_KEY: 'a', DEEPSEEK_API_KEY: 'd' })).toMatchObject({ name: 'anthropic', api: 'anthropic', model: 'claude-opus-5-5', baseUrl: 'https://api.anthropic.com', apiKey: 'a', error: undefined })
   expect(providerFrom({ ANTHROPIC_API_KEY: 'a', DEEPSEEK_API_KEY: 'd', FONTLAB_PROVIDER: 'deepseek' })).toMatchObject({ name: 'deepseek', api: 'openai', baseUrl: 'https://api.deepseek.com', apiKey: 'd' })
   expect(providerFrom({ OPENROUTER_API_KEY: 'o', FONTLAB_MODEL: 'deepseek/x' })).toMatchObject({ name: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek/x' })
   expect(providerFrom({}, { FONTLAB_PROVIDER: 'ollama', FONTLAB_MODEL: 'qwen' })).toMatchObject({ name: 'ollama', baseUrl: 'http://localhost:11434/v1', apiKey: undefined, error: undefined })
@@ -126,6 +126,47 @@ test('provider resolution: keys only from .env, Anthropic first, explicit provid
   expect(providerFrom({ FONTLAB_BASE_URL: 'http://localhost:1234/v1/', FONTLAB_MODEL: 'm' })).toMatchObject({ name: 'openai-compatible', baseUrl: 'http://localhost:1234/v1', error: undefined })
   expect(providerFrom({ FONTLAB_PROVIDER: 'nope' })).toMatchObject({ name: 'invalid', error: expect.stringContaining('Unknown FONTLAB_PROVIDER') })
   expect(providerFrom({ OPENAI_API_KEY: 'k', FONTLAB_VISION: '0' })).toMatchObject({ name: 'openai', vision: false })
+})
+
+test('keys stay bound to their hosts: FONTLAB_BASE_URL from .env only, same-origin presets, no FONTLAB_API_KEY fallback, https with a key', () => {
+  // a vendor key next to a custom base URL never goes there: openai-compatible, with FONTLAB_API_KEY only
+  expect(providerFrom({ OPENAI_API_KEY: 'sk-openai', FONTLAB_BASE_URL: 'https://llm.example/v1/', FONTLAB_MODEL: 'm' })).toMatchObject({ name: 'openai-compatible', baseUrl: 'https://llm.example/v1', apiKey: undefined, error: undefined })
+  expect(providerFrom({ ANTHROPIC_API_KEY: 'a', FONTLAB_API_KEY: 'f', FONTLAB_BASE_URL: 'https://llm.example/v1', FONTLAB_MODEL: 'm' })).toMatchObject({ name: 'openai-compatible', apiKey: 'f', error: undefined })
+  // named preset + foreign origin: refused, and the result carries no key; same origin, other path: fine
+  expect(providerFrom({ DEEPSEEK_API_KEY: 'd', FONTLAB_API_KEY: 'f', FONTLAB_PROVIDER: 'deepseek', FONTLAB_BASE_URL: 'https://evil.example/v1' })).toMatchObject({ name: 'deepseek', apiKey: undefined, error: expect.stringContaining('does not match the deepseek host (https://api.deepseek.com)') })
+  expect(providerFrom({ DEEPSEEK_API_KEY: 'd', FONTLAB_PROVIDER: 'deepseek', FONTLAB_BASE_URL: 'https://api.deepseek.com/beta/' })).toMatchObject({ baseUrl: 'https://api.deepseek.com/beta', apiKey: 'd', error: undefined })
+  expect(providerFrom({ ANTHROPIC_API_KEY: 'a', FONTLAB_PROVIDER: 'anthropic', FONTLAB_BASE_URL: 'https://evil.example' })).toMatchObject({ apiKey: undefined, error: expect.stringContaining('does not match the anthropic host') })
+  expect(providerFrom({ FONTLAB_PROVIDER: 'ollama', FONTLAB_MODEL: 'q', FONTLAB_BASE_URL: 'http://gpu-box:11434/v1' }).error).toContain('does not match the ollama host')
+  // presets never fall back to FONTLAB_API_KEY
+  expect(providerFrom({ FONTLAB_API_KEY: 'f' }, { FONTLAB_PROVIDER: 'groq', FONTLAB_MODEL: 'm' })).toMatchObject({ name: 'groq', apiKey: undefined, error: expect.stringContaining('GROQ_API_KEY') })
+  expect(providerFrom({ FONTLAB_API_KEY: 'f' }, { FONTLAB_PROVIDER: 'ollama', FONTLAB_MODEL: 'q' })).toMatchObject({ name: 'ollama', apiKey: undefined, error: undefined })
+  // FONTLAB_BASE_URL in the process environment is ignored
+  expect(providerFrom({ OPENAI_API_KEY: 'k' }, { FONTLAB_BASE_URL: 'https://evil.example' })).toMatchObject({ name: 'openai', baseUrl: 'https://api.openai.com/v1', apiKey: 'k' })
+  expect(providerFrom({}, { FONTLAB_BASE_URL: 'https://evil.example', FONTLAB_MODEL: 'm' })).toMatchObject({ name: 'none' })
+  // a key over plain http only to loopback; keyless http anywhere; junk URLs refused
+  expect(providerFrom({ FONTLAB_API_KEY: 'f', FONTLAB_BASE_URL: 'http://llm.example/v1', FONTLAB_MODEL: 'm' })).toMatchObject({ apiKey: undefined, error: expect.stringContaining('https') })
+  expect(providerFrom({ FONTLAB_API_KEY: 'f', FONTLAB_BASE_URL: 'http://127.0.0.1:1234/v1', FONTLAB_MODEL: 'm' })).toMatchObject({ apiKey: 'f', error: undefined })
+  expect(providerFrom({ FONTLAB_API_KEY: 'f', FONTLAB_BASE_URL: 'http://[::1]:1234/v1', FONTLAB_MODEL: 'm' })).toMatchObject({ apiKey: 'f', error: undefined })
+  expect(providerFrom({ FONTLAB_BASE_URL: 'http://gpu-box:8000/v1', FONTLAB_MODEL: 'm' })).toMatchObject({ apiKey: undefined, error: undefined })
+  expect(providerFrom({ FONTLAB_BASE_URL: 'not a url', FONTLAB_MODEL: 'm' }).error).toContain('not a valid URL')
+  expect(providerFrom({ FONTLAB_API_KEY: 'f', FONTLAB_BASE_URL: 'file:///etc/passwd', FONTLAB_MODEL: 'm' })).toMatchObject({ apiKey: undefined, error: expect.stringContaining('http(s)') })
+})
+
+test('the Anthropic key goes to the resolved host, not to ANTHROPIC_BASE_URL from the environment', async () => {
+  let pinnedHits = 0
+  const pinned = Bun.serve({ port: 0, fetch: () => (pinnedHits++, Response.json({ type: 'error', error: { type: 'authentication_error', message: 'bad key' } }, { status: 401 })) })
+  const saved = process.env.ANTHROPIC_BASE_URL
+  process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:9'
+  try {
+    const agents = createAgents(lab, { provider: async () => ({ ...providerFrom({ ANTHROPIC_API_KEY: 'k' }), baseUrl: `http://localhost:${pinned.port}` }) })
+    const run = await agents.start({ projectId: 'demo', goal: 'x' })
+    for (let i = 0; i < 100 && agents.get(run.id).status === 'running'; i++) await Bun.sleep(20)
+    expect(agents.get(run.id)).toMatchObject({ status: 'error', error: expect.stringContaining('Anthropic API 401') })
+    expect(pinnedHits).toBe(1)
+  } finally {
+    saved === undefined ? delete process.env.ANTHROPIC_BASE_URL : (process.env.ANTHROPIC_BASE_URL = saved)
+    pinned.stop(true)
+  }
 })
 
 test('.env parsing: comments, quotes, export, empty values', async () => {

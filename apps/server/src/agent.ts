@@ -310,7 +310,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
     }
     runs.set(run.id, run)
     emit(run, 'agent:start', { mode: run.mode, goal: run.goal, provider: provider.name, model: provider.model })
-    const running = provider.api === 'anthropic' ? loop(run, new Anthropic({ apiKey: provider.apiKey }), provider.model ?? MODEL) : loopChat(run, provider)
+    const running = provider.api === 'anthropic' ? loop(run, new Anthropic({ apiKey: provider.apiKey, baseURL: provider.baseUrl }), provider.model ?? MODEL) : loopChat(run, provider)
     void running.catch((e) =>
       run.controller.signal.aborted
         ? finish(run, 'stopped')

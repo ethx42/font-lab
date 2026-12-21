@@ -1,11 +1,13 @@
 /**
  * Print (or with --write, install) the Font Lab MCP server entry for an agent harness, with absolute paths for this machine.
- *   bun run mcp:config <harness> [--write] [--project <id>] [--mode propose|auto] [--url <lab api>]
+ *   bun run mcp:config <harness> [--write] [--project <id>] [--mode propose|auto] [--url <lab api> [--allow-remote]]
  * stdout carries only the snippet (pipe it anywhere); notes go to stderr.
+ * Entries run `bun --cwd=<repo> --no-env-file`: a bunfig.toml (preload) or .env in the harness's launch directory is never loaded.
  */
 import { copyFile, mkdir } from 'node:fs/promises'
 import { homedir, platform } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { isLoopback, readDotenv } from '../apps/server/src/config'
 
 const REPO = resolve(import.meta.dir, '..')
 const SCRIPT = join(REPO, 'apps/mcp/src/index.ts')
@@ -18,14 +20,19 @@ const ALIASES: Record<string, string> = { claude: 'claude-code', grok: 'cursor',
 const wanted = argv.find((a, i) => !a.startsWith('--') && !argv[i - 1]?.match(/^--(project|mode|url)$/))
 const harness = wanted ? (ALIASES[wanted] ?? wanted) : undefined
 
+const url = flag('url') ?? `http://127.0.0.1:${(await readDotenv(join(REPO, '.env'))).PORT ?? 4317}`
+const parsed = URL.canParse(url) ? new URL(url) : undefined
+const remote = !!parsed && !isLoopback(parsed.hostname)
 const env = (h: string): Record<string, string> => ({
-  ...(flag('url') ? { FONTLAB_URL: flag('url')! } : {}),
+  FONTLAB_URL: url,
+  ...(remote ? { FONTLAB_ALLOW_REMOTE: '1' } : {}),
   FONTLAB_PROJECT: flag('project') ?? 'demo',
   FONTLAB_MODE: flag('mode') === 'auto' ? 'auto' : 'propose',
   FONTLAB_AUTHOR: `agent:${h}`,
 })
 const bun = process.execPath // GUI apps often lack ~/.bun/bin on PATH
-const stdio = (h: string, typed = true) => ({ ...(typed ? { type: 'stdio' } : {}), command: bun, args: [SCRIPT], env: env(h) })
+const LAUNCH = [`--cwd=${REPO}`, '--no-env-file', SCRIPT]
+const stdio = (h: string, typed = true) => ({ ...(typed ? { type: 'stdio' } : {}), command: bun, args: LAUNCH, env: env(h) })
 const dshHome = process.env.DSH_HOME ?? join(home, '.dsh')
 const desktopConfig =
   platform() === 'darwin' ? join(home, 'Library/Application Support/Claude/claude_desktop_config.json')
@@ -42,7 +49,7 @@ const TARGETS: Record<string, () => Target> = {
   vscode: () => ({ format: 'json', path: ['mcpServers'], entry: stdio('vscode'), note: 'VS Code / Copilot read the committed root .mcp.json. For user scope, add this entry with "MCP: Add Server" or your Copilot mcp-config.json.' }),
   gemini: () => ({ file: join(home, '.gemini/settings.json'), format: 'json', path: ['mcpServers'], entry: stdio('gemini', false), note: 'The repo also commits .gemini/settings.json (project scope, reads AGENTS.md).' }),
   antigravity: () => ({ file: join(home, '.gemini/config/mcp_config.json'), format: 'json', path: ['mcpServers'], entry: stdio('antigravity', false), note: 'The repo also commits .agents/mcp_config.json (workspace scope).' }),
-  opencode: () => ({ format: 'json', path: ['mcp', 'servers'], entry: { type: 'local', command: [bun, SCRIPT], environment: env('opencode') }, note: 'The repo also commits opencode.jsonc (project scope). For every project: opencode mcp add --global, or paste this under mcp.servers in your global config.' }),
+  opencode: () => ({ format: 'json', path: ['mcp', 'servers'], entry: { type: 'local', command: [bun, ...LAUNCH], environment: env('opencode') }, note: 'The repo also commits opencode.jsonc (project scope). For every project: opencode mcp add --global, or paste this under mcp.servers in your global config.' }),
   cline: () => ({ file: join(home, '.cline/data/settings/cline_mcp_settings.json'), format: 'json', path: ['mcpServers'], entry: stdio('cline', false), note: 'Cline has no project-level MCP config.' }),
   devin: () => ({ file: join(home, '.config/devin/mcp_config.json'), format: 'json', path: ['mcpServers'], entry: stdio('devin', false), note: 'Devin (formerly Windsurf). The repo also commits .devin/mcp_config.json (project scope).' }),
   'claude-desktop': () => ({ file: desktopConfig, format: 'json', path: ['mcpServers'], entry: stdio('claude-desktop', false), note: 'Restart Claude Desktop afterwards.' }),
@@ -78,7 +85,11 @@ const fail = (msg: string): never => {
 }
 
 if (!harness || !(harness in TARGETS))
-  fail(`Usage: bun run mcp:config <harness> [--write] [--project <id>] [--mode propose|auto] [--url <lab api>]\nHarnesses: ${Object.keys(TARGETS).join(', ')} (aliases: ${Object.keys(ALIASES).join(', ')})`)
+  fail(`Usage: bun run mcp:config <harness> [--write] [--project <id>] [--mode propose|auto] [--url <lab api> [--allow-remote]]\nHarnesses: ${Object.keys(TARGETS).join(', ')} (aliases: ${Object.keys(ALIASES).join(', ')})`)
+
+if (!parsed || !['http:', 'https:'].includes(parsed.protocol)) fail(`--url must be an http(s) URL, got "${url}".`)
+if (remote && !argv.includes('--allow-remote'))
+  fail(`--url ${url} is not a loopback host. The lab API has no auth; add --allow-remote to write FONTLAB_ALLOW_REMOTE=1 into the entry.`)
 
 const target = TARGETS[harness!]()
 const snippet = render(target)
