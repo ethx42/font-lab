@@ -201,6 +201,17 @@ export const sourceFor = (comp: Composition, onReady: () => void): LetterSource 
   return font && liquidSource(font)
 }
 
+const fetchProject = (id: string, onReady?: () => void) => {
+  const got = api.getProject(id).then((x) => (remote.set(id, x), onReady?.(), x)).catch(() => null)
+  remote.set(id, got)
+  return got
+}
+/** A project for a caption or a font source: the open one as it is now, else the server's (null if it cannot be had). */
+export const projectFor = async (id: string): Promise<Project | null> => {
+  const { project: live } = useStore.getState()
+  return live.id === id ? live : (remote.get(id) ?? fetchProject(id))
+}
+
 const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
   const { project: live } = useStore.getState()
   let p: Project | undefined
@@ -208,7 +219,7 @@ const fontFor = (id: string, location: Record<string, number> | undefined, onRea
   else {
     const got = remote.get(id)
     if (!got) {
-      remote.set(id, api.getProject(id).then((x) => (remote.set(id, x), onReady(), x)).catch(() => null))
+      fetchProject(id, onReady)
       return null
     }
     if (got instanceof Promise) return null
