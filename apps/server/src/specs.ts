@@ -1,0 +1,156 @@
+/**
+ * Tool contracts shared by the in-app agent, the HTTP tool endpoint and the MCP server.
+ * Side-effect free: only zod + engine constants (the MCP process imports this file).
+ */
+import { z } from 'zod'
+export { z }
+import { NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
+
+const paramField = (s: (typeof PARAM_SPECS)[number]) =>
+  (s.options ? z.enum(s.options as [string, ...string[]]) : z.number().min(s.min!).max(s.max!)).describe(`${s.label} — ${s.hint}${s.options ? '' : ` [${s.min}..${s.max}]`}`).optional()
+
+export const ParamsPatch = z.object(Object.fromEntries(PARAM_SPECS.map((s) => [s.key, paramField(s)]))).describe('Partial master params (design DNA)')
+
+export const GlyphEditSchema = z.object({
+  paramDeltas: z.partialRecord(z.enum(NUMERIC_PARAMS as [string, ...string[]]), z.number()).optional().describe('Per-glyph deltas added to the master params, e.g. {"weight": -4, "aperture": 0.05}'),
+  nudges: z.array(z.object({ stroke: z.int().min(0), node: z.int().min(0), dx: z.number(), dy: z.number() })).optional().describe('Move skeleton node `node` of stroke `stroke` by (dx, dy) font units; handles follow'),
+  lsb: z.number().optional().describe('Left sidebearing delta (units)'),
+  rsb: z.number().optional().describe('Right sidebearing delta (units)'),
+  note: z.string().optional(),
+})
+
+export const BriefPatch = z.object({
+  purpose: z.string(),
+  useCases: z.array(z.string()),
+  personality: z.array(z.string()),
+  languages: z.array(z.string()),
+  references: z.string(),
+  constraints: z.string(),
+}).partial()
+
+export const MetaPatch = z.object({
+  family: z.string().min(1),
+  designer: z.string(),
+  vendor: z.string().max(4),
+  version: z.string().regex(/^\d+\.\d{3}$/),
+  license: z.string(),
+  licenseUrl: z.string(),
+  description: z.string(),
+}).partial()
+
+export const ProposalPatchSchema = z.object({
+  masters: z.array(z.object({ id: z.string(), params: ParamsPatch })).optional(),
+  glyphEdits: z.record(z.string(), GlyphEditSchema.nullable()).optional(),
+  kerning: z.object({ auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), manual: z.record(z.string(), z.number().nullable()).optional() }).optional(),
+  meta: MetaPatch.optional(),
+  brief: BriefPatch.optional(),
+  features: z.object({ extra: z.string() }).partial().optional(),
+  restore: z.int().min(0).optional(),
+})
+
+const Location = z.union([z.number(), z.record(z.string(), z.number())]).describe('Design location: a wght value (e.g. 550) or {"wght": 550}')
+const why = {
+  title: z.string().max(120).optional().describe('Short title for the proposal / history entry'),
+  rationale: z.string().min(1).describe('Design reasoning, citing what you saw in the renders'),
+}
+
+export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean }
+
+export const TOOL_SPECS = {
+  get_project: {
+    description: 'Read the project: meta, brief, axes, masters (params per master), instances, glyph edits, kerning, features, glyph list and pending proposals count.',
+    input: z.object({}),
+    mutating: false,
+  },
+  set_brief: {
+    description: 'Update the design brief (purpose, use cases, personality, languages, references, constraints).',
+    input: z.object({ brief: BriefPatch, ...why }),
+    mutating: true,
+  },
+  propose_params: {
+    description: 'Change the design DNA of one master (partial params, within PARAM_SPECS ranges). Discrete params (terminal, serif) apply to every master. Look at render_specimen first.',
+    input: z.object({ master: z.string().describe('Master id, e.g. "light" | "regular" | "bold"'), params: ParamsPatch, ...why }),
+    mutating: true,
+  },
+  generate_variations: {
+    description: 'Explore: N seeded param sets for one master, sampled within PARAM_SPECS ranges around its current params and biased by the brief. Returns the param sets and a contact-sheet PNG (one labelled row per variant). Adopt one with propose_params.',
+    input: z.object({
+      n: z.int().min(2).max(12).default(6),
+      seed: z.int().optional().describe('Same seed + same project = same variants'),
+      spread: z.number().min(0.05).max(1).default(0.35).describe('Fraction of each param range to explore'),
+      master: z.string().optional().describe('Master id (default: the default master)'),
+      lock: z.array(z.string()).optional().describe('Param keys to keep fixed'),
+      text: z.string().max(80).optional(),
+    }),
+    mutating: false,
+  },
+  set_glyph_edit: {
+    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible.',
+    input: z.object({ glyph: z.string().describe('Glyph name, e.g. "a"'), edit: GlyphEditSchema.nullable(), ...why }),
+    mutating: true,
+  },
+  set_kerning: {
+    description: 'Manual kerning deltas per pair (added on top of auto class kerning) and auto-kerning settings. Pair keys are "left right" glyph or class names (@KR_x / @KL_x); null removes a pair.',
+    input: z.object({ manual: z.record(z.string(), z.number().nullable()).optional(), auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), ...why }),
+    mutating: true,
+  },
+  set_meta: {
+    description: 'Update font metadata (family, designer, vendor ID, version "1.000", license, licenseUrl, description).',
+    input: z.object({ meta: MetaPatch, ...why }),
+    mutating: true,
+  },
+  set_features: {
+    description: 'Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern).',
+    input: z.object({ extra: z.string(), ...why }),
+    mutating: true,
+  },
+  render_specimen: {
+    description: 'Render text with the engine to a PNG you can look at. Rows: one per location (default: every instance). Optionally render a pending proposal or a hypothetical param set. Always look at this before judging shapes or spacing.',
+    input: z.object({
+      text: z.string().max(400).optional().describe('Lines separated by \\n (default: control words the charset supports)'),
+      size: z.number().min(16).max(320).optional().describe('Font size in px (default 96)'),
+      locations: z.array(Location).max(8).optional(),
+      proposalId: z.string().optional().describe('Render the project with this proposal applied'),
+      params: ParamsPatch.optional().describe('Render a hypothetical param set (one row): these params over the master below'),
+      master: z.string().optional().describe('Master id whose params `params` overrides (default: the default master)'),
+    }),
+    mutating: false,
+  },
+  run_checks: {
+    description: 'Run the lab checks (outline, spacing and kerning heuristics) from the engine.',
+    input: z.object({}),
+    mutating: false,
+  },
+  build_release: {
+    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html.',
+    input: z.object({}),
+    mutating: false,
+  },
+  run_qa: {
+    description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if needed). Slow (minutes).',
+    input: z.object({}),
+    mutating: false,
+  },
+  list_history: {
+    description: 'Revision history (newest first): rev, author, message, time.',
+    input: z.object({ limit: z.int().min(1).max(200).default(30) }),
+    mutating: false,
+  },
+  list_proposals: {
+    description: 'Proposals for this project and their status (open / accepted / rejected).',
+    input: z.object({ status: z.enum(['open', 'accepted', 'rejected']).optional() }),
+    mutating: false,
+  },
+  restore: {
+    description: 'Restore a previous revision (creates a new revision with that content).',
+    input: z.object({ rev: z.int().min(0), ...why }),
+    mutating: true,
+  },
+} satisfies Record<string, ToolSpec>
+
+export type ToolName = keyof typeof TOOL_SPECS
+export const TOOL_NAMES = Object.keys(TOOL_SPECS) as ToolName[]
+export type ToolInput<N extends ToolName> = z.output<(typeof TOOL_SPECS)[N]['input']>
+
+/** What every tool returns; MCP maps it to text + image content blocks, the agent to tool_result blocks. */
+export type ToolResult = { text: string; data?: unknown; images?: { mimeType: 'image/png'; data: string }[] }

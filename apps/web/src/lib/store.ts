@@ -1,0 +1,292 @@
+import { create } from 'zustand'
+import { newProject, defaultMaster, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
+import { dragState, type Missing } from './engine'
+import type { Proposal } from './proposals'
+import type { ProjectSummary } from './api'
+
+export type Mode = 'tester' | 'glyphs' | 'glyph' | 'rhythm' | 'variations' | 'release'
+export const MODES: { id: Mode; label: string; key: string }[] = [
+  { id: 'tester', label: 'Tester', key: '1' },
+  { id: 'glyphs', label: 'Glifos', key: '2' },
+  { id: 'glyph', label: 'Glifo', key: '3' },
+  { id: 'rhythm', label: 'Ritmo', key: '4' },
+  { id: 'variations', label: 'Variaciones', key: '5' },
+  { id: 'release', label: 'Release', key: '6' },
+]
+
+export type TesterSection = 'text' | 'waterfall' | 'paragraphs' | 'ui' | 'spacing'
+export type Renderer = 'auto' | 'engine' | 'font'
+export type TesterState = {
+  section: TesterSection
+  text: string
+  size: number
+  lineHeight: number
+  tracking: number
+  renderer: Renderer
+  missing: Missing
+  lang: 'es' | 'en' | 'multi'
+  compare: string | null
+}
+
+export type Snapshot = { id: string; label: string; project: Project; at: number }
+export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
+export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
+type Entry = { project: Project; label: string }
+
+export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
+
+const ls = {
+  get: <T>(k: string, d: T): T => {
+    try {
+      const v = localStorage.getItem(k)
+      return v ? (JSON.parse(v) as T) : d
+    } catch {
+      return d
+    }
+  },
+  set: (k: string, v: unknown) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v))
+    } catch {
+      /* quota */
+    }
+  },
+}
+export { ls }
+
+const specOf = (k: keyof Params) => PARAM_SPECS.find((s) => s.key === k)!
+
+/** Edit target master: 'all' applies the same delta to every master so the axis keeps its shape. */
+export const applyParam = (base: Project, target: string, key: keyof Params, value: number | string): Project => {
+  const spec = specOf(key)
+  if (!spec.interpolable) return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: value } })) }
+  if (target === 'all') {
+    const ref = defaultMaster(base).params[key] as number
+    const delta = (value as number) - ref
+    return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((m.params[key] as number) + delta).toFixed(6) } })) }
+  }
+  return { ...base, masters: base.masters.map((m) => (m.id === target ? { ...m, params: { ...m.params, [key]: value } } : m)) }
+}
+
+const cleanEdit = (e: GlyphEdit): GlyphEdit | null => {
+  const out: GlyphEdit = {}
+  if (e.lsb) out.lsb = Math.round(e.lsb)
+  if (e.rsb) out.rsb = Math.round(e.rsb)
+  const nudges = (e.nudges ?? []).filter((n) => n.dx || n.dy)
+  if (nudges.length) out.nudges = nudges
+  const pd = Object.fromEntries(Object.entries(e.paramDeltas ?? {}).filter(([, v]) => v)) as GlyphEdit['paramDeltas']
+  if (pd && Object.keys(pd).length) out.paramDeltas = pd
+  if (e.note) out.note = e.note
+  return Object.keys(out).length ? out : null
+}
+
+export const withGlyphEdit = (p: Project, name: string, e: GlyphEdit): Project => {
+  const ge = { ...p.glyphEdits }
+  const c = cleanEdit(e)
+  if (c) ge[name] = c
+  else delete ge[name]
+  return { ...p, glyphEdits: ge }
+}
+
+export type State = {
+  project: Project
+  baseline: Project
+  serverRev: number
+  past: Entry[]
+  future: Entry[]
+  gestureStart: Project | null
+  dirty: boolean
+  lastLabel: string
+  saving: boolean
+  saveError: string | null
+  conflict: Conflict | null
+  server: 'connecting' | 'online' | 'offline'
+  /** Public demo (FONTLAB_READONLY): edits stay in this browser, nothing is saved or run on the server. */
+  readOnly: boolean
+  events: boolean
+  projects: ProjectSummary[]
+  booted: boolean
+
+  mode: Mode
+  glyph: string
+  location: Record<string, number>
+  target: string
+  theme: 'dark' | 'light'
+  leftOpen: boolean
+  agentOpen: boolean
+  paletteOpen: boolean
+  helpOpen: boolean
+  tester: TesterState
+  snapshots: Snapshot[]
+  preview: PreviewState
+  proposals: Proposal[]
+  previewProposal: string | null
+  agentRunning: boolean
+  agentNeedsKey: boolean
+  agentLog: { at: number; text: string; tone?: 'error' | 'agent'; stream?: boolean }[]
+  agentRun: string | null
+  agentAvailable: boolean | null
+  toasts: Toast[]
+
+  edit: (label: string, recipe: (base: Project) => Project, opts?: { transient?: boolean }) => void
+  endGesture: (label: string) => void
+  undo: () => void
+  redo: () => void
+  setParam: (key: keyof Params, value: number | string, transient?: boolean) => void
+  resetParam: (key: keyof Params) => void
+  setGlyphEdit: (name: string, recipe: (e: GlyphEdit) => GlyphEdit, label: string, transient?: boolean) => void
+  setKern: (pair: string, value: number, transient?: boolean) => void
+  replaceProject: (p: Project, label: string, opts?: { asBaseline?: boolean; serverRev?: number; history?: boolean }) => void
+  set: (partial: Partial<State>) => void
+  setTester: (partial: Partial<TesterState>) => void
+  setMode: (m: Mode) => void
+  stepGlyph: (dir: 1 | -1, names: string[]) => void
+  toast: (t: Omit<Toast, 'id'>) => void
+  dismissToast: (id: number) => void
+  takeSnapshot: (label?: string) => Snapshot
+}
+
+const initial = newProject('local', 'Lab Sans')
+let toastId = 0
+
+export const useStore = create<State>()((set, get) => ({
+  project: initial,
+  baseline: initial,
+  serverRev: 0,
+  past: [],
+  future: [],
+  gestureStart: null,
+  dirty: false,
+  lastLabel: '',
+  saving: false,
+  saveError: null,
+  conflict: null,
+  server: 'connecting',
+  readOnly: false,
+  events: false,
+  projects: [],
+  booted: false,
+
+  mode: 'tester',
+  glyph: 'n',
+  location: { wght: 400 },
+  target: 'regular',
+  theme: ls.get<'dark' | 'light'>('fontlab:theme', 'dark'),
+  leftOpen: true,
+  agentOpen: ls.get('fontlab:agentOpen', false),
+  paletteOpen: false,
+  helpOpen: false,
+  tester: { section: 'text', text: 'Handgloves Hamburgefonstiv', size: 96, lineHeight: 1.25, tracking: 0, renderer: 'auto', missing: 'box', lang: 'es', compare: null },
+  snapshots: [],
+  preview: { status: 'idle' },
+  proposals: [],
+  previewProposal: null,
+  agentRunning: false,
+  agentNeedsKey: false,
+  agentLog: [],
+  agentRun: null,
+  agentAvailable: null,
+  toasts: [],
+
+  edit: (label, recipe, opts) => {
+    const s = get()
+    if (opts?.transient) {
+      const start = s.gestureStart ?? s.project
+      dragState.active = true
+      set({ gestureStart: start, project: recipe(start), lastLabel: label })
+      return
+    }
+    if (s.gestureStart) get().endGesture(s.lastLabel)
+    const cur = get().project
+    const next = recipe(cur)
+    if (next === cur) return
+    set({ project: next, past: [...get().past, { project: cur, label }].slice(-300), future: [], dirty: true, lastLabel: label })
+  },
+  endGesture: (label) => {
+    const s = get()
+    dragState.active = false
+    if (!s.gestureStart) return
+    const changed = s.gestureStart !== s.project
+    set({
+      gestureStart: null,
+      ...(changed ? { past: [...s.past, { project: s.gestureStart, label }].slice(-300), future: [], dirty: true, lastLabel: label } : {}),
+    })
+  },
+  undo: () => {
+    const s = get()
+    if (s.gestureStart) s.endGesture(s.lastLabel)
+    const { past, project, future } = get()
+    const e = past[past.length - 1]
+    if (!e) return
+    set({ project: e.project, past: past.slice(0, -1), future: [{ project, label: e.label }, ...future], dirty: true, lastLabel: `Deshacer: ${e.label}` })
+  },
+  redo: () => {
+    const { past, project, future } = get()
+    const e = future[0]
+    if (!e) return
+    set({ project: e.project, future: future.slice(1), past: [...past, { project, label: e.label }], dirty: true, lastLabel: `Rehacer: ${e.label}` })
+  },
+  setParam: (key, value, transient) => {
+    const spec = specOf(key)
+    const t = get().target
+    const who = !spec.interpolable || t === 'all' ? 'todos los masters' : get().project.masters.find((m) => m.id === t)?.name
+    get().edit(`${spec.label} → ${typeof value === 'number' ? +value.toFixed(3) : value} (${who})`, (base) => applyParam(base, t, key, value), { transient })
+  },
+  resetParam: (key) => {
+    const { baseline, target } = get()
+    const spec = specOf(key)
+    get().edit(`Restablecer ${spec.label}`, (base) => {
+      if (!spec.interpolable || target !== 'all') {
+        const m = baseline.masters.find((x) => x.id === target) ?? defaultMaster(baseline)
+        return applyParam(base, target === 'all' ? 'all' : target, key, m.params[key])
+      }
+      return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: baseline.masters.find((b) => b.id === m.id)?.params[key] ?? m.params[key] } })) }
+    })
+  },
+  setGlyphEdit: (name, recipe, label, transient) => get().edit(label, (base) => withGlyphEdit(base, name, recipe(base.glyphEdits[name] ?? {})), { transient }),
+  setKern: (pair, value, transient) =>
+    get().edit(`Kerning ${pair.replace(' ', '·')} ${value > 0 ? '+' : ''}${Math.round(value)}`, (base) => {
+      const manual = { ...base.kerning.manual }
+      if (Math.round(value)) manual[pair] = Math.round(value)
+      else delete manual[pair]
+      return { ...base, kerning: { ...base.kerning, manual } }
+    }, { transient }),
+  replaceProject: (p, label, opts = {}) => {
+    const s = get()
+    set({
+      project: p,
+      ...(opts.history === false ? { past: [], future: [] } : { past: [...s.past, { project: s.project, label }].slice(-300), future: [] }),
+      ...(opts.asBaseline ? { baseline: p } : {}),
+      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev } : {}),
+      dirty: false,
+      gestureStart: null,
+    })
+  },
+  set: (partial) => set(partial),
+  setTester: (partial) => set({ tester: { ...get().tester, ...partial } }),
+  setMode: (mode) => set({ mode }),
+  stepGlyph: (dir, names) => {
+    const i = names.indexOf(get().glyph)
+    const n = names[(i + dir + names.length) % names.length]
+    if (n) set({ glyph: n })
+  },
+  toast: (t) => {
+    const id = ++toastId
+    set({ toasts: [...get().toasts, { ...t, id }].slice(-4) })
+    setTimeout(() => get().dismissToast(id), t.action ? 9000 : 4500)
+  },
+  dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  takeSnapshot: (label) => {
+    const s = get()
+    const snap: Snapshot = { id: `s${Date.now().toString(36)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
+    const snapshots = [snap, ...s.snapshots].slice(0, 20)
+    set({ snapshots })
+    ls.set(`fontlab:snapshots:${s.project.id}`, snapshots)
+    return snap
+  },
+}))
+
+export const masterValue = (p: Project, target: string, key: keyof Params) =>
+  (target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p)).params[key]
+
+export type { NumericParam }

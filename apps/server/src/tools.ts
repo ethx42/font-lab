@@ -1,0 +1,249 @@
+import { z } from 'zod'
+import * as engine from '@lab/engine'
+import { PARAM_SPECS, defaultMaster, glyphDefs, paramApplies, paramInapplicable, type Params, type Project } from '@lab/engine'
+import { badRequest } from './errors'
+import type { Lab } from './lab'
+import { applyPatch, clampParams, type ProposalPatch } from './patch'
+import { parseLocation, type Location } from './preview'
+import { defaultText, renderPng, type RenderRow } from './render'
+import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
+
+export type Mode = 'propose' | 'auto'
+/** Who is calling and how changes land. Comes from the caller (run body / MCP env), never from the model. */
+export type ToolCtx = { lab: Lab; projectId: string; mode: Mode; author: string }
+
+const png = (bytes: Uint8Array) => ({ mimeType: 'image/png' as const, data: Buffer.from(bytes).toString('base64') })
+const compact = (v: unknown) => JSON.stringify(v)
+
+const masterOf = (p: Project, id?: string) => {
+  const m = id ? p.masters.find((x) => x.id === id) : defaultMaster(p)
+  if (!m) throw badRequest(`unknown master "${id}" (have: ${p.masters.map((x) => x.id).join(', ')})`)
+  return m
+}
+
+const locLabel = (p: Project, loc: Location) =>
+  p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === loc[a.tag]))?.name ?? p.axes.map((a) => `${a.tag} ${loc[a.tag]}`).join(' ')
+
+export type SpecimenOpts = { text?: string; size?: number; locations?: unknown[]; proposalId?: string; params?: Partial<Params>; master?: string; maxWidth?: number }
+
+/** Engine render of the project (optionally with a proposal applied or a hypothetical param set). */
+export const specimen = async (lab: Lab, projectId: string, o: SpecimenOpts) => {
+  let p = await lab.store.get(projectId)
+  if (o.proposalId) {
+    const prop = await lab.store.proposalById(o.proposalId)
+    if (prop.projectId !== projectId) throw badRequest(`proposal ${o.proposalId} belongs to ${prop.projectId}`)
+    p = prop.patch.restore !== undefined ? (await lab.store.snapshot(projectId, prop.patch.restore)).project : applyPatch(p, prop.patch)
+  }
+  const axis = p.axes[0]
+  const rows: RenderRow[] = o.params
+    ? [{ label: `${o.master ?? defaultMaster(p).id} + ${Object.keys(o.params).join(', ')}`, params: { ...masterOf(p, o.master).params, ...clampParams(o.params) } }]
+    : (o.locations?.length ? o.locations : axis ? [axis.min, axis.default, axis.max] : [undefined])
+        .map((l) => parseLocation(p, l))
+        .map((location) => ({ label: locLabel(p, location), location }))
+  return renderPng(p, { text: o.text, size: o.size ?? (rows.length > 1 ? 80 : 96), rows, maxWidth: o.maxWidth })
+}
+
+/** Mutations become proposals (designer gate) unless the caller runs in auto mode. */
+const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
+  if (ctx.mode === 'auto') {
+    const p = await ctx.lab.store.applyProposalPatch(ctx.projectId, patch, { author: ctx.author, message: title })
+    return { text: `Applied as rev ${p.rev} (auto mode): ${title}`, data: { rev: p.rev } }
+  }
+  const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
+  return {
+    text: `Proposal ${prop.id} created ("${title}"); it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
+    data: { proposalId: prop.id },
+  }
+}
+
+// ---- variations ---------------------------------------------------------------------------
+
+const mulberry32 = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+type Bias = Partial<Record<keyof Params, number | string>>
+/** Brief keywords (es/en) → shift of the sampling center, as a fraction of each param range (or a preferred option). */
+const BRIEF_BIAS: [RegExp, Bias][] = [
+  [/\bui\b|interfa|screen|pantalla|small|pequeñ|legib|app/i, { xHeight: 0.15, aperture: 0.15, contrast: -0.1, spacing: 0.05 }],
+  [/editorial|book|libro|lectura|reading|long.?form/i, { contrast: 0.12, stress: -0.08, aperture: 0.05 }],
+  [/display|titular|headline|poster|cartel|brand|marca/i, { contrast: 0.1, spacing: -0.1, weight: 0.05 }],
+  [/friendly|amable|cálid|calid|warm|soft|suave|playful|lúdic|ludic|redond|rounded/i, { squareness: -0.15, terminalCut: -0.1, terminal: 'round' }],
+  [/geometr|técnic|tecnic|technical|precis|industrial|square|cuadrad/i, { squareness: 0.2, contrast: -0.08, terminalCut: 0.15 }],
+  [/humanist|calligraph|caligr|organic|orgánic/i, { stress: -0.15, contrast: 0.1, terminalCut: -0.15, aperture: 0.1 }],
+  [/grotesk|grotesc|neutral|swiss|suiz/i, { terminalCut: 0.2, aperture: -0.1, squareness: 0.05 }],
+  [/condens|compact|narrow|estrech/i, { width: -0.2 }],
+  [/\bwide\b|extend|expanded|ancha/i, { width: 0.2 }],
+  [/slab|egipci|mecan/i, { serif: 'slab' }],
+  [/elegan|refin|luxury|lujo/i, { contrast: 0.15, xHeight: -0.08 }],
+  [/robust|sturdy|fuerte|sólid|solid/i, { weight: 0.08, joinThin: -0.05 }],
+]
+/** How freely each param moves relative to `spread` (vertical metrics and optical corrections move less). */
+const FREEDOM: Partial<Record<keyof Params, number>> = { ascender: 0.3, descender: 0.3, capHeight: 0.4, overshoot: 0.3, roundComp: 0.4, slant: 0 }
+
+const briefBias = (p: Project): Bias => {
+  const text = [p.brief.purpose, ...p.brief.useCases, ...p.brief.personality, p.brief.references, p.brief.constraints].join(' ')
+  const out: Record<string, number | string> = {}
+  for (const [re, bias] of BRIEF_BIAS) if (re.test(text)) for (const [k, v] of Object.entries(bias)) out[k] = typeof v === 'number' ? ((out[k] as number) ?? 0) + v : v
+  return out
+}
+
+const roundStep = (v: number, step = 0.01) => Math.round(v / step) * step
+
+export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
+  const base = masterOf(p, o.master).params
+  const bias = briefBias(p)
+  const seed = o.seed ?? Math.floor(Math.random() * 1e9)
+  const lock = new Set(o.lock ?? [])
+  const sets = Array.from({ length: o.n }, (_, i) => {
+    const rnd = mulberry32(seed + i * 7919)
+    const params = { ...base } as Record<string, number | string>
+    for (const s of PARAM_SPECS) {
+      if (lock.has(s.key) || !paramApplies(p.library, params as Params, s.key)) continue
+      const b = bias[s.key]
+      if (s.options) {
+        const flip = typeof b === 'string' ? (b !== base[s.key] ? 0.6 : 0) : o.spread * 0.3
+        if (rnd() < flip) params[s.key] = typeof b === 'string' ? b : s.options.find((x) => x !== base[s.key])!
+        continue
+      }
+      const range = s.max! - s.min!
+      const center = (base[s.key] as number) + (typeof b === 'number' ? b * range : 0)
+      const v = center + (rnd() + rnd() - 1) * o.spread * range * (FREEDOM[s.key] ?? 1)
+      params[s.key] = Number(roundStep(Math.min(s.max!, Math.max(s.min!, v)), s.step).toFixed(4))
+    }
+    // most significant first: option flips, then the largest moves relative to each range
+    const weight = (s: (typeof PARAM_SPECS)[number]) => (s.options ? 2 : Math.abs((params[s.key] as number) - (base[s.key] as number)) / (s.max! - s.min!))
+    const changed = Object.fromEntries(PARAM_SPECS.filter((s) => params[s.key] !== base[s.key]).sort((a, b) => weight(b) - weight(a)).map((s) => [s.key, params[s.key]]))
+    return { id: `v${i + 1}`, params: params as Params, changed }
+  })
+  return { seed, master: masterOf(p, o.master).id, bias, sets }
+}
+
+// ---- registry -----------------------------------------------------------------------------
+
+type Impl = { [N in ToolName]: (ctx: ToolCtx, input: ToolInput<N>) => Promise<ToolResult> }
+
+const describeChange = (params: Record<string, unknown>) => Object.keys(params).slice(0, 4).join(', ') + (Object.keys(params).length > 4 ? '…' : '')
+
+const impl: Impl = {
+  get_project: async ({ lab, projectId }) => {
+    const p = await lab.store.get(projectId)
+    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length
+    const glyphs = glyphDefs(p.charset, p.library).map((d) => d.name)
+    const data = { ...p, glyphs, openProposals: open }
+    return { text: compact(data), data }
+  },
+
+  set_brief: (ctx, { brief, title, rationale }) => commit(ctx, title ?? `Brief: ${describeChange(brief)}`, rationale, { brief }),
+
+  propose_params: async (ctx, { master, params, title, rationale }) => {
+    const p = await ctx.lab.store.get(ctx.projectId), m = masterOf(p, master), merged = { ...m.params, ...params } as Params
+    const ignored = PARAM_SPECS.filter((s) => s.key in params && params[s.key] !== m.params[s.key] && !paramApplies(p.library, merged, s.key))
+    const res = await commit(ctx, title ?? `DNA ${master}: ${describeChange(params)}`, rationale, { masters: [{ id: master, params: params as Partial<Params> }] })
+    if (!ignored.length) return res
+    const why = ignored.map((s) => `${s.key} (${paramInapplicable(p.library, merged, s.key)})`).join(', ')
+    return { ...res, text: `${res.text}\nWarning: no visible effect on this project (library ${p.library ?? 'sans'}): ${why}.`, data: { ...(res.data as object), ignored: ignored.map((s) => s.key) } }
+  },
+
+  generate_variations: async ({ lab, projectId }, input) => {
+    const p = await lab.store.get(projectId)
+    const v = variations(p, input)
+    const firstLine = (input.text ?? defaultText(p)).split('\n')[0]
+    const rows: RenderRow[] = [
+      { label: `current (${v.master})`, params: masterOf(p, v.master).params },
+      ...v.sets.map((s) => ({ label: `${s.id}: ${Object.entries(s.changed).slice(0, 5).map(([k, x]) => `${k} ${x}`).join(' · ')}`, params: s.params })),
+    ]
+    const image = await renderPng(p, { text: firstLine, size: 64, rows, maxWidth: 1400 })
+    const renderUrl = (changed: object) => `${lab.baseUrl}/api/projects/${projectId}/render.png?master=${v.master}&params=${encodeURIComponent(JSON.stringify(changed))}`
+    const data = { ...v, sets: v.sets.map((s) => ({ ...s, renderUrl: renderUrl(s.changed) })) }
+    return {
+      text: `${v.sets.length} variations of master "${v.master}" (seed ${v.seed}; brief bias ${compact(v.bias)}). Contact sheet attached (first row = current). Changed params per variant:\n${v.sets.map((s) => `${s.id} ${compact(s.changed)}`).join('\n')}`,
+      data,
+      images: [png(image)],
+    }
+  },
+
+  set_glyph_edit: async (ctx, { glyph, edit, title, rationale }) => {
+    const p = await ctx.lab.store.get(ctx.projectId)
+    if (!glyphDefs(p.charset, p.library).some((d) => d.name === glyph)) throw badRequest(`glyph "${glyph}" is not in the ${p.charset} charset`)
+    return commit(ctx, title ?? `Glyph ${glyph}: ${edit ? describeChange(edit) : 'clear edit'}`, rationale, { glyphEdits: { [glyph]: edit as engine.GlyphEdit | null } })
+  },
+
+  set_kerning: (ctx, { manual, auto, strength, title, rationale }) =>
+    commit(ctx, title ?? `Kerning: ${manual ? `${Object.keys(manual).length} pairs` : ''}${auto !== undefined ? ` auto ${auto}` : ''}${strength !== undefined ? ` strength ${strength}` : ''}`.trim(), rationale, {
+      kerning: { manual, auto, strength },
+    }),
+
+  set_meta: (ctx, { meta, title, rationale }) => commit(ctx, title ?? `Meta: ${describeChange(meta)}`, rationale, { meta }),
+
+  set_features: (ctx, { extra, title, rationale }) => commit(ctx, title ?? 'OpenType features', rationale, { features: { extra } }),
+
+  render_specimen: async ({ lab, projectId }, input) => {
+    const image = await specimen(lab, projectId, { ...input, params: input.params as Partial<Params> | undefined })
+    return { text: `Specimen${input.proposalId ? ` with proposal ${input.proposalId}` : ''} attached.`, images: [png(image)] }
+  },
+
+  run_checks: async ({ lab, projectId }) => {
+    const runChecks = (engine as Record<string, unknown>).runChecks
+    if (typeof runChecks !== 'function') return { text: 'Lab checks are not available yet (engine does not export runChecks); skipped.', data: { skipped: true } }
+    try {
+      const result = await runChecks(await lab.store.get(projectId))
+      return { text: compact(result), data: result }
+    } catch (e) {
+      return { text: `Lab checks could not run: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
+    }
+  },
+
+  build_release: async ({ lab, projectId }) => {
+    const r = await lab.releaser.release(await lab.store.get(projectId))
+    return {
+      text: `Release built from rev ${r.rev}: ${r.files.map((f) => `${f.name} (${(f.bytes / 1024).toFixed(1)} KB)`).join(', ')}. Fallback: size-adjust ${r.fallback.sizeAdjust}%. Specimen: ${lab.baseUrl}${r.specimenUrl}\n\nfonts.css:\n${r.css}`,
+      data: r,
+    }
+  },
+
+  run_qa: async ({ lab, projectId }) => {
+    const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
+      rev: number
+      ots: { file: string; pass: boolean; message: string }[]
+      fontbakery: { group: string; counts: Record<string, number>; issues: { id: string; status: string; title: string; file: string; messages: string[] }[]; error?: string }[]
+    }
+    const lines = [
+      `QA of release rev ${r.rev}`,
+      `OTS: ${r.ots.filter((o) => o.pass).length}/${r.ots.length} pass${r.ots.filter((o) => !o.pass).map((o) => `\n  FAIL ${o.file}: ${o.message}`).join('')}`,
+      ...r.fontbakery.map((g) => `Font Bakery [${g.group}] ${g.error ? `error: ${g.error}` : compact(g.counts)}\n${g.issues.slice(0, 25).map((i) => `  ${i.status} ${i.id} (${i.file}): ${i.messages[0] ?? i.title}`).join('\n')}`),
+    ]
+    return { text: lines.join('\n'), data: r }
+  },
+
+  list_history: async ({ lab, projectId }, { limit }) => {
+    const h = (await lab.store.history(projectId)).slice(0, limit)
+    return { text: h.map((e) => `rev ${e.rev} · ${e.author} · ${e.at} · ${e.message}`).join('\n'), data: h }
+  },
+
+  list_proposals: async ({ lab, projectId }, { status }) => {
+    const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status)
+    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all }
+  },
+
+  restore: async (ctx, { rev, title, rationale }) => {
+    await ctx.lab.store.snapshot(ctx.projectId, rev)
+    return commit(ctx, title ?? `Restore rev ${rev}`, rationale, { restore: rev })
+  },
+}
+
+export const isTool = (name: string): name is ToolName => name in TOOL_SPECS
+
+/** Validate input against the shared spec and run the tool. Throws HttpError(400) on invalid input. */
+export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+  if (!isTool(name)) throw badRequest(`unknown tool "${name}"`)
+  const parsed = TOOL_SPECS[name].input.safeParse(input ?? {})
+  if (!parsed.success) throw badRequest(`invalid input for ${name}: ${z.prettifyError(parsed.error)}`)
+  return (impl[name] as (c: ToolCtx, i: unknown) => Promise<ToolResult>)(ctx, parsed.data)
+}
+
+export const toolList = () =>
+  Object.entries(TOOL_SPECS).map(([name, s]) => ({ name, description: s.description, mutating: s.mutating, inputSchema: z.toJSONSchema(s.input) }))

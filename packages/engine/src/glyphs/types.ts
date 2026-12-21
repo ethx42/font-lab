@@ -1,0 +1,38 @@
+import type { Ctx } from '../params'
+import type { Stroke } from '../stroke'
+import type { Contour } from '../geometry'
+
+/** How a glyph side reads optically; drives default sidebearings (Tracy-style). */
+export type Side = 'stem' | 'round' | 'diag' | 'open' | 'none'
+
+export type Drawn = {
+  strokes: Stroke[]
+  /** extra ready-made contours (e.g. dots) */
+  contours?: Contour[]
+  left: Side
+  right: Side
+  /** x of the top/bottom diacritic anchors in glyph-local coordinates (defaults to ink center) */
+  anchorX?: number
+  /** fixed advance width (spaces, tabular figures) */
+  advance?: number
+  /** with a fixed advance: center the ink instead of using lsb */
+  center?: boolean
+  /** explicit sidebearings (override side kinds) */
+  lsb?: number
+  rsb?: number
+}
+
+export type GlyphCategory = 'lower' | 'upper' | 'figure' | 'punct' | 'symbol' | 'space' | 'accented'
+
+export type GlyphDef = {
+  name: string
+  unicode: number | null
+  category: GlyphCategory
+  draw: (c: Ctx) => Drawn
+  /** base glyph for composites (edits and kerning groups inherit from it) */
+  base?: string
+  /** kerning group of the left side (as the right glyph of a pair) */
+  kl?: string
+  /** kerning group of the right side (as the left glyph of a pair) */
+  kr?: string
+}

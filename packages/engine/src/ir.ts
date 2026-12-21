@@ -1,0 +1,54 @@
+import type { Contour } from './geometry'
+import type { Glyph } from './build'
+
+/** Interchange format consumed by the Python production pipeline (pipeline/fontlab). */
+export type IRContour = [[number, number], ...(['L', number, number] | ['C', number, number, number, number, number, number])[]]
+
+export type IRGlyph = { advance: number; contours: IRContour[] }
+
+export type IRMaster = {
+  name: string
+  style: string
+  weightClass: number
+  italic?: boolean
+  location: Record<string, number>
+  glyphs: Record<string, IRGlyph>
+  kerning?: [string, string, number][]
+}
+
+export type FontIR = {
+  family: string
+  version: string
+  designer?: string
+  vendor?: string
+  license?: string
+  licenseUrl?: string
+  copyright?: string
+  description?: string
+  upm: number
+  slant?: number
+  metrics: { ascender: number; descender: number; xHeight: number; capHeight: number; stem: number }
+  glyphOrder: string[]
+  cmap: Record<string, string>
+  masters: IRMaster[]
+  axes?: { tag: string; name: string; min: number; default: number; max: number }[]
+  instances?: { name: string; location: Record<string, number> }[]
+  kernClasses?: Record<string, string[]>
+  features?: string
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+export const contourToIR = (c: Contour): IRContour => [
+  [r2(c[0].p0.x), r2(c[0].p0.y)],
+  ...c.map((s) =>
+    s.kind === 'L'
+      ? (['L', r2(s.p1.x), r2(s.p1.y)] as ['L', number, number])
+      : (['C', r2(s.c1.x), r2(s.c1.y), r2(s.c2.x), r2(s.c2.y), r2(s.p1.x), r2(s.p1.y)] as ['C', number, number, number, number, number, number]),
+  ),
+]
+
+export const glyphToIR = (g: Glyph): IRGlyph => ({ advance: Math.round(g.advance), contours: g.contours.map(contourToIR) })
+
+export const cmapOf = (glyphs: Glyph[]) =>
+  Object.fromEntries(glyphs.filter((g) => g.unicode !== null).map((g) => [String(g.unicode), g.name]))

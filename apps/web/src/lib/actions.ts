@@ -1,0 +1,114 @@
+import { create } from 'zustand'
+import { api, type QaResult, type ReleaseResult } from './api'
+import { useStore } from './store'
+import { saveNow, sanitize, expect } from './persistence'
+import { normalizeProposal } from './proposals'
+
+type Job<T> = { status: 'idle' | 'running' | 'done' | 'error'; result?: T; error?: string; at?: number; ms?: number; rev?: number }
+
+export const useJobs = create<{ qa: Job<QaResult>; release: Job<ReleaseResult> }>()(() => ({ qa: { status: 'idle' }, release: { status: 'idle' } }))
+
+/** True (and tells the visitor) when the server is a read-only public demo. */
+export const readOnlyBlocked = (what: string) => {
+  const s = useStore.getState()
+  if (!s.readOnly) return false
+  s.toast({ text: `Solo lectura — demo pública: ${what} no está disponible.` })
+  return true
+}
+
+const run = async <K extends 'qa' | 'release'>(k: K, fn: () => Promise<K extends 'qa' ? QaResult : ReleaseResult>) => {
+  if (readOnlyBlocked(k === 'qa' ? 'el QA' : 'el release')) return
+  const t0 = performance.now()
+  useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'running', error: undefined } } as never)
+  try {
+    await saveNow()
+    const result = await fn()
+    useJobs.setState({ [k]: { status: 'done', result, at: Date.now(), ms: Math.round(performance.now() - t0), rev: useStore.getState().serverRev } } as never)
+  } catch (e) {
+    useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: (e as Error).message, at: Date.now() } } as never)
+  }
+}
+
+export const runQa = () => run('qa', () => api.qa(useStore.getState().project.id))
+export const runRelease = () => run('release', () => api.release(useStore.getState().project.id))
+
+export const copyText = async (text: string, what: string) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    useStore.getState().toast({ text: `${what} copiado al portapapeles.` })
+  } catch {
+    useStore.getState().toast({ text: `No se pudo copiar ${what.toLowerCase()}.`, tone: 'error' })
+  }
+}
+
+export type AgentMode = 'propose' | 'auto'
+
+export const checkAgent = async () => {
+  try {
+    const st = await api.agentStatus()
+    useStore.setState({ agentAvailable: !!st.available })
+    return st
+  } catch {
+    useStore.setState({ agentAvailable: false })
+    return null
+  }
+}
+
+const log = (text: string, tone: 'agent' | 'error' = 'agent') => useStore.setState({ agentLog: [...useStore.getState().agentLog, { at: Date.now(), text, tone }].slice(-80) })
+
+export const runAgent = async (goal: string, mode: AgentMode = 'propose', role?: string) => {
+  const s = useStore.getState()
+  if (!goal.trim() || readOnlyBlocked('el agente')) return
+  useStore.setState({ agentOpen: true })
+  if (s.server !== 'online') return log('El servidor no está en marcha: arranca `bun run dev` para usar agentes.', 'error')
+  useStore.setState({ agentRunning: true })
+  try {
+    await saveNow()
+    const res = await api.agentRun(s.project.id, goal.trim(), mode, role)
+    useStore.setState({ agentRun: String(res?.id ?? '') || null, agentAvailable: true })
+  } catch (e) {
+    const err = e as Error & { status?: number }
+    useStore.setState({ agentRunning: false, agentAvailable: err.status === 503 ? false : useStore.getState().agentAvailable })
+    log(err.message, 'error')
+  }
+}
+
+export const stopAgent = async () => {
+  const id = useStore.getState().agentRun
+  if (id) await api.agentStop(id).catch(() => {})
+}
+
+const resolveLocal = (id: string, status: string) => {
+  const s = useStore.getState()
+  useStore.setState({ proposals: s.proposals.map((p) => (p.id === id ? { ...p, status } : p)), previewProposal: s.previewProposal === id ? null : s.previewProposal })
+}
+
+/** Accepting is one undo step: the server applies the patch on the latest rev and returns the project. */
+export const acceptProposal = async (id: string) => {
+  const s = useStore.getState()
+  const pr = s.proposals.find((p) => p.id === id)
+  if (readOnlyBlocked('aceptar propuestas')) return
+  expect.accepting = true
+  try {
+    await saveNow()
+    const res = await api.accept(id)
+    resolveLocal(id, 'accepted')
+    if (res?.project) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+  } catch (e) {
+    s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
+  } finally {
+    expect.accepting = false
+  }
+}
+
+export const rejectProposal = async (id: string) => {
+  if (readOnlyBlocked('rechazar propuestas')) return
+  try {
+    await api.reject(id)
+    resolveLocal(id, 'rejected')
+  } catch (e) {
+    useStore.getState().toast({ text: `No se pudo rechazar: ${(e as Error).message}`, tone: 'error' })
+  }
+}
+
+export { normalizeProposal }

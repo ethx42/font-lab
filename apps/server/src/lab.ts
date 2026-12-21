@@ -1,0 +1,34 @@
+import { createAgents, type Agents } from './agent'
+import { PORT, PROJECTS_DIR } from './config'
+import { createBus, type Bus } from './events'
+import { createPreview, type Preview } from './preview'
+import { createReleaser, type Releaser } from './release'
+import { createStore, type Store } from './store'
+import { createWorker, type Worker } from './worker'
+
+export type Lab = { bus: Bus; store: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
+
+/**
+ * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
+ * previews; `batch` takes releases, metrics and QA so a Font Bakery run never blocks the type tester.
+ */
+export const createLab = (opts: { root?: string; baseUrl?: string } = {}): Lab & { agents: Agents } => {
+  const bus = createBus()
+  const store = createStore(opts.root ?? PROJECTS_DIR, bus)
+  const fast = createWorker('preview')
+  const batch = createWorker('batch')
+  const lab: Lab = {
+    bus,
+    store,
+    fast,
+    batch,
+    preview: createPreview(fast),
+    releaser: createReleaser(store, batch),
+    baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,
+    stop: () => {
+      fast.stop()
+      batch.stop()
+    },
+  }
+  return { ...lab, agents: createAgents(lab) }
+}

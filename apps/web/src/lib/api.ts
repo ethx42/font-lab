@@ -1,0 +1,152 @@
+import type { Project } from '@lab/engine'
+
+/** Every assumption about apps/server lives here; parsing is tolerant on purpose. */
+const BASE: string = import.meta.env.VITE_API_URL ?? ''
+
+export class ApiError extends Error {
+  constructor(public status: number, public body: unknown, message: string) {
+    super(message)
+  }
+}
+
+const errMessage = (body: unknown, fallback: string) =>
+  typeof body === 'object' && body && ('error' in body || 'message' in body)
+    ? String((body as { error?: unknown; message?: unknown }).error ?? (body as { message?: unknown }).message)
+    : typeof body === 'string' && body
+      ? body.slice(0, 300)
+      : fallback
+
+const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number } = {}): Promise<T> => {
+  const { json, timeout = 15000, ...rest } = init
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), timeout)
+  try {
+    const res = await fetch(BASE + path, {
+      ...rest,
+      signal: rest.signal ?? ctrl.signal,
+      headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    })
+    const text = await res.text()
+    let body: unknown = text
+    try {
+      body = text ? JSON.parse(text) : null
+    } catch {
+      /* plain text body */
+    }
+    if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
+    return body as T
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+const pick = <T>(body: unknown, ...keys: string[]): T => {
+  if (body && typeof body === 'object') for (const k of keys) if (k in body) return (body as Record<string, T>)[k]
+  return body as T
+}
+
+export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number }
+
+export type QaIssue = { id: string; status: string; title: string; file?: string; messages: string[] }
+export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
+export type QaResult = { rev?: number; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
+export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
+export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string }
+export type AgentStatus = { available: boolean; model?: string; roles: { id: string; label: string; tools: string[] }[] }
+export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
+
+export type RawProposal = Record<string, unknown> & { id: string }
+
+const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
+  id: String(x.id),
+  family: String((x.meta as { family?: string })?.family ?? x.family ?? x.name ?? x.id),
+  updatedAt: (x.updatedAt as string) ?? undefined,
+  rev: typeof x.rev === 'number' ? x.rev : undefined,
+})
+
+export const api = {
+  base: BASE,
+  health: () => req<{ ok?: boolean; readOnly?: boolean }>('/api/health', { timeout: 2500 }),
+  listProjects: async () => (pick<Record<string, unknown>[]>(await req('/api/projects'), 'projects', 'items') ?? []).map(normSummary),
+  createProject: async (family: string) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family } }), 'project'),
+  getProject: async (id: string) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}`), 'project'),
+  /** Returns the new rev. 409 → ApiError with the server copy in body (when provided). */
+  putProject: async (project: Project, message: string) => {
+    const body = await req<unknown>(`/api/projects/${encodeURIComponent(project.id)}`, { method: 'PUT', json: { project, author: 'designer', message } })
+    const p = pick<Partial<Project> | undefined>(body, 'project')
+    const rev = (body as { rev?: number })?.rev ?? p?.rev
+    return { rev: typeof rev === 'number' ? rev : project.rev + 1, project: p && 'masters' in p ? (p as Project) : undefined }
+  },
+  history: async (id: string) => pick<HistoryEntry[]>(await req(`/api/projects/${encodeURIComponent(id)}/history`), 'history', 'items') ?? [],
+  restore: async (id: string, rev: number) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}/restore`, { method: 'POST', json: { rev } }), 'project'),
+  /** Real font for FontFace. Sends the local project too so the server can compile unsaved state if it supports it. */
+  preview: async (project: Project, location: Record<string, number>, signal?: AbortSignal) => {
+    const t0 = performance.now()
+    const res = await fetch(`${BASE}/api/projects/${encodeURIComponent(project.id)}/preview`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ location, project }),
+      signal,
+    })
+    if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ''), `Compilación falló (${res.status})`)
+    const buf = await res.arrayBuffer()
+    return { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) }
+  },
+  release: (id: string) => req<ReleaseResult>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 180000 }),
+  qa: async (id: string) => {
+    const body = await req<Partial<QaResult>>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 300000 })
+    return { ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult
+  },
+  proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
+  reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
+  agentRun: (projectId: string, goal: string, mode: 'propose' | 'auto', role?: string) => req<Record<string, unknown>>('/api/agent/run', { method: 'POST', json: { projectId, goal, mode, role }, timeout: 30000 }),
+  agentStatus: () => req<AgentStatus>('/api/agent/status', { timeout: 4000 }),
+  agentStop: (runId: string) => req<unknown>(`/api/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST', json: {} }),
+  accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
+  fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
+}
+
+export type ServerEvent = { type: string; data: Record<string, unknown> }
+
+const EVENT_NAMES = [
+  'project:updated', 'project:created', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
+  'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
+  'qa:done', 'release:done', 'compile:done',
+]
+
+/** SSE: listens to named events and to plain `message` events carrying `{type, ...}`. */
+export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
+  let es: EventSource | null = null
+  let closed = false
+  let retry: ReturnType<typeof setTimeout> | undefined
+  const parse = (raw: string) => {
+    try {
+      return JSON.parse(raw) as Record<string, unknown>
+    } catch {
+      return { raw } as Record<string, unknown>
+    }
+  }
+  const open = () => {
+    if (closed) return
+    es = new EventSource(`${BASE}/api/events`)
+    es.onopen = () => onState(true)
+    es.onerror = () => {
+      onState(false)
+      es?.close()
+      retry = setTimeout(open, 3000)
+    }
+    es.onmessage = (m) => {
+      const data = parse(m.data)
+      const type = String(data.type ?? data.event ?? 'message')
+      onEvent({ type, data: (data.data as Record<string, unknown>) ?? data })
+    }
+    for (const name of EVENT_NAMES) es.addEventListener(name, (m) => onEvent({ type: name, data: parse((m as MessageEvent).data) }))
+  }
+  open()
+  return () => {
+    closed = true
+    clearTimeout(retry)
+    es?.close()
+  }
+}

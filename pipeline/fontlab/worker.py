@@ -1,0 +1,103 @@
+"""JSON-lines worker: one request per line on stdin, one response per line on stdout."""
+
+from __future__ import annotations
+
+import base64
+import json
+import sys
+import traceback
+from pathlib import Path
+
+from fontlab.compile import compile_static, compile_variable, family_win, subset_woff2
+from fontlab.qa import run_qa
+
+LATIN_BASIC = list(range(0x20, 0x7F)) + [0xA0]
+
+
+def _b64(b: bytes) -> str:
+    return base64.b64encode(b).decode()
+
+
+def _slug(s: str) -> str:
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def build_release(p: dict) -> dict:
+    ir, out_dir = {**p["ir"], "win": family_win(p["ir"])}, Path(p["outDir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    family = _slug(ir["family"])
+    files = []
+
+    def write(name: str, data: bytes, kind: str):
+        path = out_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        files.append({"name": name, "path": str(path), "bytes": len(data), "kind": kind})
+
+    for i, m in enumerate(ir["masters"]):
+        style = m.get("style", "Regular")
+        res = compile_static(ir, i)
+        base = f"{family}-{_slug(style)}"
+        write(f"static/{base}.ttf", res["ttf"], "ttf")
+        write(f"web/{base}.woff2", res["woff2"], "woff2")
+        if p.get("subsets"):
+            write(f"web/{base}.latin.woff2", subset_woff2(res["ttf"], LATIN_BASIC), "woff2-subset")
+    if ir.get("axes") and len(ir["masters"]) > 1:
+        tags = ",".join(a["tag"] for a in ir["axes"])
+        res = compile_variable(ir)
+        write(f"variable/{family}[{tags}].ttf", res["ttf"], "variable-ttf")
+        write(f"web/{family}[{tags}].woff2", res["woff2"], "variable-woff2")
+        if p.get("subsets"):
+            write(f"web/{family}[{tags}].latin.woff2", subset_woff2(res["ttf"], LATIN_BASIC), "variable-woff2-subset")
+    return {"files": files}
+
+
+def font_metrics(p: dict) -> dict:
+    """hhea metrics + advance widths of `chars` (for metric-matched CSS fallbacks)."""
+    from fontTools.ttLib import TTFont
+
+    fonts = []
+    for path in p["paths"]:
+        f = TTFont(path, lazy=True)
+        cmap, hmtx = f.getBestCmap(), f["hmtx"]
+        widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
+        hhea = f["hhea"]
+        fonts.append({"path": path, "upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": hhea.descent, "lineGap": hhea.lineGap, "widths": widths})
+    return {"fonts": fonts}
+
+
+def handle(req: dict) -> dict:
+    cmd, p = req["cmd"], req.get("payload", {})
+    if cmd == "ping":
+        return {"pong": True}
+    if cmd == "compile_preview":
+        if p.get("variable") and len(p["ir"]["masters"]) > 1:
+            res = compile_variable(p["ir"])
+        else:
+            res = compile_static(p["ir"], p.get("master", 0), preview=True)
+        return {"ttf": _b64(res["ttf"]), "ms": res["ms"], "bytes": len(res["ttf"])}
+    if cmd == "build_release":
+        return build_release(p)
+    if cmd == "qa":
+        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"))
+    if cmd == "metrics":
+        return font_metrics(p)
+    raise ValueError(f"unknown cmd {cmd}")
+
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        req = json.loads(line)
+        try:
+            resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
+        except Exception as e:  # report every failure back to the caller
+            resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:]}
+        sys.stdout.write(json.dumps(resp) + "\n")
+        sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

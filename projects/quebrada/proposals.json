@@ -1,0 +1,391 @@
+[
+  {
+    "author": "agent:claude-code",
+    "title": "Brief",
+    "rationale": "Display oblicua de pluma ancha, quebrada, pesada; español completo.",
+    "patch": {
+      "brief": {
+        "purpose": "Titulares y carteles: blackletter oblicua contemporánea",
+        "personality": [
+          "quebrada",
+          "densa",
+          "dimensional",
+          "de autor"
+        ]
+      }
+    },
+    "id": "quebrada~c1b2872f",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 0,
+    "createdAt": "2026-12-21T02:17:46.837Z",
+    "resolvedAt": "2026-12-21T02:17:49.351Z",
+    "appliedRev": 1
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Pluma ancha a 30°",
+    "rationale": "Contraste alto con eje inclinado: el gesto de la pluma.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "contrast": 0.6,
+            "stress": 30
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "contrast": 0.6,
+            "stress": 30
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "contrast": 0.6,
+            "stress": 30
+          }
+        }
+      ]
+    },
+    "id": "quebrada~6584da36",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 1,
+    "createdAt": "2026-12-21T02:18:01.908Z",
+    "resolvedAt": "2026-12-21T02:18:04.412Z",
+    "appliedRev": 2
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Masa",
+    "rationale": "Más peso en toda la familia para la densidad de la referencia.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "weight": 110
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "weight": 150
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "weight": 190
+          }
+        }
+      ]
+    },
+    "id": "quebrada~af30498e",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 2,
+    "createdAt": "2026-12-21T02:18:07.914Z",
+    "resolvedAt": "2026-12-21T02:18:10.418Z",
+    "appliedRev": 3
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Quiebre",
+    "rationale": "Curvas cuadradas: preparan el facetado.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "squareness": 0.85,
+            "aperture": 0.3
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "squareness": 0.85,
+            "aperture": 0.3
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "squareness": 0.85,
+            "aperture": 0.3
+          }
+        }
+      ]
+    },
+    "id": "quebrada~720a4d59",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 3,
+    "createdAt": "2026-12-21T02:18:13.921Z",
+    "resolvedAt": "2026-12-21T02:18:16.431Z",
+    "appliedRev": 4
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Remates cortados",
+    "rationale": "Terminales planos en diagonal, como corte de pluma.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "terminal": "flat",
+            "terminalCut": 1
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "terminal": "flat",
+            "terminalCut": 1
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "terminal": "flat",
+            "terminalCut": 1
+          }
+        }
+      ]
+    },
+    "id": "quebrada~d87b5406",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 4,
+    "createdAt": "2026-12-21T02:18:19.936Z",
+    "resolvedAt": "2026-12-21T02:18:22.441Z",
+    "appliedRev": 5
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Oblicua",
+    "rationale": "Inclinación fuerte, como la referencia.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "slant": 12
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "slant": 12
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "slant": 12
+          }
+        }
+      ]
+    },
+    "id": "quebrada~f3c9559f",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 5,
+    "createdAt": "2026-12-21T02:18:25.943Z",
+    "resolvedAt": "2026-12-21T02:18:28.449Z",
+    "appliedRev": 6
+  },
+  {
+    "author": "agent:claude-code",
+    "title": "Compacta",
+    "rationale": "Contraformas compactas y espaciado apretado.",
+    "patch": {
+      "masters": [
+        {
+          "id": "light",
+          "params": {
+            "xHeight": 560,
+            "width": 0.88,
+            "spacing": 0.8
+          }
+        },
+        {
+          "id": "regular",
+          "params": {
+            "xHeight": 560,
+            "width": 0.88,
+            "spacing": 0.8
+          }
+        },
+        {
+          "id": "bold",
+          "params": {
+            "xHeight": 560,
+            "width": 0.88,
+            "spacing": 0.8
+          }
+        }
+      ]
+    },
+    "id": "quebrada~8d4f69ef",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 6,
+    "createdAt": "2026-12-21T02:18:31.952Z",
+    "resolvedAt": "2026-12-21T02:18:34.458Z",
+    "appliedRev": 7
+  },
+  {
+    "author": "agent:art-director",
+    "title": "Quiebre de textura: fractura 0 → 0.85",
+    "rationale": "Las curvas de rotunda leían blandas frente a la referencia. Con fractura 0.85 cada esquina se quiebra en chaflán: hairline arriba-izquierda y diagonal gruesa arriba-derecha, como una pluma de textura a 40°.",
+    "patch": {
+      "masters": [
+        {
+          "id": "regular",
+          "params": {
+            "fracture": 0.85
+          }
+        },
+        {
+          "id": "black",
+          "params": {
+            "fracture": 0.85
+          }
+        }
+      ]
+    },
+    "id": "quebrada~6a179b16",
+    "projectId": "quebrada",
+    "status": "rejected",
+    "baseRev": 10,
+    "createdAt": "2026-12-21T02:38:25.952Z",
+    "resolvedAt": "2026-12-21T02:39:35.706Z"
+  },
+  {
+    "author": "agent:art-director",
+    "title": "Quiebre de textura: fractura 0 → 0.85",
+    "rationale": "Las curvas de rotunda leían blandas frente a la referencia. Con fractura 0.85 cada esquina se quiebra en chaflán: hairline arriba-izquierda y diagonal gruesa arriba-derecha, como una pluma de textura a 40°.",
+    "patch": {
+      "masters": [
+        {
+          "id": "regular",
+          "params": {
+            "fracture": 0.85
+          }
+        },
+        {
+          "id": "black",
+          "params": {
+            "fracture": 0.85
+          }
+        }
+      ]
+    },
+    "id": "quebrada~0c4beead",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 11,
+    "createdAt": "2026-12-21T02:39:35.921Z",
+    "resolvedAt": "2026-12-21T02:40:02.990Z",
+    "appliedRev": 12
+  },
+  {
+    "author": "agent:art-director",
+    "title": "Color y oblicuidad: más negra, más compacta, 13°",
+    "rationale": "La referencia es una fractura pesada y compacta. Subo el asta (108/180), estrecho el ancho a 0.94 para cerrar contraformas y llevo la oblicua a 13°: la mancha gana densidad sin perder el chaflán.",
+    "patch": {
+      "masters": [
+        {
+          "id": "regular",
+          "params": {
+            "width": 0.94,
+            "weight": 108,
+            "slant": 13
+          }
+        },
+        {
+          "id": "black",
+          "params": {
+            "width": 0.94,
+            "weight": 180,
+            "slant": 13
+          }
+        }
+      ]
+    },
+    "id": "quebrada~00275705",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 12,
+    "createdAt": "2026-12-21T02:40:36.793Z",
+    "resolvedAt": "2026-12-21T02:40:36.797Z",
+    "appliedRev": 13
+  },
+  {
+    "author": "agent:spacer",
+    "title": "Ritmo: textura más cerrada y pares de kerning",
+    "rationale": "Una fractura vive de la trama densa: espaciado 0.92 acerca astas al ancho de la contraforma. Kerning automático por clases al 0.9 (los chaflanes abiertos de C y F sobrekerneaban) y pares manuales para Ty, Tu, r. r, f. f, P.",
+    "patch": {
+      "masters": [
+        {
+          "id": "regular",
+          "params": {
+            "spacing": 0.92
+          }
+        },
+        {
+          "id": "black",
+          "params": {
+            "spacing": 0.92
+          }
+        }
+      ],
+      "kerning": {
+        "strength": 0.9,
+        "manual": {
+          "T y": -50,
+          "T u": -35,
+          "r period": -45,
+          "r comma": -45,
+          "f period": -30,
+          "f comma": -30,
+          "P period": -40
+        }
+      }
+    },
+    "id": "quebrada~4e65f524",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 13,
+    "createdAt": "2026-12-21T02:41:15.053Z",
+    "resolvedAt": "2026-12-21T02:41:15.055Z",
+    "appliedRev": 14
+  },
+  {
+    "author": "agent:engineer",
+    "title": "Ingeniería: ss01 «Relieve» y cobertura española",
+    "rationale": "ss01 sustituye cada glifo por su gemelo tallado (featureNames «Relieve»). Documento la cobertura española y la regla de no falsear la textura fotocopiada en los contornos.",
+    "patch": {
+      "meta": {
+        "description": "Quebrada: fractura de autor para titulares. Pluma ancha a 40°, curvas quebradas en facetas, remates en diamante, contraformas compactas, oblicua de 13°. ss01 Relieve: surco cincelado en cada trazo principal (faceta de luz y de sombra). Español completo: ÁÉÍÓÚÜÑ áéíóúüñ ¡¿ «» ‹› € ª º."
+      },
+      "brief": {
+        "constraints": "Display ≥ 24 px. Textura de impresión sólo como efecto CSS opcional, nunca en los contornos."
+      }
+    },
+    "id": "quebrada~a992016c",
+    "projectId": "quebrada",
+    "status": "accepted",
+    "baseRev": 14,
+    "createdAt": "2026-12-21T02:44:00.339Z",
+    "resolvedAt": "2026-12-21T02:44:00.341Z",
+    "appliedRev": 15
+  }
+]

@@ -1,0 +1,242 @@
+{
+  "id": "prisma-display",
+  "rev": 1,
+  "meta": {
+    "family": "Prisma Display",
+    "designer": "",
+    "vendor": "NONE",
+    "version": "1.000",
+    "license": "All rights reserved",
+    "licenseUrl": "",
+    "description": "Unicase geométrica: triángulos equiláteros y círculos perfectos, astas masivas y cortes finos a 0°/45°. Eje STEN: de sólida a esténcil."
+  },
+  "brief": {
+    "purpose": "Display / titulares",
+    "useCases": [
+      "display"
+    ],
+    "personality": [
+      "geométrica",
+      "art déco",
+      "constructivista"
+    ],
+    "languages": [
+      "es",
+      "en"
+    ],
+    "references": "",
+    "constraints": ""
+  },
+  "axes": [
+    {
+      "tag": "wght",
+      "name": "Weight",
+      "min": 400,
+      "default": 400,
+      "max": 900
+    },
+    {
+      "tag": "STEN",
+      "name": "Stencil",
+      "min": 0,
+      "default": 0,
+      "max": 100
+    }
+  ],
+  "masters": [
+    {
+      "id": "regular",
+      "name": "Regular",
+      "location": {
+        "wght": 400,
+        "STEN": 0
+      },
+      "params": {
+        "xHeight": 690,
+        "capHeight": 700,
+        "ascender": 800,
+        "descender": -200,
+        "width": 1,
+        "weight": 115,
+        "contrast": 0.28,
+        "stress": 0,
+        "squareness": 0.4,
+        "aperture": 0.5,
+        "overshoot": 0.012,
+        "joinThin": 0.62,
+        "roundComp": 1.04,
+        "terminal": "flat",
+        "terminalCut": 0.6,
+        "serif": "none",
+        "serifLength": 0.5,
+        "serifWeight": 0.8,
+        "slant": 0,
+        "spacing": 1,
+        "construction": "solid",
+        "cutWidth": 16,
+        "stencil": 0
+      }
+    },
+    {
+      "id": "black",
+      "name": "Black",
+      "location": {
+        "wght": 900,
+        "STEN": 0
+      },
+      "params": {
+        "xHeight": 690,
+        "capHeight": 700,
+        "ascender": 800,
+        "descender": -200,
+        "width": 1,
+        "weight": 190,
+        "contrast": 0.3,
+        "stress": 0,
+        "squareness": 0.4,
+        "aperture": 0.5,
+        "overshoot": 0.012,
+        "joinThin": 0.62,
+        "roundComp": 1.04,
+        "terminal": "flat",
+        "terminalCut": 0.6,
+        "serif": "none",
+        "serifLength": 0.5,
+        "serifWeight": 0.8,
+        "slant": 0,
+        "spacing": 1,
+        "construction": "solid",
+        "cutWidth": 16,
+        "stencil": 0
+      }
+    },
+    {
+      "id": "stencil",
+      "name": "Stencil",
+      "location": {
+        "wght": 400,
+        "STEN": 100
+      },
+      "params": {
+        "xHeight": 690,
+        "capHeight": 700,
+        "ascender": 800,
+        "descender": -200,
+        "width": 1,
+        "weight": 115,
+        "contrast": 0.28,
+        "stress": 0,
+        "squareness": 0.4,
+        "aperture": 0.5,
+        "overshoot": 0.012,
+        "joinThin": 0.62,
+        "roundComp": 1.04,
+        "terminal": "flat",
+        "terminalCut": 0.6,
+        "serif": "none",
+        "serifLength": 0.5,
+        "serifWeight": 0.8,
+        "slant": 0,
+        "spacing": 1,
+        "construction": "solid",
+        "cutWidth": 16,
+        "stencil": 60
+      }
+    },
+    {
+      "id": "black-stencil",
+      "name": "Black Stencil",
+      "location": {
+        "wght": 900,
+        "STEN": 100
+      },
+      "params": {
+        "xHeight": 690,
+        "capHeight": 700,
+        "ascender": 800,
+        "descender": -200,
+        "width": 1,
+        "weight": 190,
+        "contrast": 0.3,
+        "stress": 0,
+        "squareness": 0.4,
+        "aperture": 0.5,
+        "overshoot": 0.012,
+        "joinThin": 0.62,
+        "roundComp": 1.04,
+        "terminal": "flat",
+        "terminalCut": 0.6,
+        "serif": "none",
+        "serifLength": 0.5,
+        "serifWeight": 0.8,
+        "slant": 0,
+        "spacing": 1,
+        "construction": "solid",
+        "cutWidth": 16,
+        "stencil": 60
+      }
+    }
+  ],
+  "instances": [
+    {
+      "name": "Regular",
+      "location": {
+        "wght": 400,
+        "STEN": 0
+      },
+      "weightClass": 400
+    },
+    {
+      "name": "Bold",
+      "location": {
+        "wght": 700,
+        "STEN": 0
+      },
+      "weightClass": 700
+    },
+    {
+      "name": "Black",
+      "location": {
+        "wght": 900,
+        "STEN": 0
+      },
+      "weightClass": 900
+    },
+    {
+      "name": "Stencil",
+      "location": {
+        "wght": 400,
+        "STEN": 100
+      },
+      "weightClass": 400
+    },
+    {
+      "name": "Bold Stencil",
+      "location": {
+        "wght": 700,
+        "STEN": 100
+      },
+      "weightClass": 700
+    },
+    {
+      "name": "Black Stencil",
+      "location": {
+        "wght": 900,
+        "STEN": 100
+      },
+      "weightClass": 900
+    }
+  ],
+  "charset": "latin-es",
+  "glyphEdits": {},
+  "kerning": {
+    "auto": true,
+    "strength": 1,
+    "manual": {}
+  },
+  "features": {
+    "extra": ""
+  },
+  "updatedAt": "2026-12-20T23:31:25.767Z",
+  "library": "deco"
+}

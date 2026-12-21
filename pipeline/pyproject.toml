@@ -1,0 +1,14 @@
+[project]
+name = "fontlab-pipeline"
+version = "0.1.0"
+description = "Production build + QA for Font Lab (fontTools, OTS, Font Bakery)"
+requires-python = ">=3.12"
+dependencies = [
+  "fonttools[woff,unicode]>=4.69",
+  "skia-pathops>=0.8",
+  "opentype-sanitizer>=9.2",
+  "fontbakery>=1.0",
+]
+
+[tool.uv]
+package = false

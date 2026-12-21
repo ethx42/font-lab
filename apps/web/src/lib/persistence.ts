@@ -1,0 +1,285 @@
+import { newProject, defaultMaster, type Project } from '@lab/engine'
+import { api, ApiError, connectEvents } from './api'
+import { useStore, ls, type TesterState, type Mode } from './store'
+import { normalizeProposal } from './proposals'
+
+const S = useStore
+const LOCAL_KEY = (id: string) => `fontlab:project:${id}`
+
+const isProject = (p: unknown): p is Project => !!p && typeof p === 'object' && Array.isArray((p as Project).masters)
+
+export const sanitize = (p: Project): Project => ({
+  ...newProject(p.id, p.meta?.family),
+  ...p,
+  glyphEdits: p.glyphEdits ?? {},
+  kerning: { ...{ auto: true, strength: 1, manual: {} }, ...(p.kerning ?? {}) },
+  features: p.features ?? { extra: '' },
+})
+
+const loadProposals = async (id: string) => {
+  try {
+    const raw = await api.proposals(id)
+    S.setState({ proposals: raw.map(normalizeProposal).reverse() })
+  } catch {
+    /* endpoint not ready yet */
+  }
+}
+
+const adopt = (p: Project) => {
+  const project = sanitize(p)
+  const dm = defaultMaster(project)
+  const urlState = readUrl()
+  S.setState({
+    snapshots: ls.get(`fontlab:snapshots:${project.id}`, []),
+    // the hash may still describe the previous project: only its axes, and only when it names this project
+    location: { ...dm.location, ...(urlState.project === project.id ? Object.fromEntries(project.axes.filter((a) => urlState.location?.[a.tag] !== undefined).map((a) => [a.tag, urlState.location![a.tag]])) : {}) },
+    target: dm.id,
+    glyph: urlState.glyph && project ? urlState.glyph : S.getState().glyph,
+  })
+  S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
+  ls.set('fontlab:lastProject', project.id)
+}
+
+export const openProject = async (id: string) => {
+  const p = await api.getProject(id)
+  adopt(p)
+  await loadProposals(id)
+}
+
+/** Set while accepting a proposal: its project:updated echo is applied by the accept response instead. */
+export const expect = { accepting: false }
+let healthTimer: ReturnType<typeof setInterval> | undefined
+let stopEvents: (() => void) | null = null
+
+const goOffline = (reason?: string) => {
+  const s = S.getState()
+  if (!s.booted) {
+    const lastId = ls.get<string>('fontlab:lastProject', 'local')
+    const local = ls.get<Project | null>(LOCAL_KEY(lastId), null) ?? ls.get<Project | null>(LOCAL_KEY('local'), null)
+    adopt(isProject(local) ? local : newProject('local', 'Lab Sans'))
+  }
+  S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
+  if (reason) console.info('[font-lab] offline:', reason)
+  clearInterval(healthTimer)
+  healthTimer = setInterval(async () => {
+    try {
+      await api.health()
+      clearInterval(healthTimer)
+      S.getState().toast({ text: 'Servidor disponible: reconectado.' })
+      await reconnect()
+    } catch {
+      /* still offline */
+    }
+  }, 5000)
+}
+
+export const reconnect = async () => {
+  const s = S.getState()
+  if (s.dirty || s.project.id === 'local') s.takeSnapshot('Trabajo sin conexión')
+  S.setState({ booted: false })
+  await boot()
+}
+
+export const boot = async () => {
+  S.setState({ server: 'connecting' })
+  try {
+    const [list, health] = await Promise.all([api.listProjects(), api.health().catch(() => null)])
+    const readOnly = !!health?.readOnly
+    S.setState({ projects: list, server: 'online', readOnly })
+    const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
+    let id = list.find((p) => p.id === want)?.id ?? list[0]?.id
+    if (!id && !readOnly) {
+      const created = await api.createProject('Lab Sans')
+      id = created.id
+      S.setState({ projects: [{ id, family: created.meta?.family ?? 'Lab Sans' }] })
+    }
+    if (!id) throw new Error('no projects on a read-only server')
+    await openProject(id)
+    S.setState({ booted: true })
+    // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
+    if (!readOnly) stopEvents ??= startEvents()
+  } catch (err) {
+    goOffline(err instanceof Error ? err.message : String(err))
+  }
+}
+
+// ---------- saving ----------
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+let inflight: Promise<void> | null = null
+
+export const saveNow = async (): Promise<void> => {
+  const s = S.getState()
+  if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict) return
+  if (inflight) return inflight
+  const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
+  S.setState({ saving: true, saveError: null })
+  inflight = (async () => {
+    try {
+      const { rev } = await api.putProject(project, s.lastLabel || 'Edición del diseñador')
+      const now = S.getState()
+      S.setState({ serverRev: rev, saving: false, dirty: now.project === s.project ? false : now.dirty })
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        S.setState({ saving: false, readOnly: true })
+        S.getState().toast({ text: 'Solo lectura — demo pública: tus cambios se quedan en este navegador.' })
+      } else if (err instanceof ApiError && err.status === 409) {
+        const body = err.body as { project?: Project } | Project
+        const remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
+        S.setState({ saving: false, conflict: remote ? { remote: sanitize(remote), reason: '409', author: undefined } : null, saveError: remote ? null : 'Conflicto de revisión' })
+      } else if (err instanceof ApiError) {
+        S.setState({ saving: false, saveError: err.message })
+      } else {
+        S.setState({ saving: false, saveError: 'Sin conexión con el servidor' })
+        goOffline('save failed')
+      }
+    } finally {
+      inflight = null
+    }
+  })()
+  return inflight
+}
+
+export const resolveConflict = async (choice: 'mine' | 'theirs') => {
+  const s = S.getState()
+  const c = s.conflict
+  if (!c) return
+  if (choice === 'theirs') {
+    s.replaceProject(c.remote, `Usar versión del servidor (rev ${c.remote.rev})`, { serverRev: c.remote.rev })
+    S.setState({ conflict: null })
+  } else {
+    S.setState({ conflict: null, serverRev: c.remote.rev, dirty: true })
+    await saveNow()
+  }
+}
+
+// ---------- remote changes ----------
+
+const applyRemote = async (id: string, rev: number, author: string) => {
+  const s = S.getState()
+  // our own save echoes back before the PUT resolves: skip designer events while saving (other tabs still apply)
+  if (id !== s.project.id || rev <= s.serverRev || (author === 'designer' && s.saving) || expect.accepting) return
+  const remote = await api.getProject(id).catch(() => null)
+  if (!remote) return
+  const now = S.getState()
+  if (now.dirty || now.gestureStart || now.saving) {
+    S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
+    return
+  }
+  now.replaceProject(sanitize(remote), `Cambio remoto (${author || 'agente'})`, { serverRev: remote.rev ?? rev })
+  now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+}
+
+export const startEvents = () =>
+  connectEvents(
+    ({ type, data }) => {
+      const s = S.getState()
+      const pid = String(data.projectId ?? data.id ?? '')
+      if (type === 'project:updated') return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
+      if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
+      if (type.startsWith('agent:')) {
+        if (pid && pid !== s.project.id) return
+        const log = s.agentLog
+        const last = log.at(-1)
+        const push = (text: string, tone: 'agent' | 'error' = 'agent', extra: Partial<typeof s> = {}) => S.setState({ agentLog: [...log, { at: Date.now(), text, tone }].slice(-80), ...extra })
+        if (type === 'agent:text') {
+          const delta = String(data.delta ?? '')
+          // stream text into one growing entry per turn
+          return last?.stream ? S.setState({ agentLog: [...log.slice(0, -1), { ...last, text: last.text + delta }] }) : S.setState({ agentLog: [...log, { at: Date.now(), text: delta, tone: 'agent' as const, stream: true }].slice(-80) })
+        }
+        if (type === 'agent:start') return push(`${String(data.role ?? 'agente')} empezó: ${String(data.goal ?? '')}`, 'agent', { agentRunning: true, agentRun: String(data.runId ?? '') })
+        if (type === 'agent:tool') return push(`→ ${String(data.tool)}`)
+        if (type === 'agent:tool_result') return data.ok === false ? push(`✕ ${String(data.tool)}: ${String(data.text ?? '')}`, 'error') : undefined
+        if (type === 'agent:done' || type === 'agent:stopped' || type === 'agent:error') {
+          push(type === 'agent:error' ? String(data.error ?? 'Error del agente') : type === 'agent:stopped' ? 'Detenido.' : String(data.summary ?? 'Terminado.'), type === 'agent:error' ? 'error' : 'agent', { agentRunning: false, agentRun: null })
+          return void loadProposals(s.project.id)
+        }
+      }
+    },
+    (open) => S.setState({ events: open }),
+  )
+
+// ---------- autosave + local backup ----------
+
+export const startPersistence = () => {
+  let backup: ReturnType<typeof setTimeout> | undefined
+  return S.subscribe((s, prev) => {
+    if (s.project !== prev.project) {
+      clearTimeout(backup)
+      backup = setTimeout(() => ls.set(LOCAL_KEY(s.project.id), s.project), 400)
+    }
+    if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
+      clearTimeout(saveTimer)
+      saveTimer = setTimeout(() => void saveNow(), 900)
+    }
+    if (s.theme !== prev.theme) ls.set('fontlab:theme', s.theme)
+    if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
+    if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
+  })
+}
+
+// ---------- shareable URL ----------
+
+/** Hash keys that are not design axes. */
+const URL_KEYS = new Set(['p', 'm', 'g', 's', 't', 'px', 'lh', 'tr', 'r', 'lang'])
+
+type UrlState = { project?: string; mode?: Mode; glyph?: string; location?: Record<string, number>; tester?: Partial<TesterState> }
+
+export const readUrl = (): UrlState => {
+  const q = new URLSearchParams(location.hash.replace(/^#\/?/, ''))
+  const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
+  const tester: Partial<TesterState> = {}
+  if (q.has('s')) tester.section = q.get('s') as TesterState['section']
+  if (q.has('t')) tester.text = q.get('t')!
+  if (num('px')) tester.size = num('px')
+  if (num('lh')) tester.lineHeight = num('lh')
+  if (q.has('tr')) tester.tracking = num('tr')
+  if (q.has('r')) tester.renderer = q.get('r') as TesterState['renderer']
+  if (q.has('lang')) tester.lang = q.get('lang') as TesterState['lang']
+  return {
+    project: q.get('p') ?? undefined,
+    mode: (q.get('m') as Mode) ?? undefined,
+    glyph: q.get('g') ?? undefined,
+    location: (() => {
+      const loc = Object.fromEntries([...q.keys()].filter((k) => !URL_KEYS.has(k) && Number.isFinite(num(k))).map((k) => [k, num(k)!]))
+      return Object.keys(loc).length ? loc : undefined
+    })(),
+    tester,
+  }
+}
+
+let urlTimer: ReturnType<typeof setTimeout> | undefined
+const writeUrl = () => {
+  clearTimeout(urlTimer)
+  urlTimer = setTimeout(() => {
+    const s = S.getState()
+    const q = new URLSearchParams()
+    q.set('p', s.project.id)
+    q.set('m', s.mode)
+    if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
+    for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))
+    if (s.mode === 'tester') {
+      q.set('s', s.tester.section)
+      q.set('t', s.tester.text)
+      q.set('px', String(s.tester.size))
+      q.set('lh', String(s.tester.lineHeight))
+      q.set('tr', String(s.tester.tracking))
+      q.set('r', s.tester.renderer)
+      q.set('lang', s.tester.lang)
+    }
+    history.replaceState(null, '', `#/${q.toString()}`)
+  }, 250)
+}
+
+export const applyUrlToStore = () => {
+  const u = readUrl()
+  const s = S.getState()
+  S.setState({
+    ...(u.mode ? { mode: u.mode } : {}),
+    ...(u.glyph ? { glyph: u.glyph } : {}),
+    ...(u.location ? { location: u.location } : {}),
+    tester: { ...s.tester, ...u.tester },
+  })
+}
+
+export const shareUrl = () => location.href

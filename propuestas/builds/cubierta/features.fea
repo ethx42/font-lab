@@ -1,0 +1,67 @@
+@UC0 = [A D G J M P S V Y Aacute];
+@LC0 = [a d g j m p s v y aacute];
+@H1_0 = [A.h1 D.h1 G.h1 J.h1 M.h1 P.h1 S.h1 V.h1 Y.h1 Aacute.h1];
+@H2_0 = [A.h2 D.h2 G.h2 J.h2 M.h2 P.h2 S.h2 V.h2 Y.h2 Aacute.h2];
+@H3_0 = [A.h3 D.h3 G.h3 J.h3 M.h3 P.h3 S.h3 V.h3 Y.h3 Aacute.h3];
+@UC1 = [B E H K N Q T W Z Eacute Ntilde];
+@LC1 = [b e h k n q t w z eacute ntilde];
+@H1_1 = [B.h1 E.h1 H.h1 K.h1 N.h1 Q.h1 T.h1 W.h1 Z.h1 Eacute.h1 Ntilde.h1];
+@H2_1 = [B.h2 E.h2 H.h2 K.h2 N.h2 Q.h2 T.h2 W.h2 Z.h2 Eacute.h2 Ntilde.h2];
+@H3_1 = [B.h3 E.h3 H.h3 K.h3 N.h3 Q.h3 T.h3 W.h3 Z.h3 Eacute.h3 Ntilde.h3];
+@UC2 = [C F I L O R U X Iacute Oacute Uacute Udieresis];
+@LC2 = [c f i l o r u x iacute oacute uacute udieresis];
+@H1_2 = [C.h1 F.h1 I.h1 L.h1 O.h1 R.h1 U.h1 X.h1 Iacute.h1 Oacute.h1 Uacute.h1 Udieresis.h1];
+@H2_2 = [C.h2 F.h2 I.h2 L.h2 O.h2 R.h2 U.h2 X.h2 Iacute.h2 Oacute.h2 Uacute.h2 Udieresis.h2];
+@H3_2 = [C.h3 F.h3 I.h3 L.h3 O.h3 R.h3 U.h3 X.h3 Iacute.h3 Oacute.h3 Uacute.h3 Udieresis.h3];
+@S0 = [A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Aacute Eacute Iacute Oacute Uacute Udieresis Ntilde a b c d e f g h i j k l m n o p q r s t u v w x y z aacute eacute iacute oacute uacute udieresis ntilde];
+@S1 = [A.h1 B.h1 C.h1 D.h1 E.h1 F.h1 G.h1 H.h1 I.h1 J.h1 K.h1 L.h1 M.h1 N.h1 O.h1 P.h1 Q.h1 R.h1 S.h1 T.h1 U.h1 V.h1 W.h1 X.h1 Y.h1 Z.h1 Aacute.h1 Eacute.h1 Iacute.h1 Oacute.h1 Uacute.h1 Udieresis.h1 Ntilde.h1];
+@S2 = [A.h2 B.h2 C.h2 D.h2 E.h2 F.h2 G.h2 H.h2 I.h2 J.h2 K.h2 L.h2 M.h2 N.h2 O.h2 P.h2 Q.h2 R.h2 S.h2 T.h2 U.h2 V.h2 W.h2 X.h2 Y.h2 Z.h2 Aacute.h2 Eacute.h2 Iacute.h2 Oacute.h2 Uacute.h2 Udieresis.h2 Ntilde.h2];
+@S3 = [A.h3 B.h3 C.h3 D.h3 E.h3 F.h3 G.h3 H.h3 I.h3 J.h3 K.h3 L.h3 M.h3 N.h3 O.h3 P.h3 Q.h3 R.h3 S.h3 T.h3 U.h3 V.h3 W.h3 X.h3 Y.h3 Z.h3 Aacute.h3 Eacute.h3 Iacute.h3 Oacute.h3 Uacute.h3 Udieresis.h3 Ntilde.h3];
+@JR = [A a A.h1 A.h2 A.h3 H h H.h1 H.h2 H.h3 M m M.h1 M.h2 M.h3 N n N.h1 N.h2 N.h3 Aacute aacute Aacute.h1 Aacute.h2 Aacute.h3 Ntilde ntilde Ntilde.h1 Ntilde.h2 Ntilde.h3];
+@JL = [A a A.h1 A.h2 A.h3 B b B.h1 B.h2 B.h3 D d D.h1 D.h2 D.h3 E e E.h1 E.h2 E.h3 F f F.h1 F.h2 F.h3 H h H.h1 H.h2 H.h3 K k K.h1 K.h2 K.h3 L l L.h1 L.h2 L.h3 M m M.h1 M.h2 M.h3 N n N.h1 N.h2 N.h3 P p P.h1 P.h2 P.h3 R r R.h1 R.h2 R.h3 Aacute aacute Aacute.h1 Aacute.h2 Aacute.h3 Eacute eacute Eacute.h1 Eacute.h2 Eacute.h3 Ntilde ntilde Ntilde.h1 Ntilde.h2 Ntilde.h3];
+@JRT = [L l L.h1 L.h2 L.h3 T t T.h1 T.h2 T.h3];
+@JLT = [T t T.h1 T.h2 T.h3];
+
+# skyline: every letter takes a height state from the (already substituted) letter before it
+lookup SKYLINE {
+  sub @S0 @UC0' by @H1_0;
+  sub @S0 @LC0' by @H1_0;
+  sub @S1 @UC0' by @H2_0;
+  sub @S1 @LC0' by @H2_0;
+  sub @S2 @UC0' by @H3_0;
+  sub @S2 @LC0' by @H3_0;
+  ignore sub @S3 @UC0';
+  ignore sub @S3 @LC0';
+  sub @S0 @UC1' by @H2_1;
+  sub @S0 @LC1' by @H2_1;
+  sub @S1 @UC1' by @H3_1;
+  sub @S1 @LC1' by @H3_1;
+  ignore sub @S2 @UC1';
+  ignore sub @S2 @LC1';
+  sub @S3 @UC1' by @H1_1;
+  sub @S3 @LC1' by @H1_1;
+  sub @S0 @UC2' by @H3_2;
+  sub @S0 @LC2' by @H3_2;
+  ignore sub @S1 @UC2';
+  ignore sub @S1 @LC2';
+  sub @S2 @UC2' by @H1_2;
+  sub @S2 @LC2' by @H1_2;
+  sub @S3 @UC2' by @H2_2;
+  sub @S3 @LC2' by @H2_2;
+  sub @UC1' by @H1_1;
+  sub @LC1' by @H1_1;
+  sub @UC2' by @H2_2;
+  sub @LC2' by @H2_2;
+} SKYLINE;
+
+feature calt {
+  lookup SKYLINE;
+} calt;
+
+# encadenado: neighbours share one stem (or an arm runs into the next stem)
+feature ss01 {
+  featureNames { name "Encadenado"; };
+  pos @JR @JL -160;
+  pos @JR @JLT -106;
+  pos @JRT @JL -106;
+} ss01;

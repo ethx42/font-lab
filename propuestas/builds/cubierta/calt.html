@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Cubierta calt</title>
+<style>
+@font-face { font-family: 'Cubierta'; src: url('cubierta-vf.woff2?v=4') format('woff2'); font-display: block; }
+body { margin: 0; padding: 36px 48px; background: #000; color: #fff; font-family: Helvetica, sans-serif; }
+.k { color: #888; font-size: 13px; letter-spacing: .04em; margin: 22px 0 4px; }
+.t { font-family: 'Cubierta'; font-size: 110px; line-height: 1.25; white-space: nowrap; outline: none; }
+#live { border-bottom: 1px solid #333; min-height: 140px; caret-color: #f5c400; }
+#off { font-feature-settings: "calt" 0; color: #9a9a9a; }
+#chain { font-feature-settings: "ss01" 1; }
+#wide { font-feature-settings: "ss01" 1; font-variation-settings: "wdth" 180, "HGHT" 560, "ROOF" 90; font-size: 90px; }
+#tall { margin-top: 40px; font-feature-settings: "ss01" 1; font-variation-settings: "wdth" 60, "HGHT" 1000, "ROOF" 100; font-size: 90px; }
+</style></head><body>
+<div class="k">ESCRIBE AQUI (calt activo por defecto)</div>
+<div id="live" class="t" contenteditable="true" spellcheck="false"></div>
+<div class="k">MISMO TEXTO, "calt" 0 (sin horizonte)</div>
+<div id="off" class="t"></div>
+<div class="k">MISMO TEXTO, calt + "ss01" (encadenado)</div>
+<div id="chain" class="t"></div>
+<div class="k">wdth 180 · HGHT 560 · ROOF 90 · ss01</div>
+<div id="wide" class="t"></div>
+<div class="k">wdth 60 · HGHT 1000 · ROOF 100 · ss01</div>
+<div id="tall" class="t"></div>
+<script>
+const live = document.getElementById('live')
+const sync = () => { for (const id of ['off', 'chain', 'wide', 'tall']) document.getElementById(id).textContent = live.textContent }
+live.addEventListener('input', sync)
+// ink height of the typed line, measured on a canvas (calt is on by default there): taller than any single base letter = skyline
+window.inkReport = async () => {
+  await document.fonts.ready
+  const c = document.createElement('canvas').getContext('2d')
+  c.font = "100px Cubierta"
+  const asc = (s) => Math.round(c.measureText(s).actualBoundingBoxAscent)
+  const t = live.textContent
+  return { loaded: document.fonts.check("100px Cubierta"), text: t, wordAscent: asc(t), baseLetterAscent: Math.max(...[...t.replace(/\s/g, '')].map((ch) => asc(ch + ' '))) }
+}
+</script></body></html>

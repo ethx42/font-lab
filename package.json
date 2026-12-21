@@ -1,0 +1,27 @@
+{
+  "name": "font-lab",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "bun install && cd pipeline && uv sync",
+    "spike": "bun scripts/spike.ts",
+    "test": "bun test packages",
+    "typecheck": "tsc -b",
+    "dev": "bun run --parallel server web",
+    "share:prep": "FONTLAB_READONLY=1 bun run dev",
+    "server": "bun --watch apps/server/src/index.ts",
+    "web": "bun run --cwd apps/web dev",
+    "mcp": "bun apps/mcp/src/index.ts",
+    "test:server": "bun test apps/server"
+  },
+  "devDependencies": {
+    "@lab/engine": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

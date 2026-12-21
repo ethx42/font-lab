@@ -1,0 +1,96 @@
+{
+  "ots": [
+    {
+      "file": "Cubierta-Regular.ttf",
+      "pass": true,
+      "message": "File sanitized successfully!"
+    },
+    {
+      "file": "Cubierta[wdth,HGHT,ROOF].ttf",
+      "pass": true,
+      "message": "File sanitized successfully!"
+    }
+  ],
+  "fontbakery": [
+    {
+      "profile": "universal",
+      "counts": {
+        "(not finished)": 0,
+        "INFO": 3,
+        "PASS": 76,
+        "SKIP": 46,
+        "WARN": 2
+      },
+      "issues": [
+        {
+          "id": "caps_vertically_centered",
+          "status": "WARN",
+          "title": "Check if uppercase glyphs are vertically centered.",
+          "file": "Cubierta-Regular.ttf",
+          "messages": [
+            "Uppercase glyphs are not vertically centered in the em box."
+          ]
+        },
+        {
+          "id": "contour_count",
+          "status": "WARN",
+          "title": "Check if each glyph has the recommended amount of contours.",
+          "file": "Cubierta-Regular.ttf",
+          "messages": [
+            "This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different design on some of your glyphs. On the other hand, some of these may flag actual bugs in the font such as glyphs mapped to an incorrect codepoint. Please consider reviewing the design and codepoint assignment of these to make sure they are correct.\n\nThe following glyphs do not have the recommended n"
+          ]
+        }
+      ],
+      "group": "static"
+    },
+    {
+      "profile": "universal",
+      "counts": {
+        "(not finished)": 0,
+        "INFO": 3,
+        "PASS": 90,
+        "SKIP": 30,
+        "WARN": 4
+      },
+      "issues": [
+        {
+          "id": "caps_vertically_centered",
+          "status": "WARN",
+          "title": "Check if uppercase glyphs are vertically centered.",
+          "file": "Cubierta[wdth,HGHT,ROOF].ttf",
+          "messages": [
+            "Uppercase glyphs are not vertically centered in the em box."
+          ]
+        },
+        {
+          "id": "interpolation_issues",
+          "status": "WARN",
+          "title": "Detect any interpolation issues in the font.",
+          "file": "Cubierta[wdth,HGHT,ROOF].ttf",
+          "messages": [
+            "Interpolation issues were found in the font:\n\n\t- Contour 1 in glyph 'W': becomes underweight between wdth=200,HGHT=700,ROOF=0 and wdth=50,HGHT=700,ROOF=100.\n\n\t- Contour 2 in glyph 'W': becomes underweight between wdth=200,HGHT=700,ROOF=0 and wdth=50,HGHT=700,ROOF=100.\n\n\t- Contour 1 in glyph 'W': becomes underweight between wdth=200,HGHT=1000,ROOF=0 and wdth=50,HGHT=1000,ROOF=100.\n\n\t- Contour 2 in glyph 'W': becomes underweight between wdth=200,HGHT=1000,ROOF=0 and wdth=50,HGHT=1000,ROOF=100.\n\n\t- Contour 3 in glyph 'Ntilde.h2': becomes underweight between wdth=100,HGHT=1000,ROOF=0 and wdth=100,"
+          ]
+        },
+        {
+          "id": "mandatory_avar_table",
+          "status": "WARN",
+          "title": "Ensure variable fonts include an avar table.",
+          "file": "Cubierta[wdth,HGHT,ROOF].ttf",
+          "messages": [
+            "This variable font does not have an avar table. Most variable fonts should include an avar table to correctly define axes progression rates."
+          ]
+        },
+        {
+          "id": "overlapping_path_segments",
+          "status": "WARN",
+          "title": "Check there are no overlapping path segments",
+          "file": "Cubierta[wdth,HGHT,ROOF].ttf",
+          "messages": [
+            "The following glyphs have overlapping path segments:\n\n\t* B (U+0042): L<<80.0,293.0>--<80.0,323.0>> has the same coordinates as a previous segment.\n\n\t* b (U+0062): L<<80.0,293.0>--<80.0,323.0>> has the same coordinates as a previous segment.\n\n\t* M (U+004D): L<<377.0,210.0>--<343.0,210.0>> has the same coordinates as a previous segment.\n\n\t* m (U+006D): L<<377.0,210.0>--<343.0,210.0>> has the same coordinates as a previous segment.\n\n\t* V (U+0056): L<<274.0,0.0>--<242.0,0.0>> has the same coordinates as a previous segment.\n\n\t* v (U+0076): L<<274.0,0.0>--<242.0,0.0>> has the same coordinates as a p"
+          ]
+        }
+      ],
+      "group": "variable"
+    }
+  ]
+}

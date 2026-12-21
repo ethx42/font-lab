@@ -1,0 +1,300 @@
+import { useCallback, useMemo, useState } from 'react'
+import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
+import { useStore, masterValue } from '../lib/store'
+import { useViewProject } from '../lib/hooks'
+import { glyphDef } from '../lib/engine'
+import { ParamRow, fmtNum } from './ParamRow'
+import * as Ic from './Icons'
+
+const GROUPS: ParamSpec['group'][] = ['Proporciones', 'Color', 'Forma', 'Remates', 'Ritmo']
+
+/** Hard floors so the experimental zone can't produce degenerate geometry from the slider alone (typing can still go further). */
+const FLOOR: Partial<Record<keyof Params, number>> = { weight: 8, width: 0.3, serifLength: 0, serifWeight: 0.1, overshoot: 0, spacing: 0.2, joinThin: 0.05, roundComp: 0.8, terminalCut: 0 }
+const CEIL: Partial<Record<keyof Params, number>> = { terminalCut: 1, contrast: 0.95 }
+export const extent = (s: ParamSpec) => {
+  const span = (s.max! - s.min!) * 0.25
+  return { lo: Math.max(s.min! - span, FLOOR[s.key] ?? -Infinity), hi: Math.min(s.max! + span, CEIL[s.key] ?? Infinity) }
+}
+
+const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab' }
+
+const Group = ({ title, children, defaultOpen = true, count }: { title: string; children: React.ReactNode; defaultOpen?: boolean; count?: React.ReactNode }) => {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section className="pgroup">
+      <button className="group-h" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {title}
+        {count && <span className="muted">{count}</span>}
+      </button>
+      {open && <div style={{ paddingBottom: 6 }}>{children}</div>}
+    </section>
+  )
+}
+
+const MasterParams = () => {
+  const project = useStore((s) => s.project)
+  const baseline = useStore((s) => s.baseline)
+  const target = useStore((s) => s.target)
+  const viewP = useViewProject()
+  const previewing = viewP !== project
+  const setParam = useStore((s) => s.setParam)
+  const endGesture = useStore((s) => s.endGesture)
+  const resetParam = useStore((s) => s.resetParam)
+  const commit = useCallback(() => endGesture(useStore.getState().lastLabel || 'Editar parámetro'), [endGesture])
+  // applicability only depends on family-wide params (library, construction, terminal, serif)
+  const na = (k: keyof Params) => paramInapplicable(project.library, defaultMaster(project).params, k)
+  return (
+    <>
+      {GROUPS.map((g) => {
+        const specs = PARAM_SPECS.filter((s) => s.group === g)
+        const changed = specs.filter((s) => masterValue(project, target, s.key) !== masterValue(baseline, target, s.key)).length
+        return (
+          <Group key={g} title={g} count={changed ? `${changed} modificado${changed > 1 ? 's' : ''}` : undefined}>
+            {specs.map((s) => {
+              const v = masterValue(project, target, s.key)
+              const b = masterValue(baseline, target, s.key)
+              if (s.options) {
+                const off = na(s.key)
+                return (
+                  <div className={`prow discrete${off ? ' na' : ''}`} key={s.key} title={off ?? s.hint}>
+                    <span className="plabel">
+                      {v !== b && <span className="dot cyan" />}
+                      {s.label}
+                    </span>
+                    <div className="seg" role="group" aria-label={s.label} style={{ gridColumn: '2 / 4' }}>
+                      {s.options.map((o) => (
+                        <button key={o} aria-pressed={v === o} disabled={!!off} onClick={() => setParam(s.key, o)}>{DISCRETE_LABEL[o] ?? o}</button>
+                      ))}
+                    </div>
+                    <div className="hint" style={{ display: 'block' }}>{off ?? `${s.hint} Afecta a toda la familia.`}</div>
+                  </div>
+                )
+              }
+              const { lo, hi } = extent(s)
+              return (
+                <ParamRow
+                  key={s.key}
+                  id={`p-${s.key}`}
+                  label={s.label}
+                  hint={s.hint}
+                  value={v as number}
+                  min={s.min!}
+                  max={s.max!}
+                  step={s.step ?? 0.01}
+                  lo={lo}
+                  hi={hi}
+                  base={b as number}
+                  agent={previewing ? (masterValue(viewP, target, s.key) as number) : undefined}
+                  modified={v !== b}
+                  onChange={(x, t) => setParam(s.key, x, t)}
+                  onCommit={commit}
+                  onReset={() => resetParam(s.key)}
+                  resetTitle={`Volver a ${fmtNum(b as number, s.step)} (guardado)`}
+                  inactive={na(s.key)}
+                />
+              )
+            })}
+          </Group>
+        )
+      })}
+    </>
+  )
+}
+
+const GlyphSection = () => {
+  const glyph = useStore((s) => s.glyph)
+  const edit = useStore((s) => s.project.glyphEdits[glyph])
+  const library = useStore((s) => s.project.library)
+  const def = glyphDef(glyph, library)
+  const baseEdit = useStore((s) => (def?.base ? s.project.glyphEdits[def.base] : undefined))
+  const setGlyphEdit = useStore((s) => s.setGlyphEdit)
+  const endGesture = useStore((s) => s.endGesture)
+  const [adding, setAdding] = useState('')
+  const commit = () => endGesture(useStore.getState().lastLabel || `Editar ${glyph}`)
+  const deltas = (edit?.paramDeltas ?? {}) as Record<string, number>
+  const family = useStore((s) => defaultMaster(s.project).params)
+  const available = NUMERIC_PARAMS.filter((k) => !(k in deltas) && paramApplies(library, family, k))
+  const count = (edit?.lsb ? 1 : 0) + (edit?.rsb ? 1 : 0) + Object.keys(deltas).length + (edit?.nudges?.length ?? 0)
+  return (
+    <Group title={`Glifo ${glyph}`} count={count ? `${count} ajuste${count > 1 ? 's' : ''}` : 'sin ajustes'}>
+      {def?.base && <div className="insp-note" style={{ padding: '0 12px 6px' }}>Compuesto de <b>{def.base}</b>: hereda su contorno{baseEdit ? ' y sus ajustes' : ''}. Los márgenes son propios.</div>}
+      {(['lsb', 'rsb'] as const).map((k) => (
+        <ParamRow
+          key={k}
+          id={`g-${k}`}
+          label={k === 'lsb' ? 'Margen izquierdo Δ' : 'Margen derecho Δ'}
+          hint="Delta sobre el margen calculado por el espaciado paramétrico. Se aplica a todos los masters."
+          value={edit?.[k] ?? 0}
+          min={-80}
+          max={80}
+          step={1}
+          lo={-160}
+          hi={160}
+          base={0}
+          modified={!!edit?.[k]}
+          onChange={(v, t) => setGlyphEdit(glyph, (e) => ({ ...e, [k]: Math.round(v) }), `${glyph}: ${k} ${v > 0 ? '+' : ''}${Math.round(v)}`, t)}
+          onCommit={commit}
+          onReset={() => setGlyphEdit(glyph, (e) => ({ ...e, [k]: 0 }), `${glyph}: restablecer ${k}`)}
+        />
+      ))}
+      {Object.entries(deltas).map(([k, v]) => {
+        const s = PARAM_SPECS.find((x) => x.key === k)!
+        const span = (s.max! - s.min!) * 0.3
+        return (
+          <ParamRow
+            key={k}
+            id={`gd-${k}`}
+            label={`${s.label} Δ`}
+            hint={`Delta sólo para «${glyph}» sobre el ADN del master. ${s.hint}`}
+            value={v}
+            min={-span}
+            max={span}
+            step={s.step ?? 0.01}
+            base={0}
+            modified={!!v}
+            onChange={(x, t) => setGlyphEdit(glyph, (e) => ({ ...e, paramDeltas: { ...e.paramDeltas, [k]: x } }), `${glyph}: ${s.label} Δ ${fmtNum(x, s.step)}`, t)}
+            onCommit={commit}
+            onReset={() => setGlyphEdit(glyph, (e) => {
+              const pd = { ...e.paramDeltas } as Record<string, number>
+              delete pd[k]
+              return { ...e, paramDeltas: pd as Partial<Record<NumericParam, number>> }
+            }, `${glyph}: quitar Δ ${s.label}`)}
+            resetTitle="Quitar este ajuste"
+          />
+        )
+      })}
+      <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
+        <select className="field" value={adding} aria-label="Añadir ajuste de parámetro a este glifo" onChange={(e) => {
+          const k = e.target.value
+          setAdding('')
+          if (k) setGlyphEdit(glyph, (ed) => ({ ...ed, paramDeltas: { ...ed.paramDeltas, [k]: (PARAM_SPECS.find((s) => s.key === k)!.step ?? 0.01) * 2 } }), `${glyph}: añadir Δ ${k}`)
+        }}>
+          <option value="">Añadir ajuste de parámetro…</option>
+          {available.map((k) => (
+            <option key={k} value={k}>{PARAM_SPECS.find((s) => s.key === k)?.label}</option>
+          ))}
+        </select>
+      </div>
+      {!!edit?.nudges?.length && (
+        <div className="prow" style={{ gridTemplateColumns: '1fr auto' }}>
+          <span className="plabel"><span className="dot cyan" />{edit.nudges.length} nodo{edit.nudges.length > 1 ? 's' : ''} movido{edit.nudges.length > 1 ? 's' : ''}</span>
+          <button className="btn sm" onClick={() => setGlyphEdit(glyph, (e) => ({ ...e, nudges: [] }), `${glyph}: restablecer nodos`)}>Restablecer nodos</button>
+        </div>
+      )}
+      <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
+        <textarea
+          className="field"
+          rows={2}
+          placeholder="Nota para este glifo (la leen también los agentes)"
+          defaultValue={edit?.note ?? ''}
+          key={glyph}
+          onBlur={(e) => e.target.value !== (edit?.note ?? '') && setGlyphEdit(glyph, (x) => ({ ...x, note: e.target.value }), `${glyph}: nota`)}
+          aria-label="Nota del glifo"
+        />
+      </div>
+      {count > 0 && (
+        <div style={{ padding: '2px 12px 6px' }}>
+          <button className="btn sm ghost" onClick={() => setGlyphEdit(glyph, () => ({}), `${glyph}: quitar todos los ajustes`)}>Quitar todos los ajustes de {glyph}</button>
+        </div>
+      )}
+    </Group>
+  )
+}
+
+const KerningSection = () => {
+  const k = useStore((s) => s.project.kerning)
+  const edit = useStore((s) => s.edit)
+  const endGesture = useStore((s) => s.endGesture)
+  const manual = Object.keys(k.manual).length
+  const setK = (patch: Partial<Project['kerning']>, label: string, transient?: boolean) => edit(label, (p) => ({ ...p, kerning: { ...p.kerning, ...patch } }), { transient })
+  return (
+    <Group title="Kerning" defaultOpen={false} count={`${manual} manual${manual === 1 ? '' : 'es'}`}>
+      <div className="prow discrete">
+        <span className="plabel">Automático por clases</span>
+        <div className="seg" style={{ gridColumn: '2 / 4' }}>
+          <button aria-pressed={k.auto} onClick={() => setK({ auto: true }, 'Kerning automático activado')}>Sí</button>
+          <button aria-pressed={!k.auto} onClick={() => setK({ auto: false }, 'Kerning automático desactivado')}>No</button>
+        </div>
+      </div>
+      <ParamRow id="k-strength" label="Fuerza" hint="Multiplicador del kerning automático." value={k.strength} min={0} max={2} step={0.05} onChange={(v, t) => setK({ strength: v }, `Fuerza de kerning ${v.toFixed(2)}`, t)} onCommit={() => endGesture('Fuerza de kerning')} />
+      {manual > 0 && (
+        <div style={{ padding: '2px 12px 6px' }}>
+          <button className="btn sm ghost" onClick={() => setK({ manual: {} }, 'Borrar kerning manual')}>Borrar {manual} pares manuales</button>
+        </div>
+      )}
+    </Group>
+  )
+}
+
+const META: { key: keyof Project['meta']; label: string }[] = [
+  { key: 'family', label: 'Familia' }, { key: 'designer', label: 'Diseño' }, { key: 'vendor', label: 'Vendor ID' }, { key: 'version', label: 'Versión' },
+  { key: 'license', label: 'Licencia' }, { key: 'licenseUrl', label: 'URL de licencia' }, { key: 'description', label: 'Descripción' },
+]
+
+const MetaSection = () => {
+  const meta = useStore((s) => s.project.meta)
+  const edit = useStore((s) => s.edit)
+  return (
+    <Group title="Familia y metadatos" defaultOpen={false}>
+      {META.map((m) => (
+        <div className="prow" key={m.key} style={{ gridTemplateColumns: '96px 1fr' }}>
+          <label className="plabel" htmlFor={`meta-${m.key}`}>{m.label}</label>
+          <input
+            id={`meta-${m.key}`}
+            className="field"
+            defaultValue={meta[m.key]}
+            key={`${m.key}:${meta[m.key]}`}
+            onBlur={(e) => e.target.value !== meta[m.key] && edit(`${m.label}: ${e.target.value}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: e.target.value } }))}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          />
+        </div>
+      ))}
+    </Group>
+  )
+}
+
+export const Inspector = () => {
+  const masters = useStore((s) => s.project.masters)
+  const project = useStore((s) => s.project)
+  const target = useStore((s) => s.target)
+  const loc = useStore((s) => s.location)
+  const mode = useStore((s) => s.mode)
+  const tm = masters.find((m) => m.id === target)
+  const atMaster = masters.find((m) => project.axes.every((a) => (m.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const where = project.axes.map((a) => `${a.tag} ${Math.round(loc[a.tag] ?? a.default)}`).join(' · ')
+  const pickTarget = (id: string) => {
+    const m = masters.find((x) => x.id === id)
+    useStore.setState({ target: id, ...(m ? { location: { ...m.location } } : {}) })
+  }
+  const note = useMemo(() => {
+    if (target === 'all') return <>Los cambios se aplican como <b>el mismo delta</b> en todos los masters (valores mostrados: {defaultMaster(project).name}).</>
+    if (atMaster?.id === target) return <>Editando el master <b>{tm?.name}</b> en {where}.</>
+    return <>Ves {where}{atMaster ? ` (${atMaster.name})` : ' interpolado'}; editas el master <b>{tm?.name}</b>.</>
+  }, [target, atMaster, tm, where, project])
+  return (
+    <aside className="inspector" aria-label="Inspector de ADN">
+      <div className="insp-head">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <strong>ADN</strong>
+          <span className="muted">{masters.length} masters</span>
+        </div>
+        <div className="seg" role="group" aria-label="Master a editar" style={{ alignSelf: 'stretch' }}>
+          {masters.map((m) => (
+            <button key={m.id} style={{ flex: 1 }} aria-pressed={target === m.id} onClick={() => pickTarget(m.id)}>{m.name}</button>
+          ))}
+          <button style={{ flex: 1 }} aria-pressed={target === 'all'} onClick={() => pickTarget('all')} title="Aplicar el mismo delta a todos los masters">Todos</button>
+        </div>
+        <div className="insp-note">{note}</div>
+      </div>
+      <div className="scroll">
+        {(mode === 'glyph' || mode === 'rhythm' || mode === 'glyphs') && <GlyphSection />}
+        <MasterParams />
+        <KerningSection />
+        <MetaSection />
+        <div style={{ padding: 12, display: 'flex', gap: 6, alignItems: 'center' }} className="muted">
+          <Ic.Reset /> Restablecer vuelve al valor guardado. La franja rayada es zona experimental.
+        </div>
+      </div>
+    </aside>
+  )
+}

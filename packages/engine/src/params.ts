@@ -1,0 +1,198 @@
+import { lerp, rad } from './geometry'
+import type { Cap, Pen } from './stroke'
+import { penThickness } from './stroke'
+
+/**
+ * The design DNA of a family. Continuous params can differ per master (interpolable);
+ * discrete params (`terminal`, `serif`) are family-wide because they change outline topology.
+ */
+export type Params = {
+  // proportions (units per em = 1000)
+  xHeight: number
+  capHeight: number
+  ascender: number
+  descender: number
+  width: number
+  // color
+  weight: number
+  contrast: number
+  stress: number
+  // shape
+  squareness: number
+  aperture: number
+  overshoot: number
+  joinThin: number
+  roundComp: number
+  // terminals & details
+  terminal: 'flat' | 'round'
+  terminalCut: number
+  serif: 'none' | 'slab'
+  serifLength: number
+  serifWeight: number
+  slant: number
+  // rhythm
+  spacing: number
+  // display (deco library only; the sans ignores them)
+  construction: 'solid' | 'line'
+  cutWidth: number
+  stencil: number
+  // fractura library only
+  fracture: number
+}
+
+export type ParamSpec = {
+  key: keyof Params
+  label: string
+  group: 'Proporciones' | 'Color' | 'Forma' | 'Remates' | 'Ritmo'
+  min?: number
+  max?: number
+  step?: number
+  options?: string[]
+  interpolable: boolean
+  hint: string
+}
+
+export const PARAM_SPECS: ParamSpec[] = [
+  { key: 'xHeight', label: 'Altura de x', group: 'Proporciones', min: 400, max: 620, step: 1, interpolable: true, hint: 'Mayor altura de x = más legible en tamaños pequeños (UI).' },
+  { key: 'capHeight', label: 'Altura de mayúsculas', group: 'Proporciones', min: 600, max: 780, step: 1, interpolable: true, hint: 'Relación x/H típica: 0.68–0.76.' },
+  { key: 'ascender', label: 'Ascendentes', group: 'Proporciones', min: 640, max: 860, step: 1, interpolable: true, hint: 'Suele superar levemente la altura de mayúsculas.' },
+  { key: 'descender', label: 'Descendentes', group: 'Proporciones', min: -300, max: -120, step: 1, interpolable: true, hint: 'Valor negativo (bajo la línea base).' },
+  { key: 'width', label: 'Ancho', group: 'Proporciones', min: 0.7, max: 1.35, step: 0.01, interpolable: true, hint: 'Condensada ↔ extendida.' },
+  { key: 'weight', label: 'Peso (asta)', group: 'Color', min: 30, max: 190, step: 1, interpolable: true, hint: 'Grosor de astas verticales en unidades.' },
+  { key: 'contrast', label: 'Contraste', group: 'Color', min: 0, max: 0.75, step: 0.01, interpolable: true, hint: 'Diferencia entre trazos gruesos y finos.' },
+  { key: 'stress', label: 'Eje de modulación', group: 'Color', min: -30, max: 30, step: 1, interpolable: true, hint: '0 = racional (vertical); inclinado = humanista.' },
+  { key: 'squareness', label: 'Cuadratura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Círculo ↔ superelipse cuadrada.' },
+  { key: 'aperture', label: 'Apertura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Aberturas de c, e, a, s: abierta = más legible.' },
+  { key: 'overshoot', label: 'Overshoot', group: 'Forma', min: 0, max: 0.035, step: 0.001, interpolable: true, hint: 'Compensación óptica de curvas (1–3%).' },
+  { key: 'joinThin', label: 'Adelgazamiento en uniones', group: 'Forma', min: 0.3, max: 1, step: 0.01, interpolable: true, hint: 'Evita manchas en uniones (n, m, a, b).' },
+  { key: 'roundComp', label: 'Compensación de curvas', group: 'Forma', min: 1, max: 1.2, step: 0.01, interpolable: true, hint: 'Las curvas necesitan más grosor que las rectas.' },
+  { key: 'terminal', label: 'Terminal', group: 'Remates', options: ['flat', 'round'], interpolable: false, hint: 'Corte plano o redondeado.' },
+  { key: 'terminalCut', label: 'Corte de terminal', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: '0 = perpendicular al trazo, 1 = horizontal (grotesca).' },
+  { key: 'serif', label: 'Serifas', group: 'Remates', options: ['none', 'slab'], interpolable: false, hint: 'Sin serifa o egipcia (slab).' },
+  { key: 'serifLength', label: 'Largo de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Proporción del asta.' },
+  { key: 'serifWeight', label: 'Grosor de serifa', group: 'Remates', min: 0.3, max: 1.2, step: 0.01, interpolable: true, hint: 'Proporción del trazo fino.' },
+  { key: 'construction', label: 'Construcción', group: 'Forma', options: ['solid', 'line'], interpolable: false, hint: 'Sólo biblioteca deco: sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).' },
+  { key: 'cutWidth', label: 'Corte fino', group: 'Remates', min: 0, max: 30, step: 1, interpolable: true, hint: 'Sólo deco: grosor de los cortes que separan las primitivas (0 = sin corte).' },
+  { key: 'stencil', label: 'Esténcil', group: 'Remates', min: 0, max: 60, step: 1, interpolable: true, hint: 'Sólo deco: hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.' },
+  { key: 'fracture', label: 'Fractura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo fractura: 0 = curvas de rotunda en facetas suaves, 1 = quiebres de textura en chaflán.' },
+  { key: 'slant', label: 'Inclinación', group: 'Ritmo', min: -4, max: 16, step: 0.5, interpolable: true, hint: 'Grados (oblicua).' },
+  { key: 'spacing', label: 'Espaciado', group: 'Ritmo', min: 0.6, max: 1.6, step: 0.01, interpolable: true, hint: 'Multiplicador de márgenes laterales.' },
+]
+
+/** Params a glyph library never reads (probed: changing them leaves glyphs, kerning and metrics untouched). Libraries not listed read everything. */
+const IGNORED: Record<string, (keyof Params)[]> = {
+  sans: ['construction', 'cutWidth', 'stencil', 'fracture'],
+  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture'],
+  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture'],
+  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil'],
+}
+const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
+
+/** Why `key` has no effect for this library and these (family-wide) params, as a one-line hint; undefined when it applies. */
+export const paramInapplicable = (library: string | undefined, p: Params, key: keyof Params): string | undefined => {
+  const lib = library ?? 'sans'
+  if (IGNORED[lib]?.includes(key)) return 'No aplica a esta biblioteca'
+  if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
+  if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
+  if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && p.serif !== 'slab') return 'Sólo con serifas slab'
+  if (lib === 'sans' && key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
+}
+export const paramApplies = (library: string | undefined, p: Params, key: keyof Params) => !paramInapplicable(library, p, key)
+
+export const DEFAULT_PARAMS: Params = {
+  xHeight: 520,
+  capHeight: 710,
+  ascender: 750,
+  descender: -210,
+  width: 1,
+  weight: 88,
+  contrast: 0.14,
+  stress: 0,
+  squareness: 0.25,
+  aperture: 0.5,
+  overshoot: 0.013,
+  joinThin: 0.62,
+  roundComp: 1.06,
+  terminal: 'flat',
+  terminalCut: 0.6,
+  serif: 'none',
+  serifLength: 0.5,
+  serifWeight: 0.8,
+  slant: 0,
+  spacing: 1,
+  construction: 'solid',
+  cutWidth: 0,
+  stencil: 0,
+  fracture: 0,
+}
+
+/** Resolved drawing context shared by all glyph builders. */
+export type Ctx = {
+  p: Params
+  pen: Pen
+  V: number
+  H: number
+  /** thickness of horizontal strokes from the pen (top/bottom of bowls) */
+  Ht: number
+  Vr: number
+  k: number
+  kScale: number
+  xh: number
+  ch: number
+  asc: number
+  dsc: number
+  os: number
+  osC: number
+  w: (n: number) => number
+  /** terminal cap for a stroke ending with direction `dir` */
+  term: (dirX: number, dirY: number) => Cap
+  flat: (angle?: number) => Cap
+}
+
+const KAPPA = 0.5523
+
+export const resolve = (p: Params): Ctx => {
+  const V = p.weight
+  const H = Math.max(8, V * (1 - p.contrast))
+  const pen: Pen = { V, H, stress: p.stress }
+  const k = lerp(KAPPA, 0.8, p.squareness)
+  const term = (dx: number, dy: number): Cap => {
+    if (p.terminal === 'round') return { kind: 'round' }
+    // normal angle of the stroke at its end, folded into (-90, 90]
+    let a = (Math.atan2(dy, dx) * 180) / Math.PI + 90
+    while (a > 90) a -= 180
+    while (a <= -90) a += 180
+    return { kind: 'flat', angle: lerp(a, 0, p.terminalCut) }
+  }
+  return {
+    p,
+    pen,
+    V,
+    H,
+    Ht: penThickness(pen, { x: 1, y: 0 }),
+    Vr: penThickness(pen, { x: 0, y: 1 }) * p.roundComp,
+    k,
+    kScale: k / KAPPA,
+    xh: p.xHeight,
+    ch: p.capHeight,
+    asc: p.ascender,
+    dsc: p.descender,
+    os: Math.round(p.xHeight * p.overshoot),
+    osC: Math.round(p.capHeight * p.overshoot),
+    w: (n) => n * p.width,
+    term,
+    flat: (angle) => ({ kind: 'flat', angle }),
+  }
+}
+
+export const interpolateParams = (a: Params, b: Params, t: number): Params => {
+  const out = { ...a }
+  for (const spec of PARAM_SPECS) {
+    if (!spec.interpolable) continue
+    const k = spec.key
+    ;(out as Record<string, unknown>)[k] = lerp(a[k] as number, b[k] as number, t)
+  }
+  return out
+}
+
+export const slantRad = (p: Params) => rad(p.slant)

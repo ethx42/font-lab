@@ -1,0 +1,192 @@
+{
+  "rev": 1,
+  "author": "deco-library",
+  "message": "Deco sigilo: library deco, 3 masters",
+  "at": "2026-12-20T23:31:25.771Z",
+  "project": {
+    "id": "sigilo-display",
+    "rev": 1,
+    "meta": {
+      "family": "Sigilo Display",
+      "designer": "",
+      "vendor": "NONE",
+      "version": "1.000",
+      "license": "All rights reserved",
+      "licenseUrl": "",
+      "description": "Monolínea de geometría sagrada: triángulos, círculos y diagonales que atraviesan las formas. Peso de hairline a medium."
+    },
+    "brief": {
+      "purpose": "Display / titulares",
+      "useCases": [
+        "display"
+      ],
+      "personality": [
+        "geométrica",
+        "art déco",
+        "constructivista"
+      ],
+      "languages": [
+        "es",
+        "en"
+      ],
+      "references": "",
+      "constraints": ""
+    },
+    "axes": [
+      {
+        "tag": "wght",
+        "name": "Weight",
+        "min": 100,
+        "default": 400,
+        "max": 500
+      }
+    ],
+    "masters": [
+      {
+        "id": "thin",
+        "name": "Thin",
+        "location": {
+          "wght": 100
+        },
+        "params": {
+          "xHeight": 690,
+          "capHeight": 700,
+          "ascender": 800,
+          "descender": -200,
+          "width": 1,
+          "weight": 35,
+          "contrast": 0,
+          "stress": 0,
+          "squareness": 0.4,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.04,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "line",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      },
+      {
+        "id": "regular",
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "params": {
+          "xHeight": 690,
+          "capHeight": 700,
+          "ascender": 800,
+          "descender": -200,
+          "width": 1,
+          "weight": 75,
+          "contrast": 0,
+          "stress": 0,
+          "squareness": 0.4,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.04,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "line",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      },
+      {
+        "id": "medium",
+        "name": "Medium",
+        "location": {
+          "wght": 500
+        },
+        "params": {
+          "xHeight": 690,
+          "capHeight": 700,
+          "ascender": 800,
+          "descender": -200,
+          "width": 1,
+          "weight": 175,
+          "contrast": 0,
+          "stress": 0,
+          "squareness": 0.4,
+          "aperture": 0.5,
+          "overshoot": 0.012,
+          "joinThin": 0.62,
+          "roundComp": 1.04,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "line",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      }
+    ],
+    "instances": [
+      {
+        "name": "Thin",
+        "location": {
+          "wght": 100
+        },
+        "weightClass": 100
+      },
+      {
+        "name": "ExtraLight",
+        "location": {
+          "wght": 200
+        },
+        "weightClass": 200
+      },
+      {
+        "name": "Light",
+        "location": {
+          "wght": 300
+        },
+        "weightClass": 300
+      },
+      {
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Medium",
+        "location": {
+          "wght": 500
+        },
+        "weightClass": 500
+      }
+    ],
+    "charset": "latin-es",
+    "glyphEdits": {},
+    "kerning": {
+      "auto": true,
+      "strength": 1,
+      "manual": {}
+    },
+    "features": {
+      "extra": ""
+    },
+    "updatedAt": "2026-12-20T23:31:25.771Z",
+    "library": "deco"
+  }
+}

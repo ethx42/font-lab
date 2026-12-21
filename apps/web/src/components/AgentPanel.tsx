@@ -1,0 +1,200 @@
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { useStore } from '../lib/store'
+import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
+import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
+import { MOD } from '../lib/hooks'
+import * as Ic from './Icons'
+
+const ROLES = [
+  { id: 'art-director', label: 'Director de arte' },
+  { id: 'explorer', label: 'Explorador' },
+  { id: 'drafter', label: 'Dibujante' },
+  { id: 'spacer', label: 'Espaciador / Kerner' },
+  { id: 'engineer', label: 'Ingeniero' },
+  { id: 'qa', label: 'Auditor QA' },
+]
+const roleLabel = (r: string) => ROLES.find((x) => x.id === r || r.endsWith(x.id))?.label ?? r
+
+const rel = (iso?: string) => {
+  if (!iso) return ''
+  const s = (Date.now() - new Date(iso).getTime()) / 1000
+  if (!Number.isFinite(s)) return ''
+  return s < 60 ? 'ahora' : s < 3600 ? `hace ${Math.round(s / 60)} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : new Date(iso).toLocaleDateString('es')
+}
+
+const DiffRow = ({ c }: { c: Change }) => {
+  if (c.kind === 'param')
+    return <div className="diff-row"><span className="k">{c.label} <em>{c.masterName}</em></span><span className="v tnum"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
+  if (c.kind === 'kern')
+    return <div className="diff-row"><span className="k">Kerning {c.pair.replace(' ', ' · ')}</span><span className="v tnum"><s>{c.from}</s> → <b>{c.to}</b></span></div>
+  if (c.kind === 'glyph') return <div className="diff-row"><span className="k">Glifo {c.glyph}</span><span className="v"><b>{c.summary}</b></span></div>
+  return <div className="diff-row"><span className="k">{c.key}</span><span className="v"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
+}
+
+const Card = memo(function Card({ pr }: { pr: Proposal }) {
+  const project = useStore((s) => s.project)
+  const previewing = useStore((s) => s.previewProposal === pr.id)
+  const [busy, setBusy] = useState(false)
+  const changes = useMemo(() => {
+    const next = proposedProject(project, pr)
+    return next ? diffProjects(project, next) : null
+  }, [project, pr])
+  const pending = pr.status === 'pending'
+  const readOnly = useStore((s) => s.readOnly)
+  const act = (fn: () => Promise<void>) => async () => (setBusy(true), await fn(), setBusy(false))
+  return (
+    <article className="prop" data-previewing={previewing}>
+      <div className="prop-h">
+        <span className="role">{roleLabel(pr.role)}</span>
+        {!pending && <span className={`sev ${pr.status === 'accepted' ? 'pass' : 'info'}`}>{pr.status === 'accepted' ? 'Aceptada' : 'Rechazada'}</span>}
+        <span className="time">{rel(pr.createdAt)}</span>
+      </div>
+      <div className="prop-title">{pr.title}</div>
+      {pr.rationale && <div className="prop-why">{pr.rationale}</div>}
+      {pending && (
+        <div className="diff">
+          {changes === null && <span className="muted">Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.</span>}
+          {changes?.length === 0 && <span className="muted">Sin cambios respecto al estado actual.</span>}
+          {changes?.slice(0, 8).map((c, i) => <DiffRow key={i} c={c} />)}
+          {(changes?.length ?? 0) > 8 && <span className="muted">y {changes!.length - 8} cambios más</span>}
+        </div>
+      )}
+      {pending && (
+        <div className="prop-actions">
+          <button className="btn sm" aria-pressed={previewing} disabled={changes === null} onClick={() => useStore.setState({ previewProposal: previewing ? null : pr.id })}><Ic.Eye /> {previewing ? 'Salir' : 'Ver en lienzo'}</button>
+          <div style={{ flex: 1 }} />
+          <button className="btn sm ghost" disabled={busy || readOnly} onClick={act(() => rejectProposal(pr.id))}>Rechazar</button>
+          <button className="btn sm agent" disabled={busy || readOnly} onClick={act(() => acceptProposal(pr.id))}><Ic.Check /> Aceptar</button>
+        </div>
+      )}
+    </article>
+  )
+})
+
+const McpHelp = ({ reason }: { reason: 'offline' | 'nokey' }) => {
+  const id = useStore((s) => s.project.id)
+  const cmd = `claude mcp add --env FONTLAB_PROJECT=${id} font-lab -- bun apps/mcp/src/index.ts`
+  return (
+    <div className="mcp">
+      <strong style={{ color: 'var(--text)' }}>{reason === 'offline' ? 'Arranca el servidor para usar agentes' : 'Sin clave de API: usa Claude Code como agente'}</strong>
+      {reason === 'offline' ? (
+        <pre>bun run dev</pre>
+      ) : (
+        <span>El agente integrado necesita <span className="code">ANTHROPIC_API_KEY</span> en el <span className="code">.env</span> del repo. Sin clave, Claude Code trabaja con las mismas herramientas a través del servidor MCP del lab, y sus propuestas aparecen aquí.</span>
+      )}
+      <span>El repo ya incluye <span className="code">.mcp.json</span>: abre Claude Code en la raíz y aprueba el servidor <b>font-lab</b>. Para apuntar a este proyecto:</span>
+      <pre>{cmd}</pre>
+      <button className="btn sm" style={{ justifySelf: 'start' }} onClick={() => void copyText(cmd, 'Comando')}><Ic.Copy /> Copiar</button>
+      <span>Luego pide, por ejemplo: «Mira el specimen y propón más contraste en Bold».</span>
+    </div>
+  )
+}
+
+export const AgentPanel = () => {
+  const open = useStore((s) => s.agentOpen)
+  const proposals = useStore((s) => s.proposals)
+  const running = useStore((s) => s.agentRunning)
+  const available = useStore((s) => s.agentAvailable)
+  const server = useStore((s) => s.server)
+  const readOnly = useStore((s) => s.readOnly)
+  const log = useStore((s) => s.agentLog)
+  const [goal, setGoal] = useState('')
+  const [role, setRole] = useState('art-director')
+  const [mode, setMode] = useState<AgentMode>('propose')
+  const [showDone, setShowDone] = useState(false)
+  const [roles, setRoles] = useState(ROLES)
+  const logEnd = useRef<HTMLDivElement>(null)
+  const pending = proposals.filter((p) => p.status === 'pending')
+  const done = proposals.filter((p) => p.status !== 'pending')
+
+  useEffect(() => {
+    if (server === 'online' && !readOnly && open) void checkAgent().then((st) => st?.roles?.length && setRoles(st.roles))
+  }, [server, open])
+  useEffect(() => logEnd.current?.scrollIntoView({ block: 'nearest' }), [log.length])
+
+  if (!open)
+    return (
+      <aside className="agent-pane agent-strip" aria-label="Agentes">
+        <button onClick={() => useStore.setState({ agentOpen: true })} title={`Agentes y propuestas (${MOD}J)`}>
+          <Ic.Agent /> Agentes
+          {pending.length > 0 && <span className="badge sev" style={{ background: 'var(--magenta)', color: 'var(--app)' }}>{pending.length}</span>}
+        </button>
+      </aside>
+    )
+
+  const submit = () => {
+    if (!goal.trim()) return
+    void runAgent(goal, mode, role)
+    setGoal('')
+  }
+  const cantRun = server !== 'online' || readOnly || available === false
+  return (
+    <aside className="agent-pane" aria-label="Agentes">
+      <div className="panel-h">
+        <Ic.Agent />
+        <span className="grow">Agentes</span>
+        <span className="muted" style={{ fontWeight: 400, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className={`dot ${running ? 'magenta' : available ? 'cyan' : 'dim'}`} />
+          {running ? 'Trabajando' : server !== 'online' ? 'Sin servidor' : readOnly ? 'Solo lectura' : available === false ? 'Sin clave' : available ? 'Listo' : '…'}
+        </span>
+        <button className="btn sm ghost icon" onClick={() => useStore.setState({ agentOpen: false })} aria-label="Cerrar panel de agentes" title={`Cerrar (${MOD}J)`}><Ic.X /></button>
+      </div>
+      <div className="scroll" style={{ flex: 1 }}>
+        <div className="run-box">
+          <textarea
+            className="field"
+            rows={2}
+            value={goal}
+            disabled={cantRun}
+            placeholder={cantRun ? 'El agente integrado no está disponible (ver abajo).' : 'Objetivo, p. ej. «más legible a 12 px sin perder carácter»'}
+            onChange={(e) => setGoal(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && submit()}
+            aria-label="Objetivo para el agente"
+          />
+          <div className="row">
+            <select className="field" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Rol del agente" disabled={cantRun} style={{ flex: 1, minWidth: 0 }}>
+              {roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+            </select>
+            <div className="seg" role="group" aria-label="Modo del agente">
+              <button aria-pressed={mode === 'propose'} onClick={() => setMode('propose')} title="Crea propuestas que revisas aquí">Proponer</button>
+              <button aria-pressed={mode === 'auto'} onClick={() => setMode('auto')} title="Aplica cambios directamente como nuevas revisiones">Autónomo</button>
+            </div>
+          </div>
+          <div className="row">
+            <span className="muted" style={{ flex: 1 }}>{MOD}↵ para lanzar</span>
+            {running ? (
+              <button className="btn sm" onClick={() => void stopAgent()}><Ic.Pause /> Detener</button>
+            ) : (
+              <button className="btn sm agent" disabled={cantRun || !goal.trim()} onClick={submit}><Ic.Play /> Lanzar</button>
+            )}
+          </div>
+        </div>
+        {readOnly ? (
+          <div className="mcp"><strong style={{ color: 'var(--text)' }}>Solo lectura — demo pública</strong><span>Los agentes y las propuestas no se pueden lanzar ni resolver en este servidor. Puedes ver las propuestas en el lienzo.</span></div>
+        ) : cantRun && <McpHelp reason={server !== 'online' ? 'offline' : 'nokey'} />}
+        {pending.length === 0 && (
+          <div className="empty-state">
+            <b>Sin propuestas pendientes</b>
+            Las propuestas de los agentes (integrado o Claude Code por MCP) llegan aquí con su diff. Puedes verlas en el lienzo antes de aceptar.
+          </div>
+        )}
+        {pending.map((p) => <Card key={p.id} pr={p} />)}
+        {done.length > 0 && (
+          <div style={{ padding: '8px 12px' }}>
+            <button className="btn sm ghost" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}>{showDone ? 'Ocultar' : 'Ver'} resueltas ({done.length})</button>
+          </div>
+        )}
+        {showDone && done.slice(0, 20).map((p) => <Card key={p.id} pr={p} />)}
+        {log.length > 0 && (
+          <>
+            <div className="panel-h" style={{ borderTop: '1px solid var(--line)', fontWeight: 500 }}><span className="grow">Actividad</span><button className="btn sm ghost" onClick={() => useStore.setState({ agentLog: [] })}>Limpiar</button></div>
+            <div className="log" style={{ paddingTop: 8 }}>
+              {log.slice(-30).map((l, i) => <div key={i} className={l.tone === 'error' ? 'e' : undefined} style={{ whiteSpace: 'pre-wrap' }}>{l.text}</div>)}
+              <div ref={logEnd} />
+            </div>
+          </>
+        )}
+      </div>
+    </aside>
+  )
+}

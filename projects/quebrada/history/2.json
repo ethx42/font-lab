@@ -1,0 +1,199 @@
+{
+  "rev": 2,
+  "author": "agent:claude-code",
+  "message": "Pluma ancha a 30°",
+  "at": "2026-12-21T02:18:04.411Z",
+  "project": {
+    "id": "quebrada",
+    "rev": 2,
+    "meta": {
+      "family": "Quebrada",
+      "designer": "",
+      "vendor": "NONE",
+      "version": "1.000",
+      "license": "All rights reserved",
+      "licenseUrl": "",
+      "description": ""
+    },
+    "brief": {
+      "purpose": "Titulares y carteles: blackletter oblicua contemporánea",
+      "useCases": [
+        "ui"
+      ],
+      "personality": [
+        "quebrada",
+        "densa",
+        "dimensional",
+        "de autor"
+      ],
+      "languages": [
+        "es",
+        "en"
+      ],
+      "references": "",
+      "constraints": ""
+    },
+    "axes": [
+      {
+        "tag": "wght",
+        "name": "Weight",
+        "min": 300,
+        "default": 400,
+        "max": 800
+      }
+    ],
+    "masters": [
+      {
+        "id": "light",
+        "name": "Light",
+        "location": {
+          "wght": 300
+        },
+        "params": {
+          "xHeight": 520,
+          "capHeight": 710,
+          "ascender": 750,
+          "descender": -210,
+          "width": 1,
+          "weight": 52,
+          "contrast": 0.6,
+          "stress": 30,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.013,
+          "joinThin": 0.7,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      },
+      {
+        "id": "regular",
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "params": {
+          "xHeight": 520,
+          "capHeight": 710,
+          "ascender": 750,
+          "descender": -210,
+          "width": 1,
+          "weight": 88,
+          "contrast": 0.6,
+          "stress": 30,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.013,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      },
+      {
+        "id": "bold",
+        "name": "Bold",
+        "location": {
+          "wght": 800
+        },
+        "params": {
+          "xHeight": 520,
+          "capHeight": 710,
+          "ascender": 750,
+          "descender": -210,
+          "width": 1.06,
+          "weight": 158,
+          "contrast": 0.6,
+          "stress": 30,
+          "squareness": 0.25,
+          "aperture": 0.5,
+          "overshoot": 0.013,
+          "joinThin": 0.52,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 0,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0
+        }
+      }
+    ],
+    "instances": [
+      {
+        "name": "Light",
+        "location": {
+          "wght": 300
+        },
+        "weightClass": 300
+      },
+      {
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Medium",
+        "location": {
+          "wght": 500
+        },
+        "weightClass": 500
+      },
+      {
+        "name": "SemiBold",
+        "location": {
+          "wght": 600
+        },
+        "weightClass": 600
+      },
+      {
+        "name": "Bold",
+        "location": {
+          "wght": 700
+        },
+        "weightClass": 700
+      },
+      {
+        "name": "ExtraBold",
+        "location": {
+          "wght": 800
+        },
+        "weightClass": 800
+      }
+    ],
+    "charset": "latin-core",
+    "glyphEdits": {},
+    "kerning": {
+      "auto": true,
+      "strength": 1,
+      "manual": {}
+    },
+    "features": {
+      "extra": ""
+    },
+    "updatedAt": "2026-12-21T02:18:04.411Z"
+  }
+}

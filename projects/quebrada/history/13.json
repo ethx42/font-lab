@@ -1,0 +1,170 @@
+{
+  "rev": 13,
+  "author": "agent:art-director",
+  "message": "Color y oblicuidad: más negra, más compacta, 13°",
+  "at": "2026-12-21T02:40:36.797Z",
+  "project": {
+    "id": "quebrada",
+    "rev": 13,
+    "meta": {
+      "family": "Quebrada",
+      "designer": "Font Lab",
+      "vendor": "NONE",
+      "version": "1.000",
+      "license": "All rights reserved",
+      "licenseUrl": "",
+      "description": "Quebrada: fractura de autor para titulares. Pluma ancha a 40°, curvas quebradas en facetas, remates en diamante, contraformas compactas y oblicua de 12°. ss01 Relieve: bisel tallado en cada trazo."
+    },
+    "brief": {
+      "purpose": "Display / titulares",
+      "useCases": [
+        "ui"
+      ],
+      "personality": [
+        "fractura",
+        "quebrada",
+        "oblicua",
+        "tallada"
+      ],
+      "languages": [
+        "es",
+        "en"
+      ],
+      "references": "Fractura pesada y oblicua: trazos quebrados, remates en diamante, contraformas compactas, relieve.",
+      "constraints": ""
+    },
+    "axes": [
+      {
+        "tag": "wght",
+        "name": "Weight",
+        "min": 400,
+        "default": 400,
+        "max": 900
+      }
+    ],
+    "masters": [
+      {
+        "id": "regular",
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "params": {
+          "xHeight": 500,
+          "capHeight": 700,
+          "ascender": 760,
+          "descender": -240,
+          "width": 0.94,
+          "weight": 108,
+          "contrast": 0.7,
+          "stress": 0,
+          "squareness": 0.9,
+          "aperture": 0.5,
+          "overshoot": 0.01,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 13,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0.85
+        }
+      },
+      {
+        "id": "black",
+        "name": "Black",
+        "location": {
+          "wght": 900
+        },
+        "params": {
+          "xHeight": 500,
+          "capHeight": 700,
+          "ascender": 760,
+          "descender": -240,
+          "width": 0.94,
+          "weight": 180,
+          "contrast": 0.74,
+          "stress": 0,
+          "squareness": 0.9,
+          "aperture": 0.5,
+          "overshoot": 0.01,
+          "joinThin": 0.62,
+          "roundComp": 1.06,
+          "terminal": "flat",
+          "terminalCut": 0.6,
+          "serif": "none",
+          "serifLength": 0.5,
+          "serifWeight": 0.8,
+          "slant": 13,
+          "spacing": 1,
+          "construction": "solid",
+          "cutWidth": 0,
+          "stencil": 0,
+          "fracture": 0.85
+        }
+      }
+    ],
+    "instances": [
+      {
+        "name": "Regular",
+        "location": {
+          "wght": 400
+        },
+        "weightClass": 400
+      },
+      {
+        "name": "Medium",
+        "location": {
+          "wght": 500
+        },
+        "weightClass": 500
+      },
+      {
+        "name": "SemiBold",
+        "location": {
+          "wght": 600
+        },
+        "weightClass": 600
+      },
+      {
+        "name": "Bold",
+        "location": {
+          "wght": 700
+        },
+        "weightClass": 700
+      },
+      {
+        "name": "ExtraBold",
+        "location": {
+          "wght": 800
+        },
+        "weightClass": 800
+      },
+      {
+        "name": "Black",
+        "location": {
+          "wght": 900
+        },
+        "weightClass": 900
+      }
+    ],
+    "charset": "latin-es",
+    "glyphEdits": {},
+    "kerning": {
+      "auto": true,
+      "strength": 1,
+      "manual": {}
+    },
+    "features": {
+      "extra": ""
+    },
+    "updatedAt": "2026-12-21T02:40:36.796Z",
+    "library": "fractura"
+  }
+}

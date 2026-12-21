@@ -1,0 +1,238 @@
+import {
+  type Contour, type Pt, type Seg,
+  add, sub, mul, norm, leftNormal, intersect, len, lerp, lerpPt, cross, contourArea, reverseContour, near, rad, dot,
+} from './geometry'
+
+/** Cap at an open stroke end. `angle` = absolute cut-line angle in degrees (0 = horizontal cut, 90 = vertical); omitted = perpendicular. */
+export type Cap = { kind: 'flat'; angle?: number } | { kind: 'round' }
+
+export type SkNode = {
+  p: Pt
+  /** explicit stroke thickness at this node */
+  w?: number
+  /** multiplier on the pen-derived thickness */
+  ws?: number
+  /** tangent discontinuity: offset with a miter instead of a shared normal */
+  corner?: boolean
+}
+
+export type SkSeg = { kind: 'L' } | { kind: 'C'; c1: Pt; c2: Pt }
+
+export type Stroke = {
+  nodes: SkNode[]
+  segs: SkSeg[]
+  closed?: boolean
+  start?: Cap
+  end?: Cap
+  /** how `corner` nodes are joined: miter (default) or an arc on the outer side */
+  join?: 'miter' | 'round'
+}
+
+/** Broad-nib-like thickness model: thick when travelling perpendicular to the stress axis. */
+export type Pen = { V: number; H: number; stress: number }
+
+export const penThickness = (pen: Pen, dir: Pt) => {
+  const phi = Math.atan2(dir.y, dir.x) + rad(pen.stress)
+  const s = Math.sin(phi)
+  return pen.H + (pen.V - pen.H) * s * s
+}
+
+const segFrom = (s: Stroke, i: number) => s.nodes[i].p
+const segTo = (s: Stroke, i: number) => s.nodes[(i + 1) % s.nodes.length].p
+
+const startTangent = (s: Stroke, i: number): Pt => {
+  const g = s.segs[i], a = segFrom(s, i), b = segTo(s, i)
+  if (g.kind === 'L') return norm(sub(b, a))
+  const t = sub(g.c1, a)
+  return norm(len(t) > 1e-6 ? t : sub(len(sub(g.c2, a)) > 1e-6 ? g.c2 : b, a))
+}
+
+const endTangent = (s: Stroke, i: number): Pt => {
+  const g = s.segs[i], a = segFrom(s, i), b = segTo(s, i)
+  if (g.kind === 'L') return norm(sub(b, a))
+  const t = sub(b, g.c2)
+  return norm(len(t) > 1e-6 ? t : sub(b, len(sub(b, g.c1)) > 1e-6 ? g.c1 : a))
+}
+
+type NodeFrame = { inT: Pt; outT: Pt; t: Pt; w: number }
+
+const frames = (s: Stroke, pen: Pen): NodeFrame[] => {
+  const n = s.nodes.length, segCount = s.segs.length
+  return s.nodes.map((node, i) => {
+    const hasIn = s.closed || i > 0
+    const hasOut = s.closed || i < segCount
+    const inT = hasIn ? endTangent(s, (i - 1 + segCount) % segCount) : startTangent(s, i)
+    const outT = hasOut ? startTangent(s, i % segCount) : inT
+    const t = norm(add(inT, outT))
+    const base = node.w ?? penThickness(pen, len(t) > 1e-6 ? t : outT)
+    return { inT, outT: hasOut ? outT : inT, t: len(t) > 1e-6 ? t : outT, w: base * (node.ws ?? 1) }
+  }).slice(0, n)
+}
+
+/** Offset point at a node on side `side` (+1 left, -1 right). */
+const nodeOffset = (s: Stroke, f: NodeFrame[], i: number, side: number): Pt => {
+  const node = s.nodes[i], fr = f[i], d = (fr.w / 2) * side
+  if (!node.corner) return add(node.p, mul(leftNormal(fr.t), d))
+  const a = add(node.p, mul(leftNormal(fr.inT), d))
+  const b = add(node.p, mul(leftNormal(fr.outT), d))
+  const m = intersect(a, fr.inT, b, fr.outT)
+  return m && len(sub(m, node.p)) < Math.abs(d) * 4 ? m : add(node.p, mul(leftNormal(fr.t), d))
+}
+
+/** Tiller–Hanson offset of one skeleton segment with linearly varying distance. */
+const offsetSeg = (s: Stroke, f: NodeFrame[], i: number, side: number, q0: Pt, q3: Pt): Seg => {
+  const g = s.segs[i]
+  if (g.kind === 'L') return { kind: 'L', p0: q0, p1: q3 }
+  const j = (i + 1) % s.nodes.length
+  const p0 = segFrom(s, i), p3 = segTo(s, i)
+  const d0 = (f[i].w / 2) * side, d3 = (f[j].w / 2) * side
+  const d1 = lerp(d0, d3, 1 / 3), d2 = lerp(d0, d3, 2 / 3)
+  const { c1, c2 } = g
+  const e0 = norm(sub(c1, p0)), e1 = norm(sub(c2, c1)), e2 = norm(sub(p3, c2))
+  const safe = (e: Pt, fb: Pt) => (len(e) > 1e-6 ? e : fb)
+  const t0 = f[i].outT, t3 = f[j].inT
+  const E0 = safe(e0, t0), E2 = safe(e2, t3), E1 = safe(e1, norm(add(E0, E2)))
+  const n1 = leftNormal(E1)
+  // offset control-polygon lines
+  const l0a = q0, l0d = sub(add(c1, mul(leftNormal(E0), d1)), add(p0, mul(leftNormal(E0), d0)))
+  const l1a = add(c1, mul(n1, d1)), l1d = sub(add(c2, mul(n1, d2)), add(c1, mul(n1, d1)))
+  const l2a = q3, l2d = sub(add(p3, mul(leftNormal(E2), d3)), add(c2, mul(leftNormal(E2), d2)))
+  const fbDir0 = len(l0d) > 1e-6 ? l0d : t0
+  const fbDir2 = len(l2d) > 1e-6 ? l2d : t3
+  const limit = Math.abs(d0) + Math.abs(d3) + len(sub(p3, p0))
+  const pick = (m: Pt | null, fb: Pt) => (m && len(sub(m, fb)) < limit ? m : fb)
+  const fb1 = add(c1, mul(leftNormal(E0), d1))
+  const fb2 = add(c2, mul(leftNormal(E2), d2))
+  // zero-length handles stay zero-length
+  const q1 = near(c1, p0) ? q0 : pick(len(l1d) > 1e-6 ? intersect(l0a, fbDir0, l1a, l1d) : null, fb1)
+  const q2 = near(c2, p3) ? q3 : pick(len(l1d) > 1e-6 ? intersect(l2a, fbDir2, l1a, l1d) : null, fb2)
+  // keep handles on the forward side of their anchors (avoid loops on tight inner curves)
+  const fwd1 = dot(sub(q1, q0), t0) >= 0 ? q1 : q0
+  const fwd2 = dot(sub(q3, q2), t3) >= 0 ? q2 : q3
+  return { kind: 'C', p0: q0, c1: fwd1, c2: fwd2, p1: q3 }
+}
+
+const shiftStart = (g: Seg, to: Pt): Seg => {
+  if (g.kind === 'L') return { ...g, p0: to }
+  const dlt = sub(to, g.p0)
+  return { ...g, p0: to, c1: add(g.c1, dlt) }
+}
+const shiftEnd = (g: Seg, to: Pt): Seg => {
+  if (g.kind === 'L') return { ...g, p1: to }
+  const dlt = sub(to, g.p1)
+  return { ...g, p1: to, c2: add(g.c2, dlt) }
+}
+
+/** Move an offset endpoint along the stroke tangent so it lands on the cut line through the skeleton end. */
+const cutPoint = (p: Pt, off: Pt, tangent: Pt, angle: number): Pt => {
+  const dir = { x: Math.cos(rad(angle)), y: Math.sin(rad(angle)) }
+  if (Math.abs(cross(dir, tangent)) < 0.15) return off // cut nearly parallel to stroke: ignore
+  return intersect(off, tangent, p, dir) ?? off
+}
+
+const KAPPA = 0.5523
+
+const roundCap = (center: Pt, from: Pt, to: Pt, dir: Pt): Seg[] => {
+  // semicircle from `from` to `to` bulging along `dir`
+  const r = len(sub(from, center))
+  const tip = add(center, mul(dir, r))
+  const a = norm(sub(from, center)), b = norm(sub(to, center))
+  return [
+    { kind: 'C', p0: from, c1: add(from, mul(dir, r * KAPPA)), c2: add(tip, mul(a, r * KAPPA)), p1: tip },
+    { kind: 'C', p0: tip, c1: add(tip, mul(b, r * KAPPA)), c2: add(to, mul(dir, r * KAPPA)), p1: to },
+  ]
+}
+
+/** One cubic arc around c from a to b (the short way; spans here stay under ~120°). */
+const joinArc = (c: Pt, a: Pt, b: Pt): Seg => {
+  const u = sub(a, c), v = sub(b, c), k = (4 / 3) * Math.tan(Math.atan2(cross(u, v), dot(u, v)) / 4)
+  return { kind: 'C', p0: a, c1: add(a, mul(leftNormal(u), k)), c2: sub(b, mul(leftNormal(v), k)), p1: b }
+}
+
+const capSegs = (cap: Cap | undefined, center: Pt, from: Pt, to: Pt, outward: Pt): Seg[] =>
+  cap?.kind === 'round' ? roundCap(center, from, to, outward) : [{ kind: 'L', p0: from, p1: to }]
+
+const orient = (c: Contour, outer: boolean): Contour => {
+  const a = contourArea(c)
+  // TrueType convention: outer contours clockwise (negative area, y-up)
+  return (outer ? a > 0 : a < 0) ? reverseContour(c) : c
+}
+
+export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
+  const f = frames(s, pen)
+  const n = s.nodes.length
+  const segIdx = s.segs.map((_, i) => i)
+  // outer side of a round-joined corner: the incoming and outgoing offsets stay apart, linked by an arc around the node
+  const rj = (i: number, sd: number) => s.join === 'round' && !!s.nodes[i].corner && (s.closed || (i > 0 && i < s.segs.length)) && sd * cross(f[i].inT, f[i].outT) < 0
+  const at = (i: number, sd: number, t: Pt) => add(s.nodes[i].p, mul(leftNormal(t), (f[i].w / 2) * sd))
+  const side = (sd: number) => {
+    const offs = s.nodes.map((_, i) => nodeOffset(s, f, i, sd))
+    return segIdx.flatMap((i) => {
+      const j = (i + 1) % n
+      const g = offsetSeg(s, f, i, sd, rj(i, sd) ? at(i, sd, f[i].outT) : offs[i], rj(j, sd) ? at(j, sd, f[j].inT) : offs[j])
+      return rj(j, sd) ? [g, joinArc(s.nodes[j].p, g.p1, at(j, sd, f[j].outT))] : [g]
+    })
+  }
+  const left = side(1)
+  const right = side(-1)
+
+  if (s.closed) {
+    const contours = [left, right].map((c) => ({ c, a: Math.abs(contourArea(c)) }))
+    const [outer, inner] = contours[0].a >= contours[1].a ? [contours[0].c, contours[1].c] : [contours[1].c, contours[0].c]
+    return [orient(outer, true), orient(inner, false)]
+  }
+
+  const lastL = left.length - 1, lastR = right.length - 1
+  const pStart = s.nodes[0].p, pEnd = s.nodes[s.segs.length].p
+  const tStart = f[0].outT, tEnd = f[s.segs.length].inT
+  // apply angled cuts
+  if (s.start?.kind === 'flat' && s.start.angle !== undefined) {
+    const a = s.start.angle
+    left[0] = shiftStart(left[0], cutPoint(pStart, left[0].p0, tStart, a))
+    right[0] = shiftStart(right[0], cutPoint(pStart, right[0].p0, tStart, a))
+  }
+  if (s.end?.kind === 'flat' && s.end.angle !== undefined) {
+    const a = s.end.angle
+    left[lastL] = shiftEnd(left[lastL], cutPoint(pEnd, left[lastL].p1, tEnd, a))
+    right[lastR] = shiftEnd(right[lastR], cutPoint(pEnd, right[lastR].p1, tEnd, a))
+  }
+  const rightRev = reverseContour(right)
+  const endCap = capSegs(s.end, pEnd, left[lastL].p1, right[lastR].p1, tEnd)
+  const startCap = capSegs(s.start, pStart, right[0].p0, left[0].p0, mul(tStart, -1))
+  return [orient([...left, ...endCap, ...rightRev, ...startCap], true)]
+}
+
+type Bez = [Pt, Pt, Pt, Pt]
+const split = ([p0, c1, c2, p3]: Bez, t: number): [Bez, Bez] => {
+  const a = lerpPt(p0, c1, t), b = lerpPt(c1, c2, t), c = lerpPt(c2, p3, t), d = lerpPt(a, b, t), e = lerpPt(b, c, t), m = lerpPt(d, e, t)
+  return [[p0, a, d, m], [m, e, c, p3]]
+}
+/** Parameter at arc length s from the start, and the total length (polyline of 32 samples). */
+const arcParam = (q: Bez, s: number) => {
+  const pts = Array.from({ length: 33 }, (_, i) => split(q, i / 32)[0][3])
+  const cum = pts.reduce<number[]>((acc, p, i) => [...acc, i ? acc[i - 1] + len(sub(p, pts[i - 1])) : 0], [])
+  const i = Math.max(1, cum.findIndex((x) => x >= s))
+  return { t: Math.min(1, (i - 1 + (s - cum[i - 1]) / Math.max(1e-9, cum[i] - cum[i - 1])) / 32), total: cum[32] }
+}
+const bezOf = (s: Stroke, i: number): Bez => {
+  const g = s.segs[i], a = s.nodes[i].p, b = s.nodes[i + 1].p
+  return g.kind === 'C' ? [a, g.c1, g.c2, b] : [a, lerpPt(a, b, 1 / 3), lerpPt(a, b, 2 / 3), b]
+}
+
+/** Shorten an open stroke by arc length a at its start and b at its end (each capped at 45% of its segment); topology is kept. */
+export const trimStroke = (s: Stroke, a: number, b: number): Stroke => {
+  const nodes = s.nodes.map((nd) => ({ ...nd })), segs = s.segs.map((g) => ({ ...g }))
+  const out: Stroke = { ...s, nodes, segs }
+  const cut = (i: number, d: number, fromEnd: boolean) => {
+    if (d <= 0) return
+    const q = bezOf(out, i), r: Bez = fromEnd ? [q[3], q[2], q[1], q[0]] : q
+    const { t } = arcParam(r, Math.min(d, 0.45 * arcParam(r, 0).total))
+    const [, keep] = split(r, t), k: Bez = fromEnd ? [keep[3], keep[2], keep[1], keep[0]] : keep
+    nodes[i].p = k[0]
+    nodes[i + 1].p = k[3]
+    if (segs[i].kind === 'C') segs[i] = { kind: 'C', c1: k[1], c2: k[2] }
+  }
+  cut(0, a, false)
+  cut(segs.length - 1, b, true)
+  return out
+}

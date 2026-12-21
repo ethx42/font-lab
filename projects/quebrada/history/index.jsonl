@@ -1,0 +1,17 @@
+{"rev":0,"author":"designer","message":"Created","at":"2026-12-21T02:17:42.222Z"}
+{"rev":1,"author":"agent:claude-code","message":"Brief","at":"2026-12-21T02:17:49.350Z"}
+{"rev":2,"author":"agent:claude-code","message":"Pluma ancha a 30°","at":"2026-12-21T02:18:04.411Z"}
+{"rev":3,"author":"agent:claude-code","message":"Masa","at":"2026-12-21T02:18:10.417Z"}
+{"rev":4,"author":"agent:claude-code","message":"Quiebre","at":"2026-12-21T02:18:16.427Z"}
+{"rev":5,"author":"agent:claude-code","message":"Remates cortados","at":"2026-12-21T02:18:22.439Z"}
+{"rev":6,"author":"agent:claude-code","message":"Oblicua","at":"2026-12-21T02:18:28.447Z"}
+{"rev":7,"author":"agent:claude-code","message":"Compacta","at":"2026-12-21T02:18:34.457Z"}
+{"rev":8,"author":"agent:drafter","message":"Fractura: biblioteca de pluma quebrada (n o H), ejes wght 400–900","at":"2026-12-21T02:19:38.320Z"}
+{"rev":9,"author":"designer","message":"Serifas → slab (todos los masters)","at":"2026-12-21T02:22:13.553Z"}
+{"rev":10,"author":"designer","message":"Serifas → none (todos los masters)","at":"2026-12-21T02:22:15.142Z"}
+{"rev":11,"author":"agent:engineer","message":"Fractura: param explícito en los masters (0 = facetas suaves)","at":"2026-12-21T02:39:35.833Z"}
+{"rev":12,"author":"agent:art-director","message":"Quiebre de textura: fractura 0 → 0.85","at":"2026-12-21T02:40:02.981Z"}
+{"rev":13,"author":"agent:art-director","message":"Color y oblicuidad: más negra, más compacta, 13°","at":"2026-12-21T02:40:36.797Z"}
+{"rev":14,"author":"agent:spacer","message":"Ritmo: textura más cerrada y pares de kerning","at":"2026-12-21T02:41:15.054Z"}
+{"rev":15,"author":"agent:engineer","message":"Ingeniería: ss01 «Relieve» y cobertura española","at":"2026-12-21T02:44:00.340Z"}
+{"rev":16,"author":"designer","message":"Fractura → 0.85 (Regular)","at":"2026-12-21T02:56:51.197Z"}

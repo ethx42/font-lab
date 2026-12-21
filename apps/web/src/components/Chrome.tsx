@@ -1,0 +1,136 @@
+import { useStore, MODES } from '../lib/store'
+import { reconnect, resolveConflict, saveNow } from '../lib/persistence'
+import { diffProjects } from '../lib/proposals'
+import { MOD } from '../lib/hooks'
+import * as Ic from './Icons'
+
+export const Banner = () => {
+  const server = useStore((s) => s.server)
+  const booted = useStore((s) => s.booted)
+  const conflict = useStore((s) => s.conflict)
+  const project = useStore((s) => s.project)
+  if (conflict) {
+    const n = diffProjects(project, conflict.remote).length
+    return (
+      <div className="banner conflict" role="alert">
+        <span className="dot magenta" />
+        <span className="grow">
+          {conflict.reason === '409'
+            ? `El servidor tiene una versión más nueva (rev ${conflict.remote.rev}) que no incluye tus últimos cambios.`
+            : `${conflict.author || 'Un agente'} guardó la rev ${conflict.remote.rev} mientras editabas.`}{' '}
+          {n} diferencia{n === 1 ? '' : 's'} con tu copia.
+        </span>
+        <button className="btn" onClick={() => void resolveConflict('theirs')}>Usar la del servidor</button>
+        <button className="btn primary" onClick={() => void resolveConflict('mine')}>Mantener la mía</button>
+      </div>
+    )
+  }
+  if (booted && server === 'offline')
+    return (
+      <div className="banner offline" role="status">
+        <span className="dot" />
+        <span className="grow">
+          Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor (<span className="code">bun run dev</span>).
+        </span>
+        <button className="btn" onClick={() => void reconnect()}>Reintentar</button>
+      </div>
+    )
+  return null
+}
+
+export const StatusBar = () => {
+  const mode = useStore((s) => s.mode)
+  const server = useStore((s) => s.server)
+  const events = useStore((s) => s.events)
+  const dirty = useStore((s) => s.dirty)
+  const saving = useStore((s) => s.saving)
+  const saveError = useStore((s) => s.saveError)
+  const readOnly = useStore((s) => s.readOnly)
+  const rev = useStore((s) => s.serverRev)
+  const dragging = useStore((s) => !!s.gestureStart)
+  const hints: Record<string, string> = {
+    tester: `1–6 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
+    glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',
+    glyph: `Arrastra nodos del esqueleto · Espacio+arrastrar mueve · ${MOD}+/− zoom · ${MOD}0 encajar · [ ] glifo`,
+    rhythm: 'Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo',
+    variations: 'Clic elige (hasta 2) · ↵ adopta · R nueva tirada · I interpola · B cruza',
+    release: 'QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS',
+  }
+  const save =
+    server === 'offline' ? 'Guardado en este navegador'
+    : readOnly ? (dirty ? 'Solo lectura · cambios sólo en este navegador' : `Solo lectura · rev ${rev}`)
+    : saveError ? `Error al guardar: ${saveError}`
+    : saving ? 'Guardando…'
+    : dragging ? 'Editando…'
+    : dirty ? 'Cambios sin guardar'
+    : `Guardado · rev ${rev}`
+  return (
+    <footer className="statusbar">
+      <span className="grow">{hints[mode]}</span>
+      <span style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
+      {dirty && server === 'online' && !readOnly && !saving && (
+        <button className="btn sm ghost" onClick={() => void saveNow()} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
+      )}
+      <span title={events ? 'Recibiendo cambios en vivo (SSE)' : 'Sin canal de eventos'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span className={`dot ${server === 'online' ? (events ? 'cyan' : 'yellow') : server === 'offline' ? 'yellow' : 'dim'}`} />
+        {server === 'online' ? (events ? 'En vivo' : 'Servidor') : server === 'offline' ? 'Local' : 'Conectando'}
+      </span>
+    </footer>
+  )
+}
+
+export const Toasts = () => {
+  const toasts = useStore((s) => s.toasts)
+  const dismiss = useStore((s) => s.dismissToast)
+  return (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast ${t.tone ?? ''}`}>
+          <span className="grow">{t.text}</span>
+          {t.action && (
+            <button className="btn sm" onClick={() => (t.action!.run(), dismiss(t.id))}>{t.action.label}</button>
+          )}
+          <button className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export const ModeBar = ({ right }: { right?: React.ReactNode }) => {
+  const mode = useStore((s) => s.mode)
+  const setMode = useStore((s) => s.setMode)
+  return (
+    <div className="modebar">
+      <nav className="modes" aria-label="Modos del lienzo">
+        {MODES.map((m) => (
+          <button key={m.id} aria-current={mode === m.id ? 'page' : undefined} onClick={() => setMode(m.id)} title={`${m.label} (${m.key})`}>
+            {m.label}
+            <span className="k">{m.key}</span>
+          </button>
+        ))}
+      </nav>
+      <div style={{ flex: 1 }} />
+      {right}
+    </div>
+  )
+}
+
+export const HelpSheet = () => {
+  const open = useStore((s) => s.helpOpen)
+  if (!open) return null
+  const rows: [string, string][][] = [
+    [[`${MOD}K`, 'Paleta de comandos'], ['1 – 6', 'Cambiar de modo'], ['/', 'Buscar glifo'], ['[  ]', 'Glifo anterior / siguiente'], [`${MOD}Z  ⇧${MOD}Z`, 'Deshacer / rehacer'], [`${MOD}S`, 'Guardar ahora'], [`${MOD}B`, 'Panel de glifos'], [`${MOD}J`, 'Panel de agentes'], ['?', 'Esta ayuda']],
+    [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar']],
+  ]
+  return (
+    <div className="overlay" onMouseDown={() => useStore.setState({ helpOpen: false })}>
+      <div className="palette help" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Atajos de teclado">
+        <h4>General</h4>
+        {rows[0].map(([k, v]) => <div className="hk" key={v}><span>{v}</span><span className="kbd">{k}</span></div>)}
+        <h4>Lienzo</h4>
+        {rows[1].map(([k, v]) => <div className="hk" key={v}><span>{v}</span><span className="kbd">{k}</span></div>)}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,86 @@
+import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createAgents } from './agent'
+import { createLab } from './lab'
+
+// A local stand-in for POST /v1/messages (streaming): never reaches the real API.
+type Block = { type: 'tool_use'; name: string; input: object } | { type: 'text'; text: string }
+const propose = (rationale: string): Block => ({ type: 'tool_use', name: 'propose_params', input: { master: 'regular', params: { weight: 96 }, rationale } })
+// one entry per assistant turn; a turn may hold several blocks
+const script: Block[][] = [
+  [propose('before looking')],
+  [{ type: 'tool_use', name: 'render_specimen', input: { text: 'noon', size: 48 } }, propose('same turn as the render')],
+  [propose('stems read light in the render')],
+  [{ type: 'text', text: 'Done: proposed a heavier regular.' }],
+]
+const requests: { headers: Headers; body: { messages: { role: string; content: unknown }[]; fallbacks?: string; tools: { name: string }[] } }[] = []
+
+const sse = (blocks: Block[], turn: number) => {
+  const ev = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`
+  const content = blocks.flatMap((block, index) => [
+    ev('content_block_start', { index, content_block: block.type === 'text' ? { type: 'text', text: '' } : { type: 'tool_use', id: `toolu_${turn}_${index}`, name: block.name, input: {} } }),
+    ev('content_block_delta', { index, delta: block.type === 'text' ? { type: 'text_delta', text: block.text } : { type: 'input_json_delta', partial_json: JSON.stringify(block.input) } }),
+    ev('content_block_stop', { index }),
+  ])
+  return [
+    ev('message_start', { message: { id: `msg_${turn}`, type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }),
+    ...content,
+    ev('message_delta', { delta: { stop_reason: blocks.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } }),
+    ev('message_stop', {}),
+  ].join('')
+}
+
+let mock: ReturnType<typeof Bun.serve>
+let root: string
+let lab: ReturnType<typeof createLab>
+
+beforeAll(async () => {
+  mock = Bun.serve({
+    port: 0,
+    fetch: async (req) => {
+      requests.push({ headers: req.headers, body: await req.json() })
+      return new Response(sse(script[requests.length - 1], requests.length), { headers: { 'content-type': 'text/event-stream' } })
+    },
+  })
+  process.env.ANTHROPIC_BASE_URL = `http://localhost:${mock.port}`
+  root = await mkdtemp(join(tmpdir(), 'fontlab-agent-'))
+  lab = createLab({ root })
+  await lab.store.create('Lab Sans', 'demo')
+})
+
+afterAll(async () => {
+  mock.stop(true)
+  lab.stop()
+  await rm(root, { recursive: true, force: true })
+})
+
+test('agent loop: look-first gate, image tool results, proposal authored by the role', async () => {
+  const agents = createAgents(lab, { key: async () => 'test-key' })
+  const run = await agents.start({ projectId: 'demo', goal: 'Make the regular a bit heavier', role: 'explorer' })
+  for (let i = 0; i < 100 && agents.get(run.id).status === 'running'; i++) await Bun.sleep(50)
+  const done = agents.get(run.id)
+  expect(done.status).toBe('done')
+  expect(done.summary).toContain('heavier regular')
+  expect(requests).toHaveLength(4)
+  expect(requests[0].body.fallbacks).toBe('default')
+  expect(requests[0].headers.get('anthropic-beta')).toContain('server-side-fallback-2026-07-01')
+  expect(requests[0].body.tools.map((t) => t.name)).toContain('generate_variations')
+
+  const results = (i: number) => requests[i].body.messages.at(-1)!.content as { type: string; is_error?: boolean; content: unknown }[]
+  expect(results(1)[0].is_error).toBe(true) // propose before looking is refused
+  expect((results(2)[0].content as { type: string }[]).map((c) => c.type)).toEqual(['text', 'image'])
+  expect(results(2)[1].is_error).toBe(true) // render + propose in one turn: the image was not seen yet
+  expect(results(3)[0].is_error).toBeUndefined()
+
+  const proposals = await lab.store.proposals('demo')
+  expect(proposals).toHaveLength(1)
+  expect(proposals[0]).toMatchObject({ author: 'agent:explorer', status: 'open' })
+  expect((await lab.store.get('demo')).rev).toBe(0) // propose mode: nothing applied
+})
+
+test('agent run without a key is a clear 503', async () => {
+  const agents = createAgents(lab, { key: async () => undefined })
+  await expect(agents.start({ projectId: 'demo', goal: 'x' })).rejects.toMatchObject({ status: 503 })
+})

@@ -1,0 +1,240 @@
+import Anthropic from '@anthropic-ai/sdk'
+import { z } from 'zod'
+import { PARAM_SPECS } from '@lab/engine'
+import { MODEL, anthropicKey } from './config'
+import { HttpError, badRequest } from './errors'
+import type { Lab } from './lab'
+import { TOOL_SPECS, type ToolName } from './specs'
+import { runTool, type Mode } from './tools'
+
+type BetaMessageParam = Anthropic.Beta.Messages.BetaMessageParam
+type BetaTool = Anthropic.Beta.Messages.BetaTool
+type BetaToolResult = Anthropic.Beta.Messages.BetaToolResultBlockParam
+
+const READ: ToolName[] = ['get_project', 'render_specimen', 'list_history', 'list_proposals']
+
+/** Foundry stages (design doc table). Each role gets a mission and the tools of its stage. */
+export const ROLES = {
+  'art-director': {
+    label: 'Director de arte',
+    mission: 'Translate the brief into the family DNA. Read the brief (set it if the goal provides one), study the current renders, then propose master params that express the brief, judged on the control glyphs (n o H O a e). Propose per master; keep weight progression light → bold coherent.',
+    tools: [...READ, 'set_brief', 'propose_params', 'generate_variations'],
+  },
+  explorer: {
+    label: 'Explorador',
+    mission: 'Explore the design space around the current direction. Generate variations, compare them visually against the current master and the brief, and propose the one or two strongest directions (adopt via propose_params, explaining what the contact sheet showed).',
+    tools: [...READ, 'generate_variations', 'propose_params'],
+  },
+  drafter: {
+    label: 'Dibujante',
+    mission: 'Refine individual glyphs with per-glyph edits (param deltas, skeleton nudges, sidebearing deltas) for optical corrections. Render the glyph in context (e.g. "nnXnn ooXoo") before and after each proposal.',
+    tools: [...READ, 'set_glyph_edit', 'run_checks'],
+  },
+  spacer: {
+    label: 'Espaciador / Kerner',
+    mission: 'Even out rhythm: inspect spacing strings (nnonoo, HHOHOO, words) and problem pairs, then propose sidebearing deltas (set_glyph_edit lsb/rsb) and manual kerning. Kerning values stay modest (well under 40% of the advance).',
+    tools: [...READ, 'set_glyph_edit', 'set_kerning', 'run_checks'],
+  },
+  engineer: {
+    label: 'Ingeniero',
+    mission: 'Prepare a production release: correct metadata (family, designer, vendor ID, version, license), OpenType features where useful, then build the release and report the files and the generated CSS.',
+    tools: [...READ, 'set_meta', 'set_features', 'build_release'],
+  },
+  qa: {
+    label: 'Auditor QA',
+    mission: 'Audit release readiness: run the lab checks and QA (OTS + Font Bakery universal), look at a specimen, and report blocking issues (FAIL) first with concrete fixes. Do not change the design yourself.',
+    tools: [...READ, 'run_checks', 'build_release', 'run_qa'],
+  },
+} satisfies Record<string, { label: string; mission: string; tools: ToolName[] }>
+
+export type Role = keyof typeof ROLES
+const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'set_kerning'])
+const LOOK_TOOLS = new Set<string>(['render_specimen', 'generate_variations'])
+const MAX_TURNS = 40
+const MAX_TEXT = 20_000
+
+const paramTable = PARAM_SPECS.map((s) => `- ${s.key} [${s.group}; ${s.options ? s.options.join(' | ') : `${s.min}..${s.max}`}${s.interpolable ? '' : '; family-wide'}]: ${s.hint}`).join('\n')
+
+const systemPrompt = (role: Role) => `You are the ${ROLES[role].label} (${role}) in Font Lab, a type foundry lab where a human type designer keeps authorship and agents accelerate foundry work.
+
+How fonts are made here
+- Letters are parametric skeletons expanded into strokes; nobody draws Béziers by hand. You shape the font through: master params (the DNA, per master along the wght axis), per-glyph edits (param deltas, skeleton nudges, sidebearing deltas), kerning, metadata and OpenType features.
+- Masters sit on the weight axis (typically light / regular / bold); every instance interpolates between them, so params must stay coherent across masters.
+- Discrete params (terminal, serif) are family-wide because they change outline topology.
+- Not every param applies to every library: deco ignores serif, stress, joinThin and terminalCut (and its monoline Sigilo construction also contrast, squareness, aperture, roundComp, cutWidth, stencil); elastic only reads proportions, weight, width, slant and spacing. propose_params warns when a change has no effect.
+
+Params (key [group; range]: meaning)
+${paramTable}
+
+Working rules
+1. Look before you judge. Call render_specimen (or generate_variations) and study the image before proposing any change to shapes, spacing or kerning. Never assess letterforms from numbers alone. After proposing, render the proposal with render_specimen {"proposalId": ...} and check it does what you intended; withdraw nothing silently, say so if it did not work.
+2. Changes are proposals. Unless the run is in auto mode, mutating tools create proposals the designer accepts or rejects. Make few, well-argued proposals; every rationale cites what you saw in the renders and how it serves the brief.
+3. Prefer small, coherent moves within the param ranges over many simultaneous changes.
+4. Build on the designer's existing direction and brief rather than replacing it.
+5. End with a concise report in the language of the goal: what you looked at, what you saw, what you proposed (with proposal ids), and what the designer should check.
+
+Your stage
+${ROLES[role].mission}`
+
+const toolDefs = (role: Role): BetaTool[] =>
+  ROLES[role].tools.map((name) => {
+    const { $schema: _, ...schema } = z.toJSONSchema(TOOL_SPECS[name].input) as Record<string, unknown>
+    return { name, description: TOOL_SPECS[name].description, input_schema: schema as BetaTool['input_schema'], eager_input_streaming: true }
+  })
+
+type RunStatus = 'running' | 'done' | 'error' | 'stopped'
+type Run = {
+  id: string
+  projectId: string
+  role: Role
+  mode: Mode
+  goal: string
+  status: RunStatus
+  startedAt: string
+  endedAt?: string
+  summary?: string
+  error?: string
+  log: { event: string; data: unknown }[]
+  controller: AbortController
+}
+
+export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | undefined> } = {}) => {
+  const key = opts.key ?? anthropicKey
+  const runs = new Map<string, Run>()
+  const view = ({ controller: _, log, ...r }: Run) => ({ ...r, events: log.length })
+
+  const emit = (run: Run, event: string, data: Record<string, unknown> = {}) => {
+    const payload = { runId: run.id, projectId: run.projectId, role: run.role, ...data }
+    run.log.push({ event, data: payload })
+    lab.bus.emit(event, payload)
+  }
+
+  const finish = (run: Run, status: RunStatus, extra: Partial<Run> = {}) => {
+    Object.assign(run, { status, endedAt: new Date().toISOString() }, extra)
+    emit(run, status === 'done' ? 'agent:done' : status === 'stopped' ? 'agent:stopped' : 'agent:error', { status, summary: run.summary, error: run.error })
+  }
+
+  const execute = async (run: Run, use: Anthropic.Beta.Messages.BetaToolUseBlock, looked: boolean): Promise<BetaToolResult> => {
+    const err = (text: string): BetaToolResult => ({ type: 'tool_result', tool_use_id: use.id, is_error: true, content: text })
+    if (!ROLES[run.role].tools.includes(use.name as ToolName)) return err(`Tool ${use.name} is not available to the ${run.role} role.`)
+    if (SHAPE_TOOLS.has(use.name) && !looked) return err('Look first: call render_specimen (or generate_variations) and study the image before proposing shape, spacing or kerning changes.')
+    emit(run, 'agent:tool', { tool: use.name, input: use.input })
+    try {
+      const r = await runTool({ lab, projectId: run.projectId, mode: run.mode, author: `agent:${run.role}` }, use.name, use.input)
+      const text = r.text.length > MAX_TEXT ? `${r.text.slice(0, MAX_TEXT)}\n…(truncated)` : r.text
+      emit(run, 'agent:tool_result', { tool: use.name, ok: true, text: text.slice(0, 600), images: r.images?.length ?? 0, data: (r.data as { proposalId?: string })?.proposalId ? r.data : undefined })
+      return {
+        type: 'tool_result',
+        tool_use_id: use.id,
+        content: [{ type: 'text', text }, ...(r.images ?? []).map((i) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: i.mimeType, data: i.data } }))],
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e)
+      emit(run, 'agent:tool_result', { tool: use.name, ok: false, text: message.slice(0, 600) })
+      return err(message)
+    }
+  }
+
+  const loop = async (run: Run, client: Anthropic) => {
+    const system = systemPrompt(run.role)
+    const tools = toolDefs(run.role)
+    const messages: BetaMessageParam[] = [
+      { role: 'user', content: `Project id: ${run.projectId}\nMode: ${run.mode === 'auto' ? 'auto (changes apply immediately as new revisions)' : 'propose (changes become proposals for the designer)'}\n\nGoal: ${run.goal}` },
+    ]
+    let looked = false
+    let retries = 0
+    for (let turn = 0; turn < MAX_TURNS; turn++) {
+      if (run.controller.signal.aborted) return finish(run, 'stopped')
+      const stream = client.beta.messages.stream(
+        {
+          model: MODEL,
+          max_tokens: 32_000,
+          system,
+          tools,
+          messages,
+          thinking: { type: 'adaptive', display: 'summarized' },
+          output_config: { effort: 'high' },
+          cache_control: { type: 'ephemeral' },
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+        },
+        { signal: run.controller.signal },
+      )
+      stream.on('text', (delta) => emit(run, 'agent:text', { delta }))
+      stream.on('thinking', (delta) => emit(run, 'agent:thinking', { delta }))
+      let msg: Anthropic.Beta.Messages.BetaMessage
+      try {
+        msg = await stream.finalMessage()
+        retries = 0
+      } catch (e) {
+        // unparseable eager tool input or a dropped connection: re-issue the turn; API errors end the run
+        if (run.controller.signal.aborted) return finish(run, 'stopped')
+        if (e instanceof Anthropic.APIError || retries++ >= 2) throw e
+        continue
+      }
+      messages.push({ role: 'assistant', content: msg.content })
+      const text = msg.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim()
+      if (text) run.summary = text
+      if (msg.stop_reason === 'refusal') return finish(run, 'error', { error: `The model declined (${msg.stop_details?.category ?? 'policy'}).` })
+      const uses = msg.content.filter((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === 'tool_use')
+      if (msg.stop_reason === 'pause_turn') continue
+      if (!uses.length) return finish(run, 'done')
+      if (msg.stop_reason === 'max_tokens') return finish(run, 'error', { error: 'Tool input truncated at max_tokens.' })
+      // the gate opens only after the model has seen a render in a previous turn
+      const results: BetaToolResult[] = []
+      for (const use of uses) results.push(await execute(run, use, looked))
+      if (uses.some((u, i) => LOOK_TOOLS.has(u.name) && !results[i].is_error)) looked = true
+      messages.push({ role: 'user', content: results })
+    }
+    finish(run, 'error', { error: `Stopped after ${MAX_TURNS} turns.` })
+  }
+
+  const start = async (body: { projectId?: string; goal?: string; mode?: string; role?: string }) => {
+    const apiKey = await key()
+    if (!apiKey)
+      throw new HttpError(503, 'In-app agent unavailable: ANTHROPIC_API_KEY is not set in this repo\'s .env (copy .env.example). Everything else works, and Claude Code can drive the lab through the MCP server without a key.')
+    if (!body.projectId || !body.goal?.trim()) throw badRequest('projectId and goal are required')
+    await lab.store.get(body.projectId)
+    const role: Role = body.role && body.role in ROLES ? (body.role as Role) : 'art-director'
+    const run: Run = {
+      id: crypto.randomUUID().slice(0, 12),
+      projectId: body.projectId,
+      role,
+      mode: body.mode === 'auto' ? 'auto' : 'propose',
+      goal: body.goal.trim(),
+      status: 'running',
+      startedAt: new Date().toISOString(),
+      log: [],
+      controller: new AbortController(),
+    }
+    runs.set(run.id, run)
+    emit(run, 'agent:start', { mode: run.mode, goal: run.goal, model: MODEL })
+    void loop(run, new Anthropic({ apiKey })).catch((e) =>
+      run.controller.signal.aborted ? finish(run, 'stopped') : finish(run, 'error', { error: e instanceof Anthropic.APIError ? `Anthropic API ${e.status}: ${e.message}` : String(e) }),
+    )
+    return view(run)
+  }
+
+  const get = (id: string) => {
+    const run = runs.get(id)
+    if (!run) throw new HttpError(404, `agent run "${id}" not found`)
+    return run
+  }
+
+  return {
+    start,
+    status: async () => ({ available: !!(await key()), model: MODEL, roles: Object.entries(ROLES).map(([id, r]) => ({ id, label: r.label, tools: r.tools })) }),
+    list: () => [...runs.values()].map(view).reverse(),
+    get: (id: string) => {
+      const run = get(id)
+      return { ...view(run), log: run.log }
+    },
+    stop: (id: string) => {
+      const run = get(id)
+      run.controller.abort()
+      return view(run)
+    },
+  }
+}
+
+export type Agents = ReturnType<typeof createAgents>
