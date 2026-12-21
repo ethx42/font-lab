@@ -1,8 +1,8 @@
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { GlyphCategory } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
-import { glyphDef, type FontView } from '../lib/engine'
+import { glyphDef, hasInk, type FontView } from '../lib/engine'
 import { GlyphIcon } from './EngineText'
 
 export const CATEGORY_LABEL: Record<GlyphCategory, string> = {
@@ -46,6 +46,17 @@ const Cell = memo(function Cell({ font, name, current, edited }: { font: FontVie
   )
 })
 
+/** After mounting, cells whose glyph is not built yet turn real 24 at a time, each step a background render that yields between
+ * cells: rendering every thumbnail at once was one 1.2 s task when espina's page loaded. */
+export const useReveal = (font: FontView, names: string[]) => {
+  const [n, setN] = useState(() => (names.every(font.built) ? Infinity : 0))
+  useEffect(() => {
+    if (n < names.length) startTransition(() => setN(n + 24))
+  }, [n, names.length])
+  return (i: number, name: string) => i < n || font.built(name)
+}
+export const CellSkel = () => <span className="cell-skel" aria-hidden="true"><span className="skel" /></span>
+
 /** Glyphs with ink, counted in 8 ms slices once the cells have built them; counting in the render forced every build into one
  * task (1.25 s per weight or parameter step for espina). Null until the first count. */
 const useDrawn = (font: FontView, names: string[]) => {
@@ -55,7 +66,7 @@ const useDrawn = (font: FontView, names: string[]) => {
     let t: ReturnType<typeof setTimeout>
     const step = () => {
       const t0 = performance.now()
-      while (i < names.length && performance.now() - t0 < 8) n += (font.glyph(names[i++])?.contours.length ?? 0) > 0 ? 1 : 0
+      while (i < names.length && performance.now() - t0 < 8) n += hasInk(font.glyph(names[i++])) ? 1 : 0
       if (i < names.length) t = setTimeout(step)
       else setDrawn(n)
     }
@@ -76,6 +87,9 @@ export const GlyphRail = () => {
   const glyphNames = useMemo(() => font.names.filter((n) => n !== '.notdef' && glyphDef(n, font.project.library)?.category !== 'space'), [font])
   const total = glyphNames.length
   const drawn = useDrawn(font, glyphNames)
+  const shown = useMemo(() => groups.flatMap((g) => g.names), [groups])
+  const real = useReveal(font, shown)
+  let i = 0
   return (
     <aside className="rail" aria-label="Glifos">
       <div className="rail-head">
@@ -108,9 +122,7 @@ export const GlyphRail = () => {
             </button>
             {!closed[cat] && (
               <div className="glyph-list">
-                {names.map((n) => (
-                  <Cell key={n} font={font} name={n} current={n === glyph} edited={!!edits[n]} />
-                ))}
+                {names.map((n) => (real(i++, n) ? <Cell key={n} font={font} name={n} current={n === glyph} edited={!!edits[n]} /> : <CellSkel key={n} />))}
               </div>
             )}
           </section>

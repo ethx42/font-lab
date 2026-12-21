@@ -1,9 +1,9 @@
-import { memo, useDeferredValue, useState } from 'react'
+import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
 import type { FontView } from '../lib/engine'
 import { GlyphIcon } from '../components/EngineText'
-import { groupGlyphs, CATEGORY_LABEL } from '../components/GlyphRail'
+import { groupGlyphs, CATEGORY_LABEL, CellSkel, useReveal } from '../components/GlyphRail'
 
 const Cell = memo(function Cell({ font, name, current, edited }: { font: FontView; name: string; current: boolean; edited: boolean }) {
   const g = font.glyph(name)
@@ -32,8 +32,11 @@ export const GlyphsGrid = () => {
   const edits = useStore((s) => s.project.glyphEdits)
   const [size, setSize] = useState(104)
   const [showMetrics, setShowMetrics] = useState(false)
-  const groups = groupGlyphs(font, '')
-  const total = groups.reduce((n, g) => n + g.names.length, 0)
+  const groups = useMemo(() => groupGlyphs(font, ''), [font])
+  const names = useMemo(() => groups.flatMap((g) => g.names), [groups])
+  const total = names.length
+  const real = useReveal(font, names)
+  let i = 0
   const sel = font.glyph(glyph)
   return (
     <>
@@ -60,9 +63,7 @@ export const GlyphsGrid = () => {
               {CATEGORY_LABEL[g.cat] ?? g.cat} <span className="muted" style={{ fontWeight: 400 }}>{g.names.length}</span>
             </h3>
             <div className="ggrid" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
-              {g.names.map((n) => (
-                <Cell key={n} font={font} name={n} current={n === glyph} edited={!!edits[n]} />
-              ))}
+              {g.names.map((n) => (real(i++, n) ? <Cell key={n} font={font} name={n} current={n === glyph} edited={!!edits[n]} /> : <CellSkel key={n} />))}
             </div>
             {showMetrics && (
               <div className="muted tnum" style={{ marginTop: 6, fontSize: 11, display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>

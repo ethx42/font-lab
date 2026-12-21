@@ -4,7 +4,11 @@ import {
   type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke,
 } from '@lab/engine'
 
-export type RGlyph = Glyph & { d: string }
+/** `ink`: set on glyphs a worker built, whose contours are only rebuilt when read (see `hasInk`) */
+export type RGlyph = Glyph & { d: string; ink?: boolean }
+
+/** Whether a glyph has contours, without rebuilding a worker-built glyph's contours to find out. */
+export const hasInk = (g: RGlyph | null | undefined) => !!g && (g.ink ?? g.contours.length > 0)
 
 export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|')
 
@@ -102,6 +106,8 @@ export type FontView = {
   params: Params
   pkey: string
   glyph: (name: string) => RGlyph | null
+  /** true when `glyph(name)` costs nothing: already built for these params */
+  built: (name: string) => boolean
   /** char → glyph name for the project's charset */
   cmap: Map<string, string>
   names: string[]
@@ -183,6 +189,10 @@ export const makeFont = (id: string, p: Project, params: Params): FontView => {
       if (g === undefined) memo.set(n, (g = buildOne(p, params, pkey, n)))
       return g
     },
+    built: (n) => {
+      const def = glyphDef(n, p.library)
+      return memo.has(n) || !def || glyphCache.has(glyphKey(p, pkey, def))
+    },
     kern: (l, r) => {
       const k = `${l} ${r}`
       let v = kmemo.get(k)
@@ -219,8 +229,8 @@ export const warmData = (p: Project, params: Params, text: string): Warm => {
     const g = f.glyph(n)
     if (!def) return []
     if (!g) return [[glyphKey(p, f.pkey, def), null]]
-    const { contours: _, ...rest } = g
-    return [[glyphKey(p, f.pkey, def), rest]]
+    const { contours, ...rest } = g
+    return [[glyphKey(p, f.pkey, def), { ...rest, ink: contours.length > 0 }]]
   })
   const t = p.kerning.auto ? kernTable(p, params, f.pkey, f) : null
   return { glyphs, kern: t && [kernKey(p, f.pkey), [...t.map], [...t.kr], [...t.kl]] }
@@ -328,10 +338,7 @@ export const glyphNamesIn = (font: FontView, text: string) => {
   return [...s]
 }
 
-export const drawnChars = (font: FontView) => [...font.cmap.entries()].filter(([, n]) => {
-  const g = font.glyph(n)
-  return !!g && g.contours.length > 0
-}).map(([c]) => c)
+export const drawnChars = (font: FontView) => [...font.cmap.entries()].filter(([, n]) => hasInk(font.glyph(n))).map(([c]) => c)
 
 // ---------- skeleton overlay (Glyph mode) ----------
 

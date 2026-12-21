@@ -1,8 +1,9 @@
-import { useDeferredValue, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useStore, type TesterSection, type Renderer } from '../lib/store'
 import { useFont, useViewProject } from '../lib/hooks'
 import { fontAt, drawnChars, type FontView } from '../lib/engine'
 import { fontKey } from '../lib/preview'
+import { useWarmFirst } from '../lib/warm'
 import { PARAGRAPHS, WATERFALL_SIZES, adhesion, spacingStrings, TESTER_PRESETS } from '../lib/texts'
 import { FontDefs, TextLine, Paragraph } from '../components/EngineText'
 import * as Ic from '../components/Icons'
@@ -238,6 +239,14 @@ export const Tester = () => {
   const faithful = t.section !== 'ui' && [...allText].every((ch) => /\s/.test(ch) || font.cmap.has(ch))
   const css = eff === 'font' && !comparing && (t.renderer === 'font' || faithful)
   const axis = font.project.axes[0]
+  // The first engine render waits for a worker to build the text's glyphs (espina: 130-180 ms, at page load or when the compiled
+  // font is replaced) and keeps the compiled font, or a skeleton, meanwhile. Once the engine has drawn, edits stay live.
+  const ready = useWarmFirst(font, allText, !css)
+  const shownCss = useRef(false)
+  const showCss = css || (!ready && shownCss.current)
+  useEffect(() => {
+    shownCss.current = showCss
+  })
   return (
     <>
       <div className="subbar">
@@ -289,23 +298,29 @@ export const Tester = () => {
         </label>
       </div>
       <div className="scroll" style={{ background: 'var(--stage)' }}>
-        {!css && <FontDefs font={font} text={allText} />}
-        {comparing && snapFont && <FontDefs font={snapFont} text={allText} />}
-        {comparing && snapFont ? (
-          <div className="ab">
-            <div>
-              <div className="ab-label"><span className="dot dim" />A · {snap!.label}</div>
-              <Body font={snapFont} css={false} />
-            </div>
-            <div>
-              <div className="ab-label"><span className="dot cyan" />B · actual</div>
-              <Body font={font} css={false} />
-            </div>
-          </div>
+        {!ready && !showCss ? (
+          <div className="stage-pad" aria-busy="true"><span className="skel" style={{ display: 'block', width: '70%', height: Math.min(t.size, 160) }} /></div>
         ) : (
-          <div className="stage-pad">
-            <Body font={font} css={css} />
-          </div>
+          <>
+            {!showCss && <FontDefs font={font} text={allText} />}
+            {comparing && snapFont && <FontDefs font={snapFont} text={allText} />}
+            {comparing && snapFont ? (
+              <div className="ab">
+                <div>
+                  <div className="ab-label"><span className="dot dim" />A · {snap!.label}</div>
+                  <Body font={snapFont} css={false} />
+                </div>
+                <div>
+                  <div className="ab-label"><span className="dot cyan" />B · actual</div>
+                  <Body font={font} css={false} />
+                </div>
+              </div>
+            ) : (
+              <div className="stage-pad">
+                <Body font={font} css={showCss} />
+              </div>
+            )}
+          </>
         )}
       </div>
     </>

@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { adoptWarm, isWarm, warmKey, type FontView, type Warm } from './engine'
 import type { WarmJob } from './font.worker'
 
@@ -62,5 +62,16 @@ export const useWarm = (font: FontView, text: string, on: boolean) => {
   const key = on ? warmKey(font, text) : ''
   const ready = !on || settled.has(key) || isWarm(font, text)
   useEffect(() => (ready ? undefined : request(font, text, key, bump)), [ready, font, text, key])
+  return ready
+}
+
+/** For views that stay live while editing: only their first engine render waits for a worker (`on` false: no engine render now);
+ * once they have drawn, later renders build in place as before. */
+export const useWarmFirst = (font: FontView, text: string, on = true) => {
+  const drawn = useRef(false)
+  const ready = useWarm(font, text, on && !drawn.current)
+  useEffect(() => {
+    if (ready && on) drawn.current = true
+  })
   return ready
 }
