@@ -6,7 +6,7 @@ import { rng } from '../lib/texts'
 import { fmtVal } from '../lib/proposals'
 import { FontDefs, TextLine } from '../components/EngineText'
 import { inField } from '../lib/nav'
-import { openCriadero, useCriadero } from '../lib/criadero'
+import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
 import { SAMPLE as BROOD_SAMPLE, cannotBreed, fontKind } from '../lib/criadero-fuente'
 import { Criadero } from './Criadero'
 import * as Ic from '../components/Icons'
@@ -85,8 +85,11 @@ const NONE: string[] = []
 /** The grid (adopt, interpolate, cross) or the Criadero; the grid's keys are off while the Criadero is open, since it is unmounted. */
 export const Variations = () => {
   const open = useCriadero((s) => s.open === 'fuente')
+  // switching to a family it cannot breed closes it, so the grid comes back
+  const blocked = useStore((s) => !!cannotBreed(s.project))
+  useEffect(() => { if (open && blocked) closeCriadero() }, [open, blocked])
   const [sample, setSample] = useState(BROOD_SAMPLE)
-  return open ? <FontBrood sample={sample} setSample={setSample} /> : <Grid sample={sample} />
+  return open && !blocked ? <FontBrood sample={sample} setSample={setSample} /> : <Grid sample={sample} />
 }
 
 const FontBrood = ({ sample, setSample }: { sample: string; setSample: (t: string) => void }) => {
@@ -94,7 +97,7 @@ const FontBrood = ({ sample, setSample }: { sample: string; setSample: (t: strin
   const locked = useCriadero((s) => s.gens[s.at]?.locks ?? NONE)
   const theme = useStore((s) => s.theme)
   const kind = useMemo(() => fontKind(project, sample, locked, theme), [project, sample, locked, theme])
-  if (typeof kind === 'string') return <div className="stage-pad"><p className="muted">{kind}</p></div>
+  if (typeof kind === 'string') return null
   const tools = <input className="field" style={{ width: 130 }} value={sample} onChange={(e) => setSample(e.target.value || BROOD_SAMPLE)} aria-label="Texto de muestra del Criadero" title="Texto de muestra: sus letras son las que puedes fijar" />
   return <Criadero kind={kind} tools={tools} />
 }

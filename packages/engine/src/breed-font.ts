@@ -269,8 +269,9 @@ const verdict = (x: Exam, parents: Exam[], held: string[]) => {
 
 // ---- the breed ----------------------------------------------------------------------------
 
-/** The Criadero of one font. Genomes are relative to `p`: a project that changes needs a new breed. */
-export const fontBreed = (p: Project): Breed<FontGenome> => {
+/** The Criadero of one font. Genomes are relative to `p`: a project that changes needs a new breed. `warm` pays the calibration
+ * one small piece per call (true while some is left), so a screen can spread it over frames instead of one long first child. */
+export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean } => {
   const defs = glyphDefs(p.charset, p.library), root = masterParams(defaultMaster(p)), all = p.masters.map(masterParams)
   const alnum = new Set(defs.filter((d) => d.unicode !== null && /[A-Za-z0-9]/.test(String.fromCodePoint(d.unicode))).map((d) => d.name))
   const numeric = PARAM_SPECS.filter((s) => !s.options), widest = (s: ParamSpec) => (SPAN[s.key] ?? 1) * (s.max! - s.min!)
@@ -311,8 +312,11 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
     return tidy(Math.min(Math.max(0, hi), Math.max(Math.min(0, lo), Math.round(v / s.step!) * s.step!)))
   }
   const clean = (shift: Shift): Shift => Object.fromEntries(Object.entries(shift).filter(([, v]) => v))
+  const warmups = [plain, ...numeric.map((s) => () => stepOf(s.key)), () => exam(key(FONT_ROOT))]
+  let warmed = 0
 
   return {
+    warm: () => (warmed < warmups.length && warmups[warmed++](), warmed < warmups.length),
     mutate: (g, level, locks, seed) => {
       const still = frozen(locks), u = draws(seed, PARAM_SPECS.length), options = { ...g.options } as Record<string, unknown>
       PARAM_SPECS.forEach((s, i) => {

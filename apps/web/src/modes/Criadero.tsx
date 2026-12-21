@@ -115,7 +115,7 @@ export const Criadero = ({ kind: next, tools }: { kind: Kind<any>; tools?: React
         t = window.setTimeout(() => {
           if (!alive || busy >= parallel) return
           const i = keys.findIndex((k) => !tiles.has(k) && !flying.has(k)), k = keys[i]
-          if (i < 0) return done ? undefined : advanceLitter() ? tick() : bump()
+          if (i < 0) return done ? undefined : kind.prepare?.() || advanceLitter() ? tick() : bump()
           const out = kind.draw(children[i].genome)
           if (!(out instanceof Promise)) return remember(k, out), bump(), tick()
           busy++

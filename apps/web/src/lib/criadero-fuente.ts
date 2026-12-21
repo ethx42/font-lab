@@ -1,10 +1,10 @@
 import {
   FONT_ROOT, PARAM_SPECS, REACH, buildWithParams, contoursToSvgPath, defaultMaster, dormant, fontBreed, fontLock, fontProject, fontProposal, glyphCodepoints, glyphDefs, kernFor, kernPairLookup,
-  masterParams, paramApplies, paramsAt, type Breed, type FontGenome, type Params, type Project,
+  masterParams, paramApplies, paramsAt, type FontGenome, type Params, type Project,
 } from '@lab/engine'
 import { hash } from '@lab/lettering'
 import { api } from './api'
-import { closeCriadero, type Drawn, type Kind } from './criadero'
+import type { Drawn, Kind } from './criadero'
 import { saveNow } from './persistence'
 import { useStore } from './store'
 
@@ -20,7 +20,7 @@ const GROUPS: Group[] = ['Proporciones', 'Color', 'Forma', 'Remates', 'Ritmo']
 const pieceOf = (p: Project) => JSON.stringify([p.id, p.library ?? 'sans', p.charset, p.axes, p.masters, p.glyphEdits])
 
 /** One breed per piece: its calibration (what a visible step is in this font) is paid once. */
-const breeds = new Map<number, Breed<FontGenome>>()
+const breeds = new Map<number, ReturnType<typeof fontBreed>>()
 const breedOf = (p: Project, piece: string) => {
   const k = hash(piece)
   if (!breeds.has(k)) {
@@ -103,6 +103,8 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
     piece,
     root: FONT_ROOT,
     breed,
+    // the calibration in pieces of about 8 ms: no long task, and not one frame per piece
+    prepare: () => { const t = performance.now(); while (breed.warm()) if (performance.now() - t > 8) return true; return false },
     draw: drawer(p, text, held, ink),
     skin: String(hash(JSON.stringify([text, p.kerning, [...held], theme]))),
     background: paper,
@@ -133,7 +135,7 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
       // the genome is relative to the font the litter was bred from
       if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
       const { id } = await api.propose(p.id, { author: 'designer:criadero', ...fontProposal(p, g, steps) })
-      return { id, show: () => (closeCriadero(), useStore.getState().setMode('tester'), useStore.setState({ previewProposal: id })) }
+      return { id, show: () => (useStore.getState().setMode('tester'), useStore.setState({ previewProposal: id })) }
     },
   }
 }

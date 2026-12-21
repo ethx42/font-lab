@@ -33,6 +33,8 @@ export type Kind<G> = {
   /** parts the designer can hold still, offered as chips; ids as the breed names them */
   locks?: { id: string; label: string; title: string }[]
   notes?: { text: string; warn?: boolean }[]
+  /** one-time work before the first litter, a small piece per call; true while some is left */
+  prepare?: () => boolean
   /** a word on one child's tile, when it carries something the tile does not show */
   mark?: (g: G) => { text: string; title: string } | undefined
   /** creates the proposal, a patch of the genome alone, and says how to look at it */
