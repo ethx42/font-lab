@@ -34,7 +34,7 @@ const framed = ({ svg, frame, pins }: Extract<Drawn, { svg: string }>, ref: Ref 
 
 type Shown = Extract<Drawn, { svg: string }>
 /** A child and its parent in one frame, the union of both, at one scale: aligned on the parent's pins when both have them. */
-const side = (child: Shown, parent: Shown): [string, string] => {
+const side = (child: Shown, parent: Shown): [string, string, number] => {
   const pinned = child.pins && parent.pins, cf = child.frame
   let k = 1, a = { x: 0, y: 0 }, b = { x: 0, y: 0 }
   if (pinned) {
@@ -46,9 +46,10 @@ const side = (child: Shown, parent: Shown): [string, string] => {
   // the child's frame where the parent's tile is
   const to = (x: number, y: number) => ({ x: b.x + (x - a.x) * k, y: b.y + (y - a.y) * k }), p0 = to(cf.x0, cf.y0), p1 = to(cf.x1, cf.y1), pf = parent.frame
   const both: Box = { x0: Math.min(pf.x0, p0.x), y0: Math.min(pf.y0, p0.y), x1: Math.max(pf.x1, p1.x), y1: Math.max(pf.y1, p1.y) }
-  if (!pinned) return [framed({ ...child, frame: both }, null), framed({ ...parent, frame: both }, null)]
+  const aspect = (both.x1 - both.x0) / Math.max(1, both.y1 - both.y0)
+  if (!pinned) return [framed({ ...child, frame: both }, null), framed({ ...parent, frame: both }, null), aspect]
   const ref = { frame: both, pins: parent.pins! }
-  return [framed(child, ref), framed(parent, ref)]
+  return [framed(child, ref), framed(parent, ref), aspect]
 }
 
 /** One child large next to its parent (or in its place, to flip between them), at the same scale. */
@@ -56,6 +57,9 @@ const Compare = ({ n, child, parent, bg, parentLabel, onClose, onStep }: { n: nu
   const [flip, setFlip] = useState(false), [showParent, setShowParent] = useState(false)
   const ok = child && 'svg' in child && parent && 'svg' in parent ? side(child, parent) : null
   const [kid, dad] = [useBlobUrl(ok?.[0] ?? null), useBlobUrl(ok?.[1] ?? null)]
+  // one above the other when that shows them larger (a wide word in a narrow stage)
+  const [body, size] = useSize(), aspect = ok?.[2] ?? 1.6
+  const stacked = size.w > 0 && Math.min(size.w / aspect, size.h / 2) > Math.min(size.w / 2 / aspect, size.h)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return
@@ -82,7 +86,7 @@ const Compare = ({ n, child, parent, bg, parentLabel, onClose, onStep }: { n: nu
       <div className="subbar">
         <strong>#{n} junto a {parentLabel.toLowerCase()}</strong>
         <span className="seg" role="group" aria-label="Vista">
-          <button aria-pressed={!flip} onClick={() => setFlip(false)} title="Las dos a la vez, a la misma escala (V)">Lado a lado</button>
+          <button aria-pressed={!flip} onClick={() => setFlip(false)} title="Las dos a la vez, a la misma escala (V)">Las dos</button>
           <button aria-pressed={flip} onClick={() => setFlip(true)} title="Una en el sitio de la otra: A cambia entre las dos (V)">Alternar</button>
         </span>
         {flip && <button className="btn sm" onClick={() => setShowParent((x) => !x)} title="Cambiar entre la cría y su padre (A)">{showParent ? `Viendo: ${parentLabel}` : `Viendo: #${n}`} <span className="kbd">A</span></button>}
@@ -90,7 +94,7 @@ const Compare = ({ n, child, parent, bg, parentLabel, onClose, onStep }: { n: nu
         <span className="muted">← → otra cría</span>
         <button className="btn sm" onClick={onClose} title="Cerrar (Esc o espacio)"><Ic.X /> Cerrar</button>
       </div>
-      <div className="cr-ab-body" data-flip={flip}>
+      <div className="cr-ab-body" data-flip={flip} data-stacked={stacked} ref={body}>
         {flip ? pane(showParent ? dad : kid, showParent ? parentLabel : `#${n}`, () => setShowParent((x) => !x)) : <>{pane(dad, parentLabel)}{pane(kid, `#${n}`)}</>}
       </div>
     </div>
