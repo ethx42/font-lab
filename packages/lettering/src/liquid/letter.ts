@@ -6,8 +6,10 @@
 import { type Pt, TAU, angleOf, arcLengths, clamp, lerp, spline } from '../geom'
 import { type Rng, stream } from '../rng'
 import type { LetterOverride } from '../schema'
+import { type Beat, beatsOf } from './beats'
 import type { Spine } from './field'
-import { SKELETONS, type StrokeDef } from './skeletons'
+import { type LiquidSkel, SKELETONS, type StrokeDef } from './skeletons'
+import { SKELETONS_2 } from './skeletons-2'
 import type { LiquidStyle } from './style'
 
 /** Body half-width in units (the reference's body strokes run ≈ 0.05 of the band height). */
@@ -25,6 +27,8 @@ export type LiquidLetter = {
   char: string
   variant: number
   spines: Spine[]
+  /** taut membranes between strokes that meet (edition 2) */
+  webs: Pt[][]
   /** advance after Extensión */
   adv: number
   /** height scale from Ritmo */
@@ -83,12 +87,12 @@ const smooth = (t: number) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 
 
 /** Where a joined end lands: point, half-width and direction of the stroke it meets. */
 type Pin = { p: Pt; r: number; t?: number }
-export type Frame = { x: number; ext: number; sy: number; lean: number; warp: (p: Pt) => Pt }
+export type Frame = { x: number; ext: number; sy: number; lean: number; mass: number; warp: (p: Pt) => Pt }
 
 /** Low-frequency displacement of the letter frame (three seeded plane waves per axis): curves bend, never kink. */
-const warpField = (rnd: Rng) => {
+const warpField = (rnd: Rng, amp = 1) => {
   const waves = [0, 1].map(() => Array.from({ length: 3 }, () => ({ kx: rnd.range(-1, 1) * 0.006, ky: rnd.range(-1, 1) * 0.006, ph: rnd() * TAU, a: rnd.range(0.4, 1) })))
-  const at = (ws: { kx: number; ky: number; ph: number; a: number }[], p: Pt) => (ws.reduce((s, w) => s + w.a * Math.sin(w.kx * p.x + w.ky * p.y + w.ph), 0) / 3) * WARP
+  const at = (ws: { kx: number; ky: number; ph: number; a: number }[], p: Pt) => (ws.reduce((s, w) => s + w.a * Math.sin(w.kx * p.x + w.ky * p.y + w.ph), 0) / 3) * WARP * amp
   return (p: Pt) => ({ x: at(waves[0], p), y: at(waves[1], p) })
 }
 
@@ -118,7 +122,7 @@ export const strokeSpine = (def: StrokeDef, f: Frame, st: LiquidStyle, { a, b, t
     return { x: f.x + (x + j.x) * f.ext - yy * f.lean, y: yy }
   }
   const cps = def.keys.map(([x, y]) => place([x, y]))
-  const rs = def.keys.map(([, , r]) => (cut ? radius(r * lerp(0.6, 1.25, st.tension), 0.5) : radius(r, st.tension)))
+  const rs = def.keys.map(([, , r]) => (cut ? radius(r * lerp(0.6, 1.25, st.tension), 0.5) : radius(r, st.tension) * f.mass ** smooth((r - 0.4) / 0.8)))
   const n = cps.length
   if (def.closed) {
     const ring = dense([cps[n - 2], cps[n - 1], ...cps, cps[0], cps[1]])
@@ -189,20 +193,56 @@ const gapBetween = (a: Spine[], b: Spine[]) => {
   return lb.map((x, j) => x - ra[j]).sort((x, y) => x - y).slice(0, 3).reduce((s, g) => s + g / 3, 0)
 }
 
-type Near = Pin & { d: number }
+type Near = Pin & { d: number; k: number; i: number }
 /** Nearest centreline point of some strokes; on the stroke itself only beyond `skip` units of arc from that end. */
 const nearest = (p: Pt, spines: Spine[], self = -1, end: 'a' | 'b' = 'a', skip = 380): Near => {
-  let best: Near = { p, r: 0, d: Infinity }
+  let best: Near = { p, r: 0, d: Infinity, k: -1, i: 0 }
   spines.forEach((s, m) => {
     if (s.cut) return
     const L = m === self ? arcLengths(s.pts) : null
     s.pts.forEach((q, i) => {
       if (L && (end === 'a' ? L[i] : L[L.length - 1] - L[i]) < skip) return
       const d = Math.hypot(q.x - p.x, q.y - p.y)
-      if (d < best.d) best = { p: q, r: s.r[i], d, t: angleOf({ x: s.pts[Math.min(i + 1, s.pts.length - 1)].x - s.pts[Math.max(0, i - 1)].x, y: s.pts[Math.min(i + 1, s.pts.length - 1)].y - s.pts[Math.max(0, i - 1)].y }) }
+      if (d < best.d) best = { p: q, r: s.r[i], d, k: m, i, t: angleOf({ x: s.pts[Math.min(i + 1, s.pts.length - 1)].x - s.pts[Math.max(0, i - 1)].x, y: s.pts[Math.min(i + 1, s.pts.length - 1)].y - s.pts[Math.max(0, i - 1)].y }) }
     })
   })
   return best
+}
+
+/** The middle of a stroke's body: where a bridge may land. On a tail or a stroke's end it would make a corner. */
+const TRIM = 10
+const trunk = (s: Spine): Spine => {
+  const [a, b] = s.body ?? [0, -1], t = Math.min(TRIM, Math.floor((b - a) / 4))
+  return { ...s, pts: s.pts.slice(a + t, b + 1 - t), r: s.r.slice(a + t, b + 1 - t) }
+}
+/** Points of a spine from sample i towards one side, up to an arc length. */
+const walk = (s: Spine, i: number, dir: 1 | -1, reach: number) => {
+  const out = [s.pts[i]]
+  for (let j = i + dir, d = 0; j >= 0 && j < s.pts.length && d < reach; j += dir) (d += Math.hypot(s.pts[j].x - s.pts[j - dir].x, s.pts[j].y - s.pts[j - dir].y)), out.push(s.pts[j])
+  return out
+}
+/**
+ * Taut webs where a stroke's end meets another: the acute corner (both corners of a thorn) filled up to a membrane pulled
+ * between the two strokes. It deepens with Tensión.
+ */
+const websAt = (s: Spine, end: 'a' | 'b', others: Spine[], self: number, st: LiquidStyle, thorn = false): Pt[][] => {
+  const i = end === 'a' ? 0 : s.pts.length - 1, P = s.pts[i], hit = nearest(P, others, self, end)
+  if (hit.k < 0 || hit.d > 40) return []
+  const len = arcLengths(s.pts)[s.pts.length - 1], reach = Math.min(lerp(120, 330, st.tension) * (thorn ? 0.45 : 1), len * (thorn ? 0.5 : 0.4))
+  const mine = walk(s, i, end === 'a' ? 1 : -1, reach), p1 = mine[mine.length - 1]
+  const sides = ([1, -1] as const).flatMap((dir) => {
+    const theirs = walk(others[hit.k], hit.i, dir, reach), p2 = theirs[theirs.length - 1]
+    const a = Math.hypot(p1.x - P.x, p1.y - P.y), b = Math.hypot(p2.x - P.x, p2.y - P.y)
+    if (theirs.length < 3 || a < 20 || b < 20) return []
+    const cos = ((p1.x - P.x) * (p2.x - P.x) + (p1.y - P.y) * (p2.y - P.y)) / (a * b)
+    return cos > 0.97 || cos < -0.45 ? [] : [{ theirs, p2, cos }]
+  })
+  return (thorn ? sides : sides.sort((x, y) => y.cos - x.cos).slice(0, 1)).map(({ theirs, p2 }) => {
+    // the free edge sags towards the corner: a skin under tension, not a wedge
+    const c = { x: lerp((p1.x + p2.x) / 2, P.x, 0.5), y: lerp((p1.y + p2.y) / 2, P.y, 0.5) }
+    const edge = Array.from({ length: 7 }, (_, k) => (k + 1) / 8).map((t) => ({ x: (1 - t) ** 2 * p1.x + 2 * t * (1 - t) * c.x + t * t * p2.x, y: (1 - t) ** 2 * p1.y + 2 * t * (1 - t) * c.y + t * t * p2.y }))
+    return [...mine, ...edge, ...theirs.slice(1).reverse()]
+  })
 }
 
 /** Entry swash of the first letter: from its lowest left stroke, a hairline sweeping left along the baseline and flicking up. */
@@ -221,10 +261,13 @@ const entrySwash = (spines: Spine[], st: LiquidStyle, h: number): Spine | null =
 }
 
 /** Skeleton variant for the n-th occurrence of a character (an override wins), so repeated letters differ. */
-const variantOf = (char: string, occurrence: number, seedPick: number, ov: LetterOverride | null) => {
-  const n = SKELETONS[char].length
-  return ov?.variant !== undefined ? ov.variant % n : (seedPick + occurrence) % n
-}
+const variantOf = (n: number, occurrence: number, seedPick: number, ov: LetterOverride | null) => (ov?.variant !== undefined ? ov.variant % n : (seedPick + occurrence) % n)
+
+/** Letters of an edition; the first one stays frozen, so stored pieces never move. */
+export const skeletonsOf = (st: Pick<LiquidStyle, 'edition'>): Record<string, LiquidSkel[]> => (st.edition === 2 ? SKELETONS_2 : SKELETONS)
+
+/** How many variants a character has (0 = the species does not draw it). */
+export const liquidVariants = (char: string, st: Pick<LiquidStyle, 'edition'>) => skeletonsOf(st)[char.toLowerCase()]?.length ?? 0
 
 export type LiquidWord = { letters: LiquidLetter[]; missing: string[] }
 
@@ -232,13 +275,19 @@ export type LiquidWord = { letters: LiquidLetter[]; missing: string[] }
 export const layoutWord = (chars: { char: string; index: number }[], seed: number, st: LiquidStyle, overrides: (LetterOverride | null)[] = []): LiquidWord => {
   const seen = new Map<string, number>()
   const missing: string[] = []
-  const plans: (LiquidLetter & { defs: StrokeDef[]; frame: Frame; pins: StrokeOpts[]; dy: number; gapBefore: boolean })[] = []
+  const plans: (LiquidLetter & { defs: StrokeDef[]; frame: Frame; pins: StrokeOpts[]; dy: number; gapBefore: boolean; skel: LiquidSkel })[] = []
+  const skeletons = skeletonsOf(st), two = st.edition === 2
+  const known = chars.flatMap(({ char, index }) => {
+    const ch = char.toLowerCase(), skel = skeletons[ch]?.[0]
+    return skel ? [{ char: ch, index, adv: skel.adv, blade: !!skel.blade, seed: overrides[index]?.seed }] : []
+  })
+  const beats = new Map<number, Beat>(two ? beatsOf(known, seed, st.rhythm, st.extend).map((b, i) => [known[i].index, b]) : [])
   let x = 0, gap = false
   // Solape: target gap between stroke bodies where two letters come closest (negative = they overlap)
   const target = lerp(150, -520, st.overlap) * st.extend
   for (const { char, index } of chars) {
     const ch = char.toLowerCase()
-    if (!SKELETONS[ch]) {
+    if (!skeletons[ch]) {
       if (/\s/u.test(char)) (x += 520 * st.extend), (gap = true)
       else missing.push(char)
       continue
@@ -246,16 +295,16 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
     const ov = overrides[index] ?? null
     const rnd = stream(ov?.seed ?? seed, 'liquid', index, ch)
     // one draw per character, so the n-th copy steps to the next variant; a rerolled letter draws its own
-    const pick = stream(ov?.seed ?? seed, 'liquid-variant', ch).int(0, 5), height = rnd.range(-1, 0.75), wide = rnd.tri(), warp = warpField(rnd)
+    const pick = stream(ov?.seed ?? seed, 'liquid-variant', ch).int(0, 5), height = rnd.range(-1, 0.75), wide = rnd.tri(), beat = beats.get(index), warp = warpField(rnd, beat?.warp)
     const occ = seen.get(ch) ?? 0
     seen.set(ch, occ + 1)
-    const variant = variantOf(ch, occ, pick, ov)
-    const skel = SKELETONS[ch][variant]
+    const variant = variantOf(skeletons[ch].length, occ, pick, ov)
+    const skel = skeletons[ch][variant]
     const sc = ov?.scale ?? 1
-    const sy = (1 + st.rhythm * 0.3 * height) * sc
-    const ext = st.extend * (1 + st.rhythm * 0.1 * wide) * sc
-    const frame: Frame = { x, ext, sy, lean: st.lean, warp }
-    const dy = (ov?.dy ?? 0) * 1000
+    const sy = (beat ? beat.h : 1 + st.rhythm * 0.3 * height) * sc
+    const ext = st.extend * (beat ? beat.w : 1 + st.rhythm * 0.1 * wide) * sc
+    const frame: Frame = { x, ext, sy, lean: st.lean + (beat?.lean ?? 0), mass: beat?.mass ?? 1, warp }
+    const dy = (ov?.dy ?? 0) * 1000 + (beat?.dy ?? 0)
     // joins: a first pass finds what each joined end meets, a second one runs the stroke into it
     const raw = skel.strokes.map((def) => strokeSpine(def, frame, st))
     const pins = skel.strokes.map((def, k): StrokeOpts => {
@@ -272,10 +321,13 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
     const g = prev && !gap ? gapBetween(prev.spines, spines) : null
     if (g !== null) {
       // two blades side by side (il, ll, it) keep their stems and flames apart
-      const dx = (skel.blade && SKELETONS[prev.char][prev.variant].blade && target < 0 ? target * 0.3 : target) - g
+      const slot = skel.blade && prev.skel.blade && target < 0 ? target * 0.3 : target
+      // a letter never slides over more than its share: narrow ones would drown in their neighbours
+      const share = beat && target < 0 ? clamp((Math.min(prev.adv, skel.adv * ext) / st.extend - 460) / 300, 0, 1) : 1
+      const dx = slot * share + ((beat?.gap ?? 0) + (prev.skel.open ?? 0)) * st.extend - g
       slide({ frame, spines, pins }, dx)
     }
-    plans.push({ index, char: ch, variant, spines, adv: skel.adv * ext, sy, x: frame.x, defs: skel.strokes, frame, pins, dy, gapBefore: gap })
+    plans.push({ index, char: ch, variant, skel, webs: [], spines, adv: skel.adv * ext, sy, x: frame.x, defs: skel.strokes, frame, pins, dy, gapBefore: gap })
     gap = false
     x = frame.x + skel.adv * ext
   }
@@ -286,20 +338,30 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
     l.spines = l.spines.map((s) => shift(s, l.dy))
   }
   // exits: a letter's outgoing tail becomes a pinched bridge into the next letter; the last one keeps a longer tail
+  const bridged = new Map<number, number>()
   plans.forEach((l, i) => {
     const next = plans[i + 1]
-    const k = l.defs.reduce((best, def, j) => (def.b === 'tail' && !def.spur && !def.cut && (best < 0 || lastKey(def)[0] > lastKey(l.defs[best])[0]) ? j : best), -1)
+    const k = l.defs.reduce((best, def, j) => (def.b === 'tail' && !def.spur && !def.cut && !(def.free && next) && (best < 0 || lastKey(def)[0] > lastKey(l.defs[best])[0]) ? j : best), -1)
     if (k < 0) return
     if (next && !next.gapBefore) {
       const e = endOf(l, k), p = { x: e.x, y: e.y + l.dy }
-      const hit = nearest(p, next.spines)
-      if (hit.d < BRIDGE_REACH && hit.p.x > p.x - 120) l.spines[k] = shift(strokeSpine({ ...l.defs[k], b: 'join' }, l.frame, st, { a: l.pins[k].a, b: { ...hit, p: { x: hit.p.x, y: hit.p.y - l.dy } } }), l.dy)
+      const hit = nearest(p, two ? next.spines.map(trunk) : next.spines)
+      if (hit.d < BRIDGE_REACH && hit.p.x > p.x - (two ? 0 : 120)) bridged.set(i, k), l.spines[k] = shift(strokeSpine({ ...l.defs[k], b: 'join' }, l.frame, st, { a: l.pins[k].a, b: { ...hit, p: { x: hit.p.x, y: hit.p.y - l.dy } } }), l.dy)
     } else if (!next) l.spines[k] = shift(strokeSpine(l.defs[k], l.frame, st, { a: l.pins[k].a, tails: [1, 1 + st.entries * 1.1] }), l.dy)
   })
+  if (two)
+    plans.forEach((l, i) => {
+      l.webs = l.defs.flatMap((def, k) => {
+        const s = l.spines[k]
+        if (def.cut || def.closed) return []
+        const own = (['a', 'b'] as const).filter((e) => l.pins[k][e]).flatMap((e) => websAt(s, e, l.spines, k, st, !!def.spur))
+        return bridged.get(i) === k ? [...own, ...websAt(s, 'b', plans[i + 1].spines, -1, st)] : own
+      })
+    })
   const first = plans[0]
   const swash = first && entrySwash(first.spines, st, first.sy)
   if (swash) first.spines.push(swash)
-  return { letters: plans.map(({ index, char, variant, spines, adv, sy, x }) => ({ index, char, variant, spines, adv, sy, x })), missing }
+  return { letters: plans.map(({ index, char, variant, spines, webs, adv, sy, x }) => ({ index, char, variant, spines, webs, adv, sy, x })), missing }
 }
 
 const slide = (l: { frame: Frame; spines: Spine[]; pins: StrokeOpts[] }, dx: number) => {

@@ -77,6 +77,27 @@ export const stamp = (g: Grid, L: Layer, s: Spine, margin: number) => {
   return L
 }
 
+/** Stamp a filled polygon (a web) with a constant blend radius. */
+export const stampPoly = (g: Grid, L: Layer, poly: Pt[], r: number) => {
+  for (let j = 0; j < L.h; j++) {
+    const y = g.y0 + (j + L.j0 + 0.5) * g.c
+    for (let i = 0; i < L.w; i++) {
+      const x = g.x0 + (i + L.i0 + 0.5) * g.c
+      let d2 = Infinity, inside = false
+      for (let k = 0, m = poly.length - 1; k < poly.length; m = k++) {
+        const a = poly[k], b = poly[m], ex = b.x - a.x, ey = b.y - a.y, wx = x - a.x, wy = y - a.y
+        const t = clamp((wx * ex + wy * ey) / Math.max(1e-9, ex * ex + ey * ey), 0, 1)
+        d2 = Math.min(d2, (wx - ex * t) ** 2 + (wy - ey * t) ** 2)
+        if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+      }
+      const q = j * L.w + i
+      L.d[q] = (inside ? -1 : 1) * Math.sqrt(d2)
+      L.r[q] = r
+    }
+  }
+  return L
+}
+
 /**
  * Smooth the radius field in place (two box passes each way, over the cells within `reach` of the edge). The nearest point jumps
  * across a stroke's own medial axis, and a jump in radius is a jump in blend width: a step in the outline.

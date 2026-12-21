@@ -9,7 +9,7 @@ import { type Box, type Outline, type Pt, boxValid, clamp, emptyBox, growBox, po
 import type { Composition } from '../schema'
 import type { LetterSource, PlacedLetter, Scene } from '../types'
 import { captionBlobs } from './caption'
-import { BIG, type Grid, type Layer, carve, join, patchFor, softenRadius, stamp, trace } from './field'
+import { BIG, type Grid, type Layer, carve, join, patchFor, softenRadius, stamp, stampPoly, trace } from './field'
 import { BODY, type LiquidLetter, layoutWord } from './letter'
 import type { LiquidStyle } from './style'
 
@@ -32,14 +32,21 @@ export type LiquidScene = Scene & {
 
 /** Radius that caps every blend width: a blend wider than the stamped margin would be cut off as a step. */
 const WIDE = BODY * 1.6
+/** Blend radius of a web: just enough to round its corners into the strokes. */
+const WEB_R = 14
 /** Reach (units) over which the blend radius is smoothed before a join. */
 const SOFT = 30
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 /** Smooth-min width inside a letter: joins get a fillet about as wide as the thinner stroke. */
 export const joinWidth = (ra: number, rb: number) => 1.8 * Math.min(ra, rb, WIDE)
-/** Smooth-min width between letters (Fusión): follows the thinner stroke, so hairlines never blob. */
-export const fuseWidth = (fusion: number) => (ra: number, rb: number) => fusion * 3.4 * Math.min(Math.max(ra, 6), Math.max(rb, 6), WIDE)
+/** Units of even blend that Fusión adds per step past 1. */
+const MELT = 120
+/**
+ * Smooth-min width between letters (Fusión): follows the thinner stroke, so hairlines never blob. Past 1 it adds an even
+ * blend, which bridges gaps; scaling the radius term further would magnify its jumps into steps on the outline.
+ */
+export const fuseWidth = (fusion: number) => (ra: number, rb: number) => Math.min(fusion, 1) * 3.4 * Math.min(Math.max(ra, 6), Math.max(rb, 6), WIDE) + Math.max(0, fusion - 1) * MELT
 
 /** One letter's field on the word grid: strokes joined in order, eyes carved last. */
 export const letterLayer = (g: Grid, l: LiquidLetter, margin: number): Layer | null => {
@@ -51,6 +58,10 @@ export const letterLayer = (g: Grid, l: LiquidLetter, margin: number): Layer | n
     return p && softenRadius(stamp(g, p, s, margin), Math.round(SOFT / g.c), WIDE * 1.8)
   })
   for (const p of parts) if (p) join(L, p, joinWidth)
+  for (const web of l.webs) {
+    const p = patchFor(g, [{ pts: web, r: web.map(() => 0) }], WEB_R * 4)
+    if (p) join(L, stampPoly(g, p, web, WEB_R), joinWidth)
+  }
   for (const s of l.spines)
     if (s.cut) {
       const p = patchFor(g, [s], margin)
@@ -81,12 +92,12 @@ export const wordField = (letters: LiquidLetter[], fusion: number, cell: number,
   const grid: Grid = at ?? { x0, y0, c, w: Math.ceil((box.x1 + margin - x0) / c), h: Math.ceil((box.y1 + margin - y0) / c) }
   const word: Layer = { i0: 0, j0: 0, w: grid.w, h: grid.h, d: new Float32Array(grid.w * grid.h).fill(BIG), r: new Float32Array(grid.w * grid.h) }
   const out: WordField['letters'] = []
-  const width = fuseWidth(fusion)
+  const width = fuseWidth(fusion), soft = 1 + 2 * Math.max(0, fusion - 1)
   for (const l of letters) {
     const layer = letterLayer(grid, l, margin)
     if (!layer) continue
     out.push({ l, layer })
-    join(word, softenRadius(layer, Math.round(SOFT / c), WIDE * 1.8), width)
+    join(word, softenRadius(layer, Math.round((SOFT * soft) / c), WIDE * 1.8 * soft), width)
   }
   return { grid, word, letters: out }
 }

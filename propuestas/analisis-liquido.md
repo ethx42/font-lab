@@ -8,6 +8,8 @@ Para comparar nuestras palabras con la referencia se usa el mismo método de pí
 
 Cambios hechos después de ver los primeros resultados: tinta/caja (de 0,22–0,38 a 0,18–0,32, al medir la referencia), ojos pequeños (de dos a uno), el grosor máximo, los cuernos y la forma de medir el ángulo.
 
+**Corrección de la segunda ronda.** Al recortar otra vez la silueta de la referencia, sin el pie y letra a letra, el cociente ancho/alto baja de 3,93 a **3,72** y la tinta/caja de 0,223 a **0,213**. Los umbrales no cambian. La sección 10 añade las medidas de variación, el diagnóstico y las notas.
+
 ## 1. Proporciones
 - **Banda muy apaisada:** ≈ 727 × 180 px con remates (unos 4 : 1) y unos 4,5 : 1 contando solo el cuerpo. Ocupa ≈ 92 % del ancho de la página y ≈ 23 % de su alto.
   - *Medida:* el cociente ancho/alto de la caja de tinta de la palabra, sin el pie, entre 3,6 y 4,8 para 9 letras. Para 5 letras («nasqa») se escala con el número de letras, y se pide ≥ 2,4.
@@ -24,7 +26,7 @@ Cambios hechos después de ver los primeros resultados: tinta/caja (de 0,22–0,
 
 ## 2. Comportamiento del trazo: la tensión, no la pluma
 - **Trazo desigual:** el cuerpo medio es fino (≈ 0,04–0,06 h), pero se hincha en masas de hasta ≈ 0,2 h. El blanco domina la banda.
-  - *Medida:* el área de tinta entre el área de la caja de la palabra. En la silueta de la referencia es ≈ 0,22, y se pide entre 0,18 y 0,32.
+  - *Medida:* el área de tinta entre el área de la caja de la palabra. En la silueta de la referencia es ≈ 0,21, y se pide entre 0,18 y 0,32.
   - *Medida:* el grosor máximo (el doble de la distancia mayor al borde), que en la referencia es ≈ 0,195 h. Por encima de 0,22 h ya se lee como letra gorda.
 - **Contraste por tensión, sin eje de pluma.** Lo grueso está:
   - en los fondos de los cuencos;
@@ -102,3 +104,74 @@ Cambios hechos después de ver los primeros resultados: tinta/caja (de 0,22–0,
 | Conexión | ≤ 3 piezas grandes, uniones con menisco y membranas tensas, cola de entrada ≥ 0,25 h |
 | Composición | banda centrada en blanco, pie técnico pequeño |
 | Legibilidad | OCR ≥ 3/5 en orden, o lectura a la primera |
+| Variación | sección 10: cada medida entre 0,8 y 1,25 veces la referencia, y las copias de una letra distintas |
+
+## 10. Variación y ritmo dentro de la palabra (segunda ronda)
+El diseñador vio las palabras «muy uniformes» y mejoraban al subir Ritmo. Esta sección lo mide.
+
+**Método.** La silueta se corta en letras con líneas casi verticales, igual en la referencia y en las nuestras. De cada letra salen siete medidas: altura, anchura, inclinación media del borde, masa (tinta), grosor máximo, ojo (el mayor círculo blanco que cabe) y desplazamiento vertical. La **dispersión** es la desviación típica entre letras: de los logaritmos en las medidas de tamaño, en grados en la inclinación y en h en el desplazamiento. Las nuestras son la media de las semillas 1–16.
+
+**Límite.** La referencia es una sola palabra de nueve letras, pasada por un umbral. Sirve de guía, no de ley. Las amplitudes de Ritmo se ajustaron mirando estos valores, así que acercarse a ellos no es una prueba independiente.
+
+### Diagnóstico
+| Dispersión entre letras | Altura | Anchura | Inclinación | Masa | Grosor | Ojo | Desplaz. |
+|---|---|---|---|---|---|---|---|
+| Referencia | 0,09 | 0,25 | 10,0° | 0,31 | 0,20 | 0,32 | 0,06 |
+| «nasqa», antes | 0,07 | 0,11 | 5,2° | 0,09 | 0,06 | 0,18 | 0,04 |
+| «nasqa», Ligera | 0,07 | 0,13 | 5,4° | 0,09 | 0,06 | 0,17 | 0,04 |
+| «nasqa», antes con Ritmo 1 | 0,11 | 0,14 | 5,3° | 0,10 | 0,07 | 0,14 | 0,06 |
+| «cactactumba» del diseñador | 0,16 | 0,27 | 7,3° | 0,18 | 0,08 | 0,26 | 0,08 |
+| **«nasqa», ahora** | 0,10 | 0,24 | 9,8° | 0,28 | 0,13 | 0,23 | 0,06 |
+| **«cactactumba», ahora** | 0,13 | 0,34 | 9,2° | 0,38 | 0,20 | 0,28 | 0,06 |
+
+| Diferencia media entre copias de una letra | Altura | Anchura | Inclinación | Masa | Grosor | Ojo | Desplaz. |
+|---|---|---|---|---|---|---|---|
+| Referencia | 0,13 | 0,11 | 21° | 0,42 | 0,23 | 0,46 | 0,09 |
+| «cactactumba», antes | 0,06 | 0,19 | 7,1° | 0,19 | 0,08 | 0,12 | 0,04 |
+| **«cactactumba», ahora** | 0,15 | 0,30 | 11,9° | 0,48 | 0,27 | 0,23 | 0,07 |
+
+- Antes, la variación venía casi solo de que las letras son distintas: una s no es una n. Una palabra de redondas parecidas («nasqa») quedaba uniforme.
+- El Ritmo anterior solo cambiaba la altura. Por eso ayudaba, pero no arreglaba lo que faltaba: **masa, inclinación, grosor y ojo**.
+- La referencia hace variar mucho la **misma** letra: ni sus dos i, ni sus dos l, ni sus dos s se parecen.
+
+### Lectura
+Cada letra se compara con las de 14 fuentes del sistema (acierta el 82 % en fuentes que no ha visto). Son seis palabras y seis semillas. «Tres primeras» = la letra correcta está entre las tres mejores.
+
+| | Variación (1 = referencia) | Acierta | Tres primeras |
+|---|---|---|---|
+| Antes | 0,80 | 39 % | 75 % |
+| Ligera | 0,81 | 47 % | 78 % |
+| Ritmo 0 | 0,83 | 57 % | 84 % |
+| **Ritmo 1 (por defecto)** | **0,96** | **57 %** | **85 %** |
+| Ritmo 1,5 | 1,04 | 51 % | 79 % |
+| Ritmo 2 | 1,09 | 49 % | 71 % |
+
+La mejora de lectura viene de las letras nuevas y de menos Solape, no de Ritmo. Ritmo da variación sin coste hasta 1 y con coste a partir de ahí.
+
+Además, un lector sin contexto transcribió diez palabras en semillas no usadas para ajustar: **10 de 10** con el ajuste nuevo y 9 de 10 con el anterior. Es un modelo, no una persona, y la confianza que declara (87 frente a 75 de media) es suya.
+
+### Notas del ajuste por defecto, en negro plano
+| Rasgo | Nota | Qué falta |
+|---|---|---|
+| Banda apaisada | Cumple | 3,45 en «nasqa»; 3,83 en una palabra de nueve letras (referencia 3,72) |
+| Trazo desigual | En parte | Tinta 0,17–0,20: en palabras largas queda por debajo del mínimo de 0,18. El grosor máximo es 0,27 h en «nasqa» y 0,22 h en nueve letras, y la referencia llega a 0,18 |
+| Tensión | En parte | Hay cuellos de pelo y diagonales más rectas, pero los trazos medios aún se leen como pluma |
+| Remates | Cumple | Gotas, puntas y cuernos en todas las palabras; puntos de i en coma o llama |
+| Contraformas | En parte | Los ojos varían menos que en la referencia (0,23 frente a 0,32 en «nasqa») y casi no hay ojos dentro del trazo |
+| Espinas | Cumple | |
+| Ritmo y variación | En parte: 5 de 7 medidas en rango | En «nasqa» faltan grosor (0,64 veces la referencia) y ojo (0,70). En palabras largas la altura y la anchura se pasan (1,5 y 1,35) |
+| Conexión | En parte | «nasqa» sale casi siempre en una pieza; «cactactumba», en 1,9 de media; «illusions», en 3,4, de las que dos son los puntos de las i. Las membranas existen y son cortas: las de la referencia suben hasta media letra |
+| Composición | En parte | La referencia **encaja** las letras unas en otras y llena la banda de arriba abajo. La nuestra las pone en fila: se lee como una cursiva inclinada, con aire entre letras |
+| Legibilidad | En parte | Con el OCR de la sección 8, en 16 semillas: «cactactumba» llega al 60 % de letras en orden en 16 (antes 4), «espina» en 7 (antes 0) y «nasqa» en 3 (antes 0). El lector sin contexto las leyó todas. Falta que las lea una persona |
+
+### Puntos de partida
+| | Tensión | Puntas | Inclinación | Extensión | Entradas | Fusión | Solape | Ritmo | Tinta | Variación | Tres primeras |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Equilibrada** (por defecto) | 0,35 | 0,6 | 0,3 | 1,3 | 0,55 | 1 | 0,3 | 1 | 0,17 | 0,96 | 85 % |
+| Hilo | 0,05 | 0,8 | 0,38 | 1,6 | 0,8 | 0,8 | 0,12 | 0,6 | 0,12 | 0,92 | 82 % |
+| Mercurio | 0,8 | 0,25 | 0,12 | 1,05 | 0,3 | 1,3 | 0,3 | 0,7 | 0,26 | 0,88 | 84 % |
+| Vaivén | 0,6 | 0,45 | 0,02 | 1 | 0,4 | 0,8 | 0,15 | 1,8 | 0,19 | 1,06 | 63 % |
+| Púas | 0,6 | 1 | 0,45 | 1,8 | 1 | 0,6 | 0,1 | 1,2 | 0,15 | 1,02 | 82 % |
+| Fundida | 0,3 | 0,4 | −0,1 | 1,2 | 0,4 | 2 | 0,4 | 1 | 0,21 | 0,94 | 75 % |
+
+Lo que más nos separa ya no es la uniformidad. Es el encaje: letras que se meten en el hueco de la vecina, masas que cuelgan de una letra a otra y membranas altas.

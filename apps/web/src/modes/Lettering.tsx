@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FinishSchema, LIMITS, type Composition, type LetterOverride } from '@lab/lettering'
+import { FinishSchema, LIMITS, mergeComposition, switchPrint, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
@@ -24,7 +24,7 @@ const isLit = (c: Composition) => c.finish.kind === 'silver' || c.finish.kind ==
 const FINISH_DEFAULTS = FinishSchema.parse({})
 // Cromo líquido prints dark reflections on paper: over the untouched light-on-black defaults it would come out as a negative
 const withKind = (f: Composition['finish'], kind: Composition['finish']['kind']): Composition['finish'] =>
-  kind === 'liquid' && f.ink === FINISH_DEFAULTS.ink && f.background === FINISH_DEFAULTS.background ? { ...f, kind, ink: '#111111', background: '#f2f0eb' } : { ...f, kind }
+  switchPrint(f.kind, kind === 'liquid' && f.ink === FINISH_DEFAULTS.ink && f.background === FINISH_DEFAULTS.background ? { ...f, kind, ink: '#111111', background: '#f2f0eb' } : { ...f, kind })
 const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
 const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
@@ -125,7 +125,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         className="field"
         disabled={preview}
         value={comp.source.kind === 'font' ? comp.source.project : comp.source.kind === 'liquid' ? LIQUID : ''}
-        onChange={(e) => edit('Fuente de letras', (c) => ({ ...c, source: e.target.value === LIQUID ? { kind: 'liquid' } : e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
+        onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value === LIQUID ? { kind: 'liquid' } : e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
         aria-label="Fuente de letras"
       >
         <option value="">Orgánico (pincel)</option>

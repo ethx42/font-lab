@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { VARIATION, compose, criaderoProposal, isSafeSvg, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
+import { LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidStyle, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
 import { createApp } from '../app'
 import { createLab } from '../lab'
 import { rasterWidth } from './raster'
@@ -46,6 +46,41 @@ describe('lettering store', () => {
     expect((await (await req('/api/projects/demo/lettering/logo/history/1')).json()).composition.seed).toBe(1)
     const list = await (await req('/api/projects/demo/lettering')).json()
     expect(list).toEqual([expect.objectContaining({ name: 'logo', text: 'nasqa', rev: 2 })])
+  })
+
+  test('liquid species: an older piece keeps its edition through saves and edits, one that turns liquid gets the current start', async () => {
+    const get = async (name: string): Promise<Composition> => (await req(`/api/projects/demo/lettering/${name}`)).json()
+    const compose = (name: string, patch: object) => tool('compose_lettering', { name, patch, rationale: 'x' }, 'auto')
+    const old = { tension: 0.55, tips: 0.89, rhythm: 1 }
+    for (const [name, liquid] of [['antigua', old], ['sin-seccion', undefined]] as const) {
+      await req(`/api/projects/demo/lettering/${name}`, { method: 'PUT', json: { composition: comp({ name, source: { kind: 'liquid' }, liquid } as never) } })
+      const first = liquidStyle((await get(name)).liquid)
+      expect(first).toEqual(liquidStyle(liquid))
+      expect((await compose(name, { seed: 5, source: { kind: 'liquid' }, finish: { intensity: 0.4 } })).status).toBe(200)
+      const edited = await get(name)
+      expect(edited.seed).toBe(5)
+      expect(liquidStyle(edited.liquid)).toEqual(first)
+      await req(`/api/projects/demo/lettering/${name}`, { method: 'PUT', json: { composition: { ...edited, text: 'sol' } } })
+      expect(liquidStyle((await get(name)).liquid)).toEqual(first)
+    }
+    await req('/api/projects/demo/lettering/pincel', { method: 'PUT', json: { composition: comp({ name: 'pincel' }) } })
+    expect((await compose('pincel', { source: { kind: 'liquid' } })).status).toBe(200)
+    expect((await get('pincel')).liquid).toEqual(LIQUID_START)
+    expect((await compose('nueva', { text: 'sol', source: { kind: 'liquid' }, liquid: { tips: 1 } })).status).toBe(200)
+    expect((await get('nueva')).liquid).toEqual({ ...LIQUID_START, tips: 1 })
+  })
+
+  test('liquid print knobs: an older piece is never given them, a new or switched one is', async () => {
+    const get = async (name: string): Promise<Composition> => (await req(`/api/projects/demo/lettering/${name}`)).json()
+    const knobs = (c: Composition) => [c.finish.blacks, c.finish.dryness, c.finish.variation]
+    const none = [undefined, undefined, undefined]
+    await req('/api/projects/demo/lettering/viejo', { method: 'PUT', json: { composition: comp({ name: 'viejo', finish: { kind: 'liquid', fusion: 0.4 } as never }) } })
+    expect(knobs(await get('viejo'))).toEqual(none)
+    expect((await tool('compose_lettering', { name: 'viejo', patch: { seed: 5, finish: { inflate: 0.5 } }, rationale: 'x' }, 'auto')).status).toBe(200)
+    expect((await get('viejo')).finish.inflate).toBe(0.5)
+    expect(knobs(await get('viejo'))).toEqual(none)
+    expect((await tool('compose_lettering', { name: 'nuevo', patch: { text: 'a', canvas: { width: 300, height: 200 }, finish: { kind: 'liquid', dryness: 0.1 } }, rationale: 'x' }, 'auto')).status).toBe(200)
+    expect(knobs(await get('nuevo'))).toEqual([0.75, 0.1, 0.5])
   })
 
   test('validation: caps, names, mismatched URL, unknown project', async () => {

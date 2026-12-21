@@ -49,5 +49,7 @@ export type Scene = {
   blobs: Blob[]
   fills: { outlines: Outline[]; letter: number }[]
   letters: PlacedLetter[]
+  /** the composition's seed, for finishes with their own noise */
+  seed?: number
   stats: { ribbons: number; points: number; blobs: number; letters: number; ms: number }
 }

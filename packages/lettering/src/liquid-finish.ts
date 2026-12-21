@@ -9,17 +9,23 @@
  *   word and a font word react alike. Thin strokes stay all roll (dark, with a lit spine), thick ones get a lit top.
  * - Entorno: normals from the height reflect the view ray into a procedural black-and-white studio.
  * - Tonos: the reflected luminance is cut at one or two levels and traced by marching squares into even-odd paths.
+ * Negros, Sequedad and Variación switch to a second field (`printField`) that turns the clean print into a worn, inky one.
  * The renderer keeps the exact vector silhouette underneath in ink; the field only adds the fillets and paints the
  * light inside a thin keyline, so edges stay as crisp as Mono's at any output size.
  */
 import { ribbonOutline } from './brush'
-import { type Pt, clamp, flattenOutline, lerp, polyArea, simplify, smoothstep } from './geom'
+import { type Pt, boxValid, clamp, emptyBox, flattenOutline, growBox, lerp, polyArea, simplify, smoothstep } from './geom'
+import { fbm1, noise2 } from './noise'
 import { contours } from './rd'
 import type { Finish } from './schema'
 import type { Scene } from './types'
 
 export type LiquidEnv = Finish['env']
 export type LiquidOpts = Pick<Finish, 'fusion' | 'inflate' | 'env' | 'tones' | 'intensity'> & {
+  /** Negros, Sequedad, Variación 0..1; all absent or 0 = the clean print */
+  blacks?: number
+  dryness?: number
+  variation?: number
   /** cells on the long side of the canvas (the browser fast path asks for fewer) */
   cells?: number
 }
@@ -28,6 +34,9 @@ export type LiquidField = {
   gh: number
   /** cell size in canvas px */
   c: number
+  /** canvas px of the grid's corner */
+  x0: number
+  y0: number
   /** coverage of the body ink before fusion, 0..1 */
   cov: Float32Array
   /** signed distance to the fused body in cells (negative inside) */
@@ -45,7 +54,23 @@ export type LiquidLayers = {
   field: LiquidField
 }
 
+/** Print knobs of new pieces. Older ones store none: absent = 0, the clean print they were made with. */
+export const LIQUID_PRINT = { blacks: 0.75, dryness: 0.5, variation: 0.5 }
+
+/**
+ * Print knobs across a change of finish (`from` = the previous kind, undefined for a new piece): entering liquid fills the
+ * absent ones with the new look, leaving it pins them at 0, so an older piece that goes and comes back does not change.
+ * Values already set always win, and nothing happens while the kind stays the same.
+ */
+export const switchPrint = (from: Finish['kind'] | undefined, f: Finish): Finish => {
+  if (from === f.kind || (from !== 'liquid' && f.kind !== 'liquid')) return f
+  const fill = f.kind === 'liquid' ? LIQUID_PRINT : { blacks: 0, dryness: 0, variation: 0 }
+  return { ...f, blacks: f.blacks ?? fill.blacks, dryness: f.dryness ?? fill.dryness, variation: f.variation ?? fill.variation }
+}
+
 export const LIQUID_CELLS = 1000
+/** most points a tone may take in the printed look; past it the smallest scratches go first */
+export const PRINT_POINTS = 60_000
 export const LIQUID_FAST_CELLS = 420
 /** scanlines per cell of the coverage raster */
 const SUB = 6
@@ -267,19 +292,29 @@ export const blur = (v: Float32Array, w: number, h: number, sigma: number, passe
   // variance of `passes` boxes of radius r: passes · r(r + 1)/3
   const r = Math.max(0, Math.round(Math.sqrt((3 * sigma * sigma) / passes + 0.25) - 0.5))
   if (!r) return v
-  const tmp = new Float32Array(Math.max(w, h))
-  const run = (get: (i: number) => number, set: (i: number, x: number) => void, n: number) => {
-    for (let i = 0; i < n; i++) tmp[i] = get(i)
-    let acc = 0
-    for (let i = -r; i <= r; i++) acc += tmp[clamp(i, 0, n - 1)]
-    for (let i = 0; i < n; i++) {
-      set(i, acc / (2 * r + 1))
-      acc += tmp[Math.min(n - 1, i + r + 1)] - tmp[Math.max(0, i - r)]
-    }
-  }
+  const src = new Float32Array(w * h), acc = new Float64Array(w), size = 2 * r + 1
   for (let pass = 0; pass < passes; pass++) {
-    for (let j = 0; j < h; j++) run((i) => v[j * w + i], (i, x) => (v[j * w + i] = x), w)
-    for (let i = 0; i < w; i++) run((j) => v[j * w + i], (j, x) => (v[j * w + i] = x), h)
+    src.set(v)
+    for (let j = 0; j < h; j++) {
+      const o = j * w, last = o + w - 1
+      let a = 0
+      for (let i = -r; i <= r; i++) a += src[clamp(o + i, o, last)]
+      for (let q = o; q <= last; q++) {
+        v[q] = a / size
+        a += src[Math.min(last, q + r + 1)] - src[Math.max(o, q - r)]
+      }
+    }
+    // columns, a row at a time (kind to the cache)
+    src.set(v)
+    acc.fill(0)
+    for (let j = -r; j <= r; j++) for (let i = 0, o = clamp(j, 0, h - 1) * w; i < w; i++) acc[i] += src[o + i]
+    for (let j = 0; j < h; j++) {
+      const o = j * w, add = Math.min(h - 1, j + r + 1) * w, sub = Math.max(0, j - r) * w
+      for (let i = 0; i < w; i++) {
+        v[o + i] = acc[i] / size
+        acc[i] += src[add + i] - src[sub + i]
+      }
+    }
   }
   return v
 }
@@ -308,6 +343,36 @@ export const pillowHeight = (sd: Float32Array, gw: number, gh: number, R: number
 /** Inflado 0..1 → roll radius of the pillow edge, in the units of the stroke half-width `hw` (a thin rim → all rolled). */
 export const rollRadius = (inflate: number, hw: number) => lerp(0.25, 1.9, inflate) * hw
 
+/** Downhill slopes of a height field: (gx, gy) is the horizontal part of its normal. */
+const slopes = (h: Float32Array, gw: number, gh: number) => {
+  const gx = new Float32Array(gw * gh), gy = new Float32Array(gw * gh)
+  for (let j = 1; j < gh - 1; j++)
+    for (let i = 1; i < gw - 1; i++) {
+      const q = j * gw + i
+      gx[q] = (h[q - 1] - h[q + 1]) / 2
+      gy[q] = (h[q - gw] - h[q + gw]) / 2
+    }
+  return [gx, gy] as const
+}
+
+/**
+ * Environment light over a cell, summed over 3×3 samples: the slope turns fast across a ridge, and the mean makes hairline
+ * bands fade instead of fray. (co, si) turns the environment about the view axis.
+ */
+const reflected = (gx: Float32Array, gy: Float32Array, q: number, gw: number, env: (typeof ENVIRONMENTS)[LiquidEnv], I: number, co: number, si: number) => {
+  let sum = 0
+  for (let v = -1; v <= 1; v++)
+    for (let u = -1; u <= 1; u++) {
+      const p = (u < 0 ? q - 1 : q) - (v < 0 ? gw : 0), fx = u < 0 ? 2 / 3 : u / 3, fy = v < 0 ? 2 / 3 : v / 3
+      const sx = lerp(lerp(gx[p], gx[p + 1], fx), lerp(gx[p + gw], gx[p + gw + 1], fx), fy)
+      const sy = lerp(lerp(gy[p], gy[p + 1], fx), lerp(gy[p + gw], gy[p + gw + 1], fx), fy)
+      // N = (sx, sy, 1)/|·|; R = 2(N·V)N − V with V = (0, 0, 1)
+      const n2 = 2 / (sx * sx + sy * sy + 1)
+      sum += env(n2 * (co * sx + si * sy), n2 * (co * sy - si * sx), n2 - 1, I)
+    }
+  return sum
+}
+
 /** The field: mask, fusion, height and luminance on the grid. */
 export const liquidField = (scene: Scene, o: LiquidOpts): LiquidField => {
   const cells = o.cells ?? LIQUID_CELLS
@@ -325,36 +390,203 @@ export const liquidField = (scene: Scene, o: LiquidOpts): LiquidField => {
   // thinner than a cell on strokes only a few cells wide (coarse grid, fine brush), or it would eat all their light
   const rim = Math.min(1, hw / 8)
   const lum = new Float32Array(gw * gh)
-  const gx = new Float32Array(gw * gh), gy = new Float32Array(gw * gh)
-  for (let j = 1; j < gh - 1; j++)
-    for (let i = 1; i < gw - 1; i++) {
-      const q = j * gw + i
-      gx[q] = (h[q - 1] - h[q + 1]) / 2
-      gy[q] = (h[q - gw] - h[q + gw]) / 2
-    }
+  const [gx, gy] = slopes(h, gw, gh)
   for (let j = 2; j < gh - 2; j++)
     for (let i = 2; i < gw - 2; i++) {
       const q = j * gw + i
       // keyline: the light never reaches the silhouette (the edge is always grazing, and the vector outline owns it)
       const key = smoothstep(0.7 * rim, 1.7 * rim, -sdf[q])
       if (key <= 0) continue
-      // the slope turns fast across a ridge, so the reflection is the mean of 3×3 samples: hairline bands fade, not fray
-      let sum = 0
-      for (let v = -1; v <= 1; v++)
-        for (let u = -1; u <= 1; u++) {
-          const x = u < 0 ? q - 1 : q, y = v < 0 ? gw : 0, fx = u < 0 ? 2 / 3 : u / 3, fy = v < 0 ? 2 / 3 : v / 3
-          const p = x - y
-          const sx = lerp(lerp(gx[p], gx[p + 1], fx), lerp(gx[p + gw], gx[p + gw + 1], fx), fy)
-          const sy = lerp(lerp(gy[p], gy[p + 1], fx), lerp(gy[p + gw], gy[p + gw + 1], fx), fy)
-          // N = (sx, sy, 1)/|·|; R = 2(N·V)N − V with V = (0, 0, 1)
-          const n2 = 2 / (sx * sx + sy * sy + 1)
-          sum += env(n2 * sx, n2 * sy, n2 - 1, o.intensity)
-        }
-      lum[q] = (key * sum) / 9
+      lum[q] = (key * reflected(gx, gy, q, gw, env, o.intensity, 1, 0)) / 9
     }
   // reflections thinner than a cell or two would trace as dashes: soften before the cut
   if (hw > 4) blur(lum, gw, gh, 0.8, 1)
-  return { gw, gh, c, cov, sdf, h, lum }
+  return { gw, gh, c, x0: 0, y0: 0, cov, sdf, h, lum }
+}
+
+// ---- print: Negros, Sequedad, Variación --------------------------------------------------------
+
+/** `f` summed over s×s blocks and blurred there: a wide blur for the price of a small one, read back bilinearly. */
+const coarse = (f: (q: number) => number, gw: number, gh: number, s: number, sigma: number) => {
+  const w = Math.ceil(gw / s) + 1, h = Math.ceil(gh / s) + 1
+  const v = new Float32Array(w * h)
+  for (let j = 0, q = 0; j < gh; j++) for (let i = 0; i < gw; i++, q++) v[((j / s) | 0) * w + ((i / s) | 0)] += f(q)
+  blur(v, w, h, sigma / s)
+  return (i: number, j: number) => {
+    const x = Math.max(0, (i + 0.5) / s - 0.5), y = Math.max(0, (j + 0.5) / s - 0.5)
+    const a = x | 0, k = (y | 0) * w + a, fx = x - a, fy = y - (y | 0)
+    return lerp(lerp(v[k], v[k + 1], fx), lerp(v[k + w], v[k + w + 1], fx), fy)
+  }
+}
+
+/**
+ * The printed field. Same body, pillow and environments as `liquidField`, on a finer grid that covers only the ink, plus:
+ * - Negros raises the environment's dark cell by cell: more where the ink is locally thick and where the surface turns
+ *   away from the key light, so black pools in bulges, joins and the lower right. Hairline reflections run inside it.
+ * - Variación turns the environment, its horizon and the pooling slowly along the word (a function of x, so fused
+ *   letters show no seam).
+ * - Sequedad drags the tones along the stroke by a streak noise (white noise convolved along the stroke direction):
+ *   edges that cross a stroke feather into fingers, edges that run with it stay clean, contours thin out and skip.
+ */
+const printField = (scene: Scene, o: LiquidOpts): LiquidField => {
+  const B = o.blacks ?? 0, D = o.dryness ?? 0, V = o.variation ?? 0, seed = scene.seed ?? 0
+  const abs = fusionGroups(scene), box = emptyBox()
+  for (const sets of abs) for (const set of sets) for (const p of set) for (const q of p) growBox(box, q)
+  if (!boxValid(box)) return liquidField(scene, o)
+  const cells = o.cells ?? LIQUID_CELLS
+  const pad = 0.05 * Math.max(box.x1 - box.x0, box.y1 - box.y0) + 6
+  const x0 = Math.max(0, box.x0 - pad), y0 = Math.max(0, box.y0 - pad)
+  const W = Math.max(1, Math.min(scene.width, box.x1 + pad) - x0), H = Math.max(1, Math.min(scene.height, box.y1 + pad) - y0)
+  const c = Math.max(Math.max(W, H) / (2 * cells), Math.sqrt(W * H) / cells, 0.5)
+  const gw = Math.ceil(W / c), gh = Math.ceil(H / c), n = gw * gh
+  const groups = abs.map((sets) => sets.map((set) => set.map((p) => p.map((q) => ({ x: q.x - x0, y: q.y - y0 })))))
+  const cov = rasterize(groups, gw, gh, c)
+  const union = signedDistance(cov, gw, gh)
+  const hw = strokeHalfWidth(union)
+  const k = fusionWidth(o.fusion, hw)
+  const sdf = k > 0 && groups.length > 1 ? signedDistance(fuse(groups, gw, gh, c, k).map((d) => clamp(0.5 - d, 0, 1)), gw, gh) : union
+  const h = pillowHeight(sdf, gw, gh, Math.max(1, rollRadius(o.inflate, hw)), hw)
+  const [gx, gy] = slopes(h, gw, gh)
+  // cells of the clean print's grid: its keyline and prefilter are kept at the same size on paper
+  const u = Math.max(Math.max(scene.width, scene.height) / LIQUID_CELLS, 0.5) / c
+  const rim = Math.min(1, hw / u / 8) * u
+
+  const ink: number[] = []
+  for (let j = 3; j < gh - 3; j++) for (let i = 3; i < gw - 3; i++) if (sdf[j * gw + i] < 2) ink.push(j * gw + i)
+  const s = Math.max(1, Math.floor(hw / 5))
+  // noise lives in canvas px and its size steps by quarter octaves of the stroke, so it stays put while a knob is dragged
+  const size = 2 ** (Math.round(4 * Math.log2(hw * c)) / 4) / c, ox = x0 / c, oy = y0 / c
+  // local half-width over the typical one: across a strip of half-width w the inside distance d has E[d²]/E[d] = 2w/3
+  const deep = coarse((q) => Math.min(0, sdf[q]) ** 2, gw, gh, s, hw * 0.8), depth = coarse((q) => Math.max(0, -sdf[q]), gw, gh, s, hw * 0.8)
+  const thick = new Float32Array(n)
+  for (const q of ink) {
+    const i = q % gw, j = (q / gw) | 0
+    thick[q] = (1.5 * deep(i, j)) / Math.max(1e-3, depth(i, j)) / hw
+  }
+
+  // slow drift along the word, about one swing every letter and a half
+  const swing = (1.5 * (box.x1 - box.x0)) / Math.max(2, scene.letters.length) / c
+  const drift = (id: number, amp: number) => Float32Array.from({ length: gw }, (_, i) => (V > 0 ? V * amp * fbm1(i / swing + 0.37 + id * 7.13, seed + id, 2) : 0))
+  const turn = drift(1, 3.4), tide = drift(2, 7)
+  const cos = turn.map(Math.cos), sin = turn.map(Math.sin)
+
+  const env = ENVIRONMENTS[o.env], kx = Math.cos(KEY), ky = Math.sin(KEY)
+  const lum = new Float32Array(n), lit = new Float32Array(n)
+  for (const q of ink) {
+    const i = q % gw, co = cos[i], si = sin[i]
+    const f = 1 / Math.sqrt(1 + gx[q] * gx[q] + gy[q] * gy[q])
+    lit[q] = f * ((co * gx[q] + si * gy[q]) * kx + (co * gy[q] - si * gx[q]) * ky)
+    const key = smoothstep(0.7 * rim, 1.7 * rim, -sdf[q])
+    if (key <= 0) continue
+    const I = o.intensity + 0.12 * tide[i] + B * (POOL.base + POOL.thick * (thick[q] - 1) - POOL.lit * lit[q] + tide[i])
+    lum[q] = (key * reflected(gx, gy, q, gw, env, I, co, si)) / 9
+  }
+  if (hw / u > 4) blur(lum, gw, gh, 0.8 * u, 1)
+
+  // hairline reflections in the blacks: level lines of the depth relative to the local half-width, with a width in px
+  if (B > 0) {
+    const soft1 = blur(sdf.slice(), gw, gh, Math.max(0.8, hw * 0.1), 1)
+    const rho = new Float32Array(n)
+    for (const q of ink) rho[q] = -soft1[q] / Math.max(1, thick[q] * hw)
+    const reach = 1 / (3.2 * size), hair = Math.max(0.8, hw * 0.055)
+    for (const q of ink) {
+      if (sdf[q] > -1.5 * rim || lum[q] > 0.9) continue
+      const i = q % gw, j = (q / gw) | 0
+      const g = Math.hypot(rho[q + 1] - rho[q - 1], rho[q + gw] - rho[q - gw]) / 2
+      if (g < 1e-4) continue
+      for (let m = 0; m < 2; m++) {
+        const on = noise2((i + ox) * reach, (j + oy) * reach, seed + 31 + m) + 0.5 * (thick[q] - 1) + 0.25 * lit[q] * (m ? -1 : 1) - (m ? 0.12 : 0)
+        const w = B * hair * smoothstep(0, 0.35, on)
+        if (w > 0.1) lum[q] = Math.max(lum[q], smoothstep(-0.6, 0.6, w - Math.abs(rho[q] - (m ? 0.74 : 0.42)) / g))
+      }
+    }
+  }
+  if (D > 0) dry(lum, { sdf, lit, ink, gw, gh, hw, rim, D, seed, s, size, ox, oy })
+  return { gw, gh, c, x0, y0, cov, sdf, h, lum }
+}
+
+/** Negros: how the dark offset follows the local thickness and the side away from the light. */
+const POOL = { base: 3.4, thick: 3, lit: 2.8 }
+
+type DryIn = { sdf: Float32Array; lit: Float32Array; ink: number[]; gw: number; gh: number; hw: number; rim: number; D: number; seed: number; s: number; size: number; ox: number; oy: number }
+
+/** Sequedad, in place on the luminance. Noise sizes follow the stroke width, so every grid breaks at the same places. */
+const dry = (lum: Float32Array, { sdf, lit, ink, gw, gh, hw, rim, D, seed, s, size, ox, oy }: DryIn) => {
+  const n = gw * gh
+  // stroke direction: least-change axis of the distance field (structure tensor), steady across the spine
+  const fx = (q: number) => (sdf[q] < 0 ? sdf[q + 1] - sdf[q - 1] : 0), fy = (q: number) => (sdf[q] < 0 ? sdf[q + gw] - sdf[q - gw] : 0)
+  const xx = coarse((q) => fx(q) ** 2, gw, gh, s, hw * 0.45), xy = coarse((q) => fx(q) * fy(q), gw, gh, s, hw * 0.45), yy = coarse((q) => fy(q) ** 2, gw, gh, s, hw * 0.45)
+  const dx = new Float32Array(n), dy = new Float32Array(n), grain = new Float32Array(n), flow = new Float32Array(n)
+  // a streak under two cells wide would not survive the cut
+  const across = 1 / Math.max(3.2, size * 0.09), fine = 1 / Math.max(2.2, size * 0.045)
+  const na = new Float32Array(n), nb = new Float32Array(n)
+  const tone = coarse((q) => lum[q], gw, gh, s, hw * 0.3)
+  // reflections narrower than about a quarter of the half-width: dragging dark over them would erase them whole
+  const near = blur(lum.slice(), gw, gh, Math.max(1, hw * 0.12)), gap = 1 / Math.max(3, size * 0.55), cut = lerp(0.7, 0.42, D)
+  for (const q of ink) {
+    const i = q % gw, j = (q / gw) | 0
+    const a = xx(i, j), b = xy(i, j), d = yy(i, j)
+    const t = 0.5 * Math.atan2(2 * b, a - d)
+    dx[q] = -Math.sin(t)
+    dy[q] = Math.cos(t)
+    // only where there is a direction to follow, and where the tone changes along it: edges that run with the stroke stay clean
+    const tx = tone(i + s, j) - tone(i - s, j), ty = tone(i, j + s) - tone(i, j - s)
+    const cross = Math.abs(tx * dx[q] + ty * dy[q]) / (Math.hypot(tx, ty) + 1e-6)
+    grain[q] = smoothstep(0.1, 0.45, Math.hypot(a - d, 2 * b) / Math.max(1e-6, a + d))
+    flow[q] = grain[q] * lerp(0.12, 1, smoothstep(0.15, 0.6, cross))
+    na[q] = noise2((i + ox) * across, (j + oy) * across, seed + 101)
+    nb[q] = noise2((i + ox) * fine, (j + oy) * fine, seed + 102)
+  }
+  // one walk along the stroke per cell: the noise averaged on the way (line integral convolution) is its streak, and the
+  // streak's strength is how far along the walk the tone is dragged: the lightest one met if positive, else the darkest
+  const reach = Math.max(4, hw * (1 + 1.4 * D)), m = Math.min(Math.round(20 + 8 * D), Math.round(reach)), step = reach / m
+  const path = new Int32Array(2 * m + 1)
+  const walk = (q: number, side: 1 | -1) => {
+    let x = (q % gw) + 0.5, y = ((q / gw) | 0) + 0.5, px = side * dx[q], py = side * dy[q], at = q
+    for (let r = 1; r <= m; r++) {
+      let vx = dx[at], vy = dy[at]
+      if (vx * px + vy * py < 0) (vx = -vx), (vy = -vy)
+      const X = x + vx * step, Y = y + vy * step
+      const t = (Y | 0) * gw + (X | 0)
+      if (X > 1 && Y > 1 && X < gw - 2 && Y < gh - 2 && sdf[t] < 1) (x = X), (y = Y), (px = vx), (py = vy), (at = t)
+      path[m + side * r] = at
+    }
+  }
+  const streak = (q: number, noise: Float32Array) => {
+    let a = 0
+    for (let r = 0; r <= 2 * m; r++) a += noise[path[r]]
+    return a
+  }
+  // the averages shrink with the length: bring both back to unit deviation, on a sample. By the median: walks that get
+  // stuck in a tip repeat one value and would drown the rest
+  const sa: number[] = [], sb: number[] = []
+  for (let e = 0; e < ink.length; e += 41) (path[m] = ink[e]), walk(ink[e], 1), walk(ink[e], -1), sa.push(Math.abs(streak(ink[e], na))), sb.push(Math.abs(streak(ink[e], nb)))
+  const unit = (v: number[]) => 0.6745 / (v.sort((a, b) => a - b)[v.length >> 1] + 1e-9), ea = unit(sa), eb = unit(sb)
+  const amount = D ** 0.75, scratch = 3.3 - 1.4 * Math.sqrt(D), out = new Float32Array(n), skip: number[] = []
+  for (const q of ink) {
+    path[m] = q
+    walk(q, 1), walk(q, -1)
+    const wide = streak(q, na) * ea, thin = streak(q, nb) * eb, v = 0.45 * wide + 0.9 * thin
+    // long tails: most streaks barely move the edge, a few run far
+    const slim = lum[q] * smoothstep(0.8, 0.5, near[q])
+    const r = Math.round(amount * flow[q] * Math.min(1, (Math.abs(v) / 1.7) ** 1.3) * m * (v > 0 ? 1 : 1 - slim))
+    let best = lum[q]
+    for (let e = m - r; e <= m + r; e++) best = v > 0 ? Math.max(best, lum[path[e]]) : Math.min(best, lum[path[e]])
+    // the thinnest streaks scratch right through, light in the blacks and dark in the lights
+    out[q] = Math.abs(thin) * grain[q] < scratch || -sdf[q] < 2 * rim ? best : thin > 0 ? 1 : 0
+    // they dry into dashes instead
+    if (slim > 0) out[q] *= 1 - slim * smoothstep(cut - 0.08, cut + 0.08, noise2(((q % gw) + ox) * gap, (((q / gw) | 0) + oy) * gap, seed + 103) + 0.16 * thin)
+    // the contour on the lit side wears off in streaks: the light just inside it reaches the paper
+    if (-sdf[q] < 2.2 * rim && D * smoothstep(0.1, 0.5, lit[q]) * smoothstep(0.5, 1.8, wide + 0.4 * v) > 0.3) skip.push(q)
+  }
+  for (const q of skip) {
+    const i = q % gw, j = (q / gw) | 0, nx = sdf[q - 1] - sdf[q + 1], ny = sdf[q - gw] - sdf[q + gw], l = (3 * rim + sdf[q]) / (Math.hypot(nx, ny) || 1)
+    const t = clamp(Math.round(j + ny * l), 0, gh - 1) * gw + clamp(Math.round(i + nx * l), 0, gw - 1)
+    out[q] = Math.max(out[q], lum[t])
+  }
+  const even = blur(out.slice(), gw, gh, 0.7, 1)
+  for (const q of ink) out[q] = (out[q] + even[q]) / 2
+  lum.set(out)
 }
 
 /** Contours of `v` above `level`, smoothed (one Chaikin pass) and simplified; specks under 6 cells² dropped. */
@@ -373,25 +605,37 @@ const chaikin = (p: Pt[]) => {
   return out
 }
 
+export const within = (polys: Pt[][], budget: number) => {
+  let left = budget
+  if (polys.reduce((s, p) => s + p.length, 0) <= left) return polys
+  const keep = new Set([...polys].sort((a, b) => Math.abs(polyArea(b)) - Math.abs(polyArea(a))).filter((p) => (left -= p.length) >= 0))
+  return polys.filter((p) => keep.has(p))
+}
+
 const memo = new WeakMap<Scene, Map<string, LiquidLayers>>()
 
 /** Vector layers of the finish, memoized per scene (the SVG and the PDF of one scene share one field). */
 export const liquidLayers = (scene: Scene, o: LiquidOpts): LiquidLayers => {
-  const key = `${o.fusion} ${o.inflate} ${o.env} ${o.tones} ${o.intensity} ${o.cells ?? LIQUID_CELLS}`
+  const printed = !!(o.blacks || o.dryness || o.variation)
+  const key = [o.fusion, o.inflate, o.env, o.tones, o.intensity, o.cells ?? LIQUID_CELLS, ...(printed ? [o.blacks, o.dryness, o.variation] : [])].join(' ')
   const seen = memo.get(scene) ?? new Map<string, LiquidLayers>()
   memo.set(scene, seen)
   const hit = seen.get(key)
   if (hit) return hit
-  const field = liquidField(scene, o)
-  const { gw, gh, c, sdf, lum } = field
+  const field = printed ? printField(scene, o) : liquidField(scene, o)
+  const { gw, gh, c, x0, y0, sdf, lum } = field
+  const place = (polys: Pt[][]) => (x0 || y0 ? polys.map((p) => p.map((q) => ({ x: q.x + x0, y: q.y + y0 }))) : polys)
   // the fused body, half a cell inside its edge: under the exact outline where nothing fused, the fillets where it did
   let fused: Pt[][] = []
   if (o.fusion > 0) {
     const neg = new Float32Array(sdf.length)
     for (let q = 0; q < sdf.length; q++) neg[q] = -sdf[q]
-    fused = trace(neg, gw, gh, c, 0.5)
+    fused = place(trace(neg, gw, gh, c, 0.5))
   }
-  const out = { fused, tones: toneLevels(o.tones).map((t) => trace(lum, gw, gh, c, t)), field }
+  // a worn contour lets paper over the edge, but a mid tone past it would print as a stain
+  const body = printed && o.tones >= 3 ? lum.map((v, q) => (sdf[q] > 0 ? 0 : v)) : lum
+  const tones = toneLevels(o.tones).map((t, i, all) => trace(i < all.length - 1 ? body : lum, gw, gh, c, t))
+  const out = { fused, tones: tones.map((t) => place(printed ? within(t, PRINT_POINTS) : t)), field }
   seen.set(key, out)
   return out
 }
