@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidStyle, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
+import { breedLitter } from '@lab/engine'
+import { LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicSource, renderSvg, rootGenome, tileComposition, type Composition } from '@lab/lettering'
 import { createApp } from '../app'
 import { createLab } from '../lab'
 import { rasterWidth } from './raster'
@@ -185,6 +186,30 @@ describe('lettering tools', () => {
     expect((await (await req('/api/projects/demo/lettering/brood')).json()).rev).toBe(before.rev)
     const fast = (c: Composition) => renderSvg(compose(c, organicSource()), { finish: c.finish, fast: true })
     expect(fast(p.composition)).toBe(fast(tileComposition(before, kid)))
+  })
+
+  test('Criadero save, Líquida: knobs and seeds only, the piece keeps its edition, finish, caption, text and canvas', async () => {
+    const piece = comp({ name: 'gota', seed: 9, source: { kind: 'liquid' }, liquid: { edition: 2, rhythm: 1.4, caption: { lines: ['Pie', 'de foto'] } }, finish: { kind: 'liquid', ink: '#111111', background: '#f2f0eb' }, letters: [null, { variant: 1, grow: 0.7 }] } as unknown as Partial<Composition>)
+    await req('/api/projects/demo/lettering/gota', { method: 'PUT', json: { composition: piece, message: 'Base' } })
+    const before: Composition = await (await req('/api/projects/demo/lettering/gota')).json()
+    const steps = [{ generation: 0, picks: [3], level: 'media' as const }]
+    const kid = breedLitter(liquidBreed(before), { parents: [liquidRoot(before)], generation: 0, seed: 1, level: 'media' }).children[3].genome
+    const input = liquidProposal(before, kid, steps)
+    expect(Object.keys(input.patch).sort()).toEqual(['letters', 'liquid', 'seed'])
+    expect(LETTERING_TOOL_SPECS.compose_lettering.input.safeParse(input).success).toBe(true)
+    const r = await req('/api/tools/compose_lettering', { json: { projectId: 'demo', input, mode: 'propose', author: 'designer' } })
+    expect(r.status).toBe(200)
+    const { data } = await r.json()
+    const p = (await (await req('/api/projects/demo/lettering/proposals?status=open')).json()).find((x: { id: string }) => x.id === data.proposalId)
+    expect(p).toMatchObject({ name: 'gota', author: 'designer', title: input.title })
+    const { text, canvas, finish, layout, source } = before
+    expect(p.composition).toMatchObject({ text, canvas, finish, layout, source, liquid: { edition: 2, caption: before.liquid?.caption } })
+    expect(p.composition.liquid.caption.lines).toEqual(['Pie', 'de foto'])
+    expect(p.composition.letters[1].grow).toBe(0.7)
+    expect((await (await req('/api/projects/demo/lettering/gota')).json()).rev).toBe(before.rev)
+    const fast = (c: Composition) => renderSvg(compose(c, liquidSource()), { finish: c.finish, fast: true })
+    expect(fast(p.composition)).toBe(fast(liquidChild(before, kid)))
+    expect(fast(p.composition)).not.toBe(fast(before))
   })
 
   test('tool list exposes the lettering tools with JSON schemas', async () => {
