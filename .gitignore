@@ -11,3 +11,4 @@ projects/*/build
 __pycache__
 propuestas/lettering-*.pdf
 pipeline/.espina_vf.py
+.claude/worktrees/

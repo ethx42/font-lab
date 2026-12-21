@@ -59,11 +59,11 @@ def font_metrics(p: dict) -> dict:
 
     fonts = []
     for path in p["paths"]:
-        f = TTFont(path, lazy=True)
-        cmap, hmtx = f.getBestCmap(), f["hmtx"]
-        widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
-        hhea = f["hhea"]
-        fonts.append({"path": path, "upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": hhea.descent, "lineGap": hhea.lineGap, "widths": widths})
+        with TTFont(path, lazy=True) as f:  # close the handle now: on Windows an open file blocks deleting the build folder
+            cmap, hmtx = f.getBestCmap(), f["hmtx"]
+            widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
+            hhea = f["hhea"]
+            fonts.append({"path": path, "upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": hhea.descent, "lineGap": hhea.lineGap, "widths": widths})
     return {"fonts": fonts}
 
 
@@ -87,6 +87,7 @@ def handle(req: dict) -> dict:
 
 
 def main():
+    sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in sys.stdin:
         line = line.strip()
         if not line:

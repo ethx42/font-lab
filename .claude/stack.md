@@ -1,5 +1,8 @@
 # Stack brief (2026-12-20)
 
+stack-fingerprint: d44e7f741d1e
+updated: 2026-12-21
+
 Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeScript 7 (`bunx tsc -p tsconfig.json`), Python pipeline via `uv`.
 
 ## apps/server — hono 5.0.3
@@ -43,3 +46,13 @@ Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeSc
 - Antigravity CLI (Gemini CLI successor for non-enterprise): `.agents/mcp_config.json`, `~/.gemini/config/mcp_config.json`, `mcpServers` with cwd (antigravity.google/docs/cli/mcp). Gemini CLI `.gemini/settings.json` + `context.fileName` for AGENTS.md (geminicli.com docs, via research agent).
 - Cline: user file only `~/.cline/data/settings/cline_mcp_settings.json`; Claude Desktop `claude_desktop_config.json` (absolute paths); Zed `context_servers` (research agent, unverified by hand). Roo Code shut down 2026-05-15.
 - DeepSeek Harness (`@deepseek-ai/dsh` 0.3.0-rc.4, npm, github.com/deepseek-ai/deepseek-harness): config is YAML cordis patch layers — `$DSH_HOME/profiles/<p>/cordis.patch.yml`, home layer `$DSH_HOME/cordis.patch.yml` (DSH_HOME default `~/.dsh`), `--patch <file>` overlays; add rows with `- insert: [...]`. MCP row: `name: '@deepseek-ai/dsh-mcp-client'`, `config: {serverName, transport: stdio, command, args, env, cwd}` (package READMEs of dsh-mcp-client / dsh-mcp-manager 0.3.0-rc.4). Instruction files: AGENTS.md + CLAUDE.md per directory (dsh-agent-instructions `DEFAULT_INSTRUCTION_FILE_CANDIDATES`). Images in MCP results reach the model when it accepts images.
+
+## CI: GitHub Actions (.github/workflows/ci.yml), verified 2026-12-21
+- Matrix ubuntu/macos/windows-latest, `fail-fast: false`, `defaults.run.shell: bash` (Windows' default pwsh only fails a step on its last command's exit code), one command per step.
+- `actions/checkout@v7` (7.0.1), `actions/cache@v6` (6.1.0), `actions/upload-artifact@v7` (7.0.2): floating major tags exist and point at the latest release (`gh api repos/<r>/commits/<tag>`).
+- `oven-sh/setup-bun@v2` (2.2.0, Node 24 runtime). Inputs `bun-version` / `bun-version-file` (`package.json`, `.bun-version`, `.tool-versions`); with neither it reads package.json, else `latest`. The repo pins nothing, so CI pins `bun-version: 1.3.10` (the local toolchain; 1.5.0 is out). It caches only the Bun binary, and only for a pinned version. Packages: `actions/cache` on `~/.bun/install/cache` (or `BUN_INSTALL_CACHE_DIR`) keyed on `bun.lock`. `bun ci` = `bun install --frozen-lockfile`. Context7 `/oven-sh/setup-bun`, `/oven-sh/bun`.
+- `astral-sh/setup-uv`: no floating `v10` tag (404). Pin by SHA as its README does: `@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2`. `python-version` only sets `UV_PYTHON` (uv finds or downloads it, so no setup-python). `enable-cache`, `cache-dependency-glob` (relative to `working-directory`, default the repo root). `version: 0.12.18` pins the local toolchain's uv (lock `revision = 3`). Context7 `/astral-sh/setup-uv`.
+- `bun run` scripts use Bun Shell on Windows (bunfig `run.shell` defaults to `"bun"` there), so `FOO=1 bun …` and `cd x && y` in package.json work cross-platform (Context7 `/oven-sh/bun`, runtime/environment-variables).
+- `bun test` emits GitHub annotations by itself. `--timeout` changes only the default (5 s); a per-test timeout argument wins over it (checked locally). CI runs `bun test --timeout 30000`.
+- Headless build: `bun scripts/ci-build.ts [project] [--fontbakery]` drives `createWorker` (`build_release`, then `qa`). `qa` with `paths: []` runs OTS only, because Font Bakery groups come from `paths`. Font Bakery `universal --skip-network` takes about 4 s on demo; it runs as its own CI step so OTS stays the required proof.
+- Windows gotchas, fixed by reasoning (unproven until the first Windows run): Python reads a stdin pipe in the ANSI code page (worker.py reconfigures it to UTF-8); an open `TTFont(lazy=True)` locks the file against `rm` (use `with`); `new URL(..., import.meta.url).pathname` gives `/D:/…` (use `join(import.meta.dir, …)`).

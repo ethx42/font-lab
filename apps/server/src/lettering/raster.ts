@@ -1,6 +1,7 @@
+import { join } from 'node:path'
 import { HttpError } from '../errors'
 
-const CLI = new URL('./raster-cli.ts', import.meta.url).pathname
+const CLI = join(import.meta.dir, 'raster-cli.ts')
 /** One render may allocate at most 4000 × 4000 px and run 25 s; two run at once, eight may wait. */
 export const RASTER = { maxSide: 4000, maxPixels: 4000 * 4000, timeoutMs: 25_000, concurrency: 2, queue: 8 } as const
 
