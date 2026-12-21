@@ -503,4 +503,8 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .cr-crumbs button[aria-current='step'] { color: var(--text); background: var(--raised); box-shadow: 0 0 0 1px var(--line-2); }
 .cr-note { min-height: 30px; padding-top: 4px; padding-bottom: 4px; color: var(--text-2); font-size: 11px; }
 .cr-note .warn { color: var(--yellow); }
+.cr-locks { gap: 2px; }
+.cr-locks button { min-width: 18px; height: 20px; padding: 0 4px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-2); }
+.cr-locks button:hover { border-color: var(--line-2); color: var(--text); }
+.cr-locks button[aria-pressed='true'] { background: var(--raised); border-color: var(--cyan); color: var(--text); }
 .cr-tile:focus-visible { outline: 1px dashed var(--text-3); outline-offset: -5px; }

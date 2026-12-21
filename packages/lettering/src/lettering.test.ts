@@ -341,6 +341,11 @@ describe('Criadero (interactive selection over the CPPN genome)', () => {
     expect(crossed.slice(1).some((g) => g.some((w, i) => w !== parent[i]))).toBe(true)
   })
 
+  test('the litters are the ones the Criadero drew before it shared a core (hash of 162 litters)', () => {
+    const all = [[parent], [parent, other]].flatMap((parents) => Object.values(VARIATION).flatMap((sigma) => [0, 1, 5].flatMap((generation) => [1, 2, 9].flatMap((seed) => [9, 12, 2].map((size) => litter({ parents, generation, seed, sigma, size }))))))
+    expect(hash(JSON.stringify(all))).toBe(3826743251)
+  })
+
   test('σ moves the children monotonically: the same litter, farther from the parent at each level', () => {
     const [menos, media, mas] = [VARIATION.menos, VARIATION.media, VARIATION.mas].map((sigma) => litter({ ...spec, sigma }).slice(1).map((g) => l2(g, parent)))
     menos.forEach((d, i) => {

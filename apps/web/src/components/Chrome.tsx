@@ -52,7 +52,7 @@ export const StatusBar = () => {
   const rev = useStore((s) => s.serverRev)
   const dragging = useStore((s) => !!s.gestureStart)
   const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, name: s.comp?.name, preview: !!s.previewProposal })))
-  const criadero = useCriadero((s) => s.open) && mode === 'lettering' && !lt.preview
+  const criadero = useCriadero((s) => s.open === 'lettering') && mode === 'lettering' && !lt.preview
   const hints: Record<string, string> = {
     tester: `1–7 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
     glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',

@@ -1,15 +1,17 @@
 /**
- * Criadero, interactive selection (propuestas/analisis-nature-of-code.md §7): litters of CPPN genomes bred from the one
- * or two parents the designer picks. Pure and deterministic: the same parents, generation and seed give the same litter.
+ * Criadero of the organic brush, interactive selection (propuestas/analisis-nature-of-code.md §7): litters of CPPN genomes
+ * bred from the one or two parents the designer picks. Pure and deterministic: the same parents, generation and seed give the
+ * same litter. The core draws it plain (no spreading, no guard), so these litters are the ones it has always drawn.
  */
 import { crossover, genomeFrom, mutate, type Genome } from './cppn'
-import { hash } from './rng'
+import { type Breed, type Level, breedLitter } from './engine-adapter'
 import type { Composition } from './schema'
 
+export { LITTER } from './engine-adapter'
+
 /** Coarse variation levels, σ of the weight mutation. Experiment 2: σ 0.03–0.05 moves 4–7 % of the ink, σ 0.8 is about a new genome. */
-export const VARIATION = { menos: 0.015, media: 0.03, mas: 0.08 } as const
-export type Variation = keyof typeof VARIATION
-export const LITTER = { size: 9, max: 12 } as const
+export const VARIATION: Record<Level, number> = { menos: 0.015, media: 0.03, mas: 0.08 }
+export type Variation = Level
 /** CPPN influence when the piece has it off (the amount experiment 2 used). */
 export const CPPN_AMOUNT = 0.8
 
@@ -20,14 +22,17 @@ export const rootGenome = (c: Composition): Genome => c.style.genome ?? genomeFr
 export const offspring = (parents: Genome[], sigma: number, seed: number): Genome =>
   mutate(parents.length > 1 ? crossover(parents[0], parents[1], seed) : parents[0], sigma, seed)
 
+const breedAt = (sigma: (level: Level) => number): Breed<Genome> => ({
+  mutate: (g, level, _, seed) => mutate(g, sigma(level), seed),
+  cross: (a, b, _, seed) => crossover(a, b, seed),
+  key: (g) => g.join(','),
+})
+export const organicBreed = breedAt((level) => VARIATION[level])
+
 export type LitterSpec = { parents: Genome[]; generation: number; seed: number; sigma: number; size?: number }
 
 /** Slot 0 keeps the first parent. Child seeds leave σ out, so another variation level scales the same litter. */
-export const litter = ({ parents, generation, seed, sigma, size = LITTER.size }: LitterSpec): Genome[] => {
-  if (parents.length < 1 || parents.length > 2) throw new Error('a litter needs one or two parents')
-  const n = Math.max(2, Math.min(LITTER.max, Math.round(size)))
-  return [parents[0], ...Array.from({ length: n - 1 }, (_, i) => offspring(parents, sigma, hash('criadero', seed, generation, i)))]
-}
+export const litter = ({ sigma, ...spec }: LitterSpec): Genome[] => breedLitter(breedAt(() => sigma), { ...spec, level: 'media' }).children.map((c) => c.genome)
 
 /** The style a genome brings (cppn is an amount, 0..1): tiles render with it and the saved proposal carries it. */
 export const genomeStyle = (c: Composition, genome: Genome) => ({ cppn: c.style.cppn || CPPN_AMOUNT, genome })

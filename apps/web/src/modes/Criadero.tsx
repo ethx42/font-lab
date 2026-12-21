@@ -1,51 +1,61 @@
-import { useEffect, useMemo, useReducer } from 'react'
-import { CPPN_AMOUNT, VARIATION, hash, organicSource, tileComposition, type Composition, type Scene } from '@lab/lettering'
+import { useEffect, useMemo, useReducer, useState } from 'react'
+import { hash } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
-import { renderLocal } from '../lib/lettering'
-import { LEVELS, breed, breedFrom, clearPicks, closeCriadero, go, litterOf, pick, reroll, saveCriadero, setLevel, stepLevel, syncCriadero, useCriadero } from '../lib/criadero'
+import { LEVELS, LITTER_SIZE, advanceLitter, breed, breedFrom, clearPicks, closeCriadero, go, litterOf, pick, pickedSlots, reroll, saveCriadero, setLevel, stepLevel, syncCriadero, toggleLock, useCriadero, type Box, type Drawn, type Kind, type Pt } from '../lib/criadero'
 import * as Ic from '../components/Icons'
 
-type Box = { x0: number; y0: number; x1: number; y1: number }
-type Pt = { x: number; y: number }
-/** a, b: centres of the first and last letter (the frame tiles are aligned on) */
-type Out = { svg: string; box: Box; a: Pt; b: Pt } | { error: string }
-type Ref = { frame: Box; a: Pt; b: Pt }
+type Ref = { frame: Box; pins: [Pt, Pt] }
 /** Rendered tiles by (piece, genome): going back a generation or two re-renders nothing. ~300 KB each. */
-const tiles = new Map<string, Out>()
-const remember = (k: string, v: Out) => {
+const tiles = new Map<string, Drawn>()
+/** Tiles a worker is drawing: a litter that changes meanwhile does not ask for them again. */
+const flying = new Set<string>()
+/** Tiles that failed once: a worker that breaks or is replaced fails every tile it held, so a failure is drawn again once. */
+const failed = new Set<string>()
+const remember = (k: string, v: Drawn) => {
   tiles.delete(k)
   tiles.set(k, v)
   if (tiles.size > 40) tiles.delete(tiles.keys().next().value!)
 }
 
-/** Where the ink is (the canvas fit leaves room the tiles need for detail). */
-const inkBox = (scene: Scene): Box => {
-  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
-  const grow = (x: number, y: number, r = 0) => ((b.x0 = Math.min(b.x0, x - r)), (b.y0 = Math.min(b.y0, y - r)), (b.x1 = Math.max(b.x1, x + r)), (b.y1 = Math.max(b.y1, y + r)))
-  for (const r of scene.ribbons) r.pts.forEach((p, i) => grow(p.x, p.y, r.hw[i]))
-  for (const bl of scene.blobs) for (const p of bl.poly) grow(p.x, p.y)
-  return b.x0 < b.x1 ? b : { x0: 0, y0: 0, x1: scene.width, y1: scene.height }
-}
 /**
- * The parent's frame, mapped onto this tile's letters: compose fits each piece to the canvas, so an ornament that moves
- * the bounding box rescales the whole word; aligned, a tile shows only its own change (as scripts/lettering-cppn.ts `align`).
+ * The part of a tile to show. With pins, the parent's frame mapped onto this tile's: compose fits each piece to the canvas, so an
+ * ornament that moves the bounding box rescales the whole word; aligned, a tile shows only its own change.
  */
-const framed = (svg: string, o: { a: Pt; b: Pt }, ref: Ref) => {
-  const d = Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y), k = d > 1 ? Math.hypot(ref.b.x - ref.a.x, ref.b.y - ref.a.y) / d : 1
-  const f = ref.frame, x = o.a.x + (f.x0 - ref.a.x) / k, y = o.a.y + (f.y0 - ref.a.y) / k, w = (f.x1 - f.x0) / k, h = (f.y1 - f.y0) / k
+const framed = ({ svg, frame, pins }: Extract<Drawn, { svg: string }>, ref: Ref | null) => {
+  const size = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y)
+  const own = pins && ref, d = own ? size(...pins) : 0, k = own && d > 1 ? size(...ref.pins) / d : 1
+  const f = own ? ref.frame : frame, [a, b] = own ? [pins[0], ref.pins[0]] : [{ x: 0, y: 0 }, { x: 0, y: 0 }]
+  const x = a.x + (f.x0 - b.x) / k, y = a.y + (f.y0 - b.y) / k, w = (f.x1 - f.x0) / k, h = (f.y1 - f.y0) / k
   const r = (v: number) => Math.round(v * 10) / 10
   return svg.replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg $1width="${r(w)}" height="${r(h)}" viewBox="${r(x)} ${r(y)} ${r(w)} ${r(h)}"`)
 }
 
-const Tile = ({ n, out, refFrame, bg, pickedAs, caption, saved, onPick, onBreed }: { n: number; out?: Out; refFrame: Ref | null; bg: string; pickedAs?: string; caption?: string; saved: boolean; onPick: (add: boolean) => void; onBreed: () => void }) => {
+/** Columns that show a word of this shape largest in the stage: two for long words, three for short ones. */
+const columnsFor = (n: number, aspect: number, w: number, h: number) =>
+  [1, 2, 3, 4].reduce((best, c) => {
+    const scale = (k: number) => Math.min(w / k / aspect, h / Math.ceil(n / k))
+    return scale(c) > scale(best) * 1.05 ? c : best
+  }, 3)
+
+const useSize = () => {
+  const [el, ref] = useState<HTMLDivElement | null>(null), [size, setSize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
+  return [ref, size] as const
+}
+
+const Tile = ({ n, out, parent, bg, pickedAs, caption, saved, onPick, onBreed }: { n: number; out?: Drawn; parent: Ref | null; bg: string; pickedAs?: string; caption?: string; saved: boolean; onPick: (add: boolean) => void; onBreed: () => void }) => {
   const ok = out && 'svg' in out ? out : null
-  const svg = ok?.svg ?? null
-  const url = useBlobUrl(useMemo(() => (ok && refFrame ? framed(ok.svg, ok, refFrame) : svg), [ok, svg, refFrame]))
+  const url = useBlobUrl(useMemo(() => ok && framed(ok, parent), [ok, parent]))
   return (
     <button className="cr-tile" style={{ background: bg }} aria-pressed={!!pickedAs} aria-label={`${caption ?? 'Cría'} ${n}`} onClick={(e) => onPick(e.shiftKey)} onDoubleClick={onBreed} title="Clic elige · ⇧clic añade un segundo padre · doble clic cría de esta">
-      {svg && url ? <img src={url} alt="" draggable={false} /> : out && 'error' in out ? <span className="cr-err">{out.error}</span> : <span className="skel" />}
+      {url ? <img src={url} alt="" draggable={false} /> : out && 'error' in out ? <span className="cr-err">{out.error}</span> : <span className="skel" />}
       <span className="kbd cr-n">{n}</span>
       {pickedAs && <span className="cr-pick">{pickedAs}</span>}
       {(caption || saved) && <span className="cr-cap">{[caption, saved && 'Propuesta'].filter(Boolean).join(' · ')}</span>}
@@ -80,58 +90,62 @@ const useCriaderoKeys = () =>
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
-export const Criadero = ({ comp }: { comp: Composition }) => {
-  const gens = useCriadero((s) => s.gens)
-  const at = useCriadero((s) => s.at)
-  const saving = useCriadero((s) => s.saving)
-  const saved = useCriadero((s) => s.saved)
+/** `next` is the kind of the open piece; the session's own is the one its genomes belong to, until it syncs. */
+export const Criadero = ({ kind: next }: { kind: Kind<any> }) => {
+  const { kind, gens, at, saving, saved } = useCriadero()
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
   useCriaderoKeys()
-  useEffect(() => syncCriadero(comp), [comp])
+  useEffect(() => syncCriadero(next), [next])
   const gen = gens[at]
-  const genomes = gen && comp.source.kind === 'organic' ? litterOf(gens, at) : []
-  const base = useMemo(() => hash(JSON.stringify({ ...comp, rev: 0, updatedAt: '', style: { ...comp.style, genome: null } })), [comp])
-  const keys = genomes.map((g) => `${base}:${hash(g.join(','))}`)
   const [, bump] = useReducer((x: number) => x + 1, 0)
-  const parent = tiles.get(keys[0])
-  const refFrame = useMemo((): Ref | null => {
-    if (!parent || !('box' in parent)) return null
-    const b = parent.box, m = 0.06 * Math.max(b.x1 - b.x0, b.y1 - b.y0)
-    return { a: parent.a, b: parent.b, frame: { x0: Math.max(0, b.x0 - m), y0: Math.max(0, b.y0 - m), x1: Math.min(comp.canvas.width, b.x1 + m), y1: Math.min(comp.canvas.height, b.y1 + m) } }
-  }, [parent, comp.canvas.width, comp.canvas.height])
+  const { children, rejected, near, done, error } = litterOf({ kind, gens, at })
+  const keys = children.map((c) => `${kind?.skin}:${hash(kind?.breed.key(c.genome) ?? '')}`)
+  const first = tiles.get(keys[0])
+  const parent = useMemo((): Ref | null => (first && 'svg' in first && first.pins ? { frame: first.frame, pins: first.pins } : null), [first])
+  const [stage, size] = useSize()
 
-  // one tile per task, each after a paint: the skeletons show and the grid fills in order
+  // one piece of work per task, each after a paint: skeletons first, then the parent, the litter and its tiles in order
   useEffect(() => {
-    let alive = true, raf = 0, t = 0
-    const next = () => {
+    if (!kind) return
+    let alive = true, raf = 0, t = 0, busy = 0
+    const parallel = kind.parallel ?? 1
+    const tick = () => {
       raf = requestAnimationFrame(() => {
         t = window.setTimeout(() => {
-          const i = keys.findIndex((k) => !tiles.has(k))
-          if (!alive || i < 0) return
-          const r = renderLocal(tileComposition(comp, genomes[i]), organicSource(), true)
-          remember(keys[i], 'error' in r ? { error: r.error } : { svg: r.svg, box: inkBox(r.scene), a: r.scene.letters[0]?.center ?? { x: 0, y: 0 }, b: r.scene.letters.at(-1)?.center ?? { x: 0, y: 0 } })
-          bump()
-          next()
+          if (!alive || busy >= parallel) return
+          const i = keys.findIndex((k) => !tiles.has(k) && !flying.has(k)), k = keys[i]
+          if (i < 0) return done ? undefined : advanceLitter() ? tick() : bump()
+          const out = kind.draw(children[i].genome)
+          if (!(out instanceof Promise)) return remember(k, out), bump(), tick()
+          busy++
+          flying.add(k)
+          void out.catch((e): Drawn => ({ error: e instanceof Error ? e.message : String(e) })).then((r) => {
+            busy--
+            flying.delete(k)
+            if ('error' in r && !failed.has(k)) failed.add(k)
+            else failed.delete(k), remember(k, r)
+            bump()
+            if (alive) tick()
+          })
+          tick()
         }, 0)
       })
     }
-    next()
+    tick()
     return () => ((alive = false), cancelAnimationFrame(raf), clearTimeout(t))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys.join('|')])
+  }, [keys.join('|'), done])
 
-  if (comp.source.kind !== 'organic' || !gen)
-    return (
-      <div className="stage-pad lt-empty">
-        <h3>Criadero</h3>
-        <p className="muted">El Criadero cría la ornamentación del pincel orgánico (la CPPN). Esta pieza usa letras de una fuente: cambia a «Orgánico (pincel)» para criarla.</p>
-        <button className="btn" onClick={closeCriadero}>Volver al lienzo</button>
-      </div>
-    )
+  if (!kind || !gen) return null
 
-  const picks = gen.picks
+  const picks = pickedSlots(gen.picks, children)
   const n = (i: number) => `#${i + 1}`
+  const slots = done ? children.length : LITTER_SIZE
+  const f = first && 'svg' in first ? first.frame : null
+  const cols = f && size.w ? columnsFor(slots, (f.x1 - f.x0) / Math.max(1, f.y1 - f.y0), size.w, size.h) : 3
+  const why = [...rejected.map((r) => `${r.reason} ×${r.count}`), ...(near ? [`casi iguales ×${near}`] : [])].join(' · ')
+  const short = error ? `No se pudo criar esta camada: ${error}` : done && children.length < LITTER_SIZE ? `Camada corta, sin relleno: ${why || 'no hay más crías'}. Prueba otra tirada u otra variación.` : ''
   const status = picks.length === 0 ? 'Elige la que más te guste: clic o 1–9. ⇧ añade una segunda para cruzarlas.'
     : picks.length === 1 ? `${n(picks[0])} elegida: ↵ cría una nueva camada de ella, o guárdala como propuesta.`
     : `${n(picks[0])} × ${n(picks[1])}: ↵ cruza las dos en una nueva camada.`
@@ -154,41 +168,48 @@ export const Criadero = ({ comp }: { comp: Composition }) => {
           Variación
           <span className="seg" role="group" aria-label="Variación">
             {LEVELS.map((l) => (
-              <button key={l.id} aria-pressed={gen.level === l.id} onClick={() => setLevel(l.id)} title={`σ ${VARIATION[l.id]} (− / +)`}>{l.label}</button>
+              <button key={l.id} aria-pressed={gen.level === l.id} onClick={() => setLevel(l.id)} title={`${kind.levels[l.id]} (− / +)`}>{l.label}</button>
             ))}
           </span>
         </span>
+        {!!kind.locks?.length && (
+          <span className="ctl cr-locks" role="group" aria-label="Fijar">
+            Fijar
+            {kind.locks.map((l) => <button key={l.id} aria-pressed={gen.locks.includes(l.id)} onClick={() => toggleLock(l.id)} title={l.title}>{l.label}</button>)}
+          </span>
+        )}
         <button className="btn sm" onClick={reroll} title="Otra camada de los mismos padres (R)"><Ic.Dice /> Otra tirada</button>
         <div style={{ flex: 1 }} />
         <button className="btn primary" disabled={!picks.length} onClick={breed} title={picks.length === 2 ? 'Cruzar las dos elegidas (↵)' : 'Criar de la elegida (↵)'}>Nueva camada <span className="kbd">↵</span></button>
-        <button className="btn" disabled={!!saveBlock || saving} onClick={() => void saveCriadero()} title={saveBlock || 'Crea una propuesta de lettering con este genoma; la aceptas o rechazas en Propuestas'}>
+        <button className="btn" disabled={!!saveBlock || saving} onClick={() => void saveCriadero()} title={saveBlock || 'Crea una propuesta con este genoma; la aceptas o rechazas en Propuestas'}>
           {saving ? <span className="skel" style={{ width: 120, height: 10, display: 'inline-block' }} /> : <><Ic.Check /> Guardar como propuesta</>}
         </button>
       </div>
       <div className="subbar cr-note" role="status">
         <span>{status}</span>
         <span className="muted">Vista rápida, sin filtros.</span>
-        {!comp.style.cppn && <span className="warn">La CPPN está apagada en la pieza: las crías la encienden (influencia {CPPN_AMOUNT}) y la propuesta también.</span>}
-        {comp.finish.texture === 'rd' && <span className="warn">Textura RD: la camada se pinta sin RD; la propuesta la conserva.</span>}
+        {kind.notes?.map((x) => <span key={x.text} className={x.warn ? 'warn' : 'muted'}>{x.text}</span>)}
+        {short && <span className="warn">{short}</span>}
         <div style={{ flex: 1 }} />
         {saved && <span>Guardada como propuesta <b className="code">{saved.id}</b> <button className="btn sm ghost" onClick={() => useCriadero.setState({ saved: null })} aria-label="Ocultar"><Ic.X /></button></span>}
       </div>
-      <div className="cr-stage">
-        <div className="cr-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: `repeat(${Math.ceil(genomes.length / 3)}, minmax(0, 1fr))` }}>
-          {genomes.map((g, i) => (
+      <div className="cr-stage" ref={stage}>
+        <div className="cr-grid" aria-busy={!done} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${Math.max(1, Math.ceil(slots / cols))}, minmax(0, 1fr))` }}>
+          {children.map((c, i) => (
             <Tile
               key={i}
               n={i + 1}
               out={tiles.get(keys[i])}
-              refFrame={refFrame}
-              bg={comp.finish.background}
+              parent={parent}
+              bg={kind.background}
               pickedAs={picks.includes(i) ? (picks.length > 1 ? 'AB'[picks.indexOf(i)] : '✓') : undefined}
-              caption={i === 0 ? (at > 0 ? (gen.parents.length > 1 ? 'Padre A' : 'Padre') : comp.style.cppn ? 'Actual' : 'Actual, con CPPN') : undefined}
-              saved={saved?.key === g.join(',')}
+              caption={i === 0 ? (at > 0 ? (gen.parents.length > 1 ? 'Padre A' : 'Padre') : kind.rootLabel) : undefined}
+              saved={saved?.key === kind.breed.key(c.genome)}
               onPick={(add) => pick(i, add)}
               onBreed={() => breedFrom(i)}
             />
           ))}
+          {Array.from({ length: slots - children.length }, (_, i) => <div key={`s${i}`} className="cr-tile" style={{ background: kind.background }} aria-hidden><span className="skel" /></div>)}
         </div>
       </div>
     </>

@@ -68,7 +68,7 @@ export const LetteringInspector = () => {
   const saving = useLettering((s) => s.saving)
   const error = useLettering((s) => s.error)
   const preview = useLettering((s) => !!s.previewProposal)
-  const criadero = useCriadero((s) => s.open) && !preview
+  const criadero = useCriadero((s) => s.open === 'lettering') && !preview
   return (
     <aside className="inspector" aria-label="Inspector de lettering">
       <div className="insp-head">
