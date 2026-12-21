@@ -8,7 +8,7 @@ import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkM
 import { mapContour } from './geometry'
 import { type ParamSpec, type Params, PARAM_SPECS, paramApplies } from './params'
 import { type GlyphEdit, type NumericParam, type Project, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
-import { CLOSED, counters, ncc, perceptFont, rasterize, silhouette } from './perception'
+import { counters, ncc, perceptFont, rasterize, silhouette } from './perception'
 
 type Shift = Partial<Record<NumericParam, number>>
 /** `held`: the locked letters, each with the shift it is still drawn with. The empty genome is the project as it is. */
@@ -32,7 +32,7 @@ const FLIP: Record<Level, number> = { menos: 0, media: 0.06, mas: 0.12 }
 /** Share of a param's range one move may cross. Heights stay plausible, optical corrections follow no whim, letterspacing is not a design, the posture is not the design. */
 const SPAN: Partial<Record<keyof Params, number>> = { capHeight: 0.4, ascender: 0.4, descender: 0.4, overshoot: 0.25, roundComp: 0.25, spacing: 0.35, slant: 0 }
 
-const [CAPITAL, ASCENDER] = (['capHeight', 'ascender'] as const).map((k) => PARAM_SPECS.find((s) => s.key === k)!)
+const [XHEIGHT, CAPITAL, ASCENDER] = (['xHeight', 'capHeight', 'ascender'] as const).map((k) => PARAM_SPECS.find((s) => s.key === k)!)
 const HEIGHTS = ['xHeight', 'capHeight', 'ascender', 'descender'] as const
 
 const tidy = (v: number) => Number(v.toFixed(6))
@@ -164,7 +164,7 @@ export const lookOf = (glyphs: Glyph[]): number[] => {
 const COUNTERS = ['a', 'e', 'B', 'eight']
 const PAIRS = [['c', 'e'], ['e', 'o'], ['a', 'o'], ['h', 'n'], ['rn', 'm'], ['cl', 'd']]
 /** Below these nothing is wrong yet, however far from the parents: only past them does a child have to be no worse than they are. */
-export const LIMITS = { alike: 0.94, uneven: 0.165, step: 0.18, held: 0.12 }
+export const LIMITS = { alike: 0.94, uneven: 0.165, step: 0.18, held: 0.12, shut: 0.3 }
 
 /** Ink per letter cell inside the x-height, as a share of it: the colour each lowercase letter gives the line. */
 const densities = (glyphs: Glyph[], top: number) =>
@@ -177,7 +177,16 @@ const meanOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1
 
 /** One font measured on the letters and figures of every master. */
 const examine = (p: Project, names: Set<string>) => {
-  const built: BuiltMaster[] = p.masters.map((master) => ({ master, glyphs: buildWithParams(p, masterParams(master), names), kern: [] }))
+  let failed = ''
+  const built: BuiltMaster[] = p.masters.map((master) => {
+    try {
+      return { master, glyphs: buildWithParams(p, masterParams(master), names), kern: [] }
+    } catch (e) {
+      // a kit that cannot draw these params is a broken font, not a broken litter
+      failed = `build ${e instanceof Error ? e.message : e}`
+      return { master, glyphs: [], kern: [] }
+    }
+  })
   const id = defaultMaster(p).id, regular = built.find((b) => b.master.id === id)!
   const byWeight = [...built].sort((a, b) => a.master.params.weight - b.master.params.weight)
   const glyph = (b: BuiltMaster, n: string) => b.glyphs.find((g) => g.name === n && g.contours.length)
@@ -186,6 +195,7 @@ const examine = (p: Project, names: Set<string>) => {
   const font = once(() => perceptFont(regular.glyphs, { xHeight: regular.master.params.xHeight, capHeight: regular.master.params.capHeight }))
   // measured when asked: a child rejected for one thing does not pay for the rest
   return {
+    failed,
     look: once(() => lookOf(regular.glyphs)),
     broken: once(() => [...flaws(checkGeometry(built), /nan|zeroArea/), ...flaws(checkSpacing(built), /advance/)]),
     lines: once(() => flaws(checkMetrics(p, built).filter((c) => c.severity === 'error'), /./)),
@@ -211,17 +221,20 @@ type Exam = ReturnType<typeof examine>
 
 /** Why a child is worse than its parents, or null. Being unusual is not a reason. Cheapest questions first. */
 const verdict = (x: Exam, parents: Exam[], held: string[]) => {
+  if (x.failed) return 'trazos rotos'
   const added = (k: 'broken' | 'lines' | 'split') => x[k]().some((v) => !parents.some((q) => q[k]().includes(v)))
   const best = (f: (q: Exam) => number) => Math.max(...parents.map(f)), least = (f: (q: Exam) => number) => Math.min(...parents.map(f))
   if (added('broken')) return 'trazos rotos'
   if (added('split')) return 'los pesos dejan de interpolar'
   if (added('lines')) return 'alturas imposibles'
   if (x.step() < LIMITS.step && x.step() < least((q) => q.step())) return 'pesos casi iguales'
-  if (uneven(x) > LIMITS.uneven && uneven(x) > 1.05 * best(uneven)) return 'color desigual'
+  // a display face may start uneven: only a clear step past its parents counts
+  if (uneven(x) > Math.max(LIMITS.uneven, best(uneven) + 0.04)) return 'color desigual'
   // the first parent is the one that lent the letter
   if (held.some((l) => Math.abs((x.tones().get(l) ?? 1) / (parents[0].tones().get(l) ?? 1) - 1) > LIMITS.held)) return 'la letra bloqueada desentona'
-  if (x.light().some((v, i) => v < CLOSED && v < least((q) => q.light()[i]) - 0.05)) return 'contraformas cegadas en el peso mayor'
-  if (x.alike().some((v, i) => v > LIMITS.alike && v > best((q) => q.alike()[i]) + 0.01)) return 'letras que se confunden'
+  if (x.light().some((v, i) => v < LIMITS.shut && v < least((q) => q.light()[i]) - 0.05)) return 'contraformas cegadas en el peso mayor'
+  // a 16 px silhouette jumps about 0.03 when the letter crosses a pixel: only a larger rise is the letter's doing
+  if (x.alike().some((v, i) => v > LIMITS.alike && v > best((q) => q.alike()[i]) + 0.04)) return 'letras que se confunden'
   return null
 }
 
@@ -242,8 +255,12 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
   const stepOf = memo(99, (k) => {
     const s = numeric.find((x) => x.key === k)!, key = k as NumericParam, d = 0.05 * (s.max! - s.min!), cap = widest(s) / REACH.mas
     if (!cap || !paramApplies(p.library, root, key)) return cap
-    const seen = distance(plain(), lookOf(drawn({ ...root, [key]: root[key] + (root[key] + d > s.max! ? -d : d) }, controls)))
-    return seen > 1e-6 ? Math.min(cap, d / seen) : 0
+    try {
+      const seen = distance(plain(), lookOf(drawn({ ...root, [key]: root[key] + (root[key] + d > s.max! ? -d : d) }, controls)))
+      return seen > 1e-6 ? Math.min(cap, d / seen) : 0
+    } catch {
+      return cap
+    }
   })
   /** The heights a letter stands on: with it locked they cannot move, or it would leave the line. */
   const linesOf = memo(99, (name) => {
@@ -279,6 +296,12 @@ export const fontBreed = (p: Project): Breed<FontGenome> => {
         // cubed: most params barely move and two or three carry the child, so sisters differ in kind and not only in amount
         shift[k] = settle(s, at(shift, k) + u[i] ** 3 * REACH[level] * stepOf(k))
       })
+      // the capitals never sink under the x-height (a unicase display has them a few units apart)
+      const over = Math.min(...all.map((q) => q.capHeight - q.xHeight)) - CAPITAL.step!
+      if (over >= 0 && at(shift, 'xHeight') - at(shift, 'capHeight') > over) {
+        if (!still(CAPITAL)) shift.capHeight = settle(CAPITAL, at(shift, 'xHeight') - over)
+        else if (!still(XHEIGHT)) shift.xHeight = settle(XHEIGHT, at(shift, 'capHeight') + over)
+      }
       // the ascenders go with the capitals, and never end below them where they did not already
       if (stepOf('ascender')) {
         const room = Math.min(...all.map((q) => Math.max(0, q.ascender - q.capHeight))), low = (k: 'ascender' | 'capHeight') => at(shift, k)
