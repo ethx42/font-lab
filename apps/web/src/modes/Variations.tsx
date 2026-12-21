@@ -6,6 +6,9 @@ import { rng } from '../lib/texts'
 import { fmtVal } from '../lib/proposals'
 import { FontDefs, TextLine } from '../components/EngineText'
 import { inField } from '../lib/nav'
+import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
+import { SAMPLE as BROOD_SAMPLE, cannotBreed, fontKind } from '../lib/criadero-fuente'
+import { Criadero } from './Criadero'
 import * as Ic from '../components/Icons'
 
 type Group = ParamSpec['group']
@@ -77,7 +80,29 @@ const Cell = memo(function Cell({ id, p, base, text, size, n, onClick, current, 
   )
 })
 
+const NONE: string[] = []
+
+/** The grid (adopt, interpolate, cross) or the Criadero; the grid's keys are off while the Criadero is open, since it is unmounted. */
 export const Variations = () => {
+  const open = useCriadero((s) => s.open === 'fuente')
+  // switching to a family it cannot breed closes it, so the grid comes back
+  const blocked = useStore((s) => !!cannotBreed(s.project))
+  useEffect(() => { if (open && blocked) closeCriadero() }, [open, blocked])
+  const [sample, setSample] = useState(BROOD_SAMPLE)
+  return open && !blocked ? <FontBrood sample={sample} setSample={setSample} /> : <Grid sample={sample} />
+}
+
+const FontBrood = ({ sample, setSample }: { sample: string; setSample: (t: string) => void }) => {
+  const project = useStore((s) => s.project)
+  const locked = useCriadero((s) => s.gens[s.at]?.locks ?? NONE)
+  const theme = useStore((s) => s.theme)
+  const kind = useMemo(() => fontKind(project, sample, locked, theme), [project, sample, locked, theme])
+  if (typeof kind === 'string') return null
+  const tools = <input className="field" style={{ width: 130 }} value={sample} onChange={(e) => setSample(e.target.value || BROOD_SAMPLE)} aria-label="Texto de muestra del Criadero" title="Texto de muestra: sus letras son las que puedes fijar" />
+  return <Criadero kind={kind} tools={tools} />
+}
+
+const Grid = ({ sample }: { sample: string }) => {
   const live = useStore((s) => s.project)
   const project = useDeferredValue(live)
   const edit = useStore((s) => s.edit)
@@ -101,9 +126,13 @@ export const Variations = () => {
   const steps = useMemo(() => (a && b ? [0, 1, 2, 3, 4, 5, 6].map((k) => lerpProject(a, b, k / 6)) : []), [a, b])
   const doBreed = () => a && b && (setBred(breed(a, b, seed + 7, temp, groups)), setSel([]), setInterp(false), setSeed((x) => x + 1))
 
+  const brood = cannotBreed(live)
+  const enter = () => { const s = useStore.getState(), kind = fontKind(s.project, sample, NONE, s.theme); if (typeof kind !== 'string') openCriadero(kind) }
+
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || useStore.getState().paletteOpen) return
+      if (e.key.toLowerCase() === 'c') return enter()
       if (e.key === 'r') reroll()
       if (e.key === 'i' && a && b) setInterp((x) => !x)
       if (e.key === 'b') doBreed()
@@ -129,6 +158,8 @@ export const Variations = () => {
         </div>
         <input className="field" style={{ width: 160 }} value={text} onChange={(e) => setText(e.target.value || SAMPLE)} aria-label="Texto de muestra" />
         <span className="muted">semilla {seed}{bred ? ' · cruce' : ''}</span>
+        <div style={{ flex: 1 }} />
+        <button className="btn" disabled={!!brood} onClick={enter} title={brood || 'Criadero: camadas de familias enteras, juzgadas antes de verlas; lo que guardes es una propuesta (C)'}><Ic.Brood /> Criadero</button>
       </div>
       <div className="subbar" style={{ minHeight: 36 }}>
         <span className="muted">{sel.length === 0 ? 'Elige una variación para adoptarla, o dos para interpolar o cruzar.' : sel.length === 1 ? '1 elegida.' : '2 elegidas.'}</span>

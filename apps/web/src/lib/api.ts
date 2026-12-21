@@ -101,6 +101,8 @@ export const api = {
   },
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
+  /** An ordinary proposal from the dashboard (the Criadero): the designer accepts or rejects it like any other. */
+  propose: (id: string, body: { author: string; title: string; rationale: string; patch: unknown }) => req<RawProposal>(`/api/projects/${encodeURIComponent(id)}/proposals`, { method: 'POST', json: body }),
   agentRun: (projectId: string, goal: string, mode: 'propose' | 'auto', role?: string) => req<Record<string, unknown>>('/api/agent/run', { method: 'POST', json: { projectId, goal, mode, role }, timeout: 30000 }),
   agentStatus: () => req<AgentStatus>('/api/agent/status', { timeout: 4000 }),
   agentStop: (runId: string) => req<unknown>(`/api/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST', json: {} }),

@@ -8,8 +8,8 @@ export type Box = { x0: number; y0: number; x1: number; y1: number }
 /** A drawn tile: `frame` is the part to show. With `pins` (the centres of its first and last letters, say) it takes the parent's
  * frame, laid on the parent's pins, so it shows only its own change; without them it shows its own frame. */
 export type Drawn = { svg: string; frame: Box; pins?: [Pt, Pt] } | { error: string }
-/** How the kept child was reached: the picks (0-based slots) in each generation and the level that bred it. */
-export type Steps = { generation: number; picks: number[]; level: Level }[]
+/** How the kept child was reached: the picks (0-based slots) in each generation, the level that bred it and the locks it had. */
+export type Steps = { generation: number; picks: number[]; level: Level; locks?: string[] }[]
 
 /** What the Criadero needs to know about one kind of letter, built from the open piece (a new object whenever the piece changes). */
 export type Kind<G> = {
@@ -33,6 +33,10 @@ export type Kind<G> = {
   /** parts the designer can hold still, offered as chips; ids as the breed names them */
   locks?: { id: string; label: string; title: string }[]
   notes?: { text: string; warn?: boolean }[]
+  /** one-time work before the first litter, a small piece per call; true while some is left */
+  prepare?: () => boolean
+  /** a word on one child's tile, when it carries something the tile does not show */
+  mark?: (g: G) => { text: string; title: string } | undefined
   /** creates the proposal, a patch of the genome alone, and says how to look at it */
   propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
 }
@@ -164,8 +168,8 @@ export const toggleLock = (id: string) => {
 export const go = (k: number) => C.setState((s) => ({ at: Math.max(0, Math.min(s.gens.length - 1, k)) }))
 
 const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
-  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level })),
-  { generation: at, picks: [slot], level: gens[at].level },
+  ...gens.slice(1, at + 1).map((g, k) => ({ generation: k, picks: g.from, level: gens[k].level, locks: gens[k].locks })),
+  { generation: at, picks: [slot], level: gens[at].level, locks: gens[at].locks },
 ]
 
 /** One proposal per explicit save (never per pick). */
