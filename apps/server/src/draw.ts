@@ -88,7 +88,7 @@ export const readOutline = async (p: Project, { glyph, master }: ToolInput<'get_
     `${glyph} on ${m.id}: ${how}.${inFont ? '' : ' NOT in the font yet: this is the guide the knobs give.'}`,
     `Lines (font units, y up): ${JSON.stringify(metrics)}. Coordinates are the ones to give back to draw_glyph.${data.deltas.lsb || data.deltas.rsb ? ` The designer's sidebearing deltas (lsb ${data.deltas.lsb}, rsb ${data.deltas.rsb}) are added on top and are not in these numbers.` : ''}`,
     total ? '' : 'Nothing is drawn yet.',
-    ...Object.entries(data.masters).map(([id, l]) => `${id}: ${JSON.stringify(l)}`),
+    ...Object.entries(data.masters).map(([id, l]) => (l.d.length > ROOM + 3000 ? `${id}: advance ${l.adv}; its path has ${l.d.length} characters, too many to redraw by hand. Move points with set_glyph_edit retouch, or draw it anew.` : `${id}: ${JSON.stringify(l)}`)),
     others.length && !fits ? `Other masters (ask with "master"): ${others.map((x) => x.id).join(', ')}.` : '',
     strokes.length ? `Skeleton${dr ? '' : ' of the knobs, approximate (terminals and serifs left out)'}: ${JSON.stringify(strokes)}` : '',
     total && total <= 220 ? `Points on ${m.id} (contour:point role x,y; "smooth" and "corner" are on the curve): ${points.flat().map((v) => `${v.id} ${v.role} ${v.x},${v.y}`).join(' · ')}` : total ? `${total} points in ${cs.length} contours: too many to list.` : '',

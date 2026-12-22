@@ -110,6 +110,15 @@ const why = {
   rationale: z.string().min(1).describe('Design reasoning, citing what you saw in the renders'),
 }
 
+/** How a model draws a letter well: the drafter's prompt and the MCP instructions share it. */
+export const DRAWING_ADVICE = [
+  'Start from get_outline of the letter, or of a related one (n for h m u, o for c e d, H for E, O for Q). Keep its structure when you can: you may then draw one master and pass "like", and the other weights follow.',
+  'Put few points, at the extremes of each curve (leftmost, rightmost, top, bottom), with handles exactly horizontal or vertical there and about 55% of the way to the next extreme. Corners only where the form turns.',
+  'Take stems from n (or H) and curves from o (or O): the same thickness, the same overshoot past the baseline and the x-height. Copy numbers from get_outline instead of guessing them.',
+  'When a letter needs a new structure, prefer "strokes" (a skeleton): thickness, terminals and every weight come from the knobs.',
+  'Look at the image of every proposal beside n o H O, on every master, read what the proof marks, and propose a corrected one until it holds. Say which proposal replaces which.',
+]
+
 /** `gated`: it draws, so it only ever proposes, whatever the mode. */
 export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean }
 
