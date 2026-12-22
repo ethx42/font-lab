@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
 import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
-import { defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
+import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
+import { complete } from './ir'
 import type { Lab } from './lab'
 import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
@@ -212,6 +213,14 @@ const impl: Impl = {
   add_glyph: async (ctx, input) => {
     const p = await ctx.lab.store.get(ctx.projectId), { own, drawing, notes } = ownGlyph(p, input)
     return proposeDrawn(ctx, p, own.name, { extra: [own], glyphEdits: { [own.name]: { drawing } } }, input.title ?? `Glifo propio ${own.name}`, input.rationale, notes)
+  },
+
+  complete_alphabet: async (ctx, { letters, dryRun, title = 'Completar el alfabeto', rationale }) => {
+    const { groups, letters: list, text, image } = await completeAlphabet(await ctx.lab.store.get(ctx.projectId), letters, complete)
+    const proposals: { id: string; group: string; letters: string[] }[] = []
+    if (!dryRun) for (const g of groups) proposals.push({ id: ((await commit(ctx, `${title}: ${g.label}`, rationale, g.patch)).data as { proposalId: string }).proposalId, group: g.id, letters: g.letters })
+    const head = !groups.length ? 'Nothing to complete: every letter asked for is drawn or already in the font.' : dryRun ? `Dry run, nothing proposed. It would be ${groups.length} proposals: ${groups.map((g) => `${g.label} (${g.letters.length})`).join('; ')}.` : `${proposals.length} proposals, to accept or reject one by one in any order: ${proposals.map((x, i) => `${x.id} ${groups[i].label} (${x.letters.length})`).join('; ')}.`
+    return { text: `${head}\n${text}\nThe sheet shows the family with all of them accepted: blue drawn, black from parts, grey from the knobs.`, data: { proposals, letters: list }, images: [png(image)] }
   },
 
   set_glyph_edit: async (ctx, { glyph, edit, title, rationale }) => {

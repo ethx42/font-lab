@@ -1,4 +1,4 @@
-import { PARAM_SPECS, type Brief, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch } from '@lab/engine'
+import { PARAM_SPECS, fillEdits, type Brief, type FillPatch, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch } from '@lab/engine'
 import { badRequest } from './errors'
 import { hasGlyph, projectProblem } from './gate'
 
@@ -13,6 +13,8 @@ export type ProposalPatch = {
   extra?: OwnGlyph[]
   /** letters of the knobs that join an empty canvas */
   blank?: { kept: string[] }
+  /** a completion: it only fills letters nobody has drawn, and the drawn ones stay as they look */
+  fill?: true
   kerning?: { auto?: boolean; strength?: number; manual?: Record<string, number | null> }
   meta?: Partial<Project['meta']>
   brief?: Partial<Brief>
@@ -55,7 +57,7 @@ const familyWide = (patch: ProposalPatch): Partial<Params> =>
 
 /** Whether a patch draws or adds letters: those wait for the designer even in auto mode. */
 export const draws = (patch: ProposalPatch) =>
-  !!patch.extra?.length || !!patch.blank?.kept.length || Object.values(patch.glyphEdits ?? {}).some((e) => e?.drawing !== undefined || e?.retouch !== undefined)
+  !!patch.fill || !!patch.extra?.length || !!patch.blank?.kept.length || Object.values(patch.glyphEdits ?? {}).some((e) => e?.drawing !== undefined || e?.retouch !== undefined)
 
 /**
  * A patch about the knobs replaces deltas, nudges, sidebearings and note, as ever, and leaves drawing and retouch alone.
@@ -77,8 +79,8 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     const own = patch.masters?.find((x) => x.id === m.id)
     return own || Object.keys(shared).length ? { ...m, params: { ...m.params, ...(own ? clampParams(own.params) : {}), ...shared } } : m
   })
-  const glyphEdits = { ...p.glyphEdits }
-  for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = mergeEdit(glyphEdits[g], e)) : delete glyphEdits[g]
+  const glyphEdits = patch.fill ? fillEdits(p, masters, (patch.glyphEdits ?? {}) as FillPatch['glyphEdits']) : { ...p.glyphEdits }
+  if (!patch.fill) for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = mergeEdit(glyphEdits[g], e)) : delete glyphEdits[g]
   const manual = { ...p.kerning.manual }
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
