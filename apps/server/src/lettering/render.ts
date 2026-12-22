@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib'
-import { BudgetError, assertSafeSvg, compose, fontSource, liquidSource, liquidStyle, organicSource, renderPdf, renderSvg, type Composition, type LetterSource } from '@lab/lettering'
+import { BudgetError, assertSafeSvg, compose, fontSource, renderPdf, renderSvg, speciesOf, type Composition, type LetterSource } from '@lab/lettering'
 import { HttpError } from '../errors'
 import type { Store } from '../store'
 import { rasterize, rasterWidth } from './raster'
@@ -18,10 +18,8 @@ const fontFor = async (store: Store, project: string, location?: Record<string, 
   return fonts.get(key)!
 }
 const sourceFor = async (store: Store, comp: Composition): Promise<LetterSource> => {
-  if (comp.source.kind === 'organic') return organicSource()
-  if (comp.source.kind === 'font') return fontFor(store, comp.source.project, comp.source.location)
-  const { caption } = liquidStyle(comp.liquid)
-  return liquidSource(caption ? await fontFor(store, caption.font) : undefined)
+  const species = speciesOf(comp)
+  return species.source(comp, await Promise.all(species.needs(comp).map((f) => fontFor(store, f.project, f.location))))
 }
 
 /** Compose; the point budget (BudgetError) maps to 422. */

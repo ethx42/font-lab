@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { GENES, WMAX } from './cppn'
 import { switchPrint } from './liquid-finish'
-import { LiquidStyleSchema, startLiquid } from './liquid/style'
+import { SPECIES_SECTIONS, SPECIES_SOURCES, startSections } from './species/manifest'
 
 export const SCHEMA_VERSION = 1
 /** Hard caps shared by the browser, the server and the MCP tools. */
@@ -20,9 +20,7 @@ const Text = z
   .refine((s) => s.trim().length > 0, 'text is empty')
 
 export const SourceSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('organic') }),
-  /** Líquida: the liquid letter species (lowercase a–z), shaped by the `liquid` section */
-  z.object({ kind: z.literal('liquid') }),
+  ...SPECIES_SOURCES,
   z.object({
     kind: z.literal('font'),
     project: Name,
@@ -138,8 +136,8 @@ export const CompositionSchema = z.object({
   source: SourceSchema.default({ kind: 'organic' }),
   layout: LayoutSchema.default(LayoutSchema.parse({})),
   style: StyleSchema.default(StyleSchema.parse({})),
-  /** knobs of the liquid species (source.kind 'liquid'); absent = its defaults */
-  liquid: LiquidStyleSchema.optional(),
+  /** each species' own knobs; absent = its defaults */
+  ...z.object(SPECIES_SECTIONS).partial().shape,
   letters: z.array(LetterOverrideSchema.nullable()).max(LIMITS.text).default([]),
   finish: FinishSchema.default(FinishSchema.parse({})),
   canvas: CanvasSchema.default(CanvasSchema.parse({})),
@@ -174,7 +172,7 @@ export const parseComposition = (raw: unknown): Composition => {
 }
 
 export const newComposition = (name: string, text: string, patch: Partial<CompositionInput> = {}): Composition => {
-  const c = parseComposition({ schemaVersion: SCHEMA_VERSION, name, text, ...patch, ...startLiquid({ liquid: false }, { liquid: patch.source?.kind === 'liquid', section: patch.liquid }) })
+  const c = parseComposition({ schemaVersion: SCHEMA_VERSION, name, text, ...patch, ...startSections({ source: '', sections: {} }, { source: patch.source?.kind ?? '', sections: patch }) })
   return { ...c, finish: switchPrint(undefined, c.finish) }
 }
 
@@ -187,7 +185,7 @@ export const mergeComposition = (base: Composition, patch: Record<string, unknow
     out[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur) && k !== 'source' && k !== 'path' ? { ...cur, ...v } : v
   }
   if (patch.layout && typeof patch.layout === 'object' && 'path' in (patch.layout as object)) (out.layout as Record<string, unknown>).path = (patch.layout as { path: unknown }).path
-  Object.assign(out, startLiquid({ liquid: base.source.kind === 'liquid', section: base.liquid }, { liquid: (out.source as Source).kind === 'liquid', section: out.liquid as Composition['liquid'] }))
+  Object.assign(out, startSections({ source: base.source.kind, sections: base }, { source: (out.source as Source).kind, sections: out }))
   const next = parseComposition(out)
   return { ...next, finish: switchPrint(base.finish.kind, next.finish) }
 }

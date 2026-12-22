@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
-import { compose, liquidSource, newComposition, organicSource, shownChars, type Composition } from '@lab/lettering'
+import { compose, liquidSource, newComposition, organicSource, shownChars, speciesOf, type Composition } from '@lab/lettering'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, loadLettering, missingChars, openComposition, saveLettering, useLettering, variantsOf } from './lettering'
+import { SAVE_RETRY, loadLettering, missingChars, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -197,10 +197,10 @@ test('variants are offered only where they change the drawing', () => {
       const s = compose({ ...comp, letters: [{ variant }] }, src, { fast: true })
       return JSON.stringify([s.ribbons, s.blobs, s.fills])
     })
-    return { offered: variantsOf(comp, ch), different: new Set(drawn).size }
+    return { offered: speciesOf(comp).forms(comp, ch), different: new Set(drawn).size }
   }
   for (const ch of 'acO') expect(forms(ch, { kind: 'organic' })).toEqual(ch === 'a' ? { offered: 2, different: 2 } : { offered: 1, different: 1 })
   const a = forms('a', { kind: 'liquid' })
   expect(a.different).toBe(Math.min(4, a.offered))
-  expect(variantsOf(newComposition('p', 'a', { source: { kind: 'font', project: 'demo' } }), 'a')).toBe(1)
+  expect(speciesOf({ source: { kind: 'font', project: 'demo' } }).forms(newComposition('p', 'a'), 'a')).toBe(1)
 })

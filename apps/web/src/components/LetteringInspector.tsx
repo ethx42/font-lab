@@ -1,6 +1,6 @@
-import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LIQUID_PRESETS, LIQUID_PRINT, LiquidCaptionSchema, StyleSchema, liquidDefaults, liquidStyle, shownChars, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
+import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LIQUID_PRESETS, LIQUID_PRINT, LiquidCaptionSchema, StyleSchema, liquidDefaults, liquidStyle, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
 import { useStore } from '../lib/store'
-import { useLettering, variantsOf } from '../lib/lettering'
+import { useLettering } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
@@ -131,6 +131,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
     />
   )
   const path = comp.layout.path
+  const species = speciesOf(comp)
   const liquid = comp.source.kind === 'liquid' ? liquidStyle(comp.liquid) : null
   return (
     <>
@@ -155,7 +156,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
           <Pie caption={liquid.caption} />
         </Group>
       )}
-      {!liquid && <Group title="Trazado">
+      {species.shared && <Group title="Trazado">
         <div className="prow discrete">
           <span className="plabel">Línea base</span>
           <div className="seg" role="group" aria-label="Línea base" style={{ gridColumn: '2 / 4' }}>
@@ -185,7 +186,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
           </div>
         </div>
       </Group>}
-      {!liquid && <Group title="Estilo">
+      {species.shared && <Group title="Estilo">
         {STYLE.map((k) => row(k, comp.style[k.key], STYLE_DEFAULTS[k.key], (c, v) => ({ ...c, style: { ...c.style, [k.key]: k.step === 1 ? Math.round(v) : v } }), 'style'))}
       </Group>}
       <Group title="Acabado">
@@ -194,7 +195,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
         {comp.finish.kind === 'liquid' && (
           <>
             {/* the liquid species arrives already fused: its own Fusión rules */}
-            {!liquid && row({ key: 'fusion', label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.', min: 0, max: 1, step: 0.01 }, comp.finish.fusion, FINISH_DEFAULTS.fusion, (c, v) => ({ ...c, finish: { ...c.finish, fusion: v } }), 'finish')}
+            {!species.fused && row({ key: 'fusion', label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.', min: 0, max: 1, step: 0.01 }, comp.finish.fusion, FINISH_DEFAULTS.fusion, (c, v) => ({ ...c, finish: { ...c.finish, fusion: v } }), 'finish')}
             {row({ key: 'inflate', label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.', min: 0, max: 1, step: 0.01 }, comp.finish.inflate, FINISH_DEFAULTS.inflate, (c, v) => ({ ...c, finish: { ...c.finish, inflate: v } }), 'finish')}
             {PRINT.map((k) => row(k, comp.finish[k.key] ?? 0, LIQUID_PRINT[k.key], (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish'))}
             <div className="prow discrete" title="Lo que refleja el cromo.">
@@ -268,7 +269,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const o: LetterOverride = comp.letters[i] ?? {}
-  const ch = shownChars(comp)[i], forms = variantsOf(comp, ch)
+  const ch = shownChars(comp)[i], species = speciesOf(comp), forms = species.forms(comp, ch)
   const knob = (key: 'scale' | 'rotate' | 'dx' | 'dy' | 'grow' | 'web', label: string, min: number, max: number, step: number, def: number) => (
     <ParamRow
       key={key}
@@ -296,16 +297,16 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
         <span className="plabel">Variante</span>
         <div className="seg" role="group" aria-label="Variante" style={{ gridColumn: '2 / 4' }}>
           {Array.from({ length: forms }, (_, v) => v).map((v) => (
-            <button key={v} aria-pressed={(o.variant === undefined ? comp.source.kind !== 'liquid' && v === 0 : o.variant % forms === v)} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
+            <button key={v} aria-pressed={((o.variant === undefined ? species.plainForm : o.variant % forms) === v)} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
           ))}
         </div>
       </div>}
       {knob('scale', 'Escala', 0.25, 4, 0.01, 1)}
-      {comp.source.kind !== 'liquid' && knob('rotate', 'Giro', -180, 180, 1, 0)}
+      {species.letter.includes('rotate') && knob('rotate', 'Giro', -180, 180, 1, 0)}
       {knob('dx', 'Desplazar X', -3, 3, 0.005, 0)}
       {knob('dy', 'Desplazar Y', -3, 3, 0.005, 0)}
-      {comp.source.kind === 'organic' && knob('grow', 'Crecimiento', 0, 1, 0.01, comp.style.grow)}
-      {comp.source.kind === 'organic' && knob('web', 'Telaraña', 0, 1, 0.01, comp.style.web)}
+      {species.letter.includes('grow') && knob('grow', 'Crecimiento', 0, 1, 0.01, comp.style.grow)}
+      {species.letter.includes('web') && knob('web', 'Telaraña', 0, 1, 0.01, comp.style.web)}
     </Group>
   )
 }
