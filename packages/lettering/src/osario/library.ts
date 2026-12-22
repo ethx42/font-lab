@@ -99,7 +99,7 @@ const glyphs = (() => {
 registerLibrary('osario', {
   glyphs,
   reads: ['xHeight', 'capHeight', 'ascender', 'descender', 'width', 'weight', 'squareness', 'spacing', 'taper', 'branch', 'web', 'hook', 'engrave', 'chaos'],
-  noBreed: 'Osario todavía no se cría: varía sus perillas en el ADN.',
+  noBreed: 'El Criadero aún no cría Osario: usa las variaciones de esta pantalla.',
 })
 
 /** A family drawn in Osario: static, one master; its knobs are the usual ones of the DNA. */

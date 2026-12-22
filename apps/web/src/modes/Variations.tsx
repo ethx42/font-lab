@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { PARAM_SPECS, defaultMaster, outerLibrary, type ParamSpec, type Project } from '@lab/engine'
+import { PARAM_SPECS, defaultMaster, masterParams, outerLibrary, paramApplies, type ParamSpec, type Project } from '@lab/engine'
 import { useStore, applyParam } from '../lib/store'
 import { fontAt } from '../lib/engine'
 import { rng } from '../lib/texts'
@@ -14,6 +14,9 @@ import * as Ic from '../components/Icons'
 type Group = ParamSpec['group']
 const GROUPS: Group[] = ['Proporciones', 'Color', 'Forma', 'Remates', 'Ritmo']
 const numeric = PARAM_SPECS.filter((s) => !s.options && s.min !== undefined && s.max !== undefined)
+/** The knobs this family's library draws with: the others would vary nothing. */
+const knobsOf = (p: Project) => numeric.filter((s) => paramApplies(p.library, masterParams(defaultMaster(p)), s.key))
+const SHAPE: Group[] = ['Color', 'Forma', 'Remates']
 const clamp = (s: ParamSpec, v: number) => Math.min(s.max!, Math.max(s.min!, v))
 const SAMPLE = 'Hamburgefonstiv'
 const COUNT = 8
@@ -28,7 +31,7 @@ const mutate = (base: Project, seed: number, temp: number, groups: Set<Group>) =
   const r = rng(seed)
   const d = dv(base)
   const vals: Record<string, number> = {}
-  for (const s of numeric) {
+  for (const s of knobsOf(base)) {
     if (!groups.has(s.group)) continue
     const span = (s.max! - s.min!) * 0.5 * temp
     const step = s.step ?? 0.001
@@ -50,13 +53,13 @@ const breed = (a: Project, b: Project, seed: number, temp: number, groups: Set<G
   Array.from({ length: COUNT }, (_, i) => {
     const r = rng(seed * 977 + i)
     const da = dv(a), db = dv(b)
-    const vals = Object.fromEntries(numeric.map((s) => [s.key, r() < 0.5 ? da[s.key] : db[s.key]]))
+    const vals = Object.fromEntries(knobsOf(a).map((s) => [s.key, r() < 0.5 ? da[s.key] : db[s.key]]))
     return mutate(withDefaults(a, vals), seed * 31 + i, temp * 0.25, groups)
   })
 
 const changes = (from: Project, to: Project) => {
   const a = dv(from), b = dv(to)
-  return numeric
+  return knobsOf(from)
     .map((s) => ({ s, d: (b[s.key] - a[s.key]) / (s.max! - s.min!) }))
     .filter((x) => Math.abs(x.d) > 0.004)
     .sort((x, y) => Math.abs(y.d) - Math.abs(x.d))
@@ -116,6 +119,7 @@ const Grid = ({ sample }: { sample: string }) => {
 
   const seeded = useMemo(() => Array.from({ length: COUNT }, (_, i) => mutate(project, seed * 1000 + i, temp, groups)), [project, seed, temp, groups])
   const list = bred ?? seeded
+  const offered = useMemo(() => { const has = new Set(knobsOf(project).map((s) => s.group)); return GROUPS.filter((g) => has.has(g)) }, [project])
   const reroll = () => (setSeed((x) => x + 1), setBred(null), setSel([]), setInterp(false))
   const toggle = (i: number) => setSel((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i].slice(-2)))
   const adopt = (p: Project, label: string) => {
@@ -152,7 +156,7 @@ const Grid = ({ sample }: { sample: string }) => {
           <span className="tnum" style={{ width: 28 }}>{temp.toFixed(2)}</span>
         </label>
         <div className="seg" role="group" aria-label="Grupos que varían">
-          {GROUPS.map((g) => (
+          {offered.map((g) => (
             <button key={g} aria-pressed={groups.has(g)} onClick={() => setGroups((s) => { const n = new Set(s); n.has(g) ? n.delete(g) : n.add(g); return n.size ? n : s })}>{g}</button>
           ))}
         </div>
@@ -190,8 +194,8 @@ const Grid = ({ sample }: { sample: string }) => {
   )
 }
 
-/** A family born from a piece has nothing here to vary: its knobs live in the piece. */
+/** A family whose letters come from a piece has no knob of shape here: they live in the piece. */
 export const Variations = () => {
-  const born = useStore((s) => outerLibrary(s.project.library)?.noBreed)
+  const born = useStore((s) => (knobsOf(s.project).some((k) => SHAPE.includes(k.group)) ? '' : outerLibrary(s.project.library)?.noBreed))
   return born ? <p className="muted" style={{ padding: 'var(--s5)', maxWidth: 520 }}>{born} Para probar otra versión, cambia la pieza y vuelve a convertirla.</p> : <SkeletonVariations />
 }
