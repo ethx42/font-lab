@@ -30,6 +30,12 @@ describe('against the font', () => {
     const bent = movePoints(outlineOf(p, 'o'), 'bold', (c, i) => (c === 0 && i === 1 ? { x: -8, y: 0 } : null))
     expect(lintGlyph(drawn('o', bent), 'o').map((l) => l.masters)).toContainEqual(['bold'])
   })
+  test('what the library does by design is not blamed on a converted letter, until it is drawn differently', () => {
+    const high = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, overshoot: 0.04 } })) }, o = outlineOf(high, 'O')
+    expect(lintGlyph({ ...high, glyphEdits: { O: { drawing: o } } }, 'O')).toEqual([])
+    const tall = movePoints(o, 'all', (_c, _i, v) => (v.y > 400 ? { x: 0, y: 140 } : null))
+    expect(lintGlyph({ ...high, glyphEdits: { O: { drawing: tall } } }, 'O').map((l) => l.id)).toContain('metrics')
+  })
   test('a retouch answers for the points it moves, not for the engine\'s', () => {
     const sig = retouchBase(buildMaster(p, p.masters[1], new Set(['n']))[0].contours).sig, on = (dx: number): Project => ({ ...p, glyphEdits: { n: { retouch: { sig, moves: [[0, 0, dx, 0]] } } } })
     expect(lintGlyph(on(1), 'n')).toEqual([])

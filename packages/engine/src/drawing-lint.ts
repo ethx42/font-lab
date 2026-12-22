@@ -176,9 +176,9 @@ export const lintGlyph = (p: Project, name: string, built?: { master: { id: stri
     const of = (n: string) => glyphs.find((g) => g.name === n), g = of(name)
     if (!g) continue
     const [stem, round] = (g.category === 'lower' ? ['n', 'o'] : ['H', 'O']).map((r) => (r === name ? undefined : of(r)?.contours))
-    // what the knobs' own outline already has at that very point is the engine's, not the drawing's
-    const before = (drawing || rest.retouch) && points ? buildMaster(knobs, m, kin).flatMap((k) => lintContours(pathContours(contoursToSvgPath(k.contours)), masterParams(m), g.category)) : []
-    const inherited = (l: DrawingLint) => !!l.at && before.some((k) => k.id === l.id && !!k.at && Math.abs(k.at.y - l.at!.y) < 1 && (joined || Math.abs(k.at.x - l.at!.x) < 1) && (l.size ?? 0) <= (k.size ?? 0) + 0.5)
+    // what the knobs' own outline already has, at that very point or by the very same amount, is the library's, not the drawing's
+    const before = drawing || rest.retouch ? buildMaster(knobs, m, kin).flatMap((k) => lintContours(pathContours(contoursToSvgPath(k.contours)), masterParams(m), g.category, { stem, round })) : []
+    const inherited = (l: DrawingLint) => before.some((k) => k.id === l.id && (!l.at || !k.at ? k.detail === l.detail : Math.abs(k.at.y - l.at!.y) < 1 && (joined || Math.abs(k.at.x - l.at!.x) < 1) && (l.size ?? 0) <= (k.size ?? 0) + 0.5))
     for (const l of lintContours(g.contours, masterParams(m), g.category, { stem, round }, points)) {
       if (inherited(l)) continue
       const key = l.contour === undefined ? `${l.id}:${l.detail.split(' ')[0]}` : `${l.id}:${l.contour}:${l.seg}`, seen = found.get(key)
