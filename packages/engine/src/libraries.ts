@@ -13,7 +13,7 @@ export type OuterLibrary = {
 /** The engine's own, drawn from skeletons. */
 export const OWN_LIBRARIES = ['sans', 'deco', 'elastic', 'fractura', 'organic'] as const
 export type OwnLibrary = (typeof OWN_LIBRARIES)[number]
-export type Library = OwnLibrary | 'liquid'
+export type Library = OwnLibrary | 'liquid' | 'osario'
 
 const outer = new Map<string, OuterLibrary>()
 export const registerLibrary = (id: Exclude<Library, OwnLibrary>, library: OuterLibrary) => void outer.set(id, library)

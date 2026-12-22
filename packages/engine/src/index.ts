@@ -5,6 +5,7 @@ export * from './params'
 export * from './libraries'
 export * from './build'
 export * from './glyphs/types'
+export { composite, type Place } from './glyphs/marks'
 export * from "./ir"
 export * from './project'
 export * from './kerning'
