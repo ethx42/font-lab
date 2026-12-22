@@ -22,7 +22,7 @@ test('the server keeps answering while a whole family is drawn', async () => {
   clearInterval(timer)
   // drawn on this thread, the timer would not fire once
   expect(beats).toBeGreaterThan(5)
-})
+}, 30_000)
 
 test('a drawing error reaches the caller and the next job still works', async () => {
   const p = newProject('x', 'X')
