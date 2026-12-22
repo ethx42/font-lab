@@ -171,14 +171,14 @@ const chaikin = (p: Pt[]) => {
 const SLIT = 1500, CRUMB_CELLS = 8
 
 /** Zero contours of a layer in world units (outer loops and holes wind opposite ways), smoothed and simplified. */
-export const trace = (g: Grid, L: Layer, tol = 0.1): Pt[][] => {
+export const trace = (g: Grid, L: Layer, tol = 0.1, slit = SLIT): Pt[][] => {
   const v = new Float32Array(L.d.length)
   for (let q = 0; q < v.length; q++) v[q] = -L.d[q]
   const ox = g.x0 + L.i0 * g.c, oy = g.y0 + L.j0 * g.c
   const loops = contours(v, L.w, L.h, g.c, 0)
   const outer = Math.sign(loops.reduce((m, p) => (Math.abs(polyArea(p)) > Math.abs(m) ? polyArea(p) : m), 0))
   return loops
-    .filter((p) => (Math.sign(polyArea(p)) === outer ? Math.abs(polyArea(p)) > CRUMB_CELLS * g.c * g.c : Math.abs(polyArea(p)) > SLIT))
+    .filter((p) => (Math.sign(polyArea(p)) === outer ? Math.abs(polyArea(p)) > CRUMB_CELLS * g.c * g.c : Math.abs(polyArea(p)) > slit))
     .map((p) => simplify(chaikin(p), tol * g.c).map((q) => ({ x: q.x + ox, y: q.y + oy })))
     .filter((p) => p.length >= 3)
 }

@@ -8,7 +8,7 @@ import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
-import { fitness, fromPiece } from '@lab/lettering'
+import { newOsario, fitness, fromPiece } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
 import { checkComposition } from './lettering/store'
 import { parseLocation } from './preview'
@@ -105,10 +105,11 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
   })
 
   app.post('/api/projects', async (c) => {
-    const { family, id } = await body<{ family?: string; id?: string }>(c)
+    const { family, id, library } = await body<{ family?: string; id?: string; library?: string }>(c)
+    if (library !== undefined && library !== 'sans' && library !== 'osario') throw badRequest('library: a new family starts in "sans" or "osario"')
     const parsed = Family.safeParse(family?.trim())
     if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
-    return c.json(await store.create(parsed.data, id), 201)
+    return c.json(await store.create(parsed.data, id, library === 'osario' ? newOsario : undefined), 201)
   })
 
   app.get('/api/projects/:id', async (c) => c.json(await store.get(c.req.param('id'))))

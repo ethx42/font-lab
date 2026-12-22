@@ -1,4 +1,4 @@
-import '@lab/lettering/src/liquid/library'
+import '@lab/lettering/src/libraries'
 import {
   GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, withNudges, kernFor, glyphDefs, paramsAt, contoursToSvgPath,
   sideBearing, expandStroke, bounds, skewX, glyphCodepoints,
