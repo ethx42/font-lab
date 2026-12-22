@@ -8,7 +8,8 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Predicción:** media de 0,31; falló 0,81. Mal.
 - **Evidencia:** lector ciego, Garamond: 18 fallos con egipcia, 0 con romana. Bodoni: 12 y 13. Láminas `ebgaramond-mejor.png` y `sonda-romana.png`.
 - **Ojo:** la regla que descarta la romana se puso a propósito en `4a82a79`.
-- **Decisión:** pendiente del diseñador. Es una corrección, no una capacidad: no toca ninguna experimental.
+- **Decisión:** corregido con el visto bueno del diseñador, como arreglo aparte y no como capacidad. El sistema lee si el pie dibujado se une al asta en curva (de 0,26 a 0,50 astas en las romanas medidas, 0,02 o menos en egipcias y didonas) y entonces elige romana. Si se une en seco, decide como antes.
+- **Resultado:** de las 6 de trabajo solo cambia Garamond, y da la misma versión que el lector ciego dejó en 0 fallos (41 letras mejoran, 0 empeoran). Identidad igual. Falta comprobarlo en las reservadas, con Literata.
 
 ## L2. Lo que sale de perillas pierde el tratamiento del trazo
 - **Dónde:** New Rocker (quiebres y espolones), Monoton (cuatro hilos), Oi (masa y costados mordidos). En Garamond y Bodoni se ve algo parecido, mezclado con L1.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { type Drawing, drawingProblem, pathContours, tidyOutline } from '../drawing'
-import { bounds, contourArea, contoursToSvgPath, flatten } from '../geometry'
+import { type Drawing, drawingProblem, mapPoints, pathContours, tidyOutline } from '../drawing'
+import { bounds, contourArea, contoursToSvgPath, flatten, pt } from '../geometry'
 import { outlineOf } from '../outline-ops'
 import { DEFAULT_PARAMS, PARAM_SPECS, type Params } from '../params'
 import { type Project, buildMaster, newProject } from '../project'
@@ -201,3 +201,17 @@ describe('completionPatches', () => {
     expect([full.glyphEdits.m.drawing === empty, full.glyphEdits.a.drawing, glyphs(full, 1, ['a']).get('a')!.contours.length > 0]).toEqual([false, undefined, true])
   })
 })
+
+/** A roman no knob gives: heavier feet that spread as they fall, as a pen leaves them. */
+type Outline = Extract<Drawing, { kind: 'outline' }>
+const spread = (o: Outline, by: number): Outline => ({ ...o, masters: Object.fromEntries(Object.entries(o.masters).map(([id, l]) => {
+  const cs = pathContours(l.d), b = bounds(cs)!, mid = (b.xMin + b.xMax) / 2, far = (b.xMax - b.xMin) / 2
+  return [id, { ...l, d: contoursToSvgPath(mapPoints(cs, (_c, _i, p) => pt(p.x + ((p.x - mid) / far) * by * Math.max(0, 1 - p.y / 90) ** 2, p.y + (p.y > b.yMax * 0.7 ? ((p.x - mid) / far) * by * 0.5 : 0)))) }]
+})) })
+test('feet that join their stem in a curve are a book roman, however far its knobs are from the drawing', () => {
+  const p = canvas(family(BOOKS.old)), bent = { ...p, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).map(([n, e]) => [n, { ...e, drawing: spread(e.drawing as Outline, 46) }])) }
+  for (const m of fitKnobs(bent).masters) expect(m.params.serif).toBe('bracket')
+}, 60_000)
+test('feet that meet their stem dry stay a slab', () => {
+  for (const m of fitKnobs(canvas(family({ serif: 'slab', serifLength: 0.6, serifWeight: 0.85, contrast: 0.3 }))).masters) expect(m.params.serif).toBe('slab')
+}, 60_000)
