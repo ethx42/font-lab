@@ -124,7 +124,7 @@ export const api = {
   listProjects: async () => (pick<Record<string, unknown>[]>(await req('/api/projects'), 'projects', 'items') ?? []).map(normSummary),
   /** The letters of a piece as a new typeface project. */
   fromPiece: async (family: string, composition: Composition) => pick<Project>(await req('/api/projects/from-piece', { method: 'POST', json: { family, composition } }), 'project'),
-  createProject: async (family: string) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family } }), 'project'),
+  createProject: async (family: string, start?: string, brief?: Partial<Project['brief']>) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family, start, brief } }), 'project'),
   getProject: async (id: string) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}`), 'project'),
   /** Returns the new rev. 409 → ApiError with the server copy in body (when provided). */
   putProject: async (project: Project, message: string) => {

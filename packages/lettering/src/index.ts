@@ -1,5 +1,5 @@
 import './libraries'
-export { newOsario } from './osario/library'
+export { STARTS, startOf, type Start } from './starts'
 export * from './schema'
 export * from './types'
 export { compose, shownChars, BudgetError, MAX_POINTS } from './compose'

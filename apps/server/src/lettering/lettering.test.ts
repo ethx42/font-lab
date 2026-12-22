@@ -141,10 +141,12 @@ describe('from piece to typeface', () => {
   })
 
   test('a family can start in Osario, drawn whole by the server', async () => {
-    const res = await req('/api/projects', { json: { family: 'Osario', library: 'osario' } }), p = (await res.json()) as Project
-    expect([res.status, p.library, p.masters.length]).toEqual([201, 'osario', 1])
+    const res = await req('/api/projects', { json: { family: 'Osario', start: 'osario', brief: { purpose: 'Carteles' } } }), p = (await res.json()) as Project
+    expect([res.status, p.library, p.masters.length, p.brief.purpose]).toEqual([201, 'osario', 1, 'Carteles'])
     expect((await req('/api/projects/osario/render.png?text=ni&size=32')).status).toBe(200)
-    expect((await req('/api/projects', { json: { family: 'X', library: 'nada' } })).status).toBe(400)
+    expect((await req('/api/projects', { json: { family: 'X', start: 'nada' } })).status).toBe(400)
+    expect(((await (await req('/api/starts')).json()) as { id: string }[]).map((s) => s.id)).toContain('osario')
+    expect((await req('/api/starts/osario/render.png?text=ni')).status).toBe(200)
   })
 
   test('a project cannot be saved with a library nobody draws', async () => {

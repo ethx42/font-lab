@@ -10,7 +10,7 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
-import { TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
+import { BriefPatch, TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
 
 const REPO = resolve(import.meta.dir, '../../..')
 const dotenv = await readDotenv(join(REPO, '.env'))
@@ -31,6 +31,7 @@ let active = process.env.FONTLAB_PROJECT ?? 'demo'
 
 const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps authorship; you accelerate foundry work. Read AGENTS.md in the lab repo for roles and rules.
 - Projects: list_projects shows them, use_project switches this session's active project (no file edits). Every tool also takes an optional "project". Active at start: "${active}".
+- New typefaces: list_starts shows the starting points (drawn, if you ask for up to four), create_project starts one. Create only when the designer asks for a new typeface.
 - Look before judging: call render_specimen (or generate_variations) and study the image before proposing changes to shapes, spacing or kerning, and render proposals ({"proposalId": ...}) to verify them.
 - Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools; never hand-draw outlines.
 - Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
@@ -59,6 +60,13 @@ const call = async (name: string, projectId: string, input: unknown) => {
   }
 }
 
+/** A PNG of the lab as base64, or null when it could not be drawn. */
+const image = async (path: string) => {
+  const res = await fetch(`${BASE}${path}`).catch(() => null)
+  return res?.ok ? Buffer.from(await res.arrayBuffer()).toString('base64') : null
+}
+
+type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
 type Summary = { id: string; family: string; rev: number; updatedAt?: string }
 
 const build = () => {
@@ -90,6 +98,40 @@ const build = () => {
       active = r.body.id
       const p = r.body
       return text(`Active project: ${p.id} (${p.meta.family}, library ${p.library ?? 'sans'}, rev ${p.rev}; masters ${p.masters.map((m) => m.id).join(', ')}; axes ${p.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(', ') || 'none'}).`)
+    },
+  )
+
+  server.registerTool(
+    'list_starts',
+    {
+      description: 'List the starting points for a new typeface (id, use, library, axes), from text faces to experimental ones. Pass up to four ids in "draw" to see them set in your text before choosing. Creates nothing.',
+      inputSchema: z.object({ draw: z.array(z.string()).max(4).default([]), text: z.string().max(60).optional().describe('Text to draw, e.g. the name the typeface is for') }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ draw, text: sample }: { draw: string[]; text?: string }) => {
+      const r = await api<Start[]>('/api/starts')
+      if (!r.ok) return text(r.error, true)
+      const unknown = draw.filter((id) => !r.body.some((s) => s.id === id))
+      if (unknown.length) return text(`Unknown starting point: ${unknown.join(', ')}. Available: ${r.body.map((s) => s.id).join(', ')}`, true)
+      const drawn = await Promise.all(draw.map((id) => image(`/api/starts/${id}/render.png${sample ? `?text=${encodeURIComponent(sample)}` : ''}`)))
+      const list = r.body.map((s) => `${s.id} · ${s.use} · ${s.note} (library ${s.library}; axes ${s.axes.map((a) => a.tag).join(', ') || 'none'}; masters ${s.masters.join(', ')})`).join('\n')
+      const failed = draw.filter((_, i) => !drawn[i])
+      return { content: [{ type: 'text' as const, text: `${list}${failed.length ? `\nCould not draw: ${failed.join(', ')}` : ''}` }, ...drawn.flatMap((data) => (data ? [{ type: 'image' as const, data, mimeType: 'image/png' }] : []))] }
+    },
+  )
+
+  server.registerTool(
+    'create_project',
+    {
+      description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.',
+      inputSchema: z.object({ family: z.string().min(1).describe('Family name'), start: z.string().describe('Starting point id from list_starts'), brief: BriefPatch.optional().describe('What it is for, in the designer\'s words') }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async (input: { family: string; start: string; brief?: unknown }) => {
+      const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
+      if (!r.ok) return text(r.error, true)
+      active = r.body.id
+      return text(`Created and active: ${r.body.id} (${r.body.meta.family}, library ${r.body.library ?? 'sans'}). Look at it with render_specimen, then propose changes.`)
     },
   )
 

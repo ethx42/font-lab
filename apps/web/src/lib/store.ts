@@ -117,6 +117,8 @@ export type State = {
   agentOpen: boolean
   paletteOpen: boolean
   helpOpen: boolean
+  /** the gallery of starting points for a new typeface */
+  startsOpen: boolean
   tester: TesterState
   snapshots: Snapshot[]
   preview: PreviewState
@@ -177,6 +179,7 @@ export const useStore = create<State>()((set, get) => ({
   agentOpen: ls.get('fontlab:agentOpen', false),
   paletteOpen: false,
   helpOpen: false,
+  startsOpen: false,
   tester: { section: 'text', text: 'Handgloves Hamburgefonstiv', size: 96, lineHeight: 1.25, tracking: 0, renderer: 'auto', missing: 'box', lang: 'es', compare: null },
   snapshots: [],
   preview: { status: 'idle' },

@@ -9,6 +9,7 @@ import { inField, orderedGlyphs } from './lib/nav'
 import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
 import { CommandPalette } from './components/CommandPalette'
+import { Starts } from './components/Starts'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
 import { GlyphsGrid } from './modes/GlyphsGrid'
@@ -127,6 +128,7 @@ export const App = () => {
       <StatusBar />
       <CommandPalette />
       <HelpSheet />
+      <Starts />
       <Toasts />
     </div>
   )
