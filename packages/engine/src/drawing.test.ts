@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   addContours, contourArea, contourPoints, defsOf, drawingProblem, frameOf, insertPoint, masterParams, mixAt, movePoints, newProject, outlineOf, ownFea, paramsAt, parsePath, pathContours, previewIR,
-  projectToIR, removePoint, retouchBase, setSegment, signature, tidyOutline, type Drawing, type GlyphEdit, type Outline, type Project,
+  projectToIR, removePoint, retouchBase, setSegment, signature, tidyOutline, type Drawing, type DrawnStroke, type GlyphEdit, type Outline, type Project,
 } from './index'
 import { buildMaster, buildWithParams } from './project'
 
@@ -105,6 +105,14 @@ describe('own skeleton', () => {
     close(one(tall, 'h').contours[0].reduce((y, s) => Math.max(y, s.p0.y), 0), 600, 1)
     const slab = { ...q, masters: q.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'slab' as const } })) }
     expect(one(slab, 'h').contours.length).toBe(one(q, 'h').contours.length + 1)
+  })
+})
+
+describe('a scribble with the pen', () => {
+  const look = (d: string, ends?: DrawnStroke['ends']) => { const q = edit(p, 'l', { drawing: { kind: 'strokes', strokes: [{ d, ...(ends && { ends }) }], ref: frameOf(masterParams(regular)), lsb: 50, rsb: 50 } }); return q.masters.map((m) => signature(buildMaster(q, m, new Set(['l']))[0].contours)) }
+  test('keeps one structure on every weight, however it crosses itself', () => {
+    for (const [d, ends] of [['M404 249C419 -87 112 61 140 293C110 -166 110 -54 353 -106', ['serif-l', 'flat']], ['M374 415C287 585 414 441 -41 99C279 701 82 85 242 660', undefined], ['M50 100C500 700 60 720 460 90C420 40 90 60 50 100Z', undefined]] as [string, DrawnStroke['ends']][])
+      expect([d, new Set(look(d, ends)).size]).toEqual([d, 1])
   })
 })
 
