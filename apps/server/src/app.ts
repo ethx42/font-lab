@@ -10,7 +10,7 @@ import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './er
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
-import { checkComposition } from './lettering/store'
+import { checkComposition, letteringOf } from './lettering/store'
 import { projectProblem } from './gate'
 import { parseLocation } from './preview'
 import { renderPng } from './render'
@@ -137,6 +137,20 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
     return c.json(await store.save(checkProject(project), { author, message }))
   })
+
+  /** To the bin (projects/_papelera), whole. For the designer: no agent tool reaches it. */
+  app.delete('/api/projects/:id', async (c) => {
+    const gone = await store.remove(c.req.param('id'))
+    for (const run of lab.agents.list()) if (run.projectId === gone.id && run.status === 'running') lab.agents.stop(run.id)
+    return c.json(gone)
+  })
+  /** Pieces of other projects that use its letters: they stay without them if it goes. */
+  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf(c.req.param('id')) }))
+  app.get('/api/trash', async (c) => {
+    if (readOnly) throw readOnlyError()
+    return c.json(await store.trashed())
+  })
+  app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
   app.get('/api/projects/:id/history/:rev', async (c) => c.json(await store.snapshot(c.req.param('id'), Number(c.req.param('rev')))))
