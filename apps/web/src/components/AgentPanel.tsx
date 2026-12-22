@@ -4,6 +4,7 @@ import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } fro
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
+import { DrawnLetters } from './DrawnLetters'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -36,10 +37,8 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
   const project = useStore((s) => s.project)
   const previewing = useStore((s) => s.previewProposal === pr.id)
   const [busy, setBusy] = useState(false)
-  const changes = useMemo(() => {
-    const next = proposedProject(project, pr)
-    return next ? diffProjects(project, next) : null
-  }, [project, pr])
+  const next = useMemo(() => (pr.status === 'pending' ? proposedProject(project, pr) : null), [project, pr])
+  const changes = useMemo(() => next && diffProjects(project, next), [project, next])
   const pending = pr.status === 'pending'
   const readOnly = useStore((s) => s.readOnly)
   const act = (fn: () => Promise<void>) => async () => (setBusy(true), await fn(), setBusy(false))
@@ -52,6 +51,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
       </div>
       <div className="prop-title">{pr.title}</div>
       {pr.rationale && <div className="prop-why">{pr.rationale}</div>}
+      {next && changes && <DrawnLetters id={pr.id} before={project} after={next} names={changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : []))} />}
       {pending && (
         <div className="diff">
           {changes === null && <span className="muted">Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.</span>}

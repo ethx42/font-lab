@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { paramsAt, paramsOf, type GlyphEdit, type Project, type Pt, type StrokeEnd } from '@lab/engine'
+import { paramsAt, paramsOf, type DrawingLint, type GlyphEdit, type Project, type Pt, type StrokeEnd } from '@lab/engine'
 import {
   type Guide, type Path, type PenNode, everyNode, flip, insertNode, isSmoothAt, keyOf, move, nodesIn, parseKey, pathsIn, penNodes, penPath, read, removeSelected, reversed, segsIn, setSeg, smooth, wholePath,
 } from './draw'
@@ -155,6 +155,18 @@ export const setGrade = (to: Grade) => {
   if (!strokes) return D.setState({ fresh: 'trazo', tool: 'trazo' }), say('Esta letra no nace de un esqueleto: dibuja el tuyo sobre la guía.')
   store('convertir en trazo', strokes)
   undoable(gone ? `«${name}» tiene trazos propios, sacados de las perillas: ${gone}.` : `«${name}» tiene trazos propios. Otros pesos pueden cambiar un poco.`)
+}
+
+/** Takes a remark to its point (or to the two ends of its segment), on a weight where it happens. */
+export const showLint = (l: DrawingLint) => {
+  const { p, where } = letter(), id = l.masters?.includes(where.master) ? where.master : l.masters?.[0], m = p.masters.find((x) => x.id === id)
+  if (m) S.setState({ target: m.id, location: { ...S.getState().location, ...m.location } })
+  S.setState({ mode: 'glyph' })
+  setTool('mover')
+  const pi = l.contour ?? -1, path = current()[pi], n = l.seg ?? 0
+  if (!path?.segs[n]) return
+  const { nodes } = read(path)
+  select((l.id === 'kink' ? [n] : [n, (n + 1) % nodes.length]).map((k) => keyOf(pi, nodes[k].i)))
 }
 
 // ---- pen ---------------------------------------------------------------------------------

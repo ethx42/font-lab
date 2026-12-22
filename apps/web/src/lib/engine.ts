@@ -196,7 +196,7 @@ const kernFamily = (p: Project) => `${p.id}|${p.library ?? 'sans'}|${p.charset}|
 const kernEdits = once((p: Project) => `${kernFamily(p)}|${p.extra ? setKey(p.extra) : ''}|${p.blank ? setKey(p.blank) : ''}|${editsKey(p.glyphEdits)}`)
 const kernKey = (p: Project, pkey: string) => `${pkey}|${kernEdits(p)}`
 /** Identity of everything the project's font is compiled from, at no cost once asked: safe in a store selector. */
-export const shapeKey = once((p: Project) => digest(JSON.stringify([p.masters.map((m) => [m.location, m.params]), p.kerning, kernEdits(p)])))
+export const shapeKey = once(({ rev: _rev, updatedAt: _at, brief: _brief, glyphEdits, masters, ...rest }: Project) => digest(JSON.stringify([masters, rest, editsKey(glyphEdits)])))
 const keepKern = (key: string, table: KernTable) => {
   if (kernCache.size > 60) kernCache.delete(kernCache.keys().next().value!)
   kernCache.set(key, table)

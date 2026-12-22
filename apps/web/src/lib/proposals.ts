@@ -1,10 +1,10 @@
-import { PARAM_SPECS, type GlyphEdit, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, patchLetters, type GlyphEdit, type LettersPatch, type Params, type Project } from '@lab/engine'
 import type { RawProposal } from './api'
 import { editKey } from './engine'
 
 export type Change =
   | { kind: 'param'; master: string; masterName: string; key: keyof Params; label: string; from: unknown; to: unknown }
-  | { kind: 'glyph'; glyph: string; summary: string }
+  | { kind: 'glyph'; glyph: string; summary: string; /** its own drawing or retouch changes, not only its knobs */ drawn: boolean }
   | { kind: 'kern'; pair: string; from: number; to: number }
   | { kind: 'meta'; key: string; from: unknown; to: unknown }
 
@@ -30,16 +30,13 @@ export const normalizeProposal = (r: RawProposal): Proposal => ({
   raw: r,
 })
 
-type Patch = {
+type Patch = LettersPatch & {
   params?: Record<string, Partial<Params>>
   masters?: { id: string; params?: Partial<Params> }[]
-  glyphEdits?: Record<string, GlyphEdit | null>
   kerning?: { manual?: Record<string, number | null>; auto?: boolean; strength?: number }
   meta?: Partial<Project['meta']>
   brief?: Partial<Project['brief']>
   features?: Partial<Project['features']>
-  extra?: Project['extra']
-  blank?: Project['blank']
 }
 
 const isParamsLike = (o: unknown) => !!o && typeof o === 'object' && Object.keys(o as object).some((k) => PARAM_SPECS.some((s) => s.key === k))
@@ -50,7 +47,7 @@ const applyParams = (p: Project, target: string, params: Partial<Params>): Proje
 })
 
 const applyPatch = (p: Project, patch: Patch): Project => {
-  let out = p
+  let out = patchLetters(p, patch)
   if (patch.params) {
     out = isParamsLike(patch.params)
       ? applyParams(out, 'all', patch.params as Partial<Params>)
@@ -59,14 +56,6 @@ const applyPatch = (p: Project, patch: Patch): Project => {
   for (const m of patch.masters ?? []) if (m.params) out = applyParams(out, m.id, m.params)
   const shared = Object.fromEntries((patch.masters ?? []).flatMap((m) => Object.entries(m.params ?? {}).filter(([k]) => PARAM_SPECS.find((x) => x.key === k)?.options)))
   if (Object.keys(shared).length) out = applyParams(out, 'all', shared as Partial<Params>)
-  if (patch.glyphEdits) {
-    const ge = { ...out.glyphEdits }
-    for (const [g, e] of Object.entries(patch.glyphEdits)) {
-      if (e === null) delete ge[g]
-      else ge[g] = e
-    }
-    out = { ...out, glyphEdits: ge }
-  }
   if (patch.kerning) {
     const manual = { ...out.kerning.manual }
     for (const [pair, v] of Object.entries(patch.kerning.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
@@ -75,8 +64,6 @@ const applyPatch = (p: Project, patch: Patch): Project => {
   if (patch.meta) out = { ...out, meta: { ...out.meta, ...patch.meta } }
   if (patch.brief) out = { ...out, brief: { ...out.brief, ...patch.brief } }
   if (patch.features) out = { ...out, features: { ...out.features, ...patch.features } }
-  if (patch.extra) out = { ...out, extra: [...(out.extra ?? []).filter((o) => !patch.extra!.some((x) => x.name === o.name)), ...patch.extra] }
-  if (patch.blank) out = { ...out, blank: patch.blank }
   return out
 }
 
@@ -158,7 +145,7 @@ export const diffProjects = (a: Project, b: Project): Change[] => {
   const glyphs = new Set([...Object.keys(a.glyphEdits), ...Object.keys(b.glyphEdits)])
   for (const g of glyphs) {
     const x = a.glyphEdits[g], y = b.glyphEdits[g]
-    if (x !== y && ((x?.note ?? '') !== (y?.note ?? '') || (x ? editKey(x) : '') !== (y ? editKey(y) : ''))) out.push({ kind: 'glyph', glyph: g, summary: editSummary(x, y) })
+    if (x !== y && ((x?.note ?? '') !== (y?.note ?? '') || (x ? editKey(x) : '') !== (y ? editKey(y) : ''))) out.push({ kind: 'glyph', glyph: g, summary: editSummary(x, y), drawn: !!(drawingSummary(x, y).length + retouchSummary(x, y).length) })
   }
   const pairs = new Set([...Object.keys(a.kerning.manual), ...Object.keys(b.kerning.manual)])
   for (const k of pairs) {

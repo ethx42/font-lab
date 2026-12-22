@@ -1,9 +1,10 @@
 import { memo, useCallback, useMemo, useState } from 'react'
-import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
+import { INTENTS, PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type Intent, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
 import { gradeOf } from '../lib/letter'
+import { DrawingNotes } from './DrawingNotes'
 import { DrawnMargins, SelectionFields } from './LetterFields'
 import { ParamRow, fmtNum } from './ParamRow'
 import * as Ic from './Icons'
@@ -132,6 +133,7 @@ const GlyphSection = () => {
     <Group title={`Glifo ${glyph}`} count={[grade !== 'perillas' && { retoque: 'retoque', trazo: 'trazo propio', contorno: 'contorno propio' }[grade], count ? `${count} ajuste${count > 1 ? 's' : ''}` : grade === 'perillas' && 'sin ajustes'].filter(Boolean).join(' · ')}>
       <SelectionFields />
       {drawn && <DrawnMargins name={glyph} />}
+      {grade !== 'perillas' && <DrawingNotes name={glyph} />}
       {def?.base && !edit?.drawing && <div className="insp-note" style={{ padding: '0 12px 6px' }}>Compuesto de <b>{def.base}</b>: hereda su contorno{baseEdit ? ' y sus ajustes' : ''}. Los márgenes son propios.</div>}
       {!drawn && (['lsb', 'rsb'] as const).map((k) => (
         <ParamRow
@@ -247,11 +249,31 @@ const META: { key: keyof Project['meta']; label: string }[] = [
   { key: 'license', label: 'Licencia' }, { key: 'licenseUrl', label: 'URL de licencia' }, { key: 'description', label: 'Descripción' },
 ]
 
+const INTENT: Record<Intent, [string, string]> = {
+  texto: ['Texto', 'Para leer seguido: se revisa que las letras se distingan y que no falten caracteres.'],
+  titular: ['Titulares', 'Para verse grande, en pocas palabras.'],
+  experimental: ['Experimental', 'Sin exigirle que se lea: hay menos avisos sobre cómo se parecen las letras entre sí.'],
+}
+/** What the typeface is for: it decides how strict the lab's remarks are. */
+const IntentRow = () => {
+  const intent = useStore((s) => s.project.brief.intent), edit = useStore((s) => s.edit)
+  return (
+    <div className="prow" style={{ gridTemplateColumns: '96px 1fr' }}>
+      <span className="plabel" id="intent">Para qué es</span>
+      <div className="seg" role="group" aria-labelledby="intent">
+        {INTENTS.map((k) => <button key={k} style={{ flex: 1 }} aria-pressed={intent === k} title={INTENT[k][1]} onClick={() => intent !== k && edit(`Para qué es: ${INTENT[k][0]}`, (p) => ({ ...p, brief: { ...p.brief, intent: k } }))}>{INTENT[k][0]}</button>)}
+      </div>
+      <div className="insp-note" style={{ gridColumn: '1 / -1', marginTop: 4 }}>{intent ? INTENT[intent][1] : 'Elige para qué la dibujas y el laboratorio ajusta sus avisos.'}</div>
+    </div>
+  )
+}
+
 const MetaSection = memo(function MetaSection() {
   const meta = useStore((s) => s.project.meta)
   const edit = useStore((s) => s.edit)
   return (
     <Group title="Familia y metadatos" defaultOpen={false}>
+      <IntentRow />
       {META.map((m) => (
         <div className="prow" key={m.key} style={{ gridTemplateColumns: '96px 1fr' }}>
           <label className="plabel" htmlFor={`meta-${m.key}`}>{m.label}</label>

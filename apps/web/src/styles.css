@@ -664,3 +664,26 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .starts-foot { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
 .starts-foot .grow { flex: 1; min-width: 200px; }
 .starts-foot p { flex-basis: 100%; margin: 0; }
+
+/* remarks on a drawing: quiet, one line each, a click away from their point */
+.notes { display: grid; gap: 2px; padding: var(--s2) var(--s3); font-size: 11px; line-height: 15px; }
+.notes button, .notes p { margin: 0 calc(-1 * var(--s1)); padding: 2px var(--s1) 2px 12px; border: 0; border-radius: 3px; background: transparent; color: var(--text-2); text-align: left; font: inherit; position: relative; }
+.notes button:hover { background: var(--hover); color: var(--text); }
+.notes button:not(.more)::before, .notes p::before { content: ''; position: absolute; left: 4px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--yellow); }
+.notes .more { color: var(--text-3); }
+
+.prop-letters { display: grid; gap: var(--s1); }
+.prop-letters button { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--line); color: var(--text); padding: 0; overflow: hidden; position: relative; }
+.prop-letters button:hover { border-color: var(--magenta); }
+.prop-letters span:not(.name):not(.muted) { background: var(--app); display: grid; justify-items: center; padding-bottom: 4px; }
+.prop-letters svg { height: 96px; width: 100%; }
+.prop-letters .was { color: var(--text-2); }
+.prop-letters .was[data-ghost='true'] svg { opacity: 0.25; }
+.prop-letters small { font-size: 10px; color: var(--text-3); }
+.prop-letters .now small { color: var(--magenta); }
+.prop-letters .name { position: absolute; left: 6px; top: 4px; font-size: 10px; color: var(--text-3); }
+
+.left-out { margin-top: 12px; color: var(--text-2); line-height: 16px; }
+.left-out p { margin: 0 0 var(--s2); }
+.left-out summary { cursor: pointer; }
+.left-out .chars { margin-top: 6px; max-height: 120px; overflow: auto; color: var(--text-3); word-spacing: 4px; }

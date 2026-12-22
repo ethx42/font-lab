@@ -102,7 +102,7 @@ export type QaIssue = { id: string; status: string; title: string; file?: string
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
 export type QaResult = { rev?: number; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string }
+export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[] }
 export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 
