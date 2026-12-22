@@ -163,3 +163,30 @@ describe('over the designer\'s own work', () => {
     }
   })
 })
+
+/** One closed outline on every master, as the o of the family. */
+const penned = (p: Project, d: (id: string) => string): Project => ({ ...p, glyphEdits: { o: { drawing: { kind: 'outline', masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: d(m.id), adv: 600 }])) } } } })
+
+test('hueso keeps the small pieces that have no line of their own: the dots of Ü in Fractura', () => {
+  const p = make('fractura'), top = (g: { contours: Parameters<typeof contourArea>[0][] }) => Math.max(...g.contours.flat().map((s) => s.p0.y))
+  const U = letters(wear(p, 'hueso'), 'U Udieresis')
+  expect(U.get('Udieresis')!.undressed).toBeUndefined()
+  expect(top(U.get('Udieresis')!)).toBeGreaterThan(top(U.get('U')!) + 30)
+})
+
+test('facetas stays by the letter when another weight has parallel tangents', () => {
+  const p = penned(make('neutra'), (id) => `M0 0C100 30 200 ${id === 'bold' ? -30 : 30} 300 0L300 -400L0 -400Z`)
+  for (const m of p.masters) expect(Math.max(...letters(wear(p, 'facetas'), 'o', m).get('o')!.contours.flat().flatMap((s) => [Math.abs(s.p0.x), Math.abs(s.p0.y)]))).toBeLessThan(700)
+})
+
+test('espinas with no density and no claws adds nothing, on outlines too', () => {
+  const p = free(make('neutra')), bald = letters(wear(p, 'espinas', { densidad: 0, garras: 0 }), 'o').get('o')!
+  expect(bald.contours.length).toBe(letters(p, 'o').get('o')!.contours.length)
+})
+
+test('new spacing gives new thorns, cached or not', () => {
+  const at = (spacing: number, seed: number) => { const p = make('neutra'); return letters(wear({ ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, spacing } })) }, 'espinas', { largo: 2 }, seed), 'H').get('H')! }
+  const ink = (g: ReturnType<typeof at>) => { const xs = g.contours.flat().map((s) => s.p0.x); return Math.round(Math.max(...xs) - Math.min(...xs)) }
+  at(1.4, 31)
+  expect(ink(at(0.4, 31))).toBeLessThan(ink(at(1.4, 31)))
+})

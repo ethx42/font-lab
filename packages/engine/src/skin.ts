@@ -90,7 +90,7 @@ export const withSkin = (def: GlyphDef, skin: Skin, home: () => Home, plain = ()
       if (!sane(d, c) || !(fixed || (({ drawn, ctx }) => sane(drawn, ctx))(home()))) return bareLetter('medidas imposibles')
       const b = bounds(contoursOf(d, c))
       if (!b) return d
-      const { spacing: _s, slant: _l, mix: _m, species: _p, ...shape } = c.p
+      const { slant: _l, mix: _m, species: _p, ...shape } = c.p
       const key = JSON.stringify([def.name, look, d.strokes, d.contours, shape, fixed ? 0 : (({ drawn, ctx }) => [drawn.strokes, drawn.contours, ctx.V, ctx.H, ctx.xh])(home())])
       const { contours, air = 0, undressed } = remember(key, () => {
         // one letter too many must not take the font with it

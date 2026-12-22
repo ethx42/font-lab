@@ -39,7 +39,9 @@ registerSkin('facetas', {
           // a short arc is one facet's worth of turn: its corner stands where the tangents meet, as in the longer ones
           const [u, v] = [sub(m.c1, m.p0), sub(m.p1, m.c2)], bend = Math.abs(Math.atan2(cross(u, v), u.x * v.x + u.y * v.y)), chord = sub(m.p1, m.p0)
           if (len(u) > 2 && len(v) > 2 && bend < 1.1 && cross(u, chord) * cross(chord, v) > 0) {
-            const U = sub(s.c1, s.p0), V = sub(s.p1, s.c2), k = cross(sub(s.p1, s.p0), V) / (cross(U, V) || 1), meet = { x: s.p0.x + U.x * k, y: s.p0.y + U.y * k }
+            const U = sub(s.c1, s.p0), V = sub(s.p1, s.c2), k = cross(sub(s.p1, s.p0), V) / (cross(U, V) || 1), at0 = { x: s.p0.x + U.x * k, y: s.p0.y + U.y * k }
+            // on another weight the tangents may run side by side and meet nowhere near
+            const meet = len(sub(at0, go(s.p0, s.p1, 0.5))) > 2 * len(sub(s.p1, s.p0)) ? go(s.c1, s.c2, 0.5) : at0
             return [at, { p: go(go(s.p0, s.p1, 0.5), meet, Math.min(1.3, (filo * a) / 0.75)), corner: false }]
           }
           return [at, ...(len(sub(m.c1, m.p0)) > 2 ? [{ p: go(s.p0, s.c1, filo * a), corner: false }] : []), ...(len(sub(m.c2, m.p1)) > 2 ? [{ p: go(s.p1, s.c2, filo * b), corner: false }] : [])]

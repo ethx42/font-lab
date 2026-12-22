@@ -12,7 +12,8 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
 export const sampleOf = (p: Project) => {
   const { has } = glyphSet(p), shows = (n: string) => has.has(n) && !isEmptyDrawing(p, n) && glyphDef(n, p)?.category !== 'space'
   const mine = Object.entries(p.glyphEdits).filter(([, e]) => e.drawing || e.retouch?.moves.length).map(([n]) => n)
-  return [...new Set([...mine, 'n', 'a', 'o', 'H'])].filter(shows).slice(0, 3)
+  const liked = [...new Set([...mine, 'n', 'a', 'o', 'H'])].filter(shows)
+  return (liked.length ? liked : [...has].filter(shows)).slice(0, 3)
 }
 
 /** What wearing it costs, said before it is put on. */
@@ -21,7 +22,7 @@ export const costs = (p: Project, id: string): string[] => {
   return [
     skinDef(id).caution?.(p) ?? '',
     splitsWeights(p, id) ? `Sin fuente variable: sale una fuente por peso (${list(weights)}).` : '',
-    skinDef(id).on === 'strokes' && sampleOf(p).some((n) => hasSkeleton(p, n)) ? `Crece del esqueleto, así que los puntos que muevas a mano no se ven con ella${names.length ? `. Ahora mismo: ${list(names)}` : ''}.` : '',
+    skinDef(id).on === 'strokes' && (names.length || sampleOf(p).some((n) => hasSkeleton(p, n))) ? `Crece del esqueleto, así que los puntos que muevas a mano no se ven con ella${names.length ? `. Ahora mismo: ${list(names)}` : ''}.` : '',
   ].filter(Boolean)
 }
 
