@@ -1,12 +1,13 @@
 import { create } from 'zustand'
-import { paramsAt, paramsOf, type DrawingLint, type GlyphEdit, type Project, type Pt, type StrokeEnd } from '@lab/engine'
+import { DRAWING_LIMITS as L, paramsAt, paramsOf, type DrawingLint, type GlyphEdit, type Project, type Pt, type StrokeEnd } from '@lab/engine'
 import {
   type Guide, type Path, type PenNode, everyNode, flip, insertNode, isSmoothAt, keyOf, move, nodesIn, parseKey, pathsIn, penNodes, penPath, read, removeSelected, reversed, segsIn, setSeg, smooth, wholePath,
 } from './draw'
 import { applyDeltas, glyphDef, glyphSet } from './engine'
-import { type Grade, type Op, type Where, edited, gradeOf, isPaused, masterAt, nearestMaster, pathsOf, toKnobs, toOutline, toStrokes, withMargin, withPaths } from './letter'
+import { type Grade, type Op, type Where, edited, gradeOf, isPaused, masterAt, nearestMaster, pathsOf, toKnobs, toOutline, marginRoom, toStrokes, withMargin, withPaths } from './letter'
 import { inHand, ls, useStore, withGlyphEdit } from './store'
 import { readSvg, writeSvg } from './svg'
+import { tooMany } from './limits'
 
 export type Tool = 'mover' | 'pluma' | 'trazo' | 'rect' | 'elipse' | 'boceto'
 export const TOOLS: { id: Tool; label: string; key: string; hint: string }[] = [
@@ -58,7 +59,7 @@ S.subscribe((s, was) => {
 let noteTimer: ReturnType<typeof setTimeout> | undefined
 const say = (note: string) => {
   clearTimeout(noteTimer)
-  D.setState({ note })
+  if (D.getState().note !== note) D.setState({ note })
   noteTimer = setTimeout(() => D.setState({ note: null }), 5000)
 }
 /** Says what an edit did, with a way back while it is still the last one. */
@@ -93,7 +94,7 @@ type Change = { structural?: boolean; transient?: boolean; where?: Where; sel?: 
 export const change = (label: string, op: Op, { structural = false, transient, where, sel }: Change = {}) => {
   const { name, grade, inFont } = letter(), w = where ?? (onMaster(structural) ? stand() : letter().where), before = S.getState().project
   const over = !S.getState().gestureStart && (grade === 'retoque') && isPaused(before, w.params, name)
-  S.getState().edit(`${name}: ${label}`, (base) => withGlyphEdit(base, name, edited(base, name, w, op, structural)), { transient })
+  if (!S.getState().edit(`${name}: ${label}`, (base) => withGlyphEdit(base, name, edited(base, name, w, op, structural)), { transient })) return
   // a retouch asleep belongs to other points: starting a new one takes its place, and that is said
   if (over && !structural) say('El retoque que estaba en pausa se reemplaza por este. Deshacer lo recupera.')
   if (structural) D.setState({ sel: new Set(sel ?? []), loose: NONE })
@@ -107,14 +108,23 @@ const announce = (name: string, was: Grade, inFont: boolean, before: Project) =>
   if (was === 'contorno' && now.grade === 'perillas') undoable(`«${name}» queda sin dibujar.`)
 }
 
-/** Add lines to the letter; they end up selected. */
+/** Why the letter cannot take that many more contours, counted before any is worked on. */
+const crowded = (more: Path[]) => {
+  const { name } = letter(), all = [...current(), ...more], why = tooMany(all.length, L.contours, 'contornos') ?? tooMany(all.reduce((n, q) => n + read(q).pts.length, 0), L.points, 'puntos')
+  return why && `«${name}» ${why}.`
+}
+const refused = (what: string, why: string) => S.getState().toast({ text: `${what}: ${why}`, tone: 'error' })
+/** Add lines to the letter; they end up selected. False when they do not fit. */
 export const addPaths = (label: string, kind: 'trazo' | 'contorno', more: Path[] | ((master: string) => Path[])) => {
-  const { name, grade, inFont } = letter(), { fresh } = D.getState(), before = S.getState().project
+  const { name, grade, inFont } = letter(), { fresh } = D.getState(), before = S.getState().project, what = label === 'pegar' ? 'No se pegó' : 'No se dibujó'
+  const full = kind === 'contorno' && Array.isArray(more) && crowded(more)
+  if (full) return refused(what, full), false
   const skeleton = kind === 'trazo' && (grade === 'trazo' || !inFont || !!fresh), where = skeleton ? letter().where : stand()
-  S.getState().edit(`${name}: ${label}`, (base) => withGlyphEdit(base, name, withPaths(base, name, where, kind, more, !!fresh)))
+  if (!S.getState().edit(`${name}: ${label}`, (base) => withGlyphEdit(base, name, withPaths(base, name, where, kind, more, !!fresh)), { refused: what })) return false
   const paths = current(), n = kind === 'trazo' && skeleton && Array.isArray(more) ? more.length : Math.max(1, paths.length - (grade === 'perillas' && !inFont ? 0 : pathsOf(before, where.params, name).length))
   D.setState({ fresh: null, loose: NONE, sel: new Set(paths.slice(-n).flatMap((_, i) => wholePath(paths, paths.length - n + i))) })
   announce(name, grade, inFont && !fresh, before)
+  return true
 }
 
 /** The paths on screen now. */
@@ -180,6 +190,12 @@ export const setTool = (tool: Tool) => {
 /** What the pen draws in this letter. */
 export const penKind = (tool: Tool): 'trazo' | 'contorno' => { const { grade } = letter(), { fresh } = D.getState(); return tool === 'trazo' || (grade === 'trazo' && !fresh) || fresh === 'trazo' ? 'trazo' : 'contorno' }
 
+/** Said before the pen goes down, not after a stroke is drawn. */
+export const strokesFull = (kind: Draft['kind']) => {
+  const { name, grade, e } = letter(), full = kind === 'trazo' && grade === 'trazo' && e?.drawing?.kind === 'strokes' && e.drawing.strokes.length >= L.strokes
+  if (full) refused('No se dibuja', `«${name}» ya tiene ${L.strokes} trazos, el máximo.`)
+  return full
+}
 /** Go on drawing a stroke from one of its ends. */
 export const takeUp = (pi: number, n: number) => {
   const q = current()[pi], path = n === 0 ? reversed(q) : q
@@ -200,7 +216,7 @@ export function endDraft(closed = false, name?: string) {
   const goOn: Op = (ps) => ps.map((x, i) => (i === from ? q : x))
   if (name && name !== back) {
     const { where } = letter(name), fresh = !!D.getState().fresh
-    return S.getState().edit(`${name}: ${from !== undefined ? 'seguir un trazo' : 'dibujar'}`, (base) => withGlyphEdit(base, name, from !== undefined ? edited(base, name, where, goOn, true) : withPaths(base, name, where, draft.kind, [q], fresh)))
+    return void S.getState().edit(`${name}: ${from !== undefined ? 'seguir un trazo' : 'dibujar'}`, (base) => withGlyphEdit(base, name, from !== undefined ? edited(base, name, where, goOn, true) : withPaths(base, name, where, draft.kind, [q], fresh)))
   }
   if (from !== undefined) return change('seguir un trazo', goOn, { structural: true, sel: [] })
   addPaths(draft.kind === 'trazo' ? 'dibujar un trazo' : 'dibujar un contorno', draft.kind, [q])
@@ -283,7 +299,9 @@ export const setEnd = (pi: number, which: 0 | 1, end: StrokeEnd) =>
   change('extremo del trazo', (ps) => ps.map((q, i) => { const e = q.ends ?? ['auto', 'auto']; return i === pi ? { ...q, ends: which ? [e[0], end] : [end, e[1]] } : q }))
 
 export const setMargin = (side: 'left' | 'right' | 'advance', by: number, transient?: boolean, where?: Where) => {
-  const { name } = letter(), w = where ?? (onMaster() ? stand() : letter().where)
+  const { name, grade } = letter(), w = where ?? (onMaster() ? stand() : letter().where), [lo, hi] = marginRoom(S.getState().gestureStart ?? S.getState().project, name, w, side)
+  if (by < lo) say(grade === 'contorno' ? 'El avance no baja de 0.' : 'La letra no puede quedar más estrecha.')
+  if (by > hi) say(grade === 'contorno' ? `El avance llega hasta ${L.advance[1]}.` : `Los márgenes llegan hasta ${L.side[1]}.`)
   S.getState().edit(`${name}: ${side === 'left' ? 'margen izquierdo' : side === 'right' ? 'margen derecho' : 'avance'}`, (base) => withGlyphEdit(base, name, withMargin(base, name, w, side, by)), { transient })
 }
 
@@ -309,13 +327,15 @@ export const pastePaths = (data: DataTransfer) => {
   }
   const text = data.getData('image/svg+xml') || data.getData('text/plain')
   if (!text) return false
+  const long = text.length > L.path && /<svg[\s>]|<path[\s>]|^\s*m[\s\d.+-]/i.test(text.slice(0, 5000)) && (text.length > 4_000_000 || /\sd\s*=\s*["'][^"']{120000}/i.test(text) || !text.includes('<'))
+  if (long) return refused('No se pegó', 'el dibujo tiene demasiado detalle. Simplifícalo antes de copiarlo.'), true
   try {
     const { p, where } = letter(), cap = (p.masters.find((m) => m.id === where.master)?.params ?? where.params).capHeight, got = readSvg(text, cap, 60)
     if (!got) return false
-    addPaths('pegar', 'contorno', got.paths)
-    if (got.fitted) say('Pegado de pie sobre la línea base y a la altura de las mayúsculas.')
+    if (addPaths('pegar', 'contorno', got.paths) && got.fitted) say('Pegado de pie sobre la línea base y a la altura de las mayúsculas.')
   } catch (e) {
-    S.getState().toast({ text: `No se pudo leer el dibujo del portapapeles: ${e instanceof Error ? e.message : e}`, tone: 'error' })
+    console.warn('[font-lab] paste', e)
+    refused('No se pegó', 'el laboratorio no sabe leer ese dibujo. Prueba a copiarlo como trazados, sin textos ni efectos.')
   }
   return true
 }

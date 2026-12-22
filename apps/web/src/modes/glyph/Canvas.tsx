@@ -5,7 +5,7 @@ import { useFont, useGestureEnd, useViewProject } from '../../lib/hooks'
 import { applyDeltas, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
 import { type Path, type Stops, corners, ellipse, keyOf, move, nearestOn, onAxis, pathsToSvg, penNodes, pull, read, rectangle, snap, stopsOf, wholePath } from '../../lib/draw'
 import { gradeOf, pathsOf, penAt, type Where } from '../../lib/letter'
-import { addNode, addPaths, change, current, endDraft, isSmoothSel, moveBone, onMaster, penKind, select, setMargin, setSmooth, setThickness, stand, takeUp, letter, useDraw, setTool } from '../../lib/drawing'
+import { addNode, addPaths, change, current, endDraft, isSmoothSel, moveBone, onMaster, penKind, select, setMargin, setSmooth, setThickness, stand, strokesFull, takeUp, letter, useDraw, setTool } from '../../lib/drawing'
 import { addSketch, keepSketch, pictureIn, setSketch, useSketch } from '../../lib/sketch'
 import { Bones, DraftLine, Lines, Points, Widths } from './Points'
 import { SketchFrame, SketchImage } from './SketchLayer'
@@ -143,6 +143,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
       const on = hitLine(q, paths)
       if (on) return addNode(on.path, on.seg, on.t), null
     }
+    if (strokesFull(kind)) return null
     select([])
     useDraw.setState({ draft: { kind, nodes: [{ p: snapped(q, stopsOf(paths, new Set(), lines.xs, lines.ys), e) }] } })
     return { ...base, k: 'pen', node: 0 }

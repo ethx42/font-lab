@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import { newProject, defaultMaster, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
+import { newProject, defaultMaster, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
 import { dragState, type Missing } from './engine'
+import { KERN, clampTo, refusal } from './limits'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
@@ -68,12 +69,13 @@ const specOf = (k: keyof Params) => PARAM_SPECS.find((s) => s.key === k)!
 export const applyParam = (base: Project, target: string, key: keyof Params, value: number | string): Project => {
   const spec = specOf(key)
   if (!spec.interpolable) return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: value } })) }
+  const [lo, hi] = PARAM_LIMITS.get(key) ?? [-Infinity, Infinity], all = base.masters.map((m) => m.params[key] as number)
   if (target === 'all') {
     const ref = defaultMaster(base).params[key] as number
-    const delta = (value as number) - ref
+    const delta = clampTo([Math.min(0, lo - Math.min(...all)), Math.max(0, hi - Math.max(...all))], (value as number) - ref)
     return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((m.params[key] as number) + delta).toFixed(6) } })) }
   }
-  return { ...base, masters: base.masters.map((m) => (m.id === target ? { ...m, params: { ...m.params, [key]: value } } : m)) }
+  return { ...base, masters: base.masters.map((m) => (m.id === target ? { ...m, params: { ...m.params, [key]: clampTo([lo, hi], value as number) } } : m)) }
 }
 
 const cleanEdit = (e: GlyphEdit): GlyphEdit | null => {
@@ -141,7 +143,8 @@ export type State = {
   agentAvailable: boolean | null
   toasts: Toast[]
 
-  edit: (label: string, recipe: (base: Project) => Project, opts?: { transient?: boolean }) => void
+  /** False when it was refused (and said why): the project stays as it was. */
+  edit: (label: string, recipe: (base: Project) => Project, opts?: { transient?: boolean; refused?: string }) => boolean
   endGesture: (label: string) => void
   undo: () => void
   redo: () => void
@@ -208,19 +211,23 @@ export const useStore = create<State>()((set, get) => ({
       const start = s.gestureStart ?? s.project
       dragState.active = true
       set({ gestureStart: start, project: recipe(start), lastLabel: label })
-      return
+      return true
     }
     if (s.gestureStart) get().endGesture(s.lastLabel)
     const cur = get().project
     const next = recipe(cur)
-    if (next === cur) return
+    if (next === cur) return true
+    const why = refusal(cur, next)
+    if (why) return get().toast({ text: `${opts?.refused ?? 'No se hizo'}: ${why}`, tone: 'error' }), false
     set({ project: next, past: [...get().past, { project: cur, label }].slice(-300), future: [], dirty: true, lastLabel: label })
+    return true
   },
   endGesture: (label) => {
     const s = get()
     dragState.active = false
     if (!s.gestureStart) return
-    const changed = s.gestureStart !== s.project
+    const changed = s.gestureStart !== s.project, why = changed && refusal(s.gestureStart, s.project)
+    if (why) return set({ project: s.gestureStart, gestureStart: null }), s.toast({ text: `No se hizo: ${why}`, tone: 'error' })
     set({
       gestureStart: null,
       ...(changed ? { past: [...s.past, { project: s.gestureStart, label }].slice(-300), future: [], dirty: true, lastLabel: label } : {}),
@@ -241,7 +248,9 @@ export const useStore = create<State>()((set, get) => ({
     set({ project: e.project, future: future.slice(1), past: [...past, { project, label: e.label }], dirty: true, lastLabel: `Rehacer: ${e.label}` })
   },
   setParam: (key, value, transient) => {
-    const spec = specOf(key)
+    if (typeof value === 'number' && !Number.isFinite(value)) return
+    const spec = specOf(key), range = PARAM_LIMITS.get(key)
+    if (!transient && range && typeof value === 'number' && clampTo(range, value) !== value) get().toast({ text: `${spec.label} va de ${range[0]} a ${range[1]}: se queda en el extremo.` })
     const t = get().target
     const who = !spec.interpolable || t === 'all' ? 'todos los masters' : get().project.masters.find((m) => m.id === t)?.name
     get().edit(`${spec.label} → ${typeof value === 'number' ? +value.toFixed(3) : value} (${who})`, (base) => applyParam(base, t, key, value), { transient })
@@ -261,7 +270,8 @@ export const useStore = create<State>()((set, get) => ({
   setKern: (pair, value, transient) =>
     get().edit(`Kerning ${pair.replace(' ', '·')} ${value > 0 ? '+' : ''}${Math.round(value)}`, (base) => {
       const manual = { ...base.kerning.manual }
-      if (Math.round(value)) manual[pair] = Math.round(value)
+      const v = clampTo(KERN, Math.round(value))
+      if (v) manual[pair] = v
       else delete manual[pair]
       return { ...base, kerning: { ...base.kerning, manual } }
     }, { transient }),
