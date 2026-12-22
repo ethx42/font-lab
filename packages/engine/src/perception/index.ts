@@ -8,7 +8,7 @@ import { type WhiteOpts, perceivedWhite } from './white'
 
 export { type Grid, gridFor, rasterize, rasterizeInto, gaussianKernel, gaussianBlur, distanceSq, opening, type ViewingId, VIEWINGS, eyeSigma, psfSigma } from './raster'
 export { type PerceptFont, perceptFont, kernPairLookup, layoutText, renderPlaced, runExtent, robustZ, OUTLIER_Z, outlineHash } from './font'
-export { CONFUSION_SIZES, DOCUMENTED_PAIRS, SHAPE_BANDS, SHAPE_MIN_SIZE, type Silhouette, type Shape, type ConfusionPair, type DocumentedPair, type ConfusionAtSize, letterWindow, silhouette, ncc, shapeOf, shapeDistance, confusionCandidates, confusionMatrix } from './confusion'
+export { CONFUSION_SIZES, DOCUMENTED_PAIRS, SHAPE_BANDS, SHAPE_MIN_SIZE, type Silhouette, type Shape, type ConfusionPair, type DocumentedPair, type ConfusionAtSize, letterKey, letterWindow, silhouette, ncc, shapeOf, shapeDistance, confusionCandidates, confusionMatrix } from './confusion'
 export { WHITE_DEPTH, UNRELIABLE_NOISE, BODY_WIDTH, CONTROL_PAIRS, type Band, type WhiteMeter, bandOfChar, whiteMeter, perceivedWhite } from './white'
 export { COLOUR_SAMPLE, CLOSED, type RunMap, runMap, counters, typographicColour } from './colour'
 export { MARK_SCALE, MIN_FILL, markOf, markIoU, markStability } from './marks'

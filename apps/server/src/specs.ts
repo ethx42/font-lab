@@ -114,6 +114,7 @@ export const ProjectSchema = z.looseObject({
   kerning: z.looseObject({ auto: z.boolean(), strength: Strength, manual: z.record(z.string(), Kern) }),
   extra: Extra.optional(),
   blank: Kept.optional(),
+  accepted: z.record(z.string().max(200), z.number()).optional(),
 })
 
 const Location = z.union([z.number(), z.record(z.string(), z.number())]).describe('Design location: a wght value (e.g. 550) or {"wght": 550}')

@@ -76,6 +76,8 @@ export type Project = {
   extra?: OwnGlyph[]
   /** an empty canvas: only what is drawn, or kept from the knobs, belongs to the font */
   blank?: { kept: string[] }
+  /** notices the designer wants as they are, each with how bad it was when they said so (see `accepted.ts`) */
+  accepted?: Record<string, number>
   updatedAt: string
 }
 
