@@ -147,6 +147,14 @@ const summary = (dr: Drawing) =>
     ? { kind: 'skeleton', strokes: dr.strokes.length }
     : { kind: 'outline', masters: Object.fromEntries(Object.entries(dr.masters).map(([id, l]) => { const cs = pathContours(l.d); return [id, { contours: cs.length, points: cs.reduce((n, c) => n + contourPoints(c).length, 0), adv: Math.round(l.adv) }] })) }
 
+/** Glyph edits with every drawing and retouch summarised. */
+const withoutPaths = (edits: Record<string, engine.GlyphEdit | GlyphEditPatch | null>) =>
+  Object.fromEntries(Object.entries(edits).map(([n, edit]) => {
+    if (!edit) return [n, edit]
+    const { drawing, retouch, ...e } = edit
+    return [n, { ...e, ...(retouch !== undefined && { retouch: retouch && { points: retouch.moves.length } }), ...(drawing !== undefined && { drawing: drawing && summary(drawing) }) }]
+  }))
+
 /** Propose a drawn letter and show it: the image and the remarks are of the proposal, not of the project. */
 const proposeDrawn = async (ctx: ToolCtx, p: Project, name: string, patch: ProposalPatch, title: string, rationale: string, notes: string[] = []): Promise<ToolResult> => {
   const seen = await proof(p, patch, name), res = await commit(ctx, title, rationale, patch)
@@ -158,8 +166,7 @@ const impl: Impl = {
     const p = await lab.store.get(projectId)
     const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length
     const glyphs = defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).map((d) => d.name), have = new Set(glyphs), toDraw = allDefs(p).map((d) => d.name).filter((n) => !have.has(n))
-    const glyphEdits = Object.fromEntries(Object.entries(p.glyphEdits).map(([n, { drawing, retouch, ...e }]) => [n, { ...e, ...(retouch && { retouch: { points: retouch.moves.length } }), ...(drawing && { drawing: summary(drawing) }) }]))
-    const data = { ...p, glyphEdits, glyphs, ...(toDraw.length && { toDraw }), openProposals: open }
+    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open }
     return { text: compact(data), data }
   },
 
@@ -303,7 +310,7 @@ const impl: Impl = {
 
   list_proposals: async ({ lab, projectId }, { status }) => {
     const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status)
-    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all }
+    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)) }
   },
 
   restore: async (ctx, { rev, title, rationale }) => {

@@ -42,7 +42,9 @@ export const releasable = (p: Project): Project => {
 /** A canvas with one case only answers for the other, as display fonts do: typing "a" gives the A that is drawn. */
 export const foldCase = (p: Project, ir: FontIR): FontIR => {
   if (!p.blank) return ir
-  const pairs = casePartners(new Set(Object.keys(ir.cmap).map(Number)))
+  const back = (u: number) => { const ch = String.fromCodePoint(u), up = ch.toUpperCase(); return (up === ch ? ch.toLowerCase() : up).codePointAt(0) }
+  // only true pairs: ı also goes up to I, but I comes down to i
+  const pairs = casePartners(new Set(Object.keys(ir.cmap).map(Number))).filter(([have, lack]) => back(lack) === have)
   return pairs.length ? { ...ir, cmap: { ...ir.cmap, ...Object.fromEntries(pairs.map(([have, lack]) => [lack, ir.cmap[have]])) } } : ir
 }
 

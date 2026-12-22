@@ -6,6 +6,7 @@ import { projectToIR, buildMaster, newProject, outlineOf, retouchBase, type Glyp
 import { STARTS } from '@lab/lettering'
 import { createApp } from './app'
 import { createLab } from './lab'
+import { projectProblem } from './gate'
 import { applyPatch, mergeEdit, type ProposalPatch } from './patch'
 import { previewKey } from './preview'
 import { foldCase, releasable, specimenHtml } from './release'
@@ -92,7 +93,7 @@ describe('doors', () => {
   test('every committed project still passes, whole', async () => {
     for (const id of await readdir(join(REPO, 'projects'))) {
       const p = await Bun.file(join(REPO, 'projects', id, 'project.json')).json().catch(() => null) as Project | null
-      if (p) expect([id, ProjectSchema.safeParse(p).success, applyPatch(p, {}).glyphEdits]).toEqual([id, true, p.glyphEdits])
+      if (p) expect([id, ProjectSchema.safeParse(p).success, projectProblem(p)]).toEqual([id, true, null])
     }
   })
 })
@@ -170,8 +171,9 @@ describe('tools', () => {
     expect((await tool('add_glyph', { name: 'f_i' })).error).toMatch(/already exists/)
   })
   test('get_project summarises drawings instead of dumping their paths', async () => {
-    const r = await tool('get_project', {})
-    expect(JSON.stringify(r)).not.toMatch(/M\d+[^"]*C\d+/)
+    const r = await tool('get_project', {}), all = await tool('list_proposals', {})
+    for (const x of [r, all]) expect(JSON.stringify(x)).not.toMatch(/"d":|M-?\d+[^"]*[LC]-?\d+/)
+    expect(all.data.some((x: { patch: ProposalPatch }) => x.patch.glyphEdits?.o?.drawing)).toBe(true)
     expect(r.data.glyphEdits.a.drawing).toMatchObject({ kind: 'outline', masters: { regular: { contours: 2 } } })
   })
   test('a drawing proposed before the masters changed is refused when accepted, and stays open', async () => {
@@ -186,6 +188,29 @@ describe('tools', () => {
     const r = await tool('solve_spacing', {})
     expect(r.status).toBe(200)
     expect(JSON.stringify(r)).not.toContain('"drawing"')
+  }, 30_000)
+})
+
+describe('what the tools store, the doors accept', () => {
+  test.each([['llena', undefined], ['lienzo', { kept: ['n', 'o', 'i', 'f'] }]] as const)('%s: accept, save again, preview the draft', async (id, blank) => {
+    await lab.store.create(id, id, (i, f) => ({ ...newProject(i, f), ...(blank && { blank: { kept: [...blank.kept] } }) }))
+    for (const [name, input] of [
+      ['draw_glyph', { glyph: 'l', strokes: [{ d: 'M100 0V700', ws: [1, 0.6], ends: ['serif', 'auto'] }, { d: 'M100 60C140 -10 200 -10 240 40' }] }],
+      ['set_glyph_edit', { glyph: 'n', edit: { rsb: 3, retouch: { moves: [[0, 0, 4, 0], [1, 2, -3, 2.5]] } } }],
+      ['add_glyph', { name: 'f_i' }],
+      ['add_glyph', { name: 'heart', unicode: 0x2665, category: 'symbol', strokes: [{ d: 'M300 0L40 400L560 400Z' }] }],
+    ] as const) {
+      expect([name, (await tool(name, input, id)).status]).toEqual([name, 200])
+      const [open] = await proposals(id)
+      // the same patch, as another client would send it
+      expect((await send(`/api/projects/${id}/proposals`, { title: 't', patch: open.patch })).status).toBe(201)
+      expect((await accept(open.id)).status).toBe(200)
+    }
+    const p = await get(id)
+    expect([p.glyphEdits.l.drawing?.kind, p.glyphEdits.n.retouch?.moves.length, p.extra?.map((o) => o.name)]).toEqual(['strokes', 2, ['f_i', 'heart']])
+    expect((await send(`/api/projects/${id}/preview`, { project: p })).status).toBe(200)
+    const saved = await put(p)
+    expect([saved.status, saved.glyphEdits]).toEqual([200, p.glyphEdits])
   }, 30_000)
 })
 
@@ -221,6 +246,8 @@ describe('empty canvas', () => {
     const p = await blank('caps', 'AB'), q = { ...p, glyphEdits: { ...p.glyphEdits, C: { drawing: same(p, '') } } }, ir = foldCase(q, projectToIR(releasable(q)))
     expect(['A', 'a', 'b', 'C', 'c', '1'].map((c): string | undefined => ir.cmap[c.codePointAt(0)!])).toEqual(['A', 'A', 'B', undefined, undefined, undefined])
     expect(foldCase(newProject('n', 'N'), ir)).toBe(ir)
+    const low = { ...p, glyphEdits: { i: { drawing: outlineOf(p, 'i') } } }, lower = foldCase(low, projectToIR(low)).cmap
+    expect([lower[0x49], lower[0x69]]).toEqual(['i', 'i'])
     expect(specimenHtml(q, ir)).not.toContain('Hamburgefonstiv')
   })
   test('one letter releases, and the rest is listed', async () => {
