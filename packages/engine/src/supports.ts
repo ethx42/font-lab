@@ -13,16 +13,16 @@ export const FAITHFUL = { advance: 3, outline: 5, kern: 10 } as const
 const SLACK = { advance: 1, outline: 1.5, kern: 2.5 } as const
 /** Most cuts a letter may ask for on each axis. A pair, which weighs a few bytes, takes the ones it needs. */
 export const MAX_CUTS = 3
-/** A font of a few letters weighs mostly what every font carries: it always has room for this much. */
-const FEW = 2000
+/** A font of a few letters weighs mostly what every font carries: it always has room for this much more. */
+const FEW = 4000
 /**
  * Room for supports, in points of a master. The file keeps one outline and, for every other source, its differences; on compiled
- * families that first outline weighs about 0.65 of a source, so this lets the WOFF2 grow by three quarters, short of 1.8 times.
+ * families that first outline weighs about 0.65 of a source, so this lets the WOFF2 grow by about 0.7, with a margin before 1.8 times: the same font compresses a little differently on each system.
  */
-export const roomOf = (masters: number, points: number) => Math.max(FEW, 0.73 * (masters - 0.35) * points)
+export const roomOf = (masters: number, points: number) => FEW + 0.74 * (masters - 0.35) * points
 
-/** What one kerning value of a support weighs beside those points (numbers of an outline). */
-const PAIR = 3
+/** What one kerning value of a support weighs beside those points: about 4 bytes of WOFF2, as 20 numbers of an outline do. */
+const PAIR = 20
 
 type Loc = Record<string, number>
 /** What still differs after the supports, and why nothing else was added. */
