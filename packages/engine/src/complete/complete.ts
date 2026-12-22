@@ -1,0 +1,158 @@
+import { type Contour, type Seg, bounds, contoursToSvgPath, mapContour, skewX } from '../geometry'
+import { type Drawing, type OutlineLayer, drawingProblem, signature } from '../drawing'
+import { outlineOf } from '../outline-ops'
+import type { GlyphDef } from '../glyphs/types'
+import { type Params, resolve } from '../params'
+import { gridFor, opening, rasterize } from '../perception/raster'
+import { type GlyphEdit, type NumericParam, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
+import { type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
+import { type Letter, leanOf, straighten } from './measure'
+import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
+import { turn } from './cut'
+import { type Kit, RECIPES } from './recipes'
+import { inkOf } from './scan'
+
+export type Deltas = Partial<Record<NumericParam, number>>
+export type CompletedLetter = {
+  name: string
+  /** built from pieces of the drawn letters, or left to the fitted knobs */
+  how: 'partes' | 'perillas'
+  /** drawn letters it takes pieces from */
+  from: string[]
+  /** only with parts: one compatible layer per master */
+  drawing?: Drawing
+  /** only with knobs: what this letter adds to them (its `paramDeltas`) */
+  deltas?: Deltas
+  why: string
+}
+export type Completion = {
+  /** knobs per master, as `fitKnobs` gives them */
+  params: Record<string, Partial<Params>>
+  letters: CompletedLetter[]
+  fit: KnobFit
+}
+
+const flip = (l: Letter, h: number): Letter => ({ contours: turn(l.contours, l.advance / 2, h / 2), advance: l.advance })
+/** Letters that are another one upside down, when that one is drawn. */
+const TURNED: Record<string, string> = { six: 'nine', nine: 'six', u: 'n', n: 'u' }
+
+/** Pieces of ink and of enclosed white, and how much of the ink is thinner than a hair. */
+const shapeOf = (cs: Contour[], hair: number) => {
+  const b = inkOf(cs).box, g = gridFor(b.xMin, b.xMax, b.yMin, b.yMax, 1 / 7, 2), on = rasterize(cs, g), seen = new Uint8Array(on.length)
+  const count = (ink: boolean) => {
+    let n = 0
+    for (let i = 0; i < on.length; i++) {
+      if (seen[i] || on[i] >= 0.5 !== ink) continue
+      const todo = [i]
+      let size = 0
+      seen[i] = 1
+      while (todo.length) {
+        const k = todo.pop()!, x = k % g.w
+        size++
+        for (const j of [k - g.w, k + g.w, x ? k - 1 : -1, x < g.w - 1 ? k + 1 : -1]) if (j >= 0 && j < on.length && !seen[j] && on[j] >= 0.5 === ink) { seen[j] = 1; todo.push(j) }
+      }
+      if (size > 2) n++
+    }
+    return n
+  }
+  const inks = count(true), whites = count(false) - 1, kept = opening(on, g.w, g.h, Math.max(0.6, hair / 7)), total = on.reduce((s, v) => s + +(v >= 0.5), 0)
+  return { inks, whites, frail: 1 - kept.reduce((s, v) => s + v, 0) / Math.max(1, total) }
+}
+
+/** A segment that has no length on any master says nothing: it goes from all of them. */
+const tidy = (per: Contour[][]): Contour[][] => {
+  const dead = per[0].map((c, ci) => c.map((_, si) => per.every((cs) => { const s = cs[ci][si]; return Math.hypot(s.p0.x - s.p1.x, s.p0.y - s.p1.y) < 0.4 && (s.kind === 'L' || Math.hypot(s.c1.x - s.p0.x, s.c1.y - s.p0.y) + Math.hypot(s.c2.x - s.p1.x, s.c2.y - s.p1.y) < 0.8) })))
+  return per.map((cs) => cs.map((c, ci) => {
+    const keep = c.filter((_, si) => !dead[ci][si])
+    return keep.map((s, i): Seg => ({ ...s, p1: keep[(i + 1) % keep.length].p0 }))
+  }))
+}
+
+/** Knobs and drawings for the letters the designer has not drawn, in the hand of the ones there are. Nothing drawn is touched. */
+export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
+  const fit = fitKnobs(p, opts), drawn = new Set(drawnNames(p)), defs = glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && d.name !== '.notdef'), home = Math.max(0, p.masters.indexOf(defaultMaster(p)))
+  const own = (d: GlyphDef): Deltas | undefined => (d.category === 'upper' ? fit.caps : undefined), byName = new Map(defs.map((d) => [d.name, d]))
+  const knobs = p.masters.map((m, i): Params => ({ ...masterParams(m), ...fit.masters[i].params }))
+  const plus = (q: Params, d?: Deltas): Params => (d ? Object.entries(d).reduce((a, [k, v]) => ({ ...a, [k]: a[k as NumericParam] + v! }), q) : q)
+  const library = (name: string, i: number) => { const d = byName.get(name)!; return libraryLetter(d, plus(knobs[i], own(d))) }
+
+  // letters as seen, set upright; each layer leans back at the end exactly as much
+  const wanted = ['n', 'h', 'u', 'o', 'H', 'O', 'six', 'nine'].filter((n) => drawn.has(n)), raw = p.masters.map((m) => seenLetters(p, m, wanted)), leans = raw.map((ls, i) => leanOf(ls) ?? knobs[i].slant)
+  const up = raw.map((ls, i) => straighten(ls, leans[i])), all = (n: string): Letter[] | null => (up.every((ls) => ls[n]) ? up.map((ls) => ls[n]) : null)
+  const xh = knobs.map((q) => q.xHeight), ch = knobs.map((q) => q.capHeight), slabs = knobs[0].serif === 'slab'
+  const none = (what: string) => `falta dibujar ${what}`
+  const read = <T,>(n: string, f: (per: Letter[]) => Reading<T>): Reading<T> => { const per = all(n); return per ? f(per) : none(`la ${n}`) }
+  const legged = (n: string) => read<Split>(n, (per) => splitStem(per, home, xh, [0.35, 1.02]))
+  const tried = legged('n'), fromH = typeof tried === 'string' ? legged('h') : null, turned = typeof tried === 'string' && drawn.has('u') && !drawn.has('n') && !slabs && all('u') ? splitStem(all('u')!.map((l, i) => flip(l, xh[i])), home, xh, [0.35, 1.02]) : null
+  const [nName, nParts]: [string, Reading<Split>] = fromH && typeof fromH !== 'string' ? ['h', fromH] : turned && typeof turned !== 'string' ? ['u', turned] : ['n', tried]
+  const parts = { n: nParts, H: read<Split>('H', (per) => splitStem(per, home, ch, [0.22, 0.8])), o: read<Ring>('o', (per) => readRing(per, home)), O: read<Ring>('O', (per) => readRing(per, home)) }
+  const sans = (p.library ?? 'sans') === 'sans'
+
+  const kits = p.masters.map((_, i): Kit => {
+    const at = <T,>(r: Reading<T>) => (typeof r === 'string' ? undefined : r[i])
+    return { c: resolve({ ...knobs[i], slant: 0 }), C: resolve({ ...plus(knobs[i], fit.caps), slant: 0 }), n: at(parts.n), H: at(parts.H), o: at(parts.o), O: at(parts.O), seen: up[i], sides: (name) => library(name, i) }
+  })
+
+  const layered = (per: Letter[]): Drawing => {
+    const contours = tidy(per.map((l) => l.contours))
+    return { kind: 'outline', masters: Object.fromEntries(p.masters.map((m, i): [string, OutlineLayer] => [m.id, { d: contoursToSvgPath(contours[i].map((c) => mapContour(c, skewX(leans[i])))), adv: Math.round(per[i].advance), ...(knobs[i].slant && { slant: knobs[i].slant }), spacing: knobs[i].spacing }])) }
+  }
+  /** Why a letter made of parts is worse than the one the knobs give, or null. */
+  const flaw = (name: string, per: Letter[]): string | null => {
+    const sig = signature(per[0].contours)
+    if (per.some((l) => signature(l.contours) !== sig)) return 'los pesos no quedan compatibles'
+    for (const [i, l] of per.entries()) {
+      const lib = library(name, i), a = bounds(l.contours), b = bounds(lib.contours)
+      if (!a || !b || l.contours.flat().some((s) => !Number.isFinite(s.p0.x + s.p0.y))) return 'el resultado queda vacío'
+      const hair = Math.min(knobs[i].weight * (1 - knobs[i].contrast), 60) * 0.12, u = shapeOf(l.contours, hair), v = shapeOf(lib.contours, hair)
+      if (u.inks !== v.inks || u.whites !== v.whites) return 'al unir las piezas se cierra o se parte la forma'
+      if (u.frail > v.frail + 0.03) return 'al unir las piezas quedan astillas'
+      if (Math.abs(a.xMax - a.xMin - b.xMax + b.xMin) > 0.35 * (b.xMax - b.xMin) || Math.abs(a.yMax - b.yMax) > 70 || Math.abs(a.yMin - b.yMin) > 70) return 'las proporciones se alejan demasiado de la familia'
+    }
+    return null
+  }
+
+  const letters = defs.filter((d) => !drawn.has(d.name) && !(d.name === 'dotlessi' || d.name === 'dotlessj' ? drawn.has(d.name.at(-1)!) : false)).map((d): CompletedLetter => {
+    const { name } = d, deltas = own(d), knob = (why: string): CompletedLetter => ({ name, how: 'perillas', from: fit.from, ...(deltas && { deltas }), why })
+    const e = p.glyphEdits[name]
+    if (e?.nudges?.length || e?.retouch || e?.paramDeltas) return { ...knob('ya tiene correcciones tuyas sobre las perillas'), deltas: undefined }
+    const twin = TURNED[name], pair = twin && drawn.has(twin) && !(slabs && twin.length === 1) ? all(twin) : null
+    const build = (from: string[], why: string, per: Letter[] | string): CompletedLetter | string => {
+      if (typeof per === 'string') return per
+      const bad = flaw(name, per)
+      if (bad) return bad
+      const drawing = layered(per), problem = drawingProblem(drawing, p.masters.map((m) => m.id))
+      return problem ? 'los pesos no quedan compatibles' : { name, how: 'partes', from, drawing, why }
+    }
+    const figure = name === 'six' || name === 'nine'
+    if (pair && (figure || name === 'n')) {
+      const got = build([twin], `la ${twin === 'nine' ? '9' : twin === 'six' ? '6' : twin} de cabeza`, pair.map((l, i) => flip(l, figure ? ch[i] : xh[i])))
+      if (typeof got !== 'string') return got
+    }
+    const recipe = RECIPES[name]
+    if (!recipe) return knob('no comparte piezas con las letras dibujadas')
+    if (!sans) return knob('esta biblioteca ya tiene su propio trazo')
+    const missing = recipe.from.map((k) => parts[k]).find((r): r is string => typeof r === 'string')
+    if (missing) return knob(missing)
+    const from = recipe.from.map((k) => (k === 'n' ? nName : k)), got = build(from, recipe.why, recipe.make(kits, home))
+    return typeof got === 'string' ? knob(got) : got
+  })
+  return { params: Object.fromEntries(fit.masters.map((m) => [m.id, m.params])), letters, fit }
+}
+
+/** The project with a completion in it (only `names`, or all): knobs set, letters added, and the drawn ones told what they were drawn with, so they stay exactly as they are. */
+export const applyCompletion = (p: Project, c: Completion, names = c.letters.map((l) => l.name)): Project => {
+  const chosen = c.letters.filter((l) => names.includes(l.name) && !p.glyphEdits[l.name]?.drawing)
+  const glyphEdits = Object.fromEntries(Object.entries(p.glyphEdits).map(([name, e]): [string, GlyphEdit] => {
+    if (e.drawing?.kind !== 'outline') return [name, e]
+    const now = outlineOf({ ...p, glyphEdits: { ...p.glyphEdits, [name]: { ...e, retouch: undefined } } }, name).masters
+    const layers = e.drawing.masters, masters = Object.fromEntries(p.masters.map((m): [string, OutlineLayer] => {
+      const was = masterParams(m), { slant, spacing } = { ...was, ...c.params[m.id] }
+      return [m.id, slant === was.slant && spacing === was.spacing ? layers[m.id] : { ...now[m.id], slant, spacing }]
+    }))
+    return [name, { ...e, drawing: { ...e.drawing, masters } }]
+  }))
+  for (const l of chosen) if (l.drawing || l.deltas) glyphEdits[l.name] = { ...p.glyphEdits[l.name], ...(l.drawing ? { drawing: l.drawing } : { paramDeltas: l.deltas }) }
+  const kept = p.blank && [...new Set([...p.blank.kept, ...chosen.filter((l) => l.how === 'perillas').map((l) => l.name)])]
+  return { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...c.params[m.id] } })), glyphEdits, ...(kept && { blank: { kept } }) }
+}
