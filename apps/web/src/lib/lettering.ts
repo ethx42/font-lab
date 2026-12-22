@@ -1,6 +1,7 @@
+import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type Scene } from '@lab/lettering'
+import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
@@ -212,7 +213,8 @@ export const projectFor = async (id: string): Promise<Project | null> => {
   return live.id === id ? live : (remote.get(id) ?? fetchProject(id))
 }
 
-const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
+/** The project behind a font source and the key of its letters (null while it loads; `onReady` then fires). */
+const fontProject = (id: string, location: Record<string, number> | undefined, onReady: () => void): { p: Project; key: string } | null => {
   const { project: live } = useStore.getState()
   let p: Project | undefined
   if (live.id === id) p = live
@@ -225,7 +227,13 @@ const fontFor = (id: string, location: Record<string, number> | undefined, onRea
     if (got instanceof Promise) return null
     p = got
   }
-  const key = `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}`
+  return { p, key: `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
+}
+
+const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
+  const got = fontProject(id, location, onReady)
+  if (!got) return null
+  const { p, key } = got
   if (!fonts.has(key)) {
     if (fonts.size > 6) fonts.delete(fonts.keys().next().value!)
     fonts.set(key, fontSource(p, location))
@@ -252,6 +260,71 @@ export const renderLocal = (comp: Composition, source: LetterSource, fast: boole
   } catch (e) {
     return { error: errText(e) }
   }
+}
+
+// ---- stage render (off the main thread) -----------------------------------------------------
+
+/** A letter source as plain data, for the stage worker. */
+export type SourceSpec = { kind: 'organic' } | { kind: 'font'; project: Project; location?: Record<string, number> } | { kind: 'liquid'; caption: Project | null }
+/** What the stage draws and hit-tests: the fast SVG, the letters' quads and the scale. */
+export type StageRender = { svg: string; letters: PlacedLetter[]; unit: number; ms: number } | { error: string }
+/** `source`: key of the letters, so the worker keeps a font source across renders. */
+export type StageJob = { comp: Composition; spec: SourceSpec; source: string }
+
+/** Same resolution as `sourceFor`, as data plus the key of the letters it gives. */
+const specFor = (comp: Composition, onReady: () => void): { spec: SourceSpec; key: string } | null => {
+  if (comp.source.kind === 'organic') return { spec: { kind: 'organic' }, key: 'organic' }
+  if (comp.source.kind === 'font') {
+    const got = fontProject(comp.source.project, comp.source.location, onReady)
+    return got && { spec: { kind: 'font', project: got.p, location: comp.source.location }, key: `font:${got.key}` }
+  }
+  const { caption } = liquidStyle(comp.liquid)
+  if (!caption) return { spec: { kind: 'liquid', caption: null }, key: 'liquid' }
+  const got = fontProject(caption.font, undefined, onReady)
+  return got && { spec: { kind: 'liquid', caption: got.p }, key: `liquid:${got.key}` }
+}
+
+// renders kept across visits to the tab, keyed by content
+const stageCache = new Map<string, StageRender>()
+let stageWorker: Worker | null = null
+let stageBusy = false
+let stageNext: (StageJob & { key: string; done: () => void }) | null = null
+
+const runStage = () => {
+  if (stageBusy || !stageNext) return
+  const job = stageNext
+  stageNext = null
+  stageBusy = true
+  const settle = (r: StageRender) => {
+    if (stageCache.size > 12) stageCache.delete(stageCache.keys().next().value!)
+    stageCache.set(job.key, r)
+    stageBusy = false
+    job.done()
+    runStage()
+  }
+  stageWorker ??= new Worker(new URL('./lettering.worker.ts', import.meta.url), { type: 'module' })
+  stageWorker.onmessage = ({ data }: MessageEvent<StageRender>) => settle(data)
+  stageWorker.onerror = (e) => (e.preventDefault(), (stageWorker = null), settle({ error: e.message || 'worker' }))
+  stageWorker.postMessage({ comp: job.comp, spec: job.spec, source: job.source } satisfies StageJob)
+}
+
+/** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
+ * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. */
+export const useStageRender = (comp: Composition, live: unknown): StageRender | null => {
+  const [tick, bump] = useReducer((x: number) => x + 1, 0)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const resolved = useMemo(() => specFor(comp, bump), [comp, live, tick])
+  const key = resolved && `${resolved.key}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
+  const hit = key ? stageCache.get(key) : undefined
+  const last = useRef<StageRender | null>(null)
+  if (hit) last.current = hit
+  useEffect(() => {
+    if (!resolved || !key || stageCache.has(key)) return
+    stageNext = { comp, spec: resolved.spec, source: resolved.key, key, done: bump }
+    runStage()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return hit ?? last.current
 }
 
 export const validComposition = (raw: unknown) => {

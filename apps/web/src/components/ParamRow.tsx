@@ -35,6 +35,8 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
   }, [value, step, editing])
   const exp = value < min - 1e-9 || value > max + 1e-9
   const pct = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100}%`
+  // a param this project's masters lack (an organic knob in a sans) has no value: its disabled slider rests at the start
+  const at = Number.isFinite(value) ? value : lo
   const commitText = () => {
     setEditing(false)
     const v = parseFloat(text.replace(',', '.'))
@@ -74,7 +76,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
       </button>
       <div className="slider">
         <div className="track">
-          <div className="fill" style={{ left: 0, width: pct(value) }} />
+          <div className="fill" style={{ left: 0, width: pct(at) }} />
           {lo < min && <div className="exp" style={{ left: 0, width: pct(min) }} />}
           {hi > max && <div className="exp" style={{ left: pct(max), right: 0 }} />}
         </div>
@@ -86,7 +88,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
           min={lo}
           max={hi}
           step={step}
-          value={Math.min(hi, Math.max(lo, value))}
+          value={Math.min(hi, Math.max(lo, at))}
           disabled={!!inactive}
           onChange={(e) => onChange(+e.target.value, true)}
           onPointerUp={onCommit}
@@ -94,7 +96,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
           onBlur={onCommit}
           aria-valuetext={`${fmtNum(value, step)}${exp ? ' (experimental)' : ''}`}
         />
-        <div className={`knob${exp ? ' exp' : ''}`} style={{ left: pct(value) }} />
+        <div className={`knob${exp ? ' exp' : ''}`} style={{ left: pct(at) }} />
       </div>
       {inactive ? <div className="hint na-note">{inactive}</div> : hint && <div className="hint">{hint}</div>}
       {extra}

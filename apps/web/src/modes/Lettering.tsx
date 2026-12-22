@@ -1,11 +1,11 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FinishSchema, LIMITS, mergeComposition, switchPrint, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, renderLocal, resolveLetteringConflict, sourceFor, useLettering,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -173,6 +173,8 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 }
 
 type HeavyState = 'idle' | 'busy' | 'done' | 'local' | 'error'
+/** The last full render, so coming back to the tab shows it at once instead of asking the server again. */
+let lastHeavy: { key: string; blob: Blob } | null = null
 type Stats = { ms?: number; heavy: HeavyState }
 
 const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) => Stats) => void }) => {
@@ -183,18 +185,12 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const preview = useLettering((s) => !!s.previewProposal)
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
-  const deferred = useDeferredValue(comp)
-  const [tick, setTick] = useState(0)
-  const local = useMemo(() => {
-    const src = sourceFor(deferred, () => setTick((t) => t + 1))
-    return src ? renderLocal(deferred, src, true) : null
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deferred, tick, live])
+  const local = useStageRender(comp, live)
   const fastUrl = useBlobUrl(local && 'svg' in local ? local.svg : null)
 
   // heavy Plata/Cromo/Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
   const key = keyOf(comp)
-  const [heavy, setHeavy] = useState<{ key: string; blob: Blob } | null>(null)
+  const [heavy, setHeavy] = useState(() => lastHeavy)
   const [heavyState, setHeavyState] = useState<HeavyState>('idle')
   const wrapRef = useRef<HTMLDivElement>(null)
   const size = useSize(wrapRef)
@@ -213,11 +209,11 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
           const src = sourceFor(comp, () => {})
           const r = src && renderLocal(comp, src, false)
           if (!r || 'error' in r) throw new Error('local')
-          setHeavy({ key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) })
+          setHeavy((lastHeavy = { key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) }))
           return setHeavyState('local')
         }
         const { blob } = await api.lettering.render(projectId, { composition: comp, format: 'png', width: pxWidth }, ctrl.signal)
-        setHeavy({ key, blob })
+        setHeavy((lastHeavy = { key, blob }))
         setHeavyState('done')
       } catch {
         if (!ctrl.signal.aborted) setHeavyState('error')
@@ -240,7 +236,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m)
     return { x: p.x, y: p.y }
   }
-  const scene = local && 'scene' in local ? local.scene : null
+  const scene = local && 'letters' in local ? local : null
   const onDown = (e: React.PointerEvent, i: number) => {
     if (preview || !scene) return
     e.stopPropagation()
