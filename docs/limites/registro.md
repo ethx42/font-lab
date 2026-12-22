@@ -16,7 +16,20 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Causa:** perilla.
 - **Predicción:** medias de 0,89, 0,93 y 0,99; fallaron 0,71, 1,00 y 0,96. Bien.
 - **Evidencia:** con partes fallan 4 de 65; con perillas, 183 de 223.
-- **Decisión:** candidata a capacidad, pendiente del diseñador.
+- **Decisión:** hecho en el ciclo 2 (`81f645c`, `complete/borrow.ts`). Lee entera el asta, la barra y el anillo dibujados y viste con ellos los esqueletos. Entra si hay varios hilos, si el asta hace algo que ninguna perilla dice o si la biblioteca no logra imitar la H ni la O. Con contraste muy alto y serifa en seco, los trazos que suben toman el hilo de la barra. Se apaga con `borrow: false`.
+- **Resultado en las 6 de trabajo** (un lector ciego nuevo; `veredictos-ciclo2.json`):
+
+| Fuente | Fallan L1 → L2 | Mejoran / empeoran | `edge` | Cerca de Lab Sans |
+|---|---|---|---|---|
+| New Rocker | 34 → 5 | 33 / 1 | 26,1 → 26,0 | 28 → 6 |
+| Monoton | 48 → 1 | 48 / 0 | 38,3 → 16,5 | 40 → 4 |
+| Oi | 46 → 14 | 36 / 10 | 77,8 → 55,7 | 42 → 7 |
+| Bodoni Moda | 0 → 0 | 13 / 0 | 13,3 → 13,0 | 9 → 9 |
+
+  Source Sans 3 y EB Garamond no cambian. Identidad igual; tipos y 621 tests pasan.
+- **Umbral de Bodoni: no cumplido.** Pedía un fallo menos y este lector no contó ninguno en L1 (los anteriores contaron 19, 17 y 12), así que no podía bajar. Las dudas bajan de 24 a 12. No se repite con otro lector para buscar un pase: decide el diseñador.
+- **Falla todavía:** New Rocker a y B J S; Monoton B; Oi a b c e h j m s u B G N S U, donde la masa cierra la letra. Diez de Oi empeoran: ganan familia y pierden lectura.
+- **Pendiente:** el juicio del diseñador sobre las tres reglas inventadas y las reservadas, que siguen sin abrir.
 
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.
@@ -31,6 +44,11 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Predicción:** ninguna.
 - **Evidencia:** la sonda de L1 quita los 18 fallos de Garamond y `edge` solo baja un 6 %.
 - **Decisión:** pendiente. Cambiar la medida va en un ciclo sin cambios de diseño.
+
+## L5. El punto de la i y la j no hereda el trazo
+- **Dónde:** New Rocker, Monoton y Oi: sale el punto liso de las perillas.
+- **Causa:** dato. Ninguna de las cuatro letras tiene punto.
+- **Decisión:** pendiente.
 
 ## Refutado
 - **«Los fallos se repiten entre tipografías formales y experimentales por la misma causa»** (fase 0). No con la regla registrada: Garamond falla por elegir mal; las experimentales, porque falta la capacidad. Bodoni queda abierta.
