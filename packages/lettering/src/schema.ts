@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { describeKnobs } from './knobs'
 import { GENES, WMAX } from './cppn'
 import { switchPrint } from './liquid-finish'
-import { LiquidStyleSchema, startLiquid } from './liquid/style'
+import { SPECIES_SECTIONS, SPECIES_SOURCES, startSections } from './species/manifest'
 
 export const SCHEMA_VERSION = 1
 /** Hard caps shared by the browser, the server and the MCP tools. */
@@ -20,9 +21,7 @@ const Text = z
   .refine((s) => s.trim().length > 0, 'text is empty')
 
 export const SourceSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('organic') }),
-  /** Líquida: the liquid letter species (lowercase a–z), shaped by the `liquid` section */
-  z.object({ kind: z.literal('liquid') }),
+  ...SPECIES_SOURCES,
   z.object({
     kind: z.literal('font'),
     project: Name,
@@ -86,6 +85,25 @@ export const StyleSchema = z.object({
   genome: z.array(z.number().min(-WMAX).max(WMAX)).length(GENES).optional(),
 })
 
+// the genome is a weight vector, not a slider: the Criadero breeds it
+export const STYLE_SLIDERS = describeKnobs(StyleSchema, {
+  grow: { label: 'Crecimiento', hint: 'Cuánto brota cada letra: ramas, espinas, membranas.' },
+  interlock: { label: 'Enlace', hint: 'Bajo: puentes con cintura. Alto: garras que se cruzan y enganchan.' },
+  symmetry: { label: 'Simetría', hint: 'Ramas espejadas; por encima de 0.66 los sigilos forman emblema.' },
+  chaos: { label: 'Caos', hint: 'Deriva de ángulos, longitudes y curvatura.' },
+  weight: { label: 'Peso', hint: 'Grosor del trazo principal (fracción del em).', step: 0.005 },
+  whip: { label: 'Látigos', hint: 'Longitud de los látigos en los extremos libres.' },
+  swell: { label: 'Nudos', hint: 'Engrosamiento en los nudos y uniones.' },
+  web: { label: 'Telaraña', hint: 'Nidos en los huecos y hilos entre puntas.' },
+  drip: { label: 'Goteo', hint: 'Gotas y estalactitas colgando de las curvas bajas.' },
+  hook: { label: 'Ganchos', hint: 'Curvatura final de látigos y garras.' },
+  sigils: { label: 'Sigilos', hint: 'Runas sueltas alrededor de la composición.', step: 1 },
+  silk: { label: 'Seda', hint: '0: la telaraña de receta en cada hueco. Más: cada hueco teje la de su forma (orbe, sector, sábana, maraña, hilo suelto); cuanto más alto, más viejas y rotas.' },
+  field: { label: 'Campo', hint: 'Los huecos de las letras empujan ramas, pelos y telas hacia fuera. 0: apagado (giran o se cortan).' },
+  reach: { label: 'Alcance', hint: 'Hasta dónde llega el campo más allá del borde de cada hueco (fracción de su radio).' },
+  noise: { label: 'Ruido', hint: 'Temblor y curvatura: 0 ondas senoidales, 1 ruido coherente sin periodo visible.' },
+})
+
 export const LetterOverrideSchema = z.object({
   seed: seed.optional(),
   scale: z.number().min(0.25).max(4).optional(),
@@ -123,6 +141,14 @@ export const FinishSchema = z.object({
   variation: unit.optional(),
 })
 
+export const LIQUID_FINISH_SLIDERS = describeKnobs(FinishSchema, {
+  fusion: { label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.' },
+  inflate: { label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.' },
+  blacks: { label: 'Negros', hint: 'Negro macizo en vientres, uniones y el lado en sombra, con reflejos finos por dentro. 0: contorno limpio.' },
+  dryness: { label: 'Sequedad', hint: 'Fotocopia gastada: los cortes de tono se deshilachan y se rayan a lo largo del trazo. 0: bordes limpios.' },
+  variation: { label: 'Variación', hint: 'La luz gira y cambia poco a poco a lo largo de la palabra. 0: el mismo reflejo en todas las letras.' },
+})
+
 export const CanvasSchema = z.object({
   width: z.int().min(LIMITS.minCanvas).max(LIMITS.canvas).default(1600),
   height: z.int().min(LIMITS.minCanvas).max(LIMITS.canvas).default(1000),
@@ -138,8 +164,8 @@ export const CompositionSchema = z.object({
   source: SourceSchema.default({ kind: 'organic' }),
   layout: LayoutSchema.default(LayoutSchema.parse({})),
   style: StyleSchema.default(StyleSchema.parse({})),
-  /** knobs of the liquid species (source.kind 'liquid'); absent = its defaults */
-  liquid: LiquidStyleSchema.optional(),
+  /** each species' own knobs; absent = its defaults */
+  ...z.object(SPECIES_SECTIONS).partial().shape,
   letters: z.array(LetterOverrideSchema.nullable()).max(LIMITS.text).default([]),
   finish: FinishSchema.default(FinishSchema.parse({})),
   canvas: CanvasSchema.default(CanvasSchema.parse({})),
@@ -174,7 +200,7 @@ export const parseComposition = (raw: unknown): Composition => {
 }
 
 export const newComposition = (name: string, text: string, patch: Partial<CompositionInput> = {}): Composition => {
-  const c = parseComposition({ schemaVersion: SCHEMA_VERSION, name, text, ...patch, ...startLiquid({ liquid: false }, { liquid: patch.source?.kind === 'liquid', section: patch.liquid }) })
+  const c = parseComposition({ schemaVersion: SCHEMA_VERSION, name, text, ...patch, ...startSections({ source: '', sections: {} }, { source: patch.source?.kind ?? '', sections: patch }) })
   return { ...c, finish: switchPrint(undefined, c.finish) }
 }
 
@@ -187,7 +213,7 @@ export const mergeComposition = (base: Composition, patch: Record<string, unknow
     out[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur) && k !== 'source' && k !== 'path' ? { ...cur, ...v } : v
   }
   if (patch.layout && typeof patch.layout === 'object' && 'path' in (patch.layout as object)) (out.layout as Record<string, unknown>).path = (patch.layout as { path: unknown }).path
-  Object.assign(out, startLiquid({ liquid: base.source.kind === 'liquid', section: base.liquid }, { liquid: (out.source as Source).kind === 'liquid', section: out.liquid as Composition['liquid'] }))
+  Object.assign(out, startSections({ source: base.source.kind, sections: base }, { source: (out.source as Source).kind, sections: out }))
   const next = parseComposition(out)
   return { ...next, finish: switchPrint(base.finish.kind, next.finish) }
 }

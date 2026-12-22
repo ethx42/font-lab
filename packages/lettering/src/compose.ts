@@ -5,8 +5,6 @@ import { cppn, genomeFrom } from './cppn'
 import { clearCounters } from './field'
 import { type Box, type Mat, type Outline, type Pt, P, apply, applyDir, boxValid, clamp, emptyBox, flattenOutline, growBox, mapOutline, matScale } from './geom'
 import { type Item, layout } from './layout'
-import { type LiquidSource, composeLiquid } from './liquid/compose'
-import { liquidStyle } from './liquid/style'
 import { hangingDrop, placeSigils } from './organic/ornaments'
 import { XH } from './organic/skeletons'
 import { stream } from './rng'
@@ -29,7 +27,7 @@ const mapBlob = (m: Mat, b: Blob): Blob => ({ ...b, poly: b.poly.map((p) => appl
 export const shownChars = (c: Pick<Composition, 'text' | 'layout'>) => [...(c.layout.case === 'upper' ? c.text.toUpperCase() : c.layout.case === 'lower' ? c.text.toLowerCase() : c.text)]
 
 export const compose = (comp: Composition, source: LetterSource, opts: { fast?: boolean } = {}): Scene => {
-  if (source.kind === 'liquid') return { ...composeLiquid(comp, liquidStyle(comp.liquid), { caption: (source as LiquidSource).caption, fast: opts.fast }), seed: comp.seed }
+  if (source.whole) return { ...source.whole(comp, opts), seed: comp.seed }
   const t0 = now()
   const chars = shownChars(comp)
   // CPPN fields over a nominal word frame (letters on a 560 u pitch, centred, so |x| is the word's axis; ~700 u per
@@ -72,10 +70,10 @@ export const compose = (comp: Composition, source: LetterSource, opts: { fast?: 
 
   // composition ornaments (organic only): sigils in the negative space, the drop under the last letter
   // the mirror is for grown organisms; font letters have nothing to twin but connectors
-  const mirror = comp.layout.mirror && source.kind === 'organic' && placements.length > 0
+  const mirror = comp.layout.mirror && source.grown && placements.length > 0
   const axis = mirror ? (placements[0].center.x + placements[placements.length - 1].center.x) / 2 : 0
   // counter field across letters (each letter already cleared its own counters while growing), before the mirror
-  if (comp.style.field > 0 && source.kind === 'organic')
+  if (comp.style.field > 0 && source.grown)
     clearCounters(ribbons, blobs, placements.map((pl) => ({ index: pl.index, m: pl.m, zones: pl.plan.zones ?? [] })), comp.style.field, Math.max(0.05, comp.style.reach), size * 0.03, mirror ? axis : null, size / XH)
   if (mirror) {
     // everything but the letters' own bones and dots (and the sigils, placed symmetric below) gets its mirror twin;
@@ -87,7 +85,7 @@ export const compose = (comp: Composition, source: LetterSource, opts: { fast?: 
     ribbons.push(...twins)
     blobs.push(...blobTwins)
   }
-  if (source.kind === 'organic' && placements.length) {
+  if (source.grown && placements.length) {
     const box = emptyBox()
     for (const r of ribbons) if (r.level === 0) for (const p of r.pts) growBox(box, p)
     if (mirror && boxValid(box)) {

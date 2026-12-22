@@ -11,7 +11,7 @@ import type { LetterSource, PlacedLetter, Scene } from '../types'
 import { captionBlobs } from './caption'
 import { BIG, type Grid, type Layer, carve, join, patchFor, softenRadius, stamp, stampPoly, trace } from './field'
 import { BODY, type LiquidLetter, layoutWord } from './letter'
-import type { LiquidStyle } from './style'
+import { type LiquidStyle, liquidStyle } from './style'
 
 /** Grid cells for the whole word: bounds memory and time (≈ 5 bytes and ≈ 60 ns per cell with strokes). */
 export const MAX_CELLS = 3_000_000
@@ -165,5 +165,11 @@ export const composeLiquid = (comp: Composition, style: LiquidStyle, opts: Liqui
 }
 
 /** The species as a letter source: `compose` hands the whole word over, since these letters only exist fused. */
-export const liquidSource = (caption?: LetterSource): LiquidSource => ({ kind: 'liquid', spaceAdvance: 420, plan: () => null, caption })
+export const liquidSource = (caption?: LetterSource): LiquidSource => ({
+  kind: 'liquid',
+  spaceAdvance: 420,
+  plan: () => null,
+  whole: (comp, { fast }) => composeLiquid(comp, liquidStyle(comp.liquid), { caption, fast }),
+  caption,
+})
 export type LiquidSource = LetterSource & { caption?: LetterSource }

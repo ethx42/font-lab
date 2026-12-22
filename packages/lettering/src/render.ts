@@ -218,7 +218,8 @@ export const rdHatch = (scene: Scene, hwPx: number, I: number) => ({ polys: rdSt
 const svgOpen = (s: Scene, title?: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width}" height="${s.height}" viewBox="0 0 ${s.width} ${s.height}">${title ? `<title>${title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</title>` : ''}`
 
-export const renderSvg = (scene: Scene, opts: RenderOpts): string => {
+/** What every finish starts from. */
+const canvasOf = (scene: Scene, opts: RenderOpts) => {
   const { finish } = opts
   const tol = 0.22
   const bg = finish.background
@@ -234,50 +235,56 @@ export const renderSvg = (scene: Scene, opts: RenderOpts): string => {
   const I = finish.intensity
 
   const region = `filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="${scene.width}" height="${scene.height}" color-interpolation-filters="sRGB"`
-  if (finish.kind === 'mono')
-    return `${svgOpen(scene, opts.title)}<defs>${fillDefs}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/><g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g></svg>`
+  return { scene, opts, finish, tol, bg, ink, body, hairs, shapeD, fillDefs, fillUses, hwPx, em, I, region }
+}
+type Painter = (p: ReturnType<typeof canvasOf>) => string
 
-  if (finish.kind === 'engrave') {
-    // the browser fast path keeps the classic cuts in place of the (seconds-long) reaction-diffusion
-    const rd = finish.texture === 'rd' && !opts.fast
-    const cuts = rd ? [] : engraveCuts(scene, hwPx, I)
-    // classic engraved inline parallel to the contour of the union (font outlines overlap, so erode the alpha instead of stroking contours)
-    const gap = Math.max(1.2, em * 0.015 * lerp(0.8, 1.2, I))
-    const lw = Math.max(0.8, gap * 0.36)
-    // chained small erosions (erode a ∘ erode b = erode a+b): resvg's morphology cost grows with the radius squared
-    const erode = (src: string, r: number, out: string) => {
-      const n = Math.max(1, Math.ceil(r / 3))
-      return Array.from({ length: n }, (_, i) => `<feMorphology in="${i ? `${out}${i - 1}` : src}" operator="erode" radius="${f1(r / n)}" result="${i === n - 1 ? out : `${out}${i}`}"/>`).join('')
-    }
-    const ring = (r0: number, k: number) => `${erode('SourceAlpha', r0, `a${k}`)}${erode(`a${k}`, lw, `b${k}`)}<feComposite in="a${k}" in2="b${k}" operator="out" result="r${k}"/>`
-    const rings = I > 0.85 ? ring(gap, 0) + ring(gap * 2.4, 1) + '<feMerge result="r"><feMergeNode in="r0"/><feMergeNode in="r1"/></feMerge>' : ring(gap, 0).replace('result="r0"', 'result="r"')
-    const filter = `<filter id="inline" ${region}>${rings}<feFlood flood-color="${bg}"/><feComposite in2="r" operator="in"/></filter>`
-    const inlines = scene.fills.length ? `<g filter="url(#inline)">${fillUses('')}</g>` : ''
-    return `${svgOpen(scene, opts.title)}<defs>${fillDefs}${filter}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/><g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>${inlines}${rd ? `<path fill="${bg}" fill-rule="evenodd" d="${rdCuts(scene, hwPx, I).map((q) => polyD(q, tol)).join('')}"/>` : `<path fill="${bg}" d="${cuts.map((c) => polyD(ribbonOutline(c), tol)).join('')}"/>`}</svg>`
+const mono: Painter = ({ scene, opts, bg, ink, shapeD, fillDefs, fillUses }) => {
+  return `${svgOpen(scene, opts.title)}<defs>${fillDefs}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/><g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g></svg>`
+}
+
+const engrave: Painter = ({ scene, opts, finish, tol, bg, ink, shapeD, fillDefs, fillUses, hwPx, em, I, region }) => {
+  // the browser fast path keeps the classic cuts in place of the (seconds-long) reaction-diffusion
+  const rd = finish.texture === 'rd' && !opts.fast
+  const cuts = rd ? [] : engraveCuts(scene, hwPx, I)
+  // classic engraved inline parallel to the contour of the union (font outlines overlap, so erode the alpha instead of stroking contours)
+  const gap = Math.max(1.2, em * 0.015 * lerp(0.8, 1.2, I))
+  const lw = Math.max(0.8, gap * 0.36)
+  // chained small erosions (erode a ∘ erode b = erode a+b): resvg's morphology cost grows with the radius squared
+  const erode = (src: string, r: number, out: string) => {
+    const n = Math.max(1, Math.ceil(r / 3))
+    return Array.from({ length: n }, (_, i) => `<feMorphology in="${i ? `${out}${i - 1}` : src}" operator="erode" radius="${f1(r / n)}" result="${i === n - 1 ? out : `${out}${i}`}"/>`).join('')
   }
+  const ring = (r0: number, k: number) => `${erode('SourceAlpha', r0, `a${k}`)}${erode(`a${k}`, lw, `b${k}`)}<feComposite in="a${k}" in2="b${k}" operator="out" result="r${k}"/>`
+  const rings = I > 0.85 ? ring(gap, 0) + ring(gap * 2.4, 1) + '<feMerge result="r"><feMergeNode in="r0"/><feMergeNode in="r1"/></feMerge>' : ring(gap, 0).replace('result="r0"', 'result="r"')
+  const filter = `<filter id="inline" ${region}>${rings}<feFlood flood-color="${bg}"/><feComposite in2="r" operator="in"/></filter>`
+  const inlines = scene.fills.length ? `<g filter="url(#inline)">${fillUses('')}</g>` : ''
+  return `${svgOpen(scene, opts.title)}<defs>${fillDefs}${filter}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/><g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>${inlines}${rd ? `<path fill="${bg}" fill-rule="evenodd" d="${rdCuts(scene, hwPx, I).map((q) => polyD(q, tol)).join('')}"/>` : `<path fill="${bg}" d="${cuts.map((c) => polyD(ribbonOutline(c), tol)).join('')}"/>`}</svg>`
+}
 
-  if (finish.kind === 'liquid') {
-    const lq = liquidLayers(scene, liquidOpts(finish, !!opts.fast))
-    const evenOdd = (fill: string, polys: Pt[][]) => (polys.length ? `<path fill="${fill}" fill-rule="evenodd" d="${polys.map((q) => polyD(q, tol)).join('')}"/>` : '')
-    const flat = scene.ribbons.filter((r) => r.level === 3 || r.web), dew = scene.blobs.filter((b) => b.level === 3 || b.web)
-    // print grain: ink specks on the paper and paper specks in the ink (raster filter, PNG only in effect)
-    const G = opts.fast ? 0 : finish.grain
-    const speck = (id: string, color: string, seed: number) => {
-      const [r, gg, b] = hex(color).map(f2)
-      return `<filter id="${id}" ${region}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${seed}"/><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${gg} 0 0 0 0 ${b} ${f2(6 * G)} 0 0 0 ${f2(-6 * G * 0.74)}"/></filter>`
-    }
-    return (
-      `${svgOpen(scene, opts.title)}<defs>${fillDefs}${G > 0 ? speck('pi', ink, 3) + speck('pp', bg, 9) : ''}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/>` +
-      `<g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>` +
-      evenOdd(ink, lq.fused) +
-      lq.tones.map((polys, i) => evenOdd(mixHex(ink, bg, liquidPaint(finish.tones)[i]), polys)).join('') +
-      (flat.length || dew.length ? `<path fill="${ink}" d="${ribbonsD(flat, tol)}${blobsD(dew, tol)}"/>` : '') +
-      (G > 0 ? `<rect width="${scene.width}" height="${scene.height}" filter="url(#pi)"/><rect width="${scene.width}" height="${scene.height}" filter="url(#pp)"/>` : '') +
-      `</svg>`
-    )
+const liquid: Painter = ({ scene, opts, finish, tol, bg, ink, shapeD, fillDefs, fillUses, region }) => {
+  const lq = liquidLayers(scene, liquidOpts(finish, !!opts.fast))
+  const evenOdd = (fill: string, polys: Pt[][]) => (polys.length ? `<path fill="${fill}" fill-rule="evenodd" d="${polys.map((q) => polyD(q, tol)).join('')}"/>` : '')
+  const flat = scene.ribbons.filter((r) => r.level === 3 || r.web), dew = scene.blobs.filter((b) => b.level === 3 || b.web)
+  // print grain: ink specks on the paper and paper specks in the ink (raster filter, PNG only in effect)
+  const G = opts.fast ? 0 : finish.grain
+  const speck = (id: string, color: string, seed: number) => {
+    const [r, gg, b] = hex(color).map(f2)
+    return `<filter id="${id}" ${region}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${seed}"/><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${gg} 0 0 0 0 ${b} ${f2(6 * G)} 0 0 0 ${f2(-6 * G * 0.74)}"/></filter>`
   }
+  return (
+    `${svgOpen(scene, opts.title)}<defs>${fillDefs}${G > 0 ? speck('pi', ink, 3) + speck('pp', bg, 9) : ''}</defs><rect width="${scene.width}" height="${scene.height}" fill="${bg}"/>` +
+    `<g fill="${ink}"><path d="${shapeD}"/>${fillUses('')}</g>` +
+    evenOdd(ink, lq.fused) +
+    lq.tones.map((polys, i) => evenOdd(mixHex(ink, bg, liquidPaint(finish.tones)[i]), polys)).join('') +
+    (flat.length || dew.length ? `<path fill="${ink}" d="${ribbonsD(flat, tol)}${blobsD(dew, tol)}"/>` : '') +
+    (G > 0 ? `<rect width="${scene.width}" height="${scene.height}" filter="url(#pi)"/><rect width="${scene.width}" height="${scene.height}" filter="url(#pp)"/>` : '') +
+    `</svg>`
+  )
+}
 
-  // ---- silver (Plata: airbrushed graphite) / chrome (Cromo: polished tubes) ----------------------
+/** silver (Plata: airbrushed graphite) / chrome (Cromo: polished tubes) */
+const lit: Painter = ({ scene, opts, finish, tol, bg, ink, body, hairs, shapeD, fillDefs, hwPx, em, I, region }) => {
   const plan = litPlan(finish, !!opts.fast)
   const chromeLook = plan.chrome
   const g = (v: number) => toHex([v, v, v])
@@ -355,3 +362,6 @@ export const renderSvg = (scene: Scene, opts: RenderOpts): string => {
     `</svg>`
   )
 }
+
+const PAINTERS: Record<Finish['kind'], Painter> = { mono, engrave, silver: lit, chrome: lit, liquid }
+export const renderSvg = (scene: Scene, opts: RenderOpts): string => PAINTERS[opts.finish.kind](canvasOf(scene, opts))

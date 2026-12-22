@@ -28,6 +28,8 @@ Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeSc
 ## zod 4.6
 - `z.toJSONSchema()` (strip `$schema` for Anthropic tools), `z.prettifyError()`, `z.int()`, `z.partialRecord()` (a `z.record(z.enum(...))` is exhaustive in v4).
 
+- Own registries (verified on 4.6.7): `z.registry<Meta>()` + `.add(schema, meta)` is keyed by schema instance and stays out of `z.toJSONSchema()`; `.meta()` / `z.globalRegistry` leak `title` etc. into it. The lettering sliders use an own registry (`packages/lettering/src/knobs.ts`). `ZodNumber.minValue/maxValue` give the range; unwrap `ZodDefault`/`ZodOptional` first.
+
 ## @resvg/resvg-js 2.6
 - `new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: [arial] } }).render().asPng()`.
 - `RenderedImage.pixels` is a getter that copies the whole RGBA buffer on every read: take `const px = img.pixels` once before a pixel loop (verified 2026-12-21, a per-pixel read hung for minutes).

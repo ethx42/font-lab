@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, liquidSource, liquidStyle, liquidVariants, newComposition, organicSource, organicVariants, parseComposition, renderSvg, shownChars, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
@@ -255,12 +255,8 @@ const remote = new Map<string, Project | Promise<Project | null>>()
 
 /** Letter source for a composition; a font source uses the live (unsaved) project when it is the open one. */
 export const sourceFor = (comp: Composition, onReady: () => void): LetterSource | null => {
-  if (comp.source.kind === 'organic') return organicSource()
-  if (comp.source.kind === 'font') return fontFor(comp.source.project, comp.source.location, onReady)
-  const { caption } = liquidStyle(comp.liquid)
-  if (!caption) return liquidSource()
-  const font = fontFor(caption.font, undefined, onReady)
-  return font && liquidSource(font)
+  const species = speciesOf(comp), got = species.needs(comp).map((f) => fontFor(f.project, f.location, onReady))
+  return got.some((f) => !f) ? null : species.source(comp, got as LetterSource[])
 }
 
 const fetchProject = (id: string, onReady?: () => void) => {
@@ -325,25 +321,17 @@ export const renderLocal = (comp: Composition, source: LetterSource, fast: boole
 
 // ---- stage render (off the main thread) -----------------------------------------------------
 
-/** A letter source as plain data, for the stage worker. */
-export type SourceSpec = { kind: 'organic' } | { kind: 'font'; project: Project; location?: Record<string, number> } | { kind: 'liquid'; caption: Project | null }
+/** A font a piece needs, as plain data for a worker, which keeps its source under `key`. */
+export type FontData = { key: string; project: Project; location?: Record<string, number> }
 /** What the stage draws and hit-tests: the fast SVG, the letters' quads and the scale. */
 export type StageDrawing = { svg: string; letters: PlacedLetter[]; unit: number; ms: number; chars: string[] }
 export type StageRender = StageDrawing | { error: string }
-/** `source`: key of the letters, so the worker keeps a font source across renders. */
-export type StageJob = { comp: Composition; spec: SourceSpec; source: string }
+export type StageJob = { comp: Composition; fonts: FontData[] }
 
-/** Same resolution as `sourceFor`, as data plus the key of the letters it gives. */
-const specFor = (comp: Composition, onReady: () => void): { spec: SourceSpec; key: string } | null => {
-  if (comp.source.kind === 'organic') return { spec: { kind: 'organic' }, key: 'organic' }
-  if (comp.source.kind === 'font') {
-    const got = fontProject(comp.source.project, comp.source.location, onReady)
-    return got && { spec: { kind: 'font', project: got.p, location: comp.source.location }, key: `font:${got.key}` }
-  }
-  const { caption } = liquidStyle(comp.liquid)
-  if (!caption) return { spec: { kind: 'liquid', caption: null }, key: 'liquid' }
-  const got = fontProject(caption.font, undefined, onReady)
-  return got && { spec: { kind: 'liquid', caption: got.p }, key: `liquid:${got.key}` }
+/** The fonts of a piece as plain data (null while one loads; `onReady` then fires). */
+export const fontsFor = (comp: Composition, onReady: () => void): FontData[] | null => {
+  const got = speciesOf(comp).needs(comp).map(({ project, location }) => ((f) => f && { key: f.key, project: f.p, location })(fontProject(project, location, onReady)))
+  return got.some((f) => !f) ? null : (got as FontData[])
 }
 
 // renders kept across visits to the tab, keyed by content
@@ -367,7 +355,7 @@ const runStage = () => {
   stageWorker ??= new Worker(new URL('./lettering.worker.ts', import.meta.url), { type: 'module' })
   stageWorker.onmessage = ({ data }: MessageEvent<StageRender>) => settle(data)
   stageWorker.onerror = (e) => (e.preventDefault(), (stageWorker = null), settle({ error: e.message || 'worker' }))
-  stageWorker.postMessage({ comp: job.comp, spec: job.spec, source: job.source } satisfies StageJob)
+  stageWorker.postMessage({ comp: job.comp, fonts: job.fonts } satisfies StageJob)
 }
 
 /** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
@@ -375,14 +363,14 @@ const runStage = () => {
 export const useStageRender = (comp: Composition, live: unknown): StageRender | null => {
   const [tick, bump] = useReducer((x: number) => x + 1, 0)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const resolved = useMemo(() => specFor(comp, bump), [comp, live, tick])
-  const key = resolved && `${resolved.key}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
+  const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick])
+  const key = fonts && `${fonts.map((f) => f.key).join()}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
   const hit = key ? stageCache.get(key) : undefined
   const last = useRef<StageRender | null>(null)
   if (hit) last.current = hit
   useEffect(() => {
-    if (!resolved || !key || stageCache.has(key)) return
-    stageNext = { comp, spec: resolved.spec, source: resolved.key, key, done: bump }
+    if (!fonts || !key || stageCache.has(key)) return
+    stageNext = { comp, fonts, key, done: bump }
     runStage()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
@@ -394,10 +382,6 @@ export const missingChars = ({ chars, letters }: Pick<StageDrawing, 'chars' | 'l
   const drawn = new Set(letters.map((l) => l.index))
   return [...new Set(chars.filter((ch, i) => !drawn.has(i) && !/\s/u.test(ch)))]
 }
-
-/** Forms the letters' source can draw for a character: only a choice of two or more is worth a control. */
-export const variantsOf = (comp: Composition, ch: string) =>
-  comp.source.kind === 'liquid' ? liquidVariants(ch, liquidStyle(comp.liquid)) : comp.source.kind === 'organic' ? organicVariants(ch) : 1
 
 export const validComposition = (raw: unknown) => {
   try {

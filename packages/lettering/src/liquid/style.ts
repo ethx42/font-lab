@@ -1,5 +1,6 @@
 /** Knobs of the liquid species (Spanish labels in the dashboard). Every value scales lengths and radii continuously. */
 import { z } from 'zod'
+import { describeKnobs } from '../knobs'
 
 const unit = z.number().min(0).max(1)
 const CaptionText = z
@@ -39,6 +40,16 @@ export const LiquidStyleSchema = z.object({
   rhythm: z.number().min(0).max(2).default(0.4),
   /** Pie: small technical caption under the word (null = none) */
   caption: LiquidCaptionSchema.nullable().default(null),
+})
+export const LIQUID_SLIDERS = describeKnobs(LiquidStyleSchema, {
+  tension: { label: 'Tensión', hint: 'Contraste: bajo, trazo parejo; alto, vientres hinchados y cuellos de hilo.' },
+  tips: { label: 'Puntas', hint: 'Largo y filo de puntas, púas y llamas.' },
+  lean: { label: 'Inclinación', hint: 'Cuánto se tumban las letras a la derecha.' },
+  extend: { label: 'Extensión', hint: 'Estira las letras a lo ancho; el trazo conserva su peso.' },
+  entries: { label: 'Entradas', hint: 'Rúbrica de entrada de la primera letra y salida de la última.' },
+  fusion: { label: 'Fusión', hint: 'Cuánto se derriten las letras vecinas. Por encima de 1 también salva los huecos pequeños entre ellas.' },
+  overlap: { label: 'Solape', hint: 'Cuánto se montan unas letras en otras; muy alto resta lectura.' },
+  rhythm: { label: 'Ritmo', hint: 'Cuánto difieren las letras: ancho, peso, inclinación, altura y ojo, con contraste entre vecinas. 1 iguala la variación de referencia; hasta 2 la exagera y resta lectura.' },
 })
 export type LiquidStyle = z.output<typeof LiquidStyleSchema>
 export type LiquidStyleInput = z.input<typeof LiquidStyleSchema>

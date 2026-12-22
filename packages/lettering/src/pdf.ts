@@ -55,7 +55,7 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
   const evenOdd = (color: number[], ops: string) => ops && out.push(`${rgb(color)} rg\n${ops}f*\n`)
   const fontFills = (color: number[]) => scene.fills.forEach((f) => fill(color, f.outlines.map(outlineOps).join('')))
 
-  if (finish.kind === 'liquid') {
+  const liquid = () => {
     // Cromo líquido is flat tones already: exact in vector, only the print grain (a raster filter) is left out
     const lq = liquidLayers(scene, liquidOpts(finish, false))
     fill(ink, scene.ribbons.map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.map((b) => polyOps(b.poly, tol)).join(''))
@@ -63,13 +63,15 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
     evenOdd(ink, lq.fused.map((q) => polyOps(q, tol)).join(''))
     lq.tones.forEach((polys, i) => evenOdd(ink.map((v, c) => v + (bg[c] - v) * liquidPaint(finish.tones)[i]), polys.map((q) => polyOps(q, tol)).join('')))
     fill(ink, scene.ribbons.filter((r) => r.level === 3 || r.web).map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.filter((b) => b.level === 3 || b.web).map((b) => polyOps(b.poly, tol)).join(''))
-  } else if (finish.kind === 'mono' || finish.kind === 'engrave') {
+  }
+  const flat = () => {
     fill(ink, scene.ribbons.map((r) => polyOps(ribbonOutline(r), tol)).join('') + scene.blobs.map((b) => polyOps(b.poly, tol)).join(''))
     fontFills(ink)
     if (finish.kind === 'engrave')
       if (finish.texture === 'rd') evenOdd(bg, rdCuts(scene, hwPx, I).map((q) => polyOps(q, tol)).join(''))
       else fill(bg, engraveCuts(scene, hwPx, I).map((c) => polyOps(ribbonOutline(c), tol)).join(''))
-  } else {
+  }
+  const lit = () => {
     const plan = litPlan(finish, false, 20)
     litLayers(scene, plan.layers).forEach((polys, li) => fill(plan.flat(li), polys.map((q) => polyOps(q, tol)).join('')))
     for (const f of scene.fills) {
@@ -99,6 +101,8 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
     }
     fill(ink.map((v) => v * hairShade(plan.chrome)), scene.ribbons.filter((r) => r.level === 3).map((r) => polyOps(ribbonOutline(r), tol)).join(''))
   }
+  const painters: Record<Finish['kind'], () => void> = { mono: flat, engrave: flat, silver: lit, chrome: lit, liquid }
+  painters[finish.kind]()
 
   const enc = new TextEncoder()
   const raw = enc.encode(out.join(''))

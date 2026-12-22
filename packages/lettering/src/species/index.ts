@@ -1,0 +1,120 @@
+/**
+ * The registry of species: everything a host (stage, server, workers, inspector) needs to draw a piece without asking what
+ * kind of letters it has. A new species is its own module, an entry here and one in ./manifest.
+ */
+import { organicVariants } from '../breed-organic'
+import { liquidSource } from '../liquid/compose'
+import { liquidVariants } from '../liquid/letter'
+import type { Knob } from '../knobs'
+import { LIQUID_PRESETS, LIQUID_SLIDERS, LiquidCaptionSchema, type LiquidCaption, liquidDefaults, liquidStyle } from '../liquid/style'
+import { type Composition, type LetterOverride, type Source, STYLE_SLIDERS, StyleSchema } from '../schema'
+import { organicSource } from '../sources'
+import type { LetterSource } from '../types'
+import { type Breeding, liquidBreeding, organicBreeding } from './breeding'
+
+export type { Breeding } from './breeding'
+
+/** A font project the piece needs loaded before it can be drawn, as plain data. */
+export type FontNeed = { project: string; location?: Record<string, number> }
+
+/** The document section that shapes a species, as the inspector shows it. */
+export type Section = {
+  key: 'style' | 'liquid'
+  title: string
+  sliders: Knob[]
+  values: (c: Composition) => Record<string, unknown>
+  /** What each knob resets to. */
+  defaults: (c: Composition) => Record<string, unknown>
+  write: (c: Composition, patch: Record<string, unknown>) => Composition
+  /** One-click starting points. */
+  presets?: { id: string; label: string; hint: string; style: Record<string, unknown> }[]
+  /** Offered to a piece that keeps an older edition; null when it has the current one. */
+  upgrade?: (c: Composition) => { label: string; hint: string; patch: Record<string, unknown> } | null
+  /** A small technical line under the word. */
+  caption?: { read: (c: Composition) => LiquidCaption | null; fresh: () => LiquidCaption }
+}
+
+const STYLE_DEFAULTS = StyleSchema.parse({})
+const styleSection: Section = {
+  key: 'style',
+  title: 'Estilo',
+  sliders: STYLE_SLIDERS,
+  values: (c) => c.style,
+  defaults: () => STYLE_DEFAULTS,
+  write: (c, patch) => ({ ...c, style: { ...c.style, ...patch } }),
+}
+const liquidSection: Section = {
+  key: 'liquid',
+  title: 'Líquida',
+  sliders: LIQUID_SLIDERS,
+  values: (c) => liquidStyle(c.liquid),
+  defaults: (c) => liquidDefaults(liquidStyle(c.liquid)),
+  write: (c, patch) => ({ ...c, liquid: { ...liquidStyle(c.liquid), ...patch } }),
+  presets: LIQUID_PRESETS,
+  upgrade: (c) => (liquidStyle(c.liquid).edition === 2 ? null : { label: 'Primera edición', hint: 'Esta pieza conserva las letras con las que se hizo. En ella Ritmo solo cambia las alturas.', patch: { edition: 2 } }),
+  caption: { read: (c) => liquidStyle(c.liquid).caption, fresh: () => LiquidCaptionSchema.parse({}) },
+}
+
+export type Species = {
+  label: string
+  section: Section
+  /** Fonts to load; `source` gets them in this order. */
+  needs: (c: Composition) => FontNeed[]
+  source: (c: Composition, fonts: LetterSource[]) => LetterSource
+  /** How many forms it can draw of a character: only two or more are worth a control. */
+  forms: (c: Composition, char: string) => number
+  /** The form of a letter with no choice stored; null = the seed picks it. */
+  plainForm: 0 | null
+  /** Honours the shared Trazado section (baseline, tracking, case, mirror). */
+  layout: boolean
+  /** Letter overrides that act on it, besides seed, form, scale and offset. */
+  letter: readonly Extract<keyof LetterOverride, 'rotate' | 'grow' | 'web'>[]
+  /** How the Criadero breeds it, or why it cannot. The genome is its own business. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  breeding: (c: Composition) => Breeding<any> | string
+  /** Its letters arrive fused: a finish that melts them has nothing to add. */
+  fused?: boolean
+}
+
+export const SPECIES: Record<Source['kind'], Species> = {
+  organic: {
+    label: 'Orgánico (pincel)',
+    section: styleSection,
+    needs: () => [],
+    source: organicSource,
+    forms: (_, char) => organicVariants(char),
+    plainForm: 0,
+    layout: true,
+    letter: ['rotate', 'grow', 'web'],
+    breeding: organicBreeding,
+  },
+  liquid: {
+    label: 'Líquida (a–z)',
+    section: liquidSection,
+    needs: (c) => ((caption) => (caption ? [{ project: caption.font }] : []))(liquidStyle(c.liquid).caption),
+    source: (_, [caption]) => liquidSource(caption ?? undefined),
+    forms: (c, char) => liquidVariants(char, liquidStyle(c.liquid)),
+    plainForm: null,
+    layout: false,
+    letter: [],
+    breeding: liquidBreeding,
+    fused: true,
+  },
+  font: {
+    label: 'Fuente',
+    section: styleSection,
+    needs: ({ source }) => (source.kind === 'font' ? [{ project: source.project, location: source.location }] : []),
+    source: (_, [font]) => font,
+    forms: () => 1,
+    plainForm: 0,
+    layout: true,
+    letter: ['rotate'],
+    breeding: () =>
+      'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí: Orgánico (pincel) o Líquida.',
+  },
+}
+
+/** The species a piece can switch to without choosing a font project. */
+export const DRAWN_SPECIES = (['organic', 'liquid'] as const).map((id) => ({ id, label: SPECIES[id].label }))
+
+export const speciesOf = (c: Pick<Composition, 'source'>) => SPECIES[c.source.kind]

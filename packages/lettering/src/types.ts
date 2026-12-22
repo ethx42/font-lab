@@ -1,7 +1,7 @@
 import type { Blob, Ribbon } from './brush'
 import type { Ellipse } from './field'
 import type { Box, Outline, Pt } from './geom'
-import type { LetterOverride, Style } from './schema'
+import type { Composition, LetterOverride, Style } from './schema'
 
 /** A free stroke end a connector may grow from: position, outward direction, half-width (letter-local, y-down, em 1000). */
 export type End = { id: number; p: Pt; d: Pt; hw: number }
@@ -34,6 +34,10 @@ export type PlanCtx = { index: number; char: string; seed: number; style: Style;
 export type LetterSource = {
   kind: string
   spaceAdvance: number
+  /** Letters grown by the brush: the piece also gets the mirror, the counter field across letters and the ornaments. */
+  grown?: boolean
+  /** Letters that only exist as a whole word: draws the piece itself, instead of `plan` letter by letter. */
+  whole?: (comp: Composition, opts: { fast?: boolean }) => Scene
   /** null: the source cannot draw this character (it is skipped like a space) */
   plan: (ctx: PlanCtx) => LetterPlan | null
 }
