@@ -133,13 +133,15 @@ describe('lo quiero así', () => {
 describe('the Criadero judges with this module, and breeds what it bred before', () => {
   const shut = 'contraformas cegadas en el peso mayor', alike = 'letras que se confunden'
   // taken on main before the rules moved here (cbfe2a7)
-  const before: [string, number, number, (string | null)[]][] = [
-    ['neutra', 1581316783, 0, [null, null, null, alike, null, null, null, alike, null, null, alike, null]],
-    ['romana', 201632927, 0, [null, null, 'color desigual', null, null, null, null, null, null, null, null, null]],
-    ['fractura', 3246635255, 1, [alike, null, null, alike, null, null, shut, shut, alike, null, null, null]],
+  // fonts of their own, not starting points, which are tuned from time to time
+  const roman = { ...lab, masters: lab.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'bracket' as const, contrast: 0.5, stress: -18, xHeight: 455 } })) }
+  const before: [string, Project, number, number, (string | null)[]][] = [
+    ['sans', lab, 1581316783, 0, [null, null, null, alike, null, null, null, alike, null, null, alike, null]],
+    ['roman', roman, 1693683932, 0, [null, null, null, null, null, alike, null, null, null, null, null, null]],
+    ['fractura', make('fractura'), 3246635255, 1, [alike, null, null, alike, null, null, shut, shut, alike, null, null, null]],
   ]
-  for (const [id, litter, first, verdicts] of before) test(id, () => {
-    const b = fontBreed(make(id)), { children } = breedLitter(b, { parents: [FONT_ROOT], generation: 0, seed: 7, level: 'mas' })
+  for (const [id, p, litter, first, verdicts] of before) test(id, () => {
+    const b = fontBreed(p), { children } = breedLitter(b, { parents: [FONT_ROOT], generation: 0, seed: 7, level: 'mas' })
     expect(verdicts.map((_, i) => b.accept!(b.mutate(FONT_ROOT, 'mas', new Set(), i * 3 + first), [FONT_ROOT]))).toEqual(verdicts)
     expect(Bun.hash.crc32(JSON.stringify(children.map((c) => b.key(c.genome))))).toBe(litter)
   }, SLOW)
