@@ -12,7 +12,8 @@ const FEATURE: Record<string, string> = { sc: 'smcp', alt: 'salt' }
 export const ownFea = (names: string[]): string => {
   const has = new Set(names), rules = new Map<string, string[]>()
   const add = (tag: string, rule: string) => void rules.set(tag, [...(rules.get(tag) ?? []), `  ${rule}`])
-  for (const n of names) {
+  // names reach the feature compiler as code: only well-formed ones do
+  for (const n of names.filter((x) => OWN_NAME.test(x))) {
     const [stem, suffix] = n.split('.')
     if (suffix && has.has(stem)) {
       const kind = suffix.replace(/^alt\d$/, 'alt')

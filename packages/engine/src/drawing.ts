@@ -87,12 +87,14 @@ export const parsePath = (d: string): Sub[] => {
   return subs.filter((s) => s.segs.length)
 }
 
+const CACHE_CHARS = 8e6
 const parsed = new Map<string, Contour[]>()
+let parsedChars = 0
 /** Closed contours of a path, cached by its text (callers never mutate them). */
 export const pathContours = (d: string): Contour[] => {
   let c = parsed.get(d)
   if (!c) {
-    if (parsed.size > 4000) parsed.clear()
+    if ((parsedChars += d.length + 64) > CACHE_CHARS) parsed.clear(), (parsedChars = d.length + 64)
     parsed.set(d, (c = parsePath(d).map(({ start, segs, closed }) => {
       const end = segs[segs.length - 1].p1
       return closed || near(end, start, 0.005) ? segs : [...segs, { kind: 'L' as const, p0: end, p1: start }]

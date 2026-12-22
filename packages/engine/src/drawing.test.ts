@@ -113,6 +113,8 @@ describe('the glyphs of the font', () => {
     const q: Project = { ...p, extra: [{ name: 'a.ss01', category: 'lower' }, { name: 'f_i', category: 'lower' }, { name: 'b.ss01', category: 'lower' }] }
     const r = ['a.ss01', 'f_i'].reduce((acc, n) => edit(acc, n, { drawing: outlineOf(p, 'n') }), q), fea = projectToIR(r).features!
     expect([fea.includes('sub a by a.ss01;'), fea.includes('sub f i by f_i;'), fea.includes('b.ss01')]).toEqual([true, true, false])
+    const evil = 'a.ss01 by b;} ss01; include(x); feature ss02 {'
+    expect([ownFea(['a', evil]), defsOf(edit({ ...p, extra: [{ name: evil, category: 'lower' }] }, evil, { drawing: outlineOf(p, 'n') })).some((d) => d.name === evil)]).toEqual(['', false])
     expect(ownFea(['a', 'a.alt', 'a.alt2'])).toBe('feature salt {\n  sub a by a.alt;\n} salt;')
   })
   test('without drawings nothing about the build changes', () => {
