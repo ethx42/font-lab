@@ -1,4 +1,5 @@
-import { defaultMaster, paramsAt, previewIR, type Project } from '@lab/engine'
+import { defaultMaster, paramsAt, type Project } from '@lab/engine'
+import { drawIR } from './ir'
 import { badRequest } from './errors'
 import type { Worker } from './worker'
 
@@ -41,7 +42,7 @@ export const createPreview = (worker: Worker) => {
   }
 
   const compile = async (p: Project, location: Location, key: string) => {
-    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: previewIR(p, location) })
+    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location) })
     const ttf = Buffer.from(b64, 'base64')
     remember(key, ttf)
     return ttf
