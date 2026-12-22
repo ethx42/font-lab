@@ -25,12 +25,13 @@ const mapRibbon = (m: Mat, r: Ribbon): Ribbon => {
 }
 const mapBlob = (m: Mat, b: Blob): Blob => ({ ...b, poly: b.poly.map((p) => apply(m, p)) })
 
-const textOf = (c: Composition) => (c.layout.case === 'upper' ? c.text.toUpperCase() : c.layout.case === 'lower' ? c.text.toLowerCase() : c.text)
+/** The characters a piece asks for, as its case setting leaves them: letter indices count over these. */
+export const shownChars = (c: Pick<Composition, 'text' | 'layout'>) => [...(c.layout.case === 'upper' ? c.text.toUpperCase() : c.layout.case === 'lower' ? c.text.toLowerCase() : c.text)]
 
 export const compose = (comp: Composition, source: LetterSource, opts: { fast?: boolean } = {}): Scene => {
   if (source.kind === 'liquid') return { ...composeLiquid(comp, liquidStyle(comp.liquid), { caption: (source as LiquidSource).caption, fast: opts.fast }), seed: comp.seed }
   const t0 = now()
-  const chars = [...textOf(comp)]
+  const chars = shownChars(comp)
   // CPPN fields over a nominal word frame (letters on a 560 u pitch, centred, so |x| is the word's axis; ~700 u per
   // unit). The density field loses its mean over the word: the genome moves growth around, `grow` keeps the amount
   const net = comp.style.cppn > 0 ? cppn(comp.style.genome ?? genomeFrom(comp.seed)) : undefined

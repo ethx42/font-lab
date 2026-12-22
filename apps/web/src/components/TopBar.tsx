@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
 import type { Axis } from '@lab/engine'
+import { useShallow } from 'zustand/react/shallow'
+import { useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { openProject } from '../lib/persistence'
 import { api } from '../lib/api'
@@ -190,21 +192,27 @@ const CompileStatus = () => {
 export const TopBar = () => {
   const s = useStore()
   const pending = s.proposals.filter((p) => p.status === 'pending').length
-  const undoLabel = s.past[s.past.length - 1]?.label
-  const redoLabel = s.future[0]?.label
+  // the buttons follow the mode like ⌘Z does: lettering keeps its own history
+  const lettering = s.mode === 'lettering'
+  const lt = useLettering(useShallow((l) => ({ undo: l.undo, redo: l.redo, undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
+  const { undo, redo, undoLabel, redoLabel } = lettering ? lt : { undo: s.undo, redo: s.redo, undoLabel: s.past.at(-1)?.label, redoLabel: s.future[0]?.label }
   return (
     <header className="topbar">
       <div className="brand">
-        <button className="btn ghost icon" onClick={() => s.set({ leftOpen: !s.leftOpen })} title={`Panel de glifos (${MOD}B)`} aria-label="Mostrar u ocultar glifos">
+        <button className="btn ghost icon" onClick={() => s.set({ leftOpen: !s.leftOpen })} title={`${s.mode === 'lettering' ? 'Letras de la pieza' : 'Panel de glifos'} (${MOD}B)`} aria-label="Mostrar u ocultar la columna izquierda">
           <Ic.PanelLeft />
         </button>
         <span className="brand-mark" title="Font Lab"><Ic.Mark /></span>
       </div>
       <ProjectMenu />
       <div className="sep" />
-      <Axes />
-      <div className="sep" />
-      <CompileStatus />
+      {!lettering && (
+        <>
+          <Axes />
+          <div className="sep" />
+          <CompileStatus />
+        </>
+      )}
       {s.readOnly && <span className="ro-badge" title="Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.">Solo lectura — demo pública</span>}
       <div style={{ flex: 1 }} />
       <button className="palette-btn" onClick={() => s.set({ paletteOpen: true })} aria-label="Abrir paleta de comandos">
@@ -213,10 +221,10 @@ export const TopBar = () => {
         <span className="kbd">{MOD}K</span>
       </button>
       <div className="sep" />
-      <button className="btn ghost icon" onClick={s.undo} disabled={!undoLabel} title={undoLabel ? `Deshacer: ${undoLabel} (${MOD}Z)` : 'Nada que deshacer'} aria-label="Deshacer">
+      <button className="btn ghost icon" onClick={undo} disabled={!undoLabel} title={undoLabel ? `Deshacer: ${undoLabel} (${MOD}Z)` : 'Nada que deshacer'} aria-label="Deshacer">
         <Ic.Undo />
       </button>
-      <button className="btn ghost icon" onClick={s.redo} disabled={!redoLabel} title={redoLabel ? `Rehacer: ${redoLabel} (⇧${MOD}Z)` : 'Nada que rehacer'} aria-label="Rehacer">
+      <button className="btn ghost icon" onClick={redo} disabled={!redoLabel} title={redoLabel ? `Rehacer: ${redoLabel} (⇧${MOD}Z)` : 'Nada que rehacer'} aria-label="Rehacer">
         <Ic.Redo />
       </button>
       <button className="btn ghost icon" onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} title="Cambiar tema" aria-label="Cambiar tema">

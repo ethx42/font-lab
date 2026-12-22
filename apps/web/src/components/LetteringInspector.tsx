@@ -1,6 +1,6 @@
-import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LIQUID_PRESETS, LIQUID_PRINT, LiquidCaptionSchema, StyleSchema, liquidDefaults, liquidStyle, liquidVariants, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
+import { CanvasSchema, FinishSchema, LayoutSchema, LIMITS, LIQUID_PRESETS, LIQUID_PRINT, LiquidCaptionSchema, StyleSchema, liquidDefaults, liquidStyle, shownChars, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type LiquidStyle, type Style } from '@lab/lettering'
 import { useStore } from '../lib/store'
-import { useLettering } from '../lib/lettering'
+import { useLettering, variantsOf } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
@@ -134,7 +134,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
   const liquid = comp.source.kind === 'liquid' ? liquidStyle(comp.liquid) : null
   return (
     <>
-      {selected !== null && selected < [...comp.text].length && <LetterGroup comp={comp} i={selected} />}
+      {selected !== null && selected < shownChars(comp).length && <LetterGroup comp={comp} i={selected} />}
       {liquid && (
         <Group title="Líquida">
           <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
@@ -268,7 +268,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const o: LetterOverride = comp.letters[i] ?? {}
-  const ch = [...comp.text][i]
+  const ch = shownChars(comp)[i], forms = variantsOf(comp, ch)
   const knob = (key: 'scale' | 'rotate' | 'dx' | 'dy' | 'grow' | 'web', label: string, min: number, max: number, step: number, def: number) => (
     <ParamRow
       key={key}
@@ -292,14 +292,14 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
         <button className="btn sm" onClick={() => edit(`Otra semilla: letra ${i + 1}`, (c) => setLetter(c, i, { seed: Math.floor(Math.random() * 2 ** 30) }))} title="Otra semilla para esta letra (R)"><Ic.Dice /> Otra</button>
         <button className="btn sm ghost" onClick={() => edit(`Restablecer letra ${i + 1}`, (c) => setLetter(c, i, null))} title="Quitar todos los ajustes de la letra (⌫)"><Ic.Reset /></button>
       </div>
-      <div className="prow discrete">
+      {forms > 1 && <div className="prow discrete">
         <span className="plabel">Variante</span>
         <div className="seg" role="group" aria-label="Variante" style={{ gridColumn: '2 / 4' }}>
-          {Array.from({ length: comp.source.kind === 'liquid' ? liquidVariants(ch, liquidStyle(comp.liquid)) : 4 }, (_, v) => v).map((v) => (
-            <button key={v} aria-pressed={(comp.source.kind === 'liquid' ? o.variant : (o.variant ?? 0)) === v} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
+          {Array.from({ length: forms }, (_, v) => v).map((v) => (
+            <button key={v} aria-pressed={(o.variant === undefined ? comp.source.kind !== 'liquid' && v === 0 : o.variant % forms === v)} onClick={() => edit(`Variante ${v + 1}: letra ${i + 1}`, (c) => setLetter(c, i, { variant: v }))}>{v + 1}</button>
           ))}
         </div>
-      </div>
+      </div>}
       {knob('scale', 'Escala', 0.25, 4, 0.01, 1)}
       {comp.source.kind !== 'liquid' && knob('rotate', 'Giro', -180, 180, 1, 0)}
       {knob('dx', 'Desplazar X', -3, 3, 0.005, 0)}

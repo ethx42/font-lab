@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { compose, fontSource, liquidSource, liquidStyle, liquidVariants, newComposition, organicSource, organicVariants, parseComposition, renderSvg, shownChars, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
@@ -25,6 +25,8 @@ type LState = {
   proposals: LetteringProposal[]
   previewProposal: string | null
   loading: boolean
+  /** the stage's latest render, for the letters column */
+  stage: StageDrawing | null
   edit: (label: string, recipe: (c: Composition) => Composition, opts?: { transient?: boolean }) => void
   endGesture: (label?: string) => void
   undo: () => void
@@ -49,6 +51,7 @@ export const useLettering = create<LState>()((set, get) => ({
   proposals: [],
   previewProposal: null,
   loading: false,
+  stage: null,
 
   edit: (label, recipe, opts) => {
     const s = get()
@@ -325,7 +328,8 @@ export const renderLocal = (comp: Composition, source: LetterSource, fast: boole
 /** A letter source as plain data, for the stage worker. */
 export type SourceSpec = { kind: 'organic' } | { kind: 'font'; project: Project; location?: Record<string, number> } | { kind: 'liquid'; caption: Project | null }
 /** What the stage draws and hit-tests: the fast SVG, the letters' quads and the scale. */
-export type StageRender = { svg: string; letters: PlacedLetter[]; unit: number; ms: number } | { error: string }
+export type StageDrawing = { svg: string; letters: PlacedLetter[]; unit: number; ms: number; chars: string[] }
+export type StageRender = StageDrawing | { error: string }
 /** `source`: key of the letters, so the worker keeps a font source across renders. */
 export type StageJob = { comp: Composition; spec: SourceSpec; source: string }
 
@@ -384,6 +388,16 @@ export const useStageRender = (comp: Composition, live: unknown): StageRender | 
   }, [key])
   return hit ?? last.current
 }
+
+/** What a render left out: every character that is not a space and got no letter, once each. */
+export const missingChars = ({ chars, letters }: Pick<StageDrawing, 'chars' | 'letters'>) => {
+  const drawn = new Set(letters.map((l) => l.index))
+  return [...new Set(chars.filter((ch, i) => !drawn.has(i) && !/\s/u.test(ch)))]
+}
+
+/** Forms the letters' source can draw for a character: only a choice of two or more is worth a control. */
+export const variantsOf = (comp: Composition, ch: string) =>
+  comp.source.kind === 'liquid' ? liquidVariants(ch, liquidStyle(comp.liquid)) : comp.source.kind === 'organic' ? organicVariants(ch) : 1
 
 export const validComposition = (raw: unknown) => {
   try {
