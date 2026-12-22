@@ -1,14 +1,17 @@
 /// <reference types="bun" />
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { api } from './api'
-import { catchUp, openProject, saveNow } from './persistence'
+import { api, ApiError } from './api'
+import { disk } from './copies'
+import { catchUp, forget, openAnother, openProject, saveNow, settle, syncProjects } from './persistence'
 import { useStore } from './store'
 
-const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject }
-const hadLocation = 'location' in globalThis
+const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
+const hadLocation = 'location' in globalThis, realDisk = { ...disk }
+beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {} }))
 afterEach(() => {
   Object.assign(api, real)
+  Object.assign(disk, realDisk)
   if (!hadLocation) delete (globalThis as { location?: unknown }).location
 })
 
@@ -60,4 +63,72 @@ test('a late answer never lands on the project opened meanwhile', async () => {
   await open('b')
   await late
   expect([useStore.getState().project.id, useStore.getState().serverRev]).toEqual(['b', 1])
+})
+
+const row = (id: string) => ({ id, family: id })
+const missing = async () => { throw new ApiError(404, null, 'project not found') }
+
+test('a deleted project is never saved again, until it is opened anew', async () => {
+  await open('a')
+  let puts = 0
+  api.putProject = (async () => (puts++, { rev: 2 })) as never
+  useStore.setState({ dirty: true })
+  forget('a')
+  await saveNow()
+  expect(puts).toBe(0)
+  await open('a')
+  useStore.setState({ dirty: true })
+  await saveNow()
+  expect(puts).toBe(1)
+})
+
+test('deleting opens the neighbour in the list', async () => {
+  await open('b')
+  useStore.setState({ projects: [row('a'), row('b'), row('c')] })
+  forget('b')
+  api.getProject = async (id) => at(id, 1)
+  await openAnother('b')
+  expect([useStore.getState().project.id, useStore.getState().projects.map((p) => p.id)]).toEqual(['c', ['a', 'c']])
+})
+
+test('a project deleted in another window gives way, and what was not saved stays in a snapshot', async () => {
+  await open('a')
+  useStore.setState({ dirty: true, snapshots: [], toasts: [] })
+  api.listProjects = async () => [row('b')]
+  api.getProject = async (id) => (id === 'a' ? missing() : at(id, 1))
+  let kept = 0
+  const off = useStore.subscribe((s) => { kept = Math.max(kept, s.snapshots.length) })
+  await syncProjects()
+  off()
+  const s = useStore.getState()
+  expect([s.project.id, s.dirty, kept, s.toasts.length]).toEqual(['b', false, 1, 1])
+})
+
+test('an old list does not take away a project that exists', async () => {
+  await open('nueva')
+  api.listProjects = async () => [row('a')]
+  await syncProjects()
+  expect(useStore.getState().project.id).toBe('nueva')
+})
+
+test('what is not saved goes to the server before leaving', async () => {
+  await open('a')
+  let sent = 0
+  api.putProject = (async () => (sent++, { rev: 2 })) as never
+  useStore.setState({ dirty: true, snapshots: [] })
+  await settle()
+  expect([sent, useStore.getState().dirty, useStore.getState().snapshots.length]).toEqual([1, false, 0])
+})
+
+test('with no typeface left the gallery opens; the first to appear is opened', async () => {
+  await open('a')
+  useStore.setState({ projects: [row('a')], startsOpen: false })
+  forget('a')
+  await openAnother('a')
+  expect([useStore.getState().projects.length, useStore.getState().startsOpen]).toEqual([0, true])
+  api.listProjects = async () => [row('una-2')]
+  api.getProject = async (id) => at(id, 1)
+  await syncProjects()
+  expect(useStore.getState().project.id).toBe('una-2')
+  useStore.setState({ startsOpen: false })
 })

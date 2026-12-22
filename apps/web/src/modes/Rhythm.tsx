@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Project } from '@lab/engine'
+import { DRAWING_LIMITS, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
-import { useFont } from '../lib/hooks'
+import { KERN, clampTo } from '../lib/limits'
+import { useFont, useGestureEnd } from '../lib/hooks'
 import { layoutLine, drawnChars, glyphDef, type FontView } from '../lib/engine'
 import { spacingStrings } from '../lib/texts'
 import { useWarmFirst } from '../lib/warm'
@@ -12,8 +13,8 @@ type Target = { kind: 'lsb' | 'rsb'; name: string } | { kind: 'kern'; pair: stri
 type Drag = { t: Target; x0: number; v0: number; ppu: number }
 
 const same = (a: Target | null, b: Target) => !!a && a.kind === b.kind && (a.kind === 'kern' ? a.pair === (b as { pair: string }).pair : a.name === (b as { name: string }).name)
-const tok = (n: string, library: Project['library']) => {
-  const u = glyphDef(n, library)?.unicode
+const tok = (n: string, p: Project) => {
+  const u = glyphDef(n, p)?.unicode
   return u != null ? String.fromCodePoint(u) : `/${n} `
 }
 
@@ -51,12 +52,13 @@ export const Rhythm = () => {
   const setKern = useStore((s) => s.setKern)
   const endGesture = useStore((s) => s.endGesture)
   const font = useFont('cur')
-  const g = tok(glyph, font.project.library)
+  const g = tok(glyph, font.project)
   const [custom, setCustom] = useState<string | null>(null)
   const text = custom ?? `HH${g}HH nn${g}nn oo${g}oo`
   const [size, setSize] = useState(140)
   const [active, setActive] = useState<Target | null>({ kind: 'lsb', name: glyph })
   const drag = useRef<Drag | null>(null)
+  useGestureEnd(() => { drag.current = null })
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => setActive({ kind: 'lsb', name: glyph }), [glyph])
 
@@ -81,7 +83,7 @@ export const Rhythm = () => {
 
   const valueOf = (t: Target) => (t.kind === 'kern' ? manual[t.pair] ?? 0 : edits[t.name]?.[t.kind] ?? 0)
   const apply = (t: Target, v: number, transient: boolean) => {
-    const r = Math.round(v)
+    const r = clampTo(t.kind === 'kern' ? KERN : DRAWING_LIMITS.side, Math.round(v))
     if (t.kind === 'kern') return setKern(t.pair, r, transient)
     setGlyphEdit(t.name, (e) => ({ ...e, [t.kind]: r }), `${t.name}: ${t.kind === 'lsb' ? 'margen izq.' : 'margen der.'} ${r > 0 ? '+' : ''}${r}`, transient)
   }

@@ -1,0 +1,158 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { Project } from '@lab/engine'
+import { newComposition } from '@lab/lettering'
+import { createAgents } from './agent'
+import { createApp } from './app'
+import { providerFrom } from './config'
+import type { LabEvent } from './events'
+import { createLab } from './lab'
+import { LETTERING_TOOL_SPECS } from './lettering/specs'
+import { TOOL_SPECS } from './specs'
+
+let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
+const events: LabEvent[] = []
+const call = async (method: string, path: string, json?: unknown, on = app) => {
+  const r = await on.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(json !== undefined && { body: JSON.stringify(json) }) })
+  return { status: r.status, body: (await r.json().catch(() => null)) as any }
+}
+const at = (...p: string[]) => join(root, ...p)
+const piece = (id: string, name: string, font: string) => call('PUT', `/api/projects/${id}/lettering/${name}`, { composition: newComposition(name, 'nano', { source: { kind: 'font', project: font } }) })
+
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fontlab-trash-'))
+  lab = createLab({ root })
+  app = createApp(lab)
+  lab.bus.subscribe((e) => void events.push(e))
+})
+afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+
+test('delete moves everything to the bin, and restore brings it back the same', async () => {
+  const p = await lab.store.create('Una', 'una')
+  await call('POST', '/api/projects/una/proposals', { title: 't', patch: { kerning: { manual: { 'n o': -5 } } } })
+  await piece('una', 'rotulo', 'una')
+  const files = async (...d: string[]) => (await readdir(at(...d), { recursive: true })).sort(), before = await files('una')
+  const gone = await call('DELETE', '/api/projects/una')
+  expect([gone.status, gone.body]).toEqual([200, { entry: expect.stringMatching(/^una--\d{8}T\d{9}Z$/), id: 'una', family: 'Una', rev: 0, deletedAt: expect.any(String) }])
+  expect([existsSync(at('una')), await files('_papelera', gone.body.entry)]).toEqual([false, before])
+  expect((await call('GET', '/api/projects')).body).toEqual([])
+  expect((await call('GET', '/api/trash')).body).toEqual([gone.body])
+  for (const [m, path, body] of [['GET', '/api/projects/una'], ['PUT', '/api/projects/una', { project: p }], ['DELETE', '/api/projects/una'], ['POST', '/api/projects/una/release', {}], ['POST', '/api/projects/una/preview', {}], ['POST', '/api/projects/una/proposals', { title: 't', patch: {} }]] as const) expect([path, m, (await call(m, path, body)).status]).toEqual([path, m, 404])
+  expect((await piece('una', 'otro', 'una')).status).toBe(404)
+  expect(existsSync(at('una'))).toBe(false)
+  const back = await call('POST', `/api/trash/${gone.body.entry}/restore`, {})
+  expect([back.status, back.body, await files('una'), (await call('GET', '/api/trash')).body]).toEqual([200, p, before, []])
+  expect(events.filter((e) => /project:(deleted|restored)/.test(e.event))).toEqual([{ event: 'project:deleted', data: gone.body }, { event: 'project:restored', data: { entry: gone.body.entry, id: 'una', family: 'Una', rev: 0 } }])
+  expect((await call('POST', `/api/trash/${gone.body.entry}/restore`, {})).status).toBe(404)
+})
+
+test('with its id taken it comes back under a free one, and everything inside knows', async () => {
+  await mkdir(at('una', 'build'), { recursive: true })
+  await Bun.write(at('una', 'build', 'release.json'), JSON.stringify({ paths: [at('una', 'build', 'x.ttf')] }))
+  const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await lab.store.create('Otra', 'una')
+  const back: Project = (await call('POST', `/api/trash/${entry}/restore`, {})).body
+  expect([back.id, back.meta.family, (await call('GET', '/api/projects/una')).body]).toEqual(['una-2', 'Una', other])
+  expect((await call('GET', '/api/projects/una-2/lettering/rotulo')).body.source.project).toBe('una-2')
+  expect((await call('GET', '/api/projects/una-2/history/0')).body.project.id).toBe('una-2')
+  // a release that points into the other project's folder is not taken for its own
+  expect(await readdir(at('una-2', 'build'))).toEqual(['release.una.json'])
+  const [open] = (await call('GET', '/api/projects/una-2/proposals')).body
+  expect([open.projectId, open.id.startsWith('una-2~')]).toEqual(['una-2', true])
+  expect((await call('POST', `/api/proposals/${open.id}/accept`, {})).body.project).toMatchObject({ id: 'una-2', rev: 1 })
+  expect((await call('GET', '/api/projects/una')).body.rev).toBe(0)
+})
+
+test('a restore cut short after the relabel is finished by the next one, under whatever id is free', async () => {
+  await lab.store.create('Corta', 'corta')
+  await piece('corta', 'a', 'corta')
+  const { entry } = (await call('DELETE', '/api/projects/corta')).body, inside = (f: string) => at('_papelera', entry, f)
+  for (const f of ['project.json', 'lettering/a.json']) await Bun.write(inside(f), (await Bun.file(inside(f)).text()).replaceAll('"corta"', '"corta-2"'))
+  expect((await call('POST', `/api/trash/${entry}/restore`, {})).body.id).toBe('corta')
+  expect((await call('GET', '/api/projects/corta/lettering/a')).body.source.project).toBe('corta')
+})
+
+describe('nothing brings the folder back', () => {
+  test('saves and pieces in flight end before the move, and later ones find nothing', async () => {
+    const p = await lab.store.create('Prisa', 'prisa')
+    const save = call('PUT', '/api/projects/prisa', { project: p }), art = piece('prisa', 'a', 'prisa'), note = call('POST', '/api/projects/prisa/proposals', { title: 't', patch: {} })
+    const gone = call('DELETE', '/api/projects/prisa'), late = [call('PUT', '/api/projects/prisa', { project: p }), piece('prisa', 'b', 'prisa')]
+    expect((await gone).status).toBe(200)
+    for (const r of await Promise.all([save, art, note, ...late])) expect([200, 201, 404, 409]).toContain(r.status)
+    await Bun.sleep(50)
+    expect(existsSync(at('prisa'))).toBe(false)
+    const kept = await readdir(at('_papelera', (await gone).body.entry))
+    expect(kept).toContain('project.json')
+  })
+  test('a write already under way is waited for; a build refuses the delete until it ends', async () => {
+    await lab.store.create('Obra', 'obra')
+    const short = Promise.withResolvers<void>(), log: string[] = []
+    const work = lab.store.using('obra', async () => { await short.promise; log.push('saved') }), gone = call('DELETE', '/api/projects/obra').then((r) => (log.push('gone'), r))
+    await Bun.sleep(30)
+    expect(log).toEqual([])
+    short.resolve()
+    await work
+    expect([(await gone).status, log]).toEqual([200, ['saved', 'gone']])
+
+    await lab.store.create('Taller', 'taller')
+    const long = Promise.withResolvers<void>(), build = lab.store.using('taller', () => long.promise, true)
+    const no = await call('DELETE', '/api/projects/taller')
+    expect([no.status, no.body.error, existsSync(at('taller'))]).toEqual([409, expect.stringContaining('en marcha'), true])
+    long.resolve()
+    await build
+    expect((await call('DELETE', '/api/projects/taller')).status).toBe(200)
+  })
+  test('a real release refuses the delete and leaves its files where they were', async () => {
+    await lab.store.create('Fragua', 'fragua')
+    const release = call('POST', '/api/projects/fragua/release', {})
+    while (!existsSync(at('fragua', 'build'))) await Bun.sleep(5)
+    expect((await call('DELETE', '/api/projects/fragua')).status).toBe(409)
+    expect((await release).status).toBe(200)
+    expect((await call('DELETE', '/api/projects/fragua')).status).toBe(200)
+    expect(existsSync(at('fragua'))).toBe(false)
+  }, 60_000)
+})
+
+test('the agents at work on it stop; those of other projects go on', async () => {
+  await lab.store.create('Con agente', 'con-agente')
+  await lab.store.create('Vecina', 'vecina')
+  const mute = Bun.serve({ port: 0, fetch: () => new Promise<Response>(() => {}) })
+  const agents = createAgents(lab, { provider: async () => ({ ...providerFrom({ DEEPSEEK_API_KEY: 'sk-test' }), baseUrl: `http://localhost:${mute.port}` }) })
+  const own = createApp({ ...lab, agents })
+  for (const projectId of ['con-agente', 'vecina']) await agents.start({ projectId, goal: 'x' })
+  expect((await call('DELETE', '/api/projects/con-agente', undefined, own)).status).toBe(200)
+  const statusOf = (id: string) => agents.list().find((r) => r.projectId === id)!.status
+  for (let i = 0; i < 100 && statusOf('con-agente') === 'running'; i++) await Bun.sleep(10)
+  expect([statusOf('con-agente') === 'running', statusOf('vecina')]).toEqual([false, 'running'])
+  for (const r of agents.list()) if (r.status === 'running') agents.stop(r.id)
+  mute.stop(true)
+})
+
+test('only names the bin wrote are accepted', async () => {
+  for (const path of ['/api/trash/..%2Funa/restore', '/api/trash/..%2F..%2Fetc--20260101T000000000Z/restore', '/api/trash/%2e%2e--20260101T000000000Z/restore', '/api/trash/una/restore', '/api/trash/una--20260101T000000000Z/restore', '/api/trash/..%5Cuna--20260101T000000000Z/restore']) expect([path, (await call('POST', path, {})).status]).toEqual([path, 404])
+  for (const id of ['..%2Funa', '%2e%2e', '_papelera', '_encargos', '..%5Cuna']) expect([id, (await call('DELETE', `/api/projects/${id}`)).status]).toEqual([id, 404])
+  expect(existsSync(at('una', 'project.json'))).toBe(true)
+})
+
+test('uses lists the pieces of other projects set in its letters', async () => {
+  await lab.store.create('Letras', 'letras')
+  await lab.store.create('Cartel', 'cartel')
+  await piece('cartel', 'titulo', 'letras')
+  await piece('cartel', 'suyo', 'cartel')
+  await piece('letras', 'propio', 'letras')
+  expect((await call('GET', '/api/projects/letras/uses')).body).toEqual({ usedBy: [{ project: 'cartel', family: 'Cartel', name: 'titulo', text: 'nano' }] })
+  expect((await call('GET', '/api/projects/cartel/uses')).body).toEqual({ usedBy: [] })
+  expect((await call('GET', '/api/projects/nadie/uses')).status).toBe(404)
+})
+
+test('the read-only demo neither deletes, restores nor shows the bin; no tool reaches it', async () => {
+  const demo = createApp(lab, { readOnly: true })
+  expect([(await call('DELETE', '/api/projects/una', undefined, demo)).status, (await call('GET', '/api/trash', undefined, demo)).status, (await call('POST', '/api/trash/x/restore', {}, demo)).status]).toEqual([403, 403, 403])
+  expect(Object.keys({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter((n) => /delete|trash|remove|papelera/.test(n))).toEqual([])
+})
+
+test('a family with accents gets a clean folder name', async () => {
+  expect((await lab.store.create('Lienzo vacío Ñandú')).id).toBe('lienzo-vacio-nandu')
+})

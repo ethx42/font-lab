@@ -2,7 +2,7 @@
 
 [English](README.md) · Español
 
-Font Lab es un laboratorio para diseñar y publicar fuentes custom: web primero, y también TTF para apps y escritorio. El diseñador decide. Los agentes hacen el trabajo de foundry alrededor de esas decisiones: dirección de arte desde un brief, exploración, correcciones ópticas, espaciado y kerning, ingeniería y QA. Cada cambio de un agente llega como propuesta visible y reversible. Los glifos salen de un motor paramétrico (esqueletos, expansión de trazo, ADN por master): nadie dibuja Béziers a mano, ni tú ni el modelo, y todos los masters siguen siendo compatibles para interpolar.
+Font Lab es un laboratorio para diseñar y publicar fuentes custom: web primero, y también TTF para apps y escritorio. El diseñador decide. Los agentes hacen el trabajo de foundry alrededor de esas decisiones: dirección de arte desde un brief, exploración, correcciones ópticas, espaciado y kerning, ingeniería y QA. Cada cambio de un agente llega como propuesta visible y reversible. Los glifos salen de un motor paramétrico (esqueletos, expansión de trazo, ADN por master), así que todos los masters siguen siendo compatibles para interpolar. También puedes retocar o dibujar cualquier letra, y empezar desde un lienzo vacío. Un agente también puede dibujar, pero solo como propuesta que tú aceptas o rechazas, incluso en modo auto.
 
 Trae tu propio agente: cualquier harness MCP (Claude Code, Codex, Cursor/Grok Build, Copilot, opencode, Gemini, Devin, DeepSeek Harness…) puede manejar el lab. El agente integrado funciona con Anthropic, DeepSeek, OpenAI, OpenRouter, Ollama o cualquier servidor compatible con OpenAI.
 
@@ -28,7 +28,7 @@ Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run
 
 ## Usar con tu harness
 
-El servidor MCP `font-lab` (`apps/mcp`) es un cliente delgado del API HTTP del lab. Expone las 15 herramientas del lab más `list_projects` y `use_project`, así que cambias de proyecto pidiéndolo, sin editar archivos. Todas las herramientas aceptan también un `project` opcional. El servidor resuelve sus propias rutas, así que funciona desde cualquier directorio. Encuentra el API con `FONTLAB_URL` (las entradas generadas y versionadas lo fijan), o con `PORT` del `.env` del repo.
+El servidor MCP `font-lab` (`apps/mcp`) es un cliente delgado del API HTTP del lab. Expone las 20 herramientas del lab, las 6 de lettering y además `list_projects`, `use_project`, `list_starts` y `create_project`, así que cambias o empiezas proyectos pidiéndolo, sin editar archivos. Todas las herramientas aceptan también un `project` opcional. El servidor resuelve sus propias rutas, así que funciona desde cualquier directorio. Encuentra el API con `FONTLAB_URL` (las entradas generadas y versionadas lo fijan), o con `PORT` del `.env` del repo.
 
 Las configuraciones de proyecto incluidas usan `bun` y una ruta relativa al repo: abre el harness en la raíz del repo. Si tu editor no encuentra `bun` (las apps con interfaz gráfica no suelen tener `~/.bun/bin` en el PATH), usa `bun run mcp:config <harness> --write`. Instala la entrada en tu configuración de usuario con rutas absolutas, conserva los demás servidores y guarda una copia `.bak` del archivo anterior. Sin `--write`, el comando imprime el fragmento por stdout. Opciones: `--project <id>`, `--mode propose|auto` y `--url <api>` (si no es loopback, añade `--allow-remote`).
 
@@ -53,7 +53,7 @@ El servidor MCP en sí está comprobado por stdio (`initialize` → `tools/list`
 
 ² Claude Code usaba este servidor por `.mcp.json` antes de este cambio. La configuración de esta versión la lee `claude mcp get font-lab`, y el servidor pasó la sesión stdio de arriba, pero aún no se ha vuelto a ejecutar dentro de Claude Code. Las sesiones abiertas deben reconectar (y volver a aprobar el servidor del proyecto) para ver `list_projects` y `use_project`.
 
-**Instrucciones para agentes.** [`AGENTS.md`](AGENTS.md) explica a cualquier agente cómo operar el lab: roles, proponer sin sobrescribir, el ciclo render → mirar → criticar, compuertas de QA, y nunca dibujar contornos a mano. Codex, opencode, Copilot, Cursor, Devin, Antigravity, Zed y dsh lo leen de forma nativa. `CLAUDE.md` lo importa para Claude Code, y `.gemini/settings.json` lo añade para Gemini.
+**Instrucciones para agentes.** [`AGENTS.md`](AGENTS.md) explica a cualquier agente cómo operar el lab: roles, proponer sin sobrescribir, el ciclo render → mirar → criticar, compuertas de QA, y dibujar solo como propuesta. Codex, opencode, Copilot, Cursor, Devin, Antigravity, Zed y dsh lo leen de forma nativa. `CLAUDE.md` lo importa para Claude Code, y `.gemini/settings.json` lo añade para Gemini.
 
 | Variable (en la config del harness) | Uso |
 |---|---|
@@ -117,7 +117,7 @@ El diagrama Mermaid está en el [README en inglés](README.md#architecture).
 |---|---|---|---|
 | Director de arte (`art-director`) | Brief → ADN de la familia, juzgado en n o H O a e | `set_brief`, `propose_params`, `generate_variations` | aprueba ADN y glifos de control |
 | Explorador (`explorer`) | Variantes alrededor de la dirección actual | `generate_variations`, `propose_params` | elige o cruza |
-| Dibujante (`drafter`) | Correcciones ópticas por glifo | `set_glyph_edit`, `run_checks` | correcciones finales |
+| Dibujante (`drafter`) | Correcciones ópticas por glifo, y dibujos cuando las perillas no dan la forma | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | correcciones finales, cada dibujo |
 | Espaciador/Kerner (`spacer`) | Márgenes y kerning manual moderado | `set_glyph_edit`, `set_kerning`, `run_checks` | firma los pares |
 | Ingeniero (`engineer`) | Metadatos, features OpenType, release | `set_meta`, `set_features`, `build_release` | — |
 | Auditor QA (`qa`) | OTS + Font Bakery, reporta FAIL primero, no cambia el diseño | `run_checks`, `build_release`, `run_qa` | decide el release |

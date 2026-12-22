@@ -10,23 +10,17 @@ import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './er
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
-import { checkComposition } from './lettering/store'
+import { checkComposition, letteringOf } from './lettering/store'
+import { checkProject } from './gate'
 import { parseLocation } from './preview'
-import { renderPng } from './render'
-import { BriefPatch, Family, ProjectSchema, ProposalPatchSchema } from './specs'
+import { renderPng } from './ir'
+import { BriefPatch, Family, ProposalPatchSchema } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
 const body = async <T = Record<string, unknown>>(c: Context): Promise<T> => (await c.req.json().catch(() => ({}))) as T
 
 const ProposalBody = z.object({ author: z.string().default('agent:claude'), title: z.string().min(1), rationale: z.string().default(''), patch: ProposalPatchSchema })
-
-/** Structural check of a client-sent project (caps axes/masters/instances, family charset); returns it untouched. */
-const checkProject = (p: Project) => {
-  const r = ProjectSchema.safeParse(p)
-  if (!r.success) throw badRequest(`invalid project: ${z.prettifyError(r.error)}`)
-  return p
-}
 
 const parseJsonParam = (raw: string | undefined, what: string) => {
   if (!raw) return undefined
@@ -39,7 +33,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'list_commissions', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(['get_project', 'get_outline', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'list_commissions', 'render_lettering'])
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -123,7 +117,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
     if (typeof author !== 'string' || !author || author.length > 80) throw badRequest('author: a short name')
     if (!wants.success) throw badRequest(`brief: ${z.prettifyError(wants.error)}`)
-    const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...wants.data } } }
+    const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...((start.use === 'titular' || start.use === 'experimental') && { intent: start.use }), ...wants.data } } }
     return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
@@ -133,8 +127,22 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const { project, author = 'designer', message = 'Edit' } = await body<{ project?: Project; author?: string; message?: string }>(c)
     if (!project || typeof project.rev !== 'number') throw badRequest('body must be {project, author, message} with project.rev')
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
-    return c.json(await store.save(checkProject(project), { author, message }))
+    return c.json(await store.save(project, { author, message }))
   })
+
+  /** To the bin (projects/_papelera), whole. For the designer: no agent tool reaches it. */
+  app.delete('/api/projects/:id', async (c) => {
+    const gone = await store.remove(c.req.param('id'))
+    for (const run of lab.agents.list()) if (run.projectId === gone.id && run.status === 'running') lab.agents.stop(run.id)
+    return c.json(gone)
+  })
+  /** Pieces of other projects that use its letters: they stay without them if it goes. */
+  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf(c.req.param('id')) }))
+  app.get('/api/trash', async (c) => {
+    if (readOnly) throw readOnlyError()
+    return c.json(await store.trashed())
+  })
+  app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
   app.get('/api/projects/:id/history/:rev', async (c) => c.json(await store.snapshot(c.req.param('id'), Number(c.req.param('rev')))))
@@ -154,7 +162,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const draft = b.project?.id === id ? checkProject(b.project) : undefined
     // read-only demo: unsaved shapes may be previewed, client feature code is never compiled
     const p = !draft ? await store.get(id) : readOnly ? { ...draft, features: (await store.get(id)).features } : draft
-    const { ttf, key, cached } = await lab.preview.get(p, parseLocation(p, b.location))
+    const { ttf, key, cached } = await lab.preview.get(p, parseLocation(p, b.location), c.req.raw.signal)
     return c.body(ttf, 200, {
       'Content-Type': 'font/ttf',
       'Cache-Control': 'no-store',
@@ -173,7 +181,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const locations = q.locations
       ? q.locations.trim().startsWith('[') ? parseJsonParam(q.locations, 'locations') : q.locations.split(';')
       : q.location !== undefined ? [q.location] : undefined
-    const png = await specimen(lab, c.req.param('id'), {
+    const { png } = await specimen(lab, c.req.param('id'), {
       text: q.text,
       size: q.size ? Number(q.size) : undefined,
       locations,

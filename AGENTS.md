@@ -11,7 +11,8 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 
 ## Hard rules
 
-- **Never draw outlines.** Glyphs come from a parametric engine (skeletons, stroke expansion, per-master params). You shape a font only through the tools: master params, per-glyph deltas (param deltas, skeleton nudges, sidebearings), kerning, metadata, OpenType features and the brief. Don't write Bézier points, SVG paths or glyph files by hand, and don't edit `projects/*/project.json` directly: the server owns revisions and history.
+- **Draw only as a proposal.** Glyphs come from a parametric engine (skeletons, stroke expansion, per-master params), and the designer may retouch or draw any letter; the drawing is stored in the font. You may draw too, with `draw_glyph`, `add_glyph`, `complete_alphabet` and the `retouch` of `set_glyph_edit`: these always create a proposal, even in `auto` mode. Try the knobs and the per-glyph deltas first, and never redraw a letter the designer drew unless they ask. Everything else goes through the tools as well: don't write glyph files by hand and don't edit `projects/*/project.json`, because the server owns revisions and history. Lettering pieces never store geometry.
+- **Deleting is the designer's.** Projects are deleted and restored only from the dashboard (they go to `projects/_papelera`, never erased): no tool does it, and you must not call that API or move those folders.
 - **Propose, don't overwrite.** Mutating tools create proposals in the default `propose` mode, and the designer accepts or rejects them in the dashboard. Don't switch to `auto` mode, and don't accept or reject proposals unless the designer explicitly asks.
 - **Look before you judge.** Never assess letterforms from numbers alone. Render, look at the image, then critique.
 - **Small, coherent moves.** Make a few well-argued proposals, not a batch of simultaneous changes. Keep masters coherent along the weight axis. Discrete params (terminal, serif) apply to the whole family.
@@ -26,6 +27,19 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 5. **Verify:** `render_specimen {"proposalId": "…"}` and check the proposal does what you intended. If it doesn't, say so.
 6. **Report:** what you looked at, what you saw, the proposal ids, and what the designer should check. Answer in the user's language.
 
+### Drawing a letter
+
+1. `get_outline {glyph}` for the letter or a related one (n for h m u, o for c e d, H for E, O for Q): the path per master, the points with their roles, the lines and the stem, with an image.
+2. Draw. Few points, at the extremes, with straight handles there; stems from n or H, curves and overshoot from o or O. Coordinates are font units with y up, the same ones `get_outline` gives.
+   - `masters: {id: {d, adv}}` is an outline. The same commands in the same order on every master. With some masters missing, each point of the missing ones moves as the same point of the current letter (or of `like`) does between those masters; when the structure differs the tool refuses and says why.
+   - `strokes: [{d, ws?, ends?}]` is a skeleton: the knobs dress it, so every weight comes by itself. Best for a new structure.
+3. Look at the image it returns (the letter in context on every master) and read what the proof marks: kinks, missing extremes, crooked handles, crossings, stems and overshoot. Correct and propose again; say which proposal replaces which.
+4. `add_glyph` adds alternates (`a.ss01`), ligatures (`f_i`), small caps (`a.sc`) or a new character. The name turns the OpenType feature on.
+
+5. `complete_alphabet` finishes an alphabet once n o H O are drawn: knobs read from them, letters built from their parts, the rest from those knobs. One proposal per group, to accept in any order; it never touches a drawn letter. Look at the sheet and correct the weakest letters one by one.
+
+A letter the font does not have yet (empty canvas) shows as a faint grey guide in the renders, and the text lists it.
+
 ## Roles
 
 The in-app agent gives each role only the tools of its stage. Through MCP you see every tool, so keep to the role you were asked to play.
@@ -34,7 +48,7 @@ The in-app agent gives each role only the tools of its stage. Through MCP you se
 |---|---|---|---|
 | Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and the control glyphs |
 | Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params` | picks or crosses |
-| Drafter | Per-glyph optical corrections | `set_glyph_edit`, `run_checks` | final corrections |
+| Drafter | Per-glyph optical corrections; draws a letter or an alternate when the knobs cannot | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `solve_spacing`, `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer | Metadata, OpenType features, release build | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor | OTS + Font Bakery; report FAILs first; never change the design | `run_checks`, `build_release`, `run_qa` | decides the release |
@@ -55,7 +69,7 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - OTS PASS on every TTF and WOFF2, and Font Bakery `universal` with 0 FAIL (`run_qa`, which takes minutes). Review WARNs; they don't block.
 - Vertical metrics follow Google Fonts practice (typo = hhea ≈ 1.2 em, line gap 0, `USE_TYPO_METRICS`, family-wide usWin).
 - Interpolation stays compatible: masters share topology, so prefer param and delta changes that keep it.
-- Kerning is class-based and moderate; coverage at least Latin Core with Spanish.
+- Kerning is class-based and moderate; coverage at least Latin Core with Spanish. An empty canvas releases only what is drawn (typing the missing case gives the one there is) and lists the rest. `brief.intent: "experimental"` leaves out the legibility and coverage checks, never the ones about the file.
 - Report QA results as they are. Never call a release ready while it has a FAIL.
 
 ## Editing the repo (coding agents)
@@ -65,7 +79,7 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - CI: ubuntu and windows must be green to merge a pull request; macOS runs the same steps on every merge to main. If macOS is red on main, fix it before anything else is merged; "not acquired by Runner" means GitHub had no machine, so rerun it later.
 - The tool contracts live in `apps/server/src/specs.ts` (lettering: `apps/server/src/lettering/specs.ts`) and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
 - A new lettering species is its own module plus one entry in `packages/lettering/src/species/index.ts` (how it draws, its forms, its knobs, how it breeds) and one in `species/manifest.ts` (its `source` and document section). A new finish is its kind in `FinishSchema`, an entry in `finishes.ts` and a painter in `render.ts` and `pdf.ts`; TypeScript lists what is missing. Then describe either in `apps/server/src/lettering/specs.ts` for the agents.
-- A species that can be a typeface also registers a glyph library with the engine (`registerLibrary`, see `packages/lettering/src/liquid/library.ts`). The project stores knobs and a seed; `POST /api/projects/from-piece` creates it once the fitness report passes, and Release refuses a family that owes characters. Anything that draws such a project must import it, workers included (`apps/server/src/ir.worker.ts`). `packages/lettering/src/libraries.ts` imports them all. Osario (`packages/lettering/src/osario`) is a library with no pieces behind it: it dresses the engine's skeletons as pierced bone, its knobs are the DNA's own, and it is one of the starting points.
+- A species that can be a typeface also registers a glyph library with the engine (`registerLibrary`, see `packages/lettering/src/liquid/library.ts`). The project stores knobs and a seed; `POST /api/projects/from-piece` creates it once the fitness report passes, and Release refuses a family that owes characters. Anything that draws such a project must import it, the drawing process included (`apps/server/src/ir.cli.ts`). `packages/lettering/src/libraries.ts` imports them all. Osario (`packages/lettering/src/osario`) is a library with no pieces behind it: it dresses the engine's skeletons as pierced bone, its knobs are the DNA's own, and it is one of the starting points.
 - Lettering geometry and rendering live in `packages/lettering` (pure TS, no DOM; design: `docs/superpowers/specs/2026-12-20-lettering-design.md`). Only `engine-adapter.ts` imports `@lab/engine`.
 - Secrets live only in the repo's `.env` (see `.env.example`). Never export provider keys globally, and never commit `.env`.
 - Generated output (`out/`, `projects/*/build/`) is not versioned.

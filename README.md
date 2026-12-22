@@ -2,7 +2,7 @@
 
 English · [Español](README.es.md)
 
-Font Lab is a lab for designing and shipping custom fonts: web first, plus TTF for apps and desktop. The designer decides. Agents do the foundry work around those decisions: art direction from a brief, exploration, optical corrections, spacing and kerning, engineering and QA. Every agent change arrives as a visible, reversible proposal. Glyphs come out of a parametric engine (skeletons, stroke expansion, per-master DNA), so nobody draws Béziers by hand, neither you nor the model, and every master stays compatible for interpolation.
+Font Lab is a lab for designing and shipping custom fonts: web first, plus TTF for apps and desktop. The designer decides. Agents do the foundry work around those decisions: art direction from a brief, exploration, optical corrections, spacing and kerning, engineering and QA. Every agent change arrives as a visible, reversible proposal. Glyphs come out of a parametric engine (skeletons, stroke expansion, per-master DNA), so every master stays compatible for interpolation. You can also retouch or draw any letter yourself, and start from an empty canvas. An agent may draw too, but only as a proposal you accept or reject, even in auto mode.
 
 Bring your own agent: any MCP harness (Claude Code, Codex, Cursor/Grok Build, Copilot, opencode, Gemini, Devin, DeepSeek Harness…) can drive the lab. The built-in agent runs on Anthropic, DeepSeek, OpenAI, OpenRouter, Ollama or any OpenAI-compatible server.
 
@@ -28,7 +28,7 @@ Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test`.
 
 ## Use with your agent harness
 
-The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 15 lab tools, the 5 lettering tools (`list_lettering`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`) plus `list_projects`, `use_project`, `list_starts` and `create_project`, so you switch or start projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
+The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 20 lab tools, the 6 lettering tools (`list_lettering`, `list_commissions`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`) plus `list_projects`, `use_project`, `list_starts` and `create_project`, so you switch or start projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
 
 The committed project configs use `bun` and a path relative to the repo, so open the harness at the repo root. If your editor can't find `bun` (GUI apps often lack `~/.bun/bin` on their PATH), use `bun run mcp:config <harness> --write`. It installs the entry in your user config with absolute paths, keeps the other servers, and saves a `.bak` of the old file. Without `--write`, the command prints the snippet to stdout. The options are `--project <id>`, `--mode propose|auto` and `--url <api>` (a non-loopback one also needs `--allow-remote`).
 
@@ -53,7 +53,7 @@ The MCP server itself is checked over raw stdio (`initialize` → `tools/list` �
 
 ² Claude Code used this server through `.mcp.json` before this change. This version's config is parsed by `claude mcp get font-lab`, and the server passed the stdio session above, but it has not been re-run inside Claude Code yet. Running sessions must reconnect (and re-approve the project server) to see `list_projects` and `use_project`.
 
-**Agent instructions.** [`AGENTS.md`](AGENTS.md) tells any agent how to operate the lab: roles, propose-don't-overwrite, the render → look → critique loop, QA gates, and never drawing outlines by hand. Codex, opencode, Copilot, Cursor, Devin, Antigravity, Zed and dsh read it natively. `CLAUDE.md` imports it for Claude Code, and `.gemini/settings.json` adds it for Gemini.
+**Agent instructions.** [`AGENTS.md`](AGENTS.md) tells any agent how to operate the lab: roles, propose-don't-overwrite, the render → look → critique loop, QA gates, and drawing only as a proposal. Codex, opencode, Copilot, Cursor, Devin, Antigravity, Zed and dsh read it natively. `CLAUDE.md` imports it for Claude Code, and `.gemini/settings.json` adds it for Gemini.
 
 **Server settings** (set in the harness config, never by the model):
 
@@ -146,12 +146,12 @@ The roles are the stages of a type foundry. Each one reads the project and looks
 |---|---|---|---|
 | Art director (`art-director`) | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and control glyphs |
 | Explorer (`explorer`) | Variants around the current direction | `generate_variations`, `propose_params` | picks or crosses |
-| Drafter (`drafter`) | Per-glyph optical corrections | `set_glyph_edit`, `run_checks` | final corrections |
+| Drafter (`drafter`) | Per-glyph optical corrections, and drawings when the knobs cannot give the form | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer/kerner (`spacer`) | Sidebearings and moderate manual kerning | `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer (`engineer`) | Metadata, OpenType features, release | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor (`qa`) | OTS + Font Bakery, reports FAILs first, never changes the design | `run_checks`, `build_release`, `run_qa` | decides the release |
 
-Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `set_glyph_edit`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
+Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `get_outline`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `set_glyph_edit`, `solve_spacing`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
 
 ## Release QA and compatibility criteria
 

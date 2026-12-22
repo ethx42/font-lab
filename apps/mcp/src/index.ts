@@ -10,7 +10,7 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
-import { BriefPatch, TOOL_SPECS, z, type ToolResult } from '../../server/src/specs'
+import { BriefPatch, DRAWING_ADVICE, TOOL_SPECS, z, type ToolResult, type ToolSpec } from '../../server/src/specs'
 
 const REPO = resolve(import.meta.dir, '../../..')
 const dotenv = await readDotenv(join(REPO, '.env'))
@@ -33,9 +33,10 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 - Projects: list_projects shows them, use_project switches this session's active project (no file edits). Every tool also takes an optional "project". Active at start: "${active}".
 - New typefaces: list_starts shows the starting points (drawn, if you ask for up to four), create_project starts one. Create only when the designer asks for a new typeface.
 - Look before judging: call render_specimen (or generate_variations) and study the image before proposing changes to shapes, spacing or kerning, and render proposals ({"proposalId": ...}) to verify them.
-- Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools; never hand-draw outlines.
+- Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools. The designer may also draw letters, and so may you, with draw_glyph, add_glyph and complete_alphabet (the rest of the alphabet from n o H O): always as a proposal, whatever the mode. Never write project files by hand. Lettering pieces never store geometry.
+- To draw: ${DRAWING_ADVICE.join(' ')}
 - Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
-- Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode)' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
+- Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode), except drawings, retouches and new glyphs, which are always proposals' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
 - Server: ${BASE}.`
 
 const text = (t: string, isError = false) => ({ content: [{ type: 'text' as const, text: t }], isError })
@@ -136,11 +137,11 @@ const build = () => {
     },
   )
 
-  for (const [name, spec] of Object.entries({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS })) {
+  for (const [name, spec] of Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS })) {
     server.registerTool(
       name,
       {
-        description: spec.mutating ? `${spec.description} (${MODE === 'auto' ? 'applies immediately' : 'creates a proposal for the designer'})` : spec.description,
+        description: spec.mutating ? `${spec.description} (${spec.gated ? 'always a proposal for the designer' : MODE === 'auto' ? 'applies immediately' : 'creates a proposal for the designer'})` : spec.description,
         // loose: an older client may still send `projectId`
         inputSchema: spec.input.extend({ project: z.string().optional().describe('Project id (default: the active project; see list_projects / use_project)') }).loose(),
         annotations: { readOnlyHint: !spec.mutating, openWorldHint: false },

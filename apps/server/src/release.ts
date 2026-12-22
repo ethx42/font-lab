@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { owedChars, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
 import { drawIR } from './ir'
@@ -8,7 +8,7 @@ import type { Store } from './store'
 import type { Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type Release = { rev: number; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback }
+export type Release = { rev: number; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[] }
 type WorkerFile = { name: string; path: string; bytes: number; kind: string }
 type FontMetrics = { upm: number; ascent: number; descent: number; lineGap: number; widths: Record<string, number> }
 export type Fallback = { local: string[]; sizeAdjust: number; ascentOverride: number; descentOverride: number; lineGapOverride: number; reference: string }
@@ -30,6 +30,30 @@ const ARIAL_FALLBACK = { upm: 2048, avg: 904 }
 const avgWidth = (m: FontMetrics, chars: string[]) => {
   const total = chars.reduce((s, c) => s + FREQ[c], 0)
   return chars.reduce((s, c) => s + (m.widths[c] ?? 0) * FREQ[c], 0) / total / m.upm
+}
+
+/** What a release takes: an empty canvas goes out with the letters it has, and a letter emptied by hand counts as not drawn. */
+export const releasable = (p: Project): Project => {
+  if (!p.blank) return p
+  const empty = Object.keys(p.glyphEdits).filter((n) => isEmptyDrawing(p, n)), gone = new Set(empty)
+  return empty.length ? { ...p, blank: { kept: p.blank.kept.filter((n) => !gone.has(n)) }, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => !gone.has(n))) } : p
+}
+
+/** A canvas with one case only answers for the other, as display fonts do: typing "a" gives the A that is drawn. */
+export const foldCase = (p: Project, ir: FontIR): FontIR => {
+  if (!p.blank) return ir
+  const back = (u: number) => { const ch = String.fromCodePoint(u), up = ch.toUpperCase(); return (up === ch ? ch.toLowerCase() : up).codePointAt(0) }
+  // only true pairs: ı also goes up to I, but I comes down to i
+  const pairs = casePartners(new Set(Object.keys(ir.cmap).map(Number))).filter(([have, lack]) => back(lack) === have)
+  return pairs.length ? { ...ir, cmap: { ...ir.cmap, ...Object.fromEntries(pairs.map(([have, lack]) => [lack, ir.cmap[have]])) } } : ir
+}
+
+const releaseProblem = (p: Project): string | null => {
+  const owed = owedChars(p), empty = p.blank ? [] : defsOf(p).filter((d) => isEmptyDrawing(p, d.name)).map((d) => d.name)
+  if (!p.blank && owed.length) return `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`
+  if (empty.length) return `Release bloqueado: ${empty.length === 1 ? 'esta letra tiene' : 'estas letras tienen'} el dibujo vacío: ${empty.slice(0, 30).join(' ')}. Dibújalas o quita su dibujo.`
+  if (p.blank && !defsOf(releasable(p)).some((d) => d.name !== '.notdef' && d.category !== 'space')) return 'Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.'
+  return null
 }
 
 const pct = (v: number) => Math.round(v * 10000) / 100
@@ -93,7 +117,9 @@ export const specimenHtml = (p: Project, ir: FontIR) => {
   const wght = ir.axes?.find((a) => a.tag === 'wght')
   const chars = Object.keys(ir.cmap).map((u) => String.fromCodePoint(Number(u))).filter((c) => c.trim())
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-  const waterfall = p.instances.map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}">Hamburgefonstiv — Diseño tipográfico</p></div>`).join('\n')
+  // a canvas in progress shows its own letters, never a sample half in the fallback font
+  const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
+  const waterfall = p.instances.map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
   const weights = wght ? [...new Set(p.instances.map((i) => Math.round(Number(i.weightClass))).filter(Number.isFinite))].sort((a, b) => a - b) : []
   const checked = weights.includes(400) ? 400 : weights[0]
@@ -123,8 +149,8 @@ export const specimenHtml = (p: Project, ir: FontIR) => {
 <div class="meta">v${esc(ir.version)} · ${esc(p.meta.designer || 'Font Lab')} · ${chars.length} glyphs · rev ${p.rev}</div>
 <section><div class="tag">Waterfall</div>${waterfall}</section>
 <section>${weights.length ? `<div class="tag">Peso</div><div class="weights">${weights.map((w) => `<label><input type="radio" name="w" id="w${w}"${w === checked ? ' checked' : ''}> ${w}</label>`).join('')}</div>` : ''}
-<p class="text">La tipografía es la voz visual del texto: el ritmo de sus formas decide si una página se lee sin esfuerzo. Typography is the visual voice of text: the rhythm of its forms decides whether a page reads without effort. 0123456789</p></section>
-<section><div class="tag">Fallback match (red = metric-matched Arial/Helvetica)</div><div class="cls"><p>Hamburgefonstiv nonoHOHO aeiou</p><p>Hamburgefonstiv nonoHOHO aeiou</p></div></section>
+<p class="text">${sample('La tipografía es la voz visual del texto: el ritmo de sus formas decide si una página se lee sin esfuerzo. Typography is the visual voice of text: the rhythm of its forms decides whether a page reads without effort. 0123456789')}</p></section>
+<section><div class="tag">Fallback match (red = metric-matched Arial/Helvetica)</div><div class="cls"><p>${sample('Hamburgefonstiv nonoHOHO aeiou')}</p><p>${sample('Hamburgefonstiv nonoHOHO aeiou')}</p></div></section>
 <section><div class="tag">Glyphs</div><div class="grid">${chars.map((c) => `<span>${esc(c)}</span>`).join('')}</div></section>
 </body></html>
 `
@@ -138,11 +164,11 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const metrics = async (path: string) => (await worker.request<{ fonts: FontMetrics[] }>('metrics', { paths: [path], chars: CHARS })).fonts[0]
 
   const build = async (p: Project): Promise<Release> => {
-    const owed = owedChars(p)
-    if (owed.length) throw new HttpError(409, `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`)
+    const why = releaseProblem(p)
+    if (why) throw new HttpError(409, why)
     const outDir = join(store.dir(p.id), 'build')
     await rm(outDir, { recursive: true, force: true })
-    const ir = await drawIR(p)
+    const ir = foldCase(p, await drawIR(releasable(p)))
     const { files: raw } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, outDir, subsets: true })
     const files: ReleaseFile[] = raw.map(({ name, bytes, kind }) => ({ name, bytes, kind, url: fileUrl(p.id, name) }))
     const regular = raw.find((f) => f.kind === 'ttf' && f.name.endsWith('-Regular.ttf')) ?? raw.find((f) => f.kind === 'ttf')
@@ -158,7 +184,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       await Bun.write(join(outDir, e.name), e.data)
       files.push({ name: e.name, bytes: Buffer.byteLength(e.data), kind: e.kind, url: fileUrl(p.id, e.name) })
     }
-    const release: Release = { rev: p.rev, at: new Date().toISOString(), files, css, specimenUrl: fileUrl(p.id, 'specimen.html'), fallback }
+    const release: Release = { rev: p.rev, at: new Date().toISOString(), files, css, specimenUrl: fileUrl(p.id, 'specimen.html'), fallback, missing: p.blank ? missingChars(p) : [] }
     await Bun.write(join(outDir, 'release.json'), JSON.stringify({ ...release, paths: raw.map((f) => f.path) }, null, 2))
     return release
   }
@@ -169,10 +195,10 @@ export const createReleaser = (store: Store, worker: Worker) => {
     return run
   }
 
-  const release = (p: Project) => serial(p.id, () => build(p))
+  const release = (p: Project) => store.using(p.id, () => serial(p.id, () => build(p)), true)
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
-  const qa = async (p: Project) => {
+  const qa = (p: Project) => store.using(p.id, async () => {
     const file = Bun.file(join(store.dir(p.id), 'build', 'release.json'))
     if (!(await file.exists())) await release(p)
     return serial(p.id, async () => {
@@ -185,7 +211,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       await Bun.write(join(store.dir(p.id), 'build', 'qa.json'), JSON.stringify(out, null, 2))
       return out
     })
-  }
+  }, true)
 
   return { release, qa }
 }

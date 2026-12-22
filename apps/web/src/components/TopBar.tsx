@@ -6,6 +6,7 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
+import { askDelete, loadTrash, openTrash, useTrash } from './Trash'
 
 const fmtBytes = (b?: number) => (b === undefined ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`)
 
@@ -23,6 +24,8 @@ const ProjectMenu = () => {
     window.addEventListener('mousedown', close)
     return () => window.removeEventListener('mousedown', close)
   }, [open])
+  const trashed = useTrash((s) => s.entries.length), canEdit = server === 'online' && !readOnly
+  useEffect(() => void (open && canEdit && loadTrash()), [open, canEdit])
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button className="proj-btn" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Cambiar de proyecto">
@@ -33,17 +36,24 @@ const ProjectMenu = () => {
         <div className="menu" role="menu" style={{ top: 32, left: 0 }}>
           {server !== 'online' && <div className="muted" style={{ padding: '6px 8px' }}>Sin servidor: sólo el proyecto local.</div>}
           {projects.map((p) => (
-            <button key={p.id} role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
-              <span style={{ flex: 1 }}>{p.family}</span>
-              <span className="muted code">{p.id}</span>
-            </button>
+            <div key={p.id} role="none" className="menu-row">
+              <button role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
+                <span className="grow">{p.family}</span>
+                <span className="muted code">{p.id}</span>
+              </button>
+              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${p.family}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete(p))}><Ic.Trash /></button>}
+            </div>
           ))}
-          {server === 'online' && !readOnly && (
+          {canEdit && (
             <>
               <hr />
               <button role="menuitem" onClick={() => (setOpen(false), useStore.setState({ startsOpen: true }))}>
                 <Ic.Plus /> Nueva tipografía…
               </button>
+              <button role="menuitem" onClick={() => (setOpen(false), askDelete({ id, family }))}>
+                <Ic.Trash /> Eliminar tipografía…
+              </button>
+              {trashed > 0 && <button role="menuitem" onClick={() => (setOpen(false), openTrash())}><Ic.Reset /> <span className="grow">Papelera</span> <span className="muted">{trashed}</span></button>}
             </>
           )}
         </div>

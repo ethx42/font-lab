@@ -1,10 +1,13 @@
-import { PARAM_SPECS, type Brief, type GlyphEdit, type Params, type Project } from '@lab/engine'
+import { isDeepStrictEqual } from 'node:util'
+import { PARAM_SPECS, draws, mergeEdit, patchLetters, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
 import { badRequest } from './errors'
+import { checkProject, hasGlyph } from './gate'
+
+export { draws, mergeEdit, type GlyphEditPatch }
 
 /** Partial project changes an agent can propose. Applied onto the latest project at accept time. */
-export type ProposalPatch = {
+export type ProposalPatch = LettersPatch & {
   masters?: { id: string; params: Partial<Params> }[]
-  glyphEdits?: Record<string, GlyphEdit | null>
   kerning?: { auto?: boolean; strength?: number; manual?: Record<string, number | null> }
   meta?: Partial<Project['meta']>
   brief?: Partial<Brief>
@@ -26,6 +29,15 @@ export type Proposal = {
   resolvedAt?: string
   appliedRev?: number
 }
+
+/** What the designer decides about: drawings, retouches, own glyphs, and the letters of an empty canvas. */
+const drawnIn = (p: Project) => ({
+  letters: Object.fromEntries(Object.entries(p.glyphEdits).flatMap(([n, { drawing, retouch }]) => (drawing || retouch ? [[n, { drawing, retouch }]] : []))),
+  extra: p.extra ?? [],
+  blank: p.blank ?? null,
+})
+/** Whether going from one state to the other changes any of it. */
+export const redraws = (from: Project, to: Project) => !isDeepStrictEqual(drawnIn(from), drawnIn(to))
 
 const specOf = new Map(PARAM_SPECS.map((s) => [s.key, s]))
 
@@ -52,18 +64,17 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     const own = patch.masters?.find((x) => x.id === m.id)
     return own || Object.keys(shared).length ? { ...m, params: { ...m.params, ...(own ? clampParams(own.params) : {}), ...shared } } : m
   })
-  const glyphEdits = { ...p.glyphEdits }
-  for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = e) : delete glyphEdits[g]
   const manual = { ...p.kerning.manual }
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
-  return {
-    ...p,
-    masters,
-    glyphEdits,
+  const next: Project = {
+    ...patchLetters(p, patch, masters),
     kerning: { auto, strength, manual },
     meta: { ...p.meta, ...patch.meta },
     brief: { ...p.brief, ...patch.brief },
     features: { ...p.features, ...patch.features },
   }
+  const stranger = Object.entries(patch.glyphEdits ?? {}).find(([g, e]) => (e?.drawing || e?.retouch) && !hasGlyph(next, g))
+  if (stranger) throw badRequest(`glyph "${stranger[0]}" is not in this typeface`)
+  return checkProject(next, 'the change does not fit')
 }

@@ -6,7 +6,7 @@ export type Start = {
   id: string
   label: string
   /** how far from a text face it stands */
-  use: 'texto' | 'titular' | 'experimental'
+  use: 'propio' | 'texto' | 'titular' | 'experimental'
   /** what it looks like and what it is for, in one line */
   note: string
   make: (id: string, family: string) => Project
@@ -19,6 +19,7 @@ const sans = (patch: Partial<Params>, heavy: Partial<Params>, brief: Partial<Pro
 }
 
 export const STARTS: Start[] = [
+  { id: 'lienzo', label: 'Lienzo vacío', use: 'propio', note: 'Nada dibujado. Cada letra nace de tu mano; las de una sans neutra quedan de guía.', make: (id, family) => ({ ...newProject(id, family), blank: { kept: [] } }) },
   { id: 'neutra', label: 'Neutra', use: 'texto', note: 'Sans limpia, de Light a ExtraBold. Para interfaces y texto corrido.', make: newProject },
   { id: 'humanista', label: 'Humanista', use: 'texto', note: 'Sans con contraste, eje inclinado y formas abiertas. Para leer largo.', make: sans({ contrast: 0.5, stress: -22, aperture: 0.95, terminalCut: 0.1, squareness: 0, xHeight: 490, width: 0.95 }, { contrast: 0.56, width: 1 }, { purpose: 'Texto corrido', useCases: ['text'], personality: ['cálida', 'abierta'] }) },
   { id: 'redonda', label: 'Redonda', use: 'texto', note: 'Trazo parejo y puntas redondas. Para marcas amables e interfaces.', make: sans({ terminal: 'round', contrast: 0.02, squareness: 0.35, xHeight: 550, weight: 96, joinThin: 0.9, width: 1.08 }, { contrast: 0.08, weight: 170, joinThin: 0.7, width: 1.12 }, { purpose: 'Interfaz y marca', useCases: ['ui', 'logo'], personality: ['amable', 'suave'] }, { weight: 58 }) },

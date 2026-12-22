@@ -4,7 +4,7 @@ import { PARAM_SPECS } from '@lab/engine'
 import { ALLOW_AUTO, MODEL, resolveProvider, type Provider } from './config'
 import { HttpError, badRequest } from './errors'
 import type { Lab } from './lab'
-import { TOOL_SPECS, type ToolName } from './specs'
+import { DRAWING_ADVICE, TOOL_SPECS, type ToolName } from './specs'
 import { runTool, type Mode } from './tools'
 
 type BetaMessageParam = Anthropic.Beta.Messages.BetaMessageParam
@@ -27,8 +27,8 @@ export const ROLES = {
   },
   drafter: {
     label: 'Dibujante',
-    mission: 'Refine individual glyphs with per-glyph edits (param deltas, skeleton nudges, sidebearing deltas) for optical corrections. Render the glyph in context (e.g. "nnXnn ooXoo") before and after each proposal.',
-    tools: [...READ, 'set_glyph_edit', 'run_checks'],
+    mission: `Refine and draw individual glyphs. Reach first for per-glyph edits (param deltas, skeleton nudges, sidebearing deltas); move a few outline points with set_glyph_edit retouch; draw the letter (draw_glyph) or add one of the font's own (add_glyph: alternates, ligatures) when the knobs cannot give the form asked for. On a canvas with n o H O drawn, complete_alphabet proposes the rest in the same hand: look at its sheet, then correct the weakest letters one by one. Render the glyph in context (e.g. "nnXnn ooXoo") before and after each proposal.\n\nHow to draw\n${DRAWING_ADVICE.map((l) => `- ${l}`).join('\n')}`,
+    tools: [...READ, 'get_outline', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'run_checks'],
   },
   spacer: {
     label: 'Espaciador / Kerner',
@@ -48,8 +48,8 @@ export const ROLES = {
 } satisfies Record<string, { label: string; mission: string; tools: ToolName[] }>
 
 export type Role = keyof typeof ROLES
-const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'set_kerning'])
-const LOOK_TOOLS = new Set<string>(['render_specimen', 'generate_variations'])
+const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'set_kerning'])
+const LOOK_TOOLS = new Set<string>(['render_specimen', 'generate_variations', 'get_outline'])
 const MAX_TURNS = 40
 const MAX_TEXT = 20_000
 
@@ -58,7 +58,7 @@ const paramTable = PARAM_SPECS.map((s) => `- ${s.key} [${s.group}; ${s.options ?
 const systemPrompt = (role: Role) => `You are the ${ROLES[role].label} (${role}) in Font Lab, a type foundry lab where a human type designer keeps authorship and agents accelerate foundry work.
 
 How fonts are made here
-- Letters are parametric skeletons expanded into strokes; nobody draws Béziers by hand. You shape the font through: master params (the DNA, per master along the wght axis), per-glyph edits (param deltas, skeleton nudges, sidebearing deltas), kerning, metadata and OpenType features.
+- Letters are parametric skeletons expanded into strokes, and the designer may retouch or draw any of them; the drawing is stored in the font and stands on its own when the knobs move. Agents may draw too, only as a proposal, even in auto mode. You shape the font through: master params (the DNA, per master along the wght axis), per-glyph edits (param deltas, skeleton nudges, sidebearing deltas), kerning, metadata and OpenType features.
 - Masters sit on the weight axis (typically light / regular / bold); every instance interpolates between them, so params must stay coherent across masters.
 - Discrete params (terminal, serif) are family-wide because they change outline topology.
 - Not every param applies to every library: deco ignores serif, stress, joinThin and terminalCut (and its monoline Sigilo construction also contrast, squareness, aperture, roundComp, cutWidth, stencil); elastic only reads proportions, weight, width, slant and spacing. propose_params warns when a change has no effect.
@@ -68,9 +68,9 @@ ${paramTable}
 
 Working rules
 1. Look before you judge. Call render_specimen (or generate_variations) and study the image before proposing any change to shapes, spacing or kerning. Never assess letterforms from numbers alone. After proposing, render the proposal with render_specimen {"proposalId": ...} and check it does what you intended; withdraw nothing silently, say so if it did not work.
-2. Changes are proposals. Unless the run is in auto mode, mutating tools create proposals the designer accepts or rejects. Make few, well-argued proposals; every rationale cites what you saw in the renders and how it serves the brief.
+2. Changes are proposals. Unless the run is in auto mode, mutating tools create proposals the designer accepts or rejects; drawings, retouches and new glyphs always do. Make few, well-argued proposals; every rationale cites what you saw in the renders and how it serves the brief.
 3. Prefer small, coherent moves within the param ranges over many simultaneous changes.
-4. Build on the designer's existing direction and brief rather than replacing it.
+4. Build on the designer's existing direction and brief rather than replacing it. Never redraw a letter the designer drew unless the goal asks for it.
 5. End with a concise report in the language of the goal: what you looked at, what you saw, what you proposed (with proposal ids), and what the designer should check.
 
 Your stage
@@ -89,7 +89,7 @@ const functionDefs = (role: Role) =>
   ROLES[role].tools.map((name) => ({ type: 'function' as const, function: { name, description: TOOL_SPECS[name].description, parameters: jsonSchema(name) } }))
 
 const firstMessage = (run: { projectId: string; mode: Mode; goal: string }) =>
-  `Project id: ${run.projectId}\nMode: ${run.mode === 'auto' ? 'auto (changes apply immediately as new revisions)' : 'propose (changes become proposals for the designer)'}\n\nGoal: ${run.goal}`
+  `Project id: ${run.projectId}\nMode: ${run.mode === 'auto' ? 'auto (changes apply immediately as new revisions, except drawings, which are always proposals)' : 'propose (changes become proposals for the designer)'}\n\nGoal: ${run.goal}`
 
 type Image = { mimeType: 'image/png'; data: string }
 type Outcome = { ok: boolean; text: string; images: Image[] }

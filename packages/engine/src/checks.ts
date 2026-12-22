@@ -3,7 +3,10 @@ import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
 import { type GlyphDef, glyphCodepoints } from './glyphs/types'
 import { kernGroups, type KernPair } from './kerning'
-import { type Master, type Project, buildMaster, defaultMaster, glyphDefs, kernFor } from './project'
+import { signature } from './drawing'
+import { lintGlyph } from './drawing-lint'
+import { OWN_NAME } from './own-glyphs'
+import { type Master, type Project, allDefs, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -31,25 +34,44 @@ const list = (xs: string[], n = 24) => (xs.length > n ? `${xs.slice(0, n).join('
 const isLatin = (u: number) => u < 0x250 || (u >= 0x1e00 && u <= 0x1eff)
 const byName = (gs: Glyph[]) => new Map(gs.map((g) => [g.name, g]))
 
-export const checkCoverage = (p: Project, built: BuiltMaster[]): Check[] => {
-  const cmap = new Set(built[0].glyphs.flatMap(glyphCodepoints))
-  const target = TARGET_CODEPOINTS[p.charset] ?? TARGET_CODEPOINTS['latin-core']
-  const missing = target.filter((u) => !cmap.has(u))
-  const out: Check[] = []
-  const core = missing.filter((u) => /[A-Za-z0-9]/.test(String.fromCodePoint(u)))
-  if (core.length)
-    out.push({ id: 'coverage.basic', severity: 'error', title: 'Faltan letras o cifras básicas', detail: `${core.length} alfanuméricos ASCII sin glifo: ${list(core.map((u) => String.fromCodePoint(u)), 62)}`, fix: 'Dibuja los glifos base antes de cualquier release.' })
-  if (missing.length > core.length)
-    out.push({ id: 'coverage.target', severity: 'warn', title: `Cobertura ${p.charset}: ${target.length - missing.length}/${target.length}`, detail: `Sin glifo: ${list(missing.filter((u) => !core.includes(u)).map(hex))}`, fix: 'Completa el set o cambia el charset objetivo del proyecto.' })
-  if (p.charset !== 'latin-core') out.push({ id: 'coverage.release', severity: 'info', title: 'El release exige Latin Core', detail: `Charset actual: ${p.charset}.` })
-  const unpaired = [...cmap].flatMap((u) => {
+/** Letters without the other half of their upper/lowercase pair, as [present, missing] code points. */
+export const casePartners = (cmap: ReadonlySet<number>): [number, number][] =>
+  [...cmap].flatMap((u) => {
     const ch = String.fromCodePoint(u)
     return [ch.toUpperCase(), ch.toLowerCase()]
       .filter((o) => o !== ch && [...o].length === 1)
       .map((o) => o.codePointAt(0)!)
       .filter((o) => isLatin(o) && !cmap.has(o))
-      .map((o) => `${ch}→${String.fromCodePoint(o)}`)
+      .map((o): [number, number] => [u, o])
   })
+
+const targetOf = (p: Project) => TARGET_CODEPOINTS[p.charset] ?? TARGET_CODEPOINTS['latin-core']
+/** An outline with nothing in it: it takes the letter's place without drawing one. */
+export const isEmptyDrawing = (p: Project, name: string) => {
+  const dr = p.glyphEdits[name]?.drawing
+  return dr?.kind === 'outline' && Object.values(dr.masters).every((l) => !l.d.trim())
+}
+/** Characters the family could have, as any other of its library, and does not have yet. */
+export const missingChars = (p: Project): string[] => {
+  const could = new Set(allDefs(p).flatMap(glyphCodepoints))
+  const drawn = new Set(defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).flatMap(glyphCodepoints))
+  return targetOf(p).filter((u) => could.has(u) && !drawn.has(u)).map((u) => String.fromCodePoint(u))
+}
+
+export const checkCoverage = (p: Project, built: BuiltMaster[]): Check[] => {
+  const cmap = new Set(built[0].glyphs.flatMap(glyphCodepoints))
+  const target = targetOf(p)
+  const missing = target.filter((u) => !cmap.has(u))
+  const out: Check[] = []
+  const core = missing.filter((u) => /[A-Za-z0-9]/.test(String.fromCodePoint(u)))
+  if (core.length && p.blank)
+    out.push({ id: 'coverage.basic', severity: 'info', title: `Por dibujar: ${core.length} letras o cifras básicas`, detail: `${list(core.map((u) => String.fromCodePoint(u)), 62)}. La fuente sale solo con lo que hay dibujado.` })
+  else if (core.length)
+    out.push({ id: 'coverage.basic', severity: 'error', title: 'Faltan letras o cifras básicas', detail: `${core.length} alfanuméricos ASCII sin glifo: ${list(core.map((u) => String.fromCodePoint(u)), 62)}`, fix: 'Dibuja los glifos base antes de cualquier release.' })
+  if (missing.length > core.length)
+    out.push({ id: 'coverage.target', severity: p.blank ? 'info' : 'warn', title: `Cobertura ${p.charset}: ${target.length - missing.length}/${target.length}`, detail: `Sin glifo: ${list(missing.filter((u) => !core.includes(u)).map(hex))}`, fix: 'Completa el set o cambia el charset objetivo del proyecto.' })
+  if (p.charset !== 'latin-core') out.push({ id: 'coverage.release', severity: 'info', title: 'El release exige Latin Core', detail: `Charset actual: ${p.charset}.` })
+  const unpaired = casePartners(cmap).map(([u, o]) => `${String.fromCodePoint(u)}→${String.fromCodePoint(o)}`)
   if (unpaired.length)
     out.push({ id: 'coverage.case', severity: 'warn', title: 'Mapeo de caja incompleto', detail: `Letras sin su par mayúscula/minúscula (rompe text-transform): ${list(unpaired)}`, fix: 'Añade el par de caja que falta.' })
   return out
@@ -93,7 +115,7 @@ export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
     return sigs.some((s) => s !== sigs[0])
   })
   if (bad.length)
-    out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa deltas y nudges del glifo; la topología debe ser idéntica en todos los masters.' })
+    out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.' })
   return out
 }
 
@@ -217,6 +239,42 @@ export const checkLegibility = (p: Project, built: BuiltMaster[]): Check[] => {
   return out
 }
 
+const DISCRETE = { terminal: 'remate', serif: 'serifa', construction: 'construcción' } as const
+/** Drawn letters, retouches and own glyphs: what sleeps, what is empty and what a proof would mark. */
+export const checkDrawings = (p: Project, built: BuiltMaster[]): Check[] => {
+  const out: Check[] = [], edits = Object.entries(p.glyphEdits), maps = built.map((b) => byName(b.glyphs)), one = maps[0]
+  const count = (sig: string) => `${sig.split('|').filter(Boolean).length} contornos y ${sig.replaceAll('|', '').length} tramos`
+  const asleep = edits.flatMap(([name, e]) => {
+    if (!e.retouch?.moves.length) return []
+    const now = maps.flatMap((m) => m.get(name) ?? []).map((g) => signature(g.contours)).find((s) => s !== e.retouch!.sig)
+    return now === undefined ? [] : [{ name, now, sig: e.retouch.sig, redrawn: !!e.drawing }]
+  })
+  if (asleep.length) {
+    const q = defaultMaster(p).params, knobs = Object.entries(DISCRETE).flatMap(([k, label]) => (q[k as keyof typeof DISCRETE] ? [`${label} ${q[k as keyof typeof DISCRETE]}`] : [])).join(', ')
+    out.push({
+      id: 'retouch.asleep', severity: 'warn', title: `Retoques en pausa: ${list(asleep.map((a) => a.name))}`,
+      detail: asleep.slice(0, 6).map((a) => `${a.name}: se retocó con ${count(a.sig)} y ahora tiene ${count(a.now)} (${a.redrawn ? 'la letra se redibujó' : `la estructura cambió con ${knobs || 'las perillas'}`})`).join('; ') + '.',
+      glyphs: asleep.map((a) => a.name), fix: 'No se ha borrado nada: vuelven si vuelve la estructura. Si no, retoca de nuevo o quita el retoque.',
+    })
+  }
+  const empty = edits.filter(([n]) => isEmptyDrawing(p, n)).map(([n]) => n)
+  if (empty.length) out.push({ id: 'drawing.empty', severity: p.blank ? 'warn' : 'error', title: 'Dibujos vacíos', detail: `Sin ningún contorno: ${list(empty)}. No saldrán en la fuente.`, glyphs: empty, fix: 'Dibuja la letra o quita el dibujo para que vuelva la de las perillas.' })
+  const marked = edits.filter(([n, e]) => e.drawing && one.has(n)).map(([name]) => ({ name, lint: lintGlyph(p, name, built) })).filter((x) => x.lint.length)
+  const errors = marked.filter((x) => x.lint.some((l) => l.severity === 'error')), warns = marked.filter((x) => !errors.includes(x))
+  const say = (xs: typeof marked) => xs.slice(0, 6).map((x) => `${x.name}: ${x.lint[0].detail}${x.lint.length > 1 ? ` (+${x.lint.length - 1})` : ''}`).join(' ') + (xs.length > 6 ? ` … (+${xs.length - 6} letras)` : '')
+  if (errors.length) out.push({ id: 'drawing.lint', severity: 'warn', title: `Dibujos con errores: ${list(errors.map((x) => x.name))}`, detail: say(errors), glyphs: errors.map((x) => x.name), fix: 'Abre la letra y corrige los puntos señalados.' })
+  if (warns.length) out.push({ id: 'drawing.remarks', severity: 'info', title: `Dibujos con observaciones: ${list(warns.map((x) => x.name))}`, detail: say(warns), glyphs: warns.map((x) => x.name) })
+
+  const own = p.extra ?? [], library = new Set(glyphDefs(p.charset, p.library).map((d) => d.name))
+  const bad = own.filter((o, i) => !OWN_NAME.test(o.name) || library.has(o.name) || own.findIndex((x) => x.name === o.name) !== i).map((o) => o.name.slice(0, 40))
+  if (bad.length) out.push({ id: 'own.name', severity: 'error', title: 'Glifos propios con un nombre que no sirve', detail: `${list(bad)}: repetido, ya usado por el juego o mal formado. No entran en la fuente.`, fix: 'Usa nombres como a.ss01, f_i o a.sc.' })
+  const idle = own.filter((o) => one.has(o.name) && !o.unicode && !(o.name.includes('.') ? one.has(o.name.split('.')[0]) : o.name.includes('_') && o.name.split('_').every((x) => one.has(x)))).map((o) => o.name)
+  if (idle.length) out.push({ id: 'own.unreachable', severity: 'warn', title: 'Glifos propios que nadie puede escribir', detail: `${list(idle)}: falta la letra de la que salen, y no tienen carácter propio.`, glyphs: idle, fix: 'Dibuja su letra base o dales un carácter.' })
+  const undrawn = own.filter((o) => !bad.includes(o.name) && !p.glyphEdits[o.name]?.drawing).map((o) => o.name)
+  if (undrawn.length) out.push({ id: 'own.undrawn', severity: 'info', title: `Glifos propios sin dibujar: ${undrawn.length}`, detail: `${list(undrawn)}. No salen en la fuente hasta que tengan dibujo.` })
+  return out
+}
+
 export const buildForChecks = (p: Project): BuiltMaster[] =>
   p.masters.map((m) => {
     const glyphs = buildMaster(p, m)
@@ -225,21 +283,22 @@ export const buildForChecks = (p: Project): BuiltMaster[] =>
 
 const ORDER: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
 
-/** Instant lab QA (no Python): coverage, metrics, compatibility, geometry, spacing, kerning, legibility. */
-export const runChecks = (p: Project, built = buildForChecks(p), defs = glyphDefs(p.charset, p.library)): Check[] =>
+/** Instant lab QA (no Python): coverage, metrics, compatibility, geometry, drawings, spacing, kerning, legibility. An experimental typeface owes nobody a full set nor easy reading; its file is checked the same. */
+export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] =>
   [
-    ...checkCoverage(p, built),
+    ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
     ...checkCompatibility(built),
     ...checkGeometry(built),
+    ...checkDrawings(p, built),
     ...checkSpacing(built),
     ...checkKerning(p, built, defs),
-    ...checkLegibility(p, built),
+    ...(p.brief.intent === 'experimental' ? [] : checkLegibility(p, built)),
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
 
 /** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {
-  if (!outerLibrary(p.library)) return []
-  const drawn = new Set(glyphDefs(p.charset, p.library).flatMap(glyphCodepoints))
+  if (!outerLibrary(p.library) || p.blank) return []
+  const drawn = new Set(defsOf(p).flatMap(glyphCodepoints))
   return TARGET_CODEPOINTS['latin-core'].filter((u) => !drawn.has(u)).map((u) => String.fromCodePoint(u))
 }

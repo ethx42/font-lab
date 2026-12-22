@@ -2,7 +2,7 @@ import type { Glyph } from '../build'
 import { type BuiltMaster, buildForChecks } from '../checks'
 import { withPnum } from '../glyphs'
 import type { Side as SideKind } from '../glyphs/types'
-import { type GlyphEdit, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
+import { type GlyphEdit, type Project, defaultMaster, defsOf, masterParams } from '../project'
 import { resolve } from '../params'
 import { type ControlSides, SPACING_CALIBRATION, type SpacingCalibration, calibratedTarget } from './calibration'
 import { type Band, OUTLIER_Z, type PerceptFont, UNRELIABLE_NOISE, type ViewingId, type WhiteMeter, fontForMaster, gridFor, measureBody, rasterize, robustZ, whiteMeter } from '../perception'
@@ -274,7 +274,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const body = measureBody(p)
   // calibrated targets only for the libraries opted in, unless the caller asks
   const calibration = opts.calibration === undefined ? (SPACING_CALIBRATION[p.library ?? 'sans'] ?? null) : opts.calibration
-  const defs = glyphDefs(p.charset, p.library)
+  const defs = defsOf(p)
   const view = (b: BuiltMaster): BuiltMaster => (opts.figures === 'proportional' ? { ...b, glyphs: withPnum(b.glyphs, defs) } : b)
   const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, view(b)), { ...opts, calibration, body }))
   const all = build({})

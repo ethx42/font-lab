@@ -1,3 +1,6 @@
+import { openAddGlyph } from './AddGlyph'
+import { openComplete } from './Complete'
+import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
@@ -8,7 +11,7 @@ import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
-const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new'])
+const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new', 'delete-project', 'trash'])
 
 type Cmd = { id: string; group: string; label: string; sub?: string; keys?: string; glyph?: string; agent?: boolean; run: () => void }
 
@@ -65,10 +68,14 @@ export const CommandPalette = () => {
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
       ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => set({ location: { ...i.location } }) })),
+      { id: 'complete', group: 'Edición', label: 'Completar alfabeto…', sub: 'a partir de las letras que dibujaste', run: openComplete },
+      { id: 'add-glyph', group: 'Edición', label: 'Añadir glifo…', run: openAddGlyph },
       { id: 'new', group: 'Proyectos', label: 'Nueva tipografía…', sub: 'elige de qué parte', run: () => set({ startsOpen: true }) },
+      { id: 'delete-project', group: 'Proyectos', label: 'Eliminar tipografía…', sub: s.project.meta.family, run: () => askDelete({ id: s.project.id, family: s.project.meta.family }) },
+      { id: 'trash', group: 'Proyectos', label: 'Papelera…', sub: 'recuperar una tipografía eliminada', run: openTrash },
       ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
-        const d = glyphDef(n, s.project.library)
+        const d = glyphDef(n, s.project)
         const ch = d?.unicode != null ? String.fromCodePoint(d.unicode) : ''
         return { id: `glyph:${n}`, group: 'Glifos', label: `${n}${ch && ch !== n ? `  ${ch}` : ''}`, sub: d?.unicode != null ? `U+${d.unicode.toString(16).toUpperCase().padStart(4, '0')}` : d?.category, glyph: n, run: () => set({ glyph: n, mode: st().mode === 'tester' || st().mode === 'release' || st().mode === 'variations' ? 'glyph' : st().mode }) }
       }),
@@ -77,7 +84,7 @@ export const CommandPalette = () => {
   }, [open, s.mode, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.projects, s.project.id, font.names]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
-    const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project.library)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)
+    const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)
     const limitGlyphs = !q
     const sorted = q ? scored.sort((a, b) => b.sc - a.sc) : scored
     const list = sorted.map((x) => x.c).filter((c, i, arr) => !(limitGlyphs && c.group === 'Glifos' && arr.slice(0, i).filter((y) => y.group === 'Glifos').length >= 12))

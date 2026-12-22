@@ -10,6 +10,9 @@ import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
 import { CommandPalette } from './components/CommandPalette'
 import { Starts } from './components/Starts'
+import { AddGlyph } from './components/AddGlyph'
+import { Complete } from './components/Complete'
+import { EmptyLab, Trash } from './components/Trash'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
 import { GlyphsGrid } from './modes/GlyphsGrid'
@@ -97,7 +100,7 @@ export const App = () => {
   const leftOpen = useStore((s) => s.leftOpen)
   const agentOpen = useStore((s) => s.agentOpen)
   const mode = useStore((s) => s.mode)
-  const booted = useStore((s) => s.booted)
+  const booted = useStore((s) => s.booted), empty = useStore((s) => s.server === 'online' && !s.projects.length)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
@@ -118,18 +121,26 @@ export const App = () => {
       </div>
     )
   return (
-    <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
-      <TopBar />
-      <div className="banner-slot"><Banner /></div>
-      {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
-      <Canvas />
-      {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}
-      <AgentPanel />
-      <StatusBar />
-      <CommandPalette />
-      <HelpSheet />
+    <>
+      {empty ? <EmptyLab /> : (
+        <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
+          <TopBar />
+          <div className="banner-slot"><Banner /></div>
+          {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
+          <Canvas />
+          {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}
+          <AgentPanel />
+          <StatusBar />
+          <CommandPalette />
+          <HelpSheet />
+          <AddGlyph />
+          <Complete />
+        </div>
+      )}
+      {/* outside the shell: they outlive the step from an empty lab to a full one, and back */}
       <Starts />
+      <Trash />
       <Toasts />
-    </div>
+    </>
   )
 }

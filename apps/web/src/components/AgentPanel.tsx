@@ -1,9 +1,11 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import type { Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
+import { DrawnLetters } from './DrawnLetters'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -32,14 +34,19 @@ const DiffRow = ({ c }: { c: Change }) => {
   return <div className="diff-row"><span className="k">{c.key}</span><span className="v"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
 }
 
+/** Letters whose shape a proposal brings: drawn, or let into an empty canvas from the knobs. */
+const lettersOf = (changes: Change[], before: Project, after: Project) => {
+  const had = new Set(before.blank?.kept)
+  return [...new Set([...changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : [])), ...(after.blank?.kept.filter((n) => !had.has(n)) ?? [])])]
+}
+
 const Card = memo(function Card({ pr }: { pr: Proposal }) {
-  const project = useStore((s) => s.project)
+  // compared with the design at rest: a drag does not redo every card on every frame
+  const project = useStore((s) => s.gestureStart ?? s.project)
   const previewing = useStore((s) => s.previewProposal === pr.id)
   const [busy, setBusy] = useState(false)
-  const changes = useMemo(() => {
-    const next = proposedProject(project, pr)
-    return next ? diffProjects(project, next) : null
-  }, [project, pr])
+  const next = useMemo(() => (pr.status === 'pending' ? proposedProject(project, pr) : null), [project, pr])
+  const changes = useMemo(() => next && diffProjects(project, next), [project, next])
   const pending = pr.status === 'pending'
   const readOnly = useStore((s) => s.readOnly)
   const act = (fn: () => Promise<void>) => async () => (setBusy(true), await fn(), setBusy(false))
@@ -52,6 +59,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
       </div>
       <div className="prop-title">{pr.title}</div>
       {pr.rationale && <div className="prop-why">{pr.rationale}</div>}
+      {next && changes && <DrawnLetters id={pr.id} before={project} after={next} names={lettersOf(changes, project, next)} />}
       {pending && (
         <div className="diff">
           {changes === null && <span className="muted">Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.</span>}

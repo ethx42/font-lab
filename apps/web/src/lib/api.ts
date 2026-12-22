@@ -102,7 +102,7 @@ export type QaIssue = { id: string; status: string; title: string; file?: string
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
 export type QaResult = { rev?: number; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string }
+export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[] }
 export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 
@@ -115,6 +115,10 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   rev: typeof x.rev === 'number' ? x.rev : undefined,
 })
 
+/** A piece of another project that uses a typeface's letters. */
+export type Use = { project: string; family: string; name: string }
+export type TrashEntry = { entry: string; id: string; family: string; deletedAt: string }
+
 /** A character pieces asked for and their letters did not draw. */
 export type Encargo = { char: string; pieces: string[]; at: string; status: 'pedido' | 'dibujado' | 'descartado' }
 
@@ -126,6 +130,11 @@ export const api = {
   fromPiece: async (family: string, composition: Composition) => pick<Project>(await req('/api/projects/from-piece', { method: 'POST', json: { family, composition } }), 'project'),
   createProject: async (family: string, start?: string, brief?: Partial<Project['brief']>) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family, start, brief } }), 'project'),
   getProject: async (id: string) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}`), 'project'),
+  /** Moves it to the trash; the answer names the entry that brings it back. */
+  deleteProject: (id: string) => req<TrashEntry>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE', json: {} }),
+  projectUses: async (id: string) => (await req<{ usedBy: Use[] }>(`/api/projects/${encodeURIComponent(id)}/uses`)).usedBy,
+  trash: () => req<TrashEntry[]>('/api/trash'),
+  untrash: (entry: string) => req<Project>(`/api/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST', json: {} }),
   /** Returns the new rev. 409 → ApiError with the server copy in body (when provided). */
   putProject: async (project: Project, message: string) => {
     const body = await req<unknown>(`/api/projects/${encodeURIComponent(project.id)}`, { method: 'PUT', json: { project, author: 'designer', message } })
@@ -197,7 +206,7 @@ export type LetteringProposal = { id: string; name: string; author: string; titl
 export type ServerEvent = { type: string; data: Record<string, unknown> }
 
 const EVENT_NAMES = [
-  'project:updated', 'project:created', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
+  'project:updated', 'project:created', 'project:deleted', 'project:restored', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
   'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
   'qa:done', 'release:done', 'compile:done',
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',

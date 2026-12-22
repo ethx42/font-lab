@@ -1,9 +1,10 @@
-import { PARAM_SPECS, type GlyphEdit, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, patchLetters, type GlyphEdit, type LettersPatch, type Params, type Project } from '@lab/engine'
 import type { RawProposal } from './api'
+import { editKey } from './engine'
 
 export type Change =
   | { kind: 'param'; master: string; masterName: string; key: keyof Params; label: string; from: unknown; to: unknown }
-  | { kind: 'glyph'; glyph: string; summary: string }
+  | { kind: 'glyph'; glyph: string; summary: string; /** its own drawing or retouch changes, not only its knobs */ drawn: boolean }
   | { kind: 'kern'; pair: string; from: number; to: number }
   | { kind: 'meta'; key: string; from: unknown; to: unknown }
 
@@ -29,10 +30,9 @@ export const normalizeProposal = (r: RawProposal): Proposal => ({
   raw: r,
 })
 
-type Patch = {
+type Patch = LettersPatch & {
   params?: Record<string, Partial<Params>>
   masters?: { id: string; params?: Partial<Params> }[]
-  glyphEdits?: Record<string, GlyphEdit | null>
   kerning?: { manual?: Record<string, number | null>; auto?: boolean; strength?: number }
   meta?: Partial<Project['meta']>
   brief?: Partial<Project['brief']>
@@ -46,7 +46,7 @@ const applyParams = (p: Project, target: string, params: Partial<Params>): Proje
   masters: p.masters.map((m) => (target === 'all' || target === '*' || m.id === target ? { ...m, params: { ...m.params, ...params } } : m)),
 })
 
-const applyPatch = (p: Project, patch: Patch): Project => {
+export const applyPatch = (p: Project, patch: Patch): Project => {
   let out = p
   if (patch.params) {
     out = isParamsLike(patch.params)
@@ -56,14 +56,7 @@ const applyPatch = (p: Project, patch: Patch): Project => {
   for (const m of patch.masters ?? []) if (m.params) out = applyParams(out, m.id, m.params)
   const shared = Object.fromEntries((patch.masters ?? []).flatMap((m) => Object.entries(m.params ?? {}).filter(([k]) => PARAM_SPECS.find((x) => x.key === k)?.options)))
   if (Object.keys(shared).length) out = applyParams(out, 'all', shared as Partial<Params>)
-  if (patch.glyphEdits) {
-    const ge = { ...out.glyphEdits }
-    for (const [g, e] of Object.entries(patch.glyphEdits)) {
-      if (e === null) delete ge[g]
-      else ge[g] = e
-    }
-    out = { ...out, glyphEdits: ge }
-  }
+  out = patchLetters(p, patch, out.masters)
   if (patch.kerning) {
     const manual = { ...out.kerning.manual }
     for (const [pair, v] of Object.entries(patch.kerning.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
@@ -110,8 +103,22 @@ export const proposedProject = (current: Project, pr: Proposal): Project | null 
 const fmt = (v: unknown) => (typeof v === 'number' ? (Math.abs(v) < 10 && !Number.isInteger(v) ? v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : String(Math.round(v * 100) / 100)) : String(v))
 export const fmtVal = fmt
 
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+/** What the drawing of a letter is now, in the words the editor uses. */
+const drawingSummary = (a?: GlyphEdit, b?: GlyphEdit) => {
+  const x = a?.drawing, y = b?.drawing
+  if (editKey({ drawing: x }) === editKey({ drawing: y })) return []
+  if (!y) return [`sin ${x!.kind === 'outline' ? 'contorno propio' : 'trazo propio'}: vuelve a las perillas`]
+  const again = x?.kind === y.kind ? ' (cambia)' : ''
+  return [y.kind === 'outline' ? `contorno propio${again}` : `trazo propio${again}, ${plural(y.strokes.length, 'trazo')}`]
+}
+const retouchSummary = (a?: GlyphEdit, b?: GlyphEdit) => {
+  if (editKey({ retouch: a?.retouch }) === editKey({ retouch: b?.retouch })) return []
+  return [b?.retouch ? `retoque de ${plural(b.retouch.moves.length, 'punto')}` : 'sin retoque']
+}
+
 const editSummary = (a?: GlyphEdit, b?: GlyphEdit) => {
-  const parts: string[] = []
+  const parts: string[] = [...drawingSummary(a, b), ...retouchSummary(a, b)]
   if ((a?.lsb ?? 0) !== (b?.lsb ?? 0)) parts.push(`lsb ${fmt(a?.lsb ?? 0)} → ${fmt(b?.lsb ?? 0)}`)
   if ((a?.rsb ?? 0) !== (b?.rsb ?? 0)) parts.push(`rsb ${fmt(a?.rsb ?? 0)} → ${fmt(b?.rsb ?? 0)}`)
   const na = a?.nudges?.length ?? 0, nb = b?.nudges?.length ?? 0
@@ -139,7 +146,7 @@ export const diffProjects = (a: Project, b: Project): Change[] => {
   const glyphs = new Set([...Object.keys(a.glyphEdits), ...Object.keys(b.glyphEdits)])
   for (const g of glyphs) {
     const x = a.glyphEdits[g], y = b.glyphEdits[g]
-    if (JSON.stringify(x ?? null) !== JSON.stringify(y ?? null)) out.push({ kind: 'glyph', glyph: g, summary: editSummary(x, y) })
+    if (x !== y && ((x?.note ?? '') !== (y?.note ?? '') || (x ? editKey(x) : '') !== (y ? editKey(y) : ''))) out.push({ kind: 'glyph', glyph: g, summary: editSummary(x, y), drawn: !!(drawingSummary(x, y).length + retouchSummary(x, y).length) })
   }
   const pairs = new Set([...Object.keys(a.kerning.manual), ...Object.keys(b.kerning.manual)])
   for (const k of pairs) {
@@ -151,6 +158,10 @@ export const diffProjects = (a: Project, b: Project): Change[] => {
   for (const k of Object.keys(b.meta) as (keyof Project['meta'])[]) if (a.meta[k] !== b.meta[k]) out.push({ kind: 'meta', key: k, from: a.meta[k], to: b.meta[k] })
   for (const k of Object.keys(b.brief) as (keyof Project['brief'])[])
     if (JSON.stringify(a.brief[k]) !== JSON.stringify(b.brief[k])) out.push({ kind: 'meta', key: `brief.${k}`, from: a.brief[k], to: b.brief[k] })
+  const own = (p: Project) => (p.extra ?? []).map((o) => o.name).join(', ')
+  if (own(a) !== own(b)) out.push({ kind: 'meta', key: 'glifos añadidos', from: own(a) || 'ninguno', to: own(b) || 'ninguno' })
+  const kept = (p: Project) => (p.blank ? plural(p.blank.kept.length, 'letra conservada', 'letras conservadas') : 'alfabeto completo')
+  if (JSON.stringify(a.blank) !== JSON.stringify(b.blank)) out.push({ kind: 'meta', key: 'lienzo', from: kept(a), to: kept(b) })
   if (a.features.extra !== b.features.extra) out.push({ kind: 'meta', key: 'features', from: '…', to: '…' })
   return out
 }
