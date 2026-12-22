@@ -84,8 +84,8 @@ const STITCH: Record<string, string> = {
 /** What has a reverse: the same cloth from behind, mirrored, the threads trading places. Each reverse also has a private code point, to write it without OpenType. */
 const TWO_FACED = /[a-z\dáéíóúüñ¿?]/i, behind = (u: number) => 0xe000 + u
 /** Every other word shows the reverse: the first letter looks at the word before, the rest follow it. */
-const turn = (faced: string[]) => `@haz = [${faced.join(' ')}]; @enves = [${faced.map((g) => `${g}.ss01`).join(' ')}]; @hilo = [${Object.keys(STITCH).join(' ')}];
-feature calt { sub @enves @haz' by @enves; sub @enves @hilo @haz' by @enves; sub @haz space @haz' by @enves; sub @haz @hilo space @haz' by @enves; sub @haz space @hilo @haz' by @enves; } calt;`
+const turn = (faced: string[], loose: string[]) => `@haz = [${faced.join(' ')}]; @enves = [${faced.map((g) => `${g}.ss01`).join(' ')}]; @hilo = [${loose.join(' ')}];
+feature calt { sub @enves @haz' by @enves; sub @enves @hilo @haz' by @enves; sub @haz space @haz' by @enves; sub @haz @hilo space @haz' by @enves; sub @haz @hilo @hilo space @haz' by @enves; sub @haz space @hilo space @haz' by @enves; sub @haz space @hilo @haz' by @enves; } calt;`
 /** The same for the sheets, which do not run OpenType features. */
 const reversed = (text: string) => [...text].map((c) => (TWO_FACED.test(c) ? String.fromCodePoint(behind(c.codePointAt(0)!)) : c)).join('')
 const turned = (text: string) => { let word = 0; return text.replace(/\S+/g, (w) => (word++ % 2 ? reversed(w) : w)) }
@@ -104,7 +104,6 @@ const weave = (drawing: Contour[], adv: number, back = false) => {
   // a float of one cell is a crumb, not a thread: it takes the side of its neighbours
   for (const col of pattern) for (let r = 0; r < PICKS; r++) if (col[r] && !col[r - 1] && !col[r + 1]) col[r] = false
   for (let c = 1; c < ends - 1; c++) for (let r = 0; r < PICKS; r++) if (!pattern[c][r] && pattern[c - 1][r] && pattern[c + 1][r]) pattern[c][r] = true
-  const floats = (c: number, r: number) => pattern[c][r]
   const threads: Thread[] = []
   const line = (warp: boolean, at: number, n: number, on: (i: number) => boolean) => {
     // never on the edge of a glyph: the weft goes on into the next letter
@@ -119,8 +118,8 @@ const weave = (drawing: Contour[], adv: number, back = false) => {
       i = e
     }
   }
-  for (let c = 0; c < ends; c++) line(true, c, PICKS, (r) => floats(c, r))
-  for (let r = 0; r < PICKS; r++) line(false, r, ends, (c) => !floats(c, r))
+  for (let c = 0; c < ends; c++) line(true, c, PICKS, (r) => pattern[c][r])
+  for (let r = 0; r < PICKS; r++) line(false, r, ends, (c) => !pattern[c][r])
   const path = (t: number) => threads.map(({ warp, at, from, to, cut }) => {
     const base = warp ? FOOT : 0, mid = (at + 0.5) * PITCH + (warp ? 0 : FOOT), a = from * PITCH + base + (cut[0] ? -20 : 5), b = to * PITCH + base - (cut[1] ? -20 : 5), k = Math.min(62, (b - a) * (cut[0] || cut[1] ? 0.62 : 0.45))
     const p = (along: number, side: number) => (warp ? `${mid - (side * t) / 2} ${Math.round(along)}` : `${Math.round(along)} ${mid + (side * t) / 2}`)
@@ -145,7 +144,7 @@ try {
   for (const glyph of names) await t.apply(id, 'draw_glyph', { glyph, ...woven(glyph) })
   const faced = defs.filter((d) => d.unicode && TWO_FACED.test(String.fromCodePoint(d.unicode)))
   for (const { name, unicode } of faced) await t.apply(id, 'add_glyph', { name: `${name}.ss01`, unicode: behind(unicode!), ...woven(name, true) })
-  await t.apply(id, 'set_features', { extra: turn(faced.map((d) => d.name)) })
+  await t.apply(id, 'set_features', { extra: turn(faced.map((d) => d.name), [...Object.keys(STITCH), ...defs.filter((d) => d.category === 'punct' && !faced.includes(d)).map((d) => d.name)]) })
   await t.apply(id, 'set_skin', { id: 'facetas', knobs: { bisel: 0.2, pulso: 1 } })
 
   const at = [400], alphabet = 'abcdefghijklm\nnopqrstuvwxyz\nABCDEFGHIJKLM\nNOPQRSTUVWXYZ\n0123456789'

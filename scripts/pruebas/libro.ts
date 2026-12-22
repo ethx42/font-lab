@@ -35,11 +35,11 @@ const ROMAN_FIXES: Fixes = [
   ['three', { nudges: [{ stroke: 1, node: 0, dx: 12, dy: 10 }] }, 'muesca donde se juntan los dos arcos'],
   ['ampersand', { nudges: [{ stroke: 0, node: 0, dx: -4, dy: 4 }] }, 'el brazo asoma bajo su serifa'],
 ]
-const F_KERN = { 'f i': 16, 'f j': 16, 'f l': 24, 'f h': 24, 'f k': 24, 'f b': 24, 'f f': 10, 'f iacute': 40 }
+const F_KERN = { 'f i': 16, 'f j': 16, 'f l': 24, 'f h': 24, 'f k': 24, 'f b': 24, 'f f': 10, 'f iacute': 40, 'f parenright': 60, 'f bracketright': 50, 'f quotedblright': 60, 'f quoteright': 60, 'f question': 40, 'f exclam': 40 }
 const ITALIC_FIXES: Fixes = [
   ['A B E F H K L M N P R T U V W X Y Z', { paramDeltas: { width: -0.08 } }, 'mayúsculas anchas frente a la cursiva'],
-  ['B D E F H I K L M N P R', { lsb: 16, rsb: 14 }, 'serifas de las mayúsculas pegadas'],
-  ['H', { lsb: 28 }, 'HH se tocan por arriba al inclinarse'],
+  ['B D E F H I K L M N P R', { lsb: 24, rsb: 20 }, 'serifas de las mayúsculas pegadas'],
+  ['H', { lsb: 34 }, 'HH se tocan por arriba al inclinarse'],
   ['b h k l', { lsb: -8 }, 'ascendentes sueltas'],
   ['i m n p r u y', { lsb: -9 }, 'las astas con gancho van más sueltas que las redondas (ch, an)'],
   ['j', { lsb: -28 }, 'hueco en aj'],
@@ -87,7 +87,7 @@ try {
   const i = await t.italic(p.id)
   await soften(i.id)
   await tune(i.id, ITALIC, ITALIC_FIXES)
-  await t.apply(i.id, 'set_kerning', { manual: { 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga: su asta puede acercarse' })
+  await t.apply(i.id, 'set_kerning', { manual: { ...F_KERN, 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga y su asta puede acercarse; el de la f necesita sitio' })
   for (const [id, half] of [[p.id, 'redonda'], [i.id, 'cursiva']]) {
     await t.sheet(id, `parrafo-${half}`, { text: PARAGRAPH, size: 24, locations: [400] })
     await t.sheet(id, `parrafo-pesos-${half}`, { text: PARAGRAPH, size: 16, locations: [300, 400, 700] })
