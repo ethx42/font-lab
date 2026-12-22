@@ -373,3 +373,15 @@ test('a skeleton for a letter with deltas of its own comes out where it was draw
   const [l, r] = middles(applyPatch(p, (await proposals('esqueleto')).find((x) => x.id === made.proposalId)!.patch)).map(([a, b]) => (a + b) / 2)
   expect(r - l).toBeCloseTo(500, 0)
 })
+
+test('get_outline reads a skeleton as the font builds it: its own slant in the coordinates, and only its own deltas', async () => {
+  const p = await lab.store.create('Lectura', 'lectura'), box = (q: Project) => { const xs = drawn(q, 'H').contours.flat().map((s) => s.p0.x); return Math.max(...xs) - Math.min(...xs) }
+  const now = await lab.store.save({ ...p, glyphEdits: { H: { paramDeltas: { slant: 10 } }, n: { paramDeltas: { width: 0.2 } }, ntilde: { lsb: 4 } } }, { author: 'designer', message: 'x' })
+  const read = async (glyph: string) => (await tool('get_outline', { glyph }, 'lectura')).data.strokes as { d: string }[]
+  const { data } = await tool('draw_glyph', { glyph: 'H', strokes: await read('H') }, 'lectura'), back = applyPatch(now, (await proposals('lectura')).find((x) => x.id === data.proposalId)!.patch)
+  expect(Math.abs(box(back) - box(now))).toBeLessThan(3)
+  // the accent has an edit of its own, so the width of its base is not its own
+  const tilde = await read('ntilde')
+  await lab.store.save({ ...now, glyphEdits: { ntilde: { lsb: 4 } } }, { author: 'designer', message: 'x' })
+  expect(tilde).toEqual(await read('ntilde'))
+})
