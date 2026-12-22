@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { breedLitter } from '@lab/engine'
+import { breedLitter, type Project } from '@lab/engine'
 import {
   LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicChild, organicGenomeBreed, organicProposal, organicRoot,
   organicSource, renderSvg, rootGenome, tileComposition, type Composition,
@@ -98,6 +98,33 @@ describe('lettering store', () => {
     expect((await req('/api/projects/demo/lettering/missing')).status).toBe(404)
     const huge = await req('/api/projects/demo/lettering/render', { json: { composition: comp(), pad: 'x'.repeat(300_000) } })
     expect(huge.status).toBe(400)
+  })
+})
+
+describe('from piece to typeface', () => {
+  const convert = (family: string, patch: object) => req('/api/projects/from-piece', { json: { family, composition: comp(patch) } })
+
+  test('a sound piece becomes its own project; the piece and its project stay as they were', async () => {
+    const before = await (await req('/api/projects/demo')).text()
+    const res = await convert('Mercurio', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never), p = (await res.json()) as Project
+    expect([res.status, p.id, p.library, p.masters.length]).toEqual([201, 'mercurio', 'liquid', 1])
+    expect(await (await req('/api/projects/demo')).text()).toBe(before)
+    const png = await req('/api/projects/mercurio/render.png?text=ni&size=32')
+    expect(png.status).toBe(200)
+  })
+
+  test('letters that cannot be a typeface yet are refused with the reason', async () => {
+    const old = await convert('Vieja', { source: { kind: 'liquid' }, liquid: { edition: 2 } } as never)
+    expect([old.status, ((await old.json()) as { error: string }).error]).toEqual([422, expect.stringContaining('ñ')])
+    const brush = await convert('Pincel', { source: { kind: 'organic' } } as never)
+    expect([brush.status, ((await brush.json()) as { error: string }).error]).toEqual([422, expect.stringContaining('Espina')])
+    expect((await convert('', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).status).toBe(400)
+  })
+
+  test('a project cannot be saved with a library nobody draws', async () => {
+    const p = (await (await req('/api/projects/demo')).json()) as Project
+    const res = await req('/api/projects/demo', { method: 'PUT', json: { project: { ...p, library: 'nada' } } })
+    expect(res.status).toBe(400)
   })
 })
 

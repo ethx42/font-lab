@@ -8,7 +8,9 @@ import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
+import { fitness, fromPiece } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
+import { checkComposition } from './lettering/store'
 import { parseLocation } from './preview'
 import { Family, ProjectSchema, ProposalPatchSchema } from './specs'
 import { validId } from './store'
@@ -90,6 +92,17 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
 
   // ---- projects ---------------------------------------------------------------------------
   app.get('/api/projects', async (c) => c.json(await store.list()))
+
+  /** The letters of a piece as a new typeface: it must pass the fitness report, and the piece is only read. */
+  app.post('/api/projects/from-piece', async (c) => {
+    const { family, composition } = await body<{ family?: string; composition?: unknown }>(c)
+    const name = Family.safeParse(family?.trim()), piece = checkComposition(composition)
+    if (!name.success) throw badRequest(`family: ${z.prettifyError(name.error)}`)
+    const report = fitness(piece)
+    if (typeof report === 'string') throw new HttpError(422, report)
+    if (report.verdict === 'no') throw new HttpError(422, `Todavía no: ${report.checks.filter((k) => k.status === 'falla').map((k) => k.detail).join(' ')}`)
+    return c.json(await store.create(name.data, undefined, (id, fam) => fromPiece(piece, id, fam) as Project, `Nacida de la pieza «${piece.name}»`), 201)
+  })
 
   app.post('/api/projects', async (c) => {
     const { family, id } = await body<{ family?: string; id?: string }>(c)

@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { projectToIR, type FontIR, type Project } from '@lab/engine'
+import { owedChars, projectToIR, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
 import type { Store } from './store'
@@ -137,6 +137,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const metrics = async (path: string) => (await worker.request<{ fonts: FontMetrics[] }>('metrics', { paths: [path], chars: CHARS })).fonts[0]
 
   const build = async (p: Project): Promise<Release> => {
+    const owed = owedChars(p)
+    if (owed.length) throw new HttpError(409, `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`)
     const outDir = join(store.dir(p.id), 'build')
     await rm(outDir, { recursive: true, force: true })
     const ir = projectToIR(p)

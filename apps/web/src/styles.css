@@ -566,3 +566,6 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .fit-shapes figure { text-align: center; }
 .fit-shapes svg { display: block; width: 44px; height: 44px; }
 .fit-shapes path { fill-opacity: 0.55; }
+.fit-promote { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); background: var(--raised); }
+.fit-promote p { grid-column: 1 / -1; margin: 0; }
+.fit-error { color: var(--red); }

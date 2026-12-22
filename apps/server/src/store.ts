@@ -46,13 +46,13 @@ export const createStore = (root: string, bus?: Bus) => {
     return p
   }
 
-  const create = async (family: string, id?: string) => {
+  const create = async (family: string, id?: string, make: (id: string, family: string) => Project = newProject, message = 'Created') => {
     const base = id ?? slug(family)
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const taken = new Set((await readdir(root).catch(() => [] as string[])))
     const free = taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base}-${i + 2}`).find((x) => !taken.has(x))! : base
     await mkdir(join(dir(free), 'history'), { recursive: true })
-    return write(newProject(free, family), { author: 'designer', message: 'Created' })
+    return write(make(free, family), { author: 'designer', message })
   }
 
   /** Apply `fn` to the latest project and store it as a new rev (no conflict check: used by accept/restore/auto). */

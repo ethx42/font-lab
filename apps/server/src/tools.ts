@@ -111,9 +111,9 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
   const lock = new Set(o.lock ?? [])
   const sets = Array.from({ length: o.n }, (_, i) => {
     const rnd = mulberry32(seed + i * 7919)
-    const params = { ...base } as Record<string, number | string>
+    const params = { ...base } as unknown as Record<string, number | string>
     for (const s of PARAM_SPECS) {
-      if (lock.has(s.key) || !paramApplies(p.library, params as Params, s.key)) continue
+      if (lock.has(s.key) || !paramApplies(p.library, params as unknown as Params, s.key)) continue
       const b = bias[s.key]
       if (s.options) {
         const flip = typeof b === 'string' ? (b !== base[s.key] ? 0.6 : 0) : o.spread * 0.3
@@ -128,7 +128,7 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
     // most significant first: option flips, then the largest moves relative to each range
     const weight = (s: (typeof PARAM_SPECS)[number]) => (s.options ? 2 : Math.abs((params[s.key] as number) - (base[s.key] as number)) / (s.max! - s.min!))
     const changed = Object.fromEntries(PARAM_SPECS.filter((s) => params[s.key] !== base[s.key]).sort((a, b) => weight(b) - weight(a)).map((s) => [s.key, params[s.key]]))
-    return { id: `v${i + 1}`, params: params as Params, changed }
+    return { id: `v${i + 1}`, params: params as unknown as Params, changed }
   })
   return { seed, master: masterOf(p, o.master).id, bias, sets }
 }
