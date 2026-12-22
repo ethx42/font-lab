@@ -22,6 +22,7 @@ import { Rhythm } from './modes/Rhythm'
 import { Variations } from './modes/Variations'
 import { Lettering } from './modes/Lettering'
 import { LetteringInspector } from './components/LetteringInspector'
+import { startJudge } from './lib/judge'
 import { saveLettering, startLetteringAutosave, useLettering } from './lib/lettering'
 
 import { acceptProposal } from './lib/actions'
@@ -107,7 +108,7 @@ export const App = () => {
   }, [theme])
   useEffect(() => {
     applyUrlToStore()
-    const stops = [startPersistence(), startPreview(), startLetteringAutosave()]
+    const stops = [startPersistence(), startPreview(), startLetteringAutosave(), startJudge()]
     void boot()
     return () => stops.forEach((f) => f())
   }, [])

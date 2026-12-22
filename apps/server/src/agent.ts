@@ -18,12 +18,12 @@ export const ROLES = {
   'art-director': {
     label: 'Director de arte',
     mission: 'Translate the brief into the family DNA. Read the brief (set it if the goal provides one), study the current renders, then propose master params that express the brief, judged on the control glyphs (n o H O a e). Propose per master; keep weight progression light → bold coherent.',
-    tools: [...READ, 'set_brief', 'propose_params', 'generate_variations'],
+    tools: [...READ, 'set_brief', 'propose_params', 'generate_variations', 'run_checks'],
   },
   explorer: {
     label: 'Explorador',
     mission: 'Explore the design space around the current direction. Generate variations, compare them visually against the current master and the brief, and propose the one or two strongest directions (adopt via propose_params, explaining what the contact sheet showed).',
-    tools: [...READ, 'generate_variations', 'propose_params'],
+    tools: [...READ, 'generate_variations', 'propose_params', 'run_checks'],
   },
   drafter: {
     label: 'Dibujante',

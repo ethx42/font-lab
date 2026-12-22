@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import '@lab/lettering/src/libraries'
 import { STARTS } from '@lab/lettering/src/starts'
-import { accept, canAccept, isAccepted, openLetters, unaccept } from './accepted'
+import { accept, canAccept, isAccepted, openLetters, unaccept, wanted } from './accepted'
 import { FONT_ROOT, fontBreed } from './breed-font'
 import { breedLitter } from './breed'
 import { runChecks } from './checks'
@@ -75,7 +75,7 @@ describe('what a change did', () => {
     expect(ids(found, 'worse')).toEqual(expect.arrayContaining(['alike:rli/rti', 'alike:I/T', 'alike:l/t']))
     // worse first, and each letter named once with the one that changed
     expect(found.map((f) => f.change)).toEqual([...found.map((f) => f.change)].sort().reverse())
-    expect(found.find((f) => f.id === 'alike:I/T')).toMatchObject({ letters: ['I', 'T'], glyphs: ['I'], text: 'La I y la T se parecen más que antes a 10 px en Regular.' })
+    expect(found.find((f) => f.id === 'alike:I/T')).toMatchObject({ letters: ['I', 'T'], glyphs: ['I'], text: 'La I y la T se parecen más a 10 px en Regular.' })
   })
 
   test('undone, the same things turn round', () => {
@@ -132,6 +132,9 @@ describe('lo quiero así', () => {
     expect(isAccepted(p, { ...bad, to: bad.to + 0.05 })).toBe(false)
     expect(isAccepted(repaired, bad)).toBe(false)
     expect(unaccept(p, bad)).toEqual(repaired)
+    // months later, with nothing changed since, it can still be read and taken back
+    expect(wanted(p)).toMatchObject([{ id: 'alike:I/T', letters: ['I', 'T'], text: 'La I y la T se parecen.' }])
+    expect(unaccept(p, wanted(p)[0])).toEqual(repaired)
   })
   test('a check is accepted by letters: a new one with the same trouble comes back', () => {
     const c = runChecks(lab).find((x) => x.id === 'spacing.negative')!, p = accept(lab, c)

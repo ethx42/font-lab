@@ -5,7 +5,9 @@ import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } fro
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
+import { useComparison } from '../lib/judge'
 import { DrawnLetters } from './DrawnLetters'
+import { Effects } from './Judge'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -47,7 +49,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
   const [busy, setBusy] = useState(false)
   const next = useMemo(() => (pr.status === 'pending' ? proposedProject(project, pr) : null), [project, pr])
   const changes = useMemo(() => next && diffProjects(project, next), [project, next])
-  const pending = pr.status === 'pending'
+  const pending = pr.status === 'pending', effects = useComparison(next && project, next)
   const readOnly = useStore((s) => s.readOnly)
   const act = (fn: () => Promise<void>) => async () => (setBusy(true), await fn(), setBusy(false))
   return (
@@ -68,6 +70,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
           {(changes?.length ?? 0) > 8 && <span className="muted">y {changes!.length - 8} cambios más</span>}
         </div>
       )}
+      {next && <Effects answer={effects} project={next} proposal={pr.id} />}
       {pending && (
         <div className="prop-actions">
           <button className="btn sm" aria-pressed={previewing} disabled={changes === null} onClick={() => useStore.setState({ previewProposal: previewing ? null : pr.id })}><Ic.Eye /> {previewing ? 'Salir' : 'Ver en lienzo'}</button>

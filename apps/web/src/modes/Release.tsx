@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
-import { allDefs, defsOf, isEmptyDrawing, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
+import { useEffect, useState } from 'react'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJob, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
 import { leftOut } from '../lib/leftout'
 import * as Ic from '../components/Icons'
 import { goToPair, usePair } from '../components/Italic'
+import { Review } from '../components/Review'
 import { loadTrash } from '../components/Trash'
 import { titleOf } from '../lib/pair'
 
@@ -92,34 +92,6 @@ const LeftOut = ({ chars }: { chars: string[] }) => {
   )
 }
 
-const Readiness = () => {
-  const p = useStore((s) => s.project)
-  const checks = useMemo(() => {
-    const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
-    const defs = defsOf(p)
-    const wanted = CHARSETS[p.charset as keyof typeof CHARSETS]
-    const total = outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
-    return [
-      p.blank ? { ok: inked(defs) > 0, label: `Letras: ${inked(defs)} de ${allDefs(p).filter((d) => d.name !== '.notdef' && d.category !== 'space').length}. Sale lo que hay dibujado o conservado` } : { ok: defs.length >= total, label: `Glifos: ${defs.length} de ${total} del juego «${p.charset}»` },
-      { ok: !!p.meta.family.trim(), label: `Familia: ${p.meta.family || 'sin nombre'}` },
-      { ok: p.meta.license !== 'All rights reserved' && !!p.meta.licenseUrl, label: `Licencia: ${p.meta.license}${p.meta.licenseUrl ? '' : ' (falta URL)'}` },
-      { ok: /^[A-Z0-9]{4}$/.test(p.meta.vendor) && p.meta.vendor !== 'NONE', label: `Vendor ID: ${p.meta.vendor}` },
-      { ok: /^\d+\.\d{3}$/.test(p.meta.version), label: `Versión: ${p.meta.version}` },
-      { ok: !!p.meta.designer, label: `Diseño: ${p.meta.designer || 'sin autor'}` },
-    ]
-  }, [p.charset, p.library, p.meta, p.blank, p.extra, p.glyphEdits])
-  return (
-    <div>
-      {checks.map((c) => (
-        <div className="check" key={c.label}>
-          <span className={`dot ${c.ok ? 'cyan' : 'yellow'}`} />
-          <span>{c.label}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /** What goes out with this family: its other half, or the way to get one. */
 const Pair = () => {
   const pair = usePair(), editable = useStore((s) => s.server === 'online' && !s.readOnly)
@@ -143,7 +115,6 @@ export default function Release() {
   const server = useStore((s) => s.server)
   const rev = useStore((s) => s.serverRev)
   const dirty = useStore((s) => s.dirty)
-  const id = useStore((s) => s.project.id)
   const readOnly = useStore((s) => s.readOnly)
   const online = server === 'online' && !readOnly
   const [qaRole, setQaRole] = useState<string>()
@@ -159,9 +130,11 @@ export default function Release() {
     <div className="scroll stage-pad" style={{ background: 'var(--app)' }}>
       {readOnly && <p className="muted" style={{ marginTop: 0 }}>Solo lectura — demo pública: QA y release están desactivados en este servidor.</p>}
       {server !== 'online' && (
-        <p className="muted" style={{ marginTop: 0 }}>QA y release compilan en el servidor. Arráncalo con <span className="code">bun run dev</span>; mientras tanto puedes revisar la lista de preparación.</p>
+        <p className="muted" style={{ marginTop: 0 }}>QA y release compilan en el servidor. Arráncalo con <span className="code">bun run dev</span>; mientras tanto la revisión sí funciona.</p>
       )}
       <div className="rel-grid">
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignContent: 'start' }}>
+        <Review />
         <section className="card">
           <div className="card-h">
             <span className="grow">Control de calidad</span>
@@ -187,6 +160,7 @@ export default function Release() {
             )}
           </div>
         </section>
+        </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignContent: 'start' }}>
           <section className="card">
             <div className="card-h">
@@ -222,10 +196,6 @@ export default function Release() {
             </div>
           </section>
           <Pair />
-          <section className="card">
-            <div className="card-h"><span className="grow">Preparación</span><span className="muted" style={{ fontWeight: 400 }}>{id}</span></div>
-            <div className="card-b"><Readiness /></div>
-          </section>
         </div>
       </div>
     </div>

@@ -6,6 +6,8 @@ import { glyphDef, hasInk, type FontView, type RGlyph } from '../lib/engine'
 import { gradeOf } from '../lib/letter'
 import { GlyphShape } from './EngineText'
 import { openAddGlyph } from './AddGlyph'
+import { Notice, NoticeCount } from './Judge'
+import { useMarked } from '../lib/judge'
 import * as Ic from './Icons'
 
 export const CATEGORY_LABEL: Record<GlyphCategory, string> = {
@@ -40,13 +42,14 @@ export const describe = (name: string, p: Project, here: boolean) => {
   return [name, u != null && `U+${u.toString(16).toUpperCase().padStart(4, '0')}`, here ? e && MARK[gradeOf(e)] : 'sin dibujar'].filter(Boolean).join(' · ')
 }
 
-type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit }
-const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit }: CellProps) {
+type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit; notice?: string }
+const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit, notice }: CellProps) {
   const cell = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (current) cell.current?.scrollIntoView({ block: 'nearest' }) }, [current])
   return (
-    <button ref={cell} className="gcell" aria-current={current} data-ghost={ghost} title={title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })}>
+    <button ref={cell} className="gcell" aria-current={current} data-ghost={ghost} title={notice ? `${title}\n${notice}` : title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })}>
       <Mark edit={edit} />
+      <Notice says={notice} />
       <GlyphShape g={g} asc={asc} desc={desc} />
       <span className="gname">{name}</span>
     </button>
@@ -95,7 +98,9 @@ const Rail = memo(function Rail({ font }: { font: FontView }) {
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState<Record<string, boolean>>({})
   // which glyphs there are does not depend on how they are drawn: a drag keeps the list
-  const groups = useMemo(() => groupGlyphs(font, q), [font.names, q]) // eslint-disable-line react-hooks/exhaustive-deps
+  const every = useMemo(() => groupGlyphs(font, q), [font.names, q]) // eslint-disable-line react-hooks/exhaustive-deps
+  const marked = useMarked(), [only, setOnly] = useState(false)
+  const groups = useMemo(() => (only && marked.size ? every.map((g) => ({ ...g, names: g.names.filter((n) => marked.has(n)) })).filter((g) => g.names.length) : every), [every, only, marked])
   const glyphNames = useMemo(() => font.names.filter((n) => n !== '.notdef' && glyphDef(n, font.project)?.category !== 'space'), [font.names]) // eslint-disable-line react-hooks/exhaustive-deps
   const total = glyphNames.length
   const blank = !!font.project.blank, counted = useDrawn(font, glyphNames), drawn = blank ? glyphNames.filter(font.has).length : counted
@@ -125,6 +130,7 @@ const Rail = memo(function Rail({ font }: { font: FontView }) {
       <div className="cov" title={blank ? 'Letras que ya están en la fuente: dibujadas o conservadas' : 'Glifos con contorno sobre el total del juego de caracteres'}>
         {drawn === null ? <span className="skel" style={{ width: 96, height: 10 }} /> : <span>{blank ? `${drawn} de ${total}` : `${drawn}/${total} dibujados`}</span>}
         <span className="meter"><i style={{ width: `${total && drawn ? (drawn / total) * 100 : 0}%` }} /></span>
+        <NoticeCount only={only} onOnly={setOnly} />
       </div>
       <div className="scroll">
         {groups.map(({ cat, names }) => (
@@ -135,7 +141,7 @@ const Rail = memo(function Rail({ font }: { font: FontView }) {
             </button>
             {!closed[cat] && (
               <div className="glyph-list">
-                {names.map((n) => (real(i++, n) ? <Cell key={n} g={font.glyph(n) ?? font.guide(n)} name={n} title={describe(n, font.project, font.has(n))} asc={font.metrics.asc} desc={font.metrics.desc} ghost={!font.has(n)} current={n === glyph} edit={font.project.glyphEdits[n]} /> : <CellSkel key={n} />))}
+                {names.map((n) => (real(i++, n) ? <Cell key={n} g={font.glyph(n) ?? font.guide(n)} name={n} title={describe(n, font.project, font.has(n))} asc={font.metrics.asc} desc={font.metrics.desc} ghost={!font.has(n)} current={n === glyph} edit={font.project.glyphEdits[n]} notice={marked.get(n)} /> : <CellSkel key={n} />))}
               </div>
             )}
           </section>

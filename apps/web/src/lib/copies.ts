@@ -1,7 +1,7 @@
 import type { Project } from '@lab/engine'
 import { type Snapshot, ls } from './store'
 
-/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen. */
+/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `ref/<project>` the state its changes are compared with. */
 export type Pending = { at: number; project: Project }
 export const windowId = Math.random().toString(36).slice(2, 10)
 const LOCK = 'fontlab:ventana:', SNAPSHOTS = 20
@@ -59,7 +59,7 @@ export const keepLocal = async (project: Project) => {
   return ok
 }
 export const localOf = async (id: string) => ((await disk.get(`local/${id}`).catch(() => null)) ?? ls.get<Project | null>(`fontlab:project:${id}`, null)) as Project | null
-export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.drop(`local/${id}`)))
+export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.drop(`local/${id}`)), quiet(disk.drop(`ref/${id}`)))
 
 export const keepPending = (project: Project) => did(disk.put(`open/${project.id}/${windowId}`, { at: Date.now(), project } satisfies Pending))
 export const dropPending = (id: string, of = windowId) => disk.drop(`open/${id}/${of}`).catch(() => {})

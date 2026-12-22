@@ -211,9 +211,9 @@ export const readFont = (p: Project, like?: Reading): Reading => {
 }
 export type Reading = { project: Project; exam: Exam; ground: () => string; views: () => View[] }
 
-const nameOf = (t: string) => (t.length > 1 ? `«${t}»` : /\d/.test(t) ? `el ${t}` : `la ${t}`)
-const sentence = (t: string) => t[0].toUpperCase() + t.slice(1)
-const and = (a: string, b: string) => `${a} ${/^«?i/i.test(b) ? 'e' : 'y'} ${b}`
+export const nameOf = (t: string) => (t.length > 1 ? `«${t}»` : /\d/.test(t) ? `el ${t}` : `la ${t}`)
+export const sentence = (t: string) => t[0].toUpperCase() + t.slice(1)
+export const and = (a: string, b: string) => `${a} ${/^«?i/i.test(b) ? 'e' : 'y'} ${b}`
 
 type Seen = Omit<Finding, 'text'> & { say: (where: string) => string }
 
@@ -238,7 +238,7 @@ const likeness = (a: View, b: View, changed: Set<string>): Seen[] => {
     if (Math.max(best.from, best.to) < NOTICE.near || (!KNOWN.has(`${x} ${y}`) && (dir > 0 ? b : a).alike(x, y, CLEAR, ROOM) < NOTICE.sharp)) return []
     const worse = dir > 0
     if (worse && b.alike(x, y, best.size, ROOM) - a.alike(x, y, best.size, ROOM) < NOTICE.rise / 2) return []
-    return [{ id: `alike:${x}/${y}`, kind: 'alike', change: worse ? 'worse' : 'better', letters: [x, y], glyphs: [], master: b.master.id, size: best.size, from: best.from, to: best.to, say: (where) => `${sentence(and(nameOf(x), nameOf(y)))} se parecen ${worse ? 'más' : 'menos'} que antes${where}.` }]
+    return [{ id: `alike:${x}/${y}`, kind: 'alike', change: worse ? 'worse' : 'better', letters: [x, y], glyphs: [], master: b.master.id, size: best.size, from: best.from, to: best.to, say: (where) => `${sentence(and(nameOf(x), nameOf(y)))} se parecen ${worse ? 'más' : 'menos'}${where}.` }]
   })
 }
 
@@ -302,12 +302,12 @@ const family = (x: Reading, y: Reading, reads: boolean): Seen[] => {
 }
 
 /** More than this many letters of one kind and the change is the family's, not theirs: it is said once, with the worst of them. */
-const MANY = 8
+const MANY: Partial<Record<FindingKind, number>> = { alike: 8, counter: 4, colour: 4 }
 const gather = (fs: Finding[]): Finding[] => {
-  if (fs.length <= MANY) return fs
-  const { kind, change, master } = fs[0], worse = change === 'worse', top = fs.slice(0, 3), names = top.map((f) => (f.letters.length > 1 ? and(...(f.letters.map((l) => (l.length > 1 ? `«${l}»` : l)) as [string, string])) : f.letters[0]))
-  const what = kind === 'alike' ? `${fs.length} pares de letras se parecen ${worse ? 'más' : 'menos'} que antes` : kind === 'counter' ? `Se ${worse ? 'cierran' : 'abren'} los huecos de ${fs.length} letras` : `${fs.length} minúsculas ${worse ? 'se apartan del' : 'se acercan al'} gris de las demás`
-  return [{ id: `${kind}:familia`, kind, change, master, letters: [], glyphs: [...new Set(top.flatMap((f) => f.glyphs))], from: 0, to: fs.length, text: `${what}. ${worse ? 'Las que más' : 'Sobre todo'}: ${names.join('; ')}.` }]
+  if (!fs.length || fs.length <= (MANY[fs[0].kind] ?? Infinity)) return fs
+  const { kind, change, master } = fs[0], worse = change === 'worse', top = fs.slice(0, 3), names = top.map((f) => f.letters.join('/'))
+  const what = kind === 'alike' ? `${fs.length} pares de letras se parecen ${worse ? 'más' : 'menos'}` : kind === 'counter' ? `Se ${worse ? 'cierran' : 'abren'} los huecos de ${fs.length} letras` : `${fs.length} minúsculas ${worse ? 'se apartan del' : 'se acercan al'} gris de las demás`
+  return [{ id: `${kind}:familia`, kind, change, master, letters: [], glyphs: [...new Set(top.flatMap((f) => f.glyphs))], from: 0, to: fs.length, text: `${what}. ${worse ? 'Las que más' : 'Sobre todo'}: ${names.join(', ')}.` }]
 }
 
 const KINDS: FindingKind[] = ['broken', 'alike', 'counter', 'colour', 'uneven', 'step']

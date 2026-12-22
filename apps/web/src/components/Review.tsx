@@ -1,0 +1,101 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { allDefs, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
+import { useStore } from '../lib/store'
+import { glyphDef } from '../lib/engine'
+import { retry, useChecks, useFindings, useJudge, wantIt, watchIt } from '../lib/judge'
+import { Against, Failed, goToLetter, Letters, Triangle } from './Judge'
+
+type Level = 'error' | 'warn' | 'info' | 'ok'
+type Item = { key: string; level: Level; title: string; detail?: string; fix?: string; letters?: string[]; about?: Finding | Check }
+
+/** What the file needs besides its letters, and what is already in order. */
+const readiness = (p: Project): Item[] => {
+  const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
+  const defs = defsOf(p), wanted = CHARSETS[p.charset as keyof typeof CHARSETS], owed = p.blank ? 0 : owedChars(p).length
+  const total = outerLibrary(p.library) ? defs.length + owed : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
+  const say = (key: string, ok: boolean, title: string, detail: string, level: Level = 'warn'): Item => ({ key, level: ok ? 'ok' : level, title, ...(!ok && { detail }) })
+  const inPanel = 'en «Familia y metadatos», en el inspector.', { family, license, licenseUrl, vendor, version, designer } = p.meta
+  return [
+    p.blank ? say('glifos', inked(defs) > 0, `Letras: ${inked(defs)} de ${allDefs(p).filter((d) => d.name !== '.notdef' && d.category !== 'space').length}. Sale lo que hay dibujado o conservado`, 'Todavía no hay ninguna letra: dibuja la primera o consérvala desde Glifos.', 'error')
+      : say('glifos', defs.length >= total, `Glifos: ${defs.length} de ${total} del juego «${p.charset}»`, 'Hasta que esté el juego completo no se puede generar el release.', owed ? 'error' : 'warn'),
+    say('familia', !!family.trim(), `Familia: ${family || 'sin nombre'}`, `Ponle nombre ${inPanel}`, 'error'),
+    say('licencia', license !== 'All rights reserved' && !!licenseUrl, `Licencia: ${license}${licenseUrl ? '' : ' (falta URL)'}`, `Elige licencia y pon su URL ${inPanel}`),
+    say('vendor', /^[A-Z0-9]{4}$/.test(vendor) && vendor !== 'NONE', `Vendor ID: ${vendor}`, `Cuatro letras que te identifican como autor, ${inPanel}`),
+    say('version', /^\d+\.\d{3}$/.test(version), `Versión: ${version}`, `Con el formato 1.000, ${inPanel}`),
+    say('autor', !!designer, `Diseño: ${designer || 'sin autor'}`, `Firma la fuente ${inPanel}`),
+  ]
+}
+
+const CHIPS = 18
+/** The letters a notice is about; each one opens. */
+const Chips = ({ names }: { names: string[] }) => {
+  const [all, setAll] = useState(false), project = useStore((s) => s.project)
+  if (!names.length) return null
+  return (
+    <div className="chips">
+      {(all ? names : names.slice(0, CHIPS)).map((n) => { const u = glyphDef(n, project)?.unicode; return <button key={n} className="btn sm" onClick={() => goToLetter(n)} title={`Abrir «${n}»`}>{u != null && u > 0x20 ? String.fromCodePoint(u) : n}</button> })}
+      {!all && names.length > CHIPS && <button className="btn sm ghost" onClick={() => setAll(true)}>y {names.length - CHIPS} más</button>}
+    </div>
+  )
+}
+
+const Accept = ({ x }: { x: Finding | Check }) => <button className="btn sm ghost" onClick={() => wantIt(x)} title="Deja de avisar. Queda en «Lo quieres así»; vuelve solo si empeora">Lo quiero así</button>
+
+const Row = ({ it, kept }: { it: Item; kept?: boolean }) => {
+  const project = useStore((s) => s.project), { about } = it
+  const act = about && (kept ? <button className="btn sm ghost" onClick={() => watchIt(about)}>Volver a avisar</button> : (it.level === 'warn' || it.level === 'error') && canAccept(about) ? <Accept x={about} /> : null)
+  if (about && 'kind' in about)
+    return (
+      <div className="issue change" data-tone={about.change}>
+        <Letters f={about} project={project} scope="rel" size={26} />
+        <div className="grow">{!kept && about.change === 'worse' && <Triangle />}{it.title}{!about.letters.length && <Chips names={about.glyphs} />}</div>
+        {act}
+      </div>
+    )
+  if (!it.detail && !it.letters?.length) return <div className="issue">{it.title}</div>
+  return (
+    <details className="issue" open={it.level === 'error'}>
+      <summary><span className="grow">{it.title}</span>{!!it.letters?.length && <span className="muted tnum">{it.letters.length} {it.letters.length === 1 ? 'letra' : 'letras'}</span>}</summary>
+      {it.detail && <p className="muted">{it.detail}</p>}
+      <Chips names={it.letters ?? []} />
+      {(it.fix || act) && <div className="fix-row">{it.fix && <span className="grow">{it.fix}</span>}{act}</div>}
+    </details>
+  )
+}
+
+const Section = ({ title, tone, items, folded, kept, children }: { title: string; tone: string; items: Item[]; folded?: boolean; kept?: boolean; children?: ReactNode }) => {
+  if (!items.length && !children) return null
+  const rows = <>{items.map((it) => <Row key={it.key} it={it} kept={kept} />)}{children}</>, head = <><span className={`sev ${tone}`}>{items.length}</span> <b>{title}</b></>
+  return folded ? <details className="review-g"><summary>{head}</summary>{rows}</details> : <section className="review-g"><h3>{head}</h3>{rows}</section>
+}
+
+/** Everything that stands between the font and its release, in one list: the lab checks, the file's data and what the last changes made worse. */
+export const Review = () => {
+  const project = useStore((s) => s.gestureStart ?? s.project), checks = useChecks(project), { worse, better, kept } = useFindings(), judging = useJudge((s) => s.status), work = useJudge((s) => s.about === 'work')
+  const items = useMemo(() => {
+    const found = checks?.status === 'ready' ? checks.value : [], quiet = found.filter((c) => c.severity !== 'info' && openLetters(project, c) === null)
+    const ofCheck = (c: Check): Item => ({ key: c.id + c.title, level: c.severity, title: c.title, detail: c.detail, fix: c.fix, letters: quiet.includes(c) ? c.glyphs : openLetters(project, c) ?? [], about: c })
+    const ofFinding = (f: Finding): Item => ({ key: f.id, level: f.kind === 'broken' && f.change === 'worse' ? 'error' : f.change === 'worse' ? 'warn' : 'ok', title: f.text, about: f })
+    // the check says which characters are missing: its line replaces the bare count
+    const ready = readiness(project).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
+    const changes = work ? worse.map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
+    return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).filter((f) => !(work && [...kept, ...worse].some((k) => k.id === f.id))).map(ofFinding), ...quiet.map(ofCheck)], changes: changes.length + (work ? better.length : 0) }
+  }, [project, checks, worse, better, kept, work])
+  const blocks = items.of('error'), warns = items.of('warn'), busy = checks?.status === 'busy'
+  return (
+    <section className="card review" aria-busy={busy || judging === 'busy'}>
+      <div className="card-h"><span className="grow">Revisión</span><span className="muted" role="status" style={{ fontWeight: 400 }}>{busy ? 'Revisando…' : checks?.status === 'error' ? 'Sin terminar' : blocks.length ? 'No está lista para publicar' : warns.length ? `${warns.length} por revisar` : 'Sin avisos'}</span></div>
+      <div className="card-b">
+        <Section title="Impide publicar" tone="fail" items={blocks}>
+          {checks?.status === 'error' && <div className="issue judge-failed" role="alert">No se pudo revisar la fuente: esta lista no está completa. <button className="btn sm" onClick={retry}>Reintentar</button></div>}
+        </Section>
+        {busy && <div className="review-skel" aria-label="Revisando la fuente">{[78, 64, 70].map((w) => <span key={w} className="skel" style={{ width: `${w}%`, height: 14 }} />)}</div>}
+        <Section title="Conviene revisar" tone="warn" items={warns} />
+        <Section title="Lo quieres así" tone="info" items={items.quiet} folded kept />
+        <Section title="Para saber" tone="info" items={items.of('info')} folded />
+        <Section title="En orden" tone="pass" items={items.of('ok')} folded />
+        {judging === 'error' ? <Failed /> : items.changes > 0 || items.quiet.length > 0 ? <Against /> : null}
+      </div>
+    </section>
+  )
+}

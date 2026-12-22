@@ -24,7 +24,7 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 2. **Look:** `render_specimen` with text that exercises the question (`nnonoo HHOHOO` for rhythm, `nnXnn ooXoo` for one glyph in context, real words for colour), or `generate_variations` for a contact sheet.
 3. **Critique:** say what you see: stroke contrast, counters, overshoot, spacing, weight progression across masters. Tie it to the brief.
 4. **Propose:** one change per proposal, with a rationale that cites the render.
-5. **Verify:** `render_specimen {"proposalId": "…"}` and check the proposal does what you intended. If it doesn't, say so.
+5. **Verify:** `render_specimen {"proposalId": "…"}` and check the proposal does what you intended. Then `run_checks {"proposalId": "…"}` lists what it makes worse and better, in the words the designer reads on its card. If either says otherwise than you meant, say so.
 6. **Report:** what you looked at, what you saw, the proposal ids, and what the designer should check. Answer in the user's language.
 
 ### Drawing a letter
@@ -46,8 +46,8 @@ The in-app agent gives each role only the tools of its stage. Through MCP you se
 
 | Role | Mission | Tools | Designer gate |
 |---|---|---|---|
-| Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and the control glyphs |
-| Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params` | picks or crosses |
+| Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations`, `run_checks` | approves the DNA and the control glyphs |
+| Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params`, `run_checks` | picks or crosses |
 | Drafter | Per-glyph optical corrections; draws a letter or an alternate when the knobs cannot | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `solve_spacing`, `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer | Metadata, OpenType features, release build | `set_meta`, `set_features`, `build_release` | none |
@@ -80,6 +80,7 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - The tool contracts live in `apps/server/src/specs.ts` (lettering: `apps/server/src/lettering/specs.ts`) and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
 - A new lettering species is its own module plus one entry in `packages/lettering/src/species/index.ts` (how it draws, its forms, its knobs, how it breeds) and one in `species/manifest.ts` (its `source` and document section). A new finish is its kind in `FinishSchema`, an entry in `finishes.ts` and a painter in `render.ts` and `pdf.ts`; TypeScript lists what is missing. Then describe either in `apps/server/src/lettering/specs.ts` for the agents.
 - A species that can be a typeface also registers a glyph library with the engine (`registerLibrary`, see `packages/lettering/src/liquid/library.ts`). The project stores knobs and a seed; `POST /api/projects/from-piece` creates it once the fitness report passes, and Release refuses a family that owes characters. Anything that draws such a project must import it, the drawing process included (`apps/server/src/ir.cli.ts`). `packages/lettering/src/libraries.ts` imports them all. Osario (`packages/lettering/src/osario`) is a library with no pieces behind it: it dresses the engine's skeletons as pierced bone, its knobs are the DNA's own, and it is one of the starting points.
+- What a change makes better or worse has one source, `packages/engine/src/judge.ts`: the Criadero (`verdict`), the dashboard and `run_checks` (`judge`) read the same exam and limits, and the sentences are written there. It compares shapes: say "se parecen más", never that a font reads better. Move a threshold only after `bun scripts/juez.ts` (small random changes; hardly any should raise a notice) and a look at its sheets.
 - Lettering geometry and rendering live in `packages/lettering` (pure TS, no DOM; design: `docs/superpowers/specs/2026-12-20-lettering-design.md`). Only `engine-adapter.ts` imports `@lab/engine`.
 - Secrets live only in the repo's `.env` (see `.env.example`). Never export provider keys globally, and never commit `.env`.
 - Generated output (`out/`, `projects/*/build/`) is not versioned.
