@@ -128,7 +128,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
     const e = p.glyphEdits[name]
     if (e?.nudges?.length || e?.retouch) return { ...knob('ya tiene correcciones tuyas sobre las perillas'), deltas: undefined }
     // its own numbers stay; what it says nothing about follows the drawn capitals
-    if (e?.paramDeltas) { const all = { ...deltas, ...e.paramDeltas }; return { ...knob('conserva sus correcciones sobre las perillas'), deltas: Object.keys(all).length > Object.keys(e.paramDeltas).length ? all : undefined } }
+    if (e?.paramDeltas) { const more = Object.entries(deltas ?? {}).filter(([k]) => !(k in e.paramDeltas!)); return { ...knob('conserva sus correcciones sobre las perillas'), deltas: more.length ? (Object.fromEntries(more) as Deltas) : undefined } }
     const twin = TURNED[name], pair = twin && drawn.has(twin) && !(slabs && twin.length === 1) ? all(twin) : null
     const build = (from: string[], why: string, per: Letter[] | string): CompletedLetter | string => {
       if (typeof per === 'string') return per

@@ -50,8 +50,11 @@ test('the narrower H of the start still follows drawn capitals when the alphabet
   const p = STARTS.find((s) => s.id === 'romana')!.make('x', 'X'), heavy = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, weight: m.params.weight * 1.7, width: m.params.width * 0.7 } })) }
   const drawn = (n: string) => [n, { drawing: outlineOf(n < 'a' ? heavy : p, n) }]
   const q = { ...p, glyphEdits: { ...p.glyphEdits, ...Object.fromEntries(['n', 'o', 'a', 'O', 'E', 'D'].map(drawn)) } }
-  const done = applyCompletion(q, completeFrom(q)), H = done.glyphEdits.H.paramDeltas!, N = done.glyphEdits.N.paramDeltas!
+  const c = completeFrom(q), done = applyCompletion(q, c), H = done.glyphEdits.H.paramDeltas!, N = done.glyphEdits.N.paramDeltas!
   expect(N.weight).toBeGreaterThan(20)
   expect(H).toEqual({ ...N, width: -0.05 })
   expect(applyCompletion(done, completeFrom(done)).glyphEdits.H.paramDeltas).toEqual(H)
+  // its width put back to zero before accepting stays there
+  const reset = { ...q, glyphEdits: { ...q.glyphEdits, H: {} } }, { width: _, ...rest } = H
+  expect(applyCompletion(reset, c).glyphEdits.H.paramDeltas).toEqual(rest)
 })
