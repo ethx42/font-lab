@@ -116,6 +116,12 @@ test('the request log: a failure is one error line with its fields, a superseded
   expect(said('error')).toEqual([expect.stringMatching(/^\[font-lab\] request failed: PUT \/api\/projects\/espina\/lettering\/naswa status=500 ms=\d+ attempt=2 id=espina\/naswa$/)])
 
   log.error.mockClear()
+  await api.lettering.put('espina', { ...piece, name: 'na\nswa\u001b[31m' }, 'Editar').catch(() => {})
+  expect(said('error')).toHaveLength(1)
+  expect(said('error')[0]).not.toMatch(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/)
+  expect(said('error')[0]).toContain('id=espina/na%0Aswa%1B[31m')
+
+  log.error.mockClear()
   const ctrl = new AbortController()
   globalThis.fetch = (async (_: unknown, init?: RequestInit) => aborted(init?.signal ?? undefined)) as unknown as typeof fetch
   const pending = api.lettering.list('espina', ctrl.signal).catch(() => {})

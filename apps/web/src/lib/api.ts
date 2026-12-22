@@ -41,8 +41,11 @@ const subject = (path: string) => {
   return piece && piece !== 'render' && piece !== 'proposals' ? `${decodeURIComponent(project)}/${piece}` : decodeURIComponent(project)
 }
 
+// ids come decoded from the path: control characters escaped and the length capped, so one request is one plain line
+const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, encodeURIComponent).slice(0, 200)
+
 export const logApi = (level: 'error' | 'warn' | 'debug', what: string, f: LogFields) =>
-  console[level](`[font-lab] ${what}: ${f.method} ${f.path} status=${f.status} ms=${Math.round(f.ms)} attempt=${f.attempt ?? 1} id=${f.id ?? subject(f.path) ?? '-'}`)
+  console[level](`[font-lab] ${what}: ${logSafe(f.method)} ${logSafe(f.path)} status=${f.status} ms=${Math.round(f.ms)} attempt=${f.attempt ?? 1} id=${logSafe(f.id ?? subject(f.path) ?? '-')}`)
 
 /** Times one request: failures at error, a 409 (the caller decides) or a slow answer at warn, a superseded one at debug. */
 const logged = async <T>(method: string, path: string, attempt: number | undefined, run: () => Promise<{ status: number; value: T }>): Promise<T> => {

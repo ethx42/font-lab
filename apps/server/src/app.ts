@@ -42,6 +42,8 @@ const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsa
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 /** API requests slower than this are logged. */
 const SLOW_MS = 2000
+/** Request text in a log line: control characters escaped and the length capped, so a request cannot forge lines or send terminal escapes. */
+const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, encodeURIComponent).slice(0, 200)
 /** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
 const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
 
@@ -56,7 +58,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     await next()
     const ms = Math.round(performance.now() - t0), { status } = c.res
     if (c.req.path === '/api/events' || (status < 500 && ms <= SLOW_MS)) return
-    console[status >= 500 ? 'error' : 'warn'](`[font-lab] ${c.req.method} ${c.req.path} ${status} ${ms} ms`)
+    console[status >= 500 ? 'error' : 'warn'](`[font-lab] ${logSafe(c.req.method)} ${logSafe(new URL(c.req.url).pathname)} ${status} ${ms} ms`)
   })
 
   app.use('*', cors({ origin: CORS_ORIGINS, exposeHeaders: ['X-Preview-Key', 'X-Preview-Ms', 'X-Preview-Cache'], maxAge: 600 }))

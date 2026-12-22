@@ -50,3 +50,22 @@ test('a quick API request below 5xx logs nothing', async () => {
   expect((await app.request('/api/health')).status).toBe(200)
   expect([...lines(error), ...lines(warn)]).toEqual([])
 })
+
+test('a request path with encoded newlines and escapes still logs exactly one line, with no control characters', async () => {
+  const error = spyOn(console, 'error').mockImplementation(() => {})
+  spies.push(error)
+  const get = lab.store.get
+  lab.store.get = async () => {
+    throw new Error('boom')
+  }
+  try {
+    expect((await app.request('/api/projects/demo%0A%1B[31m[font-lab]%20GET%20forged%20200%201%20ms')).status).toBe(500)
+  } finally {
+    lab.store.get = get
+  }
+  const logged = lines(error)
+  expect(logged).toHaveLength(1)
+  expect(logged[0]).not.toMatch(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/)
+  expect(logged[0]).toContain('%0A%1B')
+  expect(logged[0]).toMatch(/ 500 \d+ ms$/)
+})
