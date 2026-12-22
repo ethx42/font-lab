@@ -1,5 +1,5 @@
 import { buildGlyph } from '../build'
-import { type Contour, clamp, mapContour } from '../geometry'
+import { type Contour, clamp, rad } from '../geometry'
 import type { GlyphDef } from '../glyphs/types'
 import { type ParamSpec, type Params, PARAM_SPECS, libraryReads, paramApplies, resolve } from '../params'
 import { type Grid, gridFor, rasterize } from '../perception/raster'
@@ -88,8 +88,12 @@ const solve = (A: number[][], b: number[]) => {
   return M.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]))
 }
 
+/** The pen thins its own stems when the axis leans: the weight that draws a stem of `stem`. */
+const weightFor = (stem: number, q: Params) => stem / (1 - q.contrast * Math.sin(rad(q.stress)) ** 2)
+type Settle = (q: Params) => Params
+
 /** Damped least squares over the knobs, each scaled to its range, with a light pull towards `rest`. */
-const refine = (ts: Target[], start: Params, rest: Params, specs: Range[], rounds: number, weight: Record<string, number>) => {
+const refine = (ts: Target[], start: Params, rest: Params, specs: Range[], rounds: number, weight: Record<string, number>, settle: Settle) => {
   const size = sizeOf(ts), n = specs.length, span = specs.map((s) => s.max - s.min), hold = specs.map((s) => TRUST[s.key] ?? 1)
   const fill = (q: Params) => {
     const r = new Float64Array(size)
@@ -105,12 +109,13 @@ const refine = (ts: Target[], start: Params, rest: Params, specs: Range[], round
   let pull = 0.05
   const off = (q: Params) => specs.map((s, i) => (pull * hold[i] * ((q[s.key] as number) - (rest[s.key] as number))) / span[i])
   const miss = (r: Float64Array) => { let s = 0; for (const v of r) s += v * v; return s }, cost = (r: Float64Array, q: Params) => miss(r) + off(q).reduce((s, v) => s + v * v, 0)
-  let q = start, r = fill(q), c = cost(r, q), damp = 0.01, seen = specs.map(() => 0)
+  let q = settle(start), r = fill(q), c = cost(r, q), damp = 0.01, seen = specs.map(() => 0)
   for (let round = 0; round < rounds; round++) {
     pull = Math.sqrt(1e-4 + (DOUBT * miss(r)) / size)
     c = cost(r, q)
     const J = specs.map((s, i) => {
-      const v = q[s.key] as number, e = s.key === 'overshoot' ? 0.12 : 0.01, h = span[i] * (v + span[i] * e > s.max ? -e : e), d = fill(set(q, s.key, v + h))
+      // steps over the 1.25 units the raster tells apart
+      const v = q[s.key] as number, e = s.key === 'overshoot' ? 0.12 : 0.04, h = span[i] * (v + span[i] * e > s.max ? -e : e), d = fill(settle(set(q, s.key, v + h)))
       for (let k = 0; k < size; k++) d[k] = (d[k] - r[k]) * (span[i] / h)
       return d
     })
@@ -122,7 +127,7 @@ const refine = (ts: Target[], start: Params, rest: Params, specs: Range[], round
     let better = false
     for (let tries = 0; tries < 4 && !better; tries++) {
       const step = solve(A.map((row, i) => row.map((v, j) => (i === j ? v * (1 + damp) + (pull * hold[i]) ** 2 + 1e-6 : v))), grad)
-      const next = specs.reduce((acc, s, i) => set(acc, s.key, clamp((q[s.key] as number) + step[i] * span[i], s.min, s.max)), q)
+      const next = settle(specs.reduce((acc, s, i) => set(acc, s.key, clamp((q[s.key] as number) + step[i] * span[i], s.min, s.max)), q))
       const nr = fill(next), nc = cost(nr, next)
       if (nc < c) {
         better = true
@@ -159,7 +164,7 @@ const OWN_TO_CAPS: NumericParam[] = ['width', 'weight', 'contrast', 'squareness'
 /** A difference may leave the range of the knob it is added to. */
 const ROOM: Partial<Record<keyof Params, Pick<Range, 'min' | 'max'>>> = { width: { min: 0.4, max: 1.8 }, weight: { min: 20, max: 260 } }
 /** How much a direct measure is trusted over a closer overall picture. */
-const TRUST: Partial<Record<keyof Params, number>> = { weight: 16, xHeight: 16, capHeight: 16, contrast: 2, overshoot: 2 }
+const TRUST: Partial<Record<keyof Params, number>> = { weight: 5, xHeight: 5, capHeight: 5, contrast: 2, overshoot: 2, stress: 2, squareness: 2 }
 
 /** Measure the drawn letters of every master and turn the knobs until the library's own come as close as they can. */
 export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
@@ -170,14 +175,18 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   if (!letters.length) return { masters: p.masters.map((m) => ({ id: m.id, params: {}, error: {}, read: {} })), error: {}, from: [], unread: [] }
   const reads = (k: keyof Params) => libraryReads(lib, k), lean = (m: Master) => (reads('slant') ? leanOf(seen.get(m.id)!) : undefined) ?? masterParams(m).slant
   const known = new Map(p.masters.map((m) => { const a = lean(m), up = straighten(seen.get(m.id)!, a); return [m.id, { lean: a, up, read: { ...measure(up, 0), slant: a }, targets: letters.map((n) => targetOf(n, defs.get(n)!, up[n].contours)) }] }))
+  // the sans draws stems and flat heights exactly as its knobs say: where they were measured there is nothing to search
+  const straight = (['xHeight', 'capHeight', 'weight'] as const).filter((k) => lib === 'sans' && letters.some((n) => (k === 'capHeight' ? 'HIEFLT' : k === 'xHeight' ? 'nmrpui' : 'nmrpuihlbdkHIEFLT').includes(n)))
   const specsFor = (q: Params) => PARAM_SPECS.filter((s): s is Range => s.interpolable && s.key !== 'slant' && s.key !== 'spacing' && paramApplies(lib, q, s.key))
+  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight'))
 
-  const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = specsFor(start)) => {
-    const targets = known.get(m.id)!.targets.filter((t) => which.includes(t.name)), a = refine(targets, start, rest, specs, n, {})
+  const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = free(specsFor(start)), stem = known.get(m.id)!.read.stem ?? known.get(m.id)!.read.capStem) => {
+    const settle: Settle = (q) => (straight.includes('weight') && stem ? { ...q, weight: clamp(weightFor(stem, q), ...(specs.some((s) => s.max === ROOM.width!.max) ? [20, 260] : [30, 190]) as [number, number]) } : q)
+    const targets = known.get(m.id)!.targets.filter((t) => which.includes(t.name)), a = refine(targets, start, rest, specs, n, {}, settle)
     // a letter the library cannot draw like this (another construction) stops pulling the rest
     const gaps = targets.map((t) => gapOf(t, a.q)), usual = Math.max(4, median(gaps)), odd = gaps.map((g) => (g > usual * 2 ? (usual * 2) / g : 1))
     if (odd.every((w) => w === 1) || targets.length < 3) return a
-    return { ...refine(targets, a.q, rest, specs, n >> 1, Object.fromEntries(targets.map((t, i) => [t.name, odd[i] ** 2]))), seen: a.seen }
+    return { ...refine(targets, a.q, rest, specs, n >> 1, Object.fromEntries(targets.map((t, i) => [t.name, odd[i] ** 2])), settle), seen: a.seen }
   }
 
   // serif and terminal are one for the family: the default master tries the ones its measures allow
@@ -187,7 +196,7 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   const tries = serifs.flatMap((serif) => ends.map((terminal) => ({ serif, terminal }))), start = guess(now, read)
   const best = tries.map((d) => ({ d, ...run(home, { ...start, ...d }, { ...start, ...d }, tries.length > 1 ? 5 : rounds, letters) })).sort((a, b) => a.cost - b.cost)[0]
   const first = tries.length > 1 ? { d: best.d, ...run(home, best.q, { ...start, ...best.d }, rounds, letters) } : best
-  const specs = specsFor(first.q), visible = new Set(specs.filter((_, i) => first.seen[i] > 1e-3).map((s) => s.key))
+  const specs = specsFor(first.q), visible = new Set<keyof Params>([...straight, ...free(specs).filter((_, i) => first.seen[i] > 1e-3).map((s) => s.key)])
 
   const all = p.masters.map((m) => {
     const { read } = known.get(m.id)!, was = masterParams(m)
@@ -196,8 +205,7 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   })
   // capitals of another width or weight: the knobs side with the lowercase and the capitals keep the difference
   const lows = letters.filter((n) => !isCap(n)), caps = letters.filter(isCap), own = specs.filter((s) => OWN_TO_CAPS.includes(s.key as NumericParam))
-  const heavy = (m: Master, q: Params): Params => ({ ...q, weight: known.get(m.id)!.read.capStem ?? q.weight })
-  const apart = lows.length && caps.length ? all.map(({ m, q }) => ({ low: run(m, q, q, 6, lows, own).q, cap: run(m, heavy(m, q), heavy(m, q), 6, caps, own.map((s) => ({ ...s, ...ROOM[s.key] }))).q })) : []
+  const apart = lows.length && caps.length ? all.map(({ m, q }) => ({ low: run(m, q, q, 6, lows, free(own)).q, cap: run(m, q, q, 6, caps, free(own).map((s) => ({ ...s, ...ROOM[s.key] })), known.get(m.id)!.read.capStem).q })) : []
   const mean = (f: (a: (typeof apart)[number]) => number) => apart.reduce((s, a) => s + f(a), 0) / apart.length
   const split = apart.length ? Object.fromEntries(own.map((s) => [s.key, tidy(s, mean((a) => (a.cap[s.key] as number) - (a.low[s.key] as number)))]).filter(([, v]) => v)) as Partial<Record<NumericParam, number>> : {}
   const plus = (q: Params, d: Partial<Record<NumericParam, number>>): Params => Object.entries(d).reduce((acc, [k, v]) => set(acc, k as NumericParam, acc[k as NumericParam] + v!), q)
