@@ -10,6 +10,7 @@ import { type Beat, beatsOf } from './beats'
 import type { Spine } from './field'
 import { type LiquidSkel, SKELETONS, type StrokeDef } from './skeletons'
 import { SKELETONS_2 } from './skeletons-2'
+import { SKELETONS_3 } from './skeletons-3'
 import type { LiquidStyle } from './style'
 
 /** Body half-width in units (the reference's body strokes run ≈ 0.05 of the band height). */
@@ -264,7 +265,7 @@ const entrySwash = (spines: Spine[], st: LiquidStyle, h: number): Spine | null =
 const variantOf = (n: number, occurrence: number, seedPick: number, ov: LetterOverride | null) => (ov?.variant !== undefined ? ov.variant % n : (seedPick + occurrence) % n)
 
 /** Letters of an edition; the first one stays frozen, so stored pieces never move. */
-export const skeletonsOf = (st: Pick<LiquidStyle, 'edition'>): Record<string, LiquidSkel[]> => (st.edition === 2 ? SKELETONS_2 : SKELETONS)
+export const skeletonsOf = (st: Pick<LiquidStyle, 'edition'>): Record<string, LiquidSkel[]> => (st.edition === 3 ? SKELETONS_3 : st.edition === 2 ? SKELETONS_2 : SKELETONS)
 
 /** How many variants a character has (0 = the species does not draw it). */
 export const liquidVariants = (char: string, st: Pick<LiquidStyle, 'edition'>) => skeletonsOf(st)[char.toLowerCase()]?.length ?? 0
@@ -276,10 +277,11 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
   const seen = new Map<string, number>()
   const missing: string[] = []
   const plans: (LiquidLetter & { defs: StrokeDef[]; frame: Frame; pins: StrokeOpts[]; dy: number; gapBefore: boolean; skel: LiquidSkel })[] = []
-  const skeletons = skeletonsOf(st), two = st.edition === 2
+  const skeletons = skeletonsOf(st), two = st.edition !== undefined
   const known = chars.flatMap(({ char, index }) => {
     const ch = char.toLowerCase(), skel = skeletons[ch]?.[0]
-    return skel ? [{ char: ch, index, adv: skel.adv, blade: !!skel.blade, seed: overrides[index]?.seed }] : []
+    // signs stay out of the rhythm: a colon as big as a letter reads as a blot
+    return skel && !skel.apart ? [{ char: ch, index, adv: skel.adv, blade: !!skel.blade, seed: overrides[index]?.seed }] : []
   })
   const beats = new Map<number, Beat>(two ? beatsOf(known, seed, st.rhythm, st.extend).map((b, i) => [known[i].index, b]) : [])
   let x = 0, gap = false
@@ -301,8 +303,8 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
     const variant = variantOf(skeletons[ch].length, occ, pick, ov)
     const skel = skeletons[ch][variant]
     const sc = ov?.scale ?? 1
-    const sy = (beat ? beat.h : 1 + st.rhythm * 0.3 * height) * sc
-    const ext = st.extend * (beat ? beat.w : 1 + st.rhythm * 0.1 * wide) * sc
+    const sy = (beat ? beat.h : skel.apart ? 1 : 1 + st.rhythm * 0.3 * height) * sc
+    const ext = st.extend * (beat ? beat.w : skel.apart ? 1 : 1 + st.rhythm * 0.1 * wide) * sc
     const frame: Frame = { x, ext, sy, lean: st.lean + (beat?.lean ?? 0), mass: beat?.mass ?? 1, warp }
     const dy = (ov?.dy ?? 0) * 1000 + (beat?.dy ?? 0)
     // joins: a first pass finds what each joined end meets, a second one runs the stroke into it
@@ -321,10 +323,12 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
     const g = prev && !gap ? gapBetween(prev.spines, spines) : null
     if (g !== null) {
       // two blades side by side (il, ll, it) keep their stems and flames apart
-      const slot = skel.blade && prev.skel.blade && target < 0 ? target * 0.3 : target
+      const slot = skel.apart || prev.skel.apart ? 190 * st.extend : skel.blade && prev.skel.blade && target < 0 ? target * 0.3 : target
       // a letter never slides over more than its share: narrow ones would drown in their neighbours
-      const share = beat && target < 0 ? clamp((Math.min(prev.adv, skel.adv * ext) / st.extend - 460) / 300, 0, 1) : 1
-      const dx = slot * share + ((beat?.gap ?? 0) + (prev.skel.open ?? 0)) * st.extend - g
+      const share = beat && slot < 0 ? clamp((Math.min(prev.adv, skel.adv * ext) / st.extend - 460) / 300, 0, 1) : 1
+      const fit = slot * share + ((skel.apart || prev.skel.apart ? 0 : (beat?.gap ?? 0)) + (prev.skel.open ?? 0)) * st.extend - g
+      // nothing at the same height to stop it: a sign still never slides back over its neighbour
+      const dx = skel.apart || prev.skel.apart ? Math.max(fit, prev.x + prev.adv * (skel.apart && prev.skel.apart ? 0.9 : 0.7) - x) : fit
       slide({ frame, spines, pins }, dx)
     }
     plans.push({ index, char: ch, variant, skel, webs: [], spines, adv: skel.adv * ext, sy, x: frame.x, defs: skel.strokes, frame, pins, dy, gapBefore: gap })
@@ -359,7 +363,7 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
       })
     })
   const first = plans[0]
-  const swash = first && entrySwash(first.spines, st, first.sy)
+  const swash = first && !first.skel.apart && entrySwash(first.spines, st, first.sy)
   if (swash) first.spines.push(swash)
   return { letters: plans.map(({ index, char, variant, spines, webs, adv, sy, x }) => ({ index, char, variant, spines, webs, adv, sy, x })), missing }
 }

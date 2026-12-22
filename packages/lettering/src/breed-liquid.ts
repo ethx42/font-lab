@@ -7,7 +7,7 @@ import type { Breed, Level, Locks } from './engine-adapter'
 import { clamp } from './geom'
 import { type Gauge, gauge } from './liquid/gauge'
 import { layoutWord, liquidVariants } from './liquid/letter'
-import { liquidStyle } from './liquid/style'
+import { type LiquidStyle, liquidStyle } from './liquid/style'
 import { type Rng, stream } from './rng'
 import type { Composition } from './schema'
 
@@ -74,7 +74,7 @@ export const liquidChild = (c: Composition, g: LiquidGenome): Composition => {
   return { ...c, ...rest, liquid: { ...liquidStyle(c.liquid), ...liquid } }
 }
 
-const mutate = (chars: string[], edition: 2 | undefined): Breed<LiquidGenome>['mutate'] => (g, level, locks, seed) => {
+const mutate = (chars: string[], edition: LiquidStyle['edition']): Breed<LiquidGenome>['mutate'] => (g, level, locks, seed) => {
   const v = LIQUID_VARIATION[level], r = stream('criadero-liquida', seed)
   // a few knobs carry most of the move, so each child has something of its own
   const raw = KNOBS.map(() => { const x = r.tri() + r.tri(); return x * Math.abs(x) }), size = Math.sqrt(raw.reduce((s, x) => s + x * x, 0) / raw.length) || 1

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { TARGET_CODEPOINTS } from '@lab/engine'
 import { type Pt, polyArea } from '../geom'
 import { compose } from '../compose'
 import { renderPdf } from '../pdf'
@@ -209,5 +210,28 @@ describe('liquid species', () => {
       expect(new Set(drawn).size, ch).toBe(drawn.length)
     }
     expect([liquidVariants('T', {}), liquidVariants('t', { edition: 2 }), liquidVariants('7', { edition: 2 })]).toEqual([1, 2, 0])
+  })
+
+  test('edition 3 adds Spanish, figures and signs and leaves a–z exactly as edition 2 draws them', () => {
+    const three = liquidStyle({ ...LIQUID_START, edition: 3 }), two = liquidStyle({ ...LIQUID_START, edition: 2 })
+    for (const text of ['abcdefghijklm', 'nopqrstuvwxyz', 'hola lab']) expect(layoutWord(chars(text), 5, three)).toEqual(layoutWord(chars(text), 5, two))
+    const added = [...'áéíóúüñÁÉÍÓÚÜÑ0123456789¿?¡!.,:;…-–—()/«»“”‘’"\'+=*%&']
+    expect(layoutWord(chars(added.join('')), 5, three).missing).toEqual([])
+    expect(layoutWord(chars(added.join('')), 5, two).missing).toEqual(added)
+    for (const ch of added) for (const l of layoutWord(chars(ch), 5, three).letters) for (const s of l.spines) for (const p of s.pts) expect(Number.isFinite(p.x) && Number.isFinite(p.y), ch).toBe(true)
+  })
+
+  test('edition 3 draws the whole of Latin Core, and signs never fall back over the one before', () => {
+    const all = TARGET_CODEPOINTS['latin-core'].map((u) => String.fromCodePoint(u)).filter((c) => !/\s/u.test(c))
+    expect(layoutWord(chars(all.join('')), 5, LIQUID_START).missing).toEqual([])
+    const xs = layoutWord(chars('ˇ¸˛¼½·_¯'), 5, LIQUID_START).letters.map((l) => l.x)
+    expect(xs).toEqual([...xs].sort((a, b) => a - b))
+  })
+
+  test('í keeps its body and loses the flame; signs keep one size whatever the rhythm', () => {
+    const [i] = layoutWord(chars('i'), 5, LIQUID_START).letters, [acute] = layoutWord(chars('í'), 5, LIQUID_START).letters
+    expect(acute.spines.length).toBeLessThanOrEqual(i.spines.length)
+    const wild = layoutWord(chars('a:b:c:'), 5, liquidStyle({ ...LIQUID_START, rhythm: 2 })).letters.filter((l) => l.char === ':')
+    expect(new Set(wild.map((l) => l.sy)).size).toBe(1)
   })
 })

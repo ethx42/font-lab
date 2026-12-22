@@ -212,6 +212,8 @@ Referencia: Líquida (edición 1) y Cromo líquido entraron en un solo commit, 5
 
 Aparte, dos PRs de rendimiento: un solo canal de eventos entre pestañas, y un servidor que cancele los renders abandonados y compile Espina sin bloquear.
 
+**Cambio al construirlo (2026-12-21).** La edición 3 de Líquida cubre Latin Core entero (351 caracteres), no solo el español: una vez fusionada queda congelada, y tu objetivo es exportar tipografías completas.
+
 ## 6. Decisiones tomadas por mí (corrígelas)
 
 - El encargo se crea solo al guardar, sin botón.

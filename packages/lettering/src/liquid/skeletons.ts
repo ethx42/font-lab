@@ -25,7 +25,7 @@ export type StrokeDef = {
   /** an exit that keeps its own point instead of bridging into the next letter */
   free?: boolean
 }
-export type LiquidSkel = { adv: number; strokes: StrokeDef[]; /** strong right-leaning blade (i, l, t…) */ blade?: boolean; /** clearance (units) the letter needs on its right to stay open */ open?: number }
+export type LiquidSkel = { adv: number; strokes: StrokeDef[]; /** a sign: it keeps a gap on both sides instead of melting into its neighbours */ apart?: boolean; /** strong right-leaning blade (i, l, t…) */ blade?: boolean; /** clearance (units) the letter needs on its right to stay open */ open?: number }
 
 export const S = (keys: Key[], opts: Omit<StrokeDef, 'keys'> = {}): StrokeDef => ({ keys, ...opts })
 /** pointed foot or head: the stroke swells, then runs out into a blade tip */
