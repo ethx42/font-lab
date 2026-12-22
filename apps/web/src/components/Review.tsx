@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { allDefs, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { glyphDef } from '../lib/engine'
@@ -17,13 +17,24 @@ const readiness = (p: Project): Item[] => {
   const inPanel = 'en «Familia y metadatos», en el inspector.', { family, license, licenseUrl, vendor, version, designer } = p.meta
   return [
     p.blank ? say('glifos', inked(defs) > 0, `Letras: ${inked(defs)} de ${allDefs(p).filter((d) => d.name !== '.notdef' && d.category !== 'space').length}. Sale lo que hay dibujado o conservado`, 'Todavía no hay ninguna letra: dibuja la primera o consérvala desde Glifos.', 'error')
-      : say('glifos', defs.length >= total, `Glifos: ${defs.length} de ${total} del juego «${p.charset}»`, 'Hasta que esté el juego completo no se puede generar el release.', owed ? 'error' : 'warn'),
+      : say('glifos', defs.length >= total, `Glifos: ${defs.length} de ${total} del juego «${p.charset}»`, owed ? 'Hasta que esté el juego completo no se puede generar el release.' : 'Los que faltan no saldrán en los archivos.', owed ? 'error' : 'warn'),
     say('familia', !!family.trim(), `Familia: ${family || 'sin nombre'}`, `Ponle nombre ${inPanel}`, 'error'),
     say('licencia', license !== 'All rights reserved' && !!licenseUrl, `Licencia: ${license}${licenseUrl ? '' : ' (falta URL)'}`, `Elige licencia y pon su URL ${inPanel}`),
     say('vendor', /^[A-Z0-9]{4}$/.test(vendor) && vendor !== 'NONE', `Vendor ID: ${vendor}`, `Cuatro letras que te identifican como autor, ${inPanel}`),
     say('version', /^\d+\.\d{3}$/.test(version), `Versión: ${version}`, `Con el formato 1.000, ${inPanel}`),
     say('autor', !!designer, `Diseño: ${designer || 'sin autor'}`, `Firma la fuente ${inPanel}`),
   ]
+}
+
+/** The same trouble in several weights is one trouble: «… (Light, Bold)». */
+const byWeight = (checks: Check[], weights: string[]): Check[] => {
+  const out: (Check & { at: string[]; stem: string })[] = []
+  for (const c of checks) {
+    const at = weights.find((w) => c.title.endsWith(` (${w})`)), stem = at ? c.title.slice(0, -at.length - 3) : c.title, same = at && out.find((x) => x.id === c.id && x.stem === stem && x.at.length)
+    if (!same) out.push({ ...c, stem, at: at ? [at] : [] })
+    else Object.assign(same, { at: [...same.at, at], title: `${stem} (${[...same.at, at].join(', ')})`, detail: `${same.detail} ${at}: ${c.detail}`, glyphs: c.glyphs && [...new Set([...(same.glyphs ?? []), ...c.glyphs])] })
+  }
+  return out.map(({ at, stem: _, ...c }) => (at.length > 1 ? { ...c, detail: `${at[0]}: ${c.detail}` } : c))
 }
 
 const CHIPS = 18
@@ -63,9 +74,9 @@ const Row = ({ it, kept }: { it: Item; kept?: boolean }) => {
   )
 }
 
-const Section = ({ title, tone, items, folded, kept, children }: { title: string; tone: string; items: Item[]; folded?: boolean; kept?: boolean; children?: ReactNode }) => {
-  if (!items.length && !children) return null
-  const rows = <>{items.map((it) => <Row key={it.key} it={it} kept={kept} />)}{children}</>, head = <><span className={`sev ${tone}`}>{items.length}</span> <b>{title}</b></>
+const Section = ({ title, tone, items, folded, kept }: { title: string; tone: string; items: Item[]; folded?: boolean; kept?: boolean }) => {
+  if (!items.length) return null
+  const rows = items.map((it) => <Row key={it.key} it={it} kept={kept} />), head = <><span className={`sev ${tone}`}>{items.length}</span> <b>{title}</b></>
   return folded ? <details className="review-g"><summary>{head}</summary>{rows}</details> : <section className="review-g"><h3>{head}</h3>{rows}</section>
 }
 
@@ -73,12 +84,13 @@ const Section = ({ title, tone, items, folded, kept, children }: { title: string
 export const Review = () => {
   const project = useStore((s) => s.gestureStart ?? s.project), checks = useChecks(project), { worse, better, kept } = useFindings(), judging = useJudge((s) => s.status), work = useJudge((s) => s.about === 'work')
   const items = useMemo(() => {
-    const found = checks?.status === 'ready' ? checks.value : [], quiet = found.filter((c) => c.severity !== 'info' && openLetters(project, c) === null)
+    const found = checks?.status === 'ready' ? byWeight(checks.value, project.masters.map((m) => m.name)) : [], quiet = found.filter((c) => c.severity !== 'info' && openLetters(project, c) === null)
     const ofCheck = (c: Check): Item => ({ key: c.id + c.title, level: c.severity, title: c.title, detail: c.detail, fix: c.fix, letters: quiet.includes(c) ? c.glyphs : openLetters(project, c) ?? [], about: c })
     const ofFinding = (f: Finding): Item => ({ key: f.id, level: f.kind === 'broken' && f.change === 'worse' ? 'error' : f.change === 'worse' ? 'warn' : 'ok', title: f.text, about: f })
     // the check says which characters are missing: its line replaces the bare count
     const ready = readiness(project).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
-    const changes = work ? worse.map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
+    // what breaks the file is in the checks too, with its remedy: said once
+    const changes = work ? worse.filter((f) => f.kind !== 'broken' || checks?.status !== 'ready').map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
     return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).filter((f) => !(work && [...kept, ...worse].some((k) => k.id === f.id))).map(ofFinding), ...quiet.map(ofCheck)], changes: changes.length + (work ? better.length : 0) }
   }, [project, checks, worse, better, kept, work])
   const blocks = items.of('error'), warns = items.of('warn'), busy = checks?.status === 'busy'
@@ -86,15 +98,14 @@ export const Review = () => {
     <section className="card review" aria-busy={busy || judging === 'busy'}>
       <div className="card-h"><span className="grow">Revisión</span><span className="muted" role="status" style={{ fontWeight: 400 }}>{busy ? 'Revisando…' : checks?.status === 'error' ? 'Sin terminar' : blocks.length ? 'No está lista para publicar' : warns.length ? `${warns.length} por revisar` : 'Sin avisos'}</span></div>
       <div className="card-b">
-        <Section title="Impide publicar" tone="fail" items={blocks}>
-          {checks?.status === 'error' && <div className="issue judge-failed" role="alert">No se pudo revisar la fuente: esta lista no está completa. <button className="btn sm" onClick={retry}>Reintentar</button></div>}
-        </Section>
+        {checks?.status === 'error' && <p className="judge-failed" role="alert">No se pudo revisar la fuente: esta lista no está completa. <button className="btn sm" onClick={retry}>Reintentar</button></p>}
+        <Section title="Impide publicar" tone="fail" items={blocks} />
         {busy && <div className="review-skel" aria-label="Revisando la fuente">{[78, 64, 70].map((w) => <span key={w} className="skel" style={{ width: `${w}%`, height: 14 }} />)}</div>}
         <Section title="Conviene revisar" tone="warn" items={warns} />
         <Section title="Lo quieres así" tone="info" items={items.quiet} folded kept />
         <Section title="Para saber" tone="info" items={items.of('info')} folded />
         <Section title="En orden" tone="pass" items={items.of('ok')} folded />
-        {judging === 'error' ? <Failed /> : items.changes > 0 || items.quiet.length > 0 ? <Against /> : null}
+        {judging === 'error' && checks?.status !== 'error' ? <Failed /> : items.changes > 0 || items.quiet.length > 0 ? <Against /> : null}
       </div>
     </section>
   )

@@ -34,7 +34,7 @@ const desk = () => {
     try {
       worker ??= new Worker(new URL('./judge.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = ({ data }: MessageEvent<JudgeReply>) => ('error' in data ? failed(data.error) : finish(task, { status: 'ready', value: 'findings' in data ? data.findings : data.checks }))
-      worker.onerror = (e) => (e.preventDefault(), worker?.terminate(), (worker = null), failed(e.message))
+      worker.onerror = (e) => (e.preventDefault(), worker?.terminate(), (worker = null), failed(e.message ?? 'the worker did not start'))
       worker.postMessage(task.job)
     } catch (e) {
       failed(e)

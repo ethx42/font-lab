@@ -780,7 +780,8 @@ label.tile:has(input):hover { border-color: var(--line-2); }
 .against { display: flex; align-items: center; gap: var(--s1); min-width: 0; font-size: 11px; line-height: 20px; color: var(--text-3); white-space: nowrap; }
 .against > span { overflow: hidden; text-overflow: ellipsis; }
 .against .btn { flex: none; }
-.judge-failed { color: var(--text-2); line-height: 20px; }
+.judge-failed { margin: 0; color: var(--text-2); line-height: 20px; }
+.cov > span:first-child { white-space: nowrap; }
 
 .effects { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 16px; line-height: 16px; }
 .effects li { display: flex; align-items: center; gap: var(--s2); }
