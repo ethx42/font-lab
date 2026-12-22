@@ -66,7 +66,7 @@ export const LETTERING_TOOL_SPECS = {
     mutating: false,
   },
   export_lettering: {
-    description: 'Write a saved composition to the project build dir (build/lettering/<name>.svg|png|pdf) and return the file URLs. SVG is self-contained and sanitized.',
+    description: 'Write a saved composition to the project build dir (build/lettering/<name>.svg|png|pdf) and return the file URLs. SVG is self-contained and sanitized. Plata and Cromo are shaded pixel by pixel, so their SVG and PDF hold that image at print size; use mono or engrave for vector outlines.',
     input: z.object({
       name: Name,
       formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png']),

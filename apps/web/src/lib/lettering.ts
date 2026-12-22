@@ -324,7 +324,8 @@ export const renderLocal = (comp: Composition, source: LetterSource, fast: boole
 /** A font a piece needs, as plain data for a worker, which keeps its source under `key`. */
 export type FontData = { key: string; project: Project; location?: Record<string, number> }
 /** What the stage draws and hit-tests: the fast SVG, the letters' quads and the scale. */
-export type StageDrawing = { svg: string; letters: PlacedLetter[]; unit: number; ms: number; chars: string[] }
+/** `pixels`: Plata and Cromo, already shaded at the canvas's size (there is no better picture to wait for). */
+export type StageDrawing = { svg: string; pixels?: Blob; letters: PlacedLetter[]; unit: number; ms: number; chars: string[] }
 export type StageRender = StageDrawing | { error: string }
 export type StageJob = { comp: Composition; fonts: FontData[] }
 /** One letter of a piece, for the strip of forms. */
