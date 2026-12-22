@@ -1,8 +1,9 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { owedChars, projectToIR, type FontIR, type Project } from '@lab/engine'
+import { owedChars, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
+import { drawIR } from './ir'
 import type { Store } from './store'
 import type { Worker } from './worker'
 
@@ -141,7 +142,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     if (owed.length) throw new HttpError(409, `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`)
     const outDir = join(store.dir(p.id), 'build')
     await rm(outDir, { recursive: true, force: true })
-    const ir = projectToIR(p)
+    const ir = await drawIR(p)
     const { files: raw } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, outDir, subsets: true })
     const files: ReleaseFile[] = raw.map(({ name, bytes, kind }) => ({ name, bytes, kind, url: fileUrl(p.id, name) }))
     const regular = raw.find((f) => f.kind === 'ttf' && f.name.endsWith('-Regular.ttf')) ?? raw.find((f) => f.kind === 'ttf')

@@ -57,7 +57,7 @@ export const mountLettering = (app: Hono, lab: Lab) => {
       comp = p.composition
     } else if (b.name) comp = await L.get(id, b.name)
     else throw badRequest('composition, name or proposalId is required')
-    const r = await renderComposition(lab.store, comp, b)
+    const r = await renderComposition(lab.store, comp, { ...b, signal: c.req.raw.signal })
     return c.body(r.bytes, 200, {
       'Content-Type': r.type,
       'Cache-Control': 'no-store',

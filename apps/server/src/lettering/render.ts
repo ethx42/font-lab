@@ -43,11 +43,11 @@ export const toSvg = async (store: Store, comp: Composition, fast = false) => {
 }
 
 /** SVG and vector PDF of the other finishes are built in-process; PNG goes through the resvg subprocess. PDF ignores `width` (vector). */
-export const renderComposition = async (store: Store, comp: Composition, opts: { format: Format; width?: number; fast?: boolean }) => {
+export const renderComposition = async (store: Store, comp: Composition, opts: { format: Format; width?: number; fast?: boolean; signal?: AbortSignal }) => {
   // Plata and Cromo: one shaded picture in every format, at print size inside SVG and PDF
   if (isMaterial(comp.finish) && !opts.fast) {
     const scene = await toScene(store, comp), { format } = opts
-    const bytes = await rasterize(JSON.stringify({ scene, finish: comp.finish, format, title: comp.text }), rasterWidth(comp.canvas, format === 'png' ? opts.width : RASTER.maxSide))
+    const bytes = await rasterize(JSON.stringify({ scene, finish: comp.finish, format, title: comp.text }), rasterWidth(comp.canvas, format === 'png' ? opts.width : RASTER.maxSide), opts.signal)
     if (format === 'svg') assertSafeSvg(new TextDecoder().decode(bytes), { picture: true })
     return { bytes, type: TYPES[format], scene }
   }
@@ -57,7 +57,7 @@ export const renderComposition = async (store: Store, comp: Composition, opts: {
   }
   const { svg, scene } = await toSvg(store, comp, opts.fast && opts.format === 'svg')
   if (opts.format === 'svg') return { bytes: new TextEncoder().encode(svg), type: 'image/svg+xml', scene }
-  return { bytes: await rasterize(svg, rasterWidth(comp.canvas, opts.width)), type: 'image/png', scene }
+  return { bytes: await rasterize(svg, rasterWidth(comp.canvas, opts.width), opts.signal), type: 'image/png', scene }
 }
 
 /** Per-letter boxes for hit-testing in the dashboard (canvas px). */
