@@ -1,4 +1,4 @@
-import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { memo, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { GlyphCategory, GlyphEdit, Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
@@ -82,8 +82,13 @@ const useDrawn = (font: FontView, names: string[]) => {
 }
 
 export const GlyphRail = () => {
-  const live = useFont('rail')
-  const font = useDeferredValue(live)
+  const live = useFont('rail'), held = useRef(live)
+  // dragging points changes one letter: the list takes it when the hand lets go. Knobs change them all, live.
+  const drawing = useStore((s) => !!s.gestureStart && s.gestureStart.masters === s.project.masters)
+  if (!drawing) held.current = live
+  return <Rail font={useDeferredValue(held.current)} />
+}
+const Rail = memo(function Rail({ font }: { font: FontView }) {
   const glyph = useStore((s) => s.glyph)
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState<Record<string, boolean>>({})
@@ -137,4 +142,4 @@ export const GlyphRail = () => {
       </div>
     </aside>
   )
-}
+})

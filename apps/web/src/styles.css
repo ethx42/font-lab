@@ -326,10 +326,10 @@ select.field { padding-right: 4px; }
 .ed .sketch-frame .grip { fill: var(--stage); stroke-dasharray: none; cursor: nesw-resize; }
 .ed text { font: 11px var(--ui); fill: var(--text-3); }
 
-.glyph-bar { min-height: 41px; }
+.glyph-bar { row-gap: 4px; }
 .glyph-bar .glyph-name { font-size: 13px; min-width: 18px; }
 .glyph-bar .grow { flex: 1; min-width: 0; }
-.grade-says { color: var(--text-2); min-width: 0; }
+.grade-says { flex-basis: 100%; min-height: 20px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grade-says b { font-weight: 500; color: var(--text); }
 .nowrap { white-space: nowrap; }
 
@@ -340,7 +340,7 @@ select.field { padding-right: 4px; }
 .tools .btn { position: relative; width: 32px; height: 32px; }
 .tools .k { position: absolute; right: 3px; bottom: 1px; font-size: 8px; color: var(--text-3); }
 .tools hr { width: 20px; margin: 2px 0; border: 0; border-top: 1px solid var(--line-2); }
-.bar { top: 12px; left: 50%; transform: translateX(-50%); gap: 6px; padding: 4px 6px; max-width: calc(100% - 120px); min-height: 32px; }
+.bar { top: 12px; left: 50%; transform: translateX(-50%); gap: 6px; padding: 4px 6px; width: max-content; max-width: calc(100% - 120px); min-height: 32px; }
 .bar b { font-weight: 600; padding-left: 4px; }
 .bar .ctl { display: flex; align-items: center; gap: 4px; color: var(--text-2); white-space: nowrap; }
 .bar .num { width: 44px; height: 20px; }
@@ -366,10 +366,10 @@ select.field { padding-right: 4px; }
 .idle:hover, .idle:focus-within { opacity: 1; }
 .idle-note { padding: var(--s2) var(--s3); background: var(--cyan-soft); color: var(--text-2); }
 
-.empty-start svg { width: 100%; height: 84px; }
-.empty-start line { stroke: var(--line-2); }
-.empty-start path { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-linecap: round; }
-.empty-start circle, .empty-start rect { fill: var(--stage); stroke: var(--cyan); }
+.vcell.empty-start svg { width: 100%; height: 84px; }
+.vcell.empty-start svg line { stroke: var(--line-2); }
+.vcell.empty-start svg path { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-linecap: round; }
+.vcell.empty-start svg circle, .vcell.empty-start svg rect { fill: var(--stage); stroke: var(--cyan); }
 .add-glyph { width: 420px; }
 .add-body { padding: var(--s4); display: grid; gap: var(--s3); }
 .add-body label { display: grid; gap: 4px; color: var(--text-2); }

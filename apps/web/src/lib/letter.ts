@@ -131,10 +131,10 @@ export const isPaused = (p: Project, params: Params, name: string) => {
 
 /** The width the knobs would give a letter: where a drawing from nothing starts. */
 const widthOf = (p: Project, params: Params, name: string) => built(knobsProject(p, name), params, name)?.advance || 600
-/** An outline with nothing in it yet. */
-const toEmpty = (p: Project, name: string): GlyphEdit => {
+/** An outline with nothing in it yet. What is drawn first is the same on every weight, so it takes one width: the one in view. */
+const toEmpty = (p: Project, name: string, seen?: Params): GlyphEdit => {
   const blank = emptyOutline(p)
-  return { ...toKnobs(p.glyphEdits[name]), drawing: { ...blank, masters: Object.fromEntries(p.masters.map((m) => [m.id, { ...blank.masters[m.id], adv: widthOf(p, paramsOf(p, m), name) }])) } }
+  return { ...toKnobs(p.glyphEdits[name]), drawing: { ...blank, masters: Object.fromEntries(p.masters.map((m) => [m.id, { ...blank.masters[m.id], adv: widthOf(p, seen ?? paramsOf(p, m), name) }])) } }
 }
 /** The letter as it looks now, as an outline per master. */
 export const toOutline = (p: Project, name: string): GlyphEdit => {
@@ -229,7 +229,7 @@ export const withPaths = (p: Project, name: string, where: Where, kind: 'trazo' 
     }
     return withPaths(p, name, where, 'contorno', inked(p, name, where.params, lines))
   }
-  const start = e.drawing?.kind === 'outline' ? e : empty ? toEmpty(p, name) : toOutline(p, name), q = place(p, name, start)
+  const start = e.drawing?.kind === 'outline' ? e : empty ? toEmpty(p, name, where.params) : toOutline(p, name), q = place(p, name, start)
   const home = p.masters.find((m) => m.id === where.master) ?? p.masters[0], before = contours(pathsOf(q, paramsOf(q, home), name))
   const turn = misturned([...before, ...contours(per(home.id))]).slice(before.length)
   return edited(q, name, where, (ps, id) => [...ps, ...per(id).map((c, i) => (turn[i] ? reversed(c) : c))], true)

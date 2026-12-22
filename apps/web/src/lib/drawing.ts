@@ -4,17 +4,17 @@ import {
   type Guide, type Path, type PenNode, everyNode, flip, insertNode, isSmoothAt, keyOf, move, nodesIn, parseKey, pathsIn, penNodes, penPath, read, removeSelected, reversed, segsIn, setSeg, smooth, wholePath,
 } from './draw'
 import { applyDeltas, glyphDef, glyphSet } from './engine'
-import { type Grade, type Op, type Where, edited, gradeOf, masterAt, nearestMaster, pathsOf, toKnobs, toOutline, toStrokes, withMargin, withPaths } from './letter'
+import { type Grade, type Op, type Where, edited, gradeOf, isPaused, masterAt, nearestMaster, pathsOf, toKnobs, toOutline, toStrokes, withMargin, withPaths } from './letter'
 import { ls, useStore, withGlyphEdit } from './store'
 import { readSvg, writeSvg } from './svg'
 
 export type Tool = 'mover' | 'pluma' | 'trazo' | 'rect' | 'elipse' | 'boceto'
 export const TOOLS: { id: Tool; label: string; key: string; hint: string }[] = [
   { id: 'mover', label: 'Mover', key: 'V', hint: 'Elige y arrastra puntos, tiradores y tramos' },
-  { id: 'pluma', label: 'Pluma', key: 'P', hint: 'Clic: esquina. Arrastrar: curva. Clic en el primer punto: cierra. Clic en un tramo: añade un punto' },
-  { id: 'trazo', label: 'Trazo', key: 'B', hint: 'Dibuja el esqueleto; el grosor lo ponen las perillas. Esc o ↵ termina' },
-  { id: 'rect', label: 'Rectángulo', key: 'R', hint: 'Arrastra. ⇧ cuadrado, ⌥ desde el centro' },
-  { id: 'elipse', label: 'Elipse', key: 'O', hint: 'Arrastra. ⇧ círculo, ⌥ desde el centro' },
+  { id: 'pluma', label: 'Pluma', key: 'P', hint: 'Clic: esquina · arrastrar: curva · clic en el primer punto cierra · clic en un tramo añade un punto' },
+  { id: 'trazo', label: 'Trazo', key: 'B', hint: 'Dibuja el esqueleto; el grosor lo ponen las perillas · Esc o ↵ termina' },
+  { id: 'rect', label: 'Rectángulo', key: 'R', hint: 'Arrastra · ⇧ cuadrado · ⌥ desde el centro' },
+  { id: 'elipse', label: 'Elipse', key: 'O', hint: 'Arrastra · ⇧ círculo · ⌥ desde el centro' },
 ]
 /** The path under the pen: it joins the project when it ends. `from`: the stroke it goes on from. */
 export type Draft = { kind: 'trazo' | 'contorno'; nodes: PenNode[]; from?: number; ws?: number[]; ends?: [StrokeEnd, StrokeEnd] }
@@ -59,7 +59,12 @@ const say = (note: string) => {
   D.setState({ note })
   noteTimer = setTimeout(() => D.setState({ note: null }), 5000)
 }
-const undoable = (text: string) => S.getState().toast({ text, action: { label: 'Deshacer', run: () => S.getState().undo() } })
+/** Says what an edit did, with a way back while it is still the last one. */
+const undoable = (text: string) => {
+  S.getState().toast({ text, action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  const { project, toasts } = S.getState(), { id } = toasts[toasts.length - 1]
+  const stop = S.subscribe((s) => { if (s.project !== project || !s.toasts.some((t) => t.id === id)) stop(), s.dismissToast(id) })
+}
 
 const letters = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 /** The letter in hand. */
@@ -85,7 +90,10 @@ type Change = { structural?: boolean; transient?: boolean; where?: Where; sel?: 
 /** Run `op` on the letter's paths and store the result; the first structural change of a knob letter makes it an outline and says so. */
 export const change = (label: string, op: Op, { structural = false, transient, where, sel }: Change = {}) => {
   const { name, grade, inFont } = letter(), w = where ?? (onMaster(structural) ? stand() : letter().where), before = S.getState().project
+  const over = !S.getState().gestureStart && (grade === 'retoque') && isPaused(before, w.params, name)
   S.getState().edit(`${name}: ${label}`, (base) => withGlyphEdit(base, name, edited(base, name, w, op, structural)), { transient })
+  // a retouch asleep belongs to other points: starting a new one takes its place, and that is said
+  if (over && !structural) say('El retoque que estaba en pausa se reemplaza por este. Deshacer lo recupera.')
   if (structural) D.setState({ sel: new Set(sel ?? []), loose: NONE })
   if (structural && !transient) announce(name, grade, inFont, before)
 }
@@ -113,7 +121,7 @@ export const current = () => { const { p, where, name } = letter(), { location }
 // ---- grades ------------------------------------------------------------------------------
 
 export const GRADES: { id: Grade; label: string; hint: string }[] = [
-  { id: 'perillas', label: 'Perillas', hint: 'La letra sale de las perillas y las sigue en todo.' },
+  { id: 'perillas', label: 'Perillas', hint: 'La letra sale de las perillas y las sigue en todo. Arrastra un punto para retocarla.' },
   { id: 'retoque', label: 'Retoque', hint: 'Mueves puntos sobre la letra; sigue a las perillas en todos los pesos.' },
   { id: 'trazo', label: 'Trazo', hint: 'Tu esqueleto; el grosor y los remates los ponen las perillas en cada peso.' },
   { id: 'contorno', label: 'Contorno', hint: 'Tu dibujo exacto, uno por peso maestro. Solo le llegan la inclinación y el espaciado.' },
@@ -225,7 +233,7 @@ export const setSmooth = (on: boolean) => {
   const structural = after.some((x, i) => x.segs.some((s, k) => s.kind !== ps[i].segs[k].kind))
   change('suavizar', run, { structural, sel: nodes.map(([pi, n]) => keyOf(pi, read(after[pi]).nodes[n].i)) })
 }
-export const isSmoothSel = (ps: Path[]) => { const { sel, loose } = D.getState(); return nodesIn(ps, sel).every(([pi, n]) => isSmoothAt(ps[pi], n) && !loose.has(keyOf(pi, read(ps[pi]).nodes[n].i))) }
+export const isSmoothSel = (ps: Path[], nodes = nodesIn(ps, D.getState().sel)) => { const { loose } = D.getState(); return nodes.every(([pi, n]) => isSmoothAt(ps[pi], n) && !loose.has(keyOf(pi, read(ps[pi]).nodes[n].i))) }
 export const setKind = (kind: 'L' | 'C') => {
   const { sel } = D.getState(), ps = current(), segs = segsIn(ps, sel).filter(([pi, si]) => ps[pi].segs[si].kind !== kind), nodes = nodesIn(ps, sel)
   if (!segs.length) return

@@ -47,7 +47,7 @@ export const ContextBar = () => {
   const name = useStore((s) => s.glyph), project = useStore((s) => s.project), font = useFont('cur')
   const grade = gradeOf(project.glyphEdits[name]), here = font.has(name), def = glyphDef(name, project)
   const paths = useMemo(() => (fresh || !sel.size ? [] : pathsOf(font.project, font.params, name)), [fresh, sel, font, name])
-  const nodes = nodesIn(paths, sel), segs = segsIn(paths, sel), smooth = nodes.length > 0 && isSmoothSel(paths), kinds = new Set(segs.map(([pi, si]) => paths[pi].segs[si].kind))
+  const nodes = nodesIn(paths, sel), segs = segsIn(paths, sel), smooth = nodes.length > 0 && isSmoothSel(paths), corner = nodes.every(([pi, n]) => !isSmoothSel(paths, [[pi, n]])), kinds = new Set(segs.map(([pi, si]) => paths[pi].segs[si].kind))
   const ends = grade === 'trazo' ? nodes.filter(([pi, n]) => isEnd(paths[pi], n)) : [], only = ends.length === 1 && nodes.length === 1 ? ends[0] : null, which = only && only[1] ? 1 : 0
   if (tool === 'boceto' && sketch) return (
     <div className="float bar" role="group" aria-label="Boceto">
@@ -71,12 +71,12 @@ export const ContextBar = () => {
       </div>
     )
   }
-  const ws = [...new Set(nodes.map(([pi, n]) => paths[pi].ws?.[n] ?? 1))]
+  const slab = font.params.serif !== 'none', ws = [...new Set(nodes.map(([pi, n]) => paths[pi].ws?.[n] ?? 1))]
   return (
     <div className="float bar" role="group" aria-label="Puntos elegidos">
       <span className="muted nowrap">{count(nodes.length, 'punto', 'puntos')}</span>
       <div className="seg" role="group" aria-label="Tipo de punto">
-        <button aria-pressed={!smooth} onClick={() => setSmooth(false)} title="Los tiradores van cada uno por su lado (doble clic en el punto)">Esquina</button>
+        <button aria-pressed={corner} onClick={() => setSmooth(false)} title="Los tiradores van cada uno por su lado (doble clic en el punto)">Esquina</button>
         <button aria-pressed={smooth} onClick={() => setSmooth(true)} title="La línea pasa sin quebrarse (doble clic en el punto)">Suave</button>
       </div>
       {segs.length > 0 && (
@@ -88,7 +88,7 @@ export const ContextBar = () => {
       {grade === 'trazo' && <Thickness value={ws.length === 1 ? ws[0] : 1} />}
       {only && (
         <select className="field" aria-label="Cómo termina el trazo" title="Cómo termina el trazo aquí" value={paths[only[0]].ends?.[which] ?? 'auto'} onChange={(e) => setEnd(only[0], which, e.target.value as StrokeEnd)}>
-          {ENDS.map(([id, label]) => <option key={id} value={id}>{id === 'auto' ? 'Final automático' : label}</option>)}
+          {ENDS.map(([id, label]) => <option key={id} value={id} disabled={id.startsWith('serif') && !slab}>{id === 'auto' ? 'Final automático' : label}{id === 'serif' && !slab ? ' (elige antes una serifa en Remates)' : ''}</option>)}
         </select>
       )}
       <span className="sep" />
