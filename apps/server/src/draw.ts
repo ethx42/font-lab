@@ -1,5 +1,5 @@
 import {
-  allDefs, applyDeltas, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
@@ -8,6 +8,7 @@ import { applyPatch, type ProposalPatch } from './patch'
 import { renderPng } from './ir'
 import { guides, svgPng } from './render'
 import type { ToolInput } from './specs'
+import { applyDeltas } from '@lab/engine'
 
 export const defOf = (p: Project, name: string): GlyphDef => {
   const def = allDefs(p).find((d) => d.name === name)
