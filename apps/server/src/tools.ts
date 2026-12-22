@@ -216,8 +216,8 @@ const impl: Impl = {
     return proposeDrawn(ctx, p, own.name, { extra: [own], glyphEdits: { [own.name]: { drawing } } }, input.title ?? `Glifo propio ${own.name}`, input.rationale, notes)
   },
 
-  complete_alphabet: async (ctx, { letters, dryRun, title = 'Completar el alfabeto', rationale }) => {
-    const { groups, letters: list, text, image } = await completeAlphabet(await ctx.lab.store.get(ctx.projectId), letters, complete)
+  complete_alphabet: async (ctx, { letters, dryRun, borrow, title = 'Completar el alfabeto', rationale }) => {
+    const { groups, letters: list, text, image } = await completeAlphabet(await ctx.lab.store.get(ctx.projectId), letters, (p) => complete(p, undefined, borrow))
     const proposals: { id: string; group: string; letters: string[] }[] = []
     if (!dryRun) for (const g of groups) proposals.push({ id: ((await commit(ctx, `${title}: ${g.label}`, rationale, g.patch)).data as { proposalId: string }).proposalId, group: g.id, letters: g.letters })
     const head = !groups.length ? 'Nothing to complete: every letter asked for is drawn or already in the font.' : dryRun ? `Dry run, nothing proposed. It would be ${groups.length} proposals: ${groups.map((g) => `${g.label} (${g.letters.length})`).join('; ')}.` : `${proposals.length} proposals, to accept or reject one by one in any order: ${proposals.map((x, i) => `${x.id} ${groups[i].label} (${x.letters.length})`).join('; ')}.`

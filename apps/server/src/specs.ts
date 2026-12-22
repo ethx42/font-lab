@@ -201,6 +201,7 @@ export const TOOL_SPECS = {
     input: z.object({
       letters: z.array(z.string().min(1).max(63)).min(1).max(400).optional().describe('Only these: characters or glyph names (default: everything missing)'),
       dryRun: z.boolean().default(false).describe('Look without proposing'),
+      borrow: z.boolean().default(true).describe('When the drawn strokes do what no knob can (several threads, bites, spurs, broken bowls), dress the remaining letters with them, copied as they are. false leaves those letters to the knobs'),
       ...why,
     }),
     mutating: true,

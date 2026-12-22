@@ -7,7 +7,7 @@ import { type RenderOpts, drawPng } from './render'
 export type DrawJobs = {
   ir: { project: Project }
   preview: { project: Project; location: Record<string, number> }
-  complete: { project: Project }
+  complete: { project: Project; borrow?: boolean }
   png: { project: Project; opts: RenderOpts }
   checks: { project: Project }
   spacing: { project: Project; opts: SpacingOpts }
@@ -15,7 +15,7 @@ export type DrawJobs = {
 const jobs: { [K in keyof DrawJobs]: (p: DrawJobs[K]) => unknown } = {
   ir: ({ project }) => projectToIR(project),
   preview: ({ project, location }) => previewIR(project, location),
-  complete: ({ project }) => completeFrom(project),
+  complete: ({ project, borrow }) => completeFrom(project, { borrow }),
   checks: ({ project }) => runChecks(project),
   spacing: ({ project, opts }) => solveSpacing(project, opts),
   png: async ({ project, opts }) => Buffer.from(await drawPng(project, opts)).toString('base64'),

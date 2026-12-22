@@ -12,7 +12,7 @@ import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
 import { shift, turn, warp } from './cut'
 import { fillEdits } from './patch'
-import { type Hand, type Hoop, type Post, isRough, readHand, wear } from './borrow'
+import { type Hand, type Hoop, type Post, hairlines, isRough, readHand, wear } from './borrow'
 import { BOOK, type Kit, RECIPES } from './recipes'
 import { inkOf, row } from './scan'
 
@@ -82,8 +82,10 @@ const tidy = (per: Contour[][]): Contour[][] => {
   }))
 }
 
-/** Mean gap, in font units, past which the knobs are drawing another typeface. */
+/** Gap of the letters that lend (H and O), in font units, past which the knobs are drawing another typeface. */
 const STRANGE = 12
+/** A bar this thin beside its stem is a hair. */
+const HAIR = 0.35
 /** Knobs for the skeletons a hand dresses: as heavy as its whole stroke, whatever the range of the knobs, and without the library's own ends. */
 const skeletonFor = (q: Params, h: Hand, xh: number, ch: number, seen: Record<string, Letter>) => {
   const of = (name: 'o' | 'O') => { const l = seen[name], b = l && inkOf(l.contours).box; return b ? { w: b.xMax - b.xMin, left: b.xMin, right: l.advance - b.xMax } : undefined }
@@ -141,9 +143,9 @@ export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters
     return null
   }
 
-  const miss = Object.values(fit.masters[home].error).reduce((s, v, _, all) => s + v / all.length, 0)
+  const { H = 0, O = H } = fit.masters[home].error, miss = Math.min(H, O)
   // a hand no knob can imitate lends its own strokes to the library's skeletons
-  const hands = opts.borrow === false || !sans ? [] : up.map((ls, i) => readHand(ls, typeof parts.n === 'string' ? undefined : parts.n[i])), rough = hands.length > 0 && hands.every((h): h is Hand => !!h) && (isRough(hands[home] as Hand, slabs) || miss > STRANGE)
+  const hands = opts.borrow === false || !sans ? [] : up.map((ls, i) => readHand(ls, typeof parts.n === 'string' ? undefined : parts.n[i])), rough = hands.length > 0 && hands.every((h): h is Hand => !!h) && ((hands[home] as Hand).threads > 1 || miss > STRANGE || (!book && isRough(hands[home] as Hand, slabs)))
   const skeletons = rough ? (hands as Hand[]).map((h, i) => skeletonFor(knobs[i], h, xh[i], ch[i], up[i])) : []
   const dressed = (d: GlyphDef): Letter[] | string => skeletons.map(({ low, cap }, i): Letter => {
     const c = d.category === 'upper' ? cap : low, drawn = d.draw(c), contours = [...wear(drawn, c, hands[i] as Hand, d.category === 'lower'), ...(drawn.contours ?? [])], plain = buildGlyph({ ...d, draw: () => drawn }, c), b = bounds(contours)!
@@ -151,8 +153,18 @@ export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters
     const a = bounds([...drawn.strokes.flatMap((s) => expandStroke(s, c.pen)), ...(drawn.contours ?? [])])!, dx = plain.lsb - a.xMin
     return b ? { contours: shift(contours, dx), advance: plain.advance } : { contours: [], advance: 0 }
   })
+  // a dry hand of thick and thin: the knobs give both diagonals nearly the same weight, its bar says how thin the light one is
+  const dry = !rough && !book && hands.length > 0 && hands.every((h): h is Hand => !!h && h.barT < (h.left.xr - h.left.xl) * HAIR)
+  const thinned = (d: GlyphDef): Letter[] => p.masters.flatMap((_, i) => {
+    const c = kits[i][d.category === 'upper' ? 'C' : 'c'], h = hands[i] as Hand, thin = hairlines(d.name, d.draw(c), c, h.left.xr - h.left.xl, h.barT)
+    return thin ? [buildGlyph({ ...d, draw: () => thin }, c)] : []
+  })
   const borrowed = (l: CompletedLetter): CompletedLetter => {
     const d = byName.get(l.name)!
+    if (dry && !l.drawing && 'lower upper'.split(' ').includes(d.category) && !p.glyphEdits[l.name]) {
+      const per = thinned(d), drawing = per.length === p.masters.length && per.every((x) => signature(x.contours) === signature(per[0].contours)) ? layered(per) : null
+      return drawing && !drawingProblem(drawing, p.masters.map((m) => m.id)) ? { name: l.name, how: 'partes', from: ['H'], drawing, why: 'los trazos que suben toman el hilo de la barra de la H' } : l
+    }
     if (!rough || l.drawing || !'lower upper figure'.split(' ').includes(d.category) || p.glyphEdits[l.name]) return l
     const per = dressed(d) as Letter[]
     if (per.some((x) => !x.contours.length || signature(x.contours) !== signature(per[0].contours) || x.contours.flat().some((s) => !Number.isFinite(s.p0.x + s.p0.y)))) return l

@@ -25,10 +25,10 @@ export const placeOf = (c: Contour, k: Cut) => segAt(c[k.seg], k.t)
 /** Direction of travel at a place. */
 export const headingOf = (c: Contour, k: Cut) => norm(sub(segAt(c[k.seg], Math.min(1, k.t + 0.01)), segAt(c[k.seg], Math.max(0, k.t - 0.01))))
 
-/** Every place where the contour goes through the zero of `side` (a signed distance). */
-export const crossings = (c: Contour, side: (p: Pt) => number): Cut[] =>
+/** Every place where the contour goes through the zero of `side` (a signed distance). `straight` = steps a line is read in, when the zero is not one. */
+export const crossings = (c: Contour, side: (p: Pt) => number, straight = 1): Cut[] =>
   c.flatMap((s, seg) => {
-    const n = s.kind === 'L' ? 1 : 12, v = Array.from({ length: n + 1 }, (_, i) => side(segAt(s, i / n)))
+    const n = s.kind === 'L' ? straight : 12, v = Array.from({ length: n + 1 }, (_, i) => side(segAt(s, i / n)))
     return v.slice(1).flatMap((b, i) => (v[i] > 0 !== b > 0 ? [{ seg, t: root(s, side, i / n, (i + 1) / n) }] : []))
   })
 const root = (s: Seg, side: (p: Pt) => number, a: number, b: number) => {

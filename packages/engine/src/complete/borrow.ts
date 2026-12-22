@@ -22,13 +22,13 @@ const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI))
 const inkHas = (k: Ink, p: Pt) => row(k, p.y).some(([a, b]) => p.x > a && p.x < b)
 /**
  * Keeps the ink where `inside` is positive. `at` says on which edge of the region a crossing falls and how far along it: the ink that was cut
- * closes straight along that edge.
+ * closes straight along that edge. `hole`: the region is all but a patch, and `along` goes round it counterclockwise.
  */
-const keep = (cs: Contour[], inside: (p: Pt) => number, at: (p: Pt) => [edge: number, along: number], only: (p: Pt) => boolean = () => true): Contour[] => {
+const keep = (cs: Contour[], inside: (p: Pt) => number, at: (p: Pt) => [edge: number, along: number], only: (p: Pt) => boolean = () => true, hole = false): Contour[] => {
   type End = { p: Pt; edge: number; along: number; run: number; to?: End }
   const ink = inkOf(cs), whole: Contour[] = [], runs: { segs: Seg[]; a: End; b: End }[] = [], ends: End[] = []
   for (const c of cs) {
-    const cuts = crossings(c, inside).filter((k) => only(placeOf(c, k)))
+    const cuts = crossings(c, inside, 32).filter((k) => only(placeOf(c, k)))
     if (cuts.length < 2) { const b = inkOf([c]).box; if (inside(cuts.length || !c.length ? pt((b.xMin + b.xMax) / 2, (b.yMin + b.yMax) / 2) : segAt(c[0], 0.5)) > 0) whole.push(c); continue }
     cuts.forEach((k, i) => {
       const next = cuts[(i + 1) % cuts.length], segs = slice(c, k, next), mid = segs[segs.length >> 1]
@@ -42,6 +42,12 @@ const keep = (cs: Contour[], inside: (p: Pt) => number, at: (p: Pt) => [edge: nu
   }
   for (const edge of new Set(ends.map((e) => e.edge))) {
     const on = ends.filter((e) => e.edge === edge).sort((u, v) => u.along - v.along)
+    if (hole) {
+      // ink lies on the right of its outline: from where it enters the patch it goes on round it to the next place where it leaves
+      const outs = new Set(runs.map((q) => q.a))
+      on.forEach((e, i) => { if (!outs.has(e)) e.to = [...on.slice(i + 1), ...on.slice(0, i)].find((q) => outs.has(q)) })
+      continue
+    }
     // the stretch between two cuts that lies in the ink is the one to close
     const inked = (i: number) => { const u = on[i % on.length].p, v = on[(i + 1) % on.length].p; return inkHas(ink, pt((u.x + v.x) / 2, (u.y + v.y) / 2)) }, odd = on.length > 2 && !inked(0) && inked(1) ? 1 : 0
     if (odd) on.push(on.shift()!)
@@ -69,8 +75,8 @@ const uncovered = (cs: Contour[], a: Pt, d: Pt, L: number, w: number) => {
   const h = w / 2, at = (p: Pt) => { const u = sub(p, a); return pt(u.x * d.x + u.y * d.y, u.x * d.y - u.y * d.x) }
   return keep(cs, (p) => { const q = at(p); return Math.max(Math.abs(q.y) - h, -q.x, q.x - L) }, (p) => {
     const { x, y } = at(p), far = [Math.abs(y - h), Math.abs(x - L), Math.abs(y + h), Math.abs(x)], side = far.indexOf(Math.min(...far))
-    return [0, [x, L + h - y, 2 * L + 2 * h - x, 2 * L + 3 * h + y + h][side]]
-  })
+    return [0, [x, L + h - y, 2 * L + 2 * h - x, 2 * L + 3 * h + y][side]]
+  }, undefined, true)
 }
 
 // ---- reading ----
@@ -117,38 +123,45 @@ export const readHand = (seen: Record<string, Letter>, low?: { stem: Contour[]; 
   if (lone.some((cs) => !cs.length || row(inkOf(cs), (y0 + y1) / 2).length < 1 || inkOf(cs).box.xMax - inkOf(cs).box.xMin > (xr - xl) * 3.6)) return null
   return { left: postOf(lone[0], xl, xr, top), right: postOf(lone[1], gl, gr, top), low: low && postOf(low.stem, low.xl, low.xr, low.top), bar: bar.map(([p, q]) => [(p - y0) / (y1 - y0) - 0.5, (q - y0) / (y1 - y0) - 0.5]), barT: y1 - y0, threads, hoop: hoopOf(seen.O), lowHoop: hoopOf(seen.o) }
 }
-/** Whether the drawn stem does something no knob says: several threads, a waist, bites, or ends the library has no name for. */
+/** Whether the drawn stem does something no knob says: a waist, bites, or ends the library has no name for. */
 export const isRough = (h: Hand, serifs: boolean): boolean => {
   const uneven = (p: Post) => { const k = inkOf(p.cs), V = p.xr - p.xl; return steps(0.32, 0.68, 19).filter((t) => { const r = row(k, p.top * t); if (!r.length) return true; const [a, b] = band(r); return Math.abs(a - p.xl) + Math.abs(b - p.xr) > V * 0.08 }).length > 2 }
-  return h.threads > 1 || uneven(h.left) || uneven(h.right) || (!serifs && !(h.left.plain.foot && h.left.plain.head))
+  return uneven(h.left) || uneven(h.right) || (!serifs && !(h.left.plain.foot && h.left.plain.head))
 }
 
 // ---- dressing ----
 
 /** Stands a stem between two points, `w` thick: its ends keep their size, the middle takes up the length. An end that is not free is left out. */
-const stand = (p: Post, a: Pt, b: Pt, w: number, free: [foot: boolean, head: boolean], level: boolean): Contour[] => {
+const stand = (p: Post, a: Pt, b: Pt, w: number, free: [foot: boolean, head: boolean]): Contour[] => {
   const V = p.xr - p.xl, c = (p.xl + p.xr) / 2, L = Math.hypot(b.x - a.x, b.y - a.y), d = norm(sub(b, a)), k = clamp((w / V) * 1.15, 0.35, 1), room = Math.min(k, (L * 0.46) / Math.max(p.foot, p.head))
-  const lo = p.foot, hi = p.top - p.head, zf = free[0] ? lo * room : 0, zh = free[1] ? p.head * room : 0
+  const one = free[0] !== free[1], lo = free[0] || !one ? p.foot : p.top * 0.42, hi = free[1] || !one ? p.top - p.head : p.top * 0.58, zf = free[0] ? lo * room : 0, zh = free[1] ? p.head * room : 0
   let cs = p.cs
   if (!free[0]) cs = beside(cs, pt(0, lo), pt(1, 0), 1)
   if (!free[1]) cs = beside(cs, pt(0, hi), pt(1, 0), -1)
   const along = (y: number) => (free[0] && y < lo ? y * room : free[1] && y > hi ? L - (p.top - y) * room : zf + ((y - lo) / (hi - lo)) * (L - zf - zh))
-  // level: the ends stay parallel to the line, as those of a drawn stem, however much the stroke leans
-  const across = level ? pt(1, 0) : pt(d.y, -d.x), W = level ? w / Math.max(0.3, Math.abs(d.y)) : w
+  // the ends stay parallel to the line, as those of a drawn stem, however much the stroke leans
+  const across = pt(1, 0), W = w / Math.max(0.3, Math.abs(d.y))
   return carry(cs, (q) => { const u = q.x - c, e = Math.abs(u) - V / 2, s = Math.sign(u) * (Math.min(Math.abs(u), V / 2) * (W / V) + Math.max(0, e) * k); return add(add(a, mul(d, along(q.y))), mul(across, s)) })
+}
+/** Only the foot of a stem, `z` long, with its end at `tip` and pointing along `out`. */
+const tipped = (p: Post, tip: Pt, out: Pt, z: number, w: number): Contour[] => {
+  const V = p.xr - p.xl, c = (p.xl + p.xr) / 2, k = clamp(w / V, 0.35, 1)
+  return carry(beside(p.cs, pt(0, p.foot), pt(1, 0), -1), (q) => { const u = q.x - c, s = Math.sign(u) * (Math.min(Math.abs(u), V / 2) * (w / V) + Math.max(0, Math.abs(u) - V / 2) * k); return add(add(tip, mul(out, -q.y * (z / p.foot))), mul(pt(-out.y, out.x), s)) })
 }
 const strip = (a: Pt, b: Pt, w: number, threads: Span[]): Contour[] => {
   const d = norm(sub(b, a)), n = pt(-d.y, d.x), L = Math.hypot(b.x - a.x, b.y - a.y)
   return threads.map(([p, q]) => box(0, p * w, L, q * w).map((s): Seg => { const f = (v: Pt) => add(add(a, mul(d, v.x)), mul(n, v.y)); return { kind: 'L', p0: f(s.p0), p1: f(s.p1) } }))
 }
 
+/** Steps a curved segment is read in. */
+const BITS = 10
 type Way = { p: Pt; d: Pt; w: number }
 type Run = { kind: 'line' | 'curve'; way: Way[]; turn: number }
 /** The stroke as straight stretches and curves that turn one way. */
 const runsOf = (s: Stroke, thick: (i: number, d: Pt) => number): Run[] => {
   const out: Run[] = [], N = s.nodes.length
   s.segs.forEach((g, i) => {
-    const a = s.nodes[i].p, b = s.nodes[(i + 1) % N].p, n = g.kind === 'L' ? 1 : 10
+    const a = s.nodes[i].p, b = s.nodes[(i + 1) % N].p, n = g.kind === 'L' ? 1 : BITS
     if (Math.hypot(b.x - a.x, b.y - a.y) < 1) return
     const seg: Seg = g.kind === 'L' ? { kind: 'L', p0: a, p1: b } : { kind: 'C', p0: a, c1: g.c1, c2: g.c2, p1: b }
     const way = Array.from({ length: n + 1 }, (_, j): Way => { const t = j / n, d = norm(sub(segAt(seg, Math.min(1, t + 0.01)), segAt(seg, Math.max(0, t - 0.01)))); return { p: segAt(seg, t), d, w: lerp(thick(i, d), thick((i + 1) % N, d), t) } })
@@ -159,12 +172,17 @@ const runsOf = (s: Stroke, thick: (i: number, d: Pt) => number): Run[] => {
 }
 
 /** Bends the part of a drawn bowl that faces the same way as the curve onto it. */
-const round = (h: Hoop, r: Run): Contour[] => {
+const round = (h: Hoop, r: Run, over: number): Contour[] => {
   const s = -Math.sign(r.turn), R = pt((h.out.x + h.in.x) / 2, (h.out.y + h.in.y) / 2)
   // outward normal of the curve, told as a place on the bowl
   let last = 0
   const spots = r.way.map((q, i) => { const n = pt(-q.d.y * s, q.d.x * s), raw = Math.atan2(R.y * n.y, R.x * n.x); last = i ? last + wrap(raw - last) : raw; return { ...q, n, t: last } })
-  const [t0, t1] = [spots[0].t, spots[spots.length - 1].t], mid = (t0 + t1) / 2, up = t1 > t0 ? 1 : -1, half = Math.min(Math.PI * 0.995, Math.abs(t1 - t0) / 2 + 0.012)
+  // a stretch that hardly turns still takes its share of the bowl
+  for (let i = 0; i + BITS < spots.length; i += BITS) {
+    const seg = spots.slice(i, i + BITS + 1), far = seg.map(((sum) => (q: Way, j: number) => (sum += j ? Math.hypot(q.p.x - seg[j - 1].p.x, q.p.y - seg[j - 1].p.y) : 0))(0)), a = seg[0].t, b = seg[BITS].t
+    seg.forEach((q, j) => { if (j && j < BITS) q.t = lerp(clamp(q.t, Math.min(a, b), Math.max(a, b)), lerp(a, b, far[j] / far[BITS]), 0.5) })
+  }
+  const [t0, t1] = [spots[0].t, spots[spots.length - 1].t], mid = (t0 + t1) / 2, up = t1 > t0 ? 1 : -1, half = Math.min(Math.PI * 0.995, Math.abs(t1 - t0) / 2 + over)
   const depth = (p: Pt) => { const u = p.x - h.cx, v = p.y - h.cy; let lo = -4, hi = 4; const over = (k: number) => { const X = lerp(h.in.x, h.out.x, k + 0.5), Y = lerp(h.in.y, h.out.y, k + 0.5); return X <= 0 || Y <= 0 || (u / X) ** 2 + (v / Y) ** 2 > 1 }; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (over(m)) lo = m; else hi = m } return (lo + hi) / 2 }
   const turnAt = (p: Pt, k: number) => Math.atan2((p.y - h.cy) / Math.max(1, lerp(h.in.y, h.out.y, k + 0.5)), (p.x - h.cx) / Math.max(1, lerp(h.in.x, h.out.x, k + 0.5)))
   const off = (p: Pt) => wrap(Math.atan2((p.y - h.cy) / R.y, (p.x - h.cx) / R.x) - mid)
@@ -189,7 +207,7 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
   const near = (p: Pt, me: number) => solids.some((k, j) => j !== me && [pt(0, 0), pt(0, 3), pt(0, -3), pt(3, 0), pt(-3, 0)].some((o) => inkHas(k, add(p, o))))
   d.strokes.forEach((given, me) => {
     const s = given, ends = [s.nodes[0].p, s.nodes[s.segs.length % s.nodes.length].p], free = s.closed ? [false, false] : ends.map((p) => !near(p, me))
-    const cutBack = [0, 1].map((e) => { const g = s.segs[e ? s.segs.length - 1 : 0]; return free[e] && g.kind === 'C' && !first.plain.foot ? Math.min(first.foot, V * 0.6) : 0 })
+    const size = s.nodes.slice(1).reduce((v, n, i) => v + (s.segs[i].kind === 'C' ? Math.hypot(n.p.x - s.nodes[i].p.x, n.p.y - s.nodes[i].p.y) : 0), 0), cutBack = [0, 1].map((e) => { const g = s.segs[e ? s.segs.length - 1 : 0]; return free[e] && g.kind === 'C' && !first.plain.foot && size > V * 1.6 ? Math.min(first.foot, V * 0.6, size * 0.28) : 0 })
     const runs = runsOf(cutBack.some(Boolean) ? trimStroke(s, cutBack[0], cutBack[1]) : s, thick(s)), curvy = runs.some((r) => r.kind === 'curve')
     runs.forEach((r, i) => {
       const a = r.way[0], b = r.way[r.way.length - 1], open = [free[0] && i === 0, free[1] && i === runs.length - 1], steep = Math.abs(a.d.y) > 0.42
@@ -197,28 +215,29 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
       const share = (q: Way) => (many ? 1 : q.w)
       if (r.kind === 'curve') {
         const full = r.way.map((q): Way => ({ ...q, w: share(q) * (T.x * q.d.y ** 2 + T.y * q.d.x ** 2) }))
-        if (hoop) parts.push({ me, cs: round(hoop, { ...r, way: full }) })
+        if (hoop) parts.push({ me, cs: round(hoop, { ...r, way: full }, many || runs.length < 2 ? 0.012 : 0.07) })
         for (const e of [0, 1]) if (open[e] && cutBack[e]) {
-          const q = full[e ? full.length - 1 : 0], z = cutBack[e], out = mul(q.d, e ? 1 : -1), tip = add(q.p, mul(out, z)), back = add(q.p, mul(out, -z * 0.12))
-          parts.push({ me, cs: stand(first, tip, back, q.w, [true, false], false) })
+          const q = full[e ? full.length - 1 : 0], z = cutBack[e], out = mul(q.d, e ? 1 : -1), tip = add(q.p, mul(out, z))
+          parts.push({ me, cs: tipped(first, tip, out, z * 1.06, q.w) })
         }
         return
       }
       if (steep) {
         const [lo, hi, f] = a.p.y < b.p.y ? [a, b, open] : [b, a, [open[1], open[0]]], right = (lo.p.x + hi.p.x) / 2 > centre + V * 0.2, post = right && !(lower && hand.low && (lo.p.x + hi.p.x) / 2 < centre) ? hand.right : first, w = V * (share(a) + share(b)) / 2 * (many ? 1 : clamp(penThickness(c.pen, a.d) / c.V, 0.2, 1.05)), over = 1.5
         const p0 = f[0] ? lo.p : add(lo.p, mul(norm(sub(lo.p, hi.p)), over)), p1 = f[1] ? hi.p : add(hi.p, mul(norm(sub(hi.p, lo.p)), over))
-        parts.push({ me, own: cover.length, cs: stand(post, p0, p1, w, [f[0], f[1]], true) })
+        parts.push({ me, own: cover.length, cs: stand(post, p0, p1, w, [f[0], f[1]]) })
         cover.push({ a: lo.p, d: norm(sub(hi.p, lo.p)), L: Math.hypot(hi.p.x - lo.p.x, hi.p.y - lo.p.y), w, me })
         return
       }
       const w = curvy && hoop ? T.y * (many ? 1 : share(a)) : hand.barT * (many ? 1 : share(a) * clamp(penThickness(c.pen, a.d) / c.H, 0.5, 1.6)), threads = curvy && hoop ? hoop.crown.map(([p, q]): Span => (a.d.x * (a.p.y - (solids[me].box.yMin + solids[me].box.yMax) / 2) > 0 ? [p, q] : [-q, -p])) : hand.bar
       let p0 = a.p, p1 = b.p
+      if (many && curvy) cover.push({ a: p0, d: norm(sub(p1, p0)), L: Math.hypot(p1.x - p0.x, p1.y - p0.y), w, me })
       // a bar ends at the inner edge of the bowl it hangs from, or its threads would show through
-      if (many) for (const [j, k] of solids.entries()) if (j !== me && d.strokes[j].segs.some((g) => g.kind === 'C')) for (const [x0, x1] of row(k, p0.y)) { if (p0.x > x0 && p0.x < x1) p0 = pt(x1, p0.y); if (p1.x > x0 && p1.x < x1) p1 = pt(x0, p1.y) }
+      if (many && !curvy) for (const [j, k] of solids.entries()) if (j !== me && d.strokes[j].segs.some((g) => g.kind === 'C')) for (const [x0, x1] of row(k, p0.y)) { if (p0.x > x0 && p0.x < x1) p0 = pt(x1, p0.y); if (p1.x > x0 && p1.x < x1) p1 = pt(x0, p1.y) }
       const rounded = !many && !first.plain.foot, z = Math.min(first.foot * 0.8, Math.hypot(p1.x - p0.x, p1.y - p0.y) * 0.4), dir = norm(sub(p1, p0)), q0 = rounded && open[0] ? add(p0, mul(dir, z * 0.9)) : p0, q1 = rounded && open[1] ? add(p1, mul(dir, -z * 0.9)) : p1
       parts.push({ me, bar: [a, b], cs: strip(q0, q1, w, many ? threads : [[-0.5, 0.5]]) })
-      if (rounded && open[0]) parts.push({ me, cs: stand(first, p0, add(p0, mul(dir, z)), w, [true, false], false) })
-      if (rounded && open[1]) parts.push({ me, cs: stand(first, p1, add(p1, mul(dir, -z)), w, [true, false], false) })
+      if (rounded && open[0]) parts.push({ me, cs: tipped(first, p0, mul(dir, -1), z, w) })
+      if (rounded && open[1]) parts.push({ me, cs: tipped(first, p1, dir, z, w) })
     })
   })
   if (!many) return parts.flatMap((q) => q.cs)
@@ -228,4 +247,22 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
     const cut = cover.reduce((cs, k, i) => (cs.length && k.me !== q.me && !(q.own !== undefined && q.own <= i) && !(q.bar && tops(k, q.bar)) ? uncovered(cs, k.a, k.d, k.L, k.w) : cs), q.cs)
     return q.own === undefined ? cut : parts.reduce((cs, b) => (b.bar && cs.length && tops(cover[q.own!], b.bar) ? uncovered(cs, b.bar[0].p, b.bar[0].d, Math.abs(b.bar[1].p.x - b.bar[0].p.x), hand.barT) : cs), cut)
   })
+}
+
+/** Upright strokes a hand with thick and thin draws thin, by place in the library's letter. */
+const UPRIGHT: Record<string, number[]> = { N: [0, 2], M: [0] }
+/** The letters where a dry, high contrast hand (its bar a hair beside its stem) turns the rising strokes into that hair; null when there is none to turn. */
+export const hairlines = (name: string, d: Drawn, c: Ctx, stem: number, bar: number): Drawn | null => {
+  // z and 7 carry their weight on the diagonal
+  if ('zZ7'.includes(name)) return null
+  let any = false
+  const strokes = d.strokes.map((s, i): Stroke => {
+    const [a, b] = s.nodes, dx = b.p.x - a.p.x, dy = b.p.y - a.p.y, w = a.w ?? c.V, first = s.segs[0].kind === 'L' && Math.abs(dy) > stem
+    const rising = first && Math.abs(dx) > stem * 0.2 && dx * dy > 0 && w < c.V * 0.92, thin = rising || (first && Math.abs(dx) < 1 && UPRIGHT[name]?.includes(i))
+    if (!thin) return s
+    any = true
+    const k = (bar * 1.15) / w
+    return { ...s, nodes: s.nodes.map((n) => ({ ...n, w: (n.w ?? w) * k })) }
+  })
+  return any ? { ...d, strokes } : null
 }
