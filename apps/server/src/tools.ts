@@ -281,16 +281,18 @@ const impl: Impl = {
     if (id === null && !p.skin) throw badRequest('the project wears no skin: there is nothing to take off')
     if (id === null) return commit(ctx, title ?? 'Quitar la piel', rationale, { skin: null })
     if (!def) throw badRequest(`unknown skin "${id}" (have: ${engine.skinList().map((s) => s.id).join(', ')})`)
-    const strange = Object.keys(knobs).filter((k) => !def.knobs[k])
+    const strange = Object.keys(knobs).filter((k) => !Object.hasOwn(def.knobs, k))
     if (strange.length) throw badRequest(`"${id}" has no knob ${strange.join(', ')} (have: ${Object.keys(def.knobs).join(', ')})`)
-    const had = p.skin?.id === id ? p.skin : { seed: 0, knobs: {} }, asked = { ...had.knobs, ...knobs }, full = engine.fullSkin({ id, seed: 0, knobs: asked }).knobs
-    const skin = { id, seed: seed ?? had.seed, knobs: Object.fromEntries(Object.keys(asked).filter((k) => k in full).map((k) => [k, full[k]])) }
-    const res = await commit(ctx, title ?? `Piel: ${def.label}`, rationale, { skin })
+    const retune = p.skin?.id === id, asked = Object.keys(knobs), full = engine.fullSkin({ id, seed: 0, knobs }).knobs
+    if (retune && seed === undefined && !asked.length) throw badRequest(`the project already wears "${id}": pass a seed or knobs to retune it`)
+    const skin = { id, ...(seed !== undefined && { seed }), knobs: Object.fromEntries(asked.map((k) => [k, full[k]])), ...(retune && { retune }) }
+    const res = await commit(ctx, title ?? `Piel: ${def.label}${retune ? ` (${describeChange({ ...(seed !== undefined && { seed }), ...knobs })})` : ''}`, rationale, { skin })
+    const hidden = engine.hiddenRetouches(p, id)
     const notes = [
-      ...Object.keys(knobs).filter((k) => knobs[k] !== full[k]).map((k) => `${k} was ${knobs[k]}, out of range: it stays at ${full[k]} (${def.knobs[k].min} to ${def.knobs[k].max}).`),
+      ...asked.filter((k) => knobs[k] !== full[k]).map((k) => `${k} was ${knobs[k]}: it stays at ${full[k]} (${def.knobs[k].min} to ${def.knobs[k].max}, step ${def.knobs[k].step}).`),
       engine.skinDef(id).caution?.(p) ?? '',
-      def.static && p.masters.length > 1 && p.axes.length ? `"${id}" is static: the release makes one font per master (${p.masters.map((m) => m.name).join(', ')}) and no variable font.` : '',
-      def.on === 'strokes' && Object.values(p.glyphEdits).some((e) => e.retouch) ? `"${id}" grows from the skeleton: point retouches do not show under it.` : '',
+      engine.splitsWeights(p, id) ? `"${id}" is static: the release makes one font per master (${p.masters.map((m) => m.name).join(', ')}) and no variable font.` : '',
+      hidden.length ? `"${id}" grows from the skeleton: the point retouches of ${hidden.join(', ')} do not show under it.` : '',
     ].filter(Boolean)
     return notes.length ? { ...res, text: [res.text, ...notes].join('\n') } : res
   },

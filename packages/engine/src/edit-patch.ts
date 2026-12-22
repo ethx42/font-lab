@@ -6,6 +6,8 @@ import type { Skin } from './skin'
 
 /** An edit as proposed: `drawing` and `retouch` stay as they are when absent and go when null. */
 export type GlyphEditPatch = Omit<GlyphEdit, 'drawing' | 'retouch'> & { drawing?: Drawing | null; retouch?: Retouch | null }
+/** A skin as proposed: only what was asked for. Over the same skin the rest stays as it is; `retune` belongs to that skin and never puts it back on. */
+export type SkinPatch = Pick<Skin, 'id'> & Partial<Skin> & { retune?: true }
 /** The part of a proposal that touches letters, applied the same way by the server and by the screen that previews it. */
 export type LettersPatch = {
   /** null clears what the knobs carry (deltas, nudges, sidebearings, note); a drawing only goes with `drawing: null`, a retouch with `retouch: null` */
@@ -17,7 +19,7 @@ export type LettersPatch = {
   /** a completion: it only fills letters nobody has drawn, and the drawn ones stay as they look */
   fill?: true
   /** the finish: absent leaves the one worn, null takes it off; the drawing below is never touched */
-  skin?: Skin | null
+  skin?: SkinPatch | null
 }
 
 /** Whether a patch draws or adds letters: those wait for the designer even in auto mode. */
@@ -35,6 +37,11 @@ export const mergeEdit = (cur: GlyphEdit | undefined, { drawing, retouch, ...kno
   return { ...kept, ...knobs, ...(points && { retouch: points }), ...(shape && { drawing: shape }) }
 }
 
+const withLook = (worn: Skin | undefined, patch: SkinPatch): Skin | undefined => {
+  const same = worn?.id === patch.id
+  if (patch.retune && !same) return worn
+  return { id: patch.id, seed: patch.seed ?? (same ? worn.seed : 0), knobs: { ...(same && worn.knobs), ...patch.knobs } }
+}
 const withOwn = (had: OwnGlyph[] = [], add: OwnGlyph[]) => [...had.filter((o) => !add.some((x) => x.name === o.name)), ...add]
 
 /** `masters`: the ones the patch leaves, which a completion needs to keep the drawn letters as they look. */
@@ -45,7 +52,7 @@ export const patchLetters = (p: Project, patch: LettersPatch, masters = p.master
     if (e || next.drawing || next.retouch) glyphEdits[g] = next
     else delete glyphEdits[g]
   }
-  const { skin: worn, ...rest } = p, skin = patch.skin === undefined ? worn : patch.skin
+  const { skin: worn, ...rest } = p, skin = patch.skin === undefined ? worn : patch.skin && withLook(worn, patch.skin)
   return {
     ...rest,
     ...(skin && { skin }),

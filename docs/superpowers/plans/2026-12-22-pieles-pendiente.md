@@ -1,15 +1,13 @@
-# Pieles: qué está comprobado y qué falta
+# Pieles: qué está comprobado y qué queda
 
-## Comprobado en b12eb49
-Los dos `tsc`, 753 pruebas sin fallos (incluye modo auto, `restore`, límites, papelera y copias), identidad con las fuentes anteriores, y dos familias con OTS y Font Bakery en 0 FAIL: Romana con Espinas (variable) y Didona con Hueso (estática), cada una con su cursiva. En el navegador: «Crear cursiva» hereda la piel y una pareja con Eco se exporta sin archivos variables.
+## Cerrado
+- El aviso de Release sobre la otra mitad se actualiza sin recargar: `project:updated` lleva `fixed`.
+- `TypeError: l is not a function` al abrir el agente: un efecto de React devolvía lo que da `scrollIntoView`, que en los navegadores recientes es una promesa. Ya estaba en main.
+- Vistos en el navegador: poner, mandos con teclado, quitar, deshacer, recargar, guardado fallido y su recuperación, una pareja con una mitad fija y su vuelta a variable.
+- Una vista previa viste solo las letras de su texto. Antes, la primera con Hueso vestía el alfabeto entero.
 
-## Falta
-1. **Texto viejo en Release.** Al guardar una piel, la lista de proyectos del navegador no refresca `fixed`, y el aviso sobre la otra mitad puede ser falso hasta recargar. Los archivos los decide el servidor y salen bien. Mira `saveNow` y el manejador de `project:updated` en `apps/web/src/lib/persistence.ts`: hoy solo copian `rev`.
-2. **Error sin explicar.** `TypeError: l is not a function`, dos veces en la versión de producción, al abrir el agente desde la paleta sin ningún agente disponible (503). No se reprodujo en desarrollo. Averigua la causa y si ya estaba en main.
-3. **Sin ver en el navegador:** una pareja con una piel distinta en cada mitad, una pareja que vuelve a ser variable, y el botón «Poner».
-
-## Combinaciones flojas (dibujan, pero mal)
-Hueso borra el contraste y cierra contraformas en negrita. Cortes desmenuza las cursivas y deja astillas. Facetas es dura en la a y la g cursivas. Mejóralas si se puede sin cambiar las pieles sobre las demás fuentes; si no, que el selector lo avise.
+## Combinaciones flojas
+Cada piel las declara en `caution`; las leen el selector, `list_skins` y `set_skin`. Hueso iguala el contraste y cierra contraformas en negrita, Cortes trocea las cursivas y Facetas endurece la a y la g cursivas. Mejorar el dibujo queda para el diseñador.
 
 ## Trampas
 - Si una mitad lleva piel estática, toda la familia sale con un archivo por peso. Es a propósito: mezclar suspende `ital_axis`.

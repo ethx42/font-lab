@@ -93,7 +93,7 @@ export const ProposalPatchSchema = z.object({
   meta: MetaPatch.optional(),
   brief: BriefPatch.optional(),
   features: z.object({ extra: FeaCode }).partial().optional(),
-  skin: SkinSchema.nullable().optional().describe('null takes the skin off'),
+  skin: SkinSchema.partial({ seed: true, knobs: true }).extend({ retune: z.literal(true).optional() }).nullable().optional().describe('null takes the skin off; over the same skin, the seed and knobs left out stay as they are'),
   restore: z.int().min(0).optional(),
 })
 

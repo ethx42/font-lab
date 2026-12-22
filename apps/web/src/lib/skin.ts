@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { fullSkin, isEmptyDrawing, isSkin, isStatic, skinDef, type Project, type Skin, type SkinKnob } from '@lab/engine'
+import { fullSkin, hasSkeleton, hiddenRetouches, isEmptyDrawing, isSkin, isStatic, skinDef, splitsWeights, type Project, type Skin, type SkinKnob } from '@lab/engine'
 import type { ProjectSummary } from './api'
 import { glyphDef, glyphSet } from './engine'
 import { undoable } from './drawing'
@@ -15,17 +15,13 @@ export const sampleOf = (p: Project) => {
   return [...new Set([...mine, 'n', 'a', 'o', 'H'])].filter(shows).slice(0, 3)
 }
 
-/** Letters whose point retouches stop showing: the skin grows from their skeleton. */
-export const hiddenRetouches = (p: Project, id: string) =>
-  skinDef(id).on === 'strokes' ? Object.entries(p.glyphEdits).filter(([, e]) => e.retouch?.moves.length && e.drawing?.kind !== 'outline').map(([n]) => n) : []
-
 /** What wearing it costs, said before it is put on. */
 export const costs = (p: Project, id: string): string[] => {
   const names = hiddenRetouches(p, id), weights = p.masters.map((m) => m.name)
   return [
     skinDef(id).caution?.(p) ?? '',
-    skinDef(id).static && weights.length > 1 ? `Sin fuente variable: sale una fuente por peso (${list(weights)}).` : '',
-    skinDef(id).on === 'strokes' ? `Crece del esqueleto, así que los puntos que muevas a mano no se ven con ella${names.length ? `. Ahora mismo: ${list(names)}` : ''}.` : '',
+    splitsWeights(p, id) ? `Sin fuente variable: sale una fuente por peso (${list(weights)}).` : '',
+    skinDef(id).on === 'strokes' && sampleOf(p).some((n) => hasSkeleton(p, n)) ? `Crece del esqueleto, así que los puntos que muevas a mano no se ven con ella${names.length ? `. Ahora mismo: ${list(names)}` : ''}.` : '',
   ].filter(Boolean)
 }
 

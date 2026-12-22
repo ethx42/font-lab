@@ -3,8 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Project, buildMaster, contoursOf, defaultMaster, mapContour, projectToIR, registerSkin, skinCache } from '@lab/engine'
+import { startOf } from '@lab/lettering/src/starts'
 import { createApp } from './app'
 import { createLab } from './lab'
+import { cutFamilies, fontsCss, specimenHtml } from './release'
 import { renderSvg } from './render'
 
 // a skin is a module that signs itself in: nothing else in the lab knows this one
@@ -27,7 +29,7 @@ test('a skin from outside is listed, proposed with its caution, bounded, accepte
   const r = await tool('set_skin', { id: 'prueba', knobs: { alto: 900 }, rationale: 'r' })
   expect([r.status, (await lab.store.get('x')).rev]).toEqual([200, plain.rev])
   expect(r.body.text).toContain('Aquí sube demasiado.')
-  expect(r.body.text).toContain('alto was 900, out of range: it stays at 100 (0 to 100).')
+  expect(r.body.text).toContain('alto was 900: it stays at 100 (0 to 100, step 1).')
   expect((await tool('set_skin', { id: null, rationale: 'r' })).status).toBe(400)
   expect((await tool('set_skin', { id: 'prueba', knobs: { ancho: 1 }, rationale: 'r' })).body.error).toContain('have: alto')
   const { project } = (await post(`/api/proposals/${r.body.data.proposalId}/accept`, {})).body
@@ -41,4 +43,43 @@ test('a preview dresses only the letters of its text', async () => {
   const p: Project = { ...(await lab.store.get('x')), skin: { id: 'prueba', seed: 9, knobs: {} } }, before = skinCache().letters
   expect(renderSvg(p, { text: 'nono', rows: [{}] }).match(/<path/g)).toHaveLength(4)
   expect(skinCache().letters - before).toBe(2)
+})
+
+const wear = async (skin?: Project['skin']) => { const { skin: _, ...p } = await lab.store.get('x'); return lab.store.save({ ...p, ...(skin && { skin }) }, { author: 'designer', message: 'x' }) }
+const propose = async (input: object) => (await tool('set_skin', { rationale: 'r', ...input })).body.data.proposalId as string
+const accept = (id: string) => post(`/api/proposals/${id}/accept`, {})
+
+test('a skin proposal carries only what it asks for: what the designer or another proposal changed meanwhile stays', async () => {
+  await wear({ id: 'hueso', seed: 7, knobs: { cuernos: 0.2 } })
+  const a = await propose({ id: 'hueso', knobs: { calado: 0.1 } }), b = await propose({ id: 'hueso', knobs: { azar: 0.9 } })
+  await wear({ id: 'hueso', seed: 55, knobs: { cuernos: 0.8 } })
+  expect([(await accept(a)).status, (await accept(b)).status]).toEqual([200, 200])
+  expect((await lab.store.get('x')).skin).toEqual({ id: 'hueso', seed: 55, knobs: { cuernos: 0.8, calado: 0.1, azar: 0.9 } })
+  expect((await tool('list_proposals', {})).body.text).toContain('Piel: Hueso (calado)')
+})
+
+test('a retune never puts back a skin taken off since', async () => {
+  await wear({ id: 'hueso', seed: 7, knobs: {} })
+  const id = await propose({ id: 'hueso', knobs: { calado: 0.1 } })
+  await wear()
+  const no = await accept(id)
+  expect([no.status, no.body.error, (await lab.store.get('x')).skin]).toEqual([409, expect.stringContaining('ya no está puesta'), undefined])
+})
+
+test('knobs: inherited names are strangers, counts are whole, and nothing to change is said', async () => {
+  await wear({ id: 'eco', seed: 1, knobs: {} })
+  expect((await tool('set_skin', { id: 'eco', knobs: { constructor: 3 }, rationale: 'r' })).body.error).toContain('has no knob constructor')
+  expect((await tool('set_skin', { id: 'eco', knobs: { anillos: 2.6 }, rationale: 'r' })).body.text).toContain('anillos was 2.6: it stays at 3')
+  expect((await tool('set_skin', { id: 'eco', rationale: 'r' })).status).toBe(400)
+})
+
+test('cuts of one weight get a family each when there is no variable font, and keep the one name when there is', () => {
+  const p = startOf('prisma')!.make('p', 'P'), ir = projectToIR(p)
+  expect(cutFamilies({ ...ir, axes: [] })).toEqual(['P', 'P Stencil', 'P', 'P Stencil'])
+  expect(new Set(cutFamilies(ir))).toEqual(new Set(['P']))
+  const files = ir.masters.map((m) => ({ name: `web/P-${m.style.replace(/ /g, '')}.woff2`, kind: 'woff2', bytes: 1, url: `/build/${m.style}` }))
+  const css = fontsCss({ ...ir, axes: [] }, files, { local: ['Arial'], sizeAdjust: 100, ascentOverride: 90, descentOverride: 20, lineGapOverride: 0, reference: 'Arial' })
+  const faces = [...css.matchAll(/font-family: (.+);\n.*\n\s*font-weight: (\d+);\n\s*font-style: (\w+)/g)].map((m) => m.slice(1).join())
+  expect([faces.length, new Set(faces).size]).toEqual([4, 4])
+  expect(specimenHtml(p, { ...ir, axes: [] }).match(/font-family:&#34;P Stencil&#34;/g)).toHaveLength(2)
 })
