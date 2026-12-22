@@ -1,19 +1,23 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import {
   ORGANIC_KNOBS, ORGANIC_VARIATION, type OrganicGenome, organicChars, organicChild, organicGenomeBreed, organicMutate, organicPatch, organicProposal, organicRoot, organicTile,
-  swallowed, organicGaugeOf,
 } from './breed-organic'
 import { letterLock } from './breed-liquid'
+import type { Blob, Ribbon } from './brush'
 import { compose } from './compose'
 import { genomeFrom } from './cppn'
 import { breedLitter, type Level } from './engine-adapter'
+import * as field from './field'
+import { type Ellipse, type Field, type Zone, graceful, repel } from './field'
+import { type Mat, type Pt, apply, smoothstep } from './geom'
+import { edgeStraight } from './metrics'
+import { CAP } from './organic/skeletons'
 import { renderSvg } from './render'
-import { hash } from './rng'
 import { type Composition, mergeComposition, parseComposition } from './schema'
 import { organicSource } from './sources'
 
-// the designer's pieces as they stood (projects/espina/lettering/history/naswa/{217,331,343}.json), with the fast render's hash
-// taken before this genome existed: the root tile, and what a save merges, must draw exactly that
+// the designer's pieces as they stood (projects/espina/lettering/history/naswa/{217,331,343}.json): the root tile, and what
+// a save merges, must draw exactly what the piece draws (compared in the same run: float output differs across systems)
 const STYLE = { grow: 1, interlock: 1, symmetry: 0.74, chaos: 0.4, weight: 0.085, whip: 1, swell: 0.35, web: 1, drip: 0, hook: 0.65, sigils: 3, field: 0, reach: 0.33, silk: 1, noise: 1, cppn: 0 }
 const LETTERS = [null, { seed: 514121785, variant: 2, grow: 1 }, { seed: 1062782132, variant: 3 }, null, { seed: 838164690, variant: 2 }]
 const PAPER = { kind: 'mono', intensity: 0, ink: '#111111', background: '#f2f0eb', grain: 1, texture: 'hatch', fusion: 0.4, inflate: 0, env: 'strips', tones: 2, blacks: 0, dryness: 0, variation: 1 }
@@ -30,7 +34,6 @@ const PIECES = {
     text: 'araña', seed: 85392250, layout: { path: { kind: 'line' }, tracking: 0.5, lead: 1, case: 'upper', mirror: false }, style: { ...STYLE, chaos: 0.92, weight: 0.075 }, liquid: LIQUID, letters: LETTERS, finish: PAPER,
   }),
 }
-const GOLDEN = { 217: 3188831495, 331: 2484987682, 343: 3200730094 }
 const svg = (c: Composition) => renderSvg(compose(c, organicSource(), { fast: true }), { finish: c.finish, fast: true })
 const small = (c: Composition, patch: Record<string, unknown> = {}) => mergeComposition(c, { canvas: { width: 900, height: 560 }, ...patch })
 const LEVELS: Level[] = ['menos', 'media', 'mas']
@@ -46,12 +49,77 @@ const outside = (c: Composition) => ({
   letters: trim(c.letters.map((l) => (l ? Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'seed' && k !== 'variant')) : null)).map((l) => (l && Object.keys(l).length ? l : null))),
 })
 
+// the counter pass as it was before the grid (field.ts at 9d48c46), the dropped growth found by all pairs: the reference
+// the grid must match. Returns how many strokes and membranes it dropped for touching dropped growth.
+const FLAT = 0.085 * CAP
+const GROWTH = new Set(['branch', 'thorn', 'thread'])
+const inZone = (p: Pt, f: Field, skip: number, lim: number) =>
+  f.zones.some((z) => {
+    if (z.own === skip) return false
+    const q = z.to ? apply(z.to, p) : p
+    return ((q.x - z.c.x) / z.rx) ** 2 + ((q.y - z.c.y) / z.ry) ** 2 < lim
+  })
+const mul = (a: Mat, b: Mat): Mat => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]
+const inv = (m: Mat): Mat => {
+  const d = m[0] * m[3] - m[1] * m[2]
+  const a = m[3] / d, b = -m[1] / d, c = -m[2] / d, e = m[0] / d
+  return [a, b, c, e, -(a * m[4] + c * m[5]), -(b * m[4] + e * m[5])]
+}
+const allPairs = (ribbons: Ribbon[], blobs: Blob[], letters: { index: number; m: Mat; zones: Ellipse[] }[], strength: number, reach: number, fade: number, mirrorAxis: number | null, unit: number) => {
+  const zones: Zone[] = letters.flatMap((l) => {
+    const own = l.zones.map((z) => ({ ...z, own: l.index, to: inv(l.m), back: l.m }))
+    if (mirrorAxis === null) return own
+    const mm = mul([-1, 0, 0, 1, 2 * mirrorAxis, 0], l.m)
+    return [...own, ...l.zones.map((z) => ({ ...z, own: -1, to: inv(mm), back: mm }))]
+  })
+  if (!zones.length) return 0
+  const fixed = ribbons.filter((r) => !GROWTH.has(r.kind) && r.kind !== 'nest')
+  let maxHw = 1
+  for (const r of fixed) for (const w of r.hw) maxHw = Math.max(maxHw, w)
+  const C = maxHw + fade, grid = new Map<string, { p: Pt; hw: number }[]>()
+  for (const r of fixed) r.pts.forEach((p, i) => {
+    const k = `${Math.floor(p.x / C)},${Math.floor(p.y / C)}`
+    grid.get(k)?.push({ p, hw: r.hw[i] }) ?? grid.set(k, [{ p, hw: r.hw[i] }])
+  })
+  const weight = (p: Pt) => {
+    const gx = Math.floor(p.x / C), gy = Math.floor(p.y / C)
+    let best = fade
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(`${gx + i},${gy + j}`) ?? []) best = Math.min(best, Math.hypot(p.x - q.p.x, p.y - q.p.y) - q.hw)
+    return smoothstep(0, fade, best)
+  }
+  const f: Field = { zones, strength, reach }
+  const dropped: Ribbon[] = []
+  let found = 0
+  const onDropped = (p: Pt) => dropped.some((d) => d.pts.some((q, i) => Math.hypot(p.x - q.x, p.y - q.y) < d.hw[i] + 1.5))
+  const kept = ribbons.filter((r) => {
+    if (!GROWTH.has(r.kind) || r.web) return true
+    if (onDropped(r.pts[0])) return void (found++, dropped.push(r))
+    const w = r.pts.map((p) => weight(p))
+    const moved = repel(r.pts, f, { skip: r.letter, weight: (_, i) => w[i] })
+    const stuck = moved.some((p, i) => inZone(p, f, r.letter, 0.85) || (i > 0 && inZone({ x: (p.x + moved[i - 1].x) / 2, y: (p.y + moved[i - 1].y) / 2 }, f, r.letter, 0.85)))
+    const ironed = Math.max(...r.hw) >= 5 * unit && edgeStraight(moved, r.hw, unit) > Math.max(FLAT * unit, edgeStraight(r.pts, r.hw, unit) + 2 * unit)
+    if (stuck || ironed || !graceful(r.pts, moved)) return void dropped.push(r)
+    r.pts = moved
+    return true
+  })
+  ribbons.splice(0, ribbons.length, ...kept)
+  for (const r of ribbons) {
+    if (r.kind !== 'connector') continue
+    const n = r.pts.length - 1
+    const moved = repel(r.pts, f, { skip: Number.NaN, weight: (_, i) => smoothstep(0, 0.2, Math.min(i, n - i) / n) })
+    const ironed = edgeStraight(moved, r.hw, unit) > Math.max(FLAT * unit, edgeStraight(r.pts, r.hw, unit) + 2 * unit)
+    if (!ironed && graceful(r.pts, moved)) r.pts = moved
+  }
+  const keptBlobs = blobs.filter((b) => b.kind !== 'membrane' || b.letter < 0 || !b.poly.some(onDropped))
+  found += blobs.length - keptBlobs.length
+  blobs.splice(0, blobs.length, ...keptBlobs)
+  return found
+}
+
 describe('Criadero of the organic brush', () => {
   test('the root genome is the piece: its tile draws the designer’s pieces exactly as they were', () => {
-    for (const [rev, c] of Object.entries(PIECES)) {
-      const tile = svg(organicTile(c, organicRoot(c)))
-      expect(hash(tile)).toBe(GOLDEN[rev as unknown as keyof typeof GOLDEN])
-      expect(tile).toBe(svg(c))
+    for (const c of Object.values(PIECES)) {
+      expect(svg(organicTile(c, organicRoot(c)))).toBe(svg(c))
       expect(organicChild(c, organicRoot(c))).toEqual(c)
     }
     // with the network on and its weights stored, the root keeps both
@@ -68,9 +136,8 @@ describe('Criadero of the organic brush', () => {
     for (let i = 0; i < looks.length; i++) for (let j = i + 1; j < looks.length; j++) expect(dist(looks[i], looks[j])).toBeGreaterThanOrEqual(1)
     expect(a.children.slice(1).every((k) => breed.accept!(k.genome, [organicRoot(c)]) === null)).toBe(true)
     expect(a.rejected.every((r) => ['letras tragadas por el adorno', 'letras cerradas en una mancha'].includes(r.reason))).toBe(true)
-    // the guard is relative: a piece already dense lets its children be as dense as it is
-    const m = organicGaugeOf(c), root = organicRoot(c)
-    expect(swallowed(m(root))).toBeLessThan(0.45)
+    // the guard is relative: a child exactly as dense as its parent passes, on the dense mirrored emblem too
+    for (const p of [c, small(PIECES[331])]) expect(organicGenomeBreed(p).accept!(organicRoot(p), [organicRoot(p)])).toBeNull()
   }, 60000)
 
   test('the levels move the same children nearer or farther; Menos keeps the seed and Espejo', () => {
@@ -135,9 +202,25 @@ describe('Criadero of the organic brush', () => {
     }
   }, 60000)
 
-  test('field on: the growth the counters push away is found on a grid, and draws as it did', () => {
-    // hashes taken with the quadratic search this replaces (1.4 s per render on this piece, now a tenth)
-    expect(hash(svg(mergeComposition(PIECES[331], { style: { field: 0.3 } })))).toBe(223467152)
-    expect(hash(svg(mergeComposition(PIECES[331], { style: { field: 0.9 } })))).toBe(2763000795)
-  }, 30000)
+  test('field on: the grid finds the same dropped growth as the all-pairs search it replaced', () => {
+    // every counter pass of these renders runs both on the same strokes; the grid's result is the one drawn
+    const grid = field.clearCounters
+    const runs: number[] = []
+    const spy = spyOn(field, 'clearCounters').mockImplementation((ribbons, blobs, ...rest) => {
+      const [r, b] = [structuredClone(ribbons), structuredClone(blobs)]
+      runs.push(allPairs(r, b, ...rest))
+      grid(ribbons, blobs, ...rest)
+      expect(ribbons).toEqual(r)
+      expect(blobs).toEqual(b)
+    })
+    try {
+      // the mirrored emblem, where the all-pairs search took 1.4 s a render
+      for (const amount of [0.3, 0.9]) svg(mergeComposition(PIECES[331], { style: { field: amount } }))
+    } finally {
+      spy.mockRestore()
+    }
+    expect(runs.length).toBe(2)
+    // growth rooted on dropped growth, and membranes on it, were found: the lookup was exercised
+    expect(Math.max(...runs)).toBeGreaterThan(0)
+  }, 60000)
 })
