@@ -165,6 +165,18 @@ test('with no server at start, the last copy opens, unsaved work first', async (
   await reconnect()
   expect([st().dirty, st().server]).toEqual([false, 'online'])
 })
+test('work from an offline start that the server refuses is compared with what the server holds', async () => {
+  held.set('open/a/muerta', { at: 2, project: withGlyphEdit(st().project, 'n', { lsb: 9000 }) })
+  Object.assign(globalThis.location, { hash: '#/p=a' })
+  S.setState({ booted: false })
+  await goOffline()
+  Object.assign(globalThis.location, { hash: '' })
+  refuse()
+  await reconnect()
+  expect([st().unsaved?.letters, st().dirty]).toEqual([['n'], true])
+  backToSaved()
+  expect(!!st().project.glyphEdits.n).toBe(false)
+})
 test('a snapshot can be brought back, and undone', async () => {
   slip('n', 15)
   const snap = st().takeSnapshot('mía')
