@@ -49,8 +49,8 @@ const five = (c: Ctx): Drawn => {
   return fig(c, [bowl], [stem, flag, drop(c, bowl, 'end', pt(0.5, 1))])
 }
 const six = (c: Ctx): Drawn => {
-  const W = FW(c) * 0.97, V = FV(c), H = FH(c), top = c.ch + c.osC, o = box(0, W, -c.osC, c.ch * 0.6), yl = o.cy + c.ch * 0.06
-  const back = sk(W * 0.9, top - H * 0.5, { w: H * 0.95 }).curve(pt(W * 0.5, top - c.ch * 0.05), pt(V / 2, c.ch * 0.66), V * 0.5, yl, { w: V }).line(V * 0.5, o.cy - 4, { w: V }).done(c.flat(), c.flat(0))
+  const W = FW(c) * 0.97, V = FV(c), H = FH(c), top = c.ch + c.osC, o = box(0, W, -c.osC, c.ch * 0.6), yl = o.cy
+  const back = sk(W * 0.9, top - H * 0.5, { w: H * 0.95 }).curve(pt(W * 0.5, top - c.ch * 0.05), pt(V * 0.36, c.ch * 0.59), V * 0.36, yl, { w: V * 0.72 }).line(V * 0.36, o.cy - 4, { w: V * 0.72 }).done(c.flat(), c.flat(0))
   return fig(c, [ring(c, o, { V, H, lean: 0.4 }), back])
 }
 const nine = (c: Ctx): Drawn => { const d = six(c), W = FW(c) * 0.97; return { ...d, strokes: d.strokes.map((s) => rot180(s, W / 2, c.ch / 2)) } }

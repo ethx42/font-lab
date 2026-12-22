@@ -261,10 +261,10 @@ const r = (c: Ctx): Drawn => {
 
 const spur = (c: Ctx, s: Stroke, which: 'start' | 'end', x: number, y: number, len: number) => beakOn(c, s, which, x, y, y - (which === 'start' ? len : -len))
 const esses = (c: Ctx, W: number, yb: number, yt: number, V: number, thin: number, len: number): Drawn => {
-  const hgt = yt - yb, xl = W * 0.03, xr = W, yu = yt - hgt * 0.255, yd = yb + hgt * 0.275, side = V * 0.6, L = xl + side / 2, R = xr - side / 2, mx = lerp(L, R, 0.5), my = lerp(yd, yu, 0.5)
+  const hgt = yt - yb, xl = W * 0.03, xr = W, yu = yt - hgt * 0.24, yd = yb + hgt * 0.26, side = V * 0.6, L = xl + side / 2, R = xr - side / 2, mx = lerp(L, R, 0.5), my = lerp(yd, yu, 0.5)
   const up = apt(c, 48, 57), pen: Pen2 = { V: side, H: thin, lean: 0 }
-  const top = arcs(c, box(xl, W * 0.93, yt - hgt * 0.51, yt), [up, 90, 135, 180], pen), bot = arcs(c, box(0, xr, yb, yb + hgt * 0.55), [0, -45, -90, -180 + up], pen)
-  const dir = norm(pt(1, -0.5)), h1 = Math.hypot(mx - L, yu - my) * 0.46
+  const top = arcs(c, box(xl, W * 0.93, yt - hgt * 0.48, yt), [up, 90, 135, 180], pen), bot = arcs(c, box(0, xr, yb, yb + hgt * 0.52), [0, -45, -90, -180 + up], pen)
+  const dir = norm(pt(1, -0.62)), h1 = Math.hypot(mx - L, yu - my) * 0.44
   const nodes: SkNode[] = [...top.nodes, { p: pt(mx, my), w: V * 1.04 }, ...bot.nodes]
   const s: Stroke = { nodes, segs: [...top.segs, { kind: 'C', c1: pt(L, yu - (yu - my) * 0.7), c2: sub(pt(mx, my), mul(dir, h1)) }, { kind: 'C', c1: pt(mx + dir.x * h1, my + dir.y * h1), c2: pt(R, yd + (my - yd) * 0.7) }, ...bot.segs], start: c.flat(), end: c.flat() }
   return { strokes: [s], contours: [spur(c, s, 'start', W * 0.9, yt - c.os * 0.4, len), spur(c, s, 'end', W * 0.035, yb + c.os * 0.4, len * 1.06)], left: 'round', right: 'round' }
@@ -376,10 +376,10 @@ const F = (c: Ctx): Drawn => {
   return set(c, { k: [cap(c, V / 2, { l: 1, r: 1.15 }, { l: 1 }), arm(c, V / 2, W, c.ch, H, 1, c.ch * 0.215, H * 0.2), midArm(c, V / 2, W * 0.73, c.ch * 0.49, H, c.ch * 0.105)] }, [0, SC(c)], [W, SC(c) * 0.3])
 }
 const G = (c: Ctx): Drawn => {
-  const W = c.w(c.ch * 0.93 + c.V * 0.35), V = CV(c), f2 = box(0, W, -c.osC, c.ch + c.osC), xs = W + c.V * 0.12, xj = xs - V * 0.4, yj = c.ch * 0.078
+  const W = c.w(c.ch * 0.93 + c.V * 0.35), V = CV(c), f2 = box(0, W, -c.osC, c.ch + c.osC), xs = W + c.V * 0.12, xj = xs - 1, yj = c.ch * 0.095
   const round2 = arcs(c, f2, [apt(c, 52, 60), 90, 135, 180, 225, 270], { ...capPen(c), w0: CH(c) * 1.2, w1: CH(c) * 1.05 }), last = round2.nodes[5].w!, bot = round2.nodes[5].p.y, x5 = round2.nodes[5].p.x
   const st: Stroke = { ...round2, nodes: [...round2.nodes, { p: pt(xj, yj), w: last }], segs: [...round2.segs, { kind: 'C', c1: pt(lerp(x5, xj, 0.45), bot), c2: pt(lerp(x5, xj, 0.8), lerp(bot, yj, 0.6)) }], end: c.flat(90) }, tilt = Math.cos(Math.atan2((yj - bot) * 0.4, (xj - x5) * 0.2))
-  const stem = limb(c, { l0: pt(xs - V, yj), r0: pt(xs, yj + V * 0.16), l1: pt(xs - V, c.ch * 0.435), r1: pt(xs, c.ch * 0.435) }, {}, { l: 1.15, r: 0.85 }, { under: [pt(xj, yj - last * 0.5 / tilt)] })
+  const stem = limb(c, { l0: pt(xs - V, yj - c.ch * 0.045), r0: pt(xs, yj), l1: pt(xs - V, c.ch * 0.435), r1: pt(xs, c.ch * 0.435) }, {}, { l: 1.15, r: 0.85 }, { under: [pt(xj, yj - last * 0.5 / tilt)] })
   return set(c, { s: [st], k: [spur(c, st, 'start', W * 0.93, c.ch + c.osC * 0.8, c.ch * 0.31), stem] }, [0, SC(c) * round], [xs, SC(c) * 0.8])
 }
 const Hh = (c: Ctx): Drawn => {
