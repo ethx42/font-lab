@@ -128,3 +128,13 @@ describe('the glyphs of the font', () => {
     expect(JSON.stringify(paramsAt(p, { wght: 500 }))).not.toContain('mix')
   })
 })
+
+test('an i whose dot meets its stem on one master only still gives one dotless i', () => {
+  const o = outlineOf(p, 'i'), at = (id: string, dot: number) => `M80 0H160V520H80Z M80 ${dot}H160V${dot + 90}H80Z`
+  const drawing: Drawing = { ...o, masters: { light: { d: at('light', 640), adv: 240 }, regular: { d: at('regular', 620), adv: 240 }, bold: { d: at('bold', 500), adv: 240 } } }
+  for (const kind of [drawing, { ...drawing, masters: { ...drawing.masters, regular: { d: at('regular', 500), adv: 240 }, bold: { d: at('bold', 640), adv: 240 } } }]) {
+    const q = edit(p, 'i', { drawing: kind })
+    for (const name of ['dotlessi', 'iacute', 'idieresis']) expect([name, new Set(q.masters.map((m) => signature(one(q, name, m).contours))).size]).toEqual([name, 1])
+    expect(q.masters.map((m) => one(q, 'dotlessi', m).contours.length)).toEqual([1, 1, 1])
+  }
+})

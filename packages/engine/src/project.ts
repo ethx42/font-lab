@@ -261,16 +261,20 @@ export const withNudges = (def: GlyphDef, nudges?: Nudge[]): GlyphDef =>
         },
       }
 
-/** Which strokes and contours are the body of an i or a j and which its dot, told once on the default master so that every master drops the same ones. */
-const dotless = (dr: GlyphDef, p: Project): GlyphDef => {
-  const home = resolve(paramsOf(p, defaultMaster(p))), d = dr.draw(home)
-  const boxes = [...d.strokes.map((s) => bounds(expandStroke(s, home.pen))), ...(d.contours ?? []).map((k) => bounds([k]))]
-  const up = boxes.filter((b) => b !== null).sort((x, y) => x.yMin - y.yMin)
-  // the dot floats over the last gap; one that touches its stem is told by its height
-  const gaps = up.filter((b, i) => i && b.yMin > Math.max(...up.slice(0, i).map((x) => x.yMax)) && b.yMin > home.xh * 0.8), gap = gaps.at(-1)?.yMin
+/** The body of an i or a j without its dot, told once for the whole family: every master drops the same strokes and contours. `on` draws the letter as one master has it. */
+const dotless = (dr: GlyphDef, on: (m: Master) => GlyphDef, p: Project): GlyphDef => {
+  const home = defaultMaster(p)
+  const read = (m: Master) => {
+    const c = resolve(paramsOf(p, m)), d = on(m).draw(c), boxes = [...d.strokes.map((s) => bounds(expandStroke(s, c.pen))), ...(d.contours ?? []).map((k) => bounds([k]))]
+    const up = boxes.filter((b) => b !== null).sort((x, y) => x.yMin - y.yMin)
+    const gap = up.filter((b, i) => i && b.yMin > Math.max(...up.slice(0, i).map((x) => x.yMax)) && b.yMin > c.xh * 0.8).at(-1)?.yMin
+    return { c, d, boxes, gap }
+  }
+  // the dot floats over the last gap, on the first master where there is one; if it always touches its stem, its height tells
+  const all = [home, ...p.masters.filter((m) => m !== home)].map(read), { c, d, boxes, gap } = all.find((r) => r.gap !== undefined) ?? all[0]
   const starts = [...d.strokes.map((s) => Math.min(...s.nodes.map((n) => n.p.y))), ...(d.contours ?? []).map((k) => Math.min(...k.map((g) => g.p0.y)))]
-  const body = boxes.map((b, i) => !b || (gap === undefined ? starts[i] < home.xh * 1.04 : b.yMin < gap)), n = d.strokes.length
-  return { ...dr, draw: (c) => { const x = dr.draw(c); return { ...x, strokes: x.strokes.filter((_, i) => body[i]), contours: x.contours?.filter((_, i) => body[n + i]) } } }
+  const body = boxes.map((b, i) => !b || (gap === undefined ? starts[i] < c.xh * 1.04 : b.yMin < gap)), n = d.strokes.length
+  return { ...dr, draw: (x) => { const y = dr.draw(x); return { ...y, strokes: y.strokes.filter((_, i) => body[i]), contours: y.contours?.filter((_, i) => body[n + i]) } } }
 }
 
 /** The def as this project draws it: the library's, nudged, retouched or redrawn by the designer; accents follow their base. */
@@ -278,8 +282,8 @@ export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef =
   const own = p.glyphEdits[def.name], e = own ?? p.glyphEdits[def.base ?? '']
   const knobs = withNudges(def, e?.nudges), from = drawnFrom(p, def.name)
   const redrawn = (d: GlyphDef, name: string) => {
-    const dr = withDrawing(d, p.glyphEdits[name].drawing, mix, defaultMaster(p).id)
-    return name === d.name ? dr : dotless(dr, p)
+    const as = (x: Mix) => withDrawing(d, p.glyphEdits[name].drawing, x, defaultMaster(p).id)
+    return name === d.name ? as(mix) : dotless(as(mix), (m) => as({ [m.id]: 1 }), p)
   }
   if (from) return withRetouch(redrawn(knobs, from), own?.retouch)
   const base = def.base ? p.glyphEdits[def.base] : undefined, baseFrom = def.base ? drawnFrom(p, def.base) : null
