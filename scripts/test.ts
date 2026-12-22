@@ -25,8 +25,8 @@ const SLOW = [
 const args = Bun.argv.slice(2)
 const flags = args.filter((a) => a.startsWith('--'))
 const filters = args.filter((a) => !a.startsWith('--')).map((a) => a.replaceAll('\\', '/').replace(/^\.\//, ''))
-const jobs = Number(flags.find((f) => f.startsWith('--jobs='))?.slice(7) ?? availableParallelism())
-if (flags.some((f) => !f.startsWith('--jobs=')) || !Number.isInteger(jobs) || jobs < 1) {
+const asked = Number(flags.find((f) => f.startsWith('--jobs='))?.slice(7) ?? availableParallelism())
+if (flags.some((f) => !f.startsWith('--jobs=')) || !Number.isInteger(asked) || asked < 1) {
   console.error('usage: bun run test [path filter…] [--jobs=N]')
   process.exit(2)
 }
@@ -46,7 +46,7 @@ const run = async (file: string, i: number) => {
   const t = performance.now(), log = join(logs, `${i}.log`), fd = openSync(log, 'w')
   // 60 s: tests that share the CPU take 2 to 3 times as long as alone (12 s became 29 s on the Windows runner)
   // `./`: an exact path, not a substring filter. One descriptor for both streams keeps their order
-  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '60000', `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd] })
+  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '60000', `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd], env: { ...process.env, FORCE_COLOR: '0' } })
   const code = await proc.exited
   closeSync(fd)
   const text = await Bun.file(log).text()
@@ -60,7 +60,8 @@ const run = async (file: string, i: number) => {
   return result
 }
 
-console.log(`${files.length} test files, ${Math.min(jobs, files.length)} at a time`)
+const jobs = Math.min(asked, files.length)
+console.log(`${files.length} test files, ${jobs} at a time`)
 const queue = files.entries()
 const results = (await Promise.all(Array.from({ length: jobs }, async () => {
   const mine = []
