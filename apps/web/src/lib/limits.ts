@@ -1,4 +1,4 @@
-import { DRAWING_LIMITS as L, NUMERIC_PARAMS, PARAM_LIMITS, PARAM_SPECS, contourPoints, letterProblem, masterParams, paramsProblem, pathContours, projectProblem, type Params, type Project, type Range } from '@lab/engine'
+import { DOTLESS, DRAWING_LIMITS as L, NUMERIC_PARAMS, PARAM_LIMITS, PARAM_SPECS, contourPoints, letterProblem, masterParams, paramsProblem, pathContours, projectProblem, type Params, type Project, type Range } from '@lab/engine'
 
 export const clampTo = ([lo, hi]: Range, v: number) => Math.min(hi, Math.max(lo, v))
 export const KERN: Range = [-5000, 5000]
@@ -20,6 +20,7 @@ export const letterReason = (p: Project, name: string): string => {
     || (ds.some((d) => d.match(/-?\d*\.?\d+/g)?.some((v) => Math.abs(+v) > L.coord[1])) || e.retouch?.moves.some(([, , x, y]) => far(x, L.coord) || far(y, L.coord)) ? `tendría un punto a más de ${n(L.coord[1])} unidades` : null)
     || (adv !== undefined ? `tendría un avance de ${n(adv)}, y va de 0 a ${n(L.advance[1])}` : null)
     || (side !== undefined ? `tendría un margen de ${n(side)}, y llega hasta ±${n(L.side[1])}` : null)
+    || (dr && Object.values(DOTLESS).includes(name) ? 'dejaría su forma sin punto (la de í, ì, î) distinta de un peso a otro: separa el punto del asta igual en todos' : null)
   return `«${name}» ${why ?? 'quedaría con un ajuste que el laboratorio no puede dibujar'}.`
 }
 
