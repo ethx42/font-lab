@@ -177,7 +177,7 @@ export const lintGlyph = (p: Project, name: string, built?: { master: { id: stri
     if (!g) continue
     const [stem, round] = (g.category === 'lower' ? ['n', 'o'] : ['H', 'O']).map((r) => (r === name ? undefined : of(r)?.contours))
     // what the knobs' own outline already has at that very point is the engine's, not the drawing's
-    const before = drawing && points ? buildMaster(knobs, m, kin).flatMap((k) => lintContours(pathContours(contoursToSvgPath(k.contours)), masterParams(m), g.category)) : []
+    const before = (drawing || rest.retouch) && points ? buildMaster(knobs, m, kin).flatMap((k) => lintContours(pathContours(contoursToSvgPath(k.contours)), masterParams(m), g.category)) : []
     const inherited = (l: DrawingLint) => !!l.at && before.some((k) => k.id === l.id && !!k.at && Math.abs(k.at.y - l.at!.y) < 1 && (joined || Math.abs(k.at.x - l.at!.x) < 1) && (l.size ?? 0) <= (k.size ?? 0) + 0.5)
     for (const l of lintContours(g.contours, masterParams(m), g.category, { stem, round }, points)) {
       if (inherited(l)) continue

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { lintContours, lintGlyph, movePoints, newProject, outlineOf, pathContours, stemsOf, type LintId, type Outline, type Project } from './index'
+import { buildMaster, lintContours, lintGlyph, movePoints, newProject, outlineOf, pathContours, retouchBase, stemsOf, type LintId, type Outline, type Project } from './index'
 
 const p = newProject('x', 'X'), q = { ...p.masters[1].params, xHeight: 500 }
 const lint = (d: string, refs = {}) => lintContours(pathContours(d), q, 'lower', refs)
@@ -29,6 +29,11 @@ describe('against the font', () => {
     for (const n of ['n', 'o', 'H', 'O', 'a', 'e', 'g', 's', 'B', 'eight']) expect([n, lintGlyph(drawn(n, outlineOf(p, n)), n)]).toEqual([n, []])
     const bent = movePoints(outlineOf(p, 'o'), 'bold', (c, i) => (c === 0 && i === 1 ? { x: -8, y: 0 } : null))
     expect(lintGlyph(drawn('o', bent), 'o').map((l) => l.masters)).toContainEqual(['bold'])
+  })
+  test('a retouch answers for the points it moves, not for the engine\'s', () => {
+    const sig = retouchBase(buildMaster(p, p.masters[1], new Set(['n']))[0].contours).sig, on = (dx: number): Project => ({ ...p, glyphEdits: { n: { retouch: { sig, moves: [[0, 0, dx, 0]] } } } })
+    expect(lintGlyph(on(1), 'n')).toEqual([])
+    expect(lintGlyph(on(12), 'n').every((l) => l.contour === undefined || l.contour === 0)).toBe(true)
   })
   test('an alternate copied from its letter is not blamed for it; an experimental one is not compared', () => {
     const extra = [{ name: 'a.ss01', category: 'lower' as const }]
