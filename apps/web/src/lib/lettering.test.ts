@@ -185,9 +185,9 @@ test('edits made while a save is in flight go out right after it, but never mid-
 })
 
 test('a render names every character it left out, once, spaces aside', () => {
-  const comp = newComposition('p', 'ara@ #ß#', { source: { kind: 'liquid' } })
+  const comp = newComposition('p', 'araЖ ΩЯΩ', { source: { kind: 'liquid' } })
   const { letters } = compose(comp, liquidSource(), { fast: true })
-  expect(missingChars({ chars: shownChars(comp), letters })).toEqual(['@', '#', 'ß'])
+  expect(missingChars({ chars: shownChars(comp), letters })).toEqual(['Ж', 'Ω', 'Я'])
   expect(missingChars({ chars: ['a', ' '], letters: letters.slice(0, 1) })).toEqual([])
 })
 
@@ -224,19 +224,19 @@ test('the strip of a letter rolled by hand starts with the one it has', () => {
 
 test('the species knows what it cannot draw without rendering, the same as the render says', () => {
   for (const source of [{ kind: 'liquid' }, { kind: 'organic' }] as const) {
-    const c = newComposition('p', 'ab@:#1', { source }), { letters } = compose(c, speciesOf(c).source(c, []), { fast: true })
+    const c = newComposition('p', 'abЖ:Ω1', { source }), { letters } = compose(c, speciesOf(c).source(c, []), { fast: true })
     expect(undrawn(c, []).sort()).toEqual(missingChars({ chars: shownChars(c), letters }).sort())
   }
 })
 
 test('undrawn characters are marked between their neighbours, inside the canvas', () => {
-  const c = newComposition('p', '#a@@b#', { source: { kind: 'liquid' } }), { letters } = compose(c, liquidSource(), { fast: true })
+  const c = newComposition('p', 'ΩaЖЖbΩ', { source: { kind: 'liquid' } }), { letters } = compose(c, liquidSource(), { fast: true })
   const marks = missingMarks({ chars: shownChars(c), letters }, c.canvas.width)
   expect(marks.map((m) => m.index).sort()).toEqual([0, 2, 3, 5])
   for (const m of marks) expect(m.x >= 0 && m.y >= 0 && m.x + m.size <= c.canvas.width + 1e-6).toBe(true)
   const x = (i: number) => marks.find((m) => m.index === i)!.x
   expect(x(0) < x(2) && x(2) < x(3) && x(3) < x(5)).toBe(true)
-  expect(missingMarks({ chars: ['@'], letters: [] }, 100)).toEqual([])
+  expect(missingMarks({ chars: ['Ж'], letters: [] }, 100)).toEqual([])
 })
 
 test('a piece started from a family takes a valid name nobody uses', () => {
