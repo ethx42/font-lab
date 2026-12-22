@@ -4,6 +4,7 @@ import { CompositionError, parseComposition, type Composition } from '@lab/lette
 import { HttpError, badRequest, notFound } from '../errors'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
+import { encargosOf } from './encargos'
 
 /** Names that collide with sub-routes of /lettering. */
 const RESERVED = new Set(['render', 'proposals'])
@@ -41,6 +42,7 @@ const json = (path: string, data: unknown) => Bun.write(path, JSON.stringify(dat
  * history layout as projects (history/<name>/<rev>.json + index.jsonl) and their own proposals file.
  */
 export const createLetteringStore = (store: Store, bus?: { emit: (event: string, data: unknown) => void }) => {
+  const encargos = encargosOf(store)
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
     const run = (locks.get(key) ?? Promise.resolve()).then(fn)
@@ -77,6 +79,8 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     await json(join(histDir(id, c.name), `${c.rev}.json`), { ...entry, composition: c })
     await appendFile(join(histDir(id, c.name), 'index.jsonl'), JSON.stringify(entry) + '\n')
     await json(file(id, c.name), c)
+    // the piece is saved either way: a note that fails is only a missing line in the list
+    await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
     bus?.emit('lettering:updated', { projectId: id, name: c.name, rev: c.rev, author: meta.author, message: meta.message })
     return c
   }
@@ -160,7 +164,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       return { proposal: resolved, composition: saved }
     })
 
-  return { get, find, list, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir }
+  return { get, find, list, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir, encargos }
 }
 
 export type LetteringStore = ReturnType<typeof createLetteringStore>

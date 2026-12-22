@@ -82,7 +82,7 @@ Las soluciones 2.1–2.3 valen con cualquiera de las arquitecturas.
 
 **Enfoques.** (a) Solo avisar: barato, pero el carácter se sigue perdiendo. (b) Tomar prestada la letra de otra fuente: nada falta, pero mezcla estéticas sin decirlo. (c) **Marcar, encargar y completar la especie (recomendado).**
 
-- **Marcador.** Un hueco punteado con el carácter dentro, en la capa interactiva y no en el dibujo. Las piezas guardadas no se mueven: el marcador se intercala entre vecinas. Las piezas nuevas reservan su ancho con un campo `layout.gaps: 'reserve'`; si falta, se comporta como hoy.
+- **Marcador.** Una ficha punteada con el carácter, en la capa interactiva y no en el dibujo, sobre la unión de sus vecinas. No reserva ancho (cambio al construirlo, 2026-12-21): así ninguna pieza se mueve, ni al marcar la letra ni al quitar la marca.
 - **Encargo.** Al guardar una pieza con faltantes, el servidor anota el carácter en `projects/_encargos/<especie>.json`: carácter, piezas que lo piden, fecha y estado (pedido, dibujado, descartado). El guion bajo evita que se confunda con un proyecto. Es idempotente y descartable, y los agentes lo leen por MCP.
 - **Exportar** avisa de lo que falta; el marcador no se exporta.
 - **Completar Líquida**, por orden de rendimiento: tres diacríticos (agudo, virgulilla y diéresis) dan los 14 caracteres del español, porque la especie es unicase (la í necesita la i sin su llama); luego 10 cifras; luego los signos.

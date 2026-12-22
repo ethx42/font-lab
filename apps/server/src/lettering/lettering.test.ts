@@ -241,3 +241,33 @@ describe('lettering tools', () => {
     expect(names).toEqual(expect.arrayContaining(['list_lettering', 'compose_lettering', 'reroll_letter', 'render_lettering', 'export_lettering']))
   })
 })
+
+describe('encargos', () => {
+  const list = async (id: string) => (await req(`/api/encargos/${id}`)).json() as Promise<{ char: string; pieces: string[]; status: string }[]>
+  const save = (name: string, text: string, rev = 0) => req(`/api/projects/demo/lettering/${name}`, { method: 'PUT', json: { composition: comp({ name, text, rev, source: { kind: 'liquid' } }), message: 'x' } })
+
+  test('saving a piece commissions what its letters do not draw, once', async () => {
+    expect((await save('uno', 'a@#a')).status).toBe(200)
+    expect((await save('uno', 'a@#aa', 1)).status).toBe(200)
+    expect((await save('dos', '@b')).status).toBe(200)
+    expect(await list('liquid')).toMatchObject([{ char: '#', pieces: ['demo/uno'], status: 'pedido' }, { char: '@', pieces: ['demo/uno', 'demo/dos'], status: 'pedido' }])
+    expect((await (await req('/api/projects')).json()).map((p: { id: string }) => p.id)).not.toContain('_encargos')
+    const said = await (await tool('list_commissions', { letters: 'liquid' })).json()
+    expect(JSON.stringify(said)).toContain('demo/dos')
+  })
+
+  test('a discarded one stays so when asked again; one the species draws reads as drawn', async () => {
+    expect((await req('/api/encargos/liquid', { json: { char: '@', status: 'descartado' } })).status).toBe(200)
+    await save('tres', '@')
+    expect((await list('liquid')).find((e) => e.char === '@')).toMatchObject({ status: 'descartado', pieces: ['demo/uno', 'demo/dos', 'demo/tres'] })
+    const file = join(root, '_encargos', 'liquid.json'), all = await Bun.file(file).json()
+    await Bun.write(file, JSON.stringify({ ...all, a: { pieces: ['demo/uno'], at: '', status: 'pedido' } }))
+    expect((await list('liquid')).find((e) => e.char === 'a')?.status).toBe('dibujado')
+  })
+
+  test('only known letters have a list', async () => {
+    expect((await req('/api/encargos/..%2Fdemo')).status).toBe(400)
+    expect((await req('/api/encargos/font')).status).toBe(400)
+    expect(await list('organic')).toEqual([])
+  })
+})

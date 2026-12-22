@@ -2,6 +2,7 @@
  * The registry of species: everything a host (stage, server, workers, inspector) needs to draw a piece without asking what
  * kind of letters it has. A new species is its own module, an entry here and one in ./manifest.
  */
+import { shownChars } from '../compose'
 import type { Project } from '../engine-adapter'
 import { liquidSource } from '../liquid/compose'
 import type { Knob } from '../knobs'
@@ -114,3 +115,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
 export const DRAWN_SPECIES = (['organic', 'liquid'] as const).map((id) => ({ id, label: SPECIES[id].label }))
 
 export const speciesOf = (c: Pick<Composition, 'source'>) => SPECIES[c.source.kind]
+
+/** The characters a piece asks for and its letters cannot draw, once each; `fonts` are the projects of `needs`. */
+export const undrawn = (c: Composition, fonts: Project[]) =>
+  [...new Set(shownChars(c).filter((ch, i) => !/\s/u.test(ch) && !speciesOf(c).forms(c, ch, i, fonts).length))]
