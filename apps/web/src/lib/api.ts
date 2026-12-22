@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The server gave no answer in time: a real failure, unlike an abort by the caller (a superseded request). */
+export class TimeoutError extends Error {
+  override name = 'TimeoutError'
+}
+
+/** A request its caller cancelled because a newer one replaced it: never an error to show. */
+export const isAbort = (e: unknown) => (e as { name?: unknown } | null)?.name === 'AbortError'
+
 const errMessage = (body: unknown, fallback: string) =>
   typeof body === 'object' && body && ('error' in body || 'message' in body)
     ? String((body as { error?: unknown; message?: unknown }).error ?? (body as { message?: unknown }).message)
@@ -17,29 +25,70 @@ const errMessage = (body: unknown, fallback: string) =>
       ? body.slice(0, 300)
       : fallback
 
-const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number } = {}): Promise<T> => {
-  const { json, timeout = 15000, ...rest } = init
-  const ctrl = new AbortController()
-  const t = setTimeout(() => ctrl.abort(), timeout)
+// ---- logging: one line per notable request, every line prefixed so the console can be filtered ----
+
+export type Outcome = number | 'timeout' | 'network' | 'aborted'
+export type LogFields = { method: string; path: string; status: Outcome; ms: number; attempt?: number; id?: string }
+const SLOW_MS = 3000
+
+export const outcomeOf = (e: unknown): Outcome => (e instanceof ApiError ? e.status : e instanceof TimeoutError ? 'timeout' : isAbort(e) ? 'aborted' : 'network')
+
+// the project, or project/piece, a path is about
+const subject = (path: string) => {
+  const m = /\/projects\/([^/?]+)(?:\/lettering\/([^/?]+))?/.exec(path)
+  if (!m) return undefined
+  const [project, piece] = [m[1], m[2] && decodeURIComponent(m[2])]
+  return piece && piece !== 'render' && piece !== 'proposals' ? `${decodeURIComponent(project)}/${piece}` : decodeURIComponent(project)
+}
+
+// ids come decoded from the path: control characters escaped and the length capped, so one request is one plain line
+const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, encodeURIComponent).slice(0, 200)
+
+export const logApi = (level: 'error' | 'warn' | 'debug', what: string, f: LogFields) =>
+  console[level](`[font-lab] ${what}: ${logSafe(f.method)} ${logSafe(f.path)} status=${f.status} ms=${Math.round(f.ms)} attempt=${f.attempt ?? 1} id=${logSafe(f.id ?? subject(f.path) ?? '-')}`)
+
+/** Times one request: failures at error, a 409 (the caller decides) or a slow answer at warn, a superseded one at debug. */
+const logged = async <T>(method: string, path: string, attempt: number | undefined, run: () => Promise<{ status: number; value: T }>): Promise<T> => {
+  const t0 = performance.now()
+  const line = (status: Outcome) => ({ method, path, status, ms: performance.now() - t0, attempt })
   try {
-    const res = await fetch(BASE + path, {
-      ...rest,
-      signal: rest.signal ?? ctrl.signal,
-      headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
-      body: json !== undefined ? JSON.stringify(json) : rest.body,
-    })
-    const text = await res.text()
-    let body: unknown = text
-    try {
-      body = text ? JSON.parse(text) : null
-    } catch {
-      /* plain text body */
-    }
-    if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
-    return body as T
-  } finally {
-    clearTimeout(t)
+    const { status, value } = await run()
+    if (performance.now() - t0 > SLOW_MS) logApi('warn', 'slow response', line(status))
+    return value
+  } catch (e) {
+    const status = outcomeOf(e)
+    if (status === 'aborted') logApi('debug', 'superseded', line(status))
+    else if (status === 409) logApi('warn', 'rev conflict', line(status))
+    else logApi('error', 'request failed', line(status))
+    throw e
   }
+}
+
+const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number; attempt?: number } = {}): Promise<T> => {
+  const { json, timeout = 15000, attempt, ...rest } = init
+  const timer = AbortSignal.timeout(timeout)
+  return logged(rest.method ?? 'GET', path, attempt, async () => {
+    try {
+      const res = await fetch(BASE + path, {
+        ...rest,
+        signal: rest.signal ? AbortSignal.any([rest.signal, timer]) : timer,
+        headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
+        body: json !== undefined ? JSON.stringify(json) : rest.body,
+      })
+      const text = await res.text()
+      let body: unknown = text
+      try {
+        body = text ? JSON.parse(text) : null
+      } catch {
+        /* plain text body */
+      }
+      if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
+      return { status: res.status, value: body as T }
+    } catch (e) {
+      if (timer.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
+      throw e
+    }
+  })
 }
 
 const pick = <T>(body: unknown, ...keys: string[]): T => {
@@ -82,17 +131,15 @@ export const api = {
   history: async (id: string) => pick<HistoryEntry[]>(await req(`/api/projects/${encodeURIComponent(id)}/history`), 'history', 'items') ?? [],
   restore: async (id: string, rev: number) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}/restore`, { method: 'POST', json: { rev } }), 'project'),
   /** Real font for FontFace. Sends the local project too so the server can compile unsaved state if it supports it. */
-  preview: async (project: Project, location: Record<string, number>, signal?: AbortSignal) => {
-    const t0 = performance.now()
-    const res = await fetch(`${BASE}/api/projects/${encodeURIComponent(project.id)}/preview`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ location, project }),
-      signal,
+  preview: (project: Project, location: Record<string, number>, signal?: AbortSignal) => {
+    const path = `/api/projects/${encodeURIComponent(project.id)}/preview`
+    return logged('POST', path, undefined, async () => {
+      const t0 = performance.now()
+      const res = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ location, project }), signal })
+      if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ''), `Compilación falló (${res.status})`)
+      const buf = await res.arrayBuffer()
+      return { status: res.status, value: { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) } }
     })
-    if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ''), `Compilación falló (${res.status})`)
-    const buf = await res.arrayBuffer()
-    return { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) }
   },
   release: (id: string) => req<ReleaseResult>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 180000 }),
   qa: async (id: string) => {
@@ -109,21 +156,24 @@ export const api = {
   accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
   lettering: {
-    list: (id: string) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`),
-    get: (id: string, name: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`),
+    list: (id: string, signal?: AbortSignal) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`, { signal }),
+    get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** rev-checked: 409 → ApiError whose body carries the current rev */
-    put: (id: string, comp: Composition, message: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(comp.name)}`, { method: 'PUT', json: { composition: comp, author: 'designer', message } }),
-    render: async (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
-      const res = await fetch(`${BASE}/api/projects/${encodeURIComponent(id)}/lettering/render`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
-      if (!res.ok) {
-        const text = await res.text().catch(() => '')
-        let parsed: unknown = text
-        try { parsed = JSON.parse(text) } catch { /* plain text */ }
-        throw new ApiError(res.status, parsed, errMessage(parsed, `Render falló (${res.status})`))
-      }
-      return { blob: await res.blob(), ms: Number(res.headers.get('x-render-ms')) || 0 }
+    put: (id: string, comp: Composition, message: string, attempt?: number) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message }, attempt }),
+    render: (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
+      const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`
+      return logged('POST', path, undefined, async () => {
+        const res = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
+        if (!res.ok) {
+          const text = await res.text().catch(() => '')
+          let parsed: unknown = text
+          try { parsed = JSON.parse(text) } catch { /* plain text */ }
+          throw new ApiError(res.status, parsed, errMessage(parsed, `Render falló (${res.status})`))
+        }
+        return { status: res.status, value: { blob: await res.blob(), ms: Number(res.headers.get('x-render-ms')) || 0 } }
+      })
     },
-    proposals: (id: string) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`),
+    proposals: (id: string, signal?: AbortSignal) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`, { signal }),
     accept: (pid: string) => req<{ composition?: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
     /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */
@@ -131,6 +181,8 @@ export const api = {
       req<{ text: string; data?: { proposalId?: string } }>('/api/tools/compose_lettering', { method: 'POST', json: { projectId: id, input, mode: 'propose', author: 'designer' }, timeout: 60000 }),
   },
 }
+
+export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`
 
 export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string }
 export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; status: string; createdAt: string }

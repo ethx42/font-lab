@@ -66,7 +66,7 @@ export const StatusBar = () => {
   }
   const lettering = mode === 'lettering' && !!lt.name
   const save =
-    lettering ? (server !== 'online' ? 'Sin servidor: no se guarda' : readOnly ? 'Solo lectura' : lt.error ? `Error al guardar: ${lt.error}` : lt.saving ? 'Guardando…' : lt.dirty ? 'Cambios sin guardar' : `${lt.name} · rev ${lt.rev}`)
+    lettering ? (server !== 'online' ? 'Sin servidor: no se guarda' : readOnly ? 'Solo lectura' : lt.error ? lt.error : lt.saving ? 'Guardando…' : lt.dirty ? 'Cambios sin guardar' : `${lt.name} · rev ${lt.rev}`)
     : server === 'offline' ? 'Guardado en este navegador'
     : readOnly ? (dirty ? 'Solo lectura · cambios sólo en este navegador' : `Solo lectura · rev ${rev}`)
     : saveError ? `Error al guardar: ${saveError}`
