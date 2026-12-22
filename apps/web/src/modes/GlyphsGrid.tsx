@@ -5,7 +5,9 @@ import type { GlyphEdit } from '@lab/engine'
 import { glyphDef, hasInk, type RGlyph } from '../lib/engine'
 import { GlyphShape } from '../components/EngineText'
 import { groupGlyphs, CATEGORY_LABEL, CellSkel, Mark, describe, useReveal } from '../components/GlyphRail'
+import { undoable } from '../lib/drawing'
 import { openAddGlyph } from '../components/AddGlyph'
+import { FirstLetters, openComplete } from '../components/Complete'
 
 type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit }
 const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit }: CellProps) {
@@ -27,7 +29,7 @@ const drop = (name: string) => useStore.getState().edit(`${name}: dejar sin dibu
 const remove = (name: string) => {
   useStore.getState().edit(`Quitar el glifo ${name}`, (p) => { const { [name]: _, ...glyphEdits } = p.glyphEdits, extra = p.extra?.filter((o) => o.name !== name); return { ...p, glyphEdits, extra: extra?.length ? extra : undefined } })
   useStore.setState({ glyph: name.split(/[._]/)[0] })
-  useStore.getState().toast({ text: `«${name}» ya no está en la fuente.`, action: { label: 'Deshacer', run: () => useStore.getState().undo() } })
+  undoable(`«${name}» ya no está en la fuente.`)
 }
 
 export const GlyphsGrid = () => {
@@ -49,6 +51,8 @@ export const GlyphsGrid = () => {
         {blank ? (
           <span className="progress" role="status" title="Las letras tenues son la guía: no salen en la fuente"><b>{done} de {total}</b> <span className="meter"><i style={{ width: `${(done / total) * 100}%` }} /></span> <span className="muted">las tenues son guía</span></span>
         ) : <span className="muted">{names.length} glifos en el juego de caracteres</span>}
+        {blank && <FirstLetters project={font.project} />}
+        <button className="btn sm" onClick={openComplete} title="Las letras que faltan, a partir de las que dibujaste">Completar alfabeto…</button>
         <button className="btn sm" onClick={openAddGlyph}>Añadir glifo…</button>
         {left.includes(glyph) && <button className="btn sm" onClick={() => keep([glyph])} title="Se queda como en la guía y entra en la fuente">Conservar «{glyph}»</button>}
         {kept && !font.project.glyphEdits[glyph]?.drawing && <button className="btn sm ghost" onClick={() => drop(glyph)} title="Vuelve a ser solo guía">Dejar «{glyph}» sin dibujar</button>}

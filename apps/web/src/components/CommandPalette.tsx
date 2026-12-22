@@ -1,3 +1,5 @@
+import { openAddGlyph } from './AddGlyph'
+import { openComplete } from './Complete'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
@@ -65,6 +67,8 @@ export const CommandPalette = () => {
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
       ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => set({ location: { ...i.location } }) })),
+      { id: 'complete', group: 'Edición', label: 'Completar alfabeto…', sub: 'a partir de las letras que dibujaste', run: openComplete },
+      { id: 'add-glyph', group: 'Edición', label: 'Añadir glifo…', run: openAddGlyph },
       { id: 'new', group: 'Proyectos', label: 'Nueva tipografía…', sub: 'elige de qué parte', run: () => set({ startsOpen: true }) },
       ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {

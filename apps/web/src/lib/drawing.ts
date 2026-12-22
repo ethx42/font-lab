@@ -60,7 +60,7 @@ const say = (note: string) => {
   noteTimer = setTimeout(() => D.setState({ note: null }), 5000)
 }
 /** Says what an edit did, with a way back while it is still the last one. */
-const undoable = (text: string) => {
+export const undoable = (text: string) => {
   S.getState().toast({ text, action: { label: 'Deshacer', run: () => S.getState().undo() } })
   const { project, toasts } = S.getState(), { id } = toasts[toasts.length - 1]
   const stop = S.subscribe((s) => { if (s.project !== project || !s.toasts.some((t) => t.id === id)) stop(), s.dismissToast(id) })

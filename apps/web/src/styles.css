@@ -687,3 +687,33 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .left-out p { margin: 0 0 var(--s2); }
 .left-out summary { cursor: pointer; }
 .left-out .chars { margin-top: 6px; max-height: 120px; overflow: auto; color: var(--text-3); word-spacing: 4px; }
+
+/* the rest of the alphabet, looked at before it lands */
+.complete { width: 1040px; max-height: 88vh; margin-top: 6vh; overflow: hidden; }
+.complete[open] { display: flex; flex-direction: column; }
+.complete:focus { outline: none; }
+.complete .panel-h { gap: var(--s3); }
+.complete-word { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); flex: none; }
+.complete-word > span { min-width: 0; overflow: hidden; }
+.complete-body { overflow: auto; padding: var(--s4); min-height: 0; }
+.complete-body p { margin: 0 0 var(--s4); max-width: 60ch; line-height: 18px; }
+.complete-body h3 { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: 12px; font-weight: 600; min-height: 22px; }
+.complete-body h3 .muted { font-weight: 400; }
+.complete-body section + section { margin-top: var(--s5); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--s2); }
+.tile { display: grid; align-content: start; gap: 4px; padding: var(--s2); border: 1px solid var(--line); border-radius: 6px; background: var(--app); }
+label.tile:has(input) { cursor: pointer; }
+label.tile:has(input):hover { border-color: var(--line-2); }
+.tile:has(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.tile svg, .tile > .skel { display: block; width: 100%; height: 72px; }
+.complete .tile path { fill: var(--text-3); opacity: 0.45; }
+.complete .tile path.it { fill: var(--ink); opacity: 1; }
+.tile[data-off='true'] svg, .tile[data-off='true'] small { opacity: 0.35; }
+.tile-h { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.tile-h input { margin: 0; }
+.tile-h em { margin-left: auto; font-style: normal; color: var(--text-3); }
+.tile[data-how='dibujada'] em { color: var(--cyan); }
+.tile[data-how='partes'] em { color: var(--text); }
+.tile small { color: var(--text-3); font-size: 10.5px; line-height: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.first-letters { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
+.first-letters .done { color: var(--text-3); padding: 0 4px; }
