@@ -10,6 +10,7 @@ export * from "./ir"
 export * from './project'
 export * from './drawing'
 export * from './own-glyphs'
+export { italicOf } from './italic'
 export * from './outline-ops'
 export * from './drawing-lint'
 export * from './kerning'

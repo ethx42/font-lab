@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { complete } from './ir'
@@ -105,7 +105,7 @@ const briefBias = (p: Project): Bias => {
 const roundStep = (v: number, step = 0.01) => Math.round(v / step) * step
 
 export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
-  const base = masterOf(p, o.master).params
+  const master = masterOf(p, o.master), base = master.params, full = masterParams(master)
   const bias = briefBias(p)
   const seed = o.seed ?? Math.floor(Math.random() * 1e9)
   const lock = new Set(o.lock ?? [])
@@ -121,12 +121,12 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
         continue
       }
       const range = s.max! - s.min!
-      const center = (base[s.key] as number) + (typeof b === 'number' ? b * range : 0)
+      const center = (full[s.key] as number) + (typeof b === 'number' ? b * range : 0)
       const v = center + (rnd() + rnd() - 1) * o.spread * range * (FREEDOM[s.key] ?? 1)
       params[s.key] = Number(roundStep(Math.min(s.max!, Math.max(s.min!, v)), s.step).toFixed(4))
     }
     // most significant first: option flips, then the largest moves relative to each range
-    const weight = (s: (typeof PARAM_SPECS)[number]) => (s.options ? 2 : Math.abs((params[s.key] as number) - (base[s.key] as number)) / (s.max! - s.min!))
+    const weight = (s: (typeof PARAM_SPECS)[number]) => (s.options ? 2 : Math.abs((params[s.key] as number) - (full[s.key] as number)) / (s.max! - s.min!))
     const changed = Object.fromEntries(PARAM_SPECS.filter((s) => params[s.key] !== base[s.key]).sort((a, b) => weight(b) - weight(a)).map((s) => [s.key, params[s.key]]))
     return { id: `v${i + 1}`, params: params as unknown as Params, changed }
   })

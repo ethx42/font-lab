@@ -1,7 +1,7 @@
-import { type Contour, type Pt, type Seg, add, bounds, contourArea, contoursToSvgPath, flatten, len, mapContour, near, norm, pt, reverseContour, skewX, sub } from './geometry'
+import { type Contour, type Pt, type Seg, add, bounds, contourArea, contoursToSvgPath, flatten, len, mapContour, near, mul, norm, pt, reverseContour, skewX, sub } from './geometry'
 import { type Ctx, type Params, resolve } from './params'
 import type { Drawn, GlyphDef } from './glyphs/types'
-import { endSerif, peak } from './glyphs/serif'
+import { type Wear, endSerif, peak, serifOf } from './glyphs/serif'
 import { slab } from './glyphs/shapes'
 import { type Cap, type SkNode, type SkSeg, type Stroke, expandStroke, penThickness } from './stroke'
 import { sideBearing } from './build'
@@ -208,15 +208,18 @@ const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): { strokes: Stroke[]
   const cap = (e: StrokeEnd, d: Pt): Cap => (e === 'round' ? { kind: 'round' } : e === 'flat' ? c.flat() : e === 'auto' ? c.term(d.x, d.y) : c.flat(0))
   const serif = (e: StrokeEnd, p: Pt, out: Pt) => (e.startsWith('serif') ? slab(c, p.x, p.y, out.y < 0 ? 'b' : 't', e === 'serif-l' ? 'l' : e === 'serif-r' ? 'r' : 'both') : [])
   const line: Stroke = { nodes, segs: sk, start: cap(from, dirs[0].a), end: cap(to, dirs[n - 1].b), ...smooth }
-  const ends = [[from, nodes[0], { x: -dirs[0].a.x, y: -dirs[0].a.y }], [to, nodes[nodes.length - 1], dirs[n - 1].b]] as const
-  if (!book) return { strokes: [line, ...ends.flatMap(([e, nd, out]) => serif(e, nd.p, out))], contours: [] }
-  return {
-    strokes: [line],
-    contours: ends.filter(([e]) => e.startsWith('serif')).map(([e, { p, ws = 1 }, out]) => {
-      const at = out.y < 0 ? 'b' : 't', w = penThickness(c.pen, out) * ws / Math.max(0.5, Math.abs(out.y)), wear = e === 'serif' ? { l: 1, r: 1 } : e === 'serif-r' ? { r: 1 } : at === 't' ? { flag: 0.92 } : { l: 1 }
-      return endSerif(c, p.x, 'flag' in wear ? peak(c, p.y, w) : p.y, at, wear, w, Math.abs(out.y) > 0.3 ? out.x / out.y : 0)
-    }),
-  }
+  if (!book) return { strokes: [line, ...serif(from, nodes[0].p, { x: -dirs[0].a.x, y: -dirs[0].a.y }), ...serif(to, nodes[n].p, dirs[n - 1].b)], contours: [] }
+  const contours = [from, to].flatMap((e, i) => {
+    if (!e.startsWith('serif')) return []
+    // a book serif stands on the stroke as it is before leaning
+    const g = sk[i * (n - 1)], at = i * n, { p, ws = 1 } = nodes[at], out = norm(sub(p, g.kind === 'C' ? (i ? g.c2 : g.c1) : nodes[i ? n - 1 : 1].p))
+    const top = out.y > 0, w = (penThickness(c.pen, out) * ws) / Math.max(0.5, Math.abs(out.y)), flag = top && e === 'serif-l'
+    const wear: Wear = flag ? { flag: 0.92 } : { ...(e !== 'serif-r' && { l: 1 }), ...(e !== 'serif-l' && { r: 1 }) }
+    // the stroke stays under the slope of an oblique head
+    if (flag) nodes[at] = { ...nodes[at], p: sub(p, mul(out, serifOf(c).slope * w * 0.7 + 1)) }
+    return [endSerif(c, p.x, flag ? peak(c, p.y, w) : p.y, top ? 't' : 'b', wear, w, Math.abs(out.y) > 0.3 ? out.x / out.y : 0)]
+  })
+  return { strokes: [line], contours }
 }
 
 const strokesDraw = (dr: Extract<Drawing, { kind: 'strokes' }>) => (c: Ctx): Drawn => {

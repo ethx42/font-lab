@@ -28,8 +28,6 @@ export type FontIR = {
   description?: string
   upm: number
   slant?: number
-  /** an upright whose family also ships an italic: its STAT links to it */
-  paired?: boolean
   metrics: { ascender: number; descender: number; xHeight: number; capHeight: number; stem: number }
   glyphOrder: string[]
   cmap: Record<string, string>

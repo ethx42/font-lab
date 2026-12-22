@@ -275,7 +275,7 @@ def _remove_overlaps(font: TTFont) -> list[str]:
 
 
 def _ital_axis(ir: dict, italic: bool) -> list[dict]:
-    """The `ital` axis of STAT ties an italic to its upright. An upright only declares it when the IR says it has an italic (`paired`)."""
+    """The `ital` axis of STAT ties an italic to its upright. An upright only declares it when it is built with its italic (`paired`, see worker.build_release)."""
     if italic:
         return [{"tag": "ital", "name": "Italic", "values": [{"value": 1, "name": "Italic"}]}]
     return [{"tag": "ital", "name": "Italic", "values": [{"value": 0, "name": "Roman", "flags": 0x2, "linkedValue": 1}]}] if ir.get("paired") else []

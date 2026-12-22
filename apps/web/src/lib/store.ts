@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { newProject, defaultMaster, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
+import { newProject, defaultMaster, masterParams, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
 import { dragState, type Missing } from './engine'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
@@ -62,9 +62,9 @@ export const applyParam = (base: Project, target: string, key: keyof Params, val
   const spec = specOf(key)
   if (!spec.interpolable) return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: value } })) }
   if (target === 'all') {
-    const ref = defaultMaster(base).params[key] as number
+    const ref = masterParams(defaultMaster(base))[key] as number
     const delta = (value as number) - ref
-    return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((m.params[key] as number) + delta).toFixed(6) } })) }
+    return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((masterParams(m)[key] as number) + delta).toFixed(6) } })) }
   }
   return { ...base, masters: base.masters.map((m) => (m.id === target ? { ...m, params: { ...m.params, [key]: value } } : m)) }
 }
@@ -291,7 +291,7 @@ export const useStore = create<State>()((set, get) => ({
 }))
 
 export const masterValue = (p: Project, target: string, key: keyof Params) =>
-  (target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p)).params[key]
+  masterParams(target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p))[key]
 
 export type { NumericParam }
 
