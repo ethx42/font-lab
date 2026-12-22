@@ -127,7 +127,8 @@ export const allDefs = (p: Project): GlyphDef[] => {
   return [...defs, ...p.extra.filter((o, i, all) => OWN_NAME.test(o.name) && !names.has(o.name) && all.findIndex((x) => x.name === o.name) === i).map(ownDef)]
 }
 
-const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
+/** The forms that take their drawing from another letter. */
+export const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
 /** The glyph whose drawing `name` takes when it has none: its base, or the i and the j without their dots. */
 const drawnFrom = (p: Project, name: string) => (p.glyphEdits[name]?.drawing ? name : p.glyphEdits[DOTLESS[name]]?.drawing ? DOTLESS[name] : null)
 

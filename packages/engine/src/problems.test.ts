@@ -35,6 +35,12 @@ test('sound letters pass', () => {
   for (const e of [{}, { drawing: outline(box) }, { drawing: outline('') }, { drawing: strokes({ ws: [1, 0.5], ends: ['serif', 'round'] }) }, { lsb: -20, nudges: [{ stroke: 0, node: 1, dx: 5, dy: 5 }], paramDeltas: { weight: 6 } }] as GlyphEdit[]) expect([letterProblem(on(e), 'n'), projectProblem(on(e))]).toEqual([null, null])
 })
 
+test('an i whose dot sits differently on each master passes with its dotless form', () => {
+  const at = (x: number, y: number, h: number) => `M${x} ${y}V${y + h}H${x + 90}V${y}Z`, d = [at(50, 0, 500) + at(50, 640, 60), at(50, 0, 500) + at(50, 400, 90), at(50, 0, 520) + at(50, 530, 160)]
+  const p: Project = { ...base, glyphEdits: { i: { drawing: { kind: 'outline', masters: Object.fromEntries(base.masters.map((m, k) => [m.id, { d: d[k], adv: 200 }])) } } } }
+  expect([letterProblem(p, 'i'), projectProblem(p)]).toEqual([null, null])
+})
+
 test('the slider is always inside the limits', () => {
   expect(PARAM_LIMITS.get('weight')).toEqual([1, 400])
   expect(PARAM_LIMITS.get('xHeight')).toEqual([180, 840])
