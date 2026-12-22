@@ -244,8 +244,8 @@ type Shared = { event: ServerEvent } | { open: boolean; reply?: true } | { ask: 
 /**
  * Server events with one connection for all the tabs of this browser: over HTTP/1.1 it allows six per server, and each tab
  * used to hold one for good, so a few open tabs left none for renders. The tab that holds the lock listens and passes on
- * what it hears; when it closes, the next one takes over. Every `onState(true)` after a tab's first means events may have
- * been missed (a reconnection or a takeover).
+ * what it hears; when it closes, the next one takes over. Every `onState(true)` means events may have
+ * been missed until then (a late start, a reconnection or a takeover).
  */
 export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
   if (!('locks' in navigator) || !('BroadcastChannel' in globalThis)) return openEvents(onEvent, onState)

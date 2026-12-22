@@ -200,7 +200,6 @@ const catchUp = async () => {
   const now = await api.getProject(id).catch(() => null)
   if (now) void applyRemote(id, now.rev, '')
 }
-let heard = false
 
 export const startEvents = () =>
   connectEvents(
@@ -231,8 +230,8 @@ export const startEvents = () =>
     },
     (open) => {
       S.setState({ events: open })
-      if (open && heard) void catchUp()
-      heard ||= open
+      // the first time too: the project may have loaded well before the connection opened
+      if (open && S.getState().server === 'online') void catchUp()
     },
   )
 
