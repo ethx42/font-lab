@@ -66,7 +66,7 @@ export const useKeys = (opts: Opts) => {
     const paste = (e: ClipboardEvent) => {
       if (busy() || !live.current.editable || !e.clipboardData) return
       const picture = pictureIn(e.clipboardData)
-      if (picture) return e.preventDefault(), void addSketch(picture, live.current.metrics, live.current.centre)
+      if (picture) return e.preventDefault(), void addSketch(picture, live.current.metrics, live.current.centre).then(() => setTool('boceto'))
       if (pastePaths(e.clipboardData)) e.preventDefault(), setTool('mover')
     }
     window.addEventListener('keydown', down, true)

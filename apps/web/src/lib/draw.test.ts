@@ -22,6 +22,12 @@ describe('points', () => {
     expect([isSmoothAt(broken, 1), read(broken).pts[top.in!]]).toEqual([false, a[top.in!]])
     expect(isSmoothAt(move([O], sel, { x: 0, y: -20 }, { loose: new Set([keyOf(0, top.i)]) })[0], 1)).toBe(false)
   })
+  test('a round join that turns a little keeps its turn: nothing jumps on the first touch', () => {
+    const p = path('M0 0C0 50 40 100 100 100C150 105 200 60 200 0Z'), n = read(p).nodes[1], at = (d: { x: number; y: number }) => read(move([p], new Set([keyOf(0, n.out!)]), d)[0]).pts[n.in!], was = read(p).pts[n.in!]
+    expect([isSmoothAt(p, 1), isSmoothAt(p, 1, 0.5)]).toEqual([true, false])
+    expect(Math.hypot(at({ x: 0, y: 0.1 }).x - was.x, at({ x: 0, y: 0.1 }).y - was.y)).toBeLessThan(0.2)
+    expect(at({ x: 0, y: 20 }).y).toBeLessThan(was.y - 15)
+  })
   test('next to a straight side the handle keeps its direction', () => {
     const arch = path('M0 0L0 300C0 450 200 450 200 300L200 0Z'), n = read(arch).nodes[1]
     expect(round(move([arch], new Set([keyOf(0, n.out!)]), { x: 40, y: 30 })[0])[n.out!]).toEqual([0, 480])

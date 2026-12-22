@@ -41,7 +41,8 @@ const lettersOf = (changes: Change[], before: Project, after: Project) => {
 }
 
 const Card = memo(function Card({ pr }: { pr: Proposal }) {
-  const project = useStore((s) => s.project)
+  // compared with the design at rest: a drag does not redo every card on every frame
+  const project = useStore((s) => s.gestureStart ?? s.project)
   const previewing = useStore((s) => s.previewProposal === pr.id)
   const [busy, setBusy] = useState(false)
   const next = useMemo(() => (pr.status === 'pending' ? proposedProject(project, pr) : null), [project, pr])

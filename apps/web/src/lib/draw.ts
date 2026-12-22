@@ -67,6 +67,12 @@ type MoveOpts = { alt?: boolean; loose?: Sel; axis?: boolean }
 /** The longer of the two directions only. */
 export const onAxis = (d: Pt): Pt => (Math.abs(d.x) >= Math.abs(d.y) ? pt(d.x, 0) : pt(0, d.y))
 
+/** `v` turned by the angle from `a` to `b`: a node keeps the turn it had, exact or not. */
+const turnedLike = (v: Pt, a: Pt, b: Pt): Pt => {
+  const p = norm(a), q = norm(b), cos = dot(p, q), sin = p.x * q.y - p.y * q.x
+  return len(p) && len(q) ? pt(v.x * cos - v.y * sin, v.x * sin + v.y * cos) : v
+}
+
 const movePath = (path: Path, pi: number, sel: Sel, d: Pt, { alt, loose, axis }: MoveOpts): Path => {
   const { pts, nodes, owner } = read(path), picked = (i?: number) => i !== undefined && sel.has(keyOf(pi, i))
   if (!pts.some((_, i) => picked(i))) return path
@@ -78,13 +84,10 @@ const movePath = (path: Path, pi: number, sel: Sel, d: Pt, { alt, loose, axis }:
     const node = nodes[n], arm = sub(add(pts[i], d), node.p), other = i === node.in ? node.out : node.in
     to[i] = add(node.p, axis ? onAxis(arm) : arm)
     if (!joined(n) || picked(other)) continue
-    const { before, after } = sides(path, n)
-    if (other !== undefined) {
-      const back = norm(sub(node.p, to[i]))
-      if (len(back)) to[other] = add(node.p, mul(back, len(sub(pts[other], node.p))))
-    } else {
+    if (other !== undefined) to[other] = add(node.p, turnedLike(sub(pts[other], node.p), sub(pts[i], node.p), sub(to[i], node.p)))
+    else {
       // a straight side sets the direction: the handle only grows or shrinks along it
-      const line = i === node.out ? norm(sub(node.p, path.segs[before].p0)) : norm(sub(node.p, path.segs[after].p1))
+      const line = norm(sub(pts[i], node.p))
       to[i] = add(node.p, mul(line, Math.max(0, dot(sub(to[i], node.p), line))))
     }
   }
@@ -94,8 +97,7 @@ const movePath = (path: Path, pi: number, sel: Sel, d: Pt, { alt, loose, axis }:
     const { before, after } = sides(path, n), h = (node.in ?? node.out)!
     const far = node.in === undefined ? nodes[before] : nodes[(after + 1) % nodes.length]
     if (picked(node.i) === picked(far.i) || picked(h)) return
-    const dir = norm(sub(to[node.i], to[far.i]))
-    if (len(dir)) to[h] = add(to[node.i], mul(dir, len(sub(pts[h], node.p))))
+    to[h] = add(to[node.i], turnedLike(sub(pts[h], node.p), sub(node.p, pts[far.i]), sub(to[node.i], to[far.i])))
   })
   return withPoints(path, to)
 }
