@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { afterEach, describe, expect, test } from 'bun:test'
-import { newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, skinList, type GlyphEdit, type Project } from '@lab/engine'
+import { newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, kernFor, skinList, type GlyphEdit, type Project } from '@lab/engine'
 import { bareOf, dresser, fontAt, only, warmKey, makeFont } from './engine'
 import { diffProjects, normalizeProposal, proposedProject } from './proposals'
 import { canReroll, costs, filesOf, hiddenRetouches, putOn, reroll, sampleOf, takeOff, turnKnob } from './skin'
@@ -47,9 +47,15 @@ describe('letters dressed elsewhere', () => {
     expect(bareOf(base)).toBe(base)
     expect(fontAt('v', base, loc).ready('n') && !!fontAt('v', base, loc).glyph('n')).toBe(true)
   })
-  test('the skin does not touch kerning', () => {
-    const p = wear(base, 'espinas', 3)
-    for (const [l, r] of ['AV', 'To', 'nn']) expect(fontAt('v', p, loc).kern(l, r)).toBe(fontAt('b', base, loc).kern(l, r))
+  test('text kerns as the compiled font does', () => {
+    const m = defaultMaster(base), table = (p: Project) => new Map(kernFor(p, buildMaster(p, m), m.params).map((k) => [`${k.left} ${k.right}`, k.value]))
+    const plain = table(base), b = fontAt('b', base, loc)
+    expect(plain.size > 0 && b.kern('A', 'V') < 0).toBe(true)
+    for (const id of ['hueso', 'espinas', 'eco']) {
+      const p = wear(base, id, 3)
+      expect(table(p)).toEqual(plain)
+      expect(fontAt('v', p, loc).kern('A', 'V')).toBe(b.kern('A', 'V'))
+    }
   })
 })
 

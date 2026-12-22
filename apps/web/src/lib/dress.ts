@@ -96,16 +96,16 @@ export const useUndressed = (p: Project): Undressed | null => {
   const key = p.skin && isSkin(p.skin.id) ? shapeKey(p) : '', [, bump] = useState(0)
   useEffect(() => {
     if (!key || reviews.has(key)) return
+    const settle = (list: Undressed) => { if (reviews.size > 8) reviews.clear(); reviews.set(key, list); bump((n) => n + 1) }
     const found = new Map<string, string>(), names = defsOf(p).filter((d) => d.category !== 'space' && d.name !== '.notdef').map((d) => d.name)
     const jobs = p.masters.flatMap((m) => batches(names).map((list) => ({ params: paramsAt(p, m.location), list })))
     let left = jobs.length
+    if (!left) return settle([])
     const drops = jobs.map(({ params, list }) => dress(p, params, list, () => {
       const f = makeFont('repaso', p, params)
       for (const n of list) { const why = f.dressed(n)?.undressed; if (why) found.set(n, why) }
       if (--left) return
-      if (reviews.size > 8) reviews.clear()
-      reviews.set(key, names.flatMap((name) => (found.has(name) ? [{ name, why: found.get(name)! }] : [])))
-      bump((n) => n + 1)
+      settle(names.flatMap((name) => (found.has(name) ? [{ name, why: found.get(name)! }] : [])))
     }))
     return () => drops.forEach((drop) => drop())
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
