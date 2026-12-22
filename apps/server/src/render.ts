@@ -1,5 +1,5 @@
 import { Resvg } from '@resvg/resvg-js'
-import { allDefs, buildWithParams, contoursToSvgPath, defsOf, glyphCodepoints, isEmptyDrawing, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
+import { allDefs, bare, buildWithParams, contoursToSvgPath, defsOf, glyphCodepoints, isEmptyDrawing, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
 import { findArial } from './config'
 import type { Location } from './preview'
 
@@ -28,8 +28,8 @@ const kernLookup = (p: Project, pairs: KernPair[]) => {
 }
 
 const drawnDefs = (p: Project) => defsOf(p).filter((d) => !isEmptyDrawing(p, d.name))
-/** The typeface with every letter the knobs can draw: what stands in, as a faint guide, for the ones it does not have. */
-export const guides = (p: Project): Project => ({ ...p, blank: undefined, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => !isEmptyDrawing(p, n))) })
+/** The typeface with every letter the knobs can draw, undressed: what stands in, as a faint guide, for the ones it does not have. */
+export const guides = (p: Project): Project => ({ ...bare(p), blank: undefined, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => !isEmptyDrawing(p, n))) })
 
 /** A character, or the name of a glyph that has none. */
 type Token = { char: string } | { name: string }

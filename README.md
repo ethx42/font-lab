@@ -144,14 +144,14 @@ The roles are the stages of a type foundry. Each one reads the project and looks
 
 | Role | Mission | Own tools | Designer gate |
 |---|---|---|---|
-| Art director (`art-director`) | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and control glyphs |
-| Explorer (`explorer`) | Variants around the current direction | `generate_variations`, `propose_params` | picks or crosses |
+| Art director (`art-director`) | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations`, `set_skin` | approves the DNA and control glyphs |
+| Explorer (`explorer`) | Variants around the current direction | `generate_variations`, `propose_params`, `set_skin` | picks or crosses |
 | Drafter (`drafter`) | Per-glyph optical corrections, and drawings when the knobs cannot give the form | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer/kerner (`spacer`) | Sidebearings and moderate manual kerning | `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer (`engineer`) | Metadata, OpenType features, release | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor (`qa`) | OTS + Font Bakery, reports FAILs first, never changes the design | `run_checks`, `build_release`, `run_qa` | decides the release |
 
-Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `get_outline`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `set_glyph_edit`, `solve_spacing`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
+Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `list_skins`, `set_skin`, `get_outline`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `set_glyph_edit`, `solve_spacing`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
 
 ## Release QA and compatibility criteria
 

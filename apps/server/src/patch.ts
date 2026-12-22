@@ -1,4 +1,4 @@
-import { PARAM_SPECS, fillEdits, type Brief, type FillPatch, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch } from '@lab/engine'
+import { PARAM_SPECS, fillEdits, type Brief, type FillPatch, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch, type Skin, isSkin } from '@lab/engine'
 import { badRequest } from './errors'
 import { hasGlyph, projectProblem } from './gate'
 
@@ -19,6 +19,8 @@ export type ProposalPatch = {
   meta?: Partial<Project['meta']>
   brief?: Partial<Brief>
   features?: Partial<Project['features']>
+  /** the finish over every letter; null takes it off */
+  skin?: Skin | null
   /** restore a history snapshot instead of patching */
   restore?: number
 }
@@ -84,8 +86,11 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
   const manual = { ...p.kerning.manual }
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
+  if (patch.skin && !isSkin(patch.skin.id)) throw badRequest(`unknown skin "${patch.skin.id}"`)
+  const { skin: worn, ...rest } = p, skin = patch.skin === undefined ? worn : patch.skin
   const next: Project = {
-    ...p,
+    ...rest,
+    ...(skin && { skin }),
     masters,
     glyphEdits,
     kerning: { auto, strength, manual },

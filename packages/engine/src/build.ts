@@ -1,7 +1,7 @@
 import { type Contour, bounds, mapContour, skewX } from './geometry'
 import { type Ctx, type Params, resolve } from './params'
 import { expandStroke } from './stroke'
-import type { GlyphDef, Side, GlyphCategory } from './glyphs/types'
+import type { Drawn, GlyphDef, Side, GlyphCategory } from './glyphs/types'
 
 export type Glyph = {
   name: string
@@ -29,10 +29,13 @@ export const sideBearing = (c: Ctx, side: Side, cat: GlyphCategory) => {
 
 export type SpacingOverride = { lsb?: number; rsb?: number; lsbDelta?: number; rsbDelta?: number }
 
+/** A drawing whose ornaments reach past it: sides, centring and advance are those of its body. */
+export type Placed = Drawn & { body?: { xMin: number; xMax: number } }
+
 export const buildGlyph = (def: GlyphDef, c: Ctx, sp: SpacingOverride = {}): Glyph => {
-  const d = def.draw(c)
+  const d: Placed = def.draw(c)
   const raw = [...d.strokes.flatMap((s) => expandStroke(s, c.pen)), ...(d.contours ?? [])]
-  const b = bounds(raw)
+  const ink = bounds(raw), b = ink && (d.body ?? ink)
   const lsb = (sp.lsb ?? d.lsb ?? sideBearing(c, d.left, def.category)) + (sp.lsbDelta ?? 0)
   const rsb = (sp.rsb ?? d.rsb ?? sideBearing(c, d.right, def.category)) + (sp.rsbDelta ?? 0)
   if (!b) {

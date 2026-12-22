@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { casePartners, isEmptyDrawing, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, isStatic, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
 import { drawIR } from './ir'
@@ -119,7 +119,9 @@ export const specimenHtml = (p: Project, ir: FontIR) => {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
   // a canvas in progress shows its own letters, never a sample half in the fallback font
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
-  const waterfall = p.instances.map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
+  // without an axis only the masters have a file: the weights in between would show a neighbour's
+  const cuts = isStatic(p) ? p.instances.filter((i) => p.masters.some((m) => p.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : p.instances
+  const waterfall = cuts.map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
   const weights = wght ? [...new Set(p.instances.map((i) => Math.round(Number(i.weightClass))).filter(Number.isFinite))].sort((a, b) => a - b) : []
   const checked = weights.includes(400) ? 400 : weights[0]

@@ -1,0 +1,102 @@
+import { describe, expect, test } from 'bun:test'
+import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, isStatic, lintGlyph, outlineOf, projectToIR, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
+import '../libraries'
+import { startOf } from '../starts'
+import { pointInPoly } from '../geom'
+import { split } from './slice'
+
+const make = (start: string): Project => { const p = startOf(start as 'neutra')!.make('x', 'X'); return { ...p, kerning: { ...p.kerning, auto: false } } }
+const wear = (p: Project, id: string, knobs = {}, seed = 1): Project => ({ ...p, skin: { id, seed, knobs } })
+const letters = (p: Project, names: string, m = defaultMaster(p)) => new Map(buildMaster(p, m, new Set(names.split(' '))).map((g) => [g.name, g]))
+const O = 'M60 240 C60 60 180 -10 300 -10 C420 -10 540 60 540 240 C540 420 420 510 300 510 C180 510 60 420 60 240 Z M190 250 C190 350 230 400 300 400 C370 400 410 350 410 250 C410 150 370 100 300 100 C230 100 190 150 190 250 Z'
+/** The o drawn with the pen, on every master. */
+const free = (p: Project): Project => ({ ...p, glyphEdits: { o: { drawing: { kind: 'outline', masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: O, adv: 600 }])) } } } })
+const area = (cs: { contours: Parameters<typeof contourArea>[0][] }) => Math.abs(cs.contours.reduce((n, c) => n + contourArea(c), 0))
+const IDS = skinList().map((s) => s.id), SAMPLE = 'a n o g eacute odieresis H S zero ampersand'
+
+test('the picker gets every skin with knobs in range', () => {
+  expect(IDS.sort()).toEqual(['cortes', 'eco', 'espinas', 'facetas', 'hueso'])
+  for (const s of skinList()) for (const k of Object.values(s.knobs)) expect(k.min <= k.default && k.default <= k.max && !!k.label && !!k.hint).toBe(true)
+})
+
+describe.each(IDS)('%s', (id) => {
+  test.each(['neutra', 'egipcia', 'condensada'])('dresses %s, accents too, always the same, with finite points', (start) => {
+    const p = make(start), plain = letters(p, SAMPLE), a = letters(wear(p, id), SAMPLE), again = letters(wear(p, id), SAMPLE)
+    for (const [name, g] of a) {
+      // facets change curves only: a grotesque H has none
+      if (!(id === 'facetas' && name === 'H')) expect(g.contours).not.toEqual(plain.get(name)!.contours)
+      expect(g.contours).toEqual(again.get(name)!.contours)
+      expect(g.contours.flat().every((s) => Number.isFinite(s.p0.x) && Number.isFinite(s.p0.y))).toBe(true)
+      expect(area(g)).toBeGreaterThan(0)
+    }
+  })
+
+  test('the sides are the body\'s: what grows never narrows the letter, and figures keep one cell', () => {
+    const p = make('neutra'), plain = letters(p, 'n H o'), on = letters(wear(p, id), 'n H o'), figures = letters(wear(p, id), 'zero one two seven')
+    const more = [...plain].map(([n, g]) => on.get(n)!.advance - g.advance)
+    expect(Math.min(...more)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...more) - Math.min(...more)).toBeLessThanOrEqual(1)
+    expect(new Set([...figures.values()].map((g) => g.advance)).size).toBe(1)
+  })
+
+  test('works on a letter drawn with the pen, and on its accent', () => {
+    const p = free(make('neutra')), plain = letters(p, 'o odieresis'), on = letters(wear(p, id), 'o odieresis')
+    for (const n of ['o', 'odieresis']) {
+      expect(signature(on.get(n)!.contours)).not.toBe(signature(plain.get(n)!.contours))
+      // still an o: the counter is open
+      const g = on.get(n)!, x = g.advance / 2, inside = g.contours.reduce((w, c) => w + (pointInPoly({ x, y: 250 }, flatten(c, 8)) ? Math.sign(contourArea(c)) : 0), 0)
+      expect(inside).toBe(0)
+    }
+  })
+
+  test('the drawing underneath is what the editor and the checks read', () => {
+    const p = free(make('neutra')), on = wear(p, id)
+    expect(outlineOf(on, 'o')).toEqual(outlineOf(p, 'o'))
+    expect(lintGlyph(on, 'o')).toEqual(lintGlyph(p, 'o'))
+    expect(bare(on)).toEqual(p)
+  })
+})
+
+test('the skins that keep their structure keep it on every weight and every glyph, so the axis works', () => {
+  for (const { id } of skinList().filter((s) => !s.static)) for (const start of ['neutra', 'egipcia', 'condensada']) {
+    const p = wear(make(start), id), [first, ...rest] = p.masters.map((m) => buildMaster(p, m))
+    for (const other of rest) for (const [i, g] of other.entries()) if (signature(g.contours) !== signature(first[i].contours)) throw new Error(`${id} ${start} ${g.name}`)
+  }
+}, 20_000)
+
+test('a static skin releases one font per master, without an axis and without nagging', () => {
+  const p = wear(make('neutra'), 'cortes'), ir = projectToIR(p)
+  expect([isStatic(p), ir.axes, ir.masters.length]).toEqual([true, [], p.masters.length])
+  expect(projectToIR(wear(make('neutra'), 'facetas')).axes!.length).toBe(1)
+  const found = runChecks(p)
+  expect(found.filter((c) => c.severity === 'error')).toEqual([])
+  expect(found.some((c) => c.id.startsWith('compat'))).toBe(false)
+  expect(found.some((c) => c.id === 'skin.static')).toBe(true)
+}, 20_000)
+
+test('seed and knobs matter, unknown skins are refused, knobs out of range are held', () => {
+  const p = make('neutra'), at = (...a: Parameters<typeof wear>) => letters(wear(...a), 'n').get('n')!.contours
+  expect(at(p, 'espinas', {}, 1)).not.toEqual(at(p, 'espinas', {}, 2))
+  expect(at(p, 'cortes', { cortes: 4 })).not.toEqual(at(p, 'cortes'))
+  expect(at(p, 'cortes', { cortes: 400, nada: 3 })).toEqual(at(p, 'cortes', { cortes: 9 }))
+  expect(() => at(p, 'nope')).toThrow('Unknown skin')
+})
+
+test('a cut keeps all the ink, splits a ring in two and leaves an uncut shape alone', () => {
+  const ring = letters(make('neutra'), 'o').get('o')!.contours, total = (cs: typeof ring) => cs.reduce((n, c) => n + contourArea(c), 0)
+  const [under, over] = split(ring, { x: 0, y: 1 }, 200)
+  expect([under.length, over.length]).toEqual([1, 1])
+  expect(Math.abs((total(under) + total(over)) / total(ring) - 1)).toBeLessThan(0.001)
+  expect(split(ring, { x: 0, y: 1 }, 5000)).toEqual([ring, []])
+  expect(Math.max(...under.flatMap((c) => contourPoints(c)).map((q) => q.y))).toBeLessThan(201)
+})
+
+test('the cache is bounded by what it weighs', () => {
+  const was = skinBudget.bytes
+  skinBudget.bytes = 200_000
+  const p = wear(make('neutra'), 'cortes', {}, 77)
+  buildMaster(p, defaultMaster(p))
+  expect(skinCache().bytes).toBeLessThanOrEqual(200_000)
+  expect(skinCache().letters).toBeLessThan(allDefs(p).length)
+  skinBudget.bytes = was
+})

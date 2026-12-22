@@ -74,10 +74,11 @@ export type Bone = { contours: Contour[]; /** the letter without its horns and n
 
 const flip = (s: Spine): Spine => ({ ...s, pts: s.pts.map((p) => ({ x: p.x, y: -p.y })) })
 
-/** Dress the strokes and dots of a letter. `name` seeds what varies, so a glyph is always the same one. */
-export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, name: string): Bone => {
+/** Dress the strokes and dots of a letter. `name` seeds what varies, so a glyph is always the same one. `cell`: grid step, coarser is faster; `avoid`: dots dressed apart, which horns and needles stop at. */
+export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Pick<Ctx, 'V'> & { p: Pick<Ctx['p'], 'chaos' | 'branch' | 'web' | 'hook' | 'engrave' | 'taper'> }, name: string, { cell = CELL, avoid = [] }: { cell?: number; avoid?: Contour[] } = {}): Bone => {
   const rng = mulberry32(hash(`${name}:${Math.round(p.chaos * 100)}`)), jit = (k: number) => 1 + (rng() - 0.5) * 2 * k * (0.35 + p.chaos)
   const lines = drawn.strokes.map((s) => lineOf(s, V)).filter((l) => l.len > 1)
+  const dots = avoid.map((c): Line => { const b = bounds([c])!; return { pts: [{ x: (b.xMin + b.xMax) / 2, y: (b.yMin + b.yMax) / 2 }], at: [0], len: 0, half: (b.yMax - b.yMin) / 2, closed: false } })
   const body: Spine[] = [], cells: Spine[] = [], horns: Spine[] = [], needles: Spine[] = [], ties: Spine[] = [], polys: Pt[][] = []
 
   // a dot is a knuckle: one cell and a crown of short thorns
@@ -96,7 +97,7 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
   const ys = lines.flatMap((l) => l.pts.map((q) => q.y)), top = Math.max(...ys), foot = Math.min(...ys)
 
   lines.forEach((l, me) => {
-    const others = lines.filter((_, i) => i !== me), B = l.half * 1.18
+    const others = [...lines.filter((_, i) => i !== me), ...dots], B = l.half * 1.18
     const free = (q: Pt) => !l.closed && others.every((o) => near(q, o) > o.half * 1.1)
     const ends = [{ ...spot(l, 0), out: -1 }, { ...spot(l, l.len), out: 1 }]
     // accents and other short strokes: a single blade
@@ -175,7 +176,7 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
       const wanted = B * (1.4 + 10 * p.taper * (0.4 + 0.8 * rng())) * (l.closed ? 0.6 : Math.abs(dir.y) > 0.7 ? 1 : 0.55)
       const reach = aims ? Math.min(wanted, mouth * 0.2) : wanted
       const clash = [0.4, 0.7, 1].some((u) => others.some((o) => near(add(q, dir, reach * u), o) < o.half * 1.4))
-      const s = horn(add(q, dir, -B * 0.3), turn(dir, (rng() - 0.5) * 0.12), clash ? B : reach, B * 0.6, (rng() - 0.5) * 0.12, 16)
+      const s = horn(add(q, dir, -B * 0.3), turn(dir, (rng() - 0.5) * 0.12), clash ? B * (dots.length ? 0.55 : 1) : reach, B * 0.6, (rng() - 0.5) * 0.12, 16)
       s.r = s.r.map((_, i) => Math.max(HAIR, B * (0.26 * (1 - i / 16) ** 4 + 0.26 * (1 - i / 16))))
       needles.push(s, ...(clash ? [] : barbs(s, rng, p.engrave)))
       // the shoulders of a needle: a pair of horns sweeping back
@@ -193,7 +194,7 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
   const ext = [...all, ...down.map((pts) => ({ pts, r: pts.map(() => 0) }))], pad = 30
   const x0 = Math.min(...ext.flatMap((s) => s.pts.map((q, i) => q.x - s.r[i]))) - pad, y0 = Math.min(...ext.flatMap((s) => s.pts.map((q, i) => q.y - s.r[i]))) - pad
   const x1 = Math.max(...ext.flatMap((s) => s.pts.map((q, i) => q.x + s.r[i]))) + pad, y1 = Math.max(...ext.flatMap((s) => s.pts.map((q, i) => q.y + s.r[i]))) + pad
-  const g: Grid = { x0, y0, c: CELL, w: Math.ceil((x1 - x0) / CELL), h: Math.ceil((y1 - y0) / CELL) }, whole: Spine[] = [{ pts: [{ x: x0, y: y0 }, { x: x1, y: y1 }], r: [0, 0] }]
+  const g: Grid = { x0, y0, c: cell, w: Math.ceil((x1 - x0) / cell), h: Math.ceil((y1 - y0) / cell) }, whole: Spine[] = [{ pts: [{ x: x0, y: y0 }, { x: x1, y: y1 }], r: [0, 0] }]
   const layer = (spines: Spine[], margin = 40): Layer => {
     const L = patchFor(g, whole, 0)!
     for (const s of spines) stamp(g, L, flip(s), margin)

@@ -121,12 +121,16 @@ export const contours = (V: Float32Array, gw: number, gh: number, c: number, lev
     pos.set(e, p)
     return e
   }
-  for (let j = 0; j < gh - 1; j++)
+  for (let j = 0; j < gh - 1; j++) {
+    // the right side of a cell is the left one of the next
+    let west = (V[j * gw] > level ? 1 : 0) | (V[(j + 1) * gw] > level ? 8 : 0)
     for (let i = 0; i < gw - 1; i++) {
       const k = j * gw + i
-      const v0 = V[k], v1 = V[k + 1], v2 = V[k + gw + 1], v3 = V[k + gw]
-      const idx = (v0 > level ? 1 : 0) | (v1 > level ? 2 : 0) | (v2 > level ? 4 : 0) | (v3 > level ? 8 : 0)
+      const east = (V[k + 1] > level ? 2 : 0) | (V[k + gw + 1] > level ? 4 : 0)
+      const idx = west | east
+      west = (east >> 1 & 1) | ((east & 4) << 1)
       if (idx === 0 || idx === 15) continue
+      const v0 = V[k], v1 = V[k + 1], v2 = V[k + gw + 1], v3 = V[k + gw]
       const top = 2 * k, right = 2 * (k + 1) + 1, bottom = 2 * (k + gw), left = 2 * k + 1
       // inside on the left of each segment (a consistent winding for the nonzero fill)
       const segs: [number, number][] =
@@ -137,6 +141,7 @@ export const contours = (V: Float32Array, gw: number, gh: number, c: number, lev
         : idx === 11 ? [[bottom, right]] : idx === 12 ? [[right, left]] : idx === 13 ? [[right, top]] : [[top, left]]
       for (const [a, b] of segs) next.set(point(a), point(b))
     }
+  }
   const out: Pt[][] = []
   for (const start of next.keys()) {
     if (!next.has(start)) continue

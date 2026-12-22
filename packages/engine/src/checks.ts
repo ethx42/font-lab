@@ -1,4 +1,5 @@
 import { outerLibrary } from './libraries'
+import { skinDef } from './skin'
 import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
 import { type GlyphDef, glyphCodepoints } from './glyphs/types'
@@ -6,7 +7,7 @@ import { kernGroups, type KernPair } from './kerning'
 import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
 import { OWN_NAME } from './own-glyphs'
-import { type Master, type Project, allDefs, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
+import { type Master, type Project, allDefs, bare, buildMaster, defaultMaster, defsOf, glyphDefs, isStatic, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -92,7 +93,7 @@ export const checkMetrics = (p: Project, built: BuiltMaster[]): Check[] => {
   const yMin = (gs: Glyph[]) => Math.min(dm.params.descender, ...inked(gs).map((g) => g.yMin))
   const winAsc = Math.round(yMax(def.glyphs)), winDesc = Math.round(-yMin(def.glyphs))
   const clipped = [...new Set(built.flatMap((b) => inked(b.glyphs).filter((g) => g.yMax > winAsc + 0.5 || g.yMin < -winDesc - 0.5).map((g) => g.name)))]
-  if (clipped.length)
+  if (clipped.length && !isStatic(p))
     out.push({ id: 'metrics.clip', severity: 'warn', title: 'Riesgo de recorte en la variable', detail: `Glifos de otros masters exceden win/hhea del master por defecto (${winAsc}/${-winDesc}): ${list(clipped)}`, glyphs: clipped, fix: 'Baja acentos/ascendentes en el master extremo o sube el ascendente.' })
   const lh = (winAsc + winDesc) / 1000
   const tall = inked(def.glyphs).filter((g) => g.yMax > dm.params.ascender + 0.5 || g.yMin < dm.params.descender - 0.5).map((g) => g.name)
@@ -281,20 +282,30 @@ export const buildForChecks = (p: Project): BuiltMaster[] =>
     return { master: m, glyphs, kern: kernFor(p, glyphs, m.params) }
   })
 
+/** What a skin changes in the file, said once: its weights are not incompatible by mistake. */
+const checkSkin = (p: Project): Check[] =>
+  isStatic(p) && p.masters.length > 1
+    ? [{ id: 'skin.static', severity: 'info', title: `Piel ${skinDef(p.skin!.id).label}: una fuente por peso`, detail: `Dibuja cada peso a su manera, así que la fuente sale en ${p.masters.map((m) => m.name).join(', ')}, sin eje variable. Los pesos intermedios se ven aquí pero no salen en los archivos.` }]
+    : []
+
 const ORDER: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
 
 /** Instant lab QA (no Python): coverage, metrics, compatibility, geometry, drawings, spacing, kerning, legibility. An experimental typeface owes nobody a full set nor easy reading; its file is checked the same. */
-export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] =>
-  [
+export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] => {
+  // under a skin, reading and drawing are judged on the letter that wears it
+  const body = p.skin ? buildForChecks(bare(p)) : built
+  return [
+    ...checkSkin(p),
     ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
-    ...checkCompatibility(built),
+    ...(isStatic(p) ? [] : checkCompatibility(built)),
     ...checkGeometry(built),
-    ...checkDrawings(p, built),
+    ...checkDrawings(p, body),
     ...checkSpacing(built),
     ...checkKerning(p, built, defs),
-    ...(p.brief.intent === 'experimental' ? [] : checkLegibility(p, built)),
+    ...(p.brief.intent === 'experimental' ? [] : checkLegibility(p, body)),
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
+}
 
 /** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {

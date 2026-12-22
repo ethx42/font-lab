@@ -1,5 +1,5 @@
 import {
-  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
@@ -226,7 +226,7 @@ const completionSheet = (p: Project, next: Project, c: Completion) => {
     out.push(`<text x="16" y="${y}" font-size="13" fill="#888">${m.name.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}</text>`)
     y -= 18
     for (const names of sets) {
-      const glyphs = new Map(buildMaster(next, m, new Set(names)).map((g) => [g.name, g]))
+      const glyphs = new Map(buildMaster(bare(next), m, new Set(names)).map((g) => [g.name, g]))
       x = 16
       y += LINE
       for (const n of names) {

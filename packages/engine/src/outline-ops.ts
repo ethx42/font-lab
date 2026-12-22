@@ -1,14 +1,14 @@
 import { type Contour, type Pt, type Seg, contoursToSvgPath, cubicAt, lerpPt, mapContour, pt, reverseContour } from './geometry'
 import { type Drawing, type OutlineLayer, contourPoints, mapPoints, misturned, pathContours, signature } from './drawing'
-import { type Project, buildMaster, paramsOf } from './project'
+import { type Project, bare, buildMaster, paramsOf } from './project'
 
 export type Outline = Extract<Drawing, { kind: 'outline' }>
 
-/** What the glyph looks like now, as an outline of its own: one layer per master, compatible from the start. */
+/** What the glyph looks like now under its skin, as an outline of its own: one layer per master, compatible from the start. */
 export const outlineOf = (p: Project, name: string): Outline => ({
   kind: 'outline',
   masters: Object.fromEntries(p.masters.map((m): [string, OutlineLayer] => {
-    const q = paramsOf(p, m), g = buildMaster(p, m, new Set([name]))[0], own = p.glyphEdits[name]
+    const q = paramsOf(p, m), g = buildMaster(bare(p), m, new Set([name]))[0], own = p.glyphEdits[name]
     // the sidebearing deltas stay in the edit: the layer keeps the drawing before them
     const back = (own?.lsb ?? 0)
     const contours = (g?.contours ?? []).map((c) => mapContour(c, (v) => ({ x: v.x - back, y: v.y })))

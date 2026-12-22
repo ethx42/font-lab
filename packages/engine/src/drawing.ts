@@ -220,30 +220,37 @@ export const contoursOf = (d: Drawn, c: Ctx): Contour[] => [...d.strokes.flatMap
 export const withDrawing = (def: GlyphDef, dr: Drawing | undefined, mix: Mix, home: string): GlyphDef =>
   dr ? { ...def, draw: dr.kind === 'outline' ? outlineDraw(dr, mix, home) : strokesDraw(dr) } : def
 
-/** Moved points over whatever outline comes out; asleep while its structure is another one. */
-export const withRetouch = (def: GlyphDef, r?: Retouch): GlyphDef =>
+/** Moved points over whatever outline comes out; asleep while its structure is another one. `live` keeps the skeleton, when there is one, for a skin that dresses it. */
+export const withRetouch = (def: GlyphDef, r?: Retouch, live = false): GlyphDef =>
   !r?.moves.length ? def : {
     ...def,
     draw: (c) => {
-      const d = def.draw(c), cs = contoursOf(d, c)
+      const d = def.draw(c)
+      if (live && d.strokes.length) return d
+      const cs = contoursOf(d, c)
       if (signature(cs) !== r.sig) return d
       const by = new Map(r.moves.map(([ci, i, dx, dy]) => [`${ci}:${i}`, pt(dx, dy)]))
       return { ...d, strokes: [], contours: mapPoints(cs, (ci, i, p) => { const m = by.get(`${ci}:${i}`); return m ? add(p, m) : p }) }
     },
   }
 
+const moveStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => ({ ...s, nodes: s.nodes.map((n) => ({ ...n, p: f(n.p) })), segs: s.segs.map((g) => (g.kind === 'L' ? g : { ...g, c1: f(g.c1), c2: f(g.c2) })) })
+
 /** An accented glyph over a redrawn base: the library's marks, moved to where the new base stands. */
-export const overBase = (def: GlyphDef, knobs: GlyphDef, base: GlyphDef): GlyphDef => ({
+export const overBase = (def: GlyphDef, knobs: GlyphDef, base: GlyphDef, live = false): GlyphDef => ({
   ...def,
   draw: (c) => {
     const full = def.draw(c), k = knobs.draw(c), b = base.draw(c), bc = contoursOf(b, c)
-    const marks: Contour[] = [...full.strokes.slice(k.strokes.length).flatMap((s) => expandStroke(s, c.pen)), ...(full.contours ?? []).slice(k.contours?.length ?? 0)]
+    const markStrokes = full.strokes.slice(k.strokes.length), markContours = (full.contours ?? []).slice(k.contours?.length ?? 0)
+    const marks: Contour[] = [...markStrokes.flatMap((s) => expandStroke(s, c.pen)), ...markContours]
     const kb = bounds(contoursOf(k, c)), bb = bounds(bc)
     if (!kb || !bb) return full
     const dx = (bb.xMin + bb.xMax - kb.xMin - kb.xMax) / 2, dy = bb.yMax - kb.yMax
-    const moved = marks.map((m) => { const box = bounds([m])!, above = box.yMin + box.yMax > kb.yMin + kb.yMax; return mapContour(m, (p) => ({ x: p.x + dx, y: p.y + (above ? dy : 0) })) })
+    const shift = (m: Contour) => { const box = bounds([m])!, above = box.yMin + box.yMax > kb.yMin + kb.yMax; return (p: Pt) => ({ x: p.x + dx, y: p.y + (above ? dy : 0) }) }
+    const moved = marks.map((m) => mapContour(m, shift(m)))
     const contours = [...bc, ...moved], ob = bounds(contours)!
     const lsb = (b.lsb ?? sideBearing(c, b.left, knobs.category)) - (bb.xMin - ob.xMin), rsb = (b.rsb ?? sideBearing(c, b.right, knobs.category)) - (ob.xMax - bb.xMax)
+    if (live && b.strokes.length) return { strokes: [...b.strokes, ...markStrokes.map((s) => moveStroke(s, shift(expandStroke(s, c.pen)[0])))], contours: [...(b.contours ?? []), ...markContours.map((m) => mapContour(m, shift(m)))], left: b.left, right: b.right, lsb, rsb }
     return { strokes: [], contours, left: b.left, right: b.right, lsb, rsb }
   },
 })

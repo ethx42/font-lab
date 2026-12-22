@@ -57,6 +57,32 @@ describe('store', () => {
 })
 
 describe('proposals', () => {
+  test('a skin is listed, proposed, retuned and taken off; the project keeps id, seed and knobs only', async () => {
+    const tool = (name: string, input: unknown) => req(`/api/tools/${name}`, { json: { projectId: 'demo', input } })
+    const read = async (): Promise<Project> => (await req('/api/projects/demo')).json()
+    const wear = async (input: object) => {
+      const r = await (await tool('set_skin', { rationale: 'r', ...input })).json()
+      expect((await req(`/api/proposals/${r.data.proposalId}/accept`, { json: {} })).status).toBe(200)
+      return r.text as string
+    }
+    const listed = await (await tool('list_skins', {})).json()
+    expect(listed.data.worn).toBe(null)
+    expect(listed.data.skins.map((s: { id: string }) => s.id)).toContain('hueso')
+    expect((await tool('set_skin', { id: 'nope', rationale: 'r' })).status).toBe(400)
+    expect((await tool('set_skin', { id: 'cortes', knobs: { filo: 1 }, rationale: 'r' })).status).toBe(400)
+    const before = await read()
+    expect((await tool('set_skin', { id: 'cortes', rationale: 'r' })).status).toBe(200)
+    expect((await read()).rev).toBe(before.rev)
+    expect(await wear({ id: 'cortes', seed: 4, knobs: { cortes: 99 } })).toContain('no variable font')
+    expect((await read()).skin).toEqual({ id: 'cortes', seed: 4, knobs: { cortes: 9 } })
+    await wear({ id: 'cortes', knobs: { hueco: 20 } })
+    expect((await read()).skin).toEqual({ id: 'cortes', seed: 4, knobs: { cortes: 9, hueco: 20 } })
+    await wear({ id: null })
+    expect('skin' in (await read())).toBe(false)
+    const p = await read()
+    expect((await req('/api/projects/demo', { method: 'PUT', json: { project: { ...p, skin: { id: 'nope', seed: 0, knobs: {} } }, author: 'designer', message: 'x' } })).status).toBe(400)
+  })
+
   test('accept applies the patch as a new rev authored by the agent', async () => {
     const before: Project = await (await req('/api/projects/demo')).json()
     const created = await req('/api/projects/demo/proposals', {
