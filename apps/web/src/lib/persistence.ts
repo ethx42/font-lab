@@ -20,7 +20,7 @@ export const sanitize = (p: Project): Project => ({
 const loadProposals = async (id: string) => {
   try {
     const raw = await api.proposals(id)
-    S.setState({ proposals: raw.map(normalizeProposal).reverse() })
+    if (S.getState().project.id === id) S.setState({ proposals: raw.map(normalizeProposal).reverse() })
   } catch {
     /* endpoint not ready yet */
   }
@@ -183,7 +183,10 @@ const applyRemote = async (id: string, rev: number, author: string) => {
   if (id !== s.project.id || rev <= s.serverRev || (author === 'designer' && s.saving) || expect.accepting) return
   const remote = await api.getProject(id).catch(() => null)
   if (!remote) return
+  // what the server holds may be our own save, not answered yet
+  if (inflight) await inflight
   const now = S.getState()
+  if (now.project.id !== id || (remote.rev ?? rev) <= now.serverRev || expect.accepting) return
   if (now.dirty || now.gestureStart || now.saving) {
     S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
     return
@@ -193,12 +196,11 @@ const applyRemote = async (id: string, rev: number, author: string) => {
 }
 
 /** What changed while no events arrived. */
-const catchUp = async () => {
+export const catchUp = async () => {
   const { id } = S.getState().project
   void loadProposals(id)
   void catchUpLettering()
-  const now = await api.getProject(id).catch(() => null)
-  if (now) void applyRemote(id, now.rev, '')
+  await applyRemote(id, Infinity, '')
 }
 
 export const startEvents = () =>
