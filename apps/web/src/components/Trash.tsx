@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { api, ApiError, type TrashEntry, type Use } from '../lib/api'
 import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, keep, openAnother, settle, syncProjects } from '../lib/persistence'
+import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
 
 type Family = { id: string; family: string }
@@ -15,7 +16,8 @@ const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error
 /** A 409 already says in plain Spanish what is in the way. */
 const failure = (what: string, e: unknown) => (e instanceof ApiError && e.status === 409 ? e.message : `${what}: ${why(e)}`)
 
-const restore = async ({ entry, family }: TrashEntry, reopen: boolean) => {
+export const restore = async (gone: TrashEntry, reopen: boolean) => {
+  const { entry } = gone, family = titleOf(gone)
   try {
     const { id } = await api.untrash(entry)
     keep(id)
@@ -41,7 +43,7 @@ const remove = async ({ id, family }: Family) => {
     const gone = await api.deleteProject(id)
     if (here) await openAnother(id)
     await Promise.all([syncProjects(), loadTrash()])
-    toast({ text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', run: () => void restore({ ...gone, family }, here) } })
+    toast({ text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', run: () => void restore(gone, here) } })
   } catch (e) {
     keep(id)
     // someone else deleted it first
@@ -51,11 +53,11 @@ const remove = async ({ id, family }: Family) => {
   return true
 }
 
-const Sheet = ({ title, onClose, children }: { title: string; onClose: () => void; children: (close: () => void) => ReactNode }) => {
+export const Sheet = ({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: (close: () => void) => ReactNode }) => {
   const ref = useRef<HTMLDialogElement>(null), close = () => ref.current?.close()
   useEffect(() => ref.current?.showModal(), [])
   return (
-    <dialog ref={ref} className="fitness trash" aria-label={title} onClose={onClose} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.target === ref.current && close()}>
+    <dialog ref={ref} className={`fitness trash ${wide ? 'wide' : ''}`} aria-label={title} onClose={onClose} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.target === ref.current && close()}>
       <div className="panel-h"><span className="grow">{title}</span><button type="button" className="btn sm ghost" onClick={close}>Cerrar</button></div>
       {children(close)}
     </dialog>
@@ -73,6 +75,7 @@ const Uses = ({ uses }: { uses: Use[] }) => (
 const Ask = ({ family }: { family: Family }) => {
   const [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const last = useStore((s) => s.projects.every((p) => p.id === family.id))
+  const mate = useStore((s) => mateOf(s.projects, family.id))
   useEffect(() => void api.projectUses(family.id).then(setUses, () => setUses('unknown')), [family.id])
   const run = async (close: () => void) => {
     setBusy(true)
@@ -91,6 +94,7 @@ const Ask = ({ family }: { family: Family }) => {
         <div className="trash-body">
           <p><b>«{family.family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.</p>
           {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} />}
+          {mate && <p className="muted">Su {mate.pair!.half === 'italic' ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
           {last && <p className="muted">Es la única que tienes: después podrás empezar otra.</p>}
           {error && <p role="alert" className="fit-error">{error}</p>}
         </div>
@@ -114,9 +118,9 @@ const Bin = () => {
         <div className="trash-body">
           {entries.length ? <ul className="trash-list">{entries.map((e) => (
             <li key={e.entry}>
-              <span className="grow">{e.family} <span className="muted code">{e.id}</span></span>
+              <span className="grow">{titleOf(e)} <span className="muted code">{e.id}</span></span>
               <span className="muted">{day(e.deletedAt)}</span>
-              <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${e.family}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
+              <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
             </li>
           ))}</ul> : <p className="muted">No hay nada en la papelera.</p>}
         </div>

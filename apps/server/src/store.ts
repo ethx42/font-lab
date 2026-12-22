@@ -53,7 +53,7 @@ export const createStore = (root: string, bus?: Bus) => {
     const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
     const found = projects.filter((p): p is Project => !!p)
     const pairs = await Promise.all(found.map((p) => pairOf(p.id)))
-    return found.map((p, i) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt, ...(pairs[i] && { pair: pairs[i]! }) }))
+    return found.map((p, i) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt, ...(pairs[i] && { pair: pairs[i]! }), ...(isItalic(p) && { italic: true }) }))
   }
 
   const write = async (p: Project, meta: SaveMeta) => {

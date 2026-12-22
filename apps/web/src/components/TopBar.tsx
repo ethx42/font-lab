@@ -6,6 +6,8 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
+import { goToPair, usePair } from './Italic'
+import { titleOf } from '../lib/pair'
 import { askDelete, loadTrash, openTrash, useTrash } from './Trash'
 
 const fmtBytes = (b?: number) => (b === undefined ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`)
@@ -24,12 +26,13 @@ const ProjectMenu = () => {
     window.addEventListener('mousedown', close)
     return () => window.removeEventListener('mousedown', close)
   }, [open])
+  const pair = usePair(), own = projects.find((p) => p.id === id), title = own ? titleOf({ ...own, family }) : family
   const trashed = useTrash((s) => s.entries.length), canEdit = server === 'online' && !readOnly
   useEffect(() => void (open && canEdit && loadTrash()), [open, canEdit])
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button className="proj-btn" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Cambiar de proyecto">
-        <span>{family}</span>
+        <span>{title}</span>
         <Ic.Chevron />
       </button>
       {open && (
@@ -38,19 +41,21 @@ const ProjectMenu = () => {
           {projects.map((p) => (
             <div key={p.id} role="none" className="menu-row">
               <button role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
-                <span className="grow">{p.family}</span>
+                <span className="grow">{titleOf(p)}</span>
                 <span className="muted code">{p.id}</span>
               </button>
-              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${p.family}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete(p))}><Ic.Trash /></button>}
+              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete({ id: p.id, family: titleOf(p) }))}><Ic.Trash /></button>}
             </div>
           ))}
+          {pair?.kind === 'mate' && <><hr /><button role="menuitem" onClick={() => (setOpen(false), goToPair(pair))}><Ic.Slant /> {pair.label}</button></>}
           {canEdit && (
             <>
               <hr />
+              {pair && pair.kind !== 'mate' && <button role="menuitem" onClick={() => (setOpen(false), goToPair(pair))}><Ic.Slant /> {pair.label}</button>}
               <button role="menuitem" onClick={() => (setOpen(false), useStore.setState({ startsOpen: true }))}>
                 <Ic.Plus /> Nueva tipografía…
               </button>
-              <button role="menuitem" onClick={() => (setOpen(false), askDelete({ id, family }))}>
+              <button role="menuitem" onClick={() => (setOpen(false), askDelete({ id, family: title }))}>
                 <Ic.Trash /> Eliminar tipografía…
               </button>
               {trashed > 0 && <button role="menuitem" onClick={() => (setOpen(false), openTrash())}><Ic.Reset /> <span className="grow">Papelera</span> <span className="muted">{trashed}</span></button>}

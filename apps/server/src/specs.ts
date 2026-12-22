@@ -255,7 +255,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   run_qa: {
-    description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if needed). Slow (minutes).',
+    description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if there is no release of the current revision). Slow (minutes).',
     input: z.object({}),
     mutating: false,
   },

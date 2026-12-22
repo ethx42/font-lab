@@ -234,8 +234,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const qa = (p: Project) => store.using(p.id, async () => {
     const file = Bun.file(join(store.dir(p.id), 'build', 'release.json'))
     const last: Release | null = await file.json().catch(() => null)
-    // one that left half of the family out does not answer for it
-    if (!last || last.companion?.id !== (await store.companion(p.id))?.project.id) await release(p)
+    const mate = (await store.companion(p.id))?.project
+    // an older design, or one that left half of the family out, does not answer for this one
+    if (last?.rev !== p.rev || last.companion?.id !== mate?.id || last.companion?.rev !== mate?.rev) await release(p)
     return serial(p.id, async () => {
       const manifest: Release & { paths: string[] } = await file.json()
       const result = await worker.request<{ ots: unknown[]; fontbakery: { issues?: { id: string; status: string }[] }[] }>('qa', {
