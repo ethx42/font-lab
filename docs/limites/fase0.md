@@ -19,7 +19,7 @@ Motor `cbfe2a7`. Protocolo en `protocolo.md`; predicciones fijadas en `b6b240e`,
 - **De dónde sale la letra pesa más que qué letra es.** De las hechas con partes de las dibujadas fallan 4 de 65; de las hechas con perillas, 183 de 223. Parte de esa diferencia es que las de partes son las fáciles.
 - Por letra: la j falla en las 6; k s v w x y A K M N S U V W X Y, en 5; a b d f g h m p q t u z B G J P R Z, en 4; i l r C, en 3; c e D E F I L T, en 2; Q, en 1.
 
-**Causa, por la regla del protocolo (187 fallos):** perilla 107, dato 52, estructura 27, rango 1. En Oi, ensanchar los topes baja la diferencia de 76 a 53, y aun así ninguna letra entra en 12.
+**Causa, por la regla del protocolo (187 fallos):** perilla 107, dato 52, estructura 27, rango 1. En Oi, ensanchar los topes baja la diferencia de 76 a 53, y aun así ninguna de las que fallan entra en 12.
 
 **Mecanismo:** falta el tratamiento del trazo (New Rocker, Monoton) 82, masa (Oi) 46, remate (Garamond, Bodoni) 29, grueso y fino (Garamond, Bodoni) 27, hueco de la j 3 en las formales.
 

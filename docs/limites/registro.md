@@ -19,7 +19,7 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.
 - **Causa:** espaciado propio de la j en el motor; ninguna perilla lo mueve sola.
-- **Predicción:** entre 0,27 y 0,60 en las formales. A medias.
+- **Predicción:** entre 0,34 y 0,60 en las formales. A medias.
 - **Evidencia:** el avance de la j es un 56 % mayor que el original en Source Sans 3 y un 28 % en Garamond.
 - **Decisión:** no como capacidad. Corregirlo en el motor cambiaría las fuentes guardadas; al completar, no.
 
