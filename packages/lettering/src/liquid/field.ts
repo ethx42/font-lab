@@ -14,7 +14,7 @@ export type Grid = { x0: number; y0: number; c: number; w: number; h: number }
 export type Layer = { i0: number; j0: number; w: number; h: number; d: Float32Array; r: Float32Array }
 
 export const BIG = 1e6
-/** Cells a letter may sample; ordinary ones take under 200,000. */
+/** Cells a letter may sample; the largest ordinary one, bone with every knob at its top, takes 300,000. */
 export const MAX_CELLS = 1_000_000
 /** The grid step that keeps w × h units within the budget: the one asked for, unless the shape is huge. */
 export const stepFor = (w: number, h: number, c: number, cells = MAX_CELLS) => Math.max(c, Math.sqrt((w * h) / cells), Math.max(w, h) / cells)

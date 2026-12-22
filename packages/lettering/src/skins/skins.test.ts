@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, isStatic, lintGlyph, outlineOf, projectToIR, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
+import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, isStatic, lintGlyph, outlineOf, projectToIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
 import '../libraries'
 import { startOf } from '../starts'
 import { pointInPoly } from '../geom'
@@ -99,4 +99,35 @@ test('the cache is bounded by what it weighs', () => {
   expect(skinCache().bytes).toBeLessThanOrEqual(200_000)
   expect(skinCache().letters).toBeLessThan(allDefs(p).length)
   skinBudget.bytes = was
+})
+
+describe('over the designer\'s own work', () => {
+  const p = make('neutra'), one = (q: Project, name: string) => letters(q, name).get(name)!
+  const nudged: Project = { ...p, glyphEdits: { n: { nudges: [{ stroke: 0, node: 1, dx: 40, dy: 0 }] } } }
+  const { xHeight, capHeight, ascender, descender, width, weight, slant, spacing } = defaultMaster(p).params
+  const own: Project = { ...p, glyphEdits: { o: { drawing: { kind: 'strokes', strokes: [{ d: 'M80 0 C80 300 200 500 300 500 C400 500 520 300 520 0' }, { d: 'M150 200 L450 200' }], ref: { xHeight, capHeight, ascender, descender, width, weight, slant, spacing }, lsb: 50, rsb: 50 } } } }
+  const base = retouchBase(one(p, 'n').contours), touched: Project = { ...p, glyphEdits: { n: { retouch: { sig: base.sig, moves: [[0, 0, 40, 0]] } } } }
+
+  test.each(IDS)('%s follows a nudge', (id) => {
+    expect(one(nudged, 'n').contours).not.toEqual(one(p, 'n').contours)
+    expect(one(wear(nudged, id), 'n').contours).not.toEqual(one(wear(p, id), 'n').contours)
+  })
+
+  test.each(IDS)('%s dresses a skeleton drawn by hand, and its accents', (id) => {
+    for (const name of ['o', 'oacute']) {
+      const g = one(wear(own, id), name)
+      expect(g.undressed).toBeUndefined()
+      expect(g.contours).not.toEqual(one(own, name).contours)
+      expect(g.contours).not.toEqual(one(wear(p, id), name).contours)
+    }
+  })
+
+  test('a retouched point shows under a skin of contours, and not under one of strokes', () => {
+    expect(one(touched, 'n').contours).not.toEqual(one(p, 'n').contours)
+    for (const s of skinList()) {
+      const [a, b] = [one(wear(touched, s.id), 'n').contours, one(wear(p, s.id), 'n').contours]
+      if (s.on === 'contours') expect(a).not.toEqual(b)
+      else expect(a).toEqual(b)
+    }
+  })
 })
