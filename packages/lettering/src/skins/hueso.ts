@@ -9,9 +9,10 @@ const knob = (label: string, value: number, hint: string) => ({ label, min: 0, m
 
 registerSkin('hueso', {
   label: 'Hueso',
-  note: 'El hueso calado de Osario sobre el esqueleto de tu letra: vigas con celdas, cuernos y agujas. Una fuente por peso.',
+  note: 'El hueso calado de Osario sobre el esqueleto de tu letra: vigas con celdas, cuernos y agujas. Solo para verse grande: en texto pequeño el calado se empasta. Una fuente por peso.',
   on: 'strokes',
   static: true,
+  seeded: true,
   knobs: {
     calado: knob('Calado', 0.7, 'cuánto se vacía el hueso por dentro'),
     cuernos: knob('Cuernos', 0.45, 'cuántos salen de los lados y cuánto crecen'),

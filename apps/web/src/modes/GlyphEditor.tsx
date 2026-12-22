@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../lib/store'
-import { useFont, useViewProject } from '../lib/hooks'
+import { useBareFont, useViewProject } from '../lib/hooks'
 import { openSketch } from '../lib/sketch'
 import { hasInk } from '../lib/engine'
 import { useDraw } from '../lib/drawing'
@@ -11,7 +11,7 @@ import { ContextBar, Hud, Toolbar } from './glyph/Tools'
 import { useViewport } from './glyph/useViewport'
 
 export const GlyphEditor = () => {
-  const name = useStore((s) => s.glyph), id = useStore((s) => s.project.id), font = useFont('cur')
+  const name = useStore((s) => s.glyph), id = useStore((s) => s.project.id), font = useBareFont('cur')
   const previewing = useViewProject() !== useStore((s) => s.project), fresh = useDraw((s) => s.fresh)
   const g = font.glyph(name), { asc, desc } = font.metrics
   const vp = useViewport(`${id}/${name}`, (!fresh && hasInk(g) ? g : font.guide(name) ?? g)?.advance ?? 600, asc, desc)

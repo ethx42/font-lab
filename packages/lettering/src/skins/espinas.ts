@@ -84,6 +84,7 @@ registerSkin('espinas', {
   label: 'Espinas',
   note: 'Zarza: púas de rosal a lo largo de los trazos y garras en sus puntas. Funciona con eje variable.',
   on: 'strokes',
+  seeded: true,
   knobs: {
     densidad: { label: 'Densidad', min: 0, max: 1, default: 0.5, step: 0.05, hint: 'cuántas púas por trazo' },
     largo: { label: 'Largo', min: 0.3, max: 2, default: 1, step: 0.05, hint: 'tamaño de las púas; nunca cierran un ojo' },

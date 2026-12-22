@@ -1,4 +1,4 @@
-import { PARAM_SPECS, patchLetters, type GlyphEdit, type LettersPatch, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, fullSkin, isSkin, patchLetters, skinDef, type GlyphEdit, type LettersPatch, type Params, type Project, type Skin } from '@lab/engine'
 import type { RawProposal } from './api'
 import { editKey } from './engine'
 
@@ -7,6 +7,7 @@ export type Change =
   | { kind: 'glyph'; glyph: string; summary: string; /** its own drawing or retouch changes, not only its knobs */ drawn: boolean }
   | { kind: 'kern'; pair: string; from: number; to: number }
   | { kind: 'meta'; key: string; from: unknown; to: unknown }
+  | { kind: 'skin'; label: string; from: string | number; to: string | number }
 
 export type Proposal = {
   id: string
@@ -132,6 +133,15 @@ const editSummary = (a?: GlyphEdit, b?: GlyphEdit) => {
   return parts.join(' · ') || 'sin cambios'
 }
 
+const skinName = (s?: Skin) => (!s ? 'sin piel' : isSkin(s.id) ? skinDef(s.id).label : s.id)
+/** Another skin is one change; the same one says which knobs move. */
+const skinChanges = (a?: Skin, b?: Skin): Change[] => {
+  if (a?.id !== b?.id || !a || !b || !isSkin(a.id)) return a?.id === b?.id ? [] : [{ kind: 'skin', label: 'Piel', from: skinName(a), to: skinName(b) }]
+  const x = fullSkin(a), y = fullSkin(b), name = skinName(a)
+  const knobs = Object.entries(skinDef(a.id).knobs).filter(([k]) => x.knobs[k] !== y.knobs[k]).map(([k, s]): Change => ({ kind: 'skin', label: `${name}: ${s.label}`, from: x.knobs[k], to: y.knobs[k] }))
+  return x.seed === y.seed ? knobs : [...knobs, { kind: 'skin', label: `${name}: versión`, from: x.seed, to: y.seed }]
+}
+
 export const diffProjects = (a: Project, b: Project): Change[] => {
   const out: Change[] = []
   for (const mb of b.masters) {
@@ -158,6 +168,7 @@ export const diffProjects = (a: Project, b: Project): Change[] => {
   for (const k of Object.keys(b.meta) as (keyof Project['meta'])[]) if (a.meta[k] !== b.meta[k]) out.push({ kind: 'meta', key: k, from: a.meta[k], to: b.meta[k] })
   for (const k of Object.keys(b.brief) as (keyof Project['brief'])[])
     if (JSON.stringify(a.brief[k]) !== JSON.stringify(b.brief[k])) out.push({ kind: 'meta', key: `brief.${k}`, from: a.brief[k], to: b.brief[k] })
+  out.push(...skinChanges(a.skin, b.skin))
   const own = (p: Project) => (p.extra ?? []).map((o) => o.name).join(', ')
   if (own(a) !== own(b)) out.push({ kind: 'meta', key: 'glifos añadidos', from: own(a) || 'ninguno', to: own(b) || 'ninguno' })
   const kept = (p: Project) => (p.blank ? plural(p.blank.kept.length, 'letra conservada', 'letras conservadas') : 'alfabeto completo')

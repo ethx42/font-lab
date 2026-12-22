@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from './store'
-import { fontAt } from './engine'
+import { useDressed } from './dress'
+import { bareOf, fontAt } from './engine'
 import { proposedProject } from './proposals'
 
 /** The project the canvas should show: the working copy, or a proposal being previewed. */
@@ -19,7 +20,17 @@ export const useFont = (id = 'cur') => {
   const p = useViewProject()
   const loc = useStore((s) => s.location)
   // a gesture draws with the last kerning table (see dragState): letting go asks for the real one
-  const dragging = useStore((s) => !!s.gestureStart)
+  const dragging = useStore((s) => !!s.gestureStart), dressed = useDressed()
+  return useMemo(() => fontAt(id, p, loc), [p, loc, id, dragging, dressed])
+}
+/** A font of its own for a view: another project or weight than the one in hand. */
+export const useFontAt = (id: string, p: Project, loc: Record<string, number>) => {
+  const dressed = useDressed()
+  return useMemo(() => fontAt(id, p, loc), [id, p, loc, dressed])
+}
+/** The font under the skin: the one the editor draws and measures. */
+export const useBareFont = (id = 'cur') => {
+  const p = bareOf(useViewProject()), loc = useStore((s) => s.location), dragging = useStore((s) => !!s.gestureStart)
   return useMemo(() => fontAt(id, p, loc), [p, loc, id, dragging])
 }
 

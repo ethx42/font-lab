@@ -34,17 +34,20 @@ type DrawState = {
   bone: string | null
   knobs: boolean
   weights: boolean
+  /** the letter as it goes out, behind the one being drawn */
+  skin: boolean
   note: string | null
 }
 const NONE: ReadonlySet<string> = new Set()
 export const useDraw = create<DrawState>()(() => ({
   tool: 'mover', sel: NONE, loose: NONE, draft: null, guides: [], fresh: null, touching: false, bone: null, note: null,
-  knobs: ls.get('fontlab:guide:knobs', true), weights: ls.get('fontlab:guide:weights', false),
+  knobs: ls.get('fontlab:guide:knobs', true), weights: ls.get('fontlab:guide:weights', false), skin: ls.get('fontlab:guide:skin', true),
 }))
 const D = useDraw, S = useStore
 D.subscribe((s, was) => {
   if (s.knobs !== was.knobs) ls.set('fontlab:guide:knobs', s.knobs)
   if (s.weights !== was.weights) ls.set('fontlab:guide:weights', s.weights)
+  if (s.skin !== was.skin) ls.set('fontlab:guide:skin', s.skin)
 })
 // another letter (or project) starts clean; what was under the pen is kept in the letter it belongs to
 S.subscribe((s, was) => {

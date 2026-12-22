@@ -107,11 +107,14 @@ const distanceIn = (mask: Uint8Array, gw: number, gh: number) => {
 
 /** Where each crossed edge leads, plus one (0 = nowhere). Kept between calls and left clean: a letter is traced several times. */
 let leads = new Int32Array(0)
+/** Edges of the largest field whose table is worth keeping (4 MB). */
+const KEPT = 1 << 20
 /** Marching squares on the v field at `level`, contours in canvas px (cells outside the active set read 0). */
 export const contours = (V: Float32Array, gw: number, gh: number, c: number, level: number): Pt[][] => {
   // edge id: horizontal edge (i,j)-(i+1,j) → 2k, vertical (i,j)-(i,j+1) → 2k+1; segments chained by shared edge ids
-  if (leads.length < 2 * gw * gh) leads = new Int32Array(2 * gw * gh)
-  const next = leads, starts: number[] = [], link = (a: number, b: number) => void ((next[a] = b + 1), starts.push(a))
+  const size = 2 * gw * gh, next = leads.length >= size ? leads : new Int32Array(size)
+  if (size <= KEPT) leads = next
+  const starts: number[] = [], link = (a: number, b: number) => void ((next[a] = b + 1), starts.push(a))
   const point = (e: number): Pt => {
     const k = e >> 1, i = k % gw, j = (k / gw) | 0, i2 = e & 1 ? i : i + 1, j2 = e & 1 ? j + 1 : j
     const a = V[k], b = V[j2 * gw + i2], t = clamp((level - a) / (b - a), 0, 1)

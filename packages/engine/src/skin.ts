@@ -21,6 +21,8 @@ export type SkinDef = {
   on: 'strokes' | 'contours'
   /** its structure changes with the weight: one font per master, no variable axis */
   static?: boolean
+  /** another seed gives another drawing: always, or only while this knob is above its minimum */
+  seeded?: true | string
   knobs: Record<string, SkinKnob>
   /** A skin that keeps its structure across weights takes every decision on `home`, and only measures on `drawn`. Knobs come complete and in range. */
   dress: (drawn: Drawn, ctx: Ctx, glyph: string, skin: Skin, home: () => Home) => Dressed
@@ -35,7 +37,7 @@ export const skinDef = (id: string): SkinDef => {
   return def
 }
 /** Every skin with its knobs, as data: what a picker or an agent needs. */
-export const skinList = () => [...skins].map(([id, { label, note, on, static: fixed = false, knobs }]) => ({ id, label, note, on, static: fixed, knobs }))
+export const skinList = () => [...skins].map(([id, { label, note, on, static: fixed = false, seeded = false, knobs }]) => ({ id, label, note, on, static: fixed, seeded, knobs }))
 
 /** The skin as its code receives it: every knob present, finite and in range, the ones it does not have dropped, and a whole seed. */
 export const fullSkin = ({ id, seed, knobs }: Skin): Skin => ({

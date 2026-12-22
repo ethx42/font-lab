@@ -6,6 +6,7 @@ import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyTe
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
 import { DrawnLetters } from './DrawnLetters'
+import { sampleOf } from '../lib/skin'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -31,13 +32,14 @@ const DiffRow = ({ c }: { c: Change }) => {
   if (c.kind === 'kern')
     return <div className="diff-row"><span className="k">Kerning {c.pair.replace(' ', ' · ')}</span><span className="v tnum"><s>{c.from}</s> → <b>{c.to}</b></span></div>
   if (c.kind === 'glyph') return <div className="diff-row"><span className="k">Glifo {c.glyph}</span><span className="v"><b>{c.summary}</b></span></div>
+  if (c.kind === 'skin') return <div className="diff-row"><span className="k">{c.label}</span><span className="v tnum"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
   return <div className="diff-row"><span className="k">{c.key}</span><span className="v"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
 }
 
-/** Letters whose shape a proposal brings: drawn, or let into an empty canvas from the knobs. */
+/** Letters whose shape a proposal brings: drawn, let into an empty canvas from the knobs, or a few to see a skin on. */
 const lettersOf = (changes: Change[], before: Project, after: Project) => {
   const had = new Set(before.blank?.kept)
-  return [...new Set([...changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : [])), ...(after.blank?.kept.filter((n) => !had.has(n)) ?? [])])]
+  return [...new Set([...changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : [])), ...(after.blank?.kept.filter((n) => !had.has(n)) ?? []), ...(changes.some((c) => c.kind === 'skin') ? sampleOf(after) : [])])]
 }
 
 const Card = memo(function Card({ pr }: { pr: Proposal }) {

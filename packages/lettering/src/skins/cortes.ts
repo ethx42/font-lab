@@ -11,6 +11,7 @@ registerSkin('cortes', {
   note: 'Rebanada por cortes en diagonal a la misma altura en todo el alfabeto; las rebanadas se deslizan. Una fuente por peso.',
   on: 'contours',
   static: true,
+  seeded: 'azar',
   knobs: {
     cortes: { label: 'Cortes', min: 1, max: 9, default: 2, step: 1, hint: 'cuántos cruzan la altura de la letra' },
     angulo: { label: 'Ángulo', min: -50, max: 50, default: 18, step: 1, hint: 'inclinación de los cortes en grados' },

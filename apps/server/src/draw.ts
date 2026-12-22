@@ -68,7 +68,7 @@ const outlineSvg = (p: Project, m: Master, def: GlyphDef, cs: Contour[], adv: nu
 const ROOM = 9000
 export const readOutline = async (p: Project, { glyph, master }: ToolInput<'get_outline'>) => {
   const def = defOf(p, glyph), m = masterOf(p, master), edit = p.glyphEdits[glyph], dr = isEmptyDrawing(p, glyph) ? undefined : edit?.drawing
-  const inFont = !!buildMaster(p, m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
+  const inFont = !!buildMaster(bare(p), m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
   const kind = dr ? (dr.kind === 'outline' ? 'outline' : 'skeleton') : edit?.retouch?.moves.length ? 'retouch' : 'knobs'
   const drawnBase = def.base && p.glyphEdits[def.base]?.drawing ? def.base : undefined
   const strokes = dr ? (dr.kind === 'strokes' ? dr.strokes : []) : projectDef(guides(p), def, q.mix).draw(resolve(q)).strokes.map((s) => asDrawn(s, p, m))

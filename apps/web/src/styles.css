@@ -736,3 +736,22 @@ label.tile:has(input):hover { border-color: var(--line-2); }
 .tile small { color: var(--text-3); font-size: 10.5px; line-height: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .first-letters { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
 .first-letters .done { color: var(--text-3); padding: 0 4px; }
+
+/* skins */
+.skin-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px var(--s3) 6px; }
+.skin-cards button { display: grid; grid-template-rows: 56px auto; justify-items: center; gap: 2px; padding: 4px 4px 5px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--app); color: var(--text-2); font-size: 11px; overflow: hidden; }
+.skin-cards button:hover { border-color: var(--line-2); color: var(--text); }
+.skin-cards button[aria-pressed='true'] { border-color: var(--cyan); color: var(--text); }
+.skin-cards svg.engine-text { width: 100%; height: 56px; color: var(--ink); }
+.skin-cards .skel { width: 70%; height: 24px; align-self: center; }
+.skin-cards em { font-style: normal; color: var(--cyan); }
+.skin-note { padding: 2px var(--s3) 6px; }
+.skin-note p { margin: 0; }
+.skin-note ul { margin: 6px 0 0; padding-left: 14px; color: var(--text-2); }
+.skin-note .btn { margin-top: 8px; }
+.skin-foot { display: flex; gap: 6px; padding: 4px var(--s3) 8px; }
+.ed .worn { fill: var(--ink); fill-opacity: 0.3; transition: fill-opacity var(--t-fast); }
+.ed .worn.filled { fill-opacity: 1; }
+.ed .worn[data-stale='true'] { fill-opacity: 0.12; }
+.ed .outline.under { fill-opacity: 0; stroke-opacity: 0.8; }
+.prop-letters .skel { width: 56%; height: 56px; margin: 20px 0; }

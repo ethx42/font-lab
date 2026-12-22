@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useDressed } from '../lib/dress'
 import { useStore, type TesterSection, type Renderer } from '../lib/store'
-import { useFont, useViewProject } from '../lib/hooks'
+import { useFont, useViewProject, useFontAt } from '../lib/hooks'
 import { fontAt, drawnChars, type FontView } from '../lib/engine'
 import { fontKey } from '../lib/preview'
 import { useWarmFirst } from '../lib/warm'
@@ -150,7 +151,7 @@ const UISection = ({ font, css }: { font: FontView; css: boolean }) => {
   const axis = p.axes[0]
   const loc = useStore((s) => s.location)
   const strongLoc = useMemo(() => (axis ? { ...loc, [axis.tag]: Math.min(axis.max, Math.max(loc[axis.tag] ?? axis.default, 700)) } : loc), [axis, loc])
-  const strongLive = useMemo(() => fontAt('uib', p, strongLoc), [p, strongLoc])
+  const strongLive = useFontAt('uib', p, strongLoc)
   const strong = useDeferredValue(strongLive)
   return (
     <>
@@ -231,8 +232,8 @@ export const Tester = () => {
   const live = useFont('cur')
   const font = useDeferredValue(live)
   const eff = useEffectiveRenderer()
-  const snap = snapshots.find((s) => s.id === t.compare)
-  const snapFont = useMemo(() => (snap ? fontAt('snap', snap.project, loc) : null), [snap, loc])
+  const dressed = useDressed(), snap = snapshots.find((s) => s.id === t.compare)
+  const snapFont = useMemo(() => (snap ? fontAt('snap', snap.project, loc) : null), [snap, loc, dressed])
   const comparing = !!snapFont
   const allText = allTextFor(t.section, t, font)
   // Auto only switches to the compiled font when it can show the section faithfully: one weight, no undrawn characters

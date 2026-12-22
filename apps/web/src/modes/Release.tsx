@@ -4,6 +4,8 @@ import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJobs, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
 import { leftOut } from '../lib/leftout'
+import { useUndressed } from '../lib/dress'
+import { filesOf, skinLabel } from '../lib/skin'
 import * as Ic from '../components/Icons'
 
 const SEV_ORDER = ['FATAL', 'ERROR', 'FAIL', 'WARN', 'INFO', 'SKIP', 'PASS']
@@ -89,7 +91,7 @@ const LeftOut = ({ chars }: { chars: string[] }) => {
 }
 
 const Readiness = () => {
-  const p = useStore((s) => s.project)
+  const p = useStore((s) => s.project), undressed = useUndressed(p)
   const checks = useMemo(() => {
     const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
     const defs = defsOf(p)
@@ -112,6 +114,12 @@ const Readiness = () => {
           <span>{c.label}</span>
         </div>
       ))}
+      {p.skin && (undressed ? (
+        <div className="check">
+          <span className={`dot ${undressed.length ? 'yellow' : 'cyan'}`} />
+          {undressed.length ? <span>Letras sin piel: {undressed.map((u) => u.name).join(', ')}. Salen como están dibujadas ({[...new Set(undressed.map((u) => u.why))].join('; ')}). Simplifica su dibujo o baja las perillas de la piel.</span> : <span>Piel {skinLabel(p.skin.id)}: viste todas las letras</span>}
+        </div>
+      ) : <div className="check" aria-busy="true" aria-label="Revisando la piel letra por letra"><span className="skel" style={{ height: 12, width: '70%' }} /></div>)}
     </div>
   )
 }
@@ -124,7 +132,7 @@ export default function Release() {
   const dirty = useStore((s) => s.dirty)
   const id = useStore((s) => s.project.id)
   const readOnly = useStore((s) => s.readOnly)
-  const online = server === 'online' && !readOnly
+  const online = server === 'online' && !readOnly, fixed = useStore((s) => filesOf(s.project))
   const [qaRole, setQaRole] = useState<string>()
   useEffect(() => {
     if (online) void checkAgent().then((st) => st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
@@ -170,7 +178,8 @@ export default function Release() {
               <button className="btn primary" disabled={!online || rel.status === 'running'} onClick={() => void runRelease()}><Ic.Download /> {rel.status === 'done' ? 'Regenerar' : 'Generar release'}</button>
             </div>
             <div className="card-b">
-              {rel.status === 'idle' && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
+              {fixed && <p className="muted" style={{ margin: rel.result ? '0 0 8px' : 0 }}>{fixed}</p>}
+              {rel.status === 'idle' && !fixed && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
               {rel.status === 'running' && <Skeleton rows={5} />}
               {rel.status === 'error' && <p style={{ color: 'var(--red)', margin: 0 }}>{rel.error}</p>}
               {rel.result && rel.status !== 'running' && (

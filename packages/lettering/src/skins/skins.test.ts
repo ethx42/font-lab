@@ -14,6 +14,15 @@ const free = (p: Project): Project => ({ ...p, glyphEdits: { o: { drawing: { kin
 const area = (cs: { contours: Parameters<typeof contourArea>[0][] }) => Math.abs(cs.contours.reduce((n, c) => n + contourArea(c), 0))
 const IDS = skinList().map((s) => s.id), SAMPLE = 'a n o g eacute odieresis H S zero ampersand'
 
+test('another version is offered only where the seed changes the drawing', () => {
+  const p = make('neutra'), n = (q: Project) => letters(q, 'n').get('n')!.contours
+  for (const { id, seeded, knobs } of skinList()) {
+    const k = typeof seeded === 'string' ? { [seeded]: knobs[seeded].max } : {}
+    if (seeded) expect(n(wear(p, id, k, 1))).not.toEqual(n(wear(p, id, k, 2)))
+    if (seeded !== true) expect(n(wear(p, id, {}, 1))).toEqual(n(wear(p, id, {}, 2)))
+  }
+})
+
 test('the picker gets every skin with knobs in range', () => {
   expect(IDS.sort()).toEqual(['cortes', 'eco', 'espinas', 'facetas', 'hueso'])
   for (const s of skinList()) for (const k of Object.values(s.knobs)) expect(k.min <= k.default && k.default <= k.max && !!k.label && !!k.hint).toBe(true)

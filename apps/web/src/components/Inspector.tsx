@@ -7,6 +7,7 @@ import { gradeOf } from '../lib/letter'
 import { DrawingNotes } from './DrawingNotes'
 import { DrawnMargins, SelectionFields } from './LetterFields'
 import { ParamRow, fmtNum } from './ParamRow'
+import { SkinSection } from './SkinSection'
 import * as Ic from './Icons'
 
 const GROUPS: ParamSpec['group'][] = ['Proporciones', 'Color', 'Forma', 'Remates', 'Ritmo']
@@ -327,6 +328,7 @@ export const Inspector = () => {
       <div className="scroll">
         {(mode === 'glyph' || mode === 'rhythm' || mode === 'glyphs') && <GlyphSection />}
         <MasterParams />
+        <SkinSection />
         <KerningSection />
         <MetaSection />
         <div style={{ padding: 12, display: 'flex', gap: 6, alignItems: 'center' }} className="muted">
