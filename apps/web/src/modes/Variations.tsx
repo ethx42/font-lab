@@ -21,7 +21,7 @@ const clamp = (s: ParamSpec, v: number) => Math.min(s.max!, Math.max(s.min!, v))
 const SAMPLE = 'Hamburgefonstiv'
 const COUNT = 8
 
-const dv = (p: Project) => masterParams(defaultMaster(p)) as unknown as Record<string, number>
+const dv = (p: Project) => defaultMaster(p).params as unknown as Record<string, number>
 
 /** Same delta on every master (relative to the default master) keeps the family interpolable. */
 const withDefaults = (base: Project, values: Record<string, number>) =>
@@ -43,8 +43,8 @@ const mutate = (base: Project, seed: number, temp: number, groups: Set<Group>) =
 const lerpProject = (a: Project, b: Project, t: number): Project => ({
   ...a,
   masters: a.masters.map((m, i) => {
-    const mb = masterParams(b.masters[i]) as unknown as Record<string, number>
-    const ma = masterParams(m) as unknown as Record<string, number>
+    const mb = b.masters[i]?.params as unknown as Record<string, number>
+    const ma = m.params as unknown as Record<string, number>
     return { ...m, params: { ...m.params, ...Object.fromEntries(numeric.map((s) => [s.key, ma[s.key] + (mb[s.key] - ma[s.key]) * t])) } }
   }),
 })
