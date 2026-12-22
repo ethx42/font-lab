@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, leavePiece, loadLettering, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -267,4 +267,33 @@ test('keys do not undo a piece hidden behind the form', () => {
   useLettering.getState().undo()
   expect(useLettering.getState().comp).toEqual(piece)
   useLettering.setState({ composeWith: null, past: [] })
+})
+
+test('catching up adopts a newer save, but never over what is being typed or was just edited', async () => {
+  const newer = { ...piece, text: 'agente', rev: 9 }, s = () => useLettering.getState()
+  api.lettering.list = (async () => [{ name: piece.name, rev: 9 }]) as never
+  api.lettering.proposals = async () => []
+  api.lettering.get = (async () => (await sleep(20), newer)) as never
+  s().edit('Texto', (c) => ({ ...c, text: 'tecleo' }), { transient: true })
+  await catchUpLettering()
+  expect(s().comp?.text).toBe('tecleo')
+  useLettering.setState({ comp: piece, gestureStart: null, past: [], dirty: false, serverRev: 3 })
+  const late = catchUpLettering()
+  await sleep(8)
+  s().edit('Texto', (c) => ({ ...c, text: 'editado' }))
+  await late
+  expect([s().comp?.text, s().dirty, s().serverRev]).toEqual(['editado', true, 3])
+  useLettering.setState({ comp: piece, past: [], dirty: false, serverRev: 3 })
+  await catchUpLettering()
+  expect([s().comp?.text, s().serverRev]).toEqual(['agente', 9])
+})
+
+test('an old slow list of proposals does not replace a newer one', async () => {
+  const answers = [async () => (await sleep(30), []), async () => [{ id: 'nueva' }]]
+  api.lettering.list = async () => []
+  api.lettering.proposals = (async () => answers.shift()!()) as never
+  void catchUpLettering()
+  onLetteringEvent('lettering:proposal', { projectId: 'espina', author: 'designer' })
+  await sleep(50)
+  expect(useLettering.getState().proposals.map((p) => p.id)).toEqual(['nueva'])
 })

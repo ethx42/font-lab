@@ -144,6 +144,7 @@ export const freeName = (family: string, taken: string[]) => {
 /** Before another piece or project takes the place of this one: false, and says why, while its edits are not safe on the server. */
 export const leavePiece = async () => {
   if (useStore.getState().readOnly) return true
+  L.getState().endGesture()
   for (let round = 0; round < 3 && L.getState().comp && (L.getState().dirty || L.getState().saving); round++) {
     if (L.getState().saving) await new Promise<void>((done) => {
       const off = L.subscribe((s) => s.saving || (off(), done()))
@@ -186,6 +187,28 @@ export const openComposition = async (name: string) => {
     if (!isAbort(e)) L.setState({ error: `No se pudo abrir «${name}»: ${why(e)}.` })
   }
 }
+
+/** The open piece as someone else saved it. Only while the designer is not on it, checked again when the answer arrives: an edit made meanwhile stays, and its save reports the conflict. */
+const adoptSaved = async (name: string, rev: number) => {
+  const { projectId, comp } = L.getState()
+  const idle = () => ((s) => s.projectId === projectId && s.comp === comp && rev > s.serverRev && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
+  if (!projectId || comp?.name !== name || !idle()) return
+  const saved = await api.lettering.get(projectId, name).catch(() => null)
+  if (saved && idle()) L.setState({ comp: saved, serverRev: saved.rev ?? rev, past: [], future: [], selected: null, conflict: null, error: null, previewProposal: null })
+}
+
+/** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */
+const latest = <T>(ask: (projectId: string) => Promise<T>, put: (v: T) => void) => {
+  let last = 0
+  return async (projectId: string) => {
+    const mine = ++last, v = await ask(projectId).catch(() => null)
+    if (v === null || mine !== last || L.getState().projectId !== projectId) return null
+    put(v)
+    return v
+  }
+}
+const refreshList = latest((id) => api.lettering.list(id), (list) => L.setState({ list }))
+const refreshProposals = latest((id) => api.lettering.proposals(id), (proposals) => L.setState({ proposals }))
 
 export const createComposition = (name: string, text: string, source?: Composition['source']) => {
   const comp = newComposition(name, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
@@ -293,10 +316,10 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
   if (!s.projectId || String(data.projectId ?? '') !== s.projectId) return
   // the designer's own proposals (the Criadero) already announce themselves
   if (type === 'lettering:proposal' && data.author !== 'designer') toast(`${String(data.author ?? 'Un agente')} propone lettering: ${String(data.title ?? '')}`, 'agent')
-  if (type.startsWith('lettering:proposal')) return void api.lettering.proposals(s.projectId).then((proposals) => L.setState({ proposals })).catch(() => {})
+  if (type.startsWith('lettering:proposal')) return void refreshProposals(s.projectId)
   if (type === 'lettering:updated') {
-    void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})
-    if (s.comp?.name === data.name && Number(data.rev) > s.serverRev && !s.dirty && !s.saving) void openComposition(String(data.name))
+    void refreshList(s.projectId)
+    void adoptSaved(String(data.name), Number(data.rev))
   }
 }
 
@@ -304,12 +327,9 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
 export const catchUpLettering = async () => {
   const { projectId } = L.getState()
   if (!projectId) return
-  const [list, proposals] = await Promise.all([api.lettering.list(projectId), api.lettering.proposals(projectId)]).catch(() => [])
-  const s = L.getState()
-  if (!list || !proposals || s.projectId !== projectId) return
-  L.setState({ list, proposals })
-  const saved = list.find((x) => x.name === s.comp?.name)
-  if (saved && saved.rev > s.serverRev && !s.dirty && !s.saving) void openComposition(saved.name)
+  void refreshProposals(projectId)
+  const saved = (await refreshList(projectId))?.find((x) => x.name === L.getState().comp?.name)
+  if (saved) await adoptSaved(saved.name, saved.rev)
 }
 
 // ---- local render (fast path) -----------------------------------------------------------------
