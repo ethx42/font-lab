@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { TARGET_CODEPOINTS } from '@lab/engine'
 import { type Pt, polyArea } from '../geom'
 import { compose } from '../compose'
 import { renderPdf } from '../pdf'
@@ -218,6 +219,13 @@ describe('liquid species', () => {
     expect(layoutWord(chars(added.join('')), 5, three).missing).toEqual([])
     expect(layoutWord(chars(added.join('')), 5, two).missing).toEqual(added)
     for (const ch of added) for (const l of layoutWord(chars(ch), 5, three).letters) for (const s of l.spines) for (const p of s.pts) expect(Number.isFinite(p.x) && Number.isFinite(p.y), ch).toBe(true)
+  })
+
+  test('edition 3 draws the whole of Latin Core, and signs never fall back over the one before', () => {
+    const all = TARGET_CODEPOINTS['latin-core'].map((u) => String.fromCodePoint(u)).filter((c) => !/\s/u.test(c))
+    expect(layoutWord(chars(all.join('')), 5, LIQUID_START).missing).toEqual([])
+    const xs = layoutWord(chars('ˇ¸˛¼½·_¯'), 5, LIQUID_START).letters.map((l) => l.x)
+    expect(xs).toEqual([...xs].sort((a, b) => a - b))
   })
 
   test('í keeps its body and loses the flame; signs keep one size whatever the rhythm', () => {

@@ -1,9 +1,11 @@
 /**
- * Edition 3 = edition 2 plus coverage: Spanish (three marks over the letters there are), figures and signs. The letters a–z are
+ * Edition 3 = edition 2 plus coverage, the whole of Latin Core: Spanish (three marks over the letters there are), figures and signs here, the rest in
+ * skeletons-3-latin.ts. The letters a–z are
  * the very same objects, so a piece that only uses them draws the same in both. Same frame and key units as skeletons.ts.
  */
 import { type LiquidSkel, S, SHARD, type StrokeDef } from './skeletons'
 import { SKELETONS_2 } from './skeletons-2'
+import { latin, move } from './skeletons-3-latin'
 
 /** Marks, centred on x = 0; they float clear of the letter and never bridge into the next one. */
 const ACUTE: StrokeDef[] = [S([[-70, -1190, 0.5], [0, -1300, 1.9], [120, -1450, 0.5]], { a: 'tail', la: 0.05, ca: -0.3, b: 'tail', lb: 0.12, cb: 0.4, free: true })]
@@ -11,7 +13,6 @@ const TILDE: StrokeDef[] = [S([[-240, -1330, 0.4], [-140, -1450, 1.3], [0, -1400
 const drop = (x: number, y: number, r = 2.2): StrokeDef => S([[x + 40, y - 130, 0.4], [x + 15, y - 60, 1.3], [x, y, r]], { a: 'tail', la: 0.07, ca: 0.5, b: 'drop', free: true })
 const DIAERESIS: StrokeDef[] = [drop(-160, -1220), drop(150, -1240)]
 
-const move = (s: StrokeDef, dx: number, dy = 0): StrokeDef => ({ ...s, keys: s.keys.map(([x, y, r]) => [x + dx, y + dy, r]) })
 /** The dot or flame of an i: everything it has above the x-height that no stroke joins. */
 const undotted = (sk: LiquidSkel): LiquidSkel => ({ ...sk, strokes: sk.strokes.filter((s) => !s.keys.every(([, y]) => y < -1000)) })
 const over = (letter: string, mark: StrokeDef[], at = 0.52): LiquidSkel[] =>
@@ -36,7 +37,7 @@ const exclam = sign(330, S([[230, -1330, 0.45], [205, -1080, 2.2], [160, -640, 1
 const question = sign(680, S([[90, -960, 2.2], [150, -1180, 0.6], [360, -1300, 1.5], [590, -1120, 2.3], [530, -820, 1.4], [350, -620, 1.7], [320, -360, 0.4]], { a: 'drop', b: 'tail', lb: 0.06, free: true }), drop(300, -70, 2.3))
 const guillemet = sign(520, chevron(20), chevron(230))
 
-export const SKELETONS_3: Record<string, LiquidSkel[]> = {
+const CORE: Record<string, LiquidSkel[]> = {
   ...SKELETONS_2,
   á: over('a', ACUTE),
   é: over('e', ACUTE),
@@ -52,7 +53,7 @@ export const SKELETONS_3: Record<string, LiquidSkel[]> = {
       S([[250, -330, 0.35], [390, -600, 0.9], [510, -880, 0.35]], { a: 'tail', la: 0.05, b: 'tail', lb: 0.06, free: true }),
     ],
   }],
-  1: [{ adv: 500, blade: true, strokes: [S([[60, -900, 0.4], [210, -1010, 0.9], [340, -1180, 1.7], [310, -760, 1.9], [270, -260, 0.9], [230, 30, 0.5]], { a: 'tail', la: 0.12, ca: 0.5, b: 'tail', ...SHARD, free: true })] }],
+  1: [{ adv: 500, open: 260, strokes: [S([[60, -900, 0.4], [210, -1010, 0.9], [340, -1180, 1.7], [310, -760, 1.9], [270, -260, 0.9], [230, 30, 0.5]], { a: 'tail', la: 0.12, ca: 0.5, b: 'tail', ...SHARD, free: true })] }],
   2: [{ adv: 740, strokes: [S([[90, -900, 2.3], [170, -1110, 0.6], [390, -1190, 1.4], [600, -1010, 2.2], [530, -680, 1.2], [290, -330, 1.0], [80, -40, 0.7], [330, -50, 2.0], [560, -10, 1.3], [710, -130, 0.45]], { a: 'drop', b: 'tail', lb: 0.2, cb: 0.8 })] }],
   3: [{ adv: 700, strokes: [S([[90, -1040, 0.45], [310, -1190, 1.5], [570, -1060, 2.1], [530, -780, 0.9], [300, -640, 0.4], [560, -560, 1.3], [640, -280, 2.3], [440, -20, 1.6], [200, -40, 0.8], [70, -210, 2.2]], { a: 'tail', la: 0.16, ca: -0.6, b: 'drop' })] }],
   4: [{
@@ -73,7 +74,7 @@ export const SKELETONS_3: Record<string, LiquidSkel[]> = {
     adv: 720,
     strokes: [S([[600, -1230, 0.4], [360, -1060, 1.3], [130, -700, 2.0], [80, -330, 1.7], [220, -40, 1.9], [460, -30, 1.4], [630, -270, 1.0], [540, -560, 1.5], [330, -600, 0.7], [130, -400, 0.35]], { a: 'tail', la: 0.16, ca: 0.4, b: 'join' })],
   }],
-  7: [{ adv: 680, strokes: [S([[60, -1040, 2.0], [150, -1160, 0.8], [390, -1110, 1.8], [650, -1180, 0.6], [480, -780, 1.3], [320, -360, 2.0], [250, 40, 0.45]], { a: 'drop', b: 'tail', ...SHARD, free: true })] }],
+  7: [{ adv: 680, open: 60, strokes: [S([[60, -1040, 2.0], [150, -1160, 0.8], [390, -1110, 1.8], [650, -1180, 0.6], [480, -780, 1.3], [320, -360, 2.0], [250, 40, 0.45]], { a: 'drop', b: 'tail', ...SHARD, free: true })] }],
   8: [{
     adv: 720,
     strokes: [
@@ -117,3 +118,5 @@ export const SKELETONS_3: Record<string, LiquidSkel[]> = {
     strokes: [S([[800, -560, 0.45], [640, -230, 1.3], [370, -10, 2.1], [110, -190, 2.2], [200, -500, 1.0], [470, -780, 1.3], [500, -1080, 1.6], [320, -1180, 0.9], [230, -960, 1.5], [430, -520, 1.7], [660, -120, 1.5], [840, -40, 0.45]], { a: 'tail', la: 0.12, ca: 0.4, b: 'tail', lb: 0.2, cb: 0.7 })],
   }],
 }
+
+export const SKELETONS_3: Record<string, LiquidSkel[]> = { ...CORE, ...latin(CORE, { acute: ACUTE, tilde: TILDE, dieresis: DIAERESIS, drop, comma, undotted }) }
