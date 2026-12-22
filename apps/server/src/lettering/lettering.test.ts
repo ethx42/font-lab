@@ -141,10 +141,20 @@ describe('from piece to typeface', () => {
   })
 
   test('a family can start in Osario, drawn whole by the server', async () => {
-    const res = await req('/api/projects', { json: { family: 'Osario', library: 'osario' } }), p = (await res.json()) as Project
-    expect([res.status, p.library, p.masters.length]).toEqual([201, 'osario', 1])
+    const res = await req('/api/projects', { json: { family: 'Osario', start: 'osario', brief: { purpose: 'Carteles' } } }), p = (await res.json()) as Project
+    expect([res.status, p.library, p.masters.length, p.brief.purpose]).toEqual([201, 'osario', 1, 'Carteles'])
     expect((await req('/api/projects/osario/render.png?text=ni&size=32')).status).toBe(200)
-    expect((await req('/api/projects', { json: { family: 'X', library: 'nada' } })).status).toBe(400)
+    expect((await req('/api/projects', { json: { family: 'X', start: 'nada' } })).status).toBe(400)
+    expect(((await (await req('/api/starts')).json()) as { id: string }[]).map((s) => s.id)).toContain('osario')
+    expect((await req('/api/starts/osario/render.png?text=ni')).status).toBe(200)
+  })
+
+  test('a glyph edit that would change nothing says so', async () => {
+    const edit = async (project: string, edit: object) => ((await (await req('/api/tools/set_glyph_edit', { json: { projectId: project, mode: 'propose', author: 'agent:test', input: { glyph: 'n', edit, rationale: 'prueba' } } })).json()) as { text: string }).text
+    const { id } = (await (await req('/api/projects', { json: { family: 'Aviso', start: 'osario', author: 'agent:test' } })).json()) as Project
+    expect(((await (await req(`/api/projects/${id}/history`)).json()) as { author: string }[]).map((h) => h.author)).toEqual(['agent:test'])
+    expect(await edit(id, { paramDeltas: { stress: 5, weight: 4 }, nudges: [{ stroke: 0, node: 0, dx: 5, dy: 0 }] })).toContain('no visible effect on this project (library osario): paramDeltas.stress, nudges.')
+    expect(await edit('demo', { paramDeltas: { weight: 4 } })).not.toContain('Warning')
   })
 
   test('a project cannot be saved with a library nobody draws', async () => {

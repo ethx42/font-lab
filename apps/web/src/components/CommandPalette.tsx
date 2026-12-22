@@ -8,7 +8,7 @@ import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
-const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release'])
+const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new'])
 
 type Cmd = { id: string; group: string; label: string; sub?: string; keys?: string; glyph?: string; agent?: boolean; run: () => void }
 
@@ -65,6 +65,7 @@ export const CommandPalette = () => {
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
       ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => set({ location: { ...i.location } }) })),
+      { id: 'new', group: 'Proyectos', label: 'Nueva tipografía…', sub: 'elige de qué parte', run: () => set({ startsOpen: true }) },
       ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project.library)

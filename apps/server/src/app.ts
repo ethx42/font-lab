@@ -8,11 +8,12 @@ import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
-import { newOsario, fitness, fromPiece } from '@lab/lettering'
+import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
 import { checkComposition } from './lettering/store'
 import { parseLocation } from './preview'
-import { Family, ProjectSchema, ProposalPatchSchema } from './specs'
+import { renderPng } from './render'
+import { BriefPatch, Family, ProjectSchema, ProposalPatchSchema } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
@@ -104,12 +105,26 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     return c.json(await store.create(name.data, undefined, (id, fam) => fromPiece(piece, id, fam) as Project, `Nacida de la pieza «${piece.name}»`), 201)
   })
 
+  app.get('/api/starts', (c) => c.json(STARTS.map(({ make, ...start }) => { const p = make(start.id, start.label); return { ...start, library: p.library ?? 'sans', axes: p.axes, masters: p.masters.map((m) => m.id) } })))
+
+  /** A starting point as it would be born, with nothing created. */
+  app.get('/api/starts/:id/render.png', async (c) => {
+    const start = startOf(c.req.param('id'))
+    if (!start) throw notFound(`starting point "${c.req.param('id')}"`)
+    const p = start.make(start.id, start.label)
+    const png = await renderPng(p, { text: (c.req.query('text') || 'Hamburgo 27').slice(0, 60), size: 90, maxWidth: 1200, rows: [{ label: start.label, location: Object.fromEntries(p.axes.map((a) => [a.tag, a.default])) }] })
+    return c.body(png, 200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' })
+  })
+
   app.post('/api/projects', async (c) => {
-    const { family, id, library } = await body<{ family?: string; id?: string; library?: string }>(c)
-    if (library !== undefined && library !== 'sans' && library !== 'osario') throw badRequest('library: a new family starts in "sans" or "osario"')
-    const parsed = Family.safeParse(family?.trim())
+    const { family, id, start: from = 'neutra', brief, author = 'designer' } = await body<{ family?: string; id?: string; start?: string; brief?: unknown; author?: string }>(c)
+    const start = startOf(from), parsed = Family.safeParse(family?.trim()), wants = BriefPatch.optional().safeParse(brief)
+    if (!start) throw badRequest(`start: "${from}" is not one of ${STARTS.map((s) => s.id).join(', ')}`)
     if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
-    return c.json(await store.create(parsed.data, id, library === 'osario' ? newOsario : undefined), 201)
+    if (typeof author !== 'string' || !author || author.length > 80) throw badRequest('author: a short name')
+    if (!wants.success) throw badRequest(`brief: ${z.prettifyError(wants.error)}`)
+    const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...wants.data } } }
+    return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
   app.get('/api/projects/:id', async (c) => c.json(await store.get(c.req.param('id'))))

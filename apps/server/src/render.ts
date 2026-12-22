@@ -55,9 +55,12 @@ const layoutLine = (line: string, byChar: Map<string, Glyph>, notdef: Glyph | un
 /** Render text through the engine (no compile step) to SVG; one block per row (instance or param set). */
 export const renderSvg = (p: Project, opts: RenderOpts) => {
   const text = (opts.text || defaultText(p)).split('\n').slice(0, 12)
+  // automatic kerning is measured on the whole font; without it only the letters of the text are drawn
+  const chars = new Set(text.join(''))
+  const only = p.kerning.auto ? undefined : new Set(['.notdef', ...glyphDefs(p.charset, p.library).filter((d) => glyphCodepoints(d).some((u) => chars.has(String.fromCodePoint(u)))).map((d) => d.name)])
   const rows = opts.rows.map((row) => {
     const params = row.params ?? paramsAt(p, row.location ?? {})
-    const glyphs = buildWithParams(p, params)
+    const glyphs = buildWithParams(p, params, only)
     const kern = kernLookup(p, kernFor(p, glyphs, params))
     const byChar = new Map(glyphs.flatMap((g) => glyphCodepoints(g).map((u) => [String.fromCodePoint(u), g] as const)))
     const notdef = glyphs.find((g) => g.name === '.notdef')

@@ -140,7 +140,7 @@ const Grid = ({ sample }: { sample: string }) => {
       if (e.key === 'r') reroll()
       if (e.key === 'i' && a && b) setInterp((x) => !x)
       if (e.key === 'b') doBreed()
-      if (e.key === 'Enter' && sel.length === 1 && !(document.activeElement instanceof HTMLButtonElement)) adopt(list[sel[0]], 'Adoptar variación')
+      if (e.key === 'Enter' && sel.length === 1 && !(document.activeElement instanceof HTMLButtonElement)) adopt(list[sel[0]], 'Aplicar variación')
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
@@ -151,8 +151,8 @@ const Grid = ({ sample }: { sample: string }) => {
       <div className="subbar">
         <button className="btn" onClick={reroll} title="Nueva tirada (R)"><Ic.Dice /> Nueva tirada</button>
         <label className="ctl" title="Cuánto se alejan las variaciones del diseño actual">
-          Temperatura
-          <input type="range" min={0.05} max={1} step={0.05} value={temp} onChange={(e) => (setTemp(+e.target.value), setBred(null))} aria-label="Temperatura" />
+          Variación
+          <input type="range" min={0.05} max={1} step={0.05} value={temp} onChange={(e) => (setTemp(+e.target.value), setBred(null))} aria-label="Variación" />
           <span className="tnum" style={{ width: 28 }}>{temp.toFixed(2)}</span>
         </label>
         <div className="seg" role="group" aria-label="Grupos que varían">
@@ -166,19 +166,19 @@ const Grid = ({ sample }: { sample: string }) => {
         <button className="btn" disabled={!!brood} onClick={enter} title={brood || 'Criadero: camadas de familias enteras, juzgadas antes de verlas; lo que guardes es una propuesta (C)'}><Ic.Brood /> Criadero</button>
       </div>
       <div className="subbar" style={{ minHeight: 36 }}>
-        <span className="muted">{sel.length === 0 ? 'Elige una variación para adoptarla, o dos para interpolar o cruzar.' : sel.length === 1 ? '1 elegida.' : '2 elegidas.'}</span>
+        <span className="muted">{sel.length === 0 ? 'Elige una variación para aplicarla, o dos para interpolar o cruzar.' : sel.length === 1 ? '1 elegida.' : '2 elegidas.'}</span>
         <div style={{ flex: 1 }} />
-        <button className="btn" disabled={sel.length !== 1} onClick={() => adopt(list[sel[0]], 'Adoptar variación')} title="Adoptar (↵)"><Ic.Check /> Adoptar</button>
+        <button className="btn" disabled={sel.length !== 1} onClick={() => adopt(list[sel[0]], 'Aplicar variación')} title="Aplicar (↵)"><Ic.Check /> Aplicar</button>
         <button className="btn" disabled={sel.length !== 2} aria-pressed={interp} onClick={() => setInterp(!interp)} title="Interpolar (I)">Interpolar</button>
         <button className="btn" disabled={sel.length !== 2} onClick={doBreed} title="Cruzar: 8 hijos que mezclan los dos (B)">Cruzar</button>
       </div>
       <div className="scroll stage-pad" style={{ background: 'var(--app)' }}>
         {interp && a && b && (
           <section style={{ marginBottom: 24 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>Interpolación 1 → 2 <span className="muted" style={{ fontWeight: 400 }}>clic para adoptar un paso</span></h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>Interpolación 1 → 2 <span className="muted" style={{ fontWeight: 400 }}>clic para aplicar un paso</span></h3>
             <div className="interp">
               {steps.map((p, k) => (
-                <Cell key={k} id={`vi${k}`} p={p} base={project} text={text.slice(0, 6)} size={36} caption={`${Math.round((k / 6) * 100)}%`} onClick={() => adopt(p, `Adoptar interpolación ${Math.round((k / 6) * 100)}%`)} />
+                <Cell key={k} id={`vi${k}`} p={p} base={project} text={text.slice(0, 6)} size={36} caption={`${Math.round((k / 6) * 100)}%`} onClick={() => adopt(p, `Aplicar interpolación ${Math.round((k / 6) * 100)}%`)} />
               ))}
             </div>
           </section>

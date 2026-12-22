@@ -3,7 +3,6 @@ import type { Axis } from '@lab/engine'
 import { useShallow } from 'zustand/react/shallow'
 import { switchProject, useLettering } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
-import { api } from '../lib/api'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
@@ -24,18 +23,6 @@ const ProjectMenu = () => {
     window.addEventListener('mousedown', close)
     return () => window.removeEventListener('mousedown', close)
   }, [open])
-  const create = async () => {
-    setOpen(false)
-    const family = prompt('Nombre de la familia', 'Lab Sans')?.trim()
-    if (!family) return
-    try {
-      const p = await api.createProject(family)
-      useStore.setState({ projects: [...useStore.getState().projects, { id: p.id, family }] })
-      await switchProject(p.id)
-    } catch (e) {
-      useStore.getState().toast({ text: `No se pudo crear el proyecto: ${(e as Error).message}`, tone: 'error' })
-    }
-  }
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button className="proj-btn" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Cambiar de proyecto">
@@ -54,8 +41,8 @@ const ProjectMenu = () => {
           {server === 'online' && !readOnly && (
             <>
               <hr />
-              <button role="menuitem" onClick={create}>
-                <Ic.Plus /> Nuevo proyecto…
+              <button role="menuitem" onClick={() => (setOpen(false), useStore.setState({ startsOpen: true }))}>
+                <Ic.Plus /> Nueva tipografía…
               </button>
             </>
           )}

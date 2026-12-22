@@ -59,7 +59,7 @@ export const StatusBar = () => {
     glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',
     glyph: `Arrastra nodos del esqueleto · Espacio+arrastrar mueve · ${MOD}+/− zoom · ${MOD}0 encajar · [ ] glifo`,
     rhythm: 'Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo',
-    variations: 'Clic elige (hasta 2) · ↵ adopta · R nueva tirada · I interpola · B cruza · C Criadero',
+    variations: 'Clic elige (hasta 2) · ↵ aplica · R nueva tirada · I interpola · B cruza · C Criadero',
     release: 'QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS',
     lettering: `Clic elige letra · arrastra mueve · R camada de variantes (con letra elegida: otra semilla) · ⇧R una semilla al azar · ←/→/↑/↓ ajustar (⇧ ×10) · [ ] letra · ⌫ restablecer · C Criadero · ${MOD}Z deshacer`,
     criadero: `Clic o 1–9 elige · ⇧ añade un segundo padre (cruce) · doble clic o ↵ nueva camada · R otra tirada · − / + variación · Espacio amplía junto a su padre · ⌫ o ${MOD}Z atrás · Esc salir`,

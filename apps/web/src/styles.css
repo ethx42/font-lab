@@ -569,3 +569,19 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .fit-promote { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); background: var(--raised); }
 .fit-promote p { grid-column: 1 / -1; margin: 0; }
 .fit-error { color: var(--red); }
+
+/* starting points of a new typeface */
+.starts { width: 1040px; max-height: 88vh; margin-top: 6vh; overflow: hidden; }
+.starts[open] form { display: flex; flex-direction: column; max-height: 88vh; }
+.starts .panel-h .field { width: 220px; }
+.starts-body { overflow: auto; min-height: 0; padding: var(--s4); display: grid; gap: var(--s4); }
+.starts-body h3 { margin: 0 0 var(--s2); font-size: 12px; font-weight: 600; color: var(--text-2); }
+.starts-body .vgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.start { min-height: 0; justify-content: space-between; cursor: pointer; }
+.start-word { height: 84px; display: flex; align-items: center; }
+.start-word svg.engine-text { max-height: 84px; }
+.start b { display: block; font-size: 12px; color: var(--text); }
+.start small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--text-3); }
+.starts-foot { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.starts-foot .grow { flex: 1; min-width: 200px; }
+.starts-foot p { flex-basis: 100%; margin: 0; }

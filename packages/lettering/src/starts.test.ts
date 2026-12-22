@@ -1,0 +1,24 @@
+import { expect, test } from 'bun:test'
+import { buildWithParams, defaultMaster, glyphDefs, isLibrary, masterParams, owedChars, paramApplies, type Params } from '@lab/engine'
+import { STARTS } from './starts'
+
+test('every starting point is a family a release would take: known library, no owed character, a master at the default', () => {
+  expect(new Set(STARTS.map((s) => s.id)).size).toBe(STARTS.length)
+  for (const s of STARTS) {
+    const p = s.make('x', 'X')
+    expect([s.id, p.id, p.meta.family, isLibrary(p.library ?? 'sans'), owedChars(p)]).toEqual([s.id, 'x', 'X', true, []])
+    expect(p.masters).toContain(defaultMaster(p))
+    // two equal masters would be an axis that moves nothing
+    expect([s.id, new Set(p.masters.map((m) => JSON.stringify(masterParams(m)))).size]).toEqual([s.id, p.masters.length])
+  }
+})
+
+test('no two starting points draw the same letters, and none sets a knob its library ignores', () => {
+  const neutral = masterParams(defaultMaster(STARTS[0].make('x', 'X')))
+  const drawn = STARTS.map((s) => {
+    const p = s.make('x', 'X'), params = masterParams(defaultMaster(p)), names = new Set(glyphDefs(p.charset, p.library).filter((d) => d.unicode === 110 || d.unicode === 65).map((d) => d.name))
+    if ((p.library ?? 'sans') === 'sans') for (const k of Object.keys(params) as (keyof Params)[]) if (params[k] !== neutral[k]) expect([s.id, k, paramApplies('sans', params, k)]).toEqual([s.id, k, true])
+    return JSON.stringify(buildWithParams(p, params, names).map((g) => g.contours))
+  })
+  expect(new Set(drawn).size).toBe(STARTS.length)
+})
