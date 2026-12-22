@@ -16,12 +16,14 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 /** The brush: every skeleton of the letter in a few growths; the first is the one the piece's own seed gives. */
 export const organicForms = (c: Composition, char: string, index: number): Form[] => {
   const n = organicVariants(char), o = c.letters[index] ?? {}
-  return range(n).flatMap((v) =>
-    range(GROWTHS).map((k) => {
+  const strip = range(n).flatMap((v) =>
+    range(GROWTHS).map((k): Form => {
       // from the piece's seed, not the letter's: the strip stays put while the designer picks
       const seed = k ? hash(`${c.seed}:${index}:${v}:${k}`) % 2 ** 30 : undefined
       return { id: `${v}.${k}`, label: n > 1 ? `Esqueleto ${v + 1}, brote ${k + 1}` : `Brote ${k + 1}`, patch: { variant: v || undefined, seed }, on: (o.variant ?? 0) % n === v && o.seed === seed }
     }))
+  // a letter rolled by hand or bred is none of them: show it too
+  return !n || strip.some((f) => f.on) ? strip : [{ id: 'own', label: 'La de ahora', patch: { variant: o.variant, seed: o.seed }, on: true }, ...strip]
 }
 
 export const liquidForms = (c: Composition, char: string, index: number): Form[] => {
@@ -37,7 +39,7 @@ export const projectForms = (c: Composition, char: string, index: number, font: 
 
 /**
  * The piece that shows one form: the letter alone at its own index, so it grows as it will in the word. A species whose
- * letters only exist fused is drawn whole. Flat ink, no ornaments.
+ * letters only exist fused is drawn whole. No ornaments.
  */
 export const formPiece = (c: Composition, index: number, patch: Form['patch'], whole = false): Composition => {
   const { rotate: _r, scale: _s, dx: _x, dy: _y, ...own } = c.letters[index] ?? {}
@@ -50,7 +52,6 @@ export const formPiece = (c: Composition, index: number, patch: Form['patch'], w
     text: whole ? c.text : chars.map((ch, i) => (i === index ? ch : ' ')).join(''),
     layout: whole ? c.layout : { ...c.layout, path: { kind: 'line' }, lead: 1, mirror: false },
     style: { ...c.style, sigils: 0 },
-    finish: { ...c.finish, kind: 'mono' },
     canvas: { width: 600, height: 400, padding: 0.08 },
   }
 }

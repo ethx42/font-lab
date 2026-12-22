@@ -214,3 +214,10 @@ test('a form the font lacks draws the plain letter', () => {
   const ink = (form?: string) => JSON.stringify(compose({ ...c, letters: [{ form }] }, src).fills)
   expect(ink('nope')).toBe(ink())
 })
+
+test('the strip of a letter rolled by hand starts with the one it has', () => {
+  const c = newComposition('p', 'n', { source: { kind: 'organic' }, seed: 7, letters: [{ seed: 99 }] })
+  const all = speciesOf(c).forms(c, 'n', 0, [])
+  expect(all.filter((f) => f.on)).toEqual([{ id: 'own', label: 'La de ahora', patch: { variant: undefined, seed: 99 }, on: true }])
+  expect(all.length).toBe(7)
+})

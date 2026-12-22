@@ -7,7 +7,7 @@ import { setLetter } from '../modes/Lettering'
 
 const Tile = ({ tile: { form, drawn }, onPick, disabled }: { tile: FormTile; onPick: () => void; disabled: boolean }) => {
   const ok = drawn && 'svg' in drawn ? drawn : null, url = useBlobUrl(ok?.svg ?? null)
-  const b = ok?.box, pad = b ? (b.y1 - b.y0) * 0.16 : 0
+  const b = ok?.box, pad = b ? (b.y1 - b.y0) * 0.28 : 0
   return (
     <button className="gcell" aria-pressed={form.on} aria-current={form.on} aria-label={form.label} title={drawn && 'error' in drawn ? drawn.error : form.label} disabled={disabled} onClick={onPick}>
       {b && url ? (
