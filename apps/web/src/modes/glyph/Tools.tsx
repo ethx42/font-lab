@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { StrokeEnd } from '@lab/engine'
 import { useStore } from '../../lib/store'
 import { MOD, useFont } from '../../lib/hooks'
-import { glyphDef } from '../../lib/engine'
+import { glyphDef, glyphSet } from '../../lib/engine'
 import { isEnd, nodesIn, segsIn } from '../../lib/draw'
 import { gradeOf, pathsOf } from '../../lib/letter'
 import { TOOLS, erase, isSmoothSel, mirror, setEnd, setGrade, setKind, setSmooth, setThickness, setTool, turn, useDraw, type Tool } from '../../lib/drawing'
@@ -102,7 +102,7 @@ export const ContextBar = () => {
 
 export const Hud = ({ s, zoom, fit, filled, setFilled, bones, setBones }: { s: number; zoom: (f: number) => void; fit: () => void; filled: boolean; setFilled: (on: boolean) => void; bones: boolean; setBones: (on: boolean) => void }) => {
   const knobs = useDraw((x) => x.knobs), weights = useDraw((x) => x.weights), touching = useDraw((x) => x.touching)
-  const name = useStore((x) => x.glyph), edit = useStore((x) => x.project.glyphEdits[x.glyph]), many = useStore((x) => x.project.masters.length > 1), grade = gradeOf(edit), moved = edit?.nudges?.length ?? 0
+  const name = useStore((x) => x.glyph), edit = useStore((x) => x.project.glyphEdits[x.glyph]), many = useStore((x) => x.project.masters.length > 1), solid = useStore((x) => !!glyphDef(x.glyph, x.project)?.base || !glyphSet(x.project).has.has(x.glyph)), grade = gradeOf(edit), moved = edit?.nudges?.length ?? 0
   return (
     <div className="float hud">
       <button className="btn sm ghost icon" onClick={() => zoom(0.8)} title={`Alejar (${MOD}−)`} aria-label="Alejar">−</button>
@@ -112,7 +112,7 @@ export const Hud = ({ s, zoom, fit, filled, setFilled, bones, setBones }: { s: n
       <span className="sep" />
       <button className="btn sm ghost" aria-pressed={filled} onClick={() => setFilled(!filled)} title="Vista rellena (mantén Espacio)"><Ic.Eye /> Relleno</button>
       {grade === 'perillas' && !touching
-        ? <button className="btn sm ghost" aria-pressed={bones} onClick={() => setBones(!bones)} title="El esqueleto de las perillas: sus nodos también se arrastran">Esqueleto</button>
+        ? <button className="btn sm ghost" aria-pressed={bones && !solid} disabled={solid} onClick={() => setBones(!bones)} title="El esqueleto de las perillas: sus nodos también se arrastran">Esqueleto</button>
         : <button className="btn sm ghost" aria-pressed={knobs} onClick={() => useDraw.setState({ knobs: !knobs })} title="Ver detrás la letra que darían las perillas">Guía</button>}
       {many && <button className="btn sm ghost" aria-pressed={weights} onClick={() => useDraw.setState({ weights: !weights })} title="Ver detrás los otros pesos maestros">Otros pesos</button>}
       {!!moved && grade === 'perillas' && (

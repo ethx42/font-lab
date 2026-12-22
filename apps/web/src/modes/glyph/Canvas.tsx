@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { type Pt, add, flatten, len, mul, sub } from '@lab/engine'
 import { useStore } from '../../lib/store'
 import { useFont, useViewProject } from '../../lib/hooks'
-import { applyDeltas, fontAt, glyphDef, hasInk, skeletonOf, stageOf } from '../../lib/engine'
+import { applyDeltas, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
 import { type Path, type Stops, corners, ellipse, keyOf, move, nearestOn, onAxis, pathsToSvg, penNodes, pull, read, rectangle, snap, stopsOf, wholePath } from '../../lib/draw'
 import { gradeOf, pathsOf, penAt, type Where } from '../../lib/letter'
 import { addNode, addPaths, change, current, endDraft, isSmoothSel, moveBone, onMaster, penKind, select, setMargin, setSmooth, setThickness, stand, takeUp, letter, useDraw } from '../../lib/drawing'
@@ -43,6 +43,8 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
   const g = fresh ? null : font.glyph(name), inked = hasInk(g), isFilled = filled || space
   const paths = useMemo(() => (editable && !fresh ? pathsOf(viewP, font.params, name) : []), [editable, fresh, viewP, font.params, name])
   const guide = useMemo(() => (def && (!inked || (knobs && grade !== 'perillas')) ? font.guide(name) : null), [def, inked, knobs, grade, font, name])
+  // a point pulled past the edge moved the margins: the guide stays under the points that did not move
+  const guideAt = useMemo(() => (guide && grade === 'retoque' ? (stageOf(viewP, font.params, name)?.dx ?? 0) - (stageOf(knobsProject(viewP, name), font.params, name)?.dx ?? 0) : 0), [guide, grade, viewP, font.params, name])
   const showBones = bones && grade === 'perillas' && !touching && !def?.base && !fresh && inked
   const skeleton = useMemo(() => (showBones ? skeletonOf(viewP, font.params, name) : []), [showBones, viewP, font.params, name])
   const others = useMemo(() => (weights && inked ? viewP.masters.filter((m) => !Object.entries(m.location).every(([k, v]) => loc[k] === v)).map((m) => fontAt(`gh-${m.id}`, viewP, m.location).glyph(name)?.d) : []), [weights, inked, viewP, loc, name])
@@ -281,7 +283,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
               </g>
             ) })}
             {others.map((d, i) => d && <path key={i} className="other" d={d} />)}
-            {guide && <path className={`guide${inked ? ' behind' : ''}`} d={guide.d} />}
+            {guide && <path className={`guide${inked ? ' behind' : ''}`} d={guide.d} transform={`translate(${guideAt} 0)`} />}
             {real && <path className="ghost" d={real.d} />}
             {g && <path className={`outline${isFilled ? ' filled' : ''}`} d={g.d} />}
             {!isFilled && editable && (
@@ -300,7 +302,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
           {box && <rect className="marquee" x={Math.min(box[0].x, box[1].x)} y={Math.min(box[0].y, box[1].y)} width={Math.abs(box[1].x - box[0].x)} height={Math.abs(box[1].y - box[0].y)} />}
           {sketch && tool === 'boceto' && <SketchFrame sketch={sketch} s={s} />}
         </g>
-        {[['Ascendente', asc], ['Mayúsculas', cap], ['Altura x', xh], ['Línea base', 0], ['Descendente', desc]].map(([label, y]) => (
+        {[['Ascendente', asc], ['Mayúsculas', cap], ['Altura x', xh], ['Línea base', 0], ['Descendente', desc]].filter(([, y], i, all) => !all.slice(0, i).some(([, o]) => Math.abs((o as number) - (y as number)) * s < 12)).map(([label, y]) => (
           <text key={label} x={vp.size.w - 8} textAnchor="end" y={view.ty - (y as number) * s - 4}>{label} {y}</text>
         ))}
       </svg>

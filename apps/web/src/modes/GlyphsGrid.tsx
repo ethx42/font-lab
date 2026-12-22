@@ -2,7 +2,7 @@ import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
 import type { GlyphEdit } from '@lab/engine'
-import { hasInk, type RGlyph } from '../lib/engine'
+import { glyphDef, hasInk, type RGlyph } from '../lib/engine'
 import { GlyphShape } from '../components/EngineText'
 import { groupGlyphs, CATEGORY_LABEL, CellSkel, Mark, describe, useReveal } from '../components/GlyphRail'
 import { openAddGlyph } from '../components/AddGlyph'
@@ -38,8 +38,8 @@ export const GlyphsGrid = () => {
   const [showMetrics, setShowMetrics] = useState(false)
   const groups = useMemo(() => groupGlyphs(font, ''), [font.names]) // eslint-disable-line react-hooks/exhaustive-deps
   const names = useMemo(() => groups.flatMap((g) => g.names), [groups])
-  const total = names.length, { blank, extra } = font.project, own = extra?.some((o) => o.name === glyph), kept = blank?.kept.includes(glyph)
-  const missing = (list: string[]) => list.filter((n) => !font.has(n) && !extra?.some((o) => o.name === n)), left = blank ? missing(names) : []
+  const inkable = names.filter((n) => glyphDef(n, font.project)?.category !== 'space'), total = inkable.length, { blank, extra } = font.project, own = extra?.some((o) => o.name === glyph), kept = blank?.kept.includes(glyph)
+  const missing = (list: string[]) => list.filter((n) => !font.has(n) && !extra?.some((o) => o.name === n)), left = blank ? missing(inkable) : [], done = inkable.filter(font.has).length
   const real = useReveal(font, names)
   let i = 0
   const sel = font.glyph(glyph)
@@ -47,8 +47,8 @@ export const GlyphsGrid = () => {
     <>
       <div className="subbar">
         {blank ? (
-          <span className="progress" role="status"><b>{total - left.length} de {total}</b> <span className="meter"><i style={{ width: `${((total - left.length) / total) * 100}%` }} /></span> <span className="muted">Las tenues son la guía: no salen en la fuente.</span></span>
-        ) : <span className="muted">{total} glifos en el juego de caracteres</span>}
+          <span className="progress" role="status" title="Las letras tenues son la guía: no salen en la fuente"><b>{done} de {total}</b> <span className="meter"><i style={{ width: `${(done / total) * 100}%` }} /></span> <span className="muted">las tenues son guía</span></span>
+        ) : <span className="muted">{names.length} glifos en el juego de caracteres</span>}
         <button className="btn sm" onClick={openAddGlyph}>Añadir glifo…</button>
         {left.includes(glyph) && <button className="btn sm" onClick={() => keep([glyph])} title="Se queda como en la guía y entra en la fuente">Conservar «{glyph}»</button>}
         {kept && !font.project.glyphEdits[glyph]?.drawing && <button className="btn sm ghost" onClick={() => drop(glyph)} title="Vuelve a ser solo guía">Dejar «{glyph}» sin dibujar</button>}

@@ -42,8 +42,10 @@ export const describe = (name: string, p: Project, here: boolean) => {
 
 type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit }
 const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit }: CellProps) {
+  const cell = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (current) cell.current?.scrollIntoView({ block: 'nearest' }) }, [current])
   return (
-    <button className="gcell" aria-current={current} data-ghost={ghost} title={title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })}>
+    <button ref={cell} className="gcell" aria-current={current} data-ghost={ghost} title={title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })}>
       <Mark edit={edit} />
       <GlyphShape g={g} asc={asc} desc={desc} />
       <span className="gname">{name}</span>
