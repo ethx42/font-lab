@@ -31,6 +31,9 @@ const boxOf = (ps: Pt[]): Shape['box'] => {
 }
 const shape = (g: SpeciesGlyph): Shape => ({ d: d(g.contours), box: boxOf(g.contours.flat()) })
 
+/** Area of a contour that turns against the ink; ink contours come out negative. */
+const holeArea = (c: Pt[]) => -c.reduce((s, p, i) => ((q) => s + p.x * q.y - q.x * p.y)(c[(i + 1) % c.length]), 0) / 2
+
 /** A species glyph as the engine's reader takes it. One drawing serves both cases when the species has only one. */
 export const asGlyph = (g: SpeciesGlyph): Glyph => {
   const [x, y, w, h] = g.contours.length ? boxOf(g.contours.flat()) : [0, 0, 0, 0], unicode = g.char.codePointAt(0)!, upper = g.char.toUpperCase()
@@ -64,16 +67,20 @@ export const fitness = (c: Composition): Fitness | string => {
   const show = (chars: string[]) => chars.slice(0, 8).map((ch) => ({ label: ch, paths: glyphs.get(ch)?.contours.length ? [shape(glyphs.get(ch)!)] : [] }))
 
   const empty = list.filter((g) => !g.contours.length).map((g) => g.char)
-  const blind = EYES.filter((ch) => {
+  // 'fino': the eye is drawn, but a wall too thin for the reading grid lets the white out
+  const eyeOf = (ch: string): 'abierto' | 'cerrado' | 'fino' => {
     const g = glyphs.get(ch)
-    if (!g?.contours.length) return false
+    if (!g?.contours.length) return 'abierto'
     const eyes = counters(asGlyph(g), TEXT_PX)
-    return !eyes.length || eyes[eyes.length - 1].lightest < CLOSED
-  })
+    if (eyes.length) return Math.max(...eyes.map((e) => e.lightest)) < CLOSED ? 'cerrado' : 'abierto'
+    return g.contours.some((c) => holeArea(c) > (1000 / TEXT_PX) ** 2) ? 'fino' : 'cerrado'
+  }
+  const eyes = new Map(EYES.map((ch) => [ch, eyeOf(ch)])), blind = EYES.filter((ch) => eyes.get(ch) === 'cerrado'), thin = EYES.filter((ch) => eyes.get(ch) === 'fino')
   const contour: FitnessCheck = {
     id: 'contorno', label: 'Contorno en un solo color',
     ...(empty.length ? { status: 'falla', detail: `Sin tinta al aislarlas: ${empty.join(' ')}`, fix: 'Sube Tensión.' }
       : blind.length ? { status: 'falla', detail: `El ojo se cierra a ${TEXT_PX} px: ${blind.join(' ')}`, fix: 'Baja Tensión o Fusión, o sube Extensión.', shapes: show(blind) }
+      : thin.length ? { status: 'aviso', detail: `Un trazo tan fino que a ${TEXT_PX} px se pierde: ${thin.join(' ')}. Bien para titulares.`, fix: 'Sube Tensión para texto.', shapes: show(thin) }
       : { status: 'ok', detail: `Cada letra se sostiene sola y sus ojos siguen abiertos a ${TEXT_PX} px.` }),
   }
 
