@@ -37,7 +37,12 @@ export type GlyphEdit = {
   drawing?: Drawing
 }
 
+/** What a typeface is for: an experimental one is not judged on how it reads. */
+export const INTENTS = ['texto', 'titular', 'experimental'] as const
+export type Intent = (typeof INTENTS)[number]
+
 export type Brief = {
+  intent?: Intent
   purpose: string
   useCases: string[]
   personality: string[]
