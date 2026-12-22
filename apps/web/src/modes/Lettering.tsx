@@ -161,7 +161,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         </span>
       )}
       {(['svg', 'png', 'pdf'] as const).map((f) => (
-        <button key={f} className="btn sm" disabled={!!exporting} onClick={() => void exportAs(f)} title={f === 'pdf' ? 'Exportar PDF vectorial (Plata y Cromo en bandas de tono; el grano y el difuminado del aerógrafo van solo en PNG)' : `Exportar ${f.toUpperCase()} con el acabado completo`}>
+        <button key={f} className="btn sm" disabled={!!exporting} onClick={() => void exportAs(f)} title={f === 'pdf' ? isMaterial(comp.finish) ? 'Exportar PDF con la imagen a 4000 px (Mono y Grabado salen en vectores)' : 'Exportar PDF vectorial' : `Exportar ${f.toUpperCase()} con el acabado completo`}>
           {exporting === f ? <span className="skel" style={{ width: 22, height: 8, display: 'inline-block' }} /> : <><Ic.Download /> {f.toUpperCase()}</>}
         </button>
       ))}
