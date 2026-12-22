@@ -5,7 +5,8 @@ import {
 } from '@lab/engine'
 import { badRequest } from './errors'
 import { applyPatch, type ProposalPatch } from './patch'
-import { guides, renderPng, svgPng } from './render'
+import { renderPng } from './ir'
+import { guides, svgPng } from './render'
 import type { ToolInput } from './specs'
 
 export const defOf = (p: Project, name: string): GlyphDef => {

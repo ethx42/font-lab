@@ -1,6 +1,6 @@
 import { PARAM_SPECS, draws, mergeEdit, patchLetters, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
 import { badRequest } from './errors'
-import { hasGlyph, projectProblem } from './gate'
+import { checkProject, hasGlyph } from './gate'
 
 export { draws, mergeEdit, type GlyphEditPatch }
 
@@ -64,9 +64,7 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     brief: { ...p.brief, ...patch.brief },
     features: { ...p.features, ...patch.features },
   }
-  if (!draws(patch)) return next
   const stranger = Object.entries(patch.glyphEdits ?? {}).find(([g, e]) => (e?.drawing || e?.retouch) && !hasGlyph(next, g))
-  const why = stranger ? `glyph "${stranger[0]}" is not in this typeface` : projectProblem(next)
-  if (why) throw badRequest(why)
-  return next
+  if (stranger) throw badRequest(`glyph "${stranger[0]}" is not in this typeface`)
+  return checkProject(next, 'the change does not fit')
 }

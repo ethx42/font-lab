@@ -241,9 +241,12 @@ export const overBase = (def: GlyphDef, knobs: GlyphDef, base: GlyphDef): GlyphD
     const kb = bounds(contoursOf(k, c)), bb = bounds(bc)
     if (!kb || !bb) return full
     const dx = (bb.xMin + bb.xMax - kb.xMin - kb.xMax) / 2, dy = bb.yMax - kb.yMax
-    const moved = marks.map((m) => { const box = bounds([m])!, above = box.yMin + box.yMax > kb.yMin + kb.yMax; return mapContour(m, (p) => ({ x: p.x + dx, y: p.y + (above ? dy : 0) })) })
-    const contours = [...bc, ...moved], ob = bounds(contours)!
-    const lsb = (b.lsb ?? sideBearing(c, b.left, knobs.category)) - (bb.xMin - ob.xMin), rsb = (b.rsb ?? sideBearing(c, b.right, knobs.category)) - (ob.xMax - bb.xMax)
+    const moved = marks.map((m) => { const box = bounds([m])!, above = box.yMin + box.yMax > kb.yMin + kb.yMax, x = box.xMin >= kb.xMax ? bb.xMax - kb.xMax : dx; return mapContour(m, (p) => ({ x: p.x + x, y: p.y + (above ? dy : 0) })) })
+    // its own sides, as far from the base as the library sets them, plus whatever the new base gains or loses
+    const contours = [...bc, ...moved], ob = bounds(contours)!, fb = bounds(contoursOf(full, c))!
+    const side = (d: Drawn, k: 'lsb' | 'rsb', cat: GlyphDef['category']) => d[k] ?? sideBearing(c, k === 'lsb' ? d.left : d.right, cat)
+    const lsb = side(full, 'lsb', def.category) + (kb.xMin - fb.xMin) + side(b, 'lsb', knobs.category) - side(k, 'lsb', knobs.category) - (bb.xMin - ob.xMin)
+    const rsb = side(full, 'rsb', def.category) + (fb.xMax - kb.xMax) + side(b, 'rsb', knobs.category) - side(k, 'rsb', knobs.category) - (ob.xMax - bb.xMax)
     return { strokes: [], contours, left: b.left, right: b.right, lsb, rsb }
   },
 })

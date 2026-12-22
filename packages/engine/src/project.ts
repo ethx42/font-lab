@@ -1,9 +1,9 @@
 import { type Library, outerLibrary } from './libraries'
 import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
-import { add, type Pt } from './geometry'
+import { add, bounds, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
-import type { Stroke } from './stroke'
+import { type Stroke, expandStroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
 import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
@@ -261,13 +261,17 @@ export const withNudges = (def: GlyphDef, nudges?: Nudge[]): GlyphDef =>
         },
       }
 
-const dotless = (dr: GlyphDef, xh: (c: Parameters<GlyphDef['draw']>[0]) => number): GlyphDef => ({
-  ...dr,
-  draw: (c) => {
-    const d = dr.draw(c), low = (y: number) => y < xh(c)
-    return { ...d, strokes: d.strokes.filter((s) => s.nodes.some((n) => low(n.p.y))), contours: d.contours?.filter((k) => k.some((g) => low(g.p0.y))) }
-  },
-})
+/** Which strokes and contours are the body of an i or a j and which its dot, told once on the default master so that every master drops the same ones. */
+const dotless = (dr: GlyphDef, p: Project): GlyphDef => {
+  const home = resolve(paramsOf(p, defaultMaster(p))), d = dr.draw(home)
+  const boxes = [...d.strokes.map((s) => bounds(expandStroke(s, home.pen))), ...(d.contours ?? []).map((k) => bounds([k]))]
+  const up = boxes.filter((b) => b !== null).sort((x, y) => x.yMin - y.yMin)
+  // the dot floats over the last gap; one that touches its stem is told by its height
+  const gaps = up.filter((b, i) => i && b.yMin > Math.max(...up.slice(0, i).map((x) => x.yMax)) && b.yMin > home.xh * 0.8), gap = gaps.at(-1)?.yMin
+  const starts = [...d.strokes.map((s) => Math.min(...s.nodes.map((n) => n.p.y))), ...(d.contours ?? []).map((k) => Math.min(...k.map((g) => g.p0.y)))]
+  const body = boxes.map((b, i) => !b || (gap === undefined ? starts[i] < home.xh * 1.04 : b.yMin < gap)), n = d.strokes.length
+  return { ...dr, draw: (c) => { const x = dr.draw(c); return { ...x, strokes: x.strokes.filter((_, i) => body[i]), contours: x.contours?.filter((_, i) => body[n + i]) } } }
+}
 
 /** The def as this project draws it: the library's, nudged, retouched or redrawn by the designer; accents follow their base. */
 export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef => {
@@ -275,15 +279,17 @@ export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef =
   const knobs = withNudges(def, e?.nudges), from = drawnFrom(p, def.name)
   const redrawn = (d: GlyphDef, name: string) => {
     const dr = withDrawing(d, p.glyphEdits[name].drawing, mix, defaultMaster(p).id)
-    return name === d.name ? dr : dotless(dr, (c) => c.xh * 1.04)
+    return name === d.name ? dr : dotless(dr, p)
   }
   if (from) return withRetouch(redrawn(knobs, from), own?.retouch)
   const base = def.base ? p.glyphEdits[def.base] : undefined, baseFrom = def.base ? drawnFrom(p, def.base) : null
-  const plain = base?.retouch || baseFrom ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
+  // a stylistic alternate or a swash is another design: the letter redrawn leaves it alone
+  const alternate = !p.blank && /\.(ss\d\d|swsh)$/.test(def.name)
+  const plain = !alternate && (base?.retouch || baseFrom) ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
   if (!plain) return withRetouch(knobs, own?.retouch)
   const stem = withNudges(plain, base?.nudges), over = withRetouch(baseFrom ? redrawn(stem, baseFrom) : stem, base?.retouch)
   // a proportional figure is its base's drawing with its own sides
-  const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right } }
+  const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right, lsb: k.lsb, rsb: k.rsb } }
   return withRetouch(def.feature ? { ...def, draw: sides } : overBase(knobs, withNudges(plain, e?.nudges), over), own?.retouch)
 }
 
