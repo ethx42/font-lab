@@ -82,7 +82,7 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
     return { text: `"${c.text}" · ${c.finish.kind} · ${r.scene.stats.ribbons} strokes, ${r.scene.stats.points} points`, data: { stats: r.scene.stats }, images: [png(r.bytes)] }
   },
 
-  export_lettering: async ({ lab, projectId }, { name, formats, width }) => {
+  export_lettering: ({ lab, projectId }, { name, formats, width }) => lab.store.using(projectId, async () => {
     const c = await letteringOf(lab).get(projectId, name)
     const dir = join(lab.store.dir(projectId), 'build', 'lettering')
     await mkdir(dir, { recursive: true })
@@ -93,7 +93,7 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
       files.push({ format, bytes: bytes.length, url: `/files/${projectId}/build/lettering/${name}.${format}` })
     }
     return { text: `Exported "${name}" rev ${c.rev}: ${files.map((f) => `${lab.baseUrl}${f.url} (${(f.bytes / 1024).toFixed(0)} KB)`).join(', ')}`, data: { rev: c.rev, files } }
-  },
+  }),
 }
 
 export const runLetteringTool = async (ctx: Ctx, name: string, input: unknown): Promise<ToolResult> => {
