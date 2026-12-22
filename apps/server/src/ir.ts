@@ -1,7 +1,7 @@
 import { join } from 'node:path'
+import { paramsProblem } from '@lab/engine'
 import type { Check, Completion, FontIR, Project, SpacingOpts, SpacingSolution } from '@lab/engine'
 import { badRequest } from './errors'
-import { paramsProblem } from './gate'
 import type { DrawJobs } from './ir.cli'
 import type { RenderOpts } from './render'
 import { createWorker } from './worker'
