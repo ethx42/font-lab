@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, defaultMaster, glyphDefs, paramApplies, paramInapplicable, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import type { Lab } from './lab'
-import { applyPatch, clampParams, type ProposalPatch } from './patch'
+import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
-import { defaultText, renderPng, type RenderRow } from './render'
+import { defaultText, missingIn, renderPng, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
 import { isLetteringTool } from './lettering/specs'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
@@ -16,12 +17,6 @@ export type ToolCtx = { lab: Lab; projectId: string; mode: Mode; author: string 
 
 const png = (bytes: Uint8Array) => ({ mimeType: 'image/png' as const, data: Buffer.from(bytes).toString('base64') })
 const compact = (v: unknown) => JSON.stringify(v)
-
-const masterOf = (p: Project, id?: string) => {
-  const m = id ? p.masters.find((x) => x.id === id) : defaultMaster(p)
-  if (!m) throw badRequest(`unknown master "${id}" (have: ${p.masters.map((x) => x.id).join(', ')})`)
-  return m
-}
 
 const locLabel = (p: Project, loc: Location) =>
   p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === loc[a.tag]))?.name ?? p.axes.map((a) => `${a.tag} ${loc[a.tag]}`).join(' ')
@@ -34,7 +29,10 @@ const SpecimenInput = TOOL_SPECS.render_specimen.input.extend({
   maxWidth: z.number().min(200).max(4000).optional(),
 })
 
-/** Engine render of the project (optionally with a proposal applied or a hypothetical param set). */
+/** A hypothetical param set standing on master `id`: drawn letters take that master's outline. */
+const paramsOn = (p: Project, id: string | undefined, params: Partial<Params>): Params => { const m = masterOf(p, id); return paramsOf(p, { ...m, params: { ...m.params, ...params } }) }
+
+/** Engine render of the project (optionally with a proposal applied or a hypothetical param set), and the characters it does not have. */
 export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) => {
   const parsed = SpecimenInput.safeParse(opts)
   if (!parsed.success) throw badRequest(`invalid specimen options: ${z.prettifyError(parsed.error)}`)
@@ -47,22 +45,23 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   }
   const axis = p.axes[0]
   const rows: RenderRow[] = o.params
-    ? [{ label: `${o.master ?? defaultMaster(p).id} + ${Object.keys(o.params).join(', ')}`, params: { ...masterOf(p, o.master).params, ...clampParams(o.params) } }]
+    ? [{ label: `${o.master ?? defaultMaster(p).id} + ${Object.keys(o.params).join(', ')}`, params: paramsOn(p, o.master, clampParams(o.params)) }]
     : (o.locations?.length ? o.locations : axis ? [axis.min, axis.default, axis.max] : [undefined])
         .map((l) => parseLocation(p, l))
         .map((location) => ({ label: locLabel(p, location), location }))
-  return renderPng(p, { text: o.text, size: o.size ?? (rows.length > 1 ? 80 : 96), rows, maxWidth: o.maxWidth })
+  const text = o.text || defaultText(p)
+  return { png: await renderPng(p, { text, size: o.size ?? (rows.length > 1 ? 80 : 96), rows, maxWidth: o.maxWidth }), missing: missingIn(p, text) }
 }
 
-/** Mutations become proposals (designer gate) unless the caller runs in auto mode. */
+/** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws or adds letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
-  if (ctx.mode === 'auto') {
+  if (ctx.mode === 'auto' && !draws(patch)) {
     const p = await ctx.lab.store.applyProposalPatch(ctx.projectId, patch, { author: ctx.author, message: title })
     return { text: `Applied as rev ${p.rev} (auto mode): ${title}`, data: { rev: p.rev } }
   }
   const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
   return {
-    text: `Proposal ${prop.id} created ("${title}"); it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
+    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': drawings are always proposals, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
     data: { proposalId: prop.id },
   }
 }
@@ -96,7 +95,7 @@ const BRIEF_BIAS: [RegExp, Bias][] = [
 const FREEDOM: Partial<Record<keyof Params, number>> = { ascender: 0.3, descender: 0.3, capHeight: 0.4, overshoot: 0.3, roundComp: 0.4, slant: 0 }
 
 const briefBias = (p: Project): Bias => {
-  const text = [p.brief.purpose, ...p.brief.useCases, ...p.brief.personality, p.brief.references, p.brief.constraints].join(' ')
+  const text = [p.brief.purpose, ...p.brief.useCases, ...p.brief.personality, p.brief.references, p.brief.constraints, p.brief.intent].join(' ')
   const out: Record<string, number | string> = {}
   for (const [re, bias] of BRIEF_BIAS) if (re.test(text)) for (const [k, v] of Object.entries(bias)) out[k] = typeof v === 'number' ? ((out[k] as number) ?? 0) + v : v
   return out
@@ -137,14 +136,37 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
 
 type Impl = { [N in ToolName]: (ctx: ToolCtx, input: ToolInput<N>) => Promise<ToolResult> }
 
+/** Spacing edits carry the whole edit of the letter; its drawing stays where it is, at its latest. */
+const spacingOnly = (edits: Record<string, engine.GlyphEdit>) => Object.fromEntries(Object.entries(edits).map(([n, { drawing: _d, retouch: _r, ...e }]) => [n, e]))
+
 const describeChange = (params: Record<string, unknown>) => Object.keys(params).slice(0, 4).join(', ') + (Object.keys(params).length > 4 ? '…' : '')
+
+/** A letter's drawing without its paths. */
+const summary = (dr: Drawing) =>
+  dr.kind === 'strokes'
+    ? { kind: 'skeleton', strokes: dr.strokes.length }
+    : { kind: 'outline', masters: Object.fromEntries(Object.entries(dr.masters).map(([id, l]) => { const cs = pathContours(l.d); return [id, { contours: cs.length, points: cs.reduce((n, c) => n + contourPoints(c).length, 0), adv: Math.round(l.adv) }] })) }
+
+/** Glyph edits with every drawing and retouch summarised. */
+const withoutPaths = (edits: Record<string, engine.GlyphEdit | GlyphEditPatch | null>) =>
+  Object.fromEntries(Object.entries(edits).map(([n, edit]) => {
+    if (!edit) return [n, edit]
+    const { drawing, retouch, ...e } = edit
+    return [n, { ...e, ...(retouch !== undefined && { retouch: retouch && { points: retouch.moves.length } }), ...(drawing !== undefined && { drawing: drawing && summary(drawing) }) }]
+  }))
+
+/** Propose a drawn letter and show it: the image and the remarks are of the proposal, not of the project. */
+const proposeDrawn = async (ctx: ToolCtx, p: Project, name: string, patch: ProposalPatch, title: string, rationale: string, notes: string[] = []): Promise<ToolResult> => {
+  const seen = await proof(p, patch, name), res = await commit(ctx, title, rationale, patch)
+  return { text: [res.text, ...notes, seen.text, 'The image shows it in context on every master.'].join('\n'), data: { ...(res.data as object), lint: seen.lint }, images: [png(seen.image)] }
+}
 
 const impl: Impl = {
   get_project: async ({ lab, projectId }) => {
     const p = await lab.store.get(projectId)
     const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length
-    const glyphs = glyphDefs(p.charset, p.library).map((d) => d.name)
-    const data = { ...p, glyphs, openProposals: open }
+    const glyphs = defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).map((d) => d.name), have = new Set(glyphs), toDraw = allDefs(p).map((d) => d.name).filter((n) => !have.has(n))
+    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open }
     return { text: compact(data), data }
   },
 
@@ -164,8 +186,8 @@ const impl: Impl = {
     const v = variations(p, input)
     const firstLine = (input.text ?? defaultText(p)).split('\n')[0]
     const rows: RenderRow[] = [
-      { label: `current (${v.master})`, params: masterOf(p, v.master).params },
-      ...v.sets.map((s) => ({ label: `${s.id}: ${Object.entries(s.changed).slice(0, 5).map(([k, x]) => `${k} ${x}`).join(' · ')}`, params: s.params })),
+      { label: `current (${v.master})`, params: paramsOn(p, v.master, {}) },
+      ...v.sets.map((s) => ({ label: `${s.id}: ${Object.entries(s.changed).slice(0, 5).map(([k, x]) => `${k} ${x}`).join(' · ')}`, params: paramsOn(p, v.master, s.params) })),
     ]
     const image = await renderPng(p, { text: firstLine, size: 64, rows, maxWidth: 1400 })
     const renderUrl = (changed: object) => `${lab.baseUrl}/api/projects/${projectId}/render.png?master=${v.master}&params=${encodeURIComponent(JSON.stringify(changed))}`
@@ -177,17 +199,37 @@ const impl: Impl = {
     }
   },
 
+  get_outline: async ({ lab, projectId }, input) => {
+    const { text, data, image } = await readOutline(await lab.store.get(projectId), input)
+    return { text, data, images: [png(image)] }
+  },
+
+  draw_glyph: async (ctx, { glyph, title, rationale, ...input }) => {
+    const p = await ctx.lab.store.get(ctx.projectId), { drawing, notes } = shapeFrom(p, glyph, defOf(p, glyph), input)
+    return proposeDrawn(ctx, p, glyph, { glyphEdits: { [glyph]: { drawing } } }, title ?? `Dibujo de ${glyph}`, rationale, notes)
+  },
+
+  add_glyph: async (ctx, input) => {
+    const p = await ctx.lab.store.get(ctx.projectId), { own, drawing, notes } = ownGlyph(p, input)
+    return proposeDrawn(ctx, p, own.name, { extra: [own], glyphEdits: { [own.name]: { drawing } } }, input.title ?? `Glifo propio ${own.name}`, input.rationale, notes)
+  },
+
   set_glyph_edit: async (ctx, { glyph, edit, title, rationale }) => {
-    const p = await ctx.lab.store.get(ctx.projectId)
-    if (!glyphDefs(p.charset, p.library).some((d) => d.name === glyph)) throw badRequest(`glyph "${glyph}" is not in the ${p.charset} charset`)
-    const res = await commit(ctx, title ?? `Glyph ${glyph}: ${edit ? describeChange(edit) : 'clear edit'}`, rationale, { glyphEdits: { [glyph]: edit as engine.GlyphEdit | null } })
+    const p = await ctx.lab.store.get(ctx.projectId), def = defOf(p, glyph), own = p.glyphEdits[glyph], label = title ?? `Glyph ${glyph}: ${edit ? describeChange(edit) : 'clear edit'}`
+    if (edit?.retouch !== undefined) {
+      const { retouch, ...rest } = edit, patch: GlyphEditPatch = { ...(rest as engine.GlyphEdit), retouch: retouch && retouchFrom(p, glyph, retouch.moves) }
+      return proposeDrawn(ctx, p, glyph, { glyphEdits: { [glyph]: patch } }, label, rationale)
+    }
+    // clearing the deltas of a letter the designer drew leaves the drawing
+    const shaped = own?.drawing || own?.retouch, res = await commit(ctx, label, rationale, { glyphEdits: { [glyph]: edit || !shaped ? (edit as engine.GlyphEdit | null) : {} } })
     const params = defaultMaster(p).params as Params
     const idle = [
-      ...Object.keys(edit?.paramDeltas ?? {}).filter((k) => !paramApplies(p.library, params, k as keyof Params)).map((k) => `paramDeltas.${k}`),
+      ...Object.keys(edit?.paramDeltas ?? {}).filter((k) => own?.drawing?.kind === 'outline' || !paramApplies(p.library, params, k as keyof Params)).map((k) => `paramDeltas.${k}`),
       // some glyphs are drawn whole, with no skeleton to nudge
-      ...(edit?.nudges?.length && !glyphDefs(p.charset, p.library).find((d) => d.name === glyph)!.draw(engine.resolve(params)).strokes?.length ? ['nudges'] : []),
+      ...(edit?.nudges?.length && (own?.drawing || !def.draw(engine.resolve(params)).strokes?.length) ? ['nudges'] : []),
     ]
-    return idle.length ? { ...res, text: `${res.text}\nWarning: no visible effect on this project (library ${p.library ?? 'sans'}): ${idle.join(', ')}.` } : res
+    const notes = [!edit && shaped ? 'Its drawing stays: only the deltas are cleared.' : '', idle.length ? `Warning: no visible effect on this project (${own?.drawing ? 'the letter is drawn' : `library ${p.library ?? 'sans'}`}): ${idle.join(', ')}.` : ''].filter(Boolean)
+    return notes.length ? { ...res, text: [res.text, ...notes].join('\n') } : res
   },
 
   set_kerning: (ctx, { manual, auto, strength, title, rationale }) =>
@@ -202,7 +244,7 @@ const impl: Impl = {
     if (unknown.length) throw badRequest(`no spacing group ${unknown.join(', ')} (have: ${sol.groups.map((g) => g.id).join(', ') || 'none'})`)
     const chosen = sol.groups.filter((g) => !groups?.length || groups.includes(g.id))
     const proposals: { group: string; result: ToolResult }[] = []
-    if (!dryRun) for (const g of chosen) proposals.push({ group: g.id, result: await commit(ctx, g.title, g.rationale, { glyphEdits: g.edits }) })
+    if (!dryRun) for (const g of chosen) proposals.push({ group: g.id, result: await commit(ctx, g.title, g.rationale, { glyphEdits: spacingOnly(g.edits) }) })
     const side = (s: engine.SideSolution) => `${s.side === 'left' ? '|' : ''}${s.char}${s.side === 'right' ? '|' : ''}`
     const lines = [
       `Targets: ${sol.masters[0]?.calibration ? `calibrated on professional spacing (${sol.masters[0].calibration})` : 'pure white equalisation (no calibration)'}.`,
@@ -214,7 +256,7 @@ const impl: Impl = {
     ]
     return {
       text: lines.filter(Boolean).join('\n'),
-      data: { masters: sol.masters, groups: sol.groups.map(({ id, title, glyphs, edits }) => ({ id, title, glyphs, edits })), blocked: sol.blocked, centring: sol.centring, proposals: proposals.map((x) => ({ group: x.group, ...(x.result.data as object) })) },
+      data: { masters: sol.masters, groups: sol.groups.map(({ id, title, glyphs, edits }) => ({ id, title, glyphs, edits: spacingOnly(edits) })), blocked: sol.blocked, centring: sol.centring, proposals: proposals.map((x) => ({ group: x.group, ...(x.result.data as object) })) },
     }
   },
 
@@ -223,8 +265,9 @@ const impl: Impl = {
   set_features: (ctx, { extra, title, rationale }) => commit(ctx, title ?? 'OpenType features', rationale, { features: { extra } }),
 
   render_specimen: async ({ lab, projectId }, input) => {
-    const image = await specimen(lab, projectId, { ...input, params: input.params as Partial<Params> | undefined })
-    return { text: `Specimen${input.proposalId ? ` with proposal ${input.proposalId}` : ''} attached.`, images: [png(image)] }
+    const seen = await specimen(lab, projectId, { ...input, params: input.params as Partial<Params> | undefined })
+    const lacking = seen.missing.length ? ` Not in the font yet: ${seen.missing.join(' ')} (faint grey = guide from the knobs, box = unknown character).` : ''
+    return { text: `Specimen${input.proposalId ? ` with proposal ${input.proposalId}` : ''} attached.${lacking}`, data: { missing: seen.missing }, images: [png(seen.png)] }
   },
 
   run_checks: async ({ lab, projectId }) => {
@@ -241,7 +284,7 @@ const impl: Impl = {
   build_release: async ({ lab, projectId }) => {
     const r = await lab.releaser.release(await lab.store.get(projectId))
     return {
-      text: `Release built from rev ${r.rev}: ${r.files.map((f) => `${f.name} (${(f.bytes / 1024).toFixed(1)} KB)`).join(', ')}. Fallback: size-adjust ${r.fallback.sizeAdjust}%. Specimen: ${lab.baseUrl}${r.specimenUrl}\n\nfonts.css:\n${r.css}`,
+      text: `Release built from rev ${r.rev}: ${r.files.map((f) => `${f.name} (${(f.bytes / 1024).toFixed(1)} KB)`).join(', ')}. Fallback: size-adjust ${r.fallback.sizeAdjust}%. Specimen: ${lab.baseUrl}${r.specimenUrl}${r.missing.length ? `\n\nNot drawn, so left out of the files (${r.missing.length}): ${r.missing.slice(0, 120).join(' ')}${r.missing.length > 120 ? ' …' : ''}. If only one case of a letter is drawn, the other types it.` : ''}\n\nfonts.css:\n${r.css}`,
       data: r,
     }
   },
@@ -267,7 +310,7 @@ const impl: Impl = {
 
   list_proposals: async ({ lab, projectId }, { status }) => {
     const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status)
-    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all }
+    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)) }
   },
 
   restore: async (ctx, { rev, title, rationale }) => {

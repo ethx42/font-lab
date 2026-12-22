@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 export { z }
-import { isLibrary, MAX_AXES, NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
+import { ENDS, INTENTS, isLibrary, MAX_AXES, MAX_PATH, NUMERIC_PARAMS, OWN_NAME, PARAM_SPECS } from '@lab/engine'
 
 const paramField = (s: (typeof PARAM_SPECS)[number]) =>
   (s.options ? z.enum(s.options as [string, ...string[]]) : z.number().min(s.min!).max(s.max!)).describe(`${s.label} — ${s.hint}${s.options ? '' : ` [${s.min}..${s.max}]`}`).optional()
@@ -19,7 +19,37 @@ export const GlyphEditSchema = z.object({
   note: z.string().optional(),
 })
 
+// ---- drawn letters: what a project may store -------------------------------------------------
+
+const Unit = z.number().min(-20_000).max(20_000)
+const PathData = z.string().max(MAX_PATH)
+const MasterId = z.string().min(1).max(64)
+const Side = z.number().min(-5000).max(5000)
+const StrokeSchema = z.object({
+  d: PathData.min(1).describe('One SVG subpath: the centre line, in font units with y up. Close it with Z for a ring'),
+  ws: z.array(z.number().min(0.05).max(8)).max(1000).optional().describe('Pen multiplier per on-curve point (1 = the pen of the knobs)'),
+  ends: z.tuple([z.enum(ENDS), z.enum(ENDS)]).optional().describe('What each end wears: auto (the family terminal), flat, round, serif (both sides), serif-l, serif-r. Serifs only show when the family has them'),
+})
+/** The knobs a skeleton was drawn with; heights divide, so none may be zero. */
+const FrameSchema = z.object({
+  xHeight: z.number().min(50).max(3000), capHeight: z.number().min(50).max(3000), ascender: z.number().min(50).max(3000), descender: z.number().min(-3000).max(-1),
+  width: z.number().min(0.05).max(10), weight: z.number().min(1).max(1000), slant: z.number().min(-60).max(60), spacing: z.number().min(0).max(20),
+})
+export const DrawingSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('outline'), masters: z.record(MasterId, z.object({ d: PathData, adv: z.number().min(0).max(20_000), slant: z.number().min(-60).max(60).optional(), spacing: z.number().min(0).max(20).optional() })) }),
+  z.object({ kind: z.literal('strokes'), strokes: z.array(StrokeSchema).min(1).max(64), ref: FrameSchema, lsb: Side, rsb: Side }),
+])
+const Moves = z.array(z.tuple([z.int().min(0), z.int().min(0), Unit, Unit])).max(8000)
+export const RetouchSchema = z.object({ sig: z.string().max(20_000).regex(/^[LC|]*$/), moves: Moves })
+const OWN_CATEGORIES = ['lower', 'upper', 'figure', 'punct', 'symbol'] as const
+const OwnName = z.string().max(63).regex(OWN_NAME, 'a glyph name like a.ss01, f_i or a.sc')
+const CodePoint = z.int().min(0x20).max(0x10ffff).refine((u) => u < 0xd800 || u > 0xdfff, 'not a character')
+const OwnGlyphSchema = z.object({ name: OwnName, unicode: CodePoint.optional(), category: z.enum(OWN_CATEGORIES) })
+const Extra = z.array(OwnGlyphSchema).max(256).refine((xs) => new Set(xs.map((x) => x.name)).size === xs.length, 'repeated names')
+const Kept = z.object({ kept: z.array(z.string().max(63).regex(/^[\w.]+$/)).max(4000) })
+
 export const BriefPatch = z.object({
+  intent: z.enum(INTENTS).describe('What it is for: texto, titular, or experimental (not judged on legibility or coverage)'),
   purpose: z.string(),
   useCases: z.array(z.string()),
   personality: z.array(z.string()),
@@ -44,7 +74,9 @@ export const MetaPatch = z.object({
 
 export const ProposalPatchSchema = z.object({
   masters: z.array(z.object({ id: z.string(), params: ParamsPatch })).optional(),
-  glyphEdits: z.record(z.string(), GlyphEditSchema.nullable()).optional(),
+  glyphEdits: z.record(z.string(), GlyphEditSchema.extend({ drawing: DrawingSchema.nullable().optional(), retouch: RetouchSchema.nullable().optional() }).nullable()).optional(),
+  extra: Extra.optional(),
+  blank: Kept.optional(),
   kerning: z.object({ auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), manual: z.record(z.string(), z.number().nullable()).optional() }).optional(),
   meta: MetaPatch.optional(),
   brief: BriefPatch.optional(),
@@ -66,6 +98,10 @@ export const ProjectSchema = z.looseObject({
   masters: z.array(z.looseObject({ id: z.string(), name: z.string(), location: Loc, params: z.record(z.string(), z.unknown()) })).min(1).max(2 ** MAX_AXES),
   instances: z.array(z.looseObject({ name: z.string(), location: Loc, weightClass: z.int().min(1).max(1000) })).max(64),
   features: z.looseObject({ extra: FeaCode }).optional(),
+  brief: z.looseObject({ intent: z.enum(INTENTS).optional() }).optional(),
+  glyphEdits: z.record(z.string(), z.looseObject({ drawing: DrawingSchema.optional(), retouch: RetouchSchema.optional() })),
+  extra: Extra.optional(),
+  blank: Kept.optional(),
 })
 
 const Location = z.union([z.number(), z.record(z.string(), z.number())]).describe('Design location: a wght value (e.g. 550) or {"wght": 550}')
@@ -74,11 +110,31 @@ const why = {
   rationale: z.string().min(1).describe('Design reasoning, citing what you saw in the renders'),
 }
 
-export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean }
+/** How a model draws a letter well: the drafter's prompt and the MCP instructions share it. */
+export const DRAWING_ADVICE = [
+  'Start from get_outline of the letter, or of a related one (n for h m u, o for c e d, H for E, O for Q). Keep its structure when you can: you may then draw one master and pass "like", and the other weights follow.',
+  'Put few points, at the extremes of each curve (leftmost, rightmost, top, bottom), with handles exactly horizontal or vertical there and about 55% of the way to the next extreme. Corners only where the form turns.',
+  'Take stems from n (or H) and curves from o (or O): the same thickness, the same overshoot past the baseline and the x-height. Copy numbers from get_outline instead of guessing them.',
+  'When a letter needs a new structure, prefer "strokes" (a skeleton): thickness, terminals and every weight come from the knobs.',
+  'Look at the image of every proposal beside n o H O, on every master, read what the proof marks, and propose a corrected one until it holds. Say which proposal replaces which.',
+]
+
+/** `gated`: it draws, so it only ever proposes, whatever the mode. */
+export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean }
+
+const drawn = {
+  masters: z.record(MasterId, z.object({ d: PathData.min(1), adv: z.number().min(0).max(20_000).describe('Advance width') })).optional()
+    .describe('Outline: closed SVG path per master id (M L H V C S Q T Z, font units, y up), same commands in the same order on every master. With only some masters, the others follow the weights of the current letter (or of "like") when the structure is the same'),
+  strokes: z.array(StrokeSchema).min(1).max(64).optional().describe('Skeleton instead of an outline: centre lines. Thickness, contrast, terminals and serifs come from the knobs, so every weight comes by itself'),
+  master: MasterId.optional().describe('Strokes only: the master whose heights and widths you drew on (default: the default master)'),
+  lsb: Side.optional().describe('Strokes only: left sidebearing (default: that of a straight stem)'),
+  rsb: Side.optional().describe('Strokes only: right sidebearing'),
+  like: z.string().max(63).optional().describe('Outline with missing masters: the glyph whose outline you started from; the missing weights change as it does'),
+}
 
 export const TOOL_SPECS = {
   get_project: {
-    description: 'Read the project: meta, brief, axes, masters (params per master), instances, glyph edits, kerning, features, glyph list and pending proposals count.',
+    description: 'Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and pending proposals count. On an empty canvas, "glyphs" is what is drawn and "toDraw" the rest.',
     input: z.object({}),
     mutating: false,
   },
@@ -104,9 +160,37 @@ export const TOOL_SPECS = {
     }),
     mutating: false,
   },
+  get_outline: {
+    description: 'Read a letter as a drawing: SVG path (font units, y up), advance, the lines it stands on, its points with their roles ("contour:point"), how it is made (knobs, retouch, skeleton or outline) and its skeleton when it has one. With an image of the letter, its points and lines, beside n and o (or H and O). Start any drawing here, from the letter itself or a related one.',
+    input: z.object({ glyph: z.string().max(63).describe('Glyph name, e.g. "a"'), master: MasterId.optional().describe('Master id (default: the default master; the others are added when they fit)') }),
+    mutating: false,
+  },
+  draw_glyph: {
+    description: 'Draw a letter: an outline per master, or a skeleton. It keeps the designer\'s sidebearing deltas and note. Coordinates are those of get_outline. Few points, at the extremes, with straight handles. Returns the letter in context on every master and what a proof would mark (kinks, missing extremes, stems and overshoot against n o / H O). Look at it, correct it and propose again.',
+    input: z.object({ glyph: z.string().max(63).describe('Glyph name, e.g. "a"'), ...drawn, ...why }),
+    mutating: true,
+    gated: true,
+  },
+  add_glyph: {
+    description: 'Add a glyph of the font\'s own, with its drawing: an alternate (a.ss01 … a.ss20, a.salt, a.swsh), a ligature (f_i), a small cap (a.sc) or a new character (give its unicode). The name turns its OpenType feature on. Without a drawing it starts as a copy of the letters in "from".',
+    input: z.object({
+      name: OwnName,
+      unicode: CodePoint.optional().describe('Code point as a number, only for a new character'),
+      category: z.enum(OWN_CATEGORIES).optional().describe('Default: that of its base letter'),
+      from: z.array(z.string().max(63)).min(1).max(6).optional().describe('Glyphs to start from, side by side (default: the parts of the name)'),
+      ...drawn,
+      ...why,
+    }),
+    mutating: true,
+    gated: true,
+  },
   set_glyph_edit: {
-    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible.',
-    input: z.object({ glyph: z.string().describe('Glyph name, e.g. "a"'), edit: GlyphEditSchema.nullable(), ...why }),
+    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing. With "retouch", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal.',
+    input: z.object({
+      glyph: z.string().describe('Glyph name, e.g. "a"'),
+      edit: GlyphEditSchema.extend({ retouch: z.object({ moves: Moves.min(1).describe('[contour, point, dx, dy], with the indices of get_outline') }).nullable().optional().describe('Move outline points from where they are; null removes the retouch') }).nullable(),
+      ...why,
+    }),
     mutating: true,
   },
   set_kerning: {
@@ -138,7 +222,7 @@ export const TOOL_SPECS = {
     mutating: true,
   },
   render_specimen: {
-    description: 'Render text with the engine to a PNG you can look at. Rows: one per location (default: every instance). Optionally render a pending proposal or a hypothetical param set. Always look at this before judging shapes or spacing.',
+    description: 'Render text with the engine to a PNG you can look at. Rows: one per location (default: every instance). Characters the font does not have yet are listed and drawn as faint guides. Write a glyph without a character as /name and a space, e.g. "nn/a.ss01 nn". Optionally render a pending proposal or a hypothetical param set. Always look at this before judging shapes or spacing.',
     input: z.object({
       text: z.string().max(400).optional().describe('Lines separated by \\n (default: control words the charset supports)'),
       size: z.number().min(16).max(320).optional().describe('Font size in px (default 96)'),
@@ -155,7 +239,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   build_release: {
-    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html.',
+    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing.',
     input: z.object({}),
     mutating: false,
   },

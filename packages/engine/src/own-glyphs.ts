@@ -12,7 +12,8 @@ const FEATURE: Record<string, string> = { sc: 'smcp', alt: 'salt' }
 export const ownFea = (names: string[]): string => {
   const has = new Set(names), rules = new Map<string, string[]>()
   const add = (tag: string, rule: string) => void rules.set(tag, [...(rules.get(tag) ?? []), `  ${rule}`])
-  for (const n of names) {
+  // names reach the feature compiler as code: only well-formed ones do
+  for (const n of names.filter((x) => OWN_NAME.test(x))) {
     const [stem, suffix] = n.split('.')
     if (suffix && has.has(stem)) {
       const kind = suffix.replace(/^alt\d$/, 'alt')
@@ -23,5 +24,6 @@ export const ownFea = (names: string[]): string => {
   }
   // salt offers one alternate per letter: a second rule for the same glyph would not compile
   const once = (tag: string, list: string[]) => (tag === 'liga' ? [...list].sort((a, b) => b.split(' ').length - a.split(' ').length) : list.filter((r, i) => list.findIndex((x) => x.split(' by ')[0] === r.split(' by ')[0]) === i))
-  return [...rules].map(([tag, list]) => `feature ${tag} {\n${once(tag, list).join('\n')}\n} ${tag};`).join('\n')
+  // small caps must act before ligatures join their letters
+  return [...rules].sort(([a], [b]) => +(a === 'liga') - +(b === 'liga')).map(([tag, list]) => `feature ${tag} {\n${once(tag, list).join('\n')}\n} ${tag};`).join('\n')
 }

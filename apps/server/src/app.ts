@@ -11,6 +11,7 @@ import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
 import { checkComposition } from './lettering/store'
+import { projectProblem } from './gate'
 import { parseLocation } from './preview'
 import { renderPng } from './render'
 import { BriefPatch, Family, ProjectSchema, ProposalPatchSchema } from './specs'
@@ -21,10 +22,11 @@ const body = async <T = Record<string, unknown>>(c: Context): Promise<T> => (awa
 
 const ProposalBody = z.object({ author: z.string().default('agent:claude'), title: z.string().min(1), rationale: z.string().default(''), patch: ProposalPatchSchema })
 
-/** Structural check of a client-sent project (caps axes/masters/instances, family charset); returns it untouched. */
+/** Check of a client-sent project before anything is built from it (caps, family charset, drawings, own glyph names); returns it untouched. */
 const checkProject = (p: Project) => {
   const r = ProjectSchema.safeParse(p)
-  if (!r.success) throw badRequest(`invalid project: ${z.prettifyError(r.error)}`)
+  const why = r.success ? projectProblem(p) : z.prettifyError(r.error)
+  if (why) throw badRequest(`invalid project: ${why}`)
   return p
 }
 
@@ -39,7 +41,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'list_commissions', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(['get_project', 'get_outline', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'list_commissions', 'render_lettering'])
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -123,7 +125,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
     if (typeof author !== 'string' || !author || author.length > 80) throw badRequest('author: a short name')
     if (!wants.success) throw badRequest(`brief: ${z.prettifyError(wants.error)}`)
-    const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...wants.data } } }
+    const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...((start.use === 'titular' || start.use === 'experimental') && { intent: start.use }), ...wants.data } } }
     return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
@@ -173,7 +175,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const locations = q.locations
       ? q.locations.trim().startsWith('[') ? parseJsonParam(q.locations, 'locations') : q.locations.split(';')
       : q.location !== undefined ? [q.location] : undefined
-    const png = await specimen(lab, c.req.param('id'), {
+    const { png } = await specimen(lab, c.req.param('id'), {
       text: q.text,
       size: q.size ? Number(q.size) : undefined,
       locations,

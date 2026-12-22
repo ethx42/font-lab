@@ -3,6 +3,7 @@ import { buildGlyphs } from './build'
 import { autoKern } from './kerning'
 import { newProject, buildWithParams, type Project } from './project'
 import { runChecks, buildForChecks, type BuiltMaster } from './checks'
+import { outlineOf, retouchBase } from './outline-ops'
 import { FIXTURE_DEFS } from './test-fixtures'
 
 const CONTROL = new Set(['H', 'O', 'n', 'o', 'a', 'e'])
@@ -80,4 +81,29 @@ describe('runChecks', () => {
     expect(cs.find((c) => c.id === 'coverage.case')!.detail).toContain('n→N')
     expect(buildForChecks(p)).toHaveLength(3)
   })
+})
+
+describe('drawn letters', () => {
+  const p = newProject('d'), find = (q: Project, id: string) => runChecks(q).find((c) => c.id === id)
+  test('a retouch whose structure changed sleeps, with the reason', () => {
+    const n = buildWithParams(p, p.masters[1].params, new Set(['n']))[0], q: Project = { ...p, glyphEdits: { n: { retouch: { sig: retouchBase(n.contours).sig, moves: [[0, 0, 5, 0]] } } } }
+    expect(find(q, 'retouch.asleep')).toBeUndefined()
+    const slab = { ...q, masters: q.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'slab' as const } })) }
+    expect(find(slab, 'retouch.asleep')).toMatchObject({ severity: 'warn', glyphs: ['n'], detail: expect.stringContaining('serifa slab') })
+  })
+  test('a crossed outline, an empty one and own names that lead nowhere are reported', () => {
+    const cross = { kind: 'outline' as const, masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: 'M50 0L450 500L450 0L50 500Z', adv: 500 }])) }
+    const empty = { kind: 'outline' as const, masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: '', adv: 500 }])) }
+    const q: Project = { ...p, extra: [{ name: 'zz.ss01', category: 'lower' }, { name: 'n', category: 'lower' }, { name: 'a.ss01', category: 'lower' }], glyphEdits: { x: { drawing: cross }, b: { drawing: empty }, 'zz.ss01': { drawing: outlineOf(p, 'a') } } }
+    expect(find(q, 'drawing.lint')!.glyphs).toEqual(['x'])
+    expect(find(q, 'drawing.empty')!.glyphs).toEqual(['b'])
+    expect([find(q, 'own.unreachable')!.glyphs, find(q, 'own.name')!.detail.startsWith('n:'), find(q, 'own.undrawn')!.detail.startsWith('a.ss01')]).toEqual([['zz.ss01'], true, true])
+  })
+  test('experimental hides reading and coverage, never the file', () => {
+    const q: Project = { ...p, blank: { kept: ['I', 'l', 'one'] }, kerning: { ...p.kerning, manual: { 'n ghost': -20 } } }, wild = { ...q, brief: { ...q.brief, intent: 'experimental' as const } }
+    expect([ids(runChecks(q)).some((id) => id.startsWith('legibility')), ids(runChecks(q)).includes('coverage.basic')]).toEqual([true, true])
+    expect(ids(runChecks(wild)).filter((id) => /^(legibility|coverage)/.test(id))).toEqual([])
+    expect(ids(runChecks(wild), 'error')).toContain('kerning.unknown')
+  })
+  test('an empty canvas can be checked', () => expect(ids(runChecks({ ...p, blank: { kept: [] } }), 'error')).toEqual([]))
 })

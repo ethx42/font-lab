@@ -5,7 +5,7 @@ import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
 import type { Stroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
-import { type OwnGlyph, ownDef, ownFea } from './own-glyphs'
+import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
 import { glyphToIR, cmapOf, type FontIR } from './ir'
@@ -37,7 +37,12 @@ export type GlyphEdit = {
   drawing?: Drawing
 }
 
+/** What a typeface is for: an experimental one is not judged on how it reads. */
+export const INTENTS = ['texto', 'titular', 'experimental'] as const
+export type Intent = (typeof INTENTS)[number]
+
 export type Brief = {
+  intent?: Intent
   purpose: string
   useCases: string[]
   personality: string[]
@@ -119,7 +124,7 @@ export const allDefs = (p: Project): GlyphDef[] => {
   const defs = glyphDefs(p.charset, p.library)
   if (!p.extra?.length) return defs
   const names = new Set(defs.map((d) => d.name))
-  return [...defs, ...p.extra.filter((o) => !names.has(o.name)).map(ownDef)]
+  return [...defs, ...p.extra.filter((o, i, all) => OWN_NAME.test(o.name) && !names.has(o.name) && all.findIndex((x) => x.name === o.name) === i).map(ownDef)]
 }
 
 const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
