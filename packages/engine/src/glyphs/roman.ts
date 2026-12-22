@@ -264,9 +264,16 @@ const esses = (c: Ctx, W: number, yb: number, yt: number, V: number, thin: numbe
   const hgt = yt - yb, xl = W * 0.03, xr = W, yu = yt - hgt * 0.24, yd = yb + hgt * 0.26, side = V * 0.6, L = xl + side / 2, R = xr - side / 2, mx = lerp(L, R, 0.5), my = lerp(yd, yu, 0.5)
   const up = apt(c, 48, 57), pen: Pen2 = { V: side, H: thin, lean: 0 }
   const top = arcs(c, box(xl, W * 0.93, yt - hgt * 0.48, yt), [up, 90, 135, 180], pen), bot = arcs(c, box(0, xr, yb, yb + hgt * 0.52), [0, -45, -90, -180 + up], pen)
-  const dir = norm(pt(1, -0.62)), h1 = Math.hypot(mx - L, yu - my) * 0.44
-  const nodes: SkNode[] = [...top.nodes, { p: pt(mx, my), w: V * 1.04 }, ...bot.nodes]
-  const s: Stroke = { nodes, segs: [...top.segs, { kind: 'C', c1: pt(L, yu - (yu - my) * 0.7), c2: sub(pt(mx, my), mul(dir, h1)) }, { kind: 'C', c1: pt(mx + dir.x * h1, my + dir.y * h1), c2: pt(R, yd + (my - yd) * 0.7) }, ...bot.segs], start: c.flat(), end: c.flat() }
+  // the spine leans less the thicker it is, so its edges reach the counters with room to turn
+  const dir = norm(pt(1, -lerp(0.47, 0.22, clamp((V / W - 0.1) / 0.24, 0, 1)))), n = mul(pt(-dir.y, dir.x), V * 0.52), mid = pt(mx, my)
+  const nodes: SkNode[] = [...top.nodes, { p: mid, w: V * 1.04, edge: [n, mul(n, -1)] }, ...bot.nodes]
+  // both edges leave each bowl upright and meet the spine along it: handles towards the corner of those two tangents
+  const rims = (end: SkNode, sg: 1 | -1) => [0, 1].map((i): [Pt, Pt] => {
+    const a = add(end.p, end.edge![i]), b = add(mid, i ? mul(n, -1) : n), k = pt(a.x, b.y + ((a.x - b.x) * dir.y) / dir.x), room = Math.max(0, sg * (a.y - k.y)), ha = pt(0, -sg * Math.max(room * 0.78, Math.abs(a.y - b.y) * 0.3)), hb = mul(sub(k, b), 0.6)
+    return sg > 0 ? [ha, hb] : [hb, ha]
+  }) as [[Pt, Pt], [Pt, Pt]]
+  const e1 = top.nodes[top.nodes.length - 1], e2 = bot.nodes[0]
+  const s: Stroke = { nodes, segs: [...top.segs, { kind: 'C', c1: pt(L, yu - (yu - my) * 0.7), c2: sub(mid, mul(dir, (mx - L) * 0.5)), rim: rims(e1, 1) }, { kind: 'C', c1: add(mid, mul(dir, (R - mx) * 0.5)), c2: pt(R, yd + (my - yd) * 0.7), rim: rims(e2, -1) }, ...bot.segs], start: c.flat(), end: c.flat() }
   return { strokes: [s], contours: [spur(c, s, 'start', W * 0.9, yt - c.os * 0.4, len), spur(c, s, 'end', W * 0.035, yb + c.os * 0.4, len * 1.06)], left: 'round', right: 'round' }
 }
 const s = (c: Ctx): Drawn => { const W = c.w(c.xh * 0.6 + c.V * 0.5), g = esses(c, W, -c.os, c.xh + c.os, c.V, c.H, c.xh * 0.29); return set(c, { s: g.strokes, k: g.contours }, [0, S(c) * 0.62], [W, S(c) * 0.56]) }
@@ -329,9 +336,9 @@ const g = (c: Ctx): Drawn => {
     .curve(pt(lerp(x0, xr, 0.18), bot), pt(x0, bot + (yr - bot) * 0.3), x0, yr - c.xh * 0.03, { w: V * 0.66 })
     .curve(pt(x0, yr + c.xh * 0.1), pt(xl + W * 0.02, yt - top * 0.1), xl + W * 0.16, yt + top * 0.1, { w: H * 0.95 })
     .done(c.flat(), c.flat())
-  const e0 = rimAt(48), xe = W + V * 0.1, ye = c.xh * 0.955
+  const e0 = rimAt(48), xe = W - V * 0.06, ye = c.xh * 0.965
   const ear = sk(e0.x, e0.y, { w: H * 0.95 }).curve(pt(e0.x + W * 0.04, e0.y + c.xh * 0.06), pt(xe - W * 0.1, ye + H * 0.1), xe, ye, { w: neck(c) * 0.9 }).done(c.flat(), c.flat())
-  return set(c, { s: [ring(c, bowl, { V: side(c, 0.88), H: H * 0.95, lean: 0.6 }), loop, ear], k: [drop(c, ear, 'end', pt(-0.1, -1), 0.85)] }, [0, S(c) * 0.42], [W, S(c) * 0.42], bx + bw / 2)
+  return set(c, { s: [ring(c, bowl, { V: side(c, 0.88), H: H * 0.95, lean: 0.6 }), loop, ear], k: [drop(c, ear, 'end', pt(-0.1, -1), 0.85)] }, [0, S(c) * 0.42], [W, S(c) * 0.6], bx + bw / 2)
 }
 
 // ---- capitals -----------------------------------------------------------------------------
@@ -360,7 +367,7 @@ const B = (c: Ctx): Drawn => {
   return set(c, { s: [lobeC(c, V / 2, W - c.w(c.ch * 0.055), ym, c.ch - H / 2, (c.ch - ym) * 0.62 + c.V * 0.3), lobeC(c, V / 2, W, H / 2, ym, ym * 0.62 + c.V * 0.3)], k: [cap(c, V / 2, { l: 1 }, { l: 1 })] }, [0, SC(c)], [W, SC(c) * round])
 }
 const C = (c: Ctx): Drawn => {
-  const W = c.w(c.ch * 0.91 + c.V * 0.35), f2 = box(0, W, -c.osC, c.ch + c.osC), st = arcs(c, f2, [apt(c, 50, 58), 90, 135, 180, 225, 270, 360 - apt(c, 24, 40)], { ...capPen(c), w0: CH(c) * 1.2, w1: CH(c) * 0.95 })
+  const W = c.w(c.ch * 0.91 + c.V * 0.35), f2 = box(0, W, -c.osC, c.ch + c.osC), st = arcs(c, f2, [apt(c, 50, 58), 90, 135, 180, 225, 270, 360 - apt(c, 24, 40)], { ...capPen(c), w0: lerp(CH(c) * 1.3, CV(c), 0.14), w1: CH(c) * 0.95 })
   return set(c, { s: [st], k: [spur(c, st, 'start', W * 0.955, c.ch + c.osC * 0.8, c.ch * 0.33)] }, [0, SC(c) * round], [W, SC(c) * 0.4])
 }
 const D = (c: Ctx): Drawn => {
@@ -377,7 +384,7 @@ const F = (c: Ctx): Drawn => {
 }
 const G = (c: Ctx): Drawn => {
   const W = c.w(c.ch * 0.93 + c.V * 0.35), V = CV(c), f2 = box(0, W, -c.osC, c.ch + c.osC), xs = W + c.V * 0.12, xj = xs - 1, yj = c.ch * 0.095
-  const round2 = arcs(c, f2, [apt(c, 52, 60), 90, 135, 180, 225, 270], { ...capPen(c), w0: CH(c) * 1.2, w1: CH(c) * 1.05 }), last = round2.nodes[5].w!, bot = round2.nodes[5].p.y, x5 = round2.nodes[5].p.x
+  const round2 = arcs(c, f2, [apt(c, 52, 60), 90, 135, 180, 225, 270], { ...capPen(c), w0: lerp(CH(c) * 1.3, CV(c), 0.14), w1: CH(c) * 1.05 }), last = round2.nodes[5].w!, bot = round2.nodes[5].p.y, x5 = round2.nodes[5].p.x
   const st: Stroke = { ...round2, nodes: [...round2.nodes, { p: pt(xj, yj), w: last }], segs: [...round2.segs, { kind: 'C', c1: pt(lerp(x5, xj, 0.45), bot), c2: pt(lerp(x5, xj, 0.8), lerp(bot, yj, 0.6)) }], end: c.flat(90) }, tilt = Math.cos(Math.atan2((yj - bot) * 0.4, (xj - x5) * 0.2))
   const stem = limb(c, { l0: pt(xs - V, yj - c.ch * 0.045), r0: pt(xs, yj), l1: pt(xs - V, c.ch * 0.435), r1: pt(xs, c.ch * 0.435) }, {}, { l: 1.15, r: 0.85 }, { under: [pt(xj, yj - last * 0.5 / tilt)] })
   return set(c, { s: [st], k: [spur(c, st, 'start', W * 0.93, c.ch + c.osC * 0.8, c.ch * 0.31), stem] }, [0, SC(c) * round], [xs, SC(c) * 0.8])

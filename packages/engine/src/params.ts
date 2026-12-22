@@ -142,6 +142,8 @@ export const paramInapplicable = (library: string | undefined, p: Params, key: k
   if (lib === 'sans' && ROMAN_ONLY.includes(key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
   if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
   if (lib === 'sans' && key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
+  // the cursive letters of an italic are strokes, cut like any other
+  if (lib === 'sans' && key === 'terminalCut' && p.serif === 'bracket' && !p.slant) return 'La romana tiene sus propios remates'
 }
 export const paramApplies = (library: string | undefined, p: Params, key: keyof Params) => !paramInapplicable(library, p, key)
 

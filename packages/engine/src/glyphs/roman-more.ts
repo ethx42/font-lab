@@ -182,6 +182,61 @@ const section = (c: Ctx): Drawn => {
   return signs([k, rotContour(k, ...m)], [q, rot180(q, ...m)])
 }
 
+// ---- brackets, quotes and marks: thin where the pen turns, as heavy as the text where it runs ----
+
+const mirrored = (ct: Contour) => cw(mapContour(ct, (p) => pt(-p.x, p.y)))
+const heavy = (c: Ctx, f = 0.6) => lerp(c.H, c.V, f)
+const span = (c: Ctx) => { const t = Math.max(c.asc, c.ch + c.osC * 2), b = c.dsc * 0.88; return { t, b, m: (t + b) / 2 } }
+const paren = (c: Ctx): Contour => {
+  const { t, b, m } = span(c), h = (t - b) / 2, W = c.w(c.xh * 0.3) + c.V * 0.35, T = heavy(c, 0.85), e = c.H * 0.55
+  return path(W, t).c(pt(W * 0.36, t - h * 0.32), pt(0, m + h * 0.44), pt(0, m)).c(pt(0, m - h * 0.44), pt(W * 0.36, b + h * 0.32), pt(W, b)).l(pt(W + e, b + e)).c(pt(W * 0.42 + T * 0.72, b + h * 0.36), pt(T, m - h * 0.42), pt(T, m)).c(pt(T, m + h * 0.42), pt(W * 0.42 + T * 0.72, t - h * 0.36), pt(W + e, t - e)).close()
+}
+const square = (c: Ctx): Contour => {
+  const { t, b } = span(c), w = heavy(c, 0.55), W = w + c.w(c.xh * 0.24), H = c.H * 0.95
+  return cw(path(0, b).l(pt(W, b), pt(W, b + H), pt(w, b + H), pt(w, t - H), pt(W, t - H), pt(W, t), pt(0, t)).close())
+}
+const curly = (c: Ctx): Stroke[] => {
+  const { t, b, m } = span(c), w = heavy(c, 0.62), x1 = c.w(c.xh * 0.17) + w * 0.5, x2 = x1 + c.w(c.xh * 0.2) + w * 0.4, r = (t - b) * 0.15, y = t - c.H * 0.45
+  const up: Stroke = { ...sk(x2, y, { w: c.H * 0.85 }).curve(pt(lerp(x1, x2, 0.3), y), pt(x1, y - r * 0.4), x1, y - r, { w }).line(x1, m + r * 1.05, { w }).curve(pt(x1, m + r * 0.42), pt(x1 * 0.72, m), 0, m, { w: c.H * 0.7 }).done(c.flat(), c.flat(0)), smooth: true }
+  return [up, { ...up, nodes: up.nodes.map((n) => ({ ...n, p: pt(n.p.x, 2 * m - n.p.y) })), segs: up.segs.map((g) => (g.kind === 'C' ? { ...g, c1: pt(g.c1.x, 2 * m - g.c1.y), c2: pt(g.c2.x, 2 * m - g.c2.y) } : g)) }]
+}
+const flop = (s: Stroke): Stroke => ({ ...s, nodes: s.nodes.map((n) => ({ ...n, p: pt(-n.p.x, n.p.y) })), segs: s.segs.map((g) => (g.kind === 'C' ? { ...g, c1: pt(-g.c1.x, g.c1.y), c2: pt(-g.c2.x, g.c2.y) } : g)) })
+const guil = (c: Ctx, dx = 0): Contour => {
+  const y = c.xh * 0.47, h = c.xh * 0.26 + c.V * 0.06, wd = h * 0.86, tv = heavy(c, 0.62) * 1.1, te = tv * 0.62, X = dx, kx = X + wd * 0.44
+  return path(X, y).bend(pt(kx, y + h * 0.4), pt(X + wd, y + h)).l(pt(X + wd + te, y + h)).bend(pt(kx + tv * 0.9, y + h * 0.4), pt(X + tv, y)).bend(pt(kx + tv * 0.9, y - h * 0.4), pt(X + wd + te, y - h)).l(pt(X + wd, y - h)).bend(pt(kx, y - h * 0.4), pt(X, y)).done()
+}
+const guils = (c: Ctx): Contour[] => [guil(c), guil(c, (c.xh * 0.26 + c.V * 0.06) * 0.72 + heavy(c) * 0.75)]
+const star = (c: Ctx): Contour[] => {
+  const R = c.w(c.xh * 0.26) + c.V * 0.36, r = c.V * 0.26 + c.H * 0.3, b = c.H * 0.24, y = c.ch - R
+  const petal = path(-b, 0).c(pt(-b, R * 0.35), pt(-r, R * 0.45), pt(-r, R - r)).c(pt(-r, R - r * 0.45), pt(-r * 0.55, R), pt(0, R)).c(pt(r * 0.55, R), pt(r, R - r * 0.45), pt(r, R - r)).c(pt(r, R * 0.45), pt(b, R * 0.35), pt(b, 0)).close()
+  return [0, 72, 144, 216, 288].map((a) => { const s = Math.sin((a * Math.PI) / 180), k = Math.cos((a * Math.PI) / 180); return mapContour(petal, (p) => pt(p.x * k - p.y * s, y + p.x * s + p.y * k)) })
+}
+const straight = (x0: number, y0: number, x1: number, y1: number, w: number, c: Ctx): Stroke => ({ nodes: [{ p: pt(x0, y0), w }, { p: pt(x1, y1), w }], segs: [{ kind: 'L' }], start: c.flat(0), end: c.flat(0) })
+const hash = (c: Ctx): Drawn => {
+  const W = c.w(c.ch * 0.56 + c.V * 0.4), h = c.ch * 0.96, sl = W * 0.09, w = heavy(c, 0.3), t = c.H * 0.95
+  return { strokes: [straight(W * 0.32 - sl, 0, W * 0.32 + sl, h, w, c), straight(W * 0.68 - sl, 0, W * 0.68 + sl, h, w, c), bar(c, sl * 0.6, W, h * 0.66, t), bar(c, 0, W - sl * 0.6, h * 0.34, t)], left: 'diag', right: 'diag' }
+}
+const percent = (c: Ctx): Drawn => {
+  const W = c.w(c.ch * 0.82 + c.V * 1.1), w = W * 0.37, h = c.ch * 0.47, pen = { V: heavy(c, 0.62), H: c.H * 0.85, lean: 0.5 }
+  return signs([], [{ ...ring(c, box(0, w, c.ch - h + c.osC, c.ch + c.osC), pen), smooth: true }, { ...ring(c, box(W - w, W, -c.osC, h - c.osC), pen), smooth: true }, straight(W * 0.2, 0, W * 0.8, c.ch, c.H * 0.85, c)])
+}
+const pilcrow = (c: Ctx): Drawn => {
+  const W = c.w(c.ch * 0.56 + c.V * 0.6), w = heavy(c, 0.42), b = c.dsc * 0.7, xi = W * 0.62, m = c.ch * 0.42, y = (c.ch + m) / 2, ry = (c.ch - m) / 2, k = 0.5523, H = c.H * 0.95
+  const lobe = path(xi, c.ch).c(pt(xi * (1 - k), c.ch), pt(0, y + ry * k), pt(0, y)).c(pt(0, y - ry * k), pt(xi * (1 - k), m), pt(xi, m)).close(), post2 = (x: number) => cw(path(x - w / 2, b).l(pt(x + w / 2, b), pt(x + w / 2, c.ch), pt(x - w / 2, c.ch)).close())
+  return { ...signs([lobe, post2(xi), post2(W - w / 2)], [bar(c, xi, W, c.ch - H / 2, H)]), right: 'stem' }
+}
+const at = (c: Ctx): Drawn => {
+  const W = c.w(c.ch * 1.12 + c.V * 0.8), b = c.dsc * 0.66, t = c.ch + c.osC, V = heavy(c, 0.66), H = c.H * 0.88, o = box(0, W, b, t), R = W - V / 2
+  const ih = c.xh * 0.84, iw = W * 0.37, y0 = o.cy - ih / 2, x0 = W * 0.27, xs = x0 + iw - V * 0.42, turn = -c.H * 0.1
+  const round2 = arcs(c, o, [0, 45, 90, 135, 180, 225, 270, 305], { V, H, lean: 0.4, w1: H * 1.05 }), a = round2.nodes[0]
+  const s: Stroke = {
+    ...round2, start: c.flat(0), smooth: true,
+    nodes: [{ p: pt(xs, y0 + ih), w: V }, { p: pt(xs, y0 + ih * 0.24), w: V }, { p: pt(xs + W * 0.115, y0 + turn), w: H * 1.15 }, ...round2.nodes],
+    segs: [{ kind: 'L' }, { kind: 'C', c1: pt(xs, y0 + ih * 0.08), c2: pt(xs + W * 0.05, y0 + turn) }, { kind: 'C', c1: pt(xs + W * 0.21, y0 + turn), c2: pt(R, lerp(a.p.y, y0, 0.72)) }, ...round2.segs],
+  }
+  return signs([], [{ ...ring(c, box(x0, x0 + iw, y0 - c.os * 0.5, y0 + ih + c.os * 0.5), { V, H, lean: 0.8 }), smooth: true }, s])
+}
+
 // ---- small copies -------------------------------------------------------------------------
 
 const small = (c: Ctx, f: number, w: number) => resolve({ ...c.p, xHeight: c.xh * f, capHeight: c.ch * f, ascender: c.asc * f, descender: c.dsc * f, weight: c.V * w, contrast: c.p.contrast * 0.8 })
@@ -215,6 +270,11 @@ export const ROMAN: Record<string, (c: Ctx) => Drawn> = {
   quoteright: (c) => signs([comma(0, c.ch, D(c))], [], 'open'), quotedblright: (c) => signs([comma(0, c.ch, D(c)), comma(pair(c), c.ch, D(c))], [], 'open'),
   quoteleft: (c) => signs([turned(comma(0, c.ch, D(c)), c, D(c))], [], 'open'), quotedblleft: (c) => { const k = turned(comma(0, c.ch, D(c)), c, D(c)); return signs([k, slid(k, pair(c))], [], 'open') },
   quotesinglbase: (c) => signs([comma(0, D(c) - c.os, D(c))]), quotedblbase: (c) => signs([comma(0, D(c) - c.os, D(c)), comma(pair(c), D(c) - c.os, D(c))]),
+  parenleft: (c) => ({ ...signs([paren(c)]), right: 'open' }), parenright: (c) => ({ ...signs([mirrored(paren(c))]), left: 'open' }),
+  bracketleft: (c) => ({ ...signs([square(c)]), left: 'stem', right: 'open' }), bracketright: (c) => ({ ...signs([mirrored(square(c))]), left: 'open', right: 'stem' }),
+  braceleft: (c) => signs([], curly(c), 'open'), braceright: (c) => signs([], curly(c).map(flop), 'open'),
+  guilsinglleft: (c) => signs([guil(c)], [], 'open'), guilsinglright: (c) => signs([mirrored(guil(c))], [], 'open'), guillemetleft: (c) => signs(guils(c), [], 'open'), guillemetright: (c) => signs(guils(c).map(mirrored), [], 'open'),
+  asterisk: (c) => signs(star(c), [], 'open'), numbersign: hash, percent, paragraph: pilcrow, at,
   dollar, cent, yen, sterling, euro, ampersand, section,
   ordfeminine: (c) => ordinal(c, 'a'), ordmasculine: (c) => ordinal(c, 'o'), copyright: (c) => circled(c, 'C', 0.52), registered: (c) => circled(c, 'R', 0.5), trademark,
 }

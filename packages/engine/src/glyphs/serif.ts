@@ -94,7 +94,7 @@ export const beakOn = (c: Ctx, s: Stroke, which: 'start' | 'end', x: number, yo:
   if (g.kind !== 'C' || !g.rim || !nd.edge) throw new Error('A beak needs a round stroke with edges')
   const edges = nd.edge.map((e, i) => { const u = mul(norm(g.rim![i][z]), -1); return { u, p: sub(add(nd.p, e), mul(u, 4)) } }), [o, i] = Math.sign(edges[0].p.y - edges[1].p.y) === Math.sign(yo - yi) ? edges : [edges[1], edges[0]]
   const sx = Math.sign(x - nd.p.x) || 1, { tip } = serifOf(c), run = (u: Pt) => Math.max(1, Math.abs(x - sx * tip - nd.p.x)) / Math.max(0.35, Math.abs(u.x)), qo = o.p, qi = i.p
-  return path(x, yo).l(pt(x, yi), pt(x - sx * tip, yi)).c(pt(x - sx * tip * 1.3, lerp(yi, qi.y, 0.42)), add(qi, mul(i.u, run(i.u) * 0.75)), qi).l(qo).c(add(qo, mul(o.u, run(o.u) * 0.62)), pt(x - sx * (tip + run(o.u) * 0.28), lerp(yo, qo.y, 0.42)), pt(x - sx * tip * 0.75, yo)).close()
+  return path(x, yo).l(pt(x, yi), pt(x - sx * tip, yi)).c(pt(x - sx * tip * 1.3, lerp(yi, qi.y, 0.5)), add(qi, mul(i.u, run(i.u) * 0.66)), qi).l(qo).c(add(qo, mul(o.u, run(o.u) * 0.62)), pt(x - sx * (tip + run(o.u) * 0.28), lerp(yo, qo.y, 0.42)), pt(x - sx * tip * 0.75, yo)).close()
 }
 
 export const oval = (cx: number, cy: number, rx: number, ry: number, k = 0.5523): Contour =>
