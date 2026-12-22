@@ -47,7 +47,17 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Plaster:** L2 no la reconoce como trazo que copiar. Entra por la regla de Bodoni (contraste muy alto y serifa en seco) y sus 13 cambios son hilos finos, no trazo prestado.
 - **Literata:** todo su cambio viene de L1.
 - **Archivos:** con dos pesos, OTS pasa y Font Bakery no da ningún FAIL en las cinco.
-- **Pendiente:** el lector ciego (láminas en marcha; clave en `estudio/tmp/clave-reservadas.json`) y las 10 comparaciones del diseñador (`estudio/diez.html`; clave en `estudio/tmp/clave-diez.json`).
+- **Lector ciego** (`veredictos-reservadas.json`), hoy contra L1 y L2; juntas, 51 mejoran y 21 empeoran de 240 (21 %):
+
+| Reservada | Fallan | Dudas | Mejoran / empeoran |
+|---|---|---|---|
+| jost | 1 → 1 | 6 → 6 | 0 / 0 |
+| literata | 4 → 0 | 18 → 4 | 37 / 0 |
+| jersey10 | 28 → 28 | 7 → 7 | 14 / 10 |
+| plaster | 38 → 40 | 9 → 7 | 0 / 11 |
+| zillaslab | 4 → 4 | 6 → 6 | 0 / 0 |
+
+- **Pendiente:** las 10 comparaciones del diseñador (`estudio/diez.html`; clave en `estudio/tmp/clave-diez.json`).
 
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.

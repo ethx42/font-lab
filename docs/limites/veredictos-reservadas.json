@@ -1,0 +1,1452 @@
+{
+"jost": {
+"a": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "flattened bowl and kinked top terminal next to a round o"
+},
+"b": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round bowl from o, right weight"
+},
+"c": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "a little narrow, sheared terminals, belongs"
+},
+"d": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round bowl from o, right weight"
+},
+"e": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round, right weight, clean bar"
+},
+"f": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "hook too wide, with a kink inside the terminal"
+},
+"g": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "squarish bowl and flat kinked tail; not the circular o"
+},
+"h": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"i": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct stem; dot slightly squarish"
+},
+"j": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "kinked hook and a hole before it"
+},
+"k": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "clean, right weight"
+},
+"l": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "plain stem, correct"
+},
+"m": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"p": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round bowl from o"
+},
+"q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round bowl from o"
+},
+"r": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "short sheared arm, fine"
+},
+"s": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "flat terminals with inner kinks"
+},
+"t": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "tail with a kink in the terminal"
+},
+"u": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "inverted n, correct"
+},
+"v": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "blunt vertex, right weight"
+},
+"w": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "blunt vertices, even"
+},
+"x": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "even and stable"
+},
+"y": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "curved tail, readable and right weight"
+},
+"z": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "narrow, with small steps at the corners"
+},
+"A": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "blunt apex, right weight"
+},
+"B": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "well proportioned"
+},
+"C": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "narrower than O but same weight and curve"
+},
+"D": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"E": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"F": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"G": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "narrower than O, clean bar"
+},
+"I": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "plain stem, correct"
+},
+"J": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "short hook, readable"
+},
+"K": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"L": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"M": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "straight sides, even"
+},
+"N": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"P": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "O with a short crossing tail"
+},
+"R": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"S": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "straight spine but balanced"
+},
+"T": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"U": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"V": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "blunt vertex, right weight"
+},
+"W": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "even"
+},
+"X": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Y": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Z": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "tiny corner steps, otherwise correct"
+}
+},
+"literata": {
+"a": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: sheared sans top and flat slab foot; 2: ball terminal and curved foot"
+},
+"b": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: flat slab, bowl like o; 2: steeper flag than n, bowl slightly narrow"
+},
+"c": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: bare sheared terminals; 2: ball terminal, slightly narrow"
+},
+"d": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: flat slab, bowl like o; 2: steeper flag than n; both sit well"
+},
+"e": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1 is wider, 2 narrower; both sit well"
+},
+"f": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: kinked sans hook; 2: ball terminal"
+},
+"g": {
+"hoy": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: squarish bowl and kinked flat tail; 2: well formed two-storey g"
+},
+"h": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: arch of n but flat slabs; 2: bracketed serifs but narrower arch than n"
+},
+"i": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slab close to n, squarish dot; 2: bracketed foot like n and round dot"
+},
+"j": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: kinked hook and a hole before it; 2: ball terminal, better spaced"
+},
+"k": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1: cramped, slabs clot; 2: open, but a bump at the junction"
+},
+"l": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slab close enough to n; 2: bracketed foot like n, flag a bit steep"
+},
+"m": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: arches of n but flat slabs; 2: bracketed serifs but narrower, pointed arches"
+},
+"p": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to n; 2: bracketed foot like n"
+},
+"q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slab close enough to n, square top corner; 2: bracketed foot and spur"
+},
+"r": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: stunted kinked arm; 2: ball terminal"
+},
+"s": {
+"hoy": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1: no serifs, a sans s; 2: has serifs but narrow and light"
+},
+"t": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: sans cross top; 2: slanted top joined to the bar"
+},
+"u": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: width of n but flat slabs; 2: flag serifs but narrower"
+},
+"v": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to n, blunt vertex; 2: bracketed serifs and more contrast"
+},
+"w": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to n, blunt vertex; 2: bracketed serifs and more contrast"
+},
+"x": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: cramped and dark; 2: open, with contrast"
+},
+"y": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: plain sans tail; 2: ball terminal"
+},
+"z": {
+"hoy": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: no serifs, a sans z; 2: proper serifs"
+},
+"A": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed like H, sharper apex"
+},
+"B": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: slightly angular bowls; 2: smooth bowls and bracketed serifs"
+},
+"C": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: bare terminals; 2: beak serif"
+},
+"D": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1 slightly narrow, 2 slightly wide; both fine"
+},
+"E": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: stubby square arm serifs; 2: shaped serifs, slightly wide"
+},
+"F": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: stubby square arm serif; 2: shaped serifs"
+},
+"G": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1: bare terminals, no serif on the bar; 2: serifs, but an odd chin"
+},
+"I": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "identical, matches H"
+},
+"J": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: bare sheared hook; 2: ball terminal"
+},
+"K": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "1: flat slabs, clean junction; 2: bracketed leg but a small bump at the junction"
+},
+"L": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: stubby square arm serif; 2: shaped serif, slightly wide"
+},
+"M": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"N": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"P": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "both well formed"
+},
+"Q": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: short sans tail cutting the bowl; 2: curved serif tail"
+},
+"R": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: slightly angular bowl; 2: smooth bowl, leg slightly long"
+},
+"S": {
+"hoy": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1: no serifs, a sans S; 2: has serifs but narrow"
+},
+"T": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: narrow with stubby square serifs; 2: right width, shaped serifs"
+},
+"U": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "both fit H, slightly angular base in both"
+},
+"V": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"W": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"X": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"Y": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: flat slabs close enough to H; 2: bracketed serifs, closer to H"
+},
+"Z": {
+"hoy": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1: stubby square serifs; 2: shaped serifs"
+}
+},
+"jersey10": {
+"a": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1: tilted broken blocks but square counters; 2: ordinary rounded sans"
+},
+"b": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stepped corners from o"
+},
+"c": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stepped body but slanted terminals off the grid"
+},
+"d": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stepped corners from o"
+},
+"e": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stepped body but slanted lower terminal"
+},
+"f": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken hook with an arrow blob; 2: clean but rounded sans"
+},
+"g": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1: tilted blocks, detached-looking tail, square bowl; 2: rounded sans"
+},
+"h": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"i": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "square stem but rounded dot"
+},
+"j": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken hook, rounded dot; 2: clean but rounded sans"
+},
+"k": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "smooth diagonals of an ordinary sans; 1 also has a spur at the junction"
+},
+"l": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "plain square stem"
+},
+"m": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n, slightly wide"
+},
+"p": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stepped corners from o"
+},
+"q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stepped corners from o"
+},
+"r": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "square block arm, belongs"
+},
+"s": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: shattered blocks; 2: readable but rounded sans"
+},
+"t": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken tail running into o; 2: clean but rounded sans"
+},
+"u": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "inverted n, belongs"
+},
+"v": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "smooth diagonals, ordinary sans; versions almost equal"
+},
+"w": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "smooth diagonals, ordinary sans; versions almost equal"
+},
+"x": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "smooth diagonals, ordinary sans; versions almost equal"
+},
+"y": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken tail; 2: clean but ordinary sans"
+},
+"z": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "smooth diagonal, ordinary sans; versions almost equal"
+},
+"A": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"B": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: shattered bowls, clogged counters; 2: rounded sans, taller than H"
+},
+"C": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stepped body but slanted terminals off the grid"
+},
+"D": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1: tilted blocks but angular and H height; 2: rounded sans, taller than H"
+},
+"E": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "square arms, belongs"
+},
+"F": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "square arms, belongs"
+},
+"G": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stepped body, slanted terminal and tight aperture"
+},
+"I": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "right shape but it touches the O"
+},
+"J": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken base, hardly a J; 2: rounded sans, taller than H"
+},
+"K": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"L": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "square, belongs"
+},
+"M": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"N": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonal; 2 is also taller than H"
+},
+"P": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1: tilted broken bowl but angular and H height; 2: rounded sans, taller than H"
+},
+"Q": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stepped bowl but a slanted tail that clots inside"
+},
+"R": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1: broken bowl but angular and H height; 2: rounded sans, taller than H"
+},
+"S": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: shattered, unreadable; 2: rounded sans, taller than H"
+},
+"T": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "square, belongs"
+},
+"U": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: broken clogged base; 2: rounded sans, taller than H"
+},
+"V": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"W": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"X": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"Y": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "ordinary sans diagonals; 2 is also taller than H"
+},
+"Z": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "smooth diagonal, ordinary sans; 2 is also taller than H"
+}
+},
+"plaster": {
+"a": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"b": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"c": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"d": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"e": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"f": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thin bar and kinked hook"
+},
+"g": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"h": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut and thinner than n: ordinary bold sans"
+},
+"i": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "plain block, but thinner than the n stems"
+},
+"j": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "kinked sans hook, no stencil shape"
+},
+"k": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "ordinary bold sans, no stencil cut; versions almost equal"
+},
+"l": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "plain block, but thinner than the n stems"
+},
+"m": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut and thinner than n: ordinary bold sans"
+},
+"p": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"q": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut, thinner stem and lumpy bowl: an ordinary bold sans"
+},
+"r": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "stunted kinked arm, no stencil cut"
+},
+"s": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "lumpy and kinked, no stencil cut"
+},
+"t": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "thin bar and kinked tail, no stencil cut"
+},
+"u": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no stencil cut and thinner than n: ordinary bold sans"
+},
+"v": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 thins one stroke and loses mass"
+},
+"w": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 thins alternate strokes and loses mass"
+},
+"x": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 thins one diagonal and loses mass"
+},
+"y": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 thins one stroke and loses mass"
+},
+"z": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "ordinary sans with thin bars, no stencil cut"
+},
+"A": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans with a notched apex; 2 has a thin left leg and a bigger notch"
+},
+"B": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "jagged clogged counters, reads as damaged"
+},
+"C": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "lumpy outline and jagged counter"
+},
+"D": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "jagged counter, no clean stencil cut"
+},
+"E": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "heavy stem and thin arms echo H, but plain sans"
+},
+"F": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "heavy stem and thin arms echo H, but plain sans"
+},
+"G": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "lumpy outline and jagged counter"
+},
+"I": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "solid block like the H stems"
+},
+"J": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "pointed crooked hook, reads as damaged"
+},
+"K": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "ordinary heavy sans, no stencil cut; versions almost equal"
+},
+"L": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "heavy stem and thin arm echo H, but plain sans"
+},
+"M": {
+"hoy": "duda",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: solid mass close to H; 2: thin left stem with a spur, lopsided"
+},
+"N": {
+"hoy": "duda",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "1: solid mass close to H; 2: thin left stem with a spur, lopsided"
+},
+"P": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "jagged clogged counter, reads as damaged"
+},
+"Q": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "lumpy counter and tail clotting inside"
+},
+"R": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "jagged clogged counter, reads as damaged"
+},
+"S": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "lumpy, with kinks and a pinhole"
+},
+"T": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "heavy stem and thin bar echo H, but plain sans"
+},
+"U": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "narrow slit recalls the stencil cut, but it is jagged"
+},
+"V": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 has a thin right stroke and a notch at the base"
+},
+"W": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans with notches; 2 adds thin strokes"
+},
+"X": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans; 2 thins one diagonal and loses mass"
+},
+"Y": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "hoy",
+"motivo": "ordinary sans with a step at the junction; 2 has a thinner arm and a bigger step"
+},
+"Z": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "ordinary sans with thin bars and corner steps"
+}
+},
+"zillaslab": {
+"a": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "sheared top, slab foot, right weight"
+},
+"b": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slab and bowl match n and o"
+},
+"c": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "bare sheared terminals, narrow"
+},
+"d": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slab and bowl match"
+},
+"e": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "right weight and width"
+},
+"f": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "kinked hook terminal"
+},
+"g": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "squarish bowl and flat kinked tail; not the round o"
+},
+"h": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"i": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slab matches; dot slightly rounded"
+},
+"j": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "kinked hook and a hole before it"
+},
+"k": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs match, slightly tight"
+},
+"l": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct slab"
+},
+"m": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"p": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"r": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs correct, plain arm"
+},
+"s": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no serifs: a sans s among slabs"
+},
+"t": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "plain tail, right weight"
+},
+"u": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "consistent with n"
+},
+"v": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs match"
+},
+"w": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs match, even"
+},
+"x": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "cramped, slabs clot and it looks darker"
+},
+"y": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs on top, plain tail, acceptable"
+},
+"z": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no serifs: a narrow sans z among slabs"
+},
+"A": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs match H"
+},
+"B": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"C": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "bare terminals, no serif beside a slab H"
+},
+"D": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"E": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stubby arm serifs but in system"
+},
+"F": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stubby arm serif but in system"
+},
+"G": {
+"hoy": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "bare terminal and no serif on the bar"
+},
+"I": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"J": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slab on top, plain hook"
+},
+"K": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "slabs match"
+},
+"L": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stubby arm serif but in system"
+},
+"M": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"N": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"P": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Q": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "O with a short crossing tail"
+},
+"R": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"S": {
+"hoy": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "no serifs: a sans S among slabs"
+},
+"T": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "a bit narrow, slabs match"
+},
+"U": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"V": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"W": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"X": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Y": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "correct"
+},
+"Z": {
+"hoy": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stubby serifs but in system"
+}
+}
+}
