@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { PARAM_SPECS, draws, mergeEdit, patchLetters, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
 import { badRequest } from './errors'
 import { checkProject, hasGlyph } from './gate'
@@ -28,6 +29,15 @@ export type Proposal = {
   resolvedAt?: string
   appliedRev?: number
 }
+
+/** What the designer decides about: drawings, retouches, own glyphs, and the letters of an empty canvas. */
+const drawnIn = (p: Project) => ({
+  letters: Object.fromEntries(Object.entries(p.glyphEdits).flatMap(([n, { drawing, retouch }]) => (drawing || retouch ? [[n, { drawing, retouch }]] : []))),
+  extra: p.extra ?? [],
+  blank: p.blank ?? null,
+})
+/** Whether going from one state to the other changes any of it. */
+export const redraws = (from: Project, to: Project) => !isDeepStrictEqual(drawnIn(from), drawnIn(to))
 
 const specOf = new Map(PARAM_SPECS.map((s) => [s.key, s]))
 

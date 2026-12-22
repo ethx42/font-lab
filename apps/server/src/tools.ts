@@ -55,15 +55,15 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   return { png: await renderPng(p, { text, size: o.size ?? (rows.length > 1 ? 80 : 96), rows, maxWidth: o.maxWidth }), missing: missingIn(p, text) }
 }
 
-/** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws or adds letters always does. */
+/** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws, adds or takes away letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
-  if (ctx.mode === 'auto' && !draws(patch)) {
-    const p = await ctx.lab.store.applyProposalPatch(ctx.projectId, patch, { author: ctx.author, message: title })
+  const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : null
+  if (p) {
     return { text: `Applied as rev ${p.rev} (auto mode): ${title}`, data: { rev: p.rev } }
   }
   const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
   return {
-    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': drawings are always proposals, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
+    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
     data: { proposalId: prop.id },
   }
 }
@@ -230,8 +230,7 @@ const impl: Impl = {
       const { retouch, ...rest } = edit, patch: GlyphEditPatch = { ...(rest as engine.GlyphEdit), retouch: retouch && retouchFrom(p, glyph, retouch.moves) }
       return proposeDrawn(ctx, p, glyph, { glyphEdits: { [glyph]: patch } }, label, rationale)
     }
-    // clearing the deltas of a letter the designer drew leaves the drawing
-    const shaped = own?.drawing || own?.retouch, res = await commit(ctx, label, rationale, { glyphEdits: { [glyph]: edit || !shaped ? (edit as engine.GlyphEdit | null) : {} } })
+    const shaped = own?.drawing || own?.retouch, res = await commit(ctx, label, rationale, { glyphEdits: { [glyph]: edit as engine.GlyphEdit | null } })
     const params = defaultMaster(p).params as Params
     const idle = [
       ...Object.keys(edit?.paramDeltas ?? {}).filter((k) => own?.drawing?.kind === 'outline' || !paramApplies(p.library, params, k as keyof Params)).map((k) => `paramDeltas.${k}`),

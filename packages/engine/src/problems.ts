@@ -1,8 +1,8 @@
-import { type Drawing, type Frame, MAX_PATH, type Retouch, contourPoints, drawingProblem, parsePath, pathContours } from './drawing'
+import { type Drawing, type Frame, MAX_PATH, type Retouch, contourPoints, drawingProblem, parsePath, pathContours, signature } from './drawing'
 import { glyphCodepoints } from './glyphs/types'
 import { OWN_NAME } from './own-glyphs'
 import { PARAM_SPECS, type Params } from './params'
-import { type GlyphEdit, type Project, glyphDefs, masterParams } from './project'
+import { DOTLESS, type GlyphEdit, type Project, buildMaster, glyphDefs, masterParams } from './project'
 
 /** Lowest and highest a value may be. */
 export type Range = readonly [number, number]
@@ -79,6 +79,14 @@ const drawnProblem = (dr: Drawing, masters: string[]): string | null => {
 const retouchProblem = ({ sig, moves }: Retouch) =>
   sig.length > L.signature ? 'too many points to retouch' : moves.length > L.moves ? `more than ${L.moves} moved points` : first(moves, ([, , dx, dy]) => off('a moved point', dx, L.coord) ?? off('a moved point', dy, L.coord))
 
+/** The dotless i and j take the contours of the drawn letter: when it keeps one structure, so must they. */
+const dotlessProblem = (p: Project, name: string): string | null => {
+  const only = new Set([name, ...Object.keys(DOTLESS).filter((n) => DOTLESS[n] === name && !p.glyphEdits[n]?.drawing)])
+  if (only.size < 2) return null
+  const built = p.masters.map((m) => new Map(buildMaster(p, m, only).map((g) => [g.name, signature(g.contours)]))), odd = [...built[0].keys()].filter((n) => built.some((b) => b.get(n) !== built[0].get(n)))
+  return odd.length && !odd.includes(name) ? `"${odd[0]}", which takes its drawing, comes out with a different structure on some master` : null
+}
+
 /** Why one letter cannot be stored as it is edited; null when it can. Cheap: it reads only that letter, and paths are parsed once. */
 export const letterProblem = (p: Project, name: string): string | null => {
   const e = p.glyphEdits[name]
@@ -87,6 +95,7 @@ export const letterProblem = (p: Project, name: string): string | null => {
     ?? (e.lsb === undefined ? null : off('lsb', e.lsb, L.side)) ?? (e.rsb === undefined ? null : off('rsb', e.rsb, L.side))
     ?? ((e.nudges?.length ?? 0) > L.nudges ? `more than ${L.nudges} moved nodes` : first(e.nudges ?? [], (n) => off('a moved node', n.dx, L.side) ?? off('a moved node', n.dy, L.side)))
     ?? (e.paramDeltas ? first(p.masters, (m) => { const why = deltasProblem(masterParams(m), e.paramDeltas); return why && `${why} on master "${m.id}"` }) : null)
+    ?? (e.drawing ? dotlessProblem(p, name) : null)
 }
 
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
@@ -104,7 +113,8 @@ export const projectProblem = (p: Project): string | null => {
   const library = glyphDefs(p.charset, p.library), own = new Set(library.map((d) => d.name)), taken = new Map(library.flatMap((d) => glyphCodepoints(d).map((u) => [u, d.name] as const)))
   return first(p.extra, (o) => {
     if (!OWN_NAME.test(o.name)) return `own glyph "${o.name.slice(0, 40)}": use a name like a.ss01, f_i or a.sc`
-    if (o.unicode === undefined || own.has(o.name)) return null
+    if (own.has(o.name)) return `own glyph "${o.name}" is already in this typeface: draw that one, or give yours another name`
+    if (o.unicode === undefined) return null
     if (taken.has(o.unicode)) return `own glyph "${o.name}": "${String.fromCodePoint(o.unicode)}" already belongs to "${taken.get(o.unicode)}"`
     taken.set(o.unicode, o.name)
     return null

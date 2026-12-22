@@ -207,7 +207,7 @@ export const TOOL_SPECS = {
     gated: true,
   },
   set_glyph_edit: {
-    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing. With "retouch", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal.',
+    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing and its retouch, also with null. With "retouch", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal.',
     input: z.object({
       glyph: z.string().describe('Glyph name, e.g. "a"'),
       edit: GlyphEditSchema.extend({ retouch: z.object({ moves: Moves.min(1).describe('[contour, point, dx, dy], with the indices of get_outline') }).nullable().optional().describe('Move outline points from where they are; null removes the retouch') }).nullable(),
@@ -281,7 +281,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   restore: {
-    description: 'Restore a previous revision (creates a new revision with that content).',
+    description: 'Restore a previous revision (creates a new revision with that content). If it changes drawn letters it is always a proposal, also in auto mode.',
     input: z.object({ rev: z.int().min(0), ...why }),
     mutating: true,
   },

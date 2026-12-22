@@ -200,11 +200,11 @@ const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): Stroke[] => {
     return { p: f(p), ...(s.ws?.[i] !== undefined && s.ws[i] !== 1 && { ws: s.ws[i] }), ...(corner && { corner }) }
   })
   const sk: SkSeg[] = list.map((g) => (g.kind === 'L' ? { kind: 'L' } : { kind: 'C', c1: f(g.c1), c2: f(g.c2) }))
-  if (closed) return [{ nodes, segs: sk, closed: true }]
+  if (closed) return [{ nodes, segs: sk, closed: true, turn: contourArea(list) > 0 ? 1 : -1 }]
   const [from, to] = s.ends ?? ['auto', 'auto'], tail = nodes[nodes.length - 1].p
   const cap = (e: StrokeEnd, d: Pt): Cap => (e === 'round' ? { kind: 'round' } : e === 'flat' ? c.flat() : e === 'auto' ? c.term(d.x, d.y) : c.flat(0))
   const serif = (e: StrokeEnd, p: Pt, out: Pt) => (e.startsWith('serif') ? slab(c, p.x, p.y, out.y < 0 ? 'b' : 't', e === 'serif-l' ? 'l' : e === 'serif-r' ? 'r' : 'both') : [])
-  return [{ nodes, segs: sk, start: cap(from, dirs[0].a), end: cap(to, dirs[n - 1].b) }, ...serif(from, nodes[0].p, { x: -dirs[0].a.x, y: -dirs[0].a.y }), ...serif(to, tail, dirs[n - 1].b)]
+  return [{ nodes, segs: sk, turn: 1, start: cap(from, dirs[0].a), end: cap(to, dirs[n - 1].b) }, ...serif(from, nodes[0].p, { x: -dirs[0].a.x, y: -dirs[0].a.y }), ...serif(to, tail, dirs[n - 1].b)]
 }
 
 const strokesDraw = (dr: Extract<Drawing, { kind: 'strokes' }>) => (c: Ctx): Drawn => {

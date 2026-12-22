@@ -196,13 +196,18 @@ def fix_unhinted(font: TTFont) -> None:
     maxp.maxZones = max(getattr(maxp, "maxZones", 1), 1)
 
 
+def _ref(name: str) -> str:
+    """A glyph in feature code: the backslash tells names like `by` or `mark` from the language's own words."""
+    return name if name.startswith("@") else f"\\{name}"
+
+
 def _features(ir: dict, master: dict) -> str:
     kerning = master.get("kerning") or []
     parts = []
     if kerning:
         classes = ir.get("kernClasses", {})
-        cls = "\n".join(f"@{n} = [{' '.join(gs)}];" for n, gs in classes.items())
-        pairs = "\n".join(f"  pos {a} {b} {int(round(v))};" for a, b, v in kerning)  # zeros kept: exceptions + shared pair set across masters
+        cls = "\n".join(f"@{n} = [{' '.join(map(_ref, gs))}];" for n, gs in classes.items())
+        pairs = "\n".join(f"  pos {_ref(a)} {_ref(b)} {int(round(v))};" for a, b, v in kerning)  # zeros kept: exceptions + shared pair set across masters
         parts.append(f"{cls}\nfeature kern {{\n{pairs}\n}} kern;")
     if ir.get("features"):
         parts.append(ir["features"])
