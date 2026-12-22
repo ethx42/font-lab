@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # a new push replaces the run of its pull request; a merge never cancels the check of the previous one
+  # a new push replaces the run of its pull request; each merge has its own group, since a group also drops the older of two waiting runs
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

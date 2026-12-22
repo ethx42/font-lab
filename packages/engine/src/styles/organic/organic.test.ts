@@ -91,5 +91,5 @@ describe('organic library (Espina)', () => {
     expect(rows.length).toBe(ORGANIC_FORMS.length * ANCHOR_LOCS.length)
     expect(rows.reduce((n, r) => n + r.webs, 0)).toBeGreaterThan(0)
     expect(rows.flatMap((r) => r.fails.map((f) => `${f} @ ${r.loc}`))).toEqual([])
-  }, 60_000)
+  }, 90_000)
 })

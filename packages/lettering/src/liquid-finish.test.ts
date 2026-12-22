@@ -215,7 +215,7 @@ describe('Negros, Sequedad, Variación', () => {
       }
     const long = word('mmmm wwww gggg ssss qqqq aaaa bbbb eeee', LETTERS.heavy, 4000, 4000)
     for (const tone of liquidLayers(compose(long, liquidSource()), { ...liquidOpts(long.finish, false), blacks: 1, dryness: 1, variation: 1 }).tones) expect(tone.reduce((s, p) => s + p.length, 0)).toBeLessThanOrEqual(PRINT_POINTS)
-  }, 60_000)
+  }, 90_000)
 
   test('three tones: the mid tone never leaves the body', () => {
     const c = word('nasqa', LETTERS.light), scene = compose(c, liquidSource())

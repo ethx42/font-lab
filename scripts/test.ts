@@ -50,7 +50,7 @@ const run = async (file: string, i: number) => {
   const code = await proc.exited
   closeSync(fd)
   const text = await Bun.file(log).text()
-  // one literal pattern: on Windows, Bun 1.3.10 starts returning a stale match from `new RegExp` built per call
+  // one literal pattern: with `new RegExp` built per call, Bun 1.3.10 on Windows gave the count of another file from the 27th on
   const counts = Object.fromEntries([...text.matchAll(/^ *(\d+) (pass|fail|skip|todo)\r?$/gm)].map(([, n, what]) => [what, Number(n)]))
   const { pass = 0, fail = 0, skip = 0, todo = 0 } = counts
   const ran = text.match(/^Ran (\d+) tests? across (\d+) files?\./m)
