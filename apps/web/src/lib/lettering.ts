@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
-import { openProject } from './persistence'
+import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
@@ -162,6 +162,8 @@ export const switchProject = async (id: string) => {
   try {
     if (useStore.getState().project.id === id) return true
     if (!(await leavePiece())) return false
+    // an edit of the last second is not saved yet
+    if (!isGone(useStore.getState().project.id)) await settle()
     await openProject(id)
     return true
   } catch (e) {
@@ -236,7 +238,7 @@ const sameContent = (a: Composition, b: Composition) => {
 export const saveLettering = async (attempt = 1) => {
   clearTimeout(retry)
   const s = L.getState()
-  if (!s.comp || !s.projectId || s.saving || !online() || useStore.getState().readOnly) return
+  if (!s.comp || !s.projectId || s.saving || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
   const sent = s.comp
   L.setState({ saving: true })
   const done = (rev: number) => {

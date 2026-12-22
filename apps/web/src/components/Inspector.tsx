@@ -1,8 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
-import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
+import { memo, useCallback, useMemo, useState } from 'react'
+import { INTENTS, PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type Intent, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
+import { gradeOf } from '../lib/letter'
+import { DrawingNotes } from './DrawingNotes'
+import { DrawnMargins, SelectionFields } from './LetterFields'
 import { ParamRow, fmtNum } from './ParamRow'
 import * as Ic from './Icons'
 
@@ -31,12 +34,21 @@ export const Group = ({ title, children, defaultOpen = true, count }: { title: s
   )
 }
 
+/** The knobs that still reach a letter with an outline of its own. */
+const REACHES = new Set<keyof Params>(['slant', 'spacing'])
+
+type Knobs = Pick<Project, 'masters' | 'axes' | 'library'>
+/** Dragging points changes the project on every frame, never its masters: the knobs stay as they are. */
 const MasterParams = () => {
-  const project = useStore((s) => s.project)
+  const masters = useStore((s) => s.project.masters), axes = useStore((s) => s.project.axes), library = useStore((s) => s.project.library), view = useViewProject()
+  const project = useMemo((): Knobs => ({ masters, axes, library }), [masters, axes, library])
+  const drawn = useStore((s) => (s.mode === 'glyph' && s.project.glyphEdits[s.glyph]?.drawing?.kind === 'outline' ? s.glyph : null))
+  return <KnobRows project={project as Project} viewMasters={view.masters} drawn={drawn} />
+}
+const KnobRows = memo(function KnobRows({ project, viewMasters, drawn }: { project: Project; viewMasters: Project['masters']; drawn: string | null }) {
   const baseline = useStore((s) => s.baseline)
   const target = useStore((s) => s.target)
-  const viewP = useViewProject()
-  const previewing = viewP !== project
+  const previewing = viewMasters !== project.masters, viewP = previewing ? { ...project, masters: viewMasters } : project
   const setParam = useStore((s) => s.setParam)
   const endGesture = useStore((s) => s.endGesture)
   const resetParam = useStore((s) => s.resetParam)
@@ -45,13 +57,14 @@ const MasterParams = () => {
   const na = (k: keyof Params) => paramInapplicable(project.library, defaultMaster(project).params, k)
   return (
     <>
+      {drawn && <div className="insp-note idle-note">A «{drawn}» solo le llegan <b>Inclinación</b> y <b>Espaciado</b>: tiene contorno propio. Las demás perillas cambian el resto de la fuente.</div>}
       {GROUPS.map((g) => {
         const specs = PARAM_SPECS.filter((s) => s.group === g && libraryReads(project.library, s.key))
         if (!specs.length) return null
         const changed = specs.filter((s) => masterValue(project, target, s.key) !== masterValue(baseline, target, s.key)).length
         return (
           <Group key={g} title={g} count={changed ? `${changed} modificado${changed > 1 ? 's' : ''}` : undefined}>
-            {specs.map((s) => {
+            {specs.map((s) => <div key={s.key} className={drawn && !REACHES.has(s.key) ? 'idle' : undefined}>{((s: ParamSpec) => {
               const v = masterValue(project, target, s.key)
               const b = masterValue(baseline, target, s.key)
               if (s.options) {
@@ -94,19 +107,19 @@ const MasterParams = () => {
                   inactive={na(s.key)}
                 />
               )
-            })}
+            })(s)}</div>)}
           </Group>
         )
       })}
     </>
   )
-}
+})
 
 const GlyphSection = () => {
   const glyph = useStore((s) => s.glyph)
   const edit = useStore((s) => s.project.glyphEdits[glyph])
   const library = useStore((s) => s.project.library)
-  const def = glyphDef(glyph, library)
+  const def = useStore((s) => glyphDef(glyph, s.project)), grade = gradeOf(edit), drawn = grade === 'contorno' || grade === 'trazo'
   const baseEdit = useStore((s) => (def?.base ? s.project.glyphEdits[def.base] : undefined))
   const setGlyphEdit = useStore((s) => s.setGlyphEdit)
   const endGesture = useStore((s) => s.endGesture)
@@ -114,12 +127,15 @@ const GlyphSection = () => {
   const commit = () => endGesture(useStore.getState().lastLabel || `Editar ${glyph}`)
   const deltas = (edit?.paramDeltas ?? {}) as Record<string, number>
   const family = useStore((s) => defaultMaster(s.project).params)
-  const available = NUMERIC_PARAMS.filter((k) => !(k in deltas) && paramApplies(library, family, k))
-  const count = (edit?.lsb ? 1 : 0) + (edit?.rsb ? 1 : 0) + Object.keys(deltas).length + (edit?.nudges?.length ?? 0)
+  const available = NUMERIC_PARAMS.filter((k) => !(k in deltas) && paramApplies(library, family, k) && (grade !== 'contorno' || REACHES.has(k)))
+  const count = (!drawn && edit?.lsb ? 1 : 0) + (!drawn && edit?.rsb ? 1 : 0) + Object.keys(deltas).length + (drawn ? 0 : edit?.nudges?.length ?? 0)
   return (
-    <Group title={`Glifo ${glyph}`} count={count ? `${count} ajuste${count > 1 ? 's' : ''}` : 'sin ajustes'}>
-      {def?.base && <div className="insp-note" style={{ padding: '0 12px 6px' }}>Compuesto de <b>{def.base}</b>: hereda su contorno{baseEdit ? ' y sus ajustes' : ''}. Los márgenes son propios.</div>}
-      {(['lsb', 'rsb'] as const).map((k) => (
+    <Group title={`Glifo ${glyph}`} count={[grade !== 'perillas' && { retoque: 'retoque', trazo: 'trazo propio', contorno: 'contorno propio' }[grade], count ? `${count} ajuste${count > 1 ? 's' : ''}` : grade === 'perillas' && 'sin ajustes'].filter(Boolean).join(' · ')}>
+      <SelectionFields />
+      {drawn && <DrawnMargins name={glyph} />}
+      {grade !== 'perillas' && <DrawingNotes name={glyph} />}
+      {def?.base && !edit?.drawing && <div className="insp-note" style={{ padding: '0 12px 6px' }}>Compuesto de <b>{def.base}</b>: hereda su contorno{baseEdit ? ' y sus ajustes' : ''}. Los márgenes son propios.</div>}
+      {!drawn && (['lsb', 'rsb'] as const).map((k) => (
         <ParamRow
           key={k}
           id={`g-${k}`}
@@ -161,6 +177,7 @@ const GlyphSection = () => {
               return { ...e, paramDeltas: pd as Partial<Record<NumericParam, number>> }
             }, `${glyph}: quitar Δ ${s.label}`)}
             resetTitle="Quitar este ajuste"
+            inactive={grade === 'contorno' && !REACHES.has(k as keyof Params) ? 'No llega a un contorno propio.' : undefined}
           />
         )
       })}
@@ -176,7 +193,7 @@ const GlyphSection = () => {
           ))}
         </select>
       </div>
-      {!!edit?.nudges?.length && (
+      {!drawn && !!edit?.nudges?.length && (
         <div className="prow" style={{ gridTemplateColumns: '1fr auto' }}>
           <span className="plabel"><span className="dot cyan" />{edit.nudges.length} nodo{edit.nudges.length > 1 ? 's' : ''} movido{edit.nudges.length > 1 ? 's' : ''}</span>
           <button className="btn sm" onClick={() => setGlyphEdit(glyph, (e) => ({ ...e, nudges: [] }), `${glyph}: restablecer nodos`)}>Restablecer nodos</button>
@@ -195,14 +212,14 @@ const GlyphSection = () => {
       </div>
       {count > 0 && (
         <div style={{ padding: '2px 12px 6px' }}>
-          <button className="btn sm ghost" onClick={() => setGlyphEdit(glyph, () => ({}), `${glyph}: quitar todos los ajustes`)}>Quitar todos los ajustes de {glyph}</button>
+          <button className="btn sm ghost" onClick={() => setGlyphEdit(glyph, ({ drawing, retouch, note, ...e }) => ({ drawing, retouch, note, ...(drawn && { lsb: e.lsb, rsb: e.rsb, nudges: e.nudges }) }), `${glyph}: quitar todos los ajustes`)}>Quitar todos los ajustes de {glyph}</button>
         </div>
       )}
     </Group>
   )
 }
 
-const KerningSection = () => {
+const KerningSection = memo(function KerningSection() {
   const k = useStore((s) => s.project.kerning)
   const edit = useStore((s) => s.edit)
   const endGesture = useStore((s) => s.endGesture)
@@ -225,18 +242,38 @@ const KerningSection = () => {
       )}
     </Group>
   )
-}
+})
 
 const META: { key: keyof Project['meta']; label: string }[] = [
   { key: 'family', label: 'Familia' }, { key: 'designer', label: 'Diseño' }, { key: 'vendor', label: 'Vendor ID' }, { key: 'version', label: 'Versión' },
   { key: 'license', label: 'Licencia' }, { key: 'licenseUrl', label: 'URL de licencia' }, { key: 'description', label: 'Descripción' },
 ]
 
-const MetaSection = () => {
+const INTENT: Record<Intent, [string, string]> = {
+  texto: ['Texto', 'Para leer seguido: se revisa que las letras se distingan y que no falten caracteres.'],
+  titular: ['Titulares', 'Para verse grande, en pocas palabras.'],
+  experimental: ['Experimental', 'Sin exigirle que se lea: hay menos avisos sobre cómo se parecen las letras entre sí.'],
+}
+/** What the typeface is for: it decides how strict the lab's remarks are. */
+const IntentRow = () => {
+  const intent = useStore((s) => s.project.brief.intent), edit = useStore((s) => s.edit)
+  return (
+    <div className="prow" style={{ gridTemplateColumns: 'minmax(0, 1fr)', rowGap: 4 }}>
+      <span className="plabel" id="intent">Para qué es</span>
+      <div className="seg" role="group" aria-labelledby="intent">
+        {INTENTS.map((k) => <button key={k} style={{ flex: 1 }} aria-pressed={intent === k} title={INTENT[k][1]} onClick={() => intent !== k && edit(`Para qué es: ${INTENT[k][0]}`, (p) => ({ ...p, brief: { ...p.brief, intent: k } }))}>{INTENT[k][0]}</button>)}
+      </div>
+      <div className="insp-note">{intent ? INTENT[intent][1] : 'Elige para qué la dibujas y el laboratorio ajusta sus avisos.'}</div>
+    </div>
+  )
+}
+
+const MetaSection = memo(function MetaSection() {
   const meta = useStore((s) => s.project.meta)
   const edit = useStore((s) => s.edit)
   return (
     <Group title="Familia y metadatos" defaultOpen={false}>
+      <IntentRow />
       {META.map((m) => (
         <div className="prow" key={m.key} style={{ gridTemplateColumns: '96px 1fr' }}>
           <label className="plabel" htmlFor={`meta-${m.key}`}>{m.label}</label>
@@ -252,7 +289,7 @@ const MetaSection = () => {
       ))}
     </Group>
   )
-}
+})
 
 export const Inspector = () => {
   const masters = useStore((s) => s.project.masters)

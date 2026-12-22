@@ -1,8 +1,8 @@
 import '@lab/lettering/src/libraries'
 import {
-  GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, withNudges, kernFor, glyphDefs, paramsAt, contoursToSvgPath,
-  sideBearing, expandStroke, bounds, skewX, glyphCodepoints,
-  type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke,
+  GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, projectDef, allDefs, isIn, kernFor, paramsAt, contoursToSvgPath,
+  sideBearing, contoursOf, bounds, skewX, glyphCodepoints,
+  type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke, type Box, type Drawn,
 } from '@lab/engine'
 
 /** `ink`: set on glyphs a worker built, whose contours are only rebuilt when read (see `hasInk`) */
@@ -11,16 +11,68 @@ export type RGlyph = Glyph & { d: string; ink?: boolean }
 /** Whether a glyph has contours, without rebuilding a worker-built glyph's contours to find out. */
 export const hasInk = (g: RGlyph | null | undefined) => !!g && (g.ink ?? g.contours.length > 0)
 
-export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|') + (p.species ? JSON.stringify(p.species) : '')
+const MIX = '~mix'
+const mixKey = (p: Params) => (p.mix ? MIX + Object.entries(p.mix).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, w]) => `${id}:${w}`).join() : '')
+/** Params as text, the masters' mix last: only outlines drawn per master depend on it. */
+export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|') + (p.species ? JSON.stringify(p.species) : '') + mixKey(p)
+const knobsKey = (pkey: string) => { const i = pkey.lastIndexOf(MIX); return i < 0 ? pkey : pkey.slice(0, i) }
 
-const defMaps = new Map<string, Map<string, GlyphDef>>()
-/** Def by name in the project's library: deco/elastic reuse sans names with their own drawings and categories (charset only filters sans). */
-export const glyphDef = (name: string, library: Project['library']): GlyphDef | undefined => {
-  const k = `${library ?? 'sans'}:${GLYPHS.length}`
-  let m = defMaps.get(k)
-  if (!m) defMaps.set(k, (m = new Map((library && library !== 'sans' ? glyphDefs('latin-core', library) : GLYPHS).map((d) => [d.name, d]))))
-  return m.get(name)
+/** 53-bit content hash (cyrb53): the same text gives the same key here and in a worker. */
+const digest = (s: string) => {
+  let a = 0xdeadbeef, b = 0x41c6ce57
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    a = Math.imul(a ^ c, 2654435761)
+    b = Math.imul(b ^ c, 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return `${s.length.toString(36)}.${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`
 }
+/** One value per object, computed the first time it is asked for: edits and projects are never mutated. */
+const once = <K extends object, V>(f: (k: K) => V) => {
+  const seen = new WeakMap<K, V>()
+  return (k: K): V => {
+    let v = seen.get(k)
+    if (v === undefined) seen.set(k, (v = f(k)))
+    return v
+  }
+}
+
+/** What an edit changes in the drawing, as a short key (its note does not count). */
+export const editKey = once(({ note: _, ...e }: GlyphEdit) => { const s = JSON.stringify(e); return s === '{}' ? '' : s.length > 80 ? digest(s) : s })
+const editsKey = once((ge: Project['glyphEdits']) => digest(Object.entries(ge).map(([n, e]) => `${n}=${editKey(e)}`).join('|')))
+/** Which glyphs the font has: the designer's own and, on an empty canvas, the ones kept. */
+const setKey = once((o: NonNullable<Project['extra']> | NonNullable<Project['blank']>) => JSON.stringify(o))
+
+export type GlyphSet = { defs: Map<string, GlyphDef>; names: string[]; cmap: Map<string, string>; has: Set<string> }
+const libSets = new Map<string, GlyphDef[]>()
+const defsFor = (p: Project) => {
+  const k = `${p.charset}:${p.library ?? 'sans'}:${GLYPHS.length}:${p.extra ? setKey(p.extra) : ''}`
+  let d = libSets.get(k)
+  if (!d) {
+    if (libSets.size > 40) libSets.clear()
+    libSets.set(k, (d = allDefs(p)))
+  }
+  return d
+}
+const byName = once((ds: GlyphDef[]) => new Map(ds.map((d) => [d.name, d])))
+const namesOf = once((ds: GlyphDef[]) => ds.map((d) => d.name))
+const fullMap = once((ds: GlyphDef[]) => new Map(ds.flatMap((d) => glyphCodepoints(d).map((u) => [String.fromCodePoint(u), d.name] as const))))
+const presentOf = once((p: Project): Pick<GlyphSet, 'cmap' | 'has'> => {
+  const ds = defsFor(p)
+  if (!p.blank && !p.extra?.length) return { has: new Set(namesOf(ds)), cmap: fullMap(ds) }
+  const has = new Set(ds.filter((d) => isIn(p, d)).map((d) => d.name))
+  return { has, cmap: new Map([...fullMap(ds)].filter(([, n]) => has.has(n))) }
+})
+const everyGlyph = once((ds: GlyphDef[]) => ({ has: new Set(namesOf(ds)), cmap: fullMap(ds) }))
+/** The glyphs of a project: every def it may hold, and which ones its font has (`has`, `cmap`). */
+export const glyphSet = (p: Project): GlyphSet => {
+  const ds = defsFor(p), here = p.blank || p.extra?.length ? presentOf(p) : everyGlyph(ds)
+  return { defs: byName(ds), names: namesOf(ds), ...here }
+}
+/** Def by name in the project: its library's (deco/elastic reuse sans names with their own drawings) or the designer's own. */
+export const glyphDef = (name: string, p: Project): GlyphDef | undefined => byName(defsFor(p)).get(name)
 
 const ctxCache = new Map<string, Ctx>()
 const ctxFor = (params: Params, pkey: string) => {
@@ -68,14 +120,18 @@ const remember = (key: string, g: RGlyph | null) => {
 }
 const failed = new Set<string>()
 
+const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
+/** The glyphs whose edits reach the drawing of `def`: itself, its base, and the i or j either takes its body from. */
+const sources = (def: GlyphDef) => [def.name, DOTLESS[def.name], def.base, DOTLESS[def.base ?? '']]
 const glyphKey = (p: Project, pkey: string, def: GlyphDef) => {
-  const e = outlineEdit(p, def)
-  const own = p.glyphEdits[def.name]
-  return `${p.library ?? 'sans'}#${pkey}#${def.name}#${e ? JSON.stringify(e) : ''}#${own && own !== e ? JSON.stringify(own) : ''}`
+  const es = sources(def).map((n) => (n ? p.glyphEdits[n] : undefined)), own = p.extra?.find((o) => o.name === def.name)
+  // only an outline reads the masters' mix: the rest of the font keeps its keys when the first one is drawn
+  const params = es.some((e) => e?.drawing?.kind === 'outline') ? pkey : knobsKey(pkey)
+  return `${p.library ?? 'sans'}#${params}#${def.name}${own ? `:${own.unicode}:${own.category}` : ''}#${es.map((e) => (e ? editKey(e) : '')).join('#')}`
 }
 
 export const buildOne = (p: Project, params: Params, pkey: string, name: string): RGlyph | null => {
-  const def = glyphDef(name, p.library)
+  const def = glyphDef(name, p)
   if (!def) return null
   const key = glyphKey(p, pkey, def)
   const hit = cached(key)
@@ -92,7 +148,7 @@ const buildFresh = (p: Project, params: Params, pkey: string, def: GlyphDef): RG
   let out: RGlyph | null = null
   try {
     const ctx = e?.paramDeltas ? resolve(applyDeltas(params, e.paramDeltas)) : ctxFor(params, pkey)
-    const g = buildGlyph(withNudges(def, e?.nudges), ctx, { lsbDelta: own?.lsb, rsbDelta: own?.rsb })
+    const g = buildGlyph(projectDef(p, def, params.mix), ctx, { lsbDelta: own?.lsb, rsbDelta: own?.rsb })
     out = { ...g, d: contoursToSvgPath(g.contours) }
   } catch (err) {
     if (!failed.has(name)) console.warn(`[font-lab] glyph ${name} failed to build`, err)
@@ -101,59 +157,62 @@ const buildFresh = (p: Project, params: Params, pkey: string, def: GlyphDef): RG
   return out
 }
 
+/** The project with `name` as the knobs draw it: no drawing or retouch of its own, nor of the letters it takes from. */
+export const knobsProject = (p: Project, name: string): Project => {
+  const def = glyphDef(name, p), touched = def ? sources(def).filter((n): n is string => !!n && !!(p.glyphEdits[n]?.drawing || p.glyphEdits[n]?.retouch)) : []
+  if (!touched.length) return p.blank ? { ...p, blank: undefined } : p
+  const plain = touched.map((n) => { const { drawing: _, retouch: __, ...e } = p.glyphEdits[n]; return [n, e] as const })
+  return { ...p, blank: undefined, glyphEdits: { ...p.glyphEdits, ...Object.fromEntries(plain) } }
+}
+
 export type FontView = {
   id: string
   project: Project
   params: Params
   pkey: string
+  /** null also when the font does not have it (an empty canvas) */
   glyph: (name: string) => RGlyph | null
+  /** the glyph as the knobs draw it, in the font or not: the guide to draw over */
+  guide: (name: string) => RGlyph | null
+  has: (name: string) => boolean
   /** true when `glyph(name)` costs nothing: already built for these params */
   built: (name: string) => boolean
-  /** char → glyph name for the project's charset */
+  /** char → glyph name, for the glyphs the font has */
   cmap: Map<string, string>
+  /** every glyph the project may hold, in the font or not */
   names: string[]
   kern: (left: string, right: string) => number
   metrics: { asc: number; desc: number; xh: number; cap: number }
 }
 
-const cmapCache = new Map<string, { cmap: Map<string, string>; names: string[] }>()
-const cmapFor = (charset: Project['charset'], library: Project['library'] = 'sans') => {
-  const k = `${charset}:${library}:${GLYPHS.length}`
-  let c = cmapCache.get(k)
-  if (!c) {
-    const ds = glyphDefs(charset, library)
-    c = { cmap: new Map(ds.flatMap((d) => glyphCodepoints(d).map((u) => [String.fromCodePoint(u), d.name] as const))), names: ds.map((d) => d.name) }
-    cmapCache.set(k, c)
-  }
-  return c
-}
-
 type KernTable = { map: Map<string, number>; kr: Map<string, string>; kl: Map<string, string> }
 const kernCache = new Map<string, KernTable>()
-let lastKern: { editsKey: string; table: KernTable } | null = null
-/** While a slider is being dragged we reuse the last kerning table instead of recomputing auto-kerning on every frame. */
+/** The last table each kind of font drew with. */
+const lastKern = new Map<string, KernTable>()
+/** While a gesture lasts, text keeps the last kerning table: auto kerning takes the whole font, and no frame waits for it. */
 export const dragState = { active: false }
 
-const kernEdits = (p: Project) => `${p.library ?? 'sans'}|${p.charset}|${p.kerning.auto}|${p.kerning.strength}|${JSON.stringify(p.glyphEdits)}`
+const kernFamily = (p: Project) => `${p.id}|${p.library ?? 'sans'}|${p.charset}|${p.kerning.auto}|${p.kerning.strength}`
+const kernEdits = once((p: Project) => `${kernFamily(p)}|${p.extra ? setKey(p.extra) : ''}|${p.blank ? setKey(p.blank) : ''}|${editsKey(p.glyphEdits)}`)
 const kernKey = (p: Project, pkey: string) => `${pkey}|${kernEdits(p)}`
+/** Identity of everything the project's font is compiled from, at no cost once asked: safe in a store selector. */
+export const shapeKey = once(({ rev: _rev, updatedAt: _at, brief: _brief, glyphEdits, masters, ...rest }: Project) => digest(JSON.stringify([masters, rest, editsKey(glyphEdits)])))
 const keepKern = (key: string, table: KernTable) => {
   if (kernCache.size > 60) kernCache.delete(kernCache.keys().next().value!)
   kernCache.set(key, table)
 }
 
 const kernTable = (p: Project, params: Params, pkey: string, view: FontView): KernTable => {
-  const editsKey = kernEdits(p)
-  const key = `${pkey}|${editsKey}`
-  const hit = kernCache.get(key)
-  if (hit) return hit
-  if (dragState.active && lastKern?.editsKey === editsKey) return lastKern.table
-  const ds = glyphDefs(p.charset, p.library)
+  const key = kernKey(p, pkey), family = `${view.id}|${kernFamily(p)}`
+  const hit = kernCache.get(key) ?? (dragState.active ? lastKern.get(family) : undefined)
+  if (hit) return lastKern.set(family, hit), hit
+  const ds = [...glyphSet(p).defs.values()].filter((d) => view.has(d.name))
   const kr = new Map(ds.filter((d) => d.kr).map((d) => [d.name, d.kr!]))
   const kl = new Map(ds.filter((d) => d.kl).map((d) => [d.name, d.kl!]))
   let map = new Map<string, number>()
   // without auto kerning (and manual pairs applied by the view) the table is empty: never build the whole font for it
   if (p.kerning.auto) try {
-    const glyphs = view.names.map((n) => view.glyph(n)).filter((g): g is RGlyph => !!g)
+    const glyphs = ds.map((d) => view.glyph(d.name)).filter((g): g is RGlyph => !!g)
     const pairs = kernFor({ ...p, kerning: { ...p.kerning, manual: {} } }, glyphs, params)
     map = new Map(pairs.map((k) => [`${k.left} ${k.right}`, k.value]))
   } catch (err) {
@@ -161,7 +220,8 @@ const kernTable = (p: Project, params: Params, pkey: string, view: FontView): Ke
   }
   const table = { map, kr, kl }
   keepKern(key, table)
-  lastKern = { editsKey, table }
+  if (lastKern.size > 40) lastKern.clear()
+  lastKern.set(family, table)
   return table
 }
 
@@ -174,7 +234,7 @@ export const autoKernValue = (t: KernTable, l: string, r: string) => {
 
 export const makeFont = (id: string, p: Project, params: Params): FontView => {
   const pkey = paramsKey(params)
-  const { cmap, names } = cmapFor(p.charset, p.library)
+  const { cmap, names, has } = glyphSet(p)
   let table: KernTable | null = null
   const memo = new Map<string, RGlyph | null>()
   const kmemo = new Map<string, number>()
@@ -187,12 +247,14 @@ export const makeFont = (id: string, p: Project, params: Params): FontView => {
     names,
     glyph: (n) => {
       let g = memo.get(n)
-      if (g === undefined) memo.set(n, (g = buildOne(p, params, pkey, n)))
+      if (g === undefined) memo.set(n, (g = has.has(n) ? buildOne(p, params, pkey, n) : null))
       return g
     },
+    guide: (n) => buildOne(knobsProject(p, n), params, pkey, n),
+    has: (n) => has.has(n),
     built: (n) => {
-      const def = glyphDef(n, p.library)
-      return memo.has(n) || !def || glyphCache.has(glyphKey(p, pkey, def))
+      const def = glyphDef(n, p)
+      return memo.has(n) || !has.has(n) || !def || glyphCache.has(glyphKey(p, pkey, def))
     },
     kern: (l, r) => {
       const k = `${l} ${r}`
@@ -226,7 +288,7 @@ export const warmKey = (font: FontView, text: string) => `${kernKey(font.project
 export const warmData = (p: Project, params: Params, text: string): Warm => {
   const f = makeFont('warm', p, params)
   const glyphs = glyphNamesIn(f, text).flatMap((n): Warm['glyphs'] => {
-    const def = glyphDef(n, p.library)
+    const def = glyphDef(n, p)
     const g = f.glyph(n)
     if (!def) return []
     if (!g) return [[glyphKey(p, f.pkey, def), null]]
@@ -242,7 +304,7 @@ export const adoptWarm = (p: Project, params: Params, w: Warm) => {
   const pkey = paramsKey(params)
   for (const [key, g] of w.glyphs) {
     if (glyphCache.has(key)) continue
-    const def = g && glyphDef(g.name, p.library)
+    const def = g && glyphDef(g.name, p)
     if (!g || !def) {
       remember(key, null)
       continue
@@ -256,9 +318,9 @@ export const adoptWarm = (p: Project, params: Params, w: Warm) => {
 /** True when rendering `text` with this view only reads the caches. */
 export const isWarm = (font: FontView, text: string) => {
   const { project: p, pkey } = font
-  if (p.kerning.auto && !kernCache.has(kernKey(p, pkey))) return false
+  if (p.kerning.auto && !kernCache.has(kernKey(p, pkey)) && !(dragState.active && lastKern.has(`${font.id}|${kernFamily(p)}`))) return false
   return glyphNamesIn(font, text).every((n) => {
-    const def = glyphDef(n, p.library)
+    const def = glyphDef(n, p)
     return !def || glyphCache.has(glyphKey(p, pkey, def))
   })
 }
@@ -277,7 +339,7 @@ export const tokenize = (text: string): string[] => {
   return out
 }
 
-const nameOf = (font: FontView, tok: string) => (tok.startsWith('/') && tok.length > 1 ? (glyphDef(tok.slice(1), font.project.library) ? tok.slice(1) : null) : font.cmap.get(tok) ?? null)
+const nameOf = (font: FontView, tok: string) => (tok.startsWith('/') && tok.length > 1 ? (font.has(tok.slice(1)) ? tok.slice(1) : null) : font.cmap.get(tok) ?? null)
 
 export const layoutLine = (font: FontView, text: string, opts: { tracking?: number; kerning?: boolean; missing?: Missing } = {}) => {
   const { tracking = 0, kerning = true, missing = 'box' } = opts
@@ -341,43 +403,42 @@ export const glyphNamesIn = (font: FontView, text: string) => {
 
 export const drawnChars = (font: FontView) => [...font.cmap.entries()].filter(([, n]) => hasInk(font.glyph(n))).map(([c]) => c)
 
-// ---------- skeleton overlay (Glyph mode) ----------
+// ---------- what the Glyph mode draws over the outline ----------
 
-export type SkeletonView = { strokes: { nodes: Pt[]; corner: boolean[]; closed: boolean; path: string }[]; dx: number; slant: number }
-
-/** Mirrors buildGlyph's x-shift and slant so skeleton nodes can be drawn over the final outline. */
-export const skeletonOf = (p: Project, params: Params, name: string): SkeletonView | null => {
-  const def = glyphDef(name, p.library)
+/** The glyph before it is shifted to its margin and slanted: what it draws, its ink box and that shift. */
+export type Stage = { d: Drawn; c: Ctx; box: Box; dx: number; left: number; right: number }
+/** Mirrors buildGlyph's x-shift, so what the editor shows can be taken back to where it is stored. `left` and `right` are the margins. */
+export const stageOf = (p: Project, params: Params, name: string): Stage | null => {
+  const def = glyphDef(name, p)
   if (!def) return null
+  const e = outlineEdit(p, def), own = p.glyphEdits[def.name], c = resolve(applyDeltas(params, e?.paramDeltas))
+  const d = projectDef(p, def, params.mix).draw(c), box = bounds(contoursOf(d, c))
+  if (!box) return null
+  const lsb = (d.lsb ?? sideBearing(c, d.left, def.category)) + (own?.lsb ?? 0), w = box.xMax - box.xMin
+  // centred glyphs keep their cell; sidebearing deltas only shift the ink (same as the engine build)
+  const dx = d.advance !== undefined && d.center ? (d.advance - w) / 2 - box.xMin + ((own?.lsb ?? 0) - (own?.rsb ?? 0)) / 2 : lsb - box.xMin
+  return { d, c, box, dx, left: box.xMin + dx, right: d.advance !== undefined ? d.advance - box.xMax - dx : (d.rsb ?? sideBearing(c, d.right, def.category)) + (own?.rsb ?? 0) }
+}
+
+export type SkeletonView = { nodes: Pt[]; corner: boolean[]; path: string }[]
+/** The library's skeleton as it lies under the outline. */
+export const skeletonOf = (p: Project, params: Params, name: string): SkeletonView => {
   try {
-    const e = outlineEdit(p, def)
-    const own = p.glyphEdits[def.name]
-    const c = resolve(applyDeltas(params, e?.paramDeltas))
-    const d = withNudges(def, e?.nudges).draw(c)
-    const raw = [...d.strokes.flatMap((s) => expandStroke(s, c.pen)), ...(d.contours ?? [])]
-    const b = bounds(raw)
-    if (!b) return { strokes: [], dx: 0, slant: params.slant }
-    const lsb = (d.lsb ?? sideBearing(c, d.left, def.category)) + (own?.lsb ?? 0)
-    // centred glyphs keep their cell; sidebearing deltas only shift the ink (same as the engine build)
-    const dx = d.advance !== undefined && d.center ? (d.advance - (b.xMax - b.xMin)) / 2 - b.xMin + ((own?.lsb ?? 0) - (own?.rsb ?? 0)) / 2 : lsb - b.xMin
-    const sk = skewX(params.slant)
-    const T = (q: Pt) => sk({ x: q.x + dx, y: q.y })
-    return {
-      dx,
-      slant: params.slant,
-      strokes: d.strokes.map((s: Stroke) => {
-        const nodes = s.nodes.map((n) => T(n.p))
-        const segs = s.segs.map((g, i) => {
-          const b2 = nodes[(i + 1) % nodes.length]
-          if (g.kind === 'L') return `L${b2.x} ${b2.y}`
-          const c1 = T(g.c1), c2 = T(g.c2)
-          return `C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b2.x} ${b2.y}`
-        })
-        return { nodes, corner: s.nodes.map((n) => !!n.corner), closed: !!s.closed, path: `M${nodes[0].x} ${nodes[0].y}${segs.join('')}${s.closed ? 'Z' : ''}` }
-      }),
-    }
+    const st = stageOf(p, params, name)
+    if (!st) return []
+    const lean = skewX(st.c.p.slant), T = (q: Pt) => lean({ x: q.x + st.dx, y: q.y })
+    return st.d.strokes.map((s: Stroke) => {
+      const nodes = s.nodes.map((n) => T(n.p))
+      const segs = s.segs.map((g, i) => {
+        const b = nodes[(i + 1) % nodes.length]
+        if (g.kind === 'L') return `L${b.x} ${b.y}`
+        const c1 = T(g.c1), c2 = T(g.c2)
+        return `C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`
+      })
+      return { nodes, corner: s.nodes.map((n) => !!n.corner), path: `M${nodes[0].x} ${nodes[0].y}${segs.join('')}${s.closed ? 'Z' : ''}` }
+    })
   } catch {
-    return null
+    return []
   }
 }
 

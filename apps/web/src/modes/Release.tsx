@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { glyphDefs, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
+import { allDefs, defsOf, isEmptyDrawing, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJobs, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
+import { leftOut } from '../lib/leftout'
 import * as Ic from '../components/Icons'
 
 const SEV_ORDER = ['FATAL', 'ERROR', 'FAIL', 'WARN', 'INFO', 'SKIP', 'PASS']
@@ -76,21 +77,33 @@ const FbGroup = ({ g, qaRole }: { g: QaGroup; qaRole?: string }) => {
   )
 }
 
+/** What the font does not have yet, said without alarm: a canvas is released as it stands. */
+const LeftOut = ({ chars }: { chars: string[] }) => {
+  const { twins, none } = leftOut(chars)
+  return (
+    <div className="left-out">
+      {!!twins.length && <p><b>Una sola caja.</b> {twins.length === 1 ? 'Esta letra no está dibujada, pero su pareja sí' : 'Estas letras no están dibujadas, pero su pareja sí'}: al escribir {twins.slice(0, 3).map(([ch, twin]) => `«${ch}» sale «${twin}»`).join(', ')}{twins.length > 3 ? '…' : ''}</p>}
+      {!!none.length && <details><summary>{none.length === 1 ? 'Falta 1 carácter' : `Faltan ${none.length} caracteres`} por dibujar. No están en los archivos.</summary><p className="chars">{none.join(' ')}</p></details>}
+    </div>
+  )
+}
+
 const Readiness = () => {
   const p = useStore((s) => s.project)
   const checks = useMemo(() => {
-    const defs = glyphDefs(p.charset, p.library)
+    const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
+    const defs = defsOf(p)
     const wanted = CHARSETS[p.charset as keyof typeof CHARSETS]
-    const total = outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? wanted.length : defs.length
+    const total = outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
     return [
-      { ok: defs.length >= total, label: `Glifos: ${defs.length} de ${total} del juego «${p.charset}»` },
+      p.blank ? { ok: inked(defs) > 0, label: `Letras: ${inked(defs)} de ${allDefs(p).filter((d) => d.name !== '.notdef' && d.category !== 'space').length}. Sale lo que hay dibujado o conservado` } : { ok: defs.length >= total, label: `Glifos: ${defs.length} de ${total} del juego «${p.charset}»` },
       { ok: !!p.meta.family.trim(), label: `Familia: ${p.meta.family || 'sin nombre'}` },
       { ok: p.meta.license !== 'All rights reserved' && !!p.meta.licenseUrl, label: `Licencia: ${p.meta.license}${p.meta.licenseUrl ? '' : ' (falta URL)'}` },
       { ok: /^[A-Z0-9]{4}$/.test(p.meta.vendor) && p.meta.vendor !== 'NONE', label: `Vendor ID: ${p.meta.vendor}` },
       { ok: /^\d+\.\d{3}$/.test(p.meta.version), label: `Versión: ${p.meta.version}` },
       { ok: !!p.meta.designer, label: `Diseño: ${p.meta.designer || 'sin autor'}` },
     ]
-  }, [p.charset, p.meta])
+  }, [p.charset, p.library, p.meta, p.blank, p.extra, p.glyphEdits])
   return (
     <div>
       {checks.map((c) => (
@@ -149,7 +162,7 @@ export default function Release() {
             )}
           </div>
         </section>
-        <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignContent: 'start' }}>
           <section className="card">
             <div className="card-h">
               <span className="grow">Release web</span>
@@ -173,6 +186,7 @@ export default function Release() {
                       ))}
                     </tbody>
                   </table>
+                  {!!rel.result.missing?.length && <LeftOut chars={rel.result.missing} />}
                   <div style={{ display: 'flex', gap: 8, margin: '12px 0 8px' }}>
                     <button className="btn" onClick={() => void copyText(rel.result!.css, 'CSS')}><Ic.Copy /> Copiar CSS @font-face</button>
                     {rel.result.specimenUrl && <a className="btn" href={api.fileUrl(rel.result.specimenUrl)} target="_blank" rel="noreferrer"><Ic.Link /> Abrir specimen</a>}

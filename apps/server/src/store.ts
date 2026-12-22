@@ -4,6 +4,7 @@ import { newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
 import { applyPatch, draws, type Proposal, type ProposalPatch } from './patch'
+import { trashOf } from './trash'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -30,6 +31,23 @@ export const createStore = (root: string, bus?: Bus) => {
     return file.json()
   }
 
+  // ---- who is writing in a project's folder ----------------------------------------------
+  const busy = new Map<string, Set<{ done: Promise<unknown>; long: boolean }>>(), leaving = new Set<string>()
+  /** Every write into a project's folder goes through here, so that deleting it waits (or, for a build, refuses) and nothing brings the folder back. */
+  const using = async <T>(id: string, fn: () => Promise<T>, long = false): Promise<T> => {
+    if (leaving.has(id)) throw notFound(`project "${id}"`)
+    const { promise, resolve } = Promise.withResolvers<void>(), job = { done: promise, long }, jobs = busy.get(id) ?? new Set()
+    busy.set(id, jobs.add(job))
+    try {
+      await get(id)
+      return await fn()
+    } finally {
+      jobs.delete(job)
+      if (!jobs.size && busy.get(id) === jobs) busy.delete(id)
+      resolve()
+    }
+  }
+
   const list = async () => {
     const ids = await readdir(root).catch(() => [] as string[])
     const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
@@ -46,31 +64,60 @@ export const createStore = (root: string, bus?: Bus) => {
     return p
   }
 
+  const freeId = async (base: string) => {
+    const taken = new Set((await readdir(root).catch(() => [] as string[])))
+    return taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !taken.has(x))! : base
+  }
+
   // one at a time: two families of the same name must not take the same free id
   const create = (family: string, id?: string, make: (id: string, family: string) => Project = newProject, message = 'Created', author = 'designer') => withLock(' create', async () => {
     const base = id ?? slug(family)
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
-    const taken = new Set((await readdir(root).catch(() => [] as string[])))
-    const free = taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base}-${i + 2}`).find((x) => !taken.has(x))! : base
+    const free = await freeId(base)
     await mkdir(join(dir(free), 'history'), { recursive: true })
     return write(make(free, family), { author, message })
   })
 
+  const trash = trashOf(root)
+  /** Move a project to the bin, whole. Never erases. */
+  const remove = (id: string) => withLock(' create', async () => {
+    await get(id)
+    for (let jobs = busy.get(id); jobs; jobs = busy.get(id)) {
+      if ([...jobs].some((j) => j.long)) throw new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
+      await Promise.all([...jobs].map((j) => j.done))
+    }
+    // nothing awaits between the last check and this: no write can slip in
+    leaving.add(id)
+    try {
+      const gone = await trash.put(id)
+      bus?.emit('project:deleted', gone)
+      return gone
+    } finally {
+      leaving.delete(id)
+    }
+  })
+  /** Bring a project back, with a free id when its own is taken. */
+  const recover = (entry: string) => withLock(' create', async () => {
+    const back = await trash.take(entry, freeId)
+    bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
+    return get(back.id)
+  })
+
   /** Apply `fn` to the latest project and store it as a new rev (no conflict check: used by accept/restore/auto). */
   const update = (id: string, fn: (p: Project) => Project | Promise<Project>, meta: SaveMeta) =>
-    withLock(id, async () => {
+    using(id, () => withLock(id, async () => {
       const cur = await get(id)
       const next = await fn(cur)
       return write({ ...next, id, rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
-    })
+    }))
 
   /** Optimistic save: `project.rev` must equal the stored rev, else 409. */
   const save = (project: Project, meta: SaveMeta) =>
-    withLock(project.id, async () => {
+    using(project.id, () => withLock(project.id, async () => {
       const cur = await get(project.id)
       if (project.rev !== cur.rev) throw new HttpError(409, `rev conflict: you sent rev ${project.rev}, current is ${cur.rev}`, { rev: cur.rev })
       return write({ ...project, rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
-    })
+    }))
 
   const history = async (id: string): Promise<HistoryEntry[]> => {
     await get(id)
@@ -97,12 +144,12 @@ export const createStore = (root: string, bus?: Bus) => {
     return (await file.exists()) ? file.json() : []
   }
   const mutateProposals = <T>(id: string, fn: (all: Proposal[]) => T) =>
-    withLock(`${id}:proposals`, async () => {
+    using(id, () => withLock(`${id}:proposals`, async () => {
       const all = await proposals(id)
       const out = fn(all)
       await json(proposalsFile(id), all)
       return out
-    })
+    }))
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
     const p = await get(id)
@@ -127,7 +174,7 @@ export const createStore = (root: string, bus?: Bus) => {
       ? snapshot(id, patch.restore).then((s) => update(id, () => s.project, meta))
       : update(id, (p) => applyPatch(p, patch), meta)
 
-  const resolve = (pid: string, status: 'accepted' | 'rejected') => withLock(`${pid.split('~')[0]}:resolve`, async () => {
+  const resolve = async (pid: string, status: 'accepted' | 'rejected') => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
     const project = status === 'accepted'
@@ -143,9 +190,9 @@ export const createStore = (root: string, bus?: Bus) => {
     })
     bus?.emit(`proposal:${status}`, { ...resolved, rev: project?.rev })
     return { proposal: resolved, project }
-  })
+  }))
 
-  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyProposalPatch, resolve, dir }
+  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyProposalPatch, resolve, dir, using, remove, recover, trashed: trash.list }
 }
 
 export type Store = ReturnType<typeof createStore>
