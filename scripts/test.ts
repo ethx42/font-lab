@@ -44,8 +44,9 @@ const started = performance.now()
 
 const run = async (file: string, i: number) => {
   const t = performance.now(), log = join(logs, `${i}.log`), fd = openSync(log, 'w')
+  // 60 s: tests that share the CPU take 2 to 3 times as long as alone (12 s became 29 s on the Windows runner)
   // `./`: an exact path, not a substring filter. One descriptor for both streams keeps their order
-  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '30000', `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd] })
+  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '60000', `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd] })
   const code = await proc.exited
   closeSync(fd)
   const text = await Bun.file(log).text()

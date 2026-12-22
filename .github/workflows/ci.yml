@@ -63,7 +63,7 @@ jobs:
       - name: Typecheck dashboard
         run: bunx tsc -p apps/web
 
-      # one `bun test` process per file, as many at a time as cores (30 s default per test; explicit per-test timeouts win)
+      # one `bun test` process per file, as many at a time as cores (60 s default per test; explicit per-test timeouts win)
       - name: Test
         run: bun run test
 

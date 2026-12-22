@@ -33,7 +33,7 @@ describe('organic library (Espina)', () => {
   test('fixed topology: every master and slider extreme has the same contours and segment kinds', () => {
     const sets = [at(400, 100), at(900, 100), at(400, 0), at(900, 0), { ...at(400, 100), taper: 0, swell: 1, branch: 0, web: 0, drip: 1, hook: 0, engrave: 1, chaos: 1, spacing: 1.4 }].map((p) => sig(build(p)))
     for (const s of sets.slice(1)) expect(s).toEqual(sets[0])
-  }, 30_000)
+  }, 60_000)
 
   for (const [name, a, b] of pairs)
     test(`${name}: every contour keeps its winding (ink CW, engraved cuts CCW) and never collapses halfway`, () => {
@@ -57,7 +57,7 @@ describe('organic library (Espina)', () => {
     const want = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyzÁÉÍÓÚÜáéíóúü0123456789.,:;¡!¿?\'"‘’“”-–—()«»/€& '
     expect([...want].filter((ch) => !cps.has(ch.codePointAt(0)!))).toEqual([])
     expect(projectToIR(P).masters).toHaveLength(4)
-  }, 30_000)
+  }, 60_000)
 
   test('calt rotates three forms of every letter and digit; ss01, ss02 and swsh only name glyphs that exist', () => {
     const fea = organicFea(), names = new Set(ORGANIC_GLYPHS.map((g) => g.name))
