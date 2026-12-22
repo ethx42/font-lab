@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { newProject, defaultMaster, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
+import { download, keepSnapshot } from './copies'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
@@ -112,6 +113,10 @@ export type State = {
   lastLabel: string
   saving: boolean
   saveError: string | null
+  /** The open project as the server holds it. */
+  saved: Project
+  /** The server refused the last save, or has no such project any more: why, the letters behind it, and whether this browser holds a copy. */
+  unsaved: { why: string; letters: string[]; kept: boolean; gone?: boolean } | null
   conflict: Conflict | null
   server: 'connecting' | 'online' | 'offline'
   /** Public demo (FONTLAB_READONLY): edits stay in this browser, nothing is saved or run on the server. */
@@ -176,6 +181,8 @@ export const useStore = create<State>()((set, get) => ({
   lastLabel: '',
   saving: false,
   saveError: null,
+  saved: initial,
+  unsaved: null,
   conflict: null,
   server: 'connecting',
   readOnly: false,
@@ -281,7 +288,7 @@ export const useStore = create<State>()((set, get) => ({
       project: p,
       ...(opts.history === false ? { past: [], future: [] } : { past: [...s.past, { project: s.project, label }].slice(-300), future: [] }),
       ...(opts.asBaseline ? { baseline: p } : {}),
-      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev } : {}),
+      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev, saved: p, unsaved: null, saveError: null } : {}),
       dirty: false,
       gestureStart: null,
     })
@@ -302,10 +309,10 @@ export const useStore = create<State>()((set, get) => ({
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
   takeSnapshot: (label) => {
     const s = get()
-    const snap: Snapshot = { id: `s${Date.now().toString(36)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
+    const snap: Snapshot = { id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
     const snapshots = [snap, ...s.snapshots].slice(0, 20)
     set({ snapshots })
-    ls.set(`fontlab:snapshots:${s.project.id}`, snapshots)
+    void keepSnapshot(s.project.id, snap).then((ok) => ok || get().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } }))
     return snap
   },
 }))

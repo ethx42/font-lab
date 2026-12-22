@@ -1,11 +1,12 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
+import { download, dropLocal, dropPending, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
+import { letterReason, refusal, wrongLetters } from './limits'
 import { catchUpLettering, onLetteringEvent } from './lettering'
-import { useStore, closeGesture, letGo, ls, type TesterState, type Mode } from './store'
+import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
-const LOCAL_KEY = (id: string) => `fontlab:project:${id}`
 
 const isProject = (p: unknown): p is Project => !!p && typeof p === 'object' && Array.isArray((p as Project).masters)
 
@@ -31,7 +32,8 @@ const gone = new Set<string>()
 export const isGone = (id: string) => gone.has(id)
 export const forget = (id: string) => {
   gone.add(id)
-  ls.drop(LOCAL_KEY(id))
+  dropLocal(id)
+  void dropPending(id)
   if (ls.get('fontlab:lastProject', '') === id) ls.drop('fontlab:lastProject')
 }
 export const keep = (id: string) => void gone.delete(id)
@@ -42,7 +44,8 @@ const adopt = (p: Project) => {
   const dm = defaultMaster(project)
   const urlState = readUrl()
   S.setState({
-    snapshots: ls.get(`fontlab:snapshots:${project.id}`, []),
+    snapshots: [],
+    conflict: null,
     // the hash may still describe the previous project: only its axes, and only when it names this project
     location: { ...dm.location, ...(urlState.project === project.id ? Object.fromEntries(project.axes.filter((a) => urlState.location?.[a.tag] !== undefined).map((a) => [a.tag, urlState.location![a.tag]])) : {}) },
     target: dm.id,
@@ -53,6 +56,37 @@ const adopt = (p: Project) => {
   S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
   // the offline placeholder must not become the project to reopen
   if (project.id !== 'local') ls.set('fontlab:lastProject', project.id)
+  void snapshotsOf(project.id).then((old) => S.getState().project.id === project.id && S.setState((s) => ({ snapshots: [...s.snapshots.filter((x) => !old.some((o) => o.id === x.id)), ...old] })))
+}
+
+/** The work itself, without what every save changes. */
+const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
+const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
+const asSnapshot = (project: Project, label: string, at = Date.now()): Snapshot => ({ id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, label, project, at })
+
+/** Puts a kept copy back as one more edit: undoing it returns to what there was. */
+export const recoverSnapshot = (snap: Snapshot) => {
+  closeGesture()
+  const s = S.getState()
+  S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${snap.label}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${snap.label}»` })
+}
+
+/** Work that a window closed or broken left unsaved becomes a snapshot, and is offered. */
+export const recover = async (id: string) => {
+  const left = await orphans(id)
+  for (const { window, project, at } of left) {
+    const s = S.getState()
+    if (s.project.id !== id) return
+    if (work(sanitize(project)) === work(s.saved)) { await dropPending(id, window); continue }
+    // the same id whoever finds it: two windows, or this one twice
+    const snap = { ...asSnapshot(project, `Sin guardar, ${hour(at)}`, at), id: `s${at.toString(36)}${window}` }
+    if (!(await keepSnapshot(id, snap))) continue
+    await dropPending(id, window)
+    if (S.getState().project.id !== id) return
+    if (S.getState().snapshots.some((x) => x.id === snap.id)) continue
+    S.setState((x) => ({ snapshots: [snap, ...x.snapshots] }))
+    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => S.getState().project.id === id && recoverSnapshot(snap) } })
+  }
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -74,8 +108,12 @@ const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
 
 export const openProject = async (id: string) => {
   const p = await api.getProject(id)
+  // an edit made while it was loading
+  if (S.getState().dirty && !isGone(S.getState().project.id) && (await settle()) === 'lost') return false
   adopt(p)
+  void recover(id)
   await loadProposals(id)
+  return true
 }
 
 /** Set while accepting a proposal: its project:updated echo is applied by the accept response instead. */
@@ -83,13 +121,16 @@ export const expect = { accepting: false }
 let healthTimer: ReturnType<typeof setInterval> | undefined
 let stopEvents: (() => void) | null = null
 
-const goOffline = (reason?: string) => {
-  const s = S.getState()
-  if (!s.booted) {
+export const goOffline = async (reason?: string) => {
+  if (!S.getState().booted) {
     // this tab's own project first: fontlab:lastProject is shared by every tab
     const lastId = readUrl().project ?? ls.get<string>('fontlab:lastProject', 'local')
-    const local = ls.get<Project | null>(LOCAL_KEY(lastId), null) ?? ls.get<Project | null>(LOCAL_KEY('local'), null)
+    const [left] = await orphans(lastId), local = left?.project ?? (await localOf(lastId)) ?? (await localOf('local'))
     adopt(isProject(local) ? local : newProject('local', 'Lab Sans'))
+    if (left) {
+      S.setState({ dirty: true, lastLabel: 'Trabajo sin conexión' })
+      if (await keepPending(left.project)) await dropPending(lastId, left.window)
+    }
   }
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
   if (reason) console.info('[font-lab] offline:', reason)
@@ -108,9 +149,28 @@ const goOffline = (reason?: string) => {
 
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
 export const reconnect = async () => {
-  const s = S.getState()
-  if (s.dirty || s.project.id === 'local') s.takeSnapshot('Trabajo sin conexión')
+  letGo()
+  const { dirty, project: { id } } = S.getState()
+  if (!dirty) return boot()
+  if (id !== 'local') return resume(id)
+  if ((await stash('Trabajo sin conexión')) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
+  offerCopy('Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.')
+  S.setState({ dirty: false })
   await boot()
+}
+
+/** The server is back and the open project has work it never saw: that is saved, or compared if someone else saved first. */
+const resume = async (id: string) => {
+  S.setState({ server: 'connecting' })
+  try {
+    const [projects, health, remote] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })]))
+    const readOnly = !!health?.readOnly, mine = S.getState()
+    S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev } : {}) })
+    if (!readOnly) stopEvents ??= startEvents()
+    await (remote ? saveNow() : syncProjects())
+  } catch (err) {
+    await goOffline(err instanceof Error ? err.message : String(err))
+  }
 }
 
 /** Nothing to open: the gallery asks where to begin. */
@@ -119,7 +179,8 @@ const emptyLab = () => {
   S.setState({ proposals: [], startsOpen: true })
 }
 
-export const boot = async () => {
+export const boot = async (): Promise<void> => {
+  if (S.getState().dirty && S.getState().project.id !== 'local') return resume(S.getState().project.id)
   S.setState({ server: 'connecting' })
   try {
     const [list, health] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null)]))
@@ -134,7 +195,7 @@ export const boot = async () => {
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
     if (!readOnly) stopEvents ??= startEvents()
   } catch (err) {
-    goOffline(err instanceof Error ? err.message : String(err))
+    await goOffline(err instanceof Error ? err.message : String(err))
   }
 }
 
@@ -145,7 +206,7 @@ let inflight: Promise<void> | null = null
 
 export const saveNow = async (): Promise<void> => {
   const s = S.getState()
-  if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || gone.has(s.project.id)) return
+  if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || s.project.id === 'local' || gone.has(s.project.id)) return
   if (inflight) return inflight
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
@@ -153,7 +214,10 @@ export const saveNow = async (): Promise<void> => {
     try {
       const { rev } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador'))
       const now = S.getState()
-      S.setState({ serverRev: rev, saving: false, dirty: now.project === s.project ? false : now.dirty })
+      const same = now.project === s.project
+      if (now.project.id === project.id) S.setState({ serverRev: rev, saved: s.project, unsaved: null, dirty: same ? false : now.dirty })
+      S.setState({ saving: false })
+      if (same) await dropPending(project.id)
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         S.setState({ saving: false, readOnly: true })
@@ -166,10 +230,12 @@ export const saveNow = async (): Promise<void> => {
         S.setState({ saving: false })
         void syncProjects()
       } else if (err instanceof ApiError) {
-        S.setState({ saving: false, saveError: err.message })
+        console.warn('[font-lab] save refused:', err.message)
+        const kept = await keepPending(project)
+        S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...explain(s.project, S.getState().saved, err.status), kept } }) })
       } else {
         S.setState({ saving: false, saveError: 'Sin conexión con el servidor' })
-        goOffline('save failed')
+        await goOffline('save failed')
       }
     } finally {
       inflight = null
@@ -178,11 +244,45 @@ export const saveNow = async (): Promise<void> => {
   return inflight
 }
 
-/** Everything of the open project on the server, or in a snapshot when it cannot be. */
-export const settle = async () => {
+/** What kept a save out: the letters behind it and why, as far as it can be told from here. */
+const explain = (p: Project, saved: Project, status: number) => {
+  if (status >= 500) return { why: 'El laboratorio falló al guardar. Tus cambios siguen aquí.', letters: [] }
+  const changed = [...new Set([...Object.keys(p.glyphEdits), ...Object.keys(saved.glyphEdits)])].filter((n) => p.glyphEdits[n] !== saved.glyphEdits[n]), wrong = wrongLetters(p).filter((n) => changed.includes(n))
+  if (wrong.length) return { why: letterReason(p, wrong[0]), letters: wrong }
+  const why = refusal(saved, p)
+  if (why) return { why, letters: [] }
+  return changed.length === 1 ? { why: `El laboratorio no aceptó el último cambio de «${changed[0]}».`, letters: changed } : { why: `El laboratorio no aceptó los últimos cambios${changed.length ? ` (${changed.slice(0, 6).map((n) => `«${n}»`).join(', ')}${changed.length > 6 ? '…' : ''})` : ''}.`, letters: [] }
+}
+/** Back to what the server holds: only those letters, or everything. One more edit, so it can be undone. */
+export const backToSaved = (letters?: string[]) => {
+  closeGesture()
+  const { project, saved, past } = S.getState(), label = letters ? `Volver a lo guardado: ${letters.join(', ')}` : 'Volver a lo último guardado'
+  const glyphEdits = { ...project.glyphEdits }
+  letters?.forEach((n) => { if (saved.glyphEdits[n]) glyphEdits[n] = saved.glyphEdits[n]; else delete glyphEdits[n] })
+  S.setState({ past: [...past, { project, label }].slice(-300), future: [], project: letters ? { ...project, glyphEdits } : saved, dirty: !!letters, unsaved: null, saveError: null, lastLabel: label })
+  if (!letters) void dropPending(project.id)
+}
+
+export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', run: () => download(project) } }) }
+/** The open project into a snapshot of this browser. */
+const stash = async (label: string): Promise<'kept' | 'lost'> => {
+  const { project } = S.getState(), snap = asSnapshot(project, label)
+  if (!(await keepSnapshot(project.id, snap))) return 'lost'
+  if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
+  await dropPending(project.id)
+  return 'kept'
+}
+
+/** Everything of the open project on the server, or in a snapshot when it cannot be. When it is in neither, says so: nobody should leave it then. */
+export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   letGo()
   for (let round = 0; round < 3 && (S.getState().dirty || inflight); round++) await saveNow()
-  if (S.getState().dirty) S.getState().takeSnapshot('Sin guardar')
+  const { dirty, project } = S.getState()
+  if (!dirty) return 'saved'
+  const at = await stash(`Sin guardar, ${hour(Date.now())}`)
+  if (at === 'lost') offerCopy(`No se puede dejar «${project.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`)
+  else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.` })
+  return at
 }
 
 /** Another typeface in the place of one that is gone: the next in the list, or the gallery when none is left. */
@@ -190,6 +290,7 @@ export const openAnother = async (id: string) => {
   const { projects } = S.getState(), i = projects.findIndex((p) => p.id === id), rest = projects.filter((p) => p.id !== id)
   S.setState({ projects: rest, conflict: null })
   const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
+  S.setState({ dirty: false })
   await (next ? openProject(next.id).catch(boot) : emptyLab())
 }
 
@@ -205,7 +306,10 @@ export const syncProjects = async () => {
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
   letGo()
-  if (S.getState().dirty) S.getState().takeSnapshot('Antes de eliminarse')
+  if (S.getState().dirty && (await stash('Antes de eliminarse')) === 'lost') {
+    S.setState({ unsaved: { why: `«${meta.family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.`, letters: [], kept: false, gone: true } })
+    return
+  }
   forget(id)
   await openAnother(id)
   S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.` })
@@ -219,7 +323,7 @@ export const resolveConflict = async (choice: 'mine' | 'theirs') => {
     s.replaceProject(c.remote, `Usar versión del servidor (rev ${c.remote.rev})`, { serverRev: c.remote.rev })
     S.setState({ conflict: null })
   } else {
-    S.setState({ conflict: null, serverRev: c.remote.rev, dirty: true })
+    S.setState({ conflict: null, serverRev: c.remote.rev, saved: c.remote, dirty: true })
     await saveNow()
   }
 }
@@ -291,15 +395,31 @@ export const startEvents = () =>
 
 // ---------- autosave + local backup ----------
 
+let backed: Project | null = null
+/** This browser's copy of the open project; as a pending one too while the server does not have it. */
+export const backUp = async () => {
+  const { project, serverRev, dirty } = S.getState()
+  if (gone.has(project.id)) return
+  const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepLocal(copy), dirty && project.id !== 'local' ? keepPending(copy) : true])
+  if (kept) backed = project
+  // saved while the copy was being written
+  if (!S.getState().dirty) await dropPending(project.id)
+}
+
 export const startPersistence = () => {
   let backup: ReturnType<typeof setTimeout> | undefined
+  signIn()
+  const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow()) }
+  const leaving = (e: BeforeUnloadEvent) => { const s = S.getState(); if (s.dirty && !s.readOnly && backed !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
+  document.addEventListener('visibilitychange', hidden)
+  window.addEventListener('beforeunload', leaving)
   // the end of a gesture can go unheard: the window left behind mid-drag, a slider that went away under the pointer
   const ends = ['blur', 'pagehide', 'pointerup', 'pointercancel'] as const
   ends.forEach((e) => window.addEventListener(e, closeGesture))
   const stop = S.subscribe((s, prev) => {
     if (s.project !== prev.project) {
       clearTimeout(backup)
-      backup = setTimeout(() => gone.has(s.project.id) || ls.set(LOCAL_KEY(s.project.id), s.project), 400)
+      backup = setTimeout(() => void backUp(), 400)
     }
     if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
       clearTimeout(saveTimer)
@@ -309,7 +429,7 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
-  return () => (stop(), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
+  return () => (stop(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
 }
 
 // ---------- shareable URL ----------

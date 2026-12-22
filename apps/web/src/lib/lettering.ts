@@ -164,9 +164,8 @@ export const switchProject = async (id: string) => {
     if (useStore.getState().project.id === id) return true
     if (!(await leavePiece())) return false
     // an edit of the last second is not saved yet
-    if (!isGone(useStore.getState().project.id)) await settle()
-    await openProject(id)
-    return true
+    if (!isGone(useStore.getState().project.id) && (await settle()) === 'lost') return false
+    return await openProject(id)
   } catch (e) {
     useStore.getState().toast({ text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
     return false
