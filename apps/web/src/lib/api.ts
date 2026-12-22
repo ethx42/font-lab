@@ -203,11 +203,14 @@ const EVENT_NAMES = [
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 
-/** SSE: listens to named events and to plain `message` events carrying `{type, ...}`. */
-export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
+/** The server sends a ping every 15 s. Past two of them the line is dead even if it looks open: the dev proxy never closes it. */
+export const SILENCE = { ms: 35_000 }
+
+/** One SSE connection: named events and plain `message` events carrying `{type, ...}`. */
+const openEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
   let es: EventSource | null = null
   let closed = false
-  let retry: ReturnType<typeof setTimeout> | undefined
+  let retry: ReturnType<typeof setTimeout> | undefined, silence: ReturnType<typeof setTimeout> | undefined
   const parse = (raw: string) => {
     try {
       return JSON.parse(raw) as Record<string, unknown>
@@ -215,26 +218,77 @@ export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open:
       return { raw } as Record<string, unknown>
     }
   }
+  const lost = (wait: number) => {
+    clearTimeout(silence)
+    onState(false)
+    es?.close()
+    retry = setTimeout(open, wait)
+  }
+  const alive = () => {
+    clearTimeout(silence)
+    silence = setTimeout(() => lost(0), SILENCE.ms)
+  }
   const open = () => {
     if (closed) return
     es = new EventSource(`${BASE}/api/events`)
-    es.onopen = () => onState(true)
-    es.onerror = () => {
-      onState(false)
-      es?.close()
-      retry = setTimeout(open, 3000)
-    }
+    alive()
+    es.onopen = () => (alive(), onState(true))
+    es.onerror = () => lost(3000)
+    es.addEventListener('ping', alive)
     es.onmessage = (m) => {
+      alive()
       const data = parse(m.data)
       const type = String(data.type ?? data.event ?? 'message')
       onEvent({ type, data: (data.data as Record<string, unknown>) ?? data })
     }
-    for (const name of EVENT_NAMES) es.addEventListener(name, (m) => onEvent({ type: name, data: parse((m as MessageEvent).data) }))
+    for (const name of EVENT_NAMES) es.addEventListener(name, (m) => (alive(), onEvent({ type: name, data: parse((m as MessageEvent).data) })))
   }
   open()
   return () => {
     closed = true
     clearTimeout(retry)
+    clearTimeout(silence)
     es?.close()
+  }
+}
+
+type Shared = { event: ServerEvent } | { open: boolean; reply?: true } | { ask: true }
+
+/**
+ * Server events with one connection for all the tabs of this browser: over HTTP/1.1 it allows six per server, and each tab
+ * used to hold one for good, so a few open tabs left none for renders. The tab that holds the lock listens and passes on
+ * what it hears; when it closes, the next one takes over. Every `onState(true)` means events may have
+ * been missed until then (a late start, a reconnection or a takeover).
+ */
+export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
+  if (!('locks' in navigator) || !('BroadcastChannel' in globalThis)) return openEvents(onEvent, onState)
+  const name = `fontlab-events ${BASE}`, channel = new BroadcastChannel(name), left = new AbortController()
+  let leading = false, live = false, told = false
+  const state = (open: boolean) => {
+    live = open
+    channel.postMessage({ open } satisfies Shared)
+    onState(open)
+  }
+  channel.onmessage = ({ data }: MessageEvent<Shared>) => {
+    if ('ask' in data) return void (leading && channel.postMessage({ open: live, reply: true } satisfies Shared))
+    if (leading) return
+    if ('event' in data) return onEvent(data.event)
+    // the answer to a tab that just opened: the others already know
+    if (data.reply && told) return
+    told = true
+    onState(data.open)
+  }
+  channel.postMessage({ ask: true } satisfies Shared)
+  navigator.locks
+    .request(name, { signal: left.signal }, () => new Promise<void>((release) => {
+      if (left.signal.aborted) return release()
+      leading = true
+      const close = openEvents((event) => (channel.postMessage({ event } satisfies Shared), onEvent(event)), state)
+      left.signal.addEventListener('abort', () => (close(), release()), { once: true })
+    }))
+    .catch(() => {})
+  return () => {
+    left.abort()
+    channel.close()
   }
 }

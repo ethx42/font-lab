@@ -1,6 +1,6 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
-import { onLetteringEvent } from './lettering'
+import { catchUpLettering, onLetteringEvent } from './lettering'
 import { useStore, ls, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -20,7 +20,7 @@ export const sanitize = (p: Project): Project => ({
 const loadProposals = async (id: string) => {
   try {
     const raw = await api.proposals(id)
-    S.setState({ proposals: raw.map(normalizeProposal).reverse() })
+    if (S.getState().project.id === id) S.setState({ proposals: raw.map(normalizeProposal).reverse() })
   } catch {
     /* endpoint not ready yet */
   }
@@ -183,13 +183,24 @@ const applyRemote = async (id: string, rev: number, author: string) => {
   if (id !== s.project.id || rev <= s.serverRev || (author === 'designer' && s.saving) || expect.accepting) return
   const remote = await api.getProject(id).catch(() => null)
   if (!remote) return
+  // what the server holds may be our own save, not answered yet
+  if (inflight) await inflight
   const now = S.getState()
+  if (now.project.id !== id || (remote.rev ?? rev) <= now.serverRev || expect.accepting) return
   if (now.dirty || now.gestureStart || now.saving) {
     S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
     return
   }
   now.replaceProject(sanitize(remote), `Cambio remoto (${author || 'agente'})`, { serverRev: remote.rev ?? rev })
   now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+}
+
+/** What changed while no events arrived. */
+export const catchUp = async () => {
+  const { id } = S.getState().project
+  void loadProposals(id)
+  void catchUpLettering()
+  await applyRemote(id, Infinity, '')
 }
 
 export const startEvents = () =>
@@ -219,7 +230,11 @@ export const startEvents = () =>
         }
       }
     },
-    (open) => S.setState({ events: open }),
+    (open) => {
+      S.setState({ events: open })
+      // the first time too: the project may have loaded well before the connection opened
+      if (open && S.getState().server === 'online') void catchUp()
+    },
   )
 
 // ---------- autosave + local backup ----------
