@@ -72,6 +72,19 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - Kerning is class-based and moderate; coverage at least Latin Core with Spanish. An empty canvas releases only what is drawn (typing the missing case gives the one there is) and lists the rest. `brief.intent: "experimental"` leaves out the legibility and coverage checks, never the ones about the file.
 - Report QA results as they are. Never call a release ready while it has a FAIL.
 
+## Done means (every pull request)
+
+Each pull request says how it meets these, with evidence, or says plainly what it does not meet.
+
+1. **Value.** One sentence: what the designer or an agent can do now that they could not, or do better. If there is none, don't build it.
+2. **Reliable.** A bug gets a test that fails without its fix. New behaviour is tested at its limits, and on what must be refused. Saved fonts and pieces draw the same: `bun scripts/identity.ts` on main and on the branch, on one machine. Never remove or loosen a test to get green.
+3. **Tried by a person's path.** What the designer sees is used in a real browser, start to finish: create, change, undo, reload, a failed save, the keyboard, an empty and a full project, console clean. Every error says in plain Spanish what happened and what to do. No work is ever lost silently.
+4. **Good for agents.** What the dashboard can do, a tool can do, unless it is the designer's own decision (accepting, rejecting, deleting). Tools are tried through the MCP server: the description is enough to use them, errors say how to fix the call, and changes arrive as proposals.
+5. **Fast.** Measure before and after what the change touches (dragging a point, preview, release). Dragging stays within one frame. A slower number is explained or fixed.
+6. **Maintainable.** One source for each rule, no copies between server and dashboard. A new library, skin, species or finish is a module plus its registration, never a special case in the core. No dependency without a reason in the pull request.
+7. **Reviewed by someone else.** A fresh subagent that did not write it reviews the diff against this list and tries to break it. Real findings are fixed, and the rest are listed.
+8. **Letterforms are looked at.** Sheets at several weights and sizes, judged against the brief. The designer has the last word on quality.
+
 ## Editing the repo (coding agents)
 
 - Stack: Bun workspaces + TypeScript (`packages/engine`, `apps/server`, `apps/mcp`, `apps/web`) and a Python pipeline in `pipeline/` (uv, fontTools).
