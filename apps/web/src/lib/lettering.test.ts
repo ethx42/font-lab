@@ -13,7 +13,7 @@ const aborted = (signal?: AbortSignal) => new Promise<never>((_, reject) => (sig
 
 beforeEach(() => {
   useStore.setState({ server: 'online', readOnly: false })
-  useLettering.setState({ projectId: 'espina', list: [], proposals: [], comp: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, lastLabel: '' })
+  useLettering.setState({ projectId: 'espina', list: [], proposals: [], comp: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
   SAVE_RETRY.ms = 5
 })
 afterEach(async () => {
@@ -57,10 +57,12 @@ test('a load superseded by a newer one leaves no error and none of its data', as
   expect(s.loading).toBe(false)
 })
 
-test('a later successful load clears an error left by a failed one', async () => {
-  useLettering.setState({ error: 'El servidor no respondió en 15 s' })
-  api.lettering.list = async () => []
+test('a load the server never answers shows the timeout, and the next successful load clears it', async () => {
+  let calls = 0
+  api.lettering.list = async () => (++calls === 1 ? Promise.reject(new TimeoutError('El servidor no respondió en 15 s')) : [])
   api.lettering.proposals = async () => []
+  await loadLettering('espina')
+  expect(useLettering.getState()).toMatchObject({ error: 'El servidor no respondió en 15 s', loading: false })
   await loadLettering('espina')
   expect(useLettering.getState().error).toBeNull()
 })
@@ -109,4 +111,31 @@ test('opening a piece reports a real failure and ignores a superseded open', asy
   await openComposition('falta')
   await slow
   expect(useLettering.getState().error).toBe('composition not found')
+})
+
+test('edits made while a save is in flight go out right after it, but never mid-gesture', async () => {
+  const sent: Composition[] = []
+  let release = () => {}
+  api.lettering.put = async (_, comp) => {
+    sent.push(comp)
+    if (sent.length === 1) await new Promise<void>((r) => (release = r))
+    return { ...comp, rev: (comp.rev ?? 0) + 1 }
+  }
+  useLettering.setState({ comp: { ...piece, seed: 11 }, dirty: true })
+  const first = saveLettering()
+  useLettering.setState({ comp: { ...piece, seed: 12 } })
+  release()
+  await first
+  await sleep(5)
+  expect(sent.map((c) => c.seed)).toEqual([11, 12])
+  expect(useLettering.getState()).toMatchObject({ dirty: false, serverRev: 5 })
+
+  const gesture = { ...piece, seed: 13 }
+  api.lettering.put = async (_, comp) => (sent.push(comp), sent.length === 3 ? Promise.reject(new TimeoutError('El servidor no respondió en 15 s')) : { ...comp, rev: 9 })
+  useLettering.setState({ comp: gesture, dirty: true })
+  await saveLettering()
+  useLettering.setState({ gestureStart: gesture, comp: { ...piece, seed: 14 } })
+  await sleep(30)
+  expect(sent).toHaveLength(3)
+  useLettering.setState({ gestureStart: null })
 })

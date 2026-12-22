@@ -132,6 +132,11 @@ export const createComposition = (name: string, text: string) => {
 /** Without an answer (timeout, network) an unsaved piece is sent again after this long; a server's answer waits for the next edit. */
 export const SAVE_RETRY = { ms: 5000 }
 let retry: ReturnType<typeof setTimeout> | undefined
+// never mid-gesture: the autosave sends it when the gesture ends
+const resave = () => {
+  const s = L.getState()
+  if (s.dirty && !s.gestureStart && !s.conflict) void saveLettering()
+}
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
   try {
@@ -151,7 +156,7 @@ export const saveLettering = async () => {
     const now = L.getState()
     // edits made while saving stay dirty, and go out next
     L.setState({ saving: false, serverRev: rev, dirty: now.comp !== sent, error: null, ...(now.comp === sent ? { comp: { ...sent, rev } } : {}) })
-    if (now.comp !== sent) void saveLettering()
+    if (now.comp !== sent) resave()
     return now
   }
   try {
@@ -166,7 +171,7 @@ export const saveLettering = async () => {
       return L.setState({ saving: false, conflict: remote })
     }
     L.setState({ saving: false, error: errText(e) })
-    if (!(e instanceof ApiError)) retry = setTimeout(() => void (L.getState().dirty && saveLettering()), SAVE_RETRY.ms)
+    if (!(e instanceof ApiError)) retry = setTimeout(resave, SAVE_RETRY.ms)
   }
 }
 
