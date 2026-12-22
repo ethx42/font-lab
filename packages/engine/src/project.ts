@@ -245,7 +245,7 @@ const nudgeStroke = (s: Stroke, nudges: Nudge[]): Stroke => {
   const segs = s.segs.map((g, i) => {
     if (g.kind === 'L') return g
     const j = (i + 1) % s.nodes.length
-    return { kind: 'C' as const, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
+    return { ...g, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
   })
   return { ...s, nodes, segs }
 }

@@ -95,11 +95,15 @@ export const OWidth = (c: Ctx) => c.w(c.ch * 0.82 + c.V * 1.25)
 const mapCap = (cap: Cap | undefined, f: (a: number) => number): Cap | undefined =>
   cap?.kind === 'flat' && cap.angle !== undefined ? { kind: 'flat', angle: f(cap.angle) } : cap
 
-export const mapStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => ({
-  ...s,
-  nodes: s.nodes.map((n) => ({ ...n, p: f(n.p) })),
-  segs: s.segs.map((g) => (g.kind === 'L' ? g : { kind: 'C', c1: f(g.c1), c2: f(g.c2) })),
-})
+export const mapStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => {
+  // the edges a stroke carries are vectors: they turn with it, and swap sides when it is mirrored
+  const o = f(pt(0, 0)), v = (q: Pt) => sub(f(q), o), x = v(pt(1, 0)), y = v(pt(0, 1)), flip = x.x * y.y - x.y * y.x < 0, two = <T,>([l, r]: [T, T]): [T, T] => (flip ? [r, l] : [l, r])
+  return {
+    ...s,
+    nodes: s.nodes.map((n) => ({ ...n, p: f(n.p), ...(n.edge && { edge: two([v(n.edge[0]), v(n.edge[1])]) }) })),
+    segs: s.segs.map((g) => (g.kind === 'L' ? g : { kind: 'C', c1: f(g.c1), c2: f(g.c2), ...(g.rim && { rim: two([[v(g.rim[0][0]), v(g.rim[0][1])], [v(g.rim[1][0]), v(g.rim[1][1])]]) }) })),
+  }
+}
 export const move = (s: Stroke, dx: number, dy: number) => mapStroke(s, (p) => pt(p.x + dx, p.y + dy))
 /** Mirror around the vertical line x = ax (flat cut angles are mirrored too). */
 export const mirror = (s: Stroke, ax: number): Stroke => ({

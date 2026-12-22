@@ -32,9 +32,13 @@ type Knobs = {
   // terminals & details
   terminal: 'flat' | 'round'
   terminalCut: number
-  serif: 'none' | 'slab'
+  serif: 'none' | 'slab' | 'bracket'
   serifLength: number
   serifWeight: number
+  /** book roman (`serif: 'bracket'`) only: joining curve, thickness of the tip, and terminals from a pen cut to a ball */
+  serifBracket: number
+  serifTip: number
+  ball: number
   slant: number
   // rhythm
   spacing: number
@@ -86,7 +90,7 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'roundComp', label: 'Compensación de curvas', group: 'Forma', min: 1, max: 1.2, step: 0.01, interpolable: true, hint: 'Las curvas necesitan más grosor que las rectas.' },
   { key: 'terminal', label: 'Terminal', group: 'Remates', options: ['flat', 'round'], interpolable: false, hint: 'Corte plano o redondeado.' },
   { key: 'terminalCut', label: 'Corte de terminal', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: '0 = perpendicular al trazo, 1 = horizontal (grotesca).' },
-  { key: 'serif', label: 'Serifas', group: 'Remates', options: ['none', 'slab'], interpolable: false, hint: 'Sin serifa o egipcia (slab).' },
+  { key: 'serif', label: 'Serifas', group: 'Remates', options: ['none', 'slab', 'bracket'], interpolable: false, hint: 'Sin serifa, egipcia (slab) o romana (bracket).' },
   { key: 'serifLength', label: 'Largo de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Proporción del asta.' },
   { key: 'serifWeight', label: 'Grosor de serifa', group: 'Remates', min: 0.3, max: 1.2, step: 0.01, interpolable: true, hint: 'Proporción del trazo fino.' },
   { key: 'construction', label: 'Construcción', group: 'Forma', options: ['solid', 'line'], interpolable: false, hint: 'Sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).' },
@@ -105,16 +109,21 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'chaos', label: 'Caos', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Desorden de ángulos, largos y curvas con semilla fija (0 = orden).' },
   { key: 'slant', label: 'Inclinación', group: 'Ritmo', min: -4, max: 16, step: 0.5, interpolable: true, hint: 'Grados (oblicua).' },
   { key: 'spacing', label: 'Espaciado', group: 'Ritmo', min: 0.6, max: 1.6, step: 0.01, interpolable: true, hint: 'Multiplicador de márgenes laterales.' },
+  // new knobs go last: the Criadero draws by position, so an insertion would change every seed
+  { key: 'serifBracket', label: 'Unión de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Romana: curva entre la serifa y el asta. 0 = en seco (didona), 1 = blanda y con cabezas oblicuas (antigua).' },
+  { key: 'serifTip', label: 'Punta de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Romana: grosor de la punta. 0 = filo (cuña), 1 = roma, tan gruesa como la serifa.' },
+  { key: 'ball', label: 'Gota', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Romana: remates de a c f g j r y. 0 = corte de pluma, 0.5 = lágrima, 1 = bola.' },
 ]
 
 /** Params a glyph library never reads (probed: changing them leaves glyphs, kerning and metrics untouched). Libraries not listed read everything. */
 const ORGANIC_ONLY: (keyof Params)[] = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs']
+const ROMAN_ONLY: (keyof Params)[] = ['serifBracket', 'serifTip', 'ball']
 const IGNORED: Record<string, (keyof Params)[]> = {
   sans: ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
-  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY],
-  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
-  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY],
-  organic: ['contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture'],
+  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  organic: ['contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ROMAN_ONLY],
 }
 const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
 
@@ -130,7 +139,8 @@ export const paramInapplicable = (library: string | undefined, p: Params, key: k
   if (!libraryReads(lib, key)) return 'No aplica a esta biblioteca'
   if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
   if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
-  if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && p.serif !== 'slab') return 'Sólo con serifas slab'
+  if (lib === 'sans' && ROMAN_ONLY.includes(key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
+  if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
   if (lib === 'sans' && key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
 }
 export const paramApplies = (library: string | undefined, p: Params, key: keyof Params) => !paramInapplicable(library, p, key)
@@ -154,6 +164,9 @@ export const DEFAULT_PARAMS: Params = {
   serif: 'none',
   serifLength: 0.5,
   serifWeight: 0.8,
+  serifBracket: 0.5,
+  serifTip: 0.6,
+  ball: 0.5,
   slant: 0,
   spacing: 1,
   construction: 'solid',
