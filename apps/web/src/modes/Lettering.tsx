@@ -86,6 +86,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   const server = useStore((s) => s.server)
   const [exporting, setExporting] = useState<string | null>(null)
   const preview = useLettering((s) => !!s.previewProposal)
+  const selected = useLettering((s) => s.selected)
 
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
     setExporting(format)
@@ -139,7 +140,14 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
           <button key={f.id} aria-pressed={comp.finish.kind === f.id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: withKind(c.finish, f.id) }))}>{f.label}</button>
         ))}
       </div>
-      <button className="btn" disabled={preview} onClick={() => edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() }))} title="Nueva semilla global (R sin letra elegida)"><Ic.Dice /> {comp.seed}</button>
+      <button
+        className="btn"
+        disabled={preview}
+        onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
+        title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
+      >
+        <Ic.Dice /> {comp.seed}
+      </button>
       <button
         className="btn"
         disabled={preview || typeof kind === 'string'}
@@ -300,7 +308,12 @@ const useKeys = () =>
         const kind = letteringKind(s.comp)
         return typeof kind === 'string' ? undefined : enter(kind)
       }
-      if (e.key.toLowerCase() === 'r') return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
+      if (e.key.toLowerCase() === 'r') {
+        // with no letter chosen R opens a litter of the piece; ⇧R is the single roll
+        const kind = i === null && !e.shiftKey ? letteringKind(s.comp) : 'tirada'
+        if (typeof kind !== 'string') return enter(kind)
+        return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
+      }
       if (i === null) return
       if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min([...s.comp.text].length - 1, i + (e.key === ']' ? 1 : -1))) })
       if (e.key === 'Backspace' || e.key === 'Delete') return s.edit(`Restablecer letra ${i + 1}`, (c) => setLetter(c, i, null))

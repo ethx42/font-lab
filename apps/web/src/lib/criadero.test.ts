@@ -1,10 +1,14 @@
 /// <reference types="bun" />
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { liquidStyle, parseComposition, type Composition } from '@lab/lettering'
+import { FONT_ROOT, breedLitter, candidate, fontBreed, fontLock, fontProject, newProject, type Breed, type FontGenome } from '@lab/engine'
+import { liquidStyle, mergeComposition, organicPatch, organicRoot, parseComposition, type Composition, type OrganicGenome } from '@lab/lettering'
 import { api } from './api'
-import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, syncCriadero, useCriadero, type Kind } from './criadero'
+import { advanceLitter, applyCriadero, breed, go, lineage, litterOf, openCriadero, pick, saveCriadero, syncCriadero, undoApplied, useCriadero, type Kind } from './criadero'
+import { fontKind } from './criadero-fuente'
 import { letteringKind } from './criadero-lettering'
-import { useLettering } from './lettering'
+import { saveLettering, useLettering } from './lettering'
+import { saveNow } from './persistence'
+import { useStore } from './store'
 
 const liquid = (patch: Record<string, unknown> = {}) =>
   parseComposition({ schemaVersion: 1, name: 'gota', text: 'nasqa', seed: 7, source: { kind: 'liquid' }, canvas: { width: 600, height: 300 }, ...patch })
@@ -25,11 +29,13 @@ const numbers = (piece: string, over: Partial<Kind<number>> = {}, breed: Partial
 })
 
 describe('Criadero session', () => {
-  const realPropose = api.lettering.propose, realProposals = api.lettering.proposals
+  const realPropose = api.lettering.propose, realProposals = api.lettering.proposals, realPut = api.lettering.put, realPutProject = api.putProject
   afterEach(() => {
     api.lettering.propose = realPropose
     api.lettering.proposals = realProposals
-    useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null })
+    api.lettering.put = realPut
+    api.putProject = realPutProject
+    useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
   })
 
   test('«Pasar a la nueva» draws new tiles: a first-edition piece and the same piece in the new edition share genomes, not tiles', () => {
@@ -88,5 +94,139 @@ describe('Criadero session', () => {
     useLettering.setState({ comp: b, saving: false })
     await expect(out).rejects.toThrow(/«a»/)
     expect(sent).not.toHaveBeenCalled()
+  })
+
+  test('a kind’s one-time work ends before any candidate is bred, whether it measures them elsewhere or not', async () => {
+    for (const elsewhere of [false, true]) {
+      const order: string[] = []
+      let left = 3
+      const numbersBreed: Breed<number> = { mutate: (g, _l, _k, seed) => g * 31 + (seed % 97) + 1, cross: (a) => a, key: String, describe: (g) => (order.push('describe'), [g % 7, g % 11]) }
+      const k = numbers(`orden-${elsewhere}`, {
+        prepare: () => (order.push('prepare'), --left > 0),
+        ...(elsewhere && { measure: async (spec, ids) => (order.push('measure'), ids.map((i) => candidate(numbersBreed, spec, i))) }),
+      }, numbersBreed)
+      openCriadero(k)
+      // the screen renders the litter before asking for work: that must not breed it either
+      expect(litterOf(useCriadero.getState()).done).toBe(false)
+      let spins = 0
+      while (advanceLitter() && spins < 1000) spins++
+      if (elsewhere) await new Promise((r) => setTimeout(r, 0))
+      expect(order.slice(0, 3)).toEqual(['prepare', 'prepare', 'prepare'])
+      expect(order.indexOf('prepare', 3)).toBe(-1)
+      expect(order[3]).toBe(elsewhere ? 'measure' : 'describe')
+      const out = litterOf(useCriadero.getState())
+      expect(out.done).toBe(true)
+      // measured elsewhere or here, the same litter
+      expect(out.children.map((c) => c.genome)).toEqual(breedLitter(numbersBreed, { parents: [0], generation: 0, seed: 1, level: 'media' }).children.map((c) => c.genome))
+    }
+  })
+
+  test('a litter measured elsewhere tells the screen when it lands, and one that fails says why', async () => {
+    let land: (v: never[]) => void = () => {}, fail: (e: Error) => void = () => {}
+    const describe = (g: number) => [g]
+    openCriadero(numbers('lejos', { measure: () => new Promise((ok, no) => ((land = ok), (fail = no))) }, { describe }))
+    expect(advanceLitter()).toBe(false)
+    const before = useCriadero.getState().landed
+    fail(new Error('el trabajador se cayó'))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(useCriadero.getState().landed).toBe(before + 1)
+    expect(litterOf(useCriadero.getState())).toMatchObject({ done: true, error: 'el trabajador se cayó' })
+    void land
+  })
+
+  test('applying the pick: one edit named after its lineage, the session moves on to it, and undo brings back both', () => {
+    const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, letters: [null, { seed: 3, dx: 0.2 }], finish: { texture: 'rd' } })
+    useLettering.setState({ projectId: 'demo', comp: c, past: [], future: [], dirty: false })
+    const k = kindOf(c) as Kind<OrganicGenome>
+    const kid: OrganicGenome = { ...organicRoot(c), seed: 99, knobs: { ...organicRoot(c).knobs, weight: 0.2 }, letters: organicRoot(c).letters.map((l, i) => (i === 1 ? { ...l, seed: 42 } : l)) }
+    // a litter whose second child is `kid`
+    const kidKind: Kind<OrganicGenome> = { ...k, measure: undefined, breed: { ...k.breed, describe: undefined, accept: undefined, mutate: () => kid } }
+    openCriadero(kidKind)
+    while (advanceLitter());
+    pick(1)
+    breed()
+    // in G1 the only child is its parent, `kid` again
+    pick(0)
+    applyCriadero()
+    const after = useLettering.getState()
+    expect(after.past.at(-1)?.label).toBe(lineage([{ generation: 0, picks: [1], level: 'media' }, { generation: 1, picks: [0], level: 'media' }]))
+    expect(after.past.at(-1)?.label).toBe('Criadero G0 #2 → G1 #1')
+    expect(after.comp).toEqual(mergeComposition(c, organicPatch(c, kid)))
+    // the rest of the piece: texture, the letter's offset, text, canvas
+    expect([after.comp!.finish, after.comp!.letters[1]?.dx, after.comp!.text, after.comp!.canvas]).toEqual([c.finish, 0.2, c.text, c.canvas])
+    // the screen rebuilds the kind from the new piece: a session around the applied child, the old one kept
+    syncCriadero({ ...kidKind, root: organicRoot(after.comp!) })
+    expect(useCriadero.getState()).toMatchObject({ at: 0, gens: [{ parents: [organicRoot(after.comp!)] }] })
+    expect(undoApplied()).toBe(true)
+    expect(useLettering.getState().comp).toBe(c)
+    syncCriadero(kidKind)
+    expect(useCriadero.getState().at).toBe(1)
+    expect(useCriadero.getState().gens).toHaveLength(2)
+    expect(undoApplied()).toBe(false)
+  })
+
+  test('applying to another piece than the one bred applies nothing', () => {
+    const c = parseComposition({ schemaVersion: 1, name: 'a', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 } })
+    const k = kindOf(c) as Kind<OrganicGenome>
+    const other = { ...c, name: 'b' }
+    useLettering.setState({ projectId: 'demo', comp: other, past: [], future: [] })
+    expect(() => k.apply!({ ...k.root, seed: 8 }, 'Criadero G0 #2')).toThrow(/«a»/)
+    expect(useLettering.getState().comp).toBe(other)
+    expect(useLettering.getState().past).toHaveLength(0)
+  })
+
+  test('the font kind applies the proposal’s patch as one edit; undo restores the font exactly, per-glyph edits included', () => {
+    const p = { ...newProject('demo', 'Lab Sans'), glyphEdits: { n: { lsb: 12 } } } as ReturnType<typeof newProject>
+    useStore.setState({ project: p, past: [], future: [], gestureStart: null })
+    const locks = new Set([fontLock.glyph('a')])
+    const kid: FontGenome = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks }).children[3].genome
+    const k = fontKind(p, 'Hamburgesa', [...locks])
+    if (typeof k === 'string') throw new Error(k)
+    const { undo } = k.apply!(kid, 'Criadero G0 #4')
+    const s = useStore.getState()
+    expect(s.project).toEqual(fontProject(p, kid))
+    expect(s.project.glyphEdits.n).toEqual({ lsb: 12 })
+    expect(Object.keys(s.project.glyphEdits)).toEqual(expect.arrayContaining(['n', 'a']))
+    expect(s.past.at(-1)?.label).toBe('Criadero G0 #4')
+    undo()
+    expect(useStore.getState().project).toBe(p)
+    // a font that changed since the litter was bred takes nothing
+    const moved = { ...p, glyphEdits: {} }
+    useStore.setState({ project: moved })
+    expect(() => k.apply!(kid, 'Criadero G0 #4')).toThrow(/cambió/)
+    expect(useStore.getState().project).toBe(moved)
+  })
+
+  test('an applied child can still be taken back after the autosave lands, and not after another edit', async () => {
+    const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, rev: 1 })
+    useStore.setState({ server: 'online', readOnly: false })
+    // listed already, so the save does not fetch the list
+    useLettering.setState({ projectId: 'demo', comp: c, list: [{ name: 'naswa' }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
+    api.lettering.put = mock(async () => ({ rev: 2 })) as unknown as typeof api.lettering.put
+    const k = kindOf(c) as Kind<OrganicGenome>
+    const first = k.apply!({ ...k.root, seed: 8 }, 'Criadero G0 #2')
+    await saveLettering()
+    expect(useLettering.getState().comp).toMatchObject({ seed: 8, rev: 2 })
+    expect(first.undo()).toBe(true)
+    expect(useLettering.getState().comp).toBe(c)
+    // another edit after the apply: its undo refuses rather than taking back the wrong step
+    const second = k.apply!({ ...k.root, seed: 9 }, 'Criadero G0 #3')
+    useLettering.getState().edit('Peso', (x) => ({ ...x, style: { ...x.style, weight: 0.2 } }))
+    expect(second.undo()).toBe(false)
+    expect(useLettering.getState().comp?.style.weight).toBe(0.2)
+  })
+
+  test('the font: an applied child is taken back after its save too', async () => {
+    const p = newProject('demo', 'Lab Sans')
+    useStore.setState({ project: p, past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null, serverRev: 1 })
+    api.putProject = mock(async () => ({ rev: 2 })) as unknown as typeof api.putProject
+    const kid = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'media' }).children[2].genome
+    const k = fontKind(p, 'Hamburgesa', [])
+    if (typeof k === 'string') throw new Error(k)
+    const { undo } = k.apply!(kid, 'Criadero G0 #3')
+    await saveNow()
+    expect(useStore.getState().serverRev).toBe(2)
+    expect(undo()).toBe(true)
+    expect(useStore.getState().project).toBe(p)
   })
 })

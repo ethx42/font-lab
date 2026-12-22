@@ -1,21 +1,13 @@
-import type { Project } from '@lab/engine'
-import { CPPN_AMOUNT, KNOBS, LIQUID_VARIATION, VARIATION, criaderoProposal, hash, letterLock, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidStyle, liquidVariants, organicBreed, organicSource, rootGenome, tileComposition, type Composition, type Genome, type LiquidGenome, type Scene } from '@lab/lettering'
+import type { Candidate, Level, LitterSpec, Project } from '@lab/engine'
+import {
+  KNOBS, LIQUID_VARIATION, ORGANIC_KNOBS, hash, letterLock, liquidBreed, liquidChild, liquidPatch, liquidProposal, liquidRoot, liquidStyle, liquidVariants, mergeComposition, organicGenomeBreed, organicPatch,
+  organicProposal, organicRoot, organicTile, organicVariants, type Composition, type LiquidGenome, type OrganicGenome,
+} from '@lab/lettering'
 import { api } from './api'
-import type { Box, Drawn, Kind, Steps } from './criadero'
+import type { Drawn, Kind } from './criadero'
 import type { TileJob } from './criadero.worker'
-import { projectFor, renderLocal, saveLettering, useLettering } from './lettering'
+import { projectFor, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
-
-/** Where the ink is, with a little air (the canvas fit leaves room the tiles need for detail). */
-const frameOf = (scene: Scene): Box => {
-  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
-  const grow = (x: number, y: number, r = 0) => ((b.x0 = Math.min(b.x0, x - r)), (b.y0 = Math.min(b.y0, y - r)), (b.x1 = Math.max(b.x1, x + r)), (b.y1 = Math.max(b.y1, y + r)))
-  for (const r of scene.ribbons) r.pts.forEach((p, i) => grow(p.x, p.y, r.hw[i]))
-  for (const bl of scene.blobs) for (const p of bl.poly) grow(p.x, p.y)
-  if (b.x0 >= b.x1) return { x0: 0, y0: 0, x1: scene.width, y1: scene.height }
-  const m = 0.06 * Math.max(b.x1 - b.x0, b.y1 - b.y0)
-  return { x0: Math.max(0, b.x0 - m), y0: Math.max(0, b.y0 - m), x1: Math.min(scene.width, b.x1 + m), y1: Math.min(scene.height, b.y1 + m) }
-}
 
 /** An autosave may be on its way (the server is slow while it renders a finish). */
 const settled = () => new Promise<void>((done) => {
@@ -46,48 +38,51 @@ const propose = async (piece: string, input: (comp: Composition) => Parameters<t
 
 const bare = (comp: Composition) => ({ ...comp, rev: 0, updatedAt: '' })
 
-/** The organic brush: its CPPN genome steers the ornament, so tiles are aligned on their letters. */
-const organicKind = (comp: Composition): Kind<Genome> => ({
-  host: 'lettering',
-  piece: comp.name,
-  root: rootGenome(comp),
-  breed: organicBreed,
-  draw: (g): Drawn => {
-    const r = renderLocal(tileComposition(comp, g), organicSource(), true)
-    if ('error' in r) return r
-    const { letters } = r.scene, at = (i: number) => letters.at(i)?.center ?? { x: 0, y: 0 }
-    return { svg: r.svg, frame: frameOf(r.scene), pins: [at(0), at(-1)] }
-  },
-  skin: `${hash(JSON.stringify({ ...bare(comp), style: { ...comp.style, genome: null } }))}`,
-  background: comp.finish.background,
-  rootLabel: comp.style.cppn ? 'Actual' : 'Actual, con CPPN',
-  levels: { menos: `σ ${VARIATION.menos}`, media: `σ ${VARIATION.media}`, mas: `σ ${VARIATION.mas}` },
-  notes: [
-    ...(comp.style.cppn ? [] : [{ text: `La CPPN está apagada en la pieza: las crías la encienden (influencia ${CPPN_AMOUNT}) y la propuesta también.`, warn: true }]),
-    ...(comp.finish.texture === 'rd' ? [{ text: 'Textura RD: la camada se pinta sin RD; la propuesta la conserva.', warn: true }] : []),
-  ],
-  propose: (g, steps: Steps) => propose(comp.name, (c) => criaderoProposal(c, g, steps.map(({ level, ...s }) => ({ ...s, sigma: VARIATION[level] })))),
-})
+/** The designer's pick applied to the open piece, if it is still the one bred, as one edit; undone only while that edit is the
+ * last (a save in between keeps it so). */
+const applyTo = (piece: string, label: string, recipe: (c: Composition) => Composition) => {
+  const s = useLettering.getState()
+  if (s.comp?.name !== piece) throw new Error(`La cría era para «${piece}», pero ahora está abierta otra pieza: no se ha aplicado.`)
+  s.edit(label, recipe)
+  const entry = useLettering.getState().past.at(-1)
+  return {
+    undo: () => {
+      const now = useLettering.getState()
+      if (now.past.at(-1) === entry && now.comp?.name === piece && !now.gestureStart) return now.undo(), true
+      useStore.getState().toast({ text: `La pieza cambió después de aplicar «${label}»: deshazlo con ⌘Z en el lienzo.` })
+      return false
+    },
+  }
+}
 
-// ---- the liquid species: tiles drawn by a few workers ---------------------------------------------
+const charsOf = (comp: Composition) => [...(comp.layout.case === 'upper' ? comp.text.toUpperCase() : comp.layout.case === 'lower' ? comp.text.toLowerCase() : comp.text)]
+/** What each letter carries besides the genome's seed and variant (a letter with nothing else is no override). */
+const placedOf = (comp: Composition) =>
+  comp.letters.map((l) => {
+    const { seed: _s, variant: _v, ...rest } = l ?? {}
+    return Object.keys(rest).length ? rest : null
+  })
+
+// ---- tiles and measures drawn by a few workers ---------------------------------------------------------
 
 const WORKERS = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2))
-type Waiting = { resolve: (d: Drawn) => void; worker: Worker }
+type Waiting = { resolve: (out: Done) => void; worker: Worker }
+type Done = Drawn | { candidates: Candidate<OrganicGenome>[] }
 const pool: { worker: Worker; busy: number }[] = []
 const waiting = new Map<number, Waiting>()
 let jobId = 0
 const spawn = () => {
   const worker = new Worker(new URL('./criadero.worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }: MessageEvent<{ id: number } & Drawn>) => {
+  worker.onmessage = ({ data }: MessageEvent<{ id: number } & Done>) => {
     const w = waiting.get(data.id)
     waiting.delete(data.id)
     const slot = pool.find((p) => p.worker === worker)
     if (slot) slot.busy--
     const { id: _, ...out } = data
-    w?.resolve(out as Drawn)
+    w?.resolve(out as Done)
   }
   worker.onerror = (e) => {
-    // a worker that cannot start or breaks fails its tiles, which say so, and is replaced
+    // a worker that cannot start or breaks fails its jobs, which say so, and is replaced
     const i = pool.findIndex((p) => p.worker === worker)
     if (i >= 0) pool.splice(i, 1)
     for (const [id, w] of waiting) if (w.worker === worker) waiting.delete(id), w.resolve({ error: e.message || 'No se pudo pintar la cría' })
@@ -97,13 +92,71 @@ const spawn = () => {
   pool.push(slot)
   return slot
 }
-const inWorker = (job: Omit<TileJob, 'id'>) =>
-  new Promise<Drawn>((resolve) => {
+const inWorker = <T extends Done = Drawn>(job: DistributiveOmit<TileJob, 'id'>) =>
+  new Promise<T | { error: string }>((resolve) => {
     const slot = pool.length < WORKERS ? spawn() : pool.reduce((a, b) => (b.busy < a.busy ? b : a)), id = ++jobId
     slot.busy++
-    waiting.set(id, { resolve, worker: slot.worker })
-    slot.worker.postMessage({ ...job, id } satisfies TileJob)
+    waiting.set(id, { resolve: resolve as (out: Done) => void, worker: slot.worker })
+    slot.worker.postMessage({ ...job, id } as TileJob)
   })
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+
+/** The organic candidates, two at a time to whichever worker is free: a slow child (counters on) holds up only its own pair. */
+const measured = (piece: Composition) => (spec: LitterSpec<OrganicGenome>, ids: number[]) =>
+  new Promise<Candidate<OrganicGenome>[]>((resolve, reject) => {
+    const out: Candidate<OrganicGenome>[] = [], chunks = Array.from({ length: Math.ceil(ids.length / 2) }, (_, i) => ids.slice(2 * i, 2 * i + 2))
+    let next = 0, open = 0, failed = false
+    const send = () => {
+      if (next >= chunks.length && !open) return resolve(out)
+      while (!failed && open < WORKERS && next < chunks.length) {
+        open++
+        void inWorker<{ candidates: Candidate<OrganicGenome>[] }>({ job: 'measure', piece, spec, ids: chunks[next++] }).then((r) => {
+          open--
+          if ('error' in r) return (failed = true), reject(new Error(r.error))
+          out.push(...r.candidates)
+          send()
+        })
+      }
+    }
+    send()
+  })
+
+const ORGANIC_TIPS: Record<Level, string> = {
+  menos: 'Retoques: los mandos se mueven poco y cambia alrededor de una letra; la semilla de la palabra y el espejo, quietos',
+  media: 'Parientes: los mandos se mueven como cuando los tocas a mano y cambian una o dos letras; a veces otra semilla para la palabra o el espejo',
+  mas: 'Otra dirección: mandos lejos, tres letras de media, y más a menudo otra semilla, el espejo o las corrientes del crecimiento',
+}
+const KNOB_LOCKS = [
+  { id: 'espejo', label: 'Espejo', title: 'Fijar el espejo: ninguna cría lo enciende ni lo apaga' },
+  { id: 'weight', label: 'Peso', title: 'Fijar el peso del trazo' },
+]
+
+/** The organic brush: a genome is what the designer rolls by hand (knobs, seeds, Espejo, letters), measured and drawn in workers. */
+const organicKind = (comp: Composition): Kind<OrganicGenome> | string => {
+  const chars = charsOf(comp), placed = placedOf(comp)
+  const letters = chars.flatMap((ch, i) => (organicVariants(ch) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : []))
+  if (!letters.length) return `El pincel no dibuja ninguna letra de «${comp.text}»: no hay nada que criar.`
+  const genes = new Set<string>([...ORGANIC_KNOBS, 'cppn', 'genome'])
+  // every render input the genome does not carry
+  const style = Object.fromEntries(Object.entries(comp.style).filter(([k]) => !genes.has(k)))
+  return {
+    host: 'lettering',
+    piece: `${comp.name}:${JSON.stringify([comp.text, comp.layout.case])}`,
+    root: organicRoot(comp),
+    breed: organicGenomeBreed(comp),
+    measure: measured(comp),
+    draw: async (g) => inWorker({ job: 'organic', comp: organicTile(comp, g) }),
+    parallel: WORKERS,
+    skin: `${hash(JSON.stringify({ ...bare(comp), seed: 0, style, layout: { ...comp.layout, mirror: false }, letters: placed }))}`,
+    background: comp.finish.background,
+    rootLabel: 'Actual',
+    levels: ORGANIC_TIPS,
+    locks: [...KNOB_LOCKS, ...letters],
+    notes: comp.finish.texture === 'rd' ? [{ text: 'Las crías se ven con el rayado simple; al aplicarla, la pieza conserva sus estrías.', warn: true }] : [],
+    propose: (g, steps) => propose(comp.name, (c) => organicProposal(c, g, steps)),
+    apply: (g, label) => applyTo(comp.name, label, (c) => mergeComposition(c, organicPatch(c, g))),
+  }
+}
 
 const LEVEL_TIPS = Object.fromEntries((['menos', 'media', 'mas'] as const).map((l) => {
   const v = LIQUID_VARIATION[l]
@@ -114,17 +167,13 @@ const fontKey = (p: Project) => `${p.id}@${p.rev}@${hash(JSON.stringify(p.master
 
 const liquidKind = (comp: Composition): Kind<LiquidGenome> | string => {
   const st = liquidStyle(comp.liquid), cap = st.caption
-  const chars = [...(comp.layout.case === 'upper' ? comp.text.toUpperCase() : comp.layout.case === 'lower' ? comp.text.toLowerCase() : comp.text)]
+  const chars = charsOf(comp)
   const locks = chars.flatMap((ch, i) => (liquidVariants(ch, st) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : []))
   if (!locks.length) return `Líquida no dibuja ninguna letra de «${comp.text}» (solo a–z): no hay nada que criar.`
   const caption = cap && projectFor(cap.font).then((project) => project && { key: fontKey(project), project })
   // a remote caption font stays as first fetched; the open project changes as the designer works on it
   const live = useStore.getState().project, font = cap && (live.id === cap.font ? fontKey(live) : cap.font)
-  // what each letter carries besides the genome's seed and variant (a letter with nothing else is no override)
-  const placed = comp.letters.map((l) => {
-    const { seed: _s, variant: _v, ...rest } = l ?? {}
-    return Object.keys(rest).length ? rest : null
-  })
+  const placed = placedOf(comp)
   // every render input the genome does not carry: the edition (1 when absent), the caption and its font, all the rest of the piece
   const style = Object.fromEntries(Object.entries(st).filter(([k]) => !(KNOBS as readonly string[]).includes(k)))
   return {
@@ -132,7 +181,7 @@ const liquidKind = (comp: Composition): Kind<LiquidGenome> | string => {
     piece: `${comp.name}:${JSON.stringify([comp.text, comp.layout.case, st.edition ?? 1, placed])}`,
     root: liquidRoot(comp),
     breed: liquidBreed(comp),
-    draw: async (g) => inWorker({ comp: liquidChild(comp, g), caption: caption ? await caption : null }),
+    draw: async (g) => inWorker({ job: 'liquid', comp: liquidChild(comp, g), caption: caption ? await caption : null }),
     parallel: WORKERS,
     skin: `${hash(JSON.stringify({ ...bare(comp), seed: 0, liquid: { ...style, edition: st.edition ?? 1 }, letters: placed, font }))}`,
     background: comp.finish.background,
@@ -141,11 +190,12 @@ const liquidKind = (comp: Composition): Kind<LiquidGenome> | string => {
     locks,
     notes: st.edition === 2 ? [] : [{ text: 'Pieza de la primera edición: aquí Ritmo solo cambia alturas y las crías varían menos. «Pasar a la nueva», en el inspector, la lleva a las letras y el ritmo actuales (cambia su aspecto; se puede deshacer).', warn: true }],
     propose: (g, steps) => propose(comp.name, (c) => liquidProposal(c, g, steps)),
+    apply: (g, label) => applyTo(comp.name, label, (c) => mergeComposition(c, liquidPatch(c, g))),
   }
 }
 
 /** The kind that breeds this piece, or why it cannot be bred. */
-export const letteringKind = (comp: Composition): Kind<Genome> | Kind<LiquidGenome> | string =>
+export const letteringKind = (comp: Composition): Kind<OrganicGenome> | Kind<LiquidGenome> | string =>
   comp.source.kind === 'organic'
     ? organicKind(comp)
     : comp.source.kind === 'liquid'
