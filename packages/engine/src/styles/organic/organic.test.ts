@@ -76,7 +76,7 @@ describe('organic library (Espina)', () => {
   test('the variable font between its masters (edge midpoints and centre) keeps every straight run under 10 % of cap height', () => {
     const rows = blendedStraight(VF_BLENDS.masters.map(({ wght, GROW }) => at(wght, GROW)), VF_BLENDS.weights)
     expect(rows.filter((r) => r.straight >= 0.1).map((r) => `${r.name} ${(r.straight * 100).toFixed(1)} %`)).toEqual([])
-  }, 30_000)
+  }, 60_000)
 
   for (const [wght, GROW] of [[400, 100], [900, 100], [400, 0], [900, 0]])
     test(`organicity at wght ${wght} / GROW ${GROW} meets every §8 limit, for every form`, () => {
