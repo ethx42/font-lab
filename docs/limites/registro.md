@@ -32,7 +32,8 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Juicio del diseñador sobre las reglas inventadas:** peine sí, hilo sí, cola no (a, f, e, r, Z). También decidió abrir las reservadas aunque Bodoni no cumpla su umbral.
 - **Corrección tras ese juicio:** el remate toma el grueso que tiene el trazo donde lo corta; una curva que sale de un asta no asoma por el otro lado; una diagonal entre dos trazos conserva casi toda el asta; c, e, C y G terminan con el remate dibujado y no con el de las perillas. Es general, así que también mueve algo las otras fuentes con trazo prestado: la tabla de arriba es de antes. `edge` ahora: Oi 56,6, New Rocker 25,7; Monoton y Bodoni igual. Cerca de Lab Sans: Oi 9.
 - **Segunda vuelta del diseñador:** cola sí; peine e hilo se mantienen. Motor congelado en `1cf95a4`.
-- **Pendiente:** repetir el lector ciego con esta versión y, si se mantiene, abrir las reservadas.
+- **Segundo lector ciego, con el motor congelado** (`veredictos-ciclo2b.json`; se repite porque el motor cambió). Fallan L1 → L2, mejoran / empeoran: New Rocker 34 → 6, 35 / 3; Monoton 48 → 1, 48 / 0; Oi 46 → 15, 36 / 8; Bodoni 5 → 2, 13 / 0. Este lector sí ve bajar Bodoni; el primero no contó ningún fallo en L1. En c, e y G de New Rocker, el remate nuevo empeora la letra. Pasan los 621 tests y los tipos.
+- **Pendiente:** abrir las reservadas, una sola vez.
 
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.
