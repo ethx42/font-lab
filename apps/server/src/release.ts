@@ -153,7 +153,7 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
   const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
   const families = cutFamilies(ir)
   /** The family of a cut that shares its weight with another; most need none. */
-  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.findIndex((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); return at < 0 || families[at] === ir.family ? '' : `;font-family:${esc(cssStr(families[at]))}` }
+  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.findIndex((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = families[at] ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
