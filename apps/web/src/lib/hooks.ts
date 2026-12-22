@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from './store'
 import { fontAt } from './engine'
 import { proposedProject } from './proposals'
+
+/** The gesture is over, whoever ended it (another letter, the window left behind): a hand still down must not go on from its old start. */
+export const useGestureEnd = (drop: () => void) => {
+  const live = useRef(drop)
+  live.current = drop
+  useEffect(() => useStore.subscribe((s, was) => { if (was.gestureStart && !s.gestureStart) live.current() }), [])
+}
 
 /** The project the canvas should show: the working copy, or a proposal being previewed. */
 export const useViewProject = (): Project => {

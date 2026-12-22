@@ -59,7 +59,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
         value={text}
         onFocus={(e) => (setEditing(true), e.target.select())}
         onChange={(e) => setText(e.target.value)}
-        onBlur={commitText}
+        onBlur={() => (commitText(), onCommit())}
         onKeyDown={(e) => {
           if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
           if (e.key === 'Escape') (setText(fmtNum(value, step)), setEditing(false), (e.target as HTMLInputElement).blur())
@@ -92,6 +92,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
           disabled={!!inactive}
           onChange={(e) => onChange(+e.target.value, true)}
           onPointerUp={onCommit}
+          onPointerCancel={onCommit}
           onKeyUp={onCommit}
           onBlur={onCommit}
           aria-valuetext={`${fmtNum(value, step)}${exp ? ' (experimental)' : ''}`}

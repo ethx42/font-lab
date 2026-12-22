@@ -1,45 +1,33 @@
-import type { Completion, FontIR, Project } from '@lab/engine'
-import type { IrJob } from './ir.worker'
+import { join } from 'node:path'
+import { paramsProblem } from '@lab/engine'
+import type { Check, Completion, FontIR, Project, SpacingOpts, SpacingSolution } from '@lab/engine'
+import { badRequest } from './errors'
+import type { DrawJobs } from './ir.cli'
+import type { RenderOpts } from './render'
+import { createWorker } from './worker'
 
-type Reply = { id: number; result: unknown } | { id: number; error: string }
-type Waiting = { resolve: (result: never) => void; reject: (e: Error) => void }
-/** Bun's worker: it can stop keeping the process alive. */
-type Thread = Worker & { ref: () => void; unref: () => void }
+/** Longest a drawing may take (ms) before its process is ended: Osario and Líquida need up to 20 s from cold on a busy laptop. A release draws every master, and nobody waits in front of it. */
+export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, checks: 120_000, spacing: 300_000, ir: 600_000 } as const
 
-/** One worker, started by its first job; its jobs run in order. */
-const thread = () => {
-  const waiting = new Map<number, Waiting>()
-  let worker: Thread | null = null, next = 0
-  const start = () => {
-    const w = new Worker(new URL('./ir.worker.ts', import.meta.url).href) as Thread
-    w.onmessage = ({ data }: MessageEvent<Reply>) => {
-      const job = waiting.get(data.id)
-      waiting.delete(data.id)
-      if ('result' in data) job?.resolve(data.result as never)
-      else job?.reject(new Error(data.error))
-      if (!waiting.size) w.unref()
-    }
-    w.onerror = (e) => {
-      worker = null
-      for (const job of waiting.values()) job.reject(new Error(e.message || 'the glyph worker stopped'))
-      waiting.clear()
-      w.terminate()
-    }
-    return w
-  }
-  return <T>(job: Omit<IrJob, 'id'>) =>
-    new Promise<T>((resolve, reject) => {
-      worker ??= start()
-      worker.ref()
-      const id = next++
-      waiting.set(id, { resolve, reject })
-      worker.postMessage({ id, ...job } satisfies IrJob)
-    })
+/** Three processes, each started by its first job and with its jobs in order: neither a sheet nor a release holds the type tester. */
+const cmd = [process.execPath, join(import.meta.dir, 'ir.cli.ts')]
+const lanes = { preview: createWorker('dibujo', { cmd }), png: createWorker('muestra', { cmd }), batch: createWorker('familia', { cmd }) }
+const lane = { preview: lanes.preview, png: lanes.png, complete: lanes.batch, checks: lanes.batch, spacing: lanes.batch, ir: lanes.batch }
+const draw = <T, K extends keyof DrawJobs = keyof DrawJobs>(job: K, payload: DrawJobs[K], limit: number = DRAW_LIMITS[job], signal?: AbortSignal) => lane[job].request<T>(job, payload, limit, signal)
+
+/** The IR of a project, or of one design location (its process keeps drawn glyphs between jobs). */
+export const drawIR = (project: Project, location?: Record<string, number>, limit?: number, signal?: AbortSignal) =>
+  location ? draw<FontIR>('preview', { project, location }, limit, signal) : draw<FontIR>('ir', { project }, limit)
+/** The letters nobody has drawn, in the hand of the ones there are. */
+export const complete = (project: Project, limit?: number) => draw<Completion>('complete', { project }, limit)
+/** The lab checks and the spacing solver kern whole families, so they are drawn away from the server too. */
+export const checksOf = (project: Project) => draw<Check[]>('checks', { project })
+export const spacingOf = (project: Project, opts: SpacingOpts) => draw<SpacingSolution>('spacing', { project, opts })
+/** A specimen as PNG. The letters' own deltas also have to fit the params a row tries. */
+export const renderPng = async (project: Project, opts: RenderOpts, limit?: number) => {
+  const why = opts.rows.map((r) => r.params && paramsProblem(project, r.params, r.label ?? 'params')).find(Boolean)
+  if (why) throw badRequest(why)
+  return new Uint8Array(Buffer.from(await draw<string>('png', { project, opts }, limit), 'base64'))
 }
-
-const drawing = thread(), completing = thread()
-
-/** The IR of a project, or of one design location, drawn in a worker (it keeps drawn glyphs between jobs). */
-export const drawIR = (project: Project, location?: Record<string, number>) => drawing<FontIR>({ project, location })
-/** The letters nobody has drawn, in the hand of the ones there are; on its own worker, so previews do not wait for it. */
-export const complete = (project: Project) => completing<Completion>({ project, complete: true })
+/** Ends the processes; the next job starts its own again. */
+export const restDrawing = () => Object.values(lanes).forEach((w) => w.rest())

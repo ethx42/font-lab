@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { buildMaster, buildWithParams, contoursToSvgPath, defaultMaster, fracturaProject, frameOf, italicOf, italicPlan, masterParams, newProject, projectToIR, signature, type Params, type Project } from './index'
+import { buildMaster, buildWithParams, contoursToSvgPath, defaultMaster, fracturaProject, frameOf, italicOf, italicPlan, italicProblem, masterParams, newProject, PARAM_LIMITS, projectProblem, projectToIR, signature, type Params, type Project } from './index'
 
 const lean = (p: Project, slant: number): Project => ({ ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, slant } })) })
 
@@ -62,4 +62,14 @@ test('what the designer drew is carried leaning; what was adjusted takes the cur
 test('an empty canvas gets no letters it did not have', () => {
   const p = { ...book(), blank: { kept: ['o'] } }, it = italicOf(p)
   expect(names(it)).toEqual(['o'])
+})
+
+test('the italic of any upright the door lets in passes it too', () => {
+  for (const serif of ['none', 'slab', 'bracket'] as const) for (const [key, range] of PARAM_LIMITS) for (const value of range) {
+    const b = newProject('x', 'X'), p = { ...b, masters: b.masters.map((m) => ({ ...m, params: { ...m.params, serif, [key]: value } })) }
+    if (projectProblem(p) || italicProblem(p)) continue
+    const italic = italicOf(p)
+    expect(`${serif} ${key} ${value}: ${projectProblem(italic)}`).toBe(`${serif} ${key} ${value}: null`)
+    if (key === 'width') expect(italic.masters[0].params.width).toBeLessThanOrEqual(value)
+  }
 })

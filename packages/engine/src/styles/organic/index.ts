@@ -1,5 +1,5 @@
 import type { Ctx } from '../../params'
-import type { GlyphCategory, GlyphDef } from '../../glyphs/types'
+import { type GlyphCategory, type GlyphDef, type Has, all as every } from '../../glyphs/types'
 import { type F, type Spec, type Variant, og, draw, pt } from './organism'
 import { accent, dress, halfSpec, ligate, reflect } from './dress'
 import { CHARS, SKELETONS } from './skeletons'
@@ -90,31 +90,41 @@ export const ORGANIC_GLYPHS: GlyphDef[] = [
  * rightward whips of a word's last letter. Lookups run in this order, so ss02 and swsh see calt's forms.
  */
 const GAP = 8
-export const organicFea = () => {
-  const alt = [...letters, ...marks].filter((e) => e.alt).map((e) => e.name), sym = letters.filter((e) => e.sym).map((e) => e.name)
-  const letterAlt = letters.filter((e) => e.alt).map((e) => e.name), swsh = letters.filter((e) => e.swsh).map((e) => e.name)
-  const base = [...letters, ...accented].map((e) => e.name)
+export const organicFea = (has: Has = every) => {
+  const turns = (e: Entry) => !!e.alt && [e.name, `${e.name}.v1`, `${e.name}.v2`].every(has), pair = (n: string, suffix: string) => has(n) && has(`${n}${suffix}`)
+  const alt = [...letters, ...marks].filter(turns).map((e) => e.name), sym = letters.filter((e) => e.sym && pair(e.name, '.ss01')).map((e) => e.name)
+  const letterAlt = letters.filter(turns).map((e) => e.name), swsh = letters.filter((e) => e.swsh && pair(e.name, '.swsh')).map((e) => e.name)
+  const base = [...letters, ...accented].map((e) => e.name).filter(has)
   const forms = (n: string) => [n, ...(alt.includes(n) ? [`${n}.v1`, `${n}.v2`] : []), ...(sym.includes(n) ? [`${n}.ss01`] : [])]
-  const all = [...base, ...marks.filter((e) => e.alt).map((e) => e.name)].flatMap(forms)
+  const all = [...base, ...marks.filter(turns).map((e) => e.name)].flatMap(forms)
   const next: Record<string, string> = { '': '.v1', '.v1': '.v2', '.v2': '' }
   const repeat = alt.flatMap((n) => {
     const others = `@ESP_NOT_${n}`
-    return Array.from({ length: GAP }, (_, k) => k).flatMap((k) =>
+    return Array.from({ length: all.length > forms(n).length ? GAP : 1 }, (_, k) => k).flatMap((k) =>
       ['', '.v1', '.v2'].map((sf) => `  sub ${n}${sf} ${Array(k).fill(others).join(' ')}${k ? ' ' : ''}@ESP_${n}' by ${n}${next[sf]};`))
   })
-  const swIn = swsh.flatMap(forms)
-  return [
+  const swIn = swsh.flatMap(forms), ligs = LIGS.filter(([a, b]) => [a, b, `${a}_${b}`].every(has))
+  // a rule whose classes came out empty goes, and with it the feature it leaves with nothing
+  const code = [
     `@ESP_SYM = [${sym.join(' ')}];`, `@ESP_SYM1 = [${sym.map((n) => `${n}.ss01`).join(' ')}];`,
     `@ESP_BASE = [${base.join(' ')}];`,
     `@ESP_V0 = [${letterAlt.join(' ')}];`, `@ESP_V1 = [${letterAlt.map((n) => `${n}.v1`).join(' ')}];`, `@ESP_V2 = [${letterAlt.map((n) => `${n}.v2`).join(' ')}];`,
     ...alt.map((n) => `@ESP_${n} = [${n}];`),
     ...alt.map((n) => `@ESP_NOT_${n} = [${all.filter((g) => !forms(n).includes(g)).join(' ')}];`),
-    `@ESP_LETTER = [${[...all, ...ligatures.map((e) => e.name)].join(' ')}];`,
+    `@ESP_LETTER = [${[...all, ...ligatures.map((e) => e.name).filter(has)].join(' ')}];`,
     `@ESP_SWSH_IN = [${swIn.join(' ')}];`, `@ESP_SWSH = [${swIn.map((g) => `${g.split('.')[0]}.swsh`).join(' ')}];`,
     'feature ss01 {', '  featureNames { name "Simetr\\00eda"; };', '  sub @ESP_SYM by @ESP_SYM1;', '} ss01;',
     'feature calt {', ...repeat, '  sub @ESP_V1 @ESP_V0\' by @ESP_V2;', '  sub @ESP_BASE @ESP_V0\' by @ESP_V1;', '} calt;',
     'feature ss02 {', '  featureNames { name "Ligaduras ramificadas"; };',
-    ...LIGS.map(([a, b]) => `  sub [${forms(a).join(' ')}] [${forms(b).join(' ')}] by ${a}_${b};`), '} ss02;',
+    ...ligs.map(([a, b]) => `  sub [${forms(a).join(' ')}] [${forms(b).join(' ')}] by ${a}_${b};`), '} ss02;',
     'feature swsh {', "  ignore sub @ESP_SWSH_IN' @ESP_LETTER;", "  sub @ESP_SWSH_IN' by @ESP_SWSH;", '} swsh;',
-  ].join('\n')
+  ]
+  const empty = new Set(code.flatMap((l) => l.match(/^(@\w+) = \[\];$/)?.[1] ?? []))
+  const kept = code.filter((l) => !(l.match(/@\w+/g) ?? []).some((c) => empty.has(c)))
+  const bare = new Set(['ss01', 'calt', 'ss02', 'swsh'].filter((tag) => !kept.slice(kept.indexOf(`feature ${tag} {`), kept.indexOf(`} ${tag};`)).some((l) => l.startsWith('  sub '))))
+  let tag = ''
+  return kept.filter((l) => {
+    tag = l.match(/^feature (\w+) \{$/)?.[1] ?? tag
+    return !bare.has(tag)
+  }).join('\n')
 }

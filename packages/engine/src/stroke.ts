@@ -34,6 +34,8 @@ export type Stroke = {
   join?: 'miter' | 'round'
   /** thickness changes without a jump of slope at the nodes, so both edges stay smooth there */
   smooth?: boolean
+  /** a drawn stroke: the way it turns (1 = counterclockwise), told by its path and not by its area, which changes sign with the weight when it crosses itself */
+  turn?: 1 | -1
 }
 
 /** Broad-nib-like thickness model: thick when travelling perpendicular to the stress axis. */
@@ -216,6 +218,7 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   }
   const [left, right] = s.smooth ? smoothSides(s, f) : [side(1), side(-1)]
 
+  if (s.closed && s.turn) return s.turn > 0 ? [reverseContour(right), left] : [left, reverseContour(right)]
   if (s.closed) {
     const contours = [left, right].map((c) => ({ c, a: Math.abs(contourArea(c)) }))
     const [outer, inner] = contours[0].a >= contours[1].a ? [contours[0].c, contours[1].c] : [contours[1].c, contours[0].c]
@@ -239,7 +242,8 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   const rightRev = reverseContour(right)
   const endCap = capSegs(s.end, pEnd, left[lastL].p1, right[lastR].p1, tEnd)
   const startCap = capSegs(s.start, pStart, right[0].p0, left[0].p0, mul(tStart, -1))
-  return [orient([...left, ...endCap, ...rightRev, ...startCap], true)]
+  const outline = [...left, ...endCap, ...rightRev, ...startCap]
+  return [s.turn ? outline : orient(outline, true)]
 }
 
 type Bez = [Pt, Pt, Pt, Pt]

@@ -1,5 +1,5 @@
 import type { Ctx } from '../../params'
-import type { Drawn, GlyphCategory, GlyphDef } from '../../glyphs/types'
+import { type Drawn, type GlyphCategory, type GlyphDef, type Has, all } from '../../glyphs/types'
 import { type Contour, pt } from '../../geometry'
 import { type Fx, fx, path, top, bot, out } from './kit'
 import * as L from './letters'
@@ -101,6 +101,8 @@ export const FRACTURA_GLYPHS: GlyphDef[] = [
 ]
 
 /** ss01 "Relieve": swap every glyph for its bevelled twin. */
-export const fracturaFea = () =>
-  ['feature ss01 {', '  featureNames { name "Relieve"; };', ...RELIEVE.map((n) => `  sub ${n} by ${ss01Name(n)};`), '} ss01;'].join('\n')
+export const fracturaFea = (has: Has = all) => {
+  const pairs = RELIEVE.filter((n) => has(n) && has(ss01Name(n)))
+  return pairs.length ? ['feature ss01 {', '  featureNames { name "Relieve"; };', ...pairs.map((n) => `  sub ${n} by ${ss01Name(n)};`), '} ss01;'].join('\n') : ''
+}
 

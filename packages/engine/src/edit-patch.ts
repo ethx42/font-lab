@@ -7,6 +7,7 @@ import type { GlyphEdit, Project } from './project'
 export type GlyphEditPatch = Omit<GlyphEdit, 'drawing' | 'retouch'> & { drawing?: Drawing | null; retouch?: Retouch | null }
 /** The part of a proposal that touches letters, applied the same way by the server and by the screen that previews it. */
 export type LettersPatch = {
+  /** null clears what the knobs carry (deltas, nudges, sidebearings, note); a drawing only goes with `drawing: null`, a retouch with `retouch: null` */
   glyphEdits?: Record<string, GlyphEditPatch | null>
   /** own glyphs to add, or to replace by name */
   extra?: OwnGlyph[]
@@ -36,7 +37,11 @@ const withOwn = (had: OwnGlyph[] = [], add: OwnGlyph[]) => [...had.filter((o) =>
 /** `masters`: the ones the patch leaves, which a completion needs to keep the drawn letters as they look. */
 export const patchLetters = (p: Project, patch: LettersPatch, masters = p.masters): Project => {
   const glyphEdits = patch.fill ? fillEdits(p, masters, (patch.glyphEdits ?? {}) as FillPatch['glyphEdits']) : { ...p.glyphEdits }
-  if (!patch.fill) for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = mergeEdit(glyphEdits[g], e)) : delete glyphEdits[g]
+  if (!patch.fill) for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) {
+    const next = mergeEdit(glyphEdits[g], e ?? {})
+    if (e || next.drawing || next.retouch) glyphEdits[g] = next
+    else delete glyphEdits[g]
+  }
   return {
     ...p,
     masters,

@@ -303,7 +303,7 @@ export const GLYPHS: GlyphDef[] = [
 
 /** Figures are tabular by default; pnum swaps in the proportional ones and tnum swaps them back. Empty without pnum alternates. */
 export const figureFea = (defs: GlyphDef[]) => {
-  const alts = defs.filter((d) => d.feature === 'pnum')
+  const names = new Set(defs.map((d) => d.name)), alts = defs.filter((d) => d.feature === 'pnum' && names.has(d.base!))
   return alts.length
     ? ['feature pnum {', ...alts.map((d) => `  sub ${d.base} by ${d.name};`), '} pnum;', 'feature tnum {', ...alts.map((d) => `  sub ${d.name} by ${d.base};`), '} tnum;'].join('\n')
     : ''

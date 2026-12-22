@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   addContours, contourArea, contourPoints, defsOf, drawingProblem, frameOf, insertPoint, masterParams, mixAt, movePoints, newProject, outlineOf, ownFea, paramsAt, parsePath, pathContours, previewIR,
-  projectToIR, removePoint, retouchBase, setSegment, signature, tidyOutline, type Drawing, type GlyphEdit, type Outline, type Project,
+  projectToIR, removePoint, retouchBase, setSegment, signature, tidyOutline, type Drawing, type DrawnStroke, type GlyphEdit, type Outline, type Project,
 } from './index'
 import { buildMaster, buildWithParams } from './project'
 
@@ -108,6 +108,14 @@ describe('own skeleton', () => {
   })
 })
 
+describe('a scribble with the pen', () => {
+  const look = (d: string, ends?: DrawnStroke['ends']) => { const q = edit(p, 'l', { drawing: { kind: 'strokes', strokes: [{ d, ...(ends && { ends }) }], ref: frameOf(masterParams(regular)), lsb: 50, rsb: 50 } }); return q.masters.map((m) => signature(buildMaster(q, m, new Set(['l']))[0].contours)) }
+  test('keeps one structure on every weight, however it crosses itself', () => {
+    for (const [d, ends] of [['M404 249C419 -87 112 61 140 293C110 -166 110 -54 353 -106', ['serif-l', 'flat']], ['M374 415C287 585 414 441 -41 99C279 701 82 85 242 660', undefined], ['M50 100C500 700 60 720 460 90C420 40 90 60 50 100Z', undefined]] as [string, DrawnStroke['ends']][])
+      expect([d, new Set(look(d, ends)).size]).toEqual([d, 1])
+  })
+})
+
 describe('the glyphs of the font', () => {
   test('an empty canvas holds what is drawn, its accents, and what is kept', () => {
     const q = edit({ ...p, blank: { kept: ['o'] } }, 'a', { drawing: outlineOf(p, 'a') }), names = new Set(defsOf(q).map((d) => d.name))
@@ -117,14 +125,24 @@ describe('the glyphs of the font', () => {
   test('own glyphs join once drawn, and their names turn features on', () => {
     const q: Project = { ...p, extra: [{ name: 'a.ss01', category: 'lower' }, { name: 'f_i', category: 'lower' }, { name: 'b.ss01', category: 'lower' }] }
     const r = ['a.ss01', 'f_i'].reduce((acc, n) => edit(acc, n, { drawing: outlineOf(p, 'n') }), q), fea = projectToIR(r).features!
-    expect([fea.includes('sub a by a.ss01;'), fea.includes('sub f i by f_i;'), fea.includes('b.ss01')]).toEqual([true, true, false])
+    expect([fea.includes('sub \\a by \\a.ss01;'), fea.includes('sub \\f \\i by \\f_i;'), fea.includes('b.ss01')]).toEqual([true, true, false])
     const evil = 'a.ss01 by b;} ss01; include(x); feature ss02 {'
     expect([ownFea(['a', evil]), defsOf(edit({ ...p, extra: [{ name: evil, category: 'lower' }] }, evil, { drawing: outlineOf(p, 'n') })).some((d) => d.name === evil)]).toEqual(['', false])
     expect(ownFea(['a', 'f', 'i', 'f_i', 'a.sc']).match(/feature \w+/g)).toEqual(['feature smcp', 'feature liga'])
-    expect(ownFea(['a', 'a.alt', 'a.alt2'])).toBe('feature salt {\n  sub a by a.alt;\n} salt;')
+    expect(ownFea(['a', 'a.alt', 'a.alt2'])).toBe('feature salt {\n  sub \\a by \\a.alt;\n} salt;')
   })
   test('without drawings nothing about the build changes', () => {
     expect(buildWithParams(p, masterParams(regular)).length).toBe(defsOf(p).length)
     expect(JSON.stringify(paramsAt(p, { wght: 500 }))).not.toContain('mix')
   })
+})
+
+test('an i whose dot meets its stem on one master only still gives one dotless i', () => {
+  const o = outlineOf(p, 'i'), at = (id: string, dot: number) => `M80 0H160V520H80Z M80 ${dot}H160V${dot + 90}H80Z`
+  const drawing: Drawing = { ...o, masters: { light: { d: at('light', 640), adv: 240 }, regular: { d: at('regular', 620), adv: 240 }, bold: { d: at('bold', 500), adv: 240 } } }
+  for (const kind of [drawing, { ...drawing, masters: { ...drawing.masters, regular: { d: at('regular', 500), adv: 240 }, bold: { d: at('bold', 640), adv: 240 } } }]) {
+    const q = edit(p, 'i', { drawing: kind })
+    for (const name of ['dotlessi', 'iacute', 'idieresis']) expect([name, new Set(q.masters.map((m) => signature(one(q, name, m).contours))).size]).toEqual([name, 1])
+    expect(q.masters.map((m) => one(q, 'dotlessi', m).contours.length)).toEqual([1, 1, 1])
+  }
 })

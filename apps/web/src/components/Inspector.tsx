@@ -282,7 +282,7 @@ const MetaSection = memo(function MetaSection() {
             className="field"
             defaultValue={meta[m.key]}
             key={`${m.key}:${meta[m.key]}`}
-            onBlur={(e) => e.target.value !== meta[m.key] && edit(`${m.label}: ${e.target.value}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: e.target.value } }))}
+            onBlur={(e) => { const v = e.target.value; if (v !== meta[m.key] && !edit(`${m.label}: ${v}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: v } }))) e.target.value = meta[m.key] }}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           />
         </div>

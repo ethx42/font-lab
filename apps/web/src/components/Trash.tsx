@@ -37,7 +37,7 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
 const remove = async ({ id, family }: Family) => {
   const here = useStore.getState().project.id === id
   if (here && !(await leavePiece())) return false
-  if (here) await settle()
+  if (here && (await settle()) === 'lost') return false
   forget(id)
   try {
     const gone = await api.deleteProject(id)

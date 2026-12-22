@@ -11,24 +11,16 @@ import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
 import { checkComposition, letteringOf } from './lettering/store'
-import { projectProblem } from './gate'
+import { checkProject } from './gate'
 import { parseLocation } from './preview'
-import { renderPng } from './render'
-import { BriefPatch, Family, ProjectSchema, ProposalPatchSchema } from './specs'
+import { renderPng } from './ir'
+import { BriefPatch, Family, ProposalPatchSchema } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
 const body = async <T = Record<string, unknown>>(c: Context): Promise<T> => (await c.req.json().catch(() => ({}))) as T
 
 const ProposalBody = z.object({ author: z.string().default('agent:claude'), title: z.string().min(1), rationale: z.string().default(''), patch: ProposalPatchSchema })
-
-/** Check of a client-sent project before anything is built from it (caps, family charset, drawings, own glyph names); returns it untouched. */
-const checkProject = (p: Project) => {
-  const r = ProjectSchema.safeParse(p)
-  const why = r.success ? projectProblem(p) : z.prettifyError(r.error)
-  if (why) throw badRequest(`invalid project: ${why}`)
-  return p
-}
 
 const parseJsonParam = (raw: string | undefined, what: string) => {
   if (!raw) return undefined
@@ -135,7 +127,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const { project, author = 'designer', message = 'Edit' } = await body<{ project?: Project; author?: string; message?: string }>(c)
     if (!project || typeof project.rev !== 'number') throw badRequest('body must be {project, author, message} with project.rev')
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
-    return c.json(await store.save(checkProject(project), { author, message }))
+    return c.json(await store.save(project, { author, message }))
   })
 
   /** The italic of an upright family, as a new project tied to it. For the designer: no agent tool reaches it. */
@@ -179,7 +171,7 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const draft = b.project?.id === id ? checkProject(b.project) : undefined
     // read-only demo: unsaved shapes may be previewed, client feature code is never compiled
     const p = !draft ? await store.get(id) : readOnly ? { ...draft, features: (await store.get(id)).features } : draft
-    const { ttf, key, cached } = await lab.preview.get(p, parseLocation(p, b.location))
+    const { ttf, key, cached } = await lab.preview.get(p, parseLocation(p, b.location), c.req.raw.signal)
     return c.body(ttf, 200, {
       'Content-Type': 'font/ttf',
       'Cache-Control': 'no-store',

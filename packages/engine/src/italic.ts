@@ -72,7 +72,7 @@ const CURSIVE_SANS = ['a']
 
 /** The cursive letters as drawings of this project: skeletons the pen, the weights and the serifs keep acting on. */
 const cursive = (p: Params): Record<string, GlyphEdit> => {
-  const X = p.xHeight, lean = skewX(p.slant), ref = frameOf(p), num = (v: number) => String(Math.round(v * 10) / 10), half = (Math.max(6, p.weight * (1 - p.contrast)) / 2) / X
+  const X = p.xHeight, lean = skewX(p.slant), ref = { ...frameOf(p), descender: Math.min(-1, p.descender) }, num = (v: number) => String(Math.round(v * 10) / 10), half = (Math.max(6, p.weight * (1 - p.contrast)) / 2) / X
   const at = (x: number, y: number) => { const q = lean({ x: x * X * p.width, y: y * X }); return `${num(q.x)} ${num(q.y)}` }
   const line = ({ ends, nodes }: Line): DrawnStroke => {
     const [f, ...rest] = nodes, closed = nodes.length > 2 && f[0] === rest[rest.length - 1][0] && f[1] === rest[rest.length - 1][1]
@@ -113,7 +113,7 @@ const adjusted = (e?: GlyphEdit) => !!e && !e.drawing && (!!e.retouch?.moves.len
 const derive = (p: Project, id: string): { project: Project; plan: ItalicPlan } => {
   const why = italicProblem(p)
   if (why) throw new Error(why)
-  const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, width: Math.max(0.7, q.width * 0.94), weight: q.weight * 0.95 } } })
+  const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, width: Math.max(Math.min(0.7, q.width), q.width * 0.94), weight: Math.max(1, q.weight * 0.95) } } })
   const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, own = p.glyphEdits
   // a letter drawn by hand stays the designer's, and an empty canvas only has the letters it had
   const forms = Object.fromEntries(Object.entries(cursive(masterParams(defaultMaster(next)))).filter(([n]) => !own[n]?.drawing && (!p.blank || p.blank.kept.includes(n))).map(([n, e]) => [n, { ...e, ...(own[n]?.note && { note: own[n].note }) }]))

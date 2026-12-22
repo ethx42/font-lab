@@ -2,11 +2,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { projectToIR, buildMaster, missingChars, newProject, outlineOf, retouchBase, type GlyphEdit, type Outline, type Project } from '@lab/engine'
+import { projectToIR, buildMaster, missingChars, newProject, outlineOf, projectProblem, retouchBase, type GlyphEdit, type Outline, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 import { createApp } from './app'
 import { createLab } from './lab'
-import { projectProblem } from './gate'
 import { applyPatch, mergeEdit, type ProposalPatch } from './patch'
 import { previewKey } from './preview'
 import { foldCase, releasable, specimenHtml } from './release'
@@ -65,6 +64,7 @@ describe('doors', () => {
     ['a feature inside a name', () => ({ extra: [{ name: EVIL, category: 'lower' }] }), /glyph name/],
     ['repeated names', () => ({ extra: [{ name: 'a.ss01', category: 'lower' }, { name: 'a.ss01', category: 'lower' }] }), /repeated/],
     ['a surrogate', () => ({ extra: [{ name: 'heart', category: 'symbol', unicode: 0xd800 }] }), /character/],
+    ['a name of the library', () => ({ extra: [{ name: 'a', category: 'lower' }] }), /own glyph "a" is already in this typeface/],
     ['a character that is taken', () => ({ extra: [{ name: 'other', category: 'upper', unicode: 65 }] }), /already belongs to "A"/],
     ['a retouch that is not numbers', () => ({ glyphEdits: { a: { retouch: { sig: 'LL', moves: [[0, 0, null, 1]] as never } } } }), /moves/],
     ['a path beyond the cap', (p) => ({ glyphEdits: { a: { drawing: same(p, `M0 0${'L1 1'.repeat(40_000)}Z`) } } }), /a/],
@@ -140,6 +140,26 @@ describe('tools', () => {
     const q = await get()
     expect([q.rev, q.glyphEdits.a.drawing?.kind, q.glyphEdits.a.lsb]).toEqual([rev + 2, 'outline', undefined])
   })
+  test('clearing the edit of a letter proposed before it was drawn leaves the drawing made since', async () => {
+    await tool('set_glyph_edit', { glyph: 'u', edit: { lsb: 3, note: 'x' } }, 'demo', 'auto')
+    await tool('set_glyph_edit', { glyph: 'u', edit: null })
+    const [open] = await proposals(), p = await get(), drawing = outlineOf(p, 'u')
+    await put({ ...p, glyphEdits: { ...p.glyphEdits, u: { ...p.glyphEdits.u, drawing } } })
+    expect((await accept(open.id)).project.glyphEdits.u).toEqual({ drawing })
+  })
+  test('in auto mode a restore that changes what is drawn waits for the designer; one that does not applies', async () => {
+    const auto = (input: object) => tool('restore', input, 'demo', 'auto'), cleared = async (over: Partial<Project>) => { const p = await get(); return put({ ...p, ...over }) }
+    const p = await get(), own = { name: 'q.ss01', category: 'lower' as const }, drawing = outlineOf(p, 'q'), { u: _, ...without } = p.glyphEdits
+    const bare = await cleared({ glyphEdits: without }), moved = await cleared({ glyphEdits: { ...without, v: { retouch: { sig: 'L', moves: [[0, 0, 1, 1]] } } } }), drawn = await cleared({ glyphEdits: { ...without, q: { drawing } } })
+    const extra = await cleared({ glyphEdits: without, extra: [...(p.extra ?? []), own] }), empty = await cleared({ glyphEdits: without, extra: p.extra, blank: { kept: ['n'] } }), last = await cleared({ glyphEdits: without, blank: undefined })
+    for (const [what, { rev }] of Object.entries({ moved, drawn, extra, empty })) {
+      const r = await auto({ rev })
+      expect([what, r.status, r.text.startsWith('Proposal '), (await get()).rev]).toEqual([what, 200, true, last.rev])
+    }
+    const same = await auto({ rev: bare.rev })
+    expect([same.text.startsWith('Applied'), (await get()).rev]).toEqual([true, last.rev + 1])
+    await put({ ...(await get()), glyphEdits: p.glyphEdits })
+  })
   test('one master is enough when the structure is known; otherwise it says what to do', async () => {
     const o = (await tool('get_outline', { glyph: 'o', master: 'regular' })).data.masters.regular
     const r = await tool('draw_glyph', { glyph: 'o', masters: { regular: { d: o.d, adv: o.adv + 20 } } })
@@ -158,6 +178,12 @@ describe('tools', () => {
       expect([no.status, no.error]).toEqual([400, expect.stringMatching(why)])
     }
     expect((await tool('add_glyph', { name: EVIL })).status).toBe(400)
+    // within the limit as sent, past it once every coordinate is written in full
+    const long = `M9999.55 9999.55${'l1 1-1-1'.repeat(7000)}`, every = (d: string) => Object.fromEntries(ids.map((id) => [id, { d, adv: 100 }])), ids = (await get()).masters.map((m) => m.id)
+    for (const input of [{ masters: every(`${long}Z`) }, { strokes: [{ d: long }] }, { masters: every('M19999 0l5 0 0 5-5 0z') }, { strokes: [{ d: 'M19999 0l5 5' }] }]) {
+      const no = await tool('draw_glyph', { glyph: 'l', ...input })
+      expect([no.status, no.error]).toEqual([400, expect.stringMatching(/more than 120000 characters|within ±20000/)])
+    }
     expect((await tool('add_glyph', { name: 'other', unicode: 65, from: ['A'] })).error).toMatch(/already "A"/)
   })
   test('own glyphs arrive with their drawing and can be seen, read and corrected', async () => {
@@ -310,3 +336,28 @@ test('experimental and display starting points say what they are for, and draw t
   const mine = (await (await send('/api/projects', { family: 'Mía', start: STARTS.find((s) => s.use === 'titular')!.id, brief: { intent: 'texto' } })).json()) as Project
   expect(mine.brief.intent).toBe('texto')
 }, 30_000)
+
+describe('feature code', () => {
+  const compiled = (p: Project) => lab.batch.request('compile_preview', { ir: projectToIR(p) }).then(() => 'ok', (e: Error) => e.message)
+  const drawing = (p: Project) => same(p, 'M50 0V700H140V0Z')
+  test('an empty canvas compiles in every library, bare, with one letter and with only some of its alternates', async () => {
+    const base = newProject('x', 'X')
+    for (const library of ['sans', 'fractura', 'organic', 'elastic', 'deco'] as const)
+      for (const names of [[], ['A'], ['A', 'B', 'n', 'o'], ['A.ss01'], ['A', 'a', 'A.h1'], ['one.pnum'], ['A', 'a', 'A.h1', 'A.h2', 'A.h3', 'B', 'A.swsh']]) {
+        const p: Project = { ...base, library, blank: { kept: [] }, glyphEdits: Object.fromEntries(names.map((n) => [n, { drawing: drawing(base) }])) }
+        expect([library, names, await compiled(p)]).toEqual([library, names, 'ok'])
+      }
+  }, 60_000)
+  test('a glyph may be called like a word of the feature language', async () => {
+    const p = newProject('x', 'X')
+    for (const n of ['by', 'include', 'mark', 'from', 'sub', 'NULL']) {
+      const names = [n, `${n}.ss01`, `b_${n}`]
+      expect([n, await compiled({ ...p, extra: names.map((name) => ({ name, category: 'lower' })), kerning: { ...p.kerning, manual: { [`${n} A`]: -40 } }, glyphEdits: Object.fromEntries(names.map((x) => [x, { drawing: drawing(p) }])) })]).toEqual([n, 'ok'])
+    }
+  }, 60_000)
+  test('a Fractura started from nothing gets its release', async () => {
+    const made = await lab.store.create('Gotica', 'gotica', (id, family) => ({ ...STARTS.find((s) => s.id === 'fractura')!.make(id, family), blank: { kept: [] } }))
+    const p = await lab.store.save({ ...made, glyphEdits: { n: { drawing: same(made, 'M50 0V500H140V0Z') } } }, { author: 'designer', message: 'n' })
+    expect((await lab.releaser.release(p)).files.length).toBeGreaterThan(0)
+  }, 120_000)
+})
