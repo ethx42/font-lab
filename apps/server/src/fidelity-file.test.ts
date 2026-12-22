@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { FAITHFUL, italicOf, projectToIR, releaseIR, type FontIR, type Project } from '@lab/engine'
+import { DEFAULT_PARAMS, FAITHFUL, italicOf, projectToIR, releaseIR, type FontIR, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering/src/starts'
-import { beyond, fidelityOf } from '../../../scripts/fidelity'
+import { beyond, fidelityOf, placesOf } from '../../../scripts/fidelity'
 import { PIPELINE_DIR } from './config'
 import { type Built, fileOf, foundry } from './fidelity.fixture'
 
@@ -15,6 +15,24 @@ test('without supports the file strays, and the measure sees it', async () => {
   expect(new Set(b.box.map((g) => g.name)).size).toBeGreaterThan(30)
   expect(f.glyphs.find((g) => g.name === 'j' && g.at.wght === 700)!.advance).toBeGreaterThan(FAITHFUL.advance * 3)
 }, 90_000)
+
+test('halfway between the places looked at, only letters the engine itself redraws in a jump stray', async () => {
+  // a jump falls between two weights wherever one looks: the 5 changes its joint near 660, and no blend follows it
+  const JUMPS: Record<string, string[]> = { neutra: ['five', 'five.pnum', 'lcaron'], prisma: ['A', 'Aacute', 'Agrave', 'G', 'a', 'aacute', 'agrave', 'g', 'ordfeminine'] }
+  for (const [id, known] of Object.entries(JUMPS)) {
+    const p = start(id), b = beyond(await fidelityOf(p, fileOf(await build(releaseIR(p), `${id}-between`), 'variable-ttf').path, placesOf(p, true)))
+    expect([...new Set([...b.advance, ...b.box, ...b.curve].map((g) => g.name))].filter((n) => !known.includes(n))).toEqual([])
+  }
+}, 120_000)
+
+test('two masters from hairline to black fit under 1.8 times, and the features may speak to any table', async () => {
+  const p = start('neutra'), at = (id: string, wght: number, weight: number) => ({ id, name: id, location: { wght }, params: { ...DEFAULT_PARAMS, weight } })
+  const far: Project = { ...p, features: { extra: 'table OS/2 { TypoAscender 900; } OS/2;' }, axes: [{ tag: 'wght', name: 'Weight', min: 100, default: 100, max: 900 }], masters: [at('Thin', 100, 24), at('Black', 900, 200)], instances: [100, 400, 700, 900].map((w) => ({ name: `W${w}`, location: { wght: w }, weightClass: w })) }
+  const [plain, faithful] = await Promise.all([build(projectToIR(far), 'far-plain'), build(releaseIR(far), 'far')])
+  const ratio = fileOf(faithful, 'variable-woff2').bytes / fileOf(plain, 'variable-woff2').bytes
+  expect(ratio).toBeGreaterThan(1.3)
+  expect(ratio).toBeLessThan(1.8)
+}, 120_000)
 
 /** Named instances, axes, styles of STAT and feature tags of a font. */
 const READ = `

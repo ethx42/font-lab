@@ -1,10 +1,11 @@
 /**
  * How far the compiled variable font strays from what the engine draws, starting point by starting point.
- *   bun scripts/fidelity.ts [start or project …] [--before] [--out=dir]
- * Reads the binary (pipeline/fontlab/measure.py), never the IR. `--before` compiles without supports.
+ *   bun scripts/fidelity.ts [start or project …] [--before] [--between] [--out=dir]
+ * Reads the binary (pipeline/fontlab/measure.py), never the IR. `--before` compiles without supports;
+ * `--between` reads halfway between the places the supports were chosen on.
  */
 import '@lab/lettering/src/libraries'
-import { type Contour, FAITHFUL, buildWithParams, defsOf, flatten, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, releaseIR, type Glyph, type Project, type Pt } from '@lab/engine'
+import { type Contour, FAITHFUL, buildMaster, buildWithParams, defsOf, flatten, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, segmentsOf, releaseIR, type Glyph, type Project, type Pt } from '@lab/engine'
 import { STARTS } from '@lab/lettering/src/starts'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -71,9 +72,9 @@ const compare = (g: Glyph, file: FilePlace['glyphs'][string]) => {
   return { advance, box: Math.max(...x.map((v, i) => Math.abs(v - y[i]))), curve: Math.max(...a.map((l, i) => Math.max(farthest(l, b[i]), farthest(b[i], l)))) }
 }
 
-/** Every place the supports are chosen on, and halfway between what the font ends up blending. */
-export const placesOf = (p: Project): Loc[] => {
-  const axes = probesOf(p)
+/** Every place the supports are chosen on, or the ones `between` them, that nobody chose. */
+export const placesOf = (p: Project, between = false): Loc[] => {
+  const axes = probesOf(p, segmentsOf(p.masters.map((m) => buildMaster(p, m)))).map((a) => ({ tag: a.tag, at: between ? a.at.slice(1).map((v, i) => (v + a.at[i]) / 2) : a.at }))
   return axes.reduce<Loc[]>((acc, a) => acc.flatMap((l) => a.at.map((v) => ({ ...l, [a.tag]: v }))), [{}])
 }
 
@@ -112,9 +113,9 @@ if (import.meta.main) {
     const t0 = performance.now(), ir = before ? projectToIR(p) : releaseIR(p), t1 = performance.now()
     const { files } = await worker.request<{ files: { path: string; kind: string; bytes: number }[] }>('build_release', { ir, outDir: join(dir, id) })
     const t2 = performance.now(), woff2 = files.find((f) => f.kind === 'variable-woff2')!, ttf = files.find((f) => f.kind === 'variable-ttf')!
-    const f = await fidelityOf(p, ttf.path), b = beyond(f), letters = new Set([...b.advance, ...b.box, ...b.curve].map((g) => g.name))
+    const f = await fidelityOf(p, ttf.path, placesOf(p, args.includes('--between'))), b = beyond(f), letters = new Set([...b.advance, ...b.box, ...b.curve].map((g) => g.name))
     const top = (k: 'advance' | 'box' | 'curve') => { const w = f.glyphs.reduce((a, g) => (g[k] > a[k] ? g : a)); return `${w[k].toFixed(1)} (${w.name} ${Object.values(w.at)})` }
-    console.log(`${id}: ${(woff2.bytes / 1024).toFixed(1)} KB, draw ${((t1 - t0) / 1000).toFixed(1)} s, compile ${((t2 - t1) / 1000).toFixed(1)} s, ${f.places.length} places | beyond the limit: ${letters.size} letters (advance ${b.advance.length}, box ${b.box.length}, curve ${b.curve.length}), ${new Set(b.kern.map((k) => k.name)).size} pairs | worst advance ${top('advance')}, box ${top('box')}, curve ${top('curve')}, kern ${Math.max(0, ...f.kern.map((k) => k.by)).toFixed(0)}`)
+    console.log(`${id}: ${(woff2.bytes / 1024).toFixed(1)} KB, draw ${((t1 - t0) / 1000).toFixed(1)} s, compile ${((t2 - t1) / 1000).toFixed(1)} s, ${f.places.length} places | beyond the limit: ${letters.size} letters (${[...letters].slice(0, 12).join(' ')}; advance ${b.advance.length}, box ${b.box.length}, curve ${b.curve.length}), ${new Set(b.kern.map((k) => k.name)).size} pairs | worst advance ${top('advance')}, box ${top('box')}, curve ${top('curve')}, kern ${Math.max(0, ...f.kern.map((k) => k.by)).toFixed(0)}`)
   }
   worker.stop()
 }

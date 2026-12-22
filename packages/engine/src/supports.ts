@@ -1,7 +1,7 @@
 import type { Glyph } from './build'
 import type { Contour } from './geometry'
 import { glyphToIR, type FontIR, type IRSupport } from './ir'
-import { type Project, buildMaster, buildWithParams, kernFor, masterParams, paramsAt, projectToIR } from './project'
+import { type Project, buildMaster, buildWithParams, kernFor, paramsAt, projectToIR } from './project'
 
 /**
  * The engine draws every weight afresh; a variable font only blends its sources in a straight line. Where both part ways
@@ -11,10 +11,18 @@ import { type Project, buildMaster, buildWithParams, kernFor, masterParams, para
 export const FAITHFUL = { advance: 3, outline: 5, kern: 10 } as const
 /** What the file adds on its own: whole coordinates and advances, and quadratic curves within one unit. */
 const SLACK = { advance: 1, outline: 1.5, kern: 2.5 } as const
-/** Most cuts of the design space one letter may ask for. A pair weighs a few bytes: when these are not enough, it takes every place. */
+/** Most cuts a letter may ask for on each axis. A pair, which weighs a few bytes, takes the ones it needs. */
 export const MAX_CUTS = 3
-/** Room for supports, as a share of the points the masters already store: it keeps the WOFF2 under 1.8 times its size. */
-export const ROOM = 0.7
+/** A font of a few letters weighs mostly what every font carries: it always has room for this much. */
+const FEW = 2000
+/**
+ * Room for supports, in points of a master. The file keeps one outline and, for every other source, its differences; on compiled
+ * families that first outline weighs about 0.65 of a source, so this lets the WOFF2 grow by three quarters, short of 1.8 times.
+ */
+export const roomOf = (masters: number, points: number) => Math.max(FEW, 0.73 * (masters - 0.35) * points)
+
+/** What one kerning value of a support weighs beside those points (numbers of an outline). */
+const PAIR = 3
 
 type Loc = Record<string, number>
 /** What still differs after the supports, and why nothing else was added. */
@@ -25,13 +33,19 @@ const uniq = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b)
 const halved = (xs: number[]) => uniq([...xs, ...xs.slice(1).map((x, i) => (x + xs[i]) / 2)])
 const product = (axes: { tag: string; at: number[] }[]) => axes.reduce<Loc[]>((acc, { tag, at }) => acc.flatMap((l) => at.map((v) => ({ ...l, [tag]: v }))), [{}])
 
-/** Where the font is held to the engine: named weights and halfway between them, twice; with two axes, named places and halfway between masters. */
-export const probesOf = (p: Project) =>
+/** Steps an axis is looked at in, by how many axes there are; a grown face of a hundred thousand segments takes seconds per place, and only gets its named places and halfway between masters. */
+const DENSITY = [20, 4]
+const HEAVY = 200_000
+/** Where the font is held to the engine: masters, named weights, and between them until no gap is wider than a step. */
+export const probesOf = (p: Project, segments = 0) =>
   p.axes.map((a) => {
-    const own = uniq(p.masters.map((m) => m.location[a.tag])), lo = own[0], hi = own[own.length - 1]
+    const own = uniq(p.masters.map((m) => m.location[a.tag])), lo = own[0], hi = own[own.length - 1], step = (hi - lo) / (DENSITY[p.axes.length - 1] ?? 1)
     const named = p.instances.map((i) => i.location[a.tag]).filter((v) => v > lo && v < hi)
-    return { tag: a.tag, own, named: new Set(named), at: p.axes.length > 1 ? uniq([...halved(own), ...named]) : halved(halved(uniq([...own, ...named]))) }
+    const fill = (xs: number[]) => xs.flatMap((x, i) => { const gap = i ? x - xs[i - 1] : 0, n = Math.max(1, Math.ceil(gap / step - 1e-9)); return Array.from({ length: n }, (_, k) => x - (gap * (n - 1 - k)) / n) })
+    return { tag: a.tag, own, named: new Set(named), at: segments > HEAVY ? uniq([...halved(own), ...named]) : uniq(fill(uniq([...own, ...named]))) }
   })
+/** Segments of all the masters together: what makes a face heavy. */
+export const segmentsOf = (masters: Glyph[][]) => masters.reduce((s, gs) => s + gs.reduce((a, g) => a + g.contours.reduce((n, c) => n + c.length, 0), 0), 0)
 
 /** Every control point of an outline, x and y in turn, whatever the kind of its segments. */
 const pointsOf = (cs: Contour[]) => Float64Array.from(cs.flatMap((c) => c.flatMap((s) => (s.kind === 'L' ? [s.p0.x, s.p0.y, s.p1.x, s.p1.y] : [s.p0.x, s.p0.y, s.c1.x, s.c1.y, s.c2.x, s.c2.y, s.p1.x, s.p1.y]))))
@@ -54,15 +68,16 @@ const samples = (pts: Float64Array, from: number, kinds: string, steps: number) 
   }
   return out
 }
-/** Farthest any sample of `a` lies from the line of `b`, looked for within two segments of its own place. */
-const reach = (a: Float64Array, b: Float64Array, steps: number) => {
+/** Farthest any sample of `a` lies from the line of `b`, looked for within two segments of its own place; past `stop` it is far enough. Both squared. */
+const reach = (a: Float64Array, b: Float64Array, steps: number, stop: number) => {
   const n = a.length / 2, span = Math.min(2 * steps, n >> 1)
   let worst = 0
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && worst < stop; i++) {
     const x = a[2 * i], y = a[2 * i + 1]
     let best = Infinity
-    for (let k = -span; k < span + 1 && best > worst; k++) {
-      const j = (i + k + n) % n, h = (j + 1) % n, ax = b[2 * j], ay = b[2 * j + 1], dx = b[2 * h] - ax, dy = b[2 * h + 1] - ay, l = dx * dx + dy * dy
+    for (let q = 0; q <= 2 * span && best > worst; q++) {
+      // from its own place outwards: the near ones answer first
+      const k = q & 1 ? (q + 1) >> 1 : -(q >> 1), j = (i + k + n) % n, h = (j + 1) % n, ax = b[2 * j], ay = b[2 * j + 1], dx = b[2 * h] - ax, dy = b[2 * h + 1] - ay, l = dx * dx + dy * dy
       const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, ex = ax + dx * t - x, ey = ay + dy * t - y
       best = Math.min(best, ex * ex + ey * ey)
     }
@@ -70,17 +85,18 @@ const reach = (a: Float64Array, b: Float64Array, steps: number) => {
   }
   return worst
 }
-/** Distance between the curves of two drawings with the same structure; under `enough` its size is not worth knowing, and `quick` stops at the first contour past it. */
-const apart = (a: Float64Array, b: Float64Array, shape: string, enough: number, quick: boolean) => {
+/** Distance between the curves of two drawings with the same structure; under `enough` its size is not worth knowing, and `quick` only tells on which side it falls. */
+const apart = (a: Float64Array, b: Float64Array, shape: string, enough: number, quick = false) => {
   let far = 0
   for (let i = 0; i < a.length; i += 2) far = Math.max(far, (a[i] - b[i]) ** 2 + (a[i + 1] - b[i + 1]) ** 2)
   // a Bézier strays from another no more than their control points do
   if (far < enough * enough) return 0
+  const stop = quick ? enough * enough : Infinity
   let worst = 0, from = 0
   for (const kinds of shape.split('|')) {
     const steps = stepsOf(kinds), x = samples(a, from, kinds, steps), y = samples(b, from, kinds, steps)
-    worst = Math.max(worst, reach(x, y, steps), reach(y, x, steps))
-    if (quick && worst >= enough * enough) break
+    worst = Math.max(worst, reach(x, y, steps, stop), reach(y, x, steps, stop))
+    if (worst >= stop) break
     for (const k of kinds) from += k === 'L' ? 4 : 8
   }
   return Math.sqrt(worst)
@@ -89,8 +105,9 @@ const apart = (a: Float64Array, b: Float64Array, shape: string, enough: number, 
 type Axis = ReturnType<typeof probesOf>[number]
 type Distance = { ratio: number; by: number; /** over the limit itself, without the margin kept for the file */ past: boolean }
 /** Something the file blends, a letter or a kerning pair: how far from the engine a blend of some of its drawings ends (1 = the limit), and what a support costs. */
-type Item = { name: string; kind: 'glyph' | 'kern'; cost: number; strays: (at: Loc, mix: [Loc, number][], quick: boolean) => Distance; fits: (at: Loc) => boolean }
+type Item = { name: string; kind: 'glyph' | 'kern'; cost: number; strays: (at: Loc, mix: [Loc, number][], quick?: boolean) => Distance; fits: (at: Loc) => boolean }
 type Cuts = Record<string, number[]>
+type Pick = { cuts: Cuts; places: Loc[]; v: Verdict }
 type Verdict = { failed: number; worst: Distance & { at: Loc } }
 
 /** The sources a place is blended from, each with its share: the corners of its cell, as the font does it. */
@@ -109,15 +126,9 @@ const placesOf = (axes: Axis[], cuts: Cuts) => {
   return product(axes.map((a) => ({ tag: a.tag, at: uniq([...a.own, ...(cuts[a.tag] ?? [])]) }))).filter((l) => !own.has(key(l)))
 }
 
-/** Every choice of cuts, cheapest first; between equals, the one on named weights. */
-const choices = (axes: Axis[]) => {
-  const all = axes.flatMap((a) => a.at.filter((v) => !a.own.includes(v)).map((v) => ({ tag: a.tag, v, named: a.named.has(v) })))
-  const sets = Array.from({ length: MAX_CUTS }).reduce<number[][]>((acc) => [...acc, ...acc.filter((s) => s.length === acc[acc.length - 1].length).flatMap((s) => all.flatMap((_, i) => (i > (s[s.length - 1] ?? -1) ? [[...s, i]] : [])))], [[]])
-  return sets.map((s) => {
-    const cuts: Cuts = {}
-    for (const i of s) (cuts[all[i].tag] ??= []).push(all[i].v)
-    return { cuts, places: placesOf(axes, cuts), named: s.filter((i) => all[i].named).length }
-  }).sort((a, b) => a.places.length - b.places.length || b.named - a.named)
+const better = (a: Pick, b: Pick) => {
+  const by = a.v.failed - b.v.failed || (a.v.failed ? a.v.worst.ratio - b.v.worst.ratio : 0) || a.places.length - b.places.length
+  return by < 0
 }
 
 const NONE: Supports = { list: [], strayed: [], known: true }
@@ -125,11 +136,11 @@ const NONE: Supports = { list: [], strayed: [], known: true }
 /** The supports a variable font needs to give back what the engine draws. `only`: the letters to look at, without the kerning. */
 export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.map((m) => buildMaster(p, m, only))): Supports => {
   if (!p.axes.length || p.masters.length < 2) return NONE
-  const axes = probesOf(p), places = product(axes)
+  const axes = probesOf(p, segmentsOf(masters)), places = product(axes)
   if (axes.length > 2 || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
   const drawn = new Map(places.map((l) => {
     const own = p.masters.findIndex((m) => axes.every((a) => m.location[a.tag] === l[a.tag]))
-    const params = own < 0 ? paramsAt(p, l) : masterParams(p.masters[own]), glyphs = own < 0 ? buildWithParams(p, params, only) : masters[own]
+    const params = own < 0 ? paramsAt(p, l) : p.masters[own].params, glyphs = own < 0 ? buildWithParams(p, params, only) : masters[own]
     const pts = glyphs.map((g) => pointsOf(g.contours)), shapes = glyphs.map((g) => shapeOf(g.contours))
     return [key(l), { glyphs, pts, shapes, kern: only ? new Map<string, number>() : new Map(kernFor(p, glyphs, params).map((k) => [`${k.left} ${k.right}`, k.value])) }]
   }))
@@ -155,51 +166,91 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
     }]
   })
   const pairs = [...new Set([...drawn.values()].flatMap((d) => [...d.kern.keys()]))].map((name): Item => ({
-    name, kind: 'kern', cost: 0, fits: () => true,
+    name, kind: 'kern', cost: PAIR, fits: () => true,
     strays: (at, mix) => {
       const by = Math.abs(mix.reduce((s, [l, w]) => s + w * (on(l).kern.get(name) ?? 0), 0) - (on(at).kern.get(name) ?? 0))
       return { ratio: by / (FAITHFUL.kern - SLACK.kern), by, past: by >= FAITHFUL.kern }
     },
   }))
 
-  const tries = choices(axes), all: Cuts = Object.fromEntries(axes.map((a) => [a.tag, a.at.filter((v) => !a.own.includes(v))]))
-  const judge = (it: Item, cuts: Cuts, seen: Map<string, Distance>, quick: boolean): Verdict => {
+  const all = axes.flatMap((a) => a.at.filter((v) => !a.own.includes(v)).map((v) => ({ tag: a.tag, v })))
+  const judge = (it: Item, cuts: Cuts, seen: Map<string, Distance>): Verdict => {
     const v: Verdict = { failed: 0, worst: { ratio: 0, by: 0, past: false, at: places[0] } }
     for (const at of places) {
       const mix = cellOf(axes, cuts, at)
       if (mix.length === 1) continue
-      const id = `${quick}|${key(at)}|${mix.map(([l]) => key(l)).join('|')}`
+      const id = `${key(at)}|${mix.map(([l]) => key(l)).join('|')}`
       let s = seen.get(id)
-      if (!s) seen.set(id, (s = it.strays(at, mix, quick)))
+      if (!s) seen.set(id, (s = it.strays(at, mix)))
       if (s.ratio >= 1) v.failed++
       if (s.ratio > v.worst.ratio) v.worst = { ...s, at }
-      if (quick && v.failed) return v
     }
     return v
   }
+  const picked = (it: Item, cuts: Cuts, seen: Map<string, Distance>): Pick => ({ cuts, places: placesOf(axes, cuts), v: judge(it, cuts, seen) })
+  /** One axis: the fewest cuts that leave the fewest places out, exactly, since what happens between two sources depends on them alone. */
+  const along = (it: Item, seen: Map<string, Distance>): Pick => {
+    const { tag, own, at, named } = axes[0], loc = (v: number) => ({ [tag]: v })
+    const out = (i: number, j: number) => {
+      let n = 0
+      for (let k = i + 1; k < j; k++) { const t = (at[k] - at[i]) / (at[j] - at[i]); if (it.strays(loc(at[k]), [[loc(at[i]), 1 - t], [loc(at[j]), t]], true).ratio >= 1) n++ }
+      return n
+    }
+    const between = new Map<number, number>(), gap = (i: number, j: number) => { const id = i * at.length + j; return between.get(id) ?? between.set(id, out(i, j)).get(id)! }
+    const most = it.kind === 'kern' ? at.length : MAX_CUTS, usable = at.map((v) => own.includes(v) || it.fits(loc(v)))
+    // ways[c]: the best chain of sources that ends here with c cuts behind it
+    type Way = { left: number; cuts: number[]; named: number }
+    const ways: Map<number, Way>[] = [new Map([[0, { left: 0, cuts: [], named: 0 }]])]
+    for (let j = 1; j < at.length; j++) {
+      ways[j] = new Map()
+      if (!usable[j]) continue
+      const master = own.includes(at[j])
+      for (let i = j - 1; i >= 0; i--) {
+        for (const [c, w] of ways[i]) {
+          const n = c + (master ? 0 : 1), was = ways[j].get(n)
+          if (n > most || (was && w.left > was.left)) continue
+          const way = { left: w.left + gap(i, j), cuts: master ? w.cuts : [...w.cuts, at[j]], named: w.named + (!master && named.has(at[j]) ? 1 : 0) }
+          if (!was || way.left < was.left || (way.left === was.left && way.named > was.named)) ways[j].set(n, way)
+        }
+        // no chain jumps over a master
+        if (own.includes(at[i])) break
+      }
+    }
+    const best = [...ways[at.length - 1]].sort(([a, x], [b, y]) => x.left - y.left || a - b)[0][1]
+    return picked(it, { [tag]: best.cuts }, seen)
+  }
+  /** Two axes: one cut at a time, each the one that settles most, then the cheapest. */
+  const across = (it: Item, seen: Map<string, Distance>, before: Verdict): Pick => {
+    let pick: Pick = { cuts: {}, places: [], v: before }
+    while (pick.v.failed) {
+      const next = all.filter((c) => !pick.cuts[c.tag]?.includes(c.v) && (it.kind === 'kern' || (pick.cuts[c.tag]?.length ?? 0) < MAX_CUTS))
+        .map((c) => picked(it, { ...pick.cuts, [c.tag]: [...(pick.cuts[c.tag] ?? []), c.v] }, seen)).filter((x) => x.places.every(it.fits))
+      const best = next.length ? next.reduce((a, b) => (better(b, a) ? b : a)) : pick
+      if (best === pick || !better(best, pick)) break
+      pick = best
+    }
+    if (it.kind === 'kern' && pick.v.failed) return picked(it, Object.fromEntries(axes.map((a) => [a.tag, a.at.filter((v) => !a.own.includes(v))])), seen)
+    return pick
+  }
   const strayed: Strayed[] = [], chosen: { it: Item; places: Loc[]; before: Verdict }[] = []
   for (const it of [...letters, ...pairs]) {
-    const seen = new Map<string, Distance>(), before = judge(it, {}, seen, false)
+    const seen = new Map<string, Distance>(), before = judge(it, {}, seen)
     if (!before.failed) continue
-    const fit = tries.filter((t) => t.places.every(it.fits))
-    let pick = fit.find((t) => !judge(it, t.cuts, seen, true).failed)
-    if (!pick && it.kind === 'kern') pick = { cuts: all, places: placesOf(axes, all), named: 0 }
-    if (!pick) {
-      const ranked = fit.map((t) => ({ t, v: judge(it, t.cuts, seen, false) })).reduce((a, b) => (b.v.failed < a.v.failed || (b.v.failed === a.v.failed && b.v.worst.ratio < a.v.worst.ratio) ? b : a))
-      pick = ranked.t
-      if (ranked.v.worst.past) strayed.push({ name: it.name, kind: it.kind, at: ranked.v.worst.at, by: ranked.v.worst.by, why: 'cuts' })
-    }
+    const pick = axes.length === 1 ? along(it, seen) : across(it, seen, before)
+    if (pick.v.worst.past) strayed.push({ name: it.name, kind: it.kind, at: pick.v.worst.at, by: pick.v.worst.by, why: 'cuts' })
     if (pick.places.length) chosen.push({ it, places: pick.places, before })
   }
 
   // the farthest from the engine come first, until the file has grown enough
-  let room = ROOM * p.masters.length * letters.reduce((s, l) => s + l.cost, 0)
+  let room = roomOf(p.masters.length, letters.reduce((s, l) => s + l.cost, 0))
   const extra = new Map<string, IRSupport>()
   const at = (l: Loc) => extra.get(key(l)) ?? extra.set(key(l), { location: l, glyphs: {}, kerning: [] }).get(key(l))!
   for (const { it, places: ls, before } of chosen.sort((a, b) => b.before.worst.ratio - a.before.worst.ratio)) {
     const cost = it.cost * ls.length
     if (cost > room) {
-      if (before.worst.past && !strayed.some((s) => s.name === it.name && s.kind === it.kind)) strayed.push({ name: it.name, kind: it.kind, at: before.worst.at, by: before.worst.by, why: 'room' })
+      const was = strayed.findIndex((s) => s.name === it.name && s.kind === it.kind)
+      if (was >= 0) strayed.splice(was, 1)
+      if (before.worst.past) strayed.push({ name: it.name, kind: it.kind, at: before.worst.at, by: before.worst.by, why: 'room' })
       continue
     }
     room -= cost

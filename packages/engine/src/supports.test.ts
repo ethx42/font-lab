@@ -3,7 +3,7 @@ import { runChecks, type Check } from './checks'
 import { outlineOf } from './outline-ops'
 import { type Project, buildMaster, newProject, projectToIR } from './project'
 import { organicProject } from './styles/organic/presets'
-import { MAX_CUTS, ROOM, releaseIR, supportsOf } from './supports'
+import { MAX_CUTS, roomOf, releaseIR, supportsOf } from './supports'
 
 const p = newProject('x', 'X'), path = (q: Project): Check | undefined => runChecks(q).find((c) => c.id === 'compat.path')
 const points = (gs: Record<string, { contours: unknown[][] }>) => Object.values(gs).reduce((s, g) => s + g.contours.reduce((a, c) => a + c.length, 0), 0)
@@ -23,7 +23,7 @@ describe('supports of the variable font', () => {
     expect(times.has('j')).toBe(true)
     expect(times.has('hyphen')).toBe(false)
     const extra = ir.supports!.reduce((s, m) => s + points(m.glyphs), 0), base = plain.masters.reduce((s, m) => s + points(m.glyphs), 0)
-    expect(extra / base).toBeLessThan(ROOM)
+    expect(extra).toBeLessThan(roomOf(3, base / 3))
   })
   test('a letter drawn as outlines blends in a straight line already', () => {
     const only = new Set(['j']), drawn = { ...p, glyphEdits: { j: { drawing: outlineOf(p, 'j') } } } as Project
@@ -49,7 +49,7 @@ describe('compat.path', () => {
     const q: Project = { ...p, axes: [...p.axes, { tag: 'wdth', name: 'Width', min: 75, default: 100, max: 100 }], masters: p.masters.map((m) => ({ ...m, location: { ...m.location, wdth: 100 } })), instances: p.instances.map((i) => ({ ...i, location: { ...i.location, wdth: 100 } })) }
     // a master at the far end of the second axis, on one weight only
     q.masters.push({ ...q.masters[1], id: 'narrow', name: 'Narrow', location: { wght: 400, wdth: 75 }, params: { ...q.masters[1].params, width: 0.8 } })
-    expect(path(q)?.severity).toBe('info')
+    expect(path(q)?.severity).toBe('warn')
   })
   test('leaves masters that do not blend to their own check', () => {
     const q = { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, terminal: 'round' as const } })) }

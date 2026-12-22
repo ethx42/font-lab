@@ -128,16 +128,16 @@ export const checkPath = (p: Project, built: BuiltMaster[]): Check[] => {
   // the drawings at hand serve when they are the whole font; of a part of it, only those letters are looked at
   const names = built[0].glyphs.map((g) => g.name).join(' '), whole = built.length === p.masters.length && defsOf(p).map((d) => d.name).join(' ') === names && built.every((b, i) => b.master === p.masters[i] && b.glyphs.length === built[0].glyphs.length)
   const { strayed, known } = whole ? supportsOf(p, undefined, built.map((b) => b.glyphs)) : supportsOf(p, new Set(names.split(' ')))
-  if (!known) return [{ id: 'compat.path', severity: 'info', title: 'La variable no se ha comparado con la pantalla', detail: `Con ${p.axes.length} ejes${p.axes.length > 2 ? '' : ' y sin un master en cada esquina'} no se comprueba si los pesos intermedios salen como aquí.`, fix: 'Compara a mano los pesos intermedios en el archivo exportado.' }]
+  if (!known) return [{ id: 'compat.path', severity: 'warn', title: 'La variable no se ha comparado con la pantalla', detail: `Con ${p.axes.length} ejes${p.axes.length > 2 ? '' : ' y sin un master en cada esquina'} no se comprueba si los pesos intermedios salen como aquí, y pueden apartarse mucho.`, fix: 'Compara a mano los pesos intermedios en el archivo exportado.' }]
   if (!strayed.length) return []
   const letters = [...new Set(strayed.filter((s) => s.kind === 'glyph').map((s) => s.name))], pairs = strayed.filter((s) => s.kind === 'kern').map((s) => s.name.replaceAll(/@K[LR]_/g, ''))
   const what = [letters.length ? `${letters.length} ${letters.length === 1 ? 'letra' : 'letras'}` : '', pairs.length ? `${pairs.length} ${pairs.length === 1 ? 'par' : 'pares'} de kerning` : ''].filter(Boolean).join(' y ')
   const worst = strayed.reduce((a, b) => (b.by > a.by ? b : a)), where = p.axes.map((a) => `${a.name} ${worst.at[a.tag]}`).join(', ')
   const why = (w: Strayed['why']) => strayed.some((s) => s.why === w)
   return [{
-    id: 'compat.path', severity: 'warn', title: `Entre masters, ${what} no salen en la variable como en pantalla`,
-    detail: `${list([...letters, ...pairs])}. La que más se aparta: ${worst.name}, ${Number.isFinite(worst.by) ? `${Math.round(worst.by)} unidades` : 'cambia de estructura'} en ${where}.${why('room') ? ' Corregirlas todas haría el archivo demasiado grande.' : ''} Los estilos estáticos no cambian.`,
-    ...(letters.length && { glyphs: letters }), fix: 'Mira esas letras en los pesos intermedios del archivo exportado; un master más en esa zona las fija.',
+    id: 'compat.path', severity: 'warn', title: `Entre masters, ${what} no ${strayed.length === 1 ? 'sale' : 'salen'} en la variable como en pantalla`,
+    detail: `${list([...letters, ...pairs])}. Lo que más se aparta: ${worst.name}, ${Number.isFinite(worst.by) ? `${Math.round(worst.by)} unidades` : 'cambia de estructura'} en ${where}.${why('room') ? ' Corregir todo haría el archivo demasiado grande.' : ''} Los estilos estáticos no cambian.`,
+    ...(letters.length && { glyphs: letters }), fix: 'Míralo en los pesos intermedios del archivo exportado; un master más en esa zona lo fija.',
   }]
 }
 

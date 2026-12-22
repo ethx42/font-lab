@@ -340,8 +340,16 @@ def _support_font(ir: dict, support: dict, glyphs: dict, kerning: list) -> TTFon
         g.recalcBounds(glyf)
         fb.font["hmtx"].metrics[name] = (int(round(support["glyphs"][name]["advance"])), g.xMin if g.numberOfContours else 0)
     if support["kerning"]:
+        # the designer's code may speak to any table: give it them all, and keep the layout
+        kept = {"GlyphOrder", "glyf", "loca", "hmtx", "GSUB", "GPOS", "GDEF"}
         fb.setupCharacterMap({int(cp): name for cp, name in ir["cmap"].items()})
+        fb.setupHorizontalHeader()
+        fb.setupNameTable({"familyName": ir["family"], "styleName": "Regular"}, mac=False)
+        fb.setupOS2(version=4, sxHeight=0, sCapHeight=0, usDefaultChar=0, usBreakChar=32, usMaxContext=2)
+        fb.setupPost()
         _add_features(fb.font, _features(ir, {"kerning": kerning}))
+        for tag in [t for t in fb.font.keys() if t not in kept]:
+            del fb.font[tag]
     return fb.font
 
 
