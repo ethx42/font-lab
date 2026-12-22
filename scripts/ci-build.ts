@@ -7,7 +7,8 @@
  */
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { projectToIR, type Project } from '@lab/engine'
+import '@lab/lettering/src/libraries'
+import { releaseIR, type Project } from '@lab/engine'
 import { PROJECTS_DIR, REPO } from '../apps/server/src/config'
 import { createWorker, WorkerError } from '../apps/server/src/worker'
 
@@ -30,7 +31,7 @@ try {
   await rm(outDir, { recursive: true, force: true })
 
   let t = performance.now()
-  const { files } = await worker.request<{ files: BuiltFile[] }>('build_release', { ir: projectToIR(project), outDir })
+  const { files } = await worker.request<{ files: BuiltFile[] }>('build_release', { ir: releaseIR(project), outDir })
   console.log(`build_release: "${project.meta.family}" rev ${project.rev}, ${files.length} files in ${since(t)} → ${outDir}`)
   for (const f of files) console.log(`  ${f.kind.padEnd(16)} ${f.name} (${f.bytes} B)`)
 

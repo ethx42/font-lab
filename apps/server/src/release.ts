@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { casePartners, isEmptyDrawing, isItalic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
-import { drawIR } from './ir'
+import { drawRelease } from './ir'
 import type { Store } from './store'
 import type { Half } from './trash'
 import type { Worker } from './worker'
@@ -188,7 +188,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     if (why) throw new HttpError(409, why)
     const outDir = join(store.dir(p.id), 'build')
     await rm(outDir, { recursive: true, force: true })
-    const irOf = async (q: Project) => foldCase(q, await drawIR(releasable(q)))
+    const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q)))
     const make = async (ir: FontIR, sibling?: FontIR) => {
       const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true })
       return { ir, raw: files, files: files.map(({ name, bytes, kind }): ReleaseFile => ({ name, bytes, kind, url: fileUrl(p.id, name) })) }

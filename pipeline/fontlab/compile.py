@@ -28,6 +28,7 @@ from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.removeOverlaps import RemoveOverlapsError, removeOverlaps
 from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
 from fontTools import varLib
+from fontTools.varLib.models import VariationModel, normalizeLocation
 from fontTools.subset import Options, Subsetter
 
 MAX_ERR = 1.0  # font units; ~0.1% of the em
@@ -305,11 +306,60 @@ def compile_static(ir: dict, master_index: int = 0, preview: bool = False) -> di
     return out
 
 
+def _support_kerning(ir: dict) -> tuple[list, list[list]]:
+    """Kerning of the masters and of each support, over one set of pairs. A support says only the pairs it corrects;
+    the rest take there the value they were going to have, which costs nothing in the file."""
+    masters, supports = ir["masters"], ir["supports"]
+    axes = {ax["tag"]: (ax["min"], ax["default"], ax["max"]) for ax in ir["axes"]}
+    places = [normalizeLocation(s["location"], axes) for s in [*masters, *supports]]
+    values = [{(a, b): v for a, b, v in s.get("kerning") or []} for s in [*masters, *supports]]
+    # a pair only a support has joins the masters at zero
+    pairs = list(dict.fromkeys(pair for v in values for pair in v))
+    n, model, told = len(masters), VariationModel(places, axisOrder=list(axes)), {}
+    out: list[list] = [[] for _ in values]
+    for a, b in pairs:
+        own = [v.get((a, b), 0 if i < n else None) for i, v in enumerate(values)]
+        has = tuple(v is not None for v in own)
+        if has not in told:
+            told[has] = {i: model.getSubModel(own)[0].getMasterScalars(places[i]) for i, h in enumerate(has) if not h}
+        known = [v for v in own if v is not None]
+        for i, v in enumerate(own):
+            out[i].append([a, b, v if v is not None else VariationModel.interpolateFromValuesAndScalars(known, told[has][i]) or 0])
+    return out[:n], out[n:]
+
+
+def _support_font(ir: dict, support: dict, glyphs: dict, kerning: list) -> TTFont:
+    """A source with nothing but what the support says: varLib leaves out of its sum the letters and tables it lacks."""
+    fb = FontBuilder(ir.get("upm", 1000), isTTF=True)
+    fb.setupGlyphOrder(ir["glyphOrder"])
+    fb.font["glyf"] = glyf = newTable("glyf")
+    fb.font["loca"], fb.font["hmtx"] = newTable("loca"), newTable("hmtx")
+    glyf.glyphOrder, glyf.glyphs = ir["glyphOrder"], glyphs
+    fb.font["hmtx"].metrics = {}
+    for name, g in glyphs.items():
+        g.recalcBounds(glyf)
+        fb.font["hmtx"].metrics[name] = (int(round(support["glyphs"][name]["advance"])), g.xMin if g.numberOfContours else 0)
+    if support["kerning"]:
+        fb.setupCharacterMap({int(cp): name for cp, name in ir["cmap"].items()})
+        _add_features(fb.font, _features(ir, {"kerning": kerning}))
+    return fb.font
+
+
 def compile_variable(ir: dict) -> dict:
     t0 = time.perf_counter()
-    masters = ir["masters"]
+    masters, supports = ir["masters"], ir.get("supports") or []
     order = ir["glyphOrder"]
-    per_glyph = {name: _quadratic_glyphs(masters, name) for name in order}
+    per_glyph, support_glyphs = {}, [{} for _ in supports]
+    for name in order:
+        at = [i for i, s in enumerate(supports) if name in s["glyphs"]]
+        drawn = _quadratic_glyphs([*masters, *(supports[i] for i in at)], name)
+        per_glyph[name] = drawn[: len(masters)]
+        for i, g in zip(at, drawn[len(masters):]):
+            support_glyphs[i][name] = g
+    support_kerning: list = [[] for _ in supports]
+    if any(s["kerning"] for s in supports):
+        own, support_kerning = _support_kerning(ir)
+        masters = [{**m, "kerning": k} for m, k in zip(masters, own)]
     ds = DesignSpaceDocument()
     for ax in ir["axes"]:
         a = AxisDescriptor()
@@ -324,6 +374,12 @@ def compile_variable(ir: dict) -> dict:
         src.font = font
         src.name = m.get("name", f"master{i}")
         src.location = {ax["name"]: m["location"][ax["tag"]] for ax in ir["axes"]}
+        ds.addSource(src)
+    for i, s in enumerate(supports):
+        src = SourceDescriptor()
+        src.font = _support_font(ir, s, support_glyphs[i], support_kerning[i])
+        src.name = src.layerName = f"support{i}"
+        src.location = {ax["name"]: s["location"][ax["tag"]] for ax in ir["axes"]}
         ds.addSource(src)
     for inst in ir.get("instances", []):
         d = InstanceDescriptor()

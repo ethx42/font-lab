@@ -1,0 +1,219 @@
+import type { Glyph } from './build'
+import type { Contour } from './geometry'
+import { glyphToIR, type FontIR, type IRSupport } from './ir'
+import { type Project, buildMaster, buildWithParams, kernFor, masterParams, paramsAt, projectToIR } from './project'
+
+/**
+ * The engine draws every weight afresh; a variable font only blends its sources in a straight line. Where both part ways
+ * by this much or more (font units), the letter takes a support: one more source, at that weight, for that letter alone.
+ * An outline this close also has its box this close. The kerning engine itself drops any pair under 10.
+ */
+export const FAITHFUL = { advance: 3, outline: 5, kern: 10 } as const
+/** What the file adds on its own: whole coordinates and advances, and quadratic curves within one unit. */
+const SLACK = { advance: 1, outline: 1.5, kern: 2.5 } as const
+/** Most cuts of the design space one letter may ask for. A pair weighs a few bytes: when these are not enough, it takes every place. */
+export const MAX_CUTS = 3
+/** Room for supports, as a share of the points the masters already store: it keeps the WOFF2 under 1.8 times its size. */
+export const ROOM = 0.7
+
+type Loc = Record<string, number>
+/** What still differs after the supports, and why nothing else was added. */
+export type Strayed = { name: string; kind: 'glyph' | 'kern'; at: Loc; by: number; why: 'cuts' | 'room' }
+export type Supports = { list: IRSupport[]; strayed: Strayed[]; /** false: several axes without a master on every corner, or more than two; nobody can tell */ known: boolean }
+
+const uniq = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b)
+const halved = (xs: number[]) => uniq([...xs, ...xs.slice(1).map((x, i) => (x + xs[i]) / 2)])
+const product = (axes: { tag: string; at: number[] }[]) => axes.reduce<Loc[]>((acc, { tag, at }) => acc.flatMap((l) => at.map((v) => ({ ...l, [tag]: v }))), [{}])
+
+/** Where the font is held to the engine: named weights and halfway between them, twice; with two axes, named places and halfway between masters. */
+export const probesOf = (p: Project) =>
+  p.axes.map((a) => {
+    const own = uniq(p.masters.map((m) => m.location[a.tag])), lo = own[0], hi = own[own.length - 1]
+    const named = p.instances.map((i) => i.location[a.tag]).filter((v) => v > lo && v < hi)
+    return { tag: a.tag, own, named: new Set(named), at: p.axes.length > 1 ? uniq([...halved(own), ...named]) : halved(halved(uniq([...own, ...named]))) }
+  })
+
+/** Every control point of an outline, x and y in turn, whatever the kind of its segments. */
+const pointsOf = (cs: Contour[]) => Float64Array.from(cs.flatMap((c) => c.flatMap((s) => (s.kind === 'L' ? [s.p0.x, s.p0.y, s.p1.x, s.p1.y] : [s.p0.x, s.p0.y, s.c1.x, s.c1.y, s.c2.x, s.c2.y, s.p1.x, s.p1.y]))))
+/** Points per segment, contour by contour: two drawings blend only when these agree. */
+const shapeOf = (cs: Contour[]) => cs.map((c) => c.map((s) => s.kind).join('')).join('|')
+
+/** Samples per segment: a grown contour of a thousand short ones needs few. */
+const stepsOf = (kinds: string) => (kinds.length > 200 ? 3 : 12)
+/** A contour as a line of samples, as many per segment, so the same index is the same place on another drawing. */
+const samples = (pts: Float64Array, from: number, kinds: string, steps: number) => {
+  const out = new Float64Array(kinds.length * steps * 2)
+  for (let s = 0, i = from, o = 0; s < kinds.length; s++) {
+    const line = kinds[s] === 'L'
+    for (let k = 0; k < steps; k++, o += 2) {
+      const t = k / steps, m = 1 - t
+      for (let d = 0; d < 2; d++)
+        out[o + d] = line ? m * pts[i + d] + t * pts[i + 2 + d] : m * m * m * pts[i + d] + 3 * m * m * t * pts[i + 2 + d] + 3 * m * t * t * pts[i + 4 + d] + t * t * t * pts[i + 6 + d]
+    }
+    i += line ? 4 : 8
+  }
+  return out
+}
+/** Farthest any sample of `a` lies from the line of `b`, looked for within two segments of its own place. */
+const reach = (a: Float64Array, b: Float64Array, steps: number) => {
+  const n = a.length / 2, span = Math.min(2 * steps, n >> 1)
+  let worst = 0
+  for (let i = 0; i < n; i++) {
+    const x = a[2 * i], y = a[2 * i + 1]
+    let best = Infinity
+    for (let k = -span; k < span + 1 && best > worst; k++) {
+      const j = (i + k + n) % n, h = (j + 1) % n, ax = b[2 * j], ay = b[2 * j + 1], dx = b[2 * h] - ax, dy = b[2 * h + 1] - ay, l = dx * dx + dy * dy
+      const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, ex = ax + dx * t - x, ey = ay + dy * t - y
+      best = Math.min(best, ex * ex + ey * ey)
+    }
+    worst = Math.max(worst, best)
+  }
+  return worst
+}
+/** Distance between the curves of two drawings with the same structure; under `enough` its size is not worth knowing, and `quick` stops at the first contour past it. */
+const apart = (a: Float64Array, b: Float64Array, shape: string, enough: number, quick: boolean) => {
+  let far = 0
+  for (let i = 0; i < a.length; i += 2) far = Math.max(far, (a[i] - b[i]) ** 2 + (a[i + 1] - b[i + 1]) ** 2)
+  // a Bézier strays from another no more than their control points do
+  if (far < enough * enough) return 0
+  let worst = 0, from = 0
+  for (const kinds of shape.split('|')) {
+    const steps = stepsOf(kinds), x = samples(a, from, kinds, steps), y = samples(b, from, kinds, steps)
+    worst = Math.max(worst, reach(x, y, steps), reach(y, x, steps))
+    if (quick && worst >= enough * enough) break
+    for (const k of kinds) from += k === 'L' ? 4 : 8
+  }
+  return Math.sqrt(worst)
+}
+
+type Axis = ReturnType<typeof probesOf>[number]
+type Distance = { ratio: number; by: number; /** over the limit itself, without the margin kept for the file */ past: boolean }
+/** Something the file blends, a letter or a kerning pair: how far from the engine a blend of some of its drawings ends (1 = the limit), and what a support costs. */
+type Item = { name: string; kind: 'glyph' | 'kern'; cost: number; strays: (at: Loc, mix: [Loc, number][], quick: boolean) => Distance; fits: (at: Loc) => boolean }
+type Cuts = Record<string, number[]>
+type Verdict = { failed: number; worst: Distance & { at: Loc } }
+
+/** The sources a place is blended from, each with its share: the corners of its cell, as the font does it. */
+const cellOf = (axes: Axis[], cuts: Cuts, at: Loc) =>
+  axes.reduce<[Loc, number][]>((acc, a) => {
+    const stops = cuts[a.tag]?.length ? uniq([...a.own, ...cuts[a.tag]]) : a.own, v = at[a.tag], i = stops.findIndex((s) => s >= v)
+    if (stops[i] === v) return acc.map(([l, w]) => [{ ...l, [a.tag]: v }, w])
+    const t = (v - stops[i - 1]) / (stops[i] - stops[i - 1])
+    return acc.flatMap(([l, w]): [Loc, number][] => [[{ ...l, [a.tag]: stops[i - 1] }, w * (1 - t)], [{ ...l, [a.tag]: stops[i] }, w * t]])
+  }, [[{}, 1]])
+
+const key = (l: Loc) => Object.values(l).join(' ')
+/** The sources a letter gains with these cuts: one on every crossing with the other axes. */
+const placesOf = (axes: Axis[], cuts: Cuts) => {
+  const own = new Set(product(axes.map((a) => ({ tag: a.tag, at: a.own }))).map(key))
+  return product(axes.map((a) => ({ tag: a.tag, at: uniq([...a.own, ...(cuts[a.tag] ?? [])]) }))).filter((l) => !own.has(key(l)))
+}
+
+/** Every choice of cuts, cheapest first; between equals, the one on named weights. */
+const choices = (axes: Axis[]) => {
+  const all = axes.flatMap((a) => a.at.filter((v) => !a.own.includes(v)).map((v) => ({ tag: a.tag, v, named: a.named.has(v) })))
+  const sets = Array.from({ length: MAX_CUTS }).reduce<number[][]>((acc) => [...acc, ...acc.filter((s) => s.length === acc[acc.length - 1].length).flatMap((s) => all.flatMap((_, i) => (i > (s[s.length - 1] ?? -1) ? [[...s, i]] : [])))], [[]])
+  return sets.map((s) => {
+    const cuts: Cuts = {}
+    for (const i of s) (cuts[all[i].tag] ??= []).push(all[i].v)
+    return { cuts, places: placesOf(axes, cuts), named: s.filter((i) => all[i].named).length }
+  }).sort((a, b) => a.places.length - b.places.length || b.named - a.named)
+}
+
+const NONE: Supports = { list: [], strayed: [], known: true }
+
+/** The supports a variable font needs to give back what the engine draws. `only`: the letters to look at, without the kerning. */
+export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.map((m) => buildMaster(p, m, only))): Supports => {
+  if (!p.axes.length || p.masters.length < 2) return NONE
+  const axes = probesOf(p), places = product(axes)
+  if (axes.length > 2 || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
+  const drawn = new Map(places.map((l) => {
+    const own = p.masters.findIndex((m) => axes.every((a) => m.location[a.tag] === l[a.tag]))
+    const params = own < 0 ? paramsAt(p, l) : masterParams(p.masters[own]), glyphs = own < 0 ? buildWithParams(p, params, only) : masters[own]
+    const pts = glyphs.map((g) => pointsOf(g.contours)), shapes = glyphs.map((g) => shapeOf(g.contours))
+    return [key(l), { glyphs, pts, shapes, kern: only ? new Map<string, number>() : new Map(kernFor(p, glyphs, params).map((k) => [`${k.left} ${k.right}`, k.value])) }]
+  }))
+  const on = (l: Loc) => drawn.get(key(l))!
+  const owns = p.masters.map((m) => on(Object.fromEntries(axes.map((a) => [a.tag, m.location[a.tag]]))))
+  const letters = owns[0].glyphs.flatMap((g: Glyph, i): Item[] => {
+    const shape = owns[0].shapes[i]
+    // masters that do not blend are another check's business, and no font comes out of them
+    if (owns.some((o) => o.shapes[i] !== shape)) return []
+    const mixed = new Float64Array(owns[0].pts[i].length)
+    return [{
+      name: g.name, kind: 'glyph', cost: mixed.length,
+      fits: (l) => on(l).shapes[i] === shape,
+      strays: (at, mix, quick) => {
+        const here = on(at), advance = Math.abs(mix.reduce((s, [l, w]) => s + w * Math.round(on(l).glyphs[i].advance), 0) - Math.round(here.glyphs[i].advance))
+        const a = advance / (FAITHFUL.advance - SLACK.advance)
+        if (here.shapes[i] !== shape) return { ratio: Infinity, by: Infinity, past: true }
+        mixed.fill(0)
+        for (const [l, w] of mix) { const q = on(l).pts[i]; for (let k = 0; k < q.length; k++) mixed[k] += w * q[k] }
+        const limit = FAITHFUL.outline - SLACK.outline, by = apart(mixed, here.pts[i], shape, limit, quick)
+        return a > by / limit ? { ratio: a, by: advance, past: advance >= FAITHFUL.advance } : { ratio: by / limit, by, past: by >= FAITHFUL.outline }
+      },
+    }]
+  })
+  const pairs = [...new Set([...drawn.values()].flatMap((d) => [...d.kern.keys()]))].map((name): Item => ({
+    name, kind: 'kern', cost: 0, fits: () => true,
+    strays: (at, mix) => {
+      const by = Math.abs(mix.reduce((s, [l, w]) => s + w * (on(l).kern.get(name) ?? 0), 0) - (on(at).kern.get(name) ?? 0))
+      return { ratio: by / (FAITHFUL.kern - SLACK.kern), by, past: by >= FAITHFUL.kern }
+    },
+  }))
+
+  const tries = choices(axes), all: Cuts = Object.fromEntries(axes.map((a) => [a.tag, a.at.filter((v) => !a.own.includes(v))]))
+  const judge = (it: Item, cuts: Cuts, seen: Map<string, Distance>, quick: boolean): Verdict => {
+    const v: Verdict = { failed: 0, worst: { ratio: 0, by: 0, past: false, at: places[0] } }
+    for (const at of places) {
+      const mix = cellOf(axes, cuts, at)
+      if (mix.length === 1) continue
+      const id = `${quick}|${key(at)}|${mix.map(([l]) => key(l)).join('|')}`
+      let s = seen.get(id)
+      if (!s) seen.set(id, (s = it.strays(at, mix, quick)))
+      if (s.ratio >= 1) v.failed++
+      if (s.ratio > v.worst.ratio) v.worst = { ...s, at }
+      if (quick && v.failed) return v
+    }
+    return v
+  }
+  const strayed: Strayed[] = [], chosen: { it: Item; places: Loc[]; before: Verdict }[] = []
+  for (const it of [...letters, ...pairs]) {
+    const seen = new Map<string, Distance>(), before = judge(it, {}, seen, false)
+    if (!before.failed) continue
+    const fit = tries.filter((t) => t.places.every(it.fits))
+    let pick = fit.find((t) => !judge(it, t.cuts, seen, true).failed)
+    if (!pick && it.kind === 'kern') pick = { cuts: all, places: placesOf(axes, all), named: 0 }
+    if (!pick) {
+      const ranked = fit.map((t) => ({ t, v: judge(it, t.cuts, seen, false) })).reduce((a, b) => (b.v.failed < a.v.failed || (b.v.failed === a.v.failed && b.v.worst.ratio < a.v.worst.ratio) ? b : a))
+      pick = ranked.t
+      if (ranked.v.worst.past) strayed.push({ name: it.name, kind: it.kind, at: ranked.v.worst.at, by: ranked.v.worst.by, why: 'cuts' })
+    }
+    if (pick.places.length) chosen.push({ it, places: pick.places, before })
+  }
+
+  // the farthest from the engine come first, until the file has grown enough
+  let room = ROOM * p.masters.length * letters.reduce((s, l) => s + l.cost, 0)
+  const extra = new Map<string, IRSupport>()
+  const at = (l: Loc) => extra.get(key(l)) ?? extra.set(key(l), { location: l, glyphs: {}, kerning: [] }).get(key(l))!
+  for (const { it, places: ls, before } of chosen.sort((a, b) => b.before.worst.ratio - a.before.worst.ratio)) {
+    const cost = it.cost * ls.length
+    if (cost > room) {
+      if (before.worst.past && !strayed.some((s) => s.name === it.name && s.kind === it.kind)) strayed.push({ name: it.name, kind: it.kind, at: before.worst.at, by: before.worst.by, why: 'room' })
+      continue
+    }
+    room -= cost
+    for (const l of ls) {
+      if (it.kind === 'glyph') at(l).glyphs[it.name] = glyphToIR(on(l).glyphs.find((g) => g.name === it.name)!)
+      else at(l).kerning.push([...(it.name.split(' ') as [string, string]), on(l).kern.get(it.name) ?? 0])
+    }
+  }
+  const order = (l: Loc) => axes.map((a) => l[a.tag])
+  return { list: [...extra.values()].sort((a, b) => order(a.location).reduce((s, v, i) => s || v - order(b.location)[i], 0)), strayed, known: true }
+}
+
+/** The production IR plus the supports of its variable font: what a release compiles. */
+export const releaseIR = (p: Project): FontIR => {
+  const masters = p.masters.map((m) => buildMaster(p, m)), { list } = supportsOf(p, undefined, masters)
+  return { ...projectToIR(p, masters), ...(list.length && { supports: list }) }
+}

@@ -355,9 +355,9 @@ const glyphOrder = (glyphs: Glyph[]) => {
 /** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
 export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
 
-/** Full production IR: every master, kerning per master over a shared pair set. */
-export const projectToIR = (p: Project): FontIR => {
-  const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
+/** Full production IR: every master, kerning per master over a shared pair set. `drawn`: the masters, when somebody already drew them. */
+export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
+  const built = p.masters.map((m, i) => ({ m, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
   const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)

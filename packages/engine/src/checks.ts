@@ -6,6 +6,7 @@ import { kernGroups, type KernPair } from './kerning'
 import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
 import { OWN_NAME } from './own-glyphs'
+import { type Strayed, supportsOf } from './supports'
 import { type Master, type Project, allDefs, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -117,6 +118,27 @@ export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
   if (bad.length)
     out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.' })
   return out
+}
+
+/** Whether the variable font gives back what the engine draws between masters, once it has its supports. */
+export const checkPath = (p: Project, built: BuiltMaster[]): Check[] => {
+  if (p.axes.length === 0 || p.masters.length < 2) return []
+  // masters that do not blend have their own check
+  if (checkCompatibility(built).length) return []
+  // the drawings at hand serve when they are the whole font; of a part of it, only those letters are looked at
+  const names = built[0].glyphs.map((g) => g.name).join(' '), whole = built.length === p.masters.length && defsOf(p).map((d) => d.name).join(' ') === names && built.every((b, i) => b.master === p.masters[i] && b.glyphs.length === built[0].glyphs.length)
+  const { strayed, known } = whole ? supportsOf(p, undefined, built.map((b) => b.glyphs)) : supportsOf(p, new Set(names.split(' ')))
+  if (!known) return [{ id: 'compat.path', severity: 'info', title: 'La variable no se ha comparado con la pantalla', detail: `Con ${p.axes.length} ejes${p.axes.length > 2 ? '' : ' y sin un master en cada esquina'} no se comprueba si los pesos intermedios salen como aquí.`, fix: 'Compara a mano los pesos intermedios en el archivo exportado.' }]
+  if (!strayed.length) return []
+  const letters = [...new Set(strayed.filter((s) => s.kind === 'glyph').map((s) => s.name))], pairs = strayed.filter((s) => s.kind === 'kern').map((s) => s.name.replaceAll(/@K[LR]_/g, ''))
+  const what = [letters.length ? `${letters.length} ${letters.length === 1 ? 'letra' : 'letras'}` : '', pairs.length ? `${pairs.length} ${pairs.length === 1 ? 'par' : 'pares'} de kerning` : ''].filter(Boolean).join(' y ')
+  const worst = strayed.reduce((a, b) => (b.by > a.by ? b : a)), where = p.axes.map((a) => `${a.name} ${worst.at[a.tag]}`).join(', ')
+  const why = (w: Strayed['why']) => strayed.some((s) => s.why === w)
+  return [{
+    id: 'compat.path', severity: 'warn', title: `Entre masters, ${what} no salen en la variable como en pantalla`,
+    detail: `${list([...letters, ...pairs])}. La que más se aparta: ${worst.name}, ${Number.isFinite(worst.by) ? `${Math.round(worst.by)} unidades` : 'cambia de estructura'} en ${where}.${why('room') ? ' Corregirlas todas haría el archivo demasiado grande.' : ''} Los estilos estáticos no cambian.`,
+    ...(letters.length && { glyphs: letters }), fix: 'Mira esas letras en los pesos intermedios del archivo exportado; un master más en esa zona las fija.',
+  }]
 }
 
 const finite = (c: Contour) => c.every((s) => [s.p0, s.p1, ...(s.kind === 'C' ? [s.c1, s.c2] : [])].every((q) => Number.isFinite(q.x) && Number.isFinite(q.y)))
@@ -289,6 +311,7 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p
     ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
     ...checkCompatibility(built),
+    ...checkPath(p, built),
     ...checkGeometry(built),
     ...checkDrawings(p, built),
     ...checkSpacing(built),

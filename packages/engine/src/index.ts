@@ -8,6 +8,7 @@ export * from './glyphs/types'
 export { composite, type Place } from './glyphs/marks'
 export * from "./ir"
 export * from './project'
+export * from './supports'
 export * from './drawing'
 export * from './own-glyphs'
 export { isItalic, italicOf, italicPlan, italicProblem, type ItalicPlan } from './italic'
