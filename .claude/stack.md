@@ -1,6 +1,6 @@
 # Stack brief (2026-12-20)
 
-stack-fingerprint: d44e7f741d1e
+stack-fingerprint: d90ba2fe4af6
 updated: 2026-12-22
 
 Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeScript 7 (`bunx tsc -p tsconfig.json`), Python pipeline via `uv`.
