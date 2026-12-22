@@ -57,7 +57,14 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 | plaster | 38 → 40 | 9 → 7 | 0 / 11 |
 | zillaslab | 4 → 4 | 6 → 6 | 0 / 0 |
 
-- **Pendiente:** las 10 comparaciones del diseñador (`estudio/diez.html`; clave en `estudio/tmp/clave-diez.json`).
+- **Diseñador, a ciegas** (`diez-disenador.json`): prefiere la nueva en 8 de 10. Literata 5 de 5, Jersey 10 2 de 3, Plaster 1 de 2.
+
+### Cierre de la fase 1
+- **Se cumplen:** 20 % de letras que mejoran (21 %), 2 a 1 (51 contra 21), 7 de 10 del diseñador (8), la libertad en Jersey 10 y las tres reglas inventadas.
+- **No se cumplen:** ninguna fuente con más de 3 empeoradas netas (Plaster, 11), la libertad en Plaster, el freno de `edge` en Literata y Font Bakery sin FAIL (`ital_axis` en New Rocker, Oi y Peine). El conjunto no pasa tal como se fijó.
+- **Las tres piezas, por separado:** la romana (L1) mejora Literata 37 a 0. El trazo prestado funciona en las de trabajo y las reglas, y queda en 14 a 10 en Jersey 10, sin bajar los fallos. El hilo fino mejora Bodoni 13 a 0 y empeora Plaster 11 a 0.
+- **Matiz de L1 y el trazo prestado:** en las manos con trazo prestado, c, e, C y G de las recetas sí cambian, porque toman el remate dibujado.
+- **Propuesta, pendiente del diseñador:** conservar L1 y el trazo prestado; dejar el hilo fino apagado hasta que no confunda una plantilla con una didona. Corregido eso, hace falta una fuente nueva para comprobarlo: las reservadas ya están vistas.
 
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.

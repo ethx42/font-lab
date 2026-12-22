@@ -1,0 +1,62 @@
+[
+{
+"n": 1,
+"fuente": "literata",
+"letra": "M",
+"elige": "l2"
+},
+{
+"n": 2,
+"fuente": "jersey10",
+"letra": "x",
+"elige": "hoy"
+},
+{
+"n": 3,
+"fuente": "plaster",
+"letra": "M",
+"elige": "hoy"
+},
+{
+"n": 4,
+"fuente": "jersey10",
+"letra": "K",
+"elige": "l2"
+},
+{
+"n": 5,
+"fuente": "literata",
+"letra": "m",
+"elige": "l2"
+},
+{
+"n": 6,
+"fuente": "literata",
+"letra": "p",
+"elige": "l2"
+},
+{
+"n": 7,
+"fuente": "literata",
+"letra": "J",
+"elige": "l2"
+},
+{
+"n": 8,
+"fuente": "literata",
+"letra": "G",
+"elige": "l2"
+},
+{
+"n": 9,
+"fuente": "jersey10",
+"letra": "g",
+"elige": "l2"
+},
+{
+"n": 10,
+"fuente": "plaster",
+"letra": "x",
+"elige": "l2"
+}
+]
