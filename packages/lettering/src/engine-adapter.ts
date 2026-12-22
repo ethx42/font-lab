@@ -4,7 +4,7 @@
  * - sansSkeleton: centerlines of the parametric sans, so the organic source can draw any character it was not hand-authored for.
  * - the Criadero's core (litters, generic over the genome).
  */
-import { DEFAULT_PARAMS, GLYPHS, buildWithParams, defaultMaster, glyphCodepoints, glyphDefs, paramsAt, resolve, type Contour, type Project, type Stroke } from '@lab/engine'
+import { DEFAULT_PARAMS, GLYPHS, buildWithParams, defaultMaster, defsOf, glyphCodepoints, paramsAt, resolve, type Contour, type Project, type Stroke } from '@lab/engine'
 import { type Outline, type Pt, flattenOutline, nearestOn } from './geom'
 import type { Bone, Skel } from './organic/skeletons'
 import { XH } from './organic/skeletons'
@@ -25,8 +25,9 @@ const terminal = (polys: Pt[][], side: 1 | -1, y0: number, y1: number): Pt | und
   return best
 }
 
+/** The letters the typeface has, drawn and of its own included; the set comes first, so an own glyph never takes a character over. */
 const byCharOf = (project: Project) => {
-  const defs = glyphDefs(project.charset, project.library), byChar = new Map<string, string>()
+  const defs = defsOf(project), byChar = new Map<string, string>()
   for (const d of defs) for (const u of glyphCodepoints(d)) if (!byChar.has(String.fromCodePoint(u))) byChar.set(String.fromCodePoint(u), d.name)
   return { byChar, names: new Set(defs.map((d) => d.name)) }
 }
