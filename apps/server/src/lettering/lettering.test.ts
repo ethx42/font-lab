@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { breedLitter, type Project } from '@lab/engine'
+import { breedLitter, outerLibrary, registerLibrary, type Project } from '@lab/engine'
 import {
   LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicChild, organicGenomeBreed, organicProposal, organicRoot,
   organicSource, renderSvg, rootGenome, tileComposition, type Composition,
@@ -119,6 +119,25 @@ describe('from piece to typeface', () => {
     const brush = await convert('Pincel', { source: { kind: 'organic' } } as never)
     expect([brush.status, ((await brush.json()) as { error: string }).error]).toEqual([422, expect.stringContaining('Espina')])
     expect((await convert('', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).status).toBe(400)
+  })
+
+  test('a name already taken, even twice at once, never touches the project that has it', async () => {
+    const file = Bun.file(join(lab.store.dir('demo'), 'project.json')), before = await file.text()
+    const made = await Promise.all([0, 1].map(async () => ((await (await convert('Demo', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).json()) as Project).id))
+    expect(made.sort()).toEqual(['demo-2', 'demo-3'])
+    expect(await file.text()).toBe(before)
+    expect((await convert('¡!', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).status).toBe(400)
+  })
+
+  test('a family that owes characters is not released', async () => {
+    const whole = outerLibrary('liquid')!, p = (await (await convert('Incompleta', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).json()) as Project
+    registerLibrary('liquid', { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1) })
+    try {
+      const res = await req(`/api/projects/${p.id}/release`, { method: 'POST', json: {} })
+      expect([res.status, ((await res.json()) as { error: string }).error]).toEqual([409, 'Release bloqueado: faltan 1 letras por dibujar (ñ)'])
+    } finally {
+      registerLibrary('liquid', whole)
+    }
   })
 
   test('a project cannot be saved with a library nobody draws', async () => {

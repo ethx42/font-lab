@@ -57,7 +57,10 @@ const CORNER = Math.cos((50 * Math.PI) / 180)
 
 /** A closed traced outline as few curves: within `tol` units of every sample, smooth except where the drawing has a tip. */
 export const fitContour = (poly: Pt[], tol = 1.2): Contour => {
-  const S = poly.filter((p, i) => len(sub(p, poly[(i + poly.length - 1) % poly.length])) > 0.05), n = S.length
+  // samples closer than this say nothing a font unit can hold
+  const S = poly.reduce<Pt[]>((kept, p) => (kept.length && len(sub(p, kept[kept.length - 1])) < 1.5 ? kept : [...kept, p]), [])
+  while (S.length > 1 && len(sub(S[0], S[S.length - 1])) < 1.5) S.pop()
+  const n = S.length
   if (n < 3) return []
   const reach = (i: number, dir: 1 | -1) => {
     let j = i, run = 0

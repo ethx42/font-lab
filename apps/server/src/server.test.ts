@@ -120,7 +120,7 @@ describe('read-only mode', () => {
     const put = await call('/api/projects/demo', 'PUT', { project: p, author: 'designer', message: 'x' })
     expect(put.status).toBe(403)
     expect((await put.json()).error).toContain('Solo lectura')
-    for (const path of ['/api/projects', '/api/projects/demo/restore', '/api/projects/demo/release', '/api/projects/demo/qa', '/api/projects/demo/proposals', '/api/proposals/demo~x/accept', '/api/proposals/demo~x/reject', '/api/agent/run', '/api/agent/runs/r1/stop', '/api/tools/build_release', '/api/tools/run_qa', '/api/tools/set_meta', '/api/projects/demo/lettering/x/export', '/api/lettering-proposals/demo~Lx/accept', '/api/tools/compose_lettering', '/api/tools/reroll_letter', '/api/tools/export_lettering'])
+    for (const path of ['/api/projects', '/api/projects/from-piece', '/api/projects/demo/restore', '/api/projects/demo/release', '/api/projects/demo/qa', '/api/projects/demo/proposals', '/api/proposals/demo~x/accept', '/api/proposals/demo~x/reject', '/api/agent/run', '/api/agent/runs/r1/stop', '/api/tools/build_release', '/api/tools/run_qa', '/api/tools/set_meta', '/api/projects/demo/lettering/x/export', '/api/lettering-proposals/demo~Lx/accept', '/api/tools/compose_lettering', '/api/tools/reroll_letter', '/api/tools/export_lettering'])
       expect([path, (await call(path)).status]).toEqual([path, 403])
     expect((await call('/api/projects/demo/lettering/x', 'PUT', { composition: { schemaVersion: 1, name: 'x', text: 'x' } })).status).toBe(403)
     expect((await call('/api/tools/list_history', 'POST', { projectId: 'demo', input: {} })).status).toBe(200)
