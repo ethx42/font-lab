@@ -29,7 +29,7 @@ export const costs = (p: Project, id: string): string[] => {
 
 /** What the release makes when the skin leaves no variable font. */
 export const filesOf = (p: Project) => p.skin && isSkin(p.skin.id) && isStatic(p) && p.masters.length > 1 && p.axes.length
-  ? `Con la piel ${skinLabel(p.skin.id)} sale un TTF y un WOFF2 por peso (${list(p.masters.map((m) => m.name))}), sin fuente variable. Los pesos intermedios se ven aquí, pero no salen en los archivos.`
+  ? `Con la piel ${skinLabel(p.skin.id)} sale un TTF y un WOFF2 por peso (${list(p.masters.map((m) => m.name))}), cada uno con su subconjunto latino, y ninguna fuente variable. Los pesos intermedios se ven aquí, pero no salen en los archivos.`
   : null
 
 /** Whether another seed would draw something else. */

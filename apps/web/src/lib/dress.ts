@@ -9,11 +9,12 @@ import { request } from './warm'
 
 /** Letters per job: small enough for a grid to fill in as it goes, and for a job nobody needs any more to be cheap. */
 const BATCH = 16
+type Look = { at: number; key: string; g: RGlyph }
 type Round = { project: Project; pkey: string; params: Params; at: number; asked: Map<string, string>; todo: string[]; drops: (() => void)[] }
 /** What each view is waiting for. Two states at a time: a deferred render still shows the one before. */
 const rounds = new Map<string, Round[]>()
 /** The last look of a letter in a view, under the same skin. */
-const last = new Map<string, { at: number; key: string; g: RGlyph }>()
+const last = new Map<string, Look>()
 /** Characters of path data `last` may hold: a family in bone takes 2.3 M. */
 const KEEP = 8e6
 let held = 0
@@ -84,6 +85,9 @@ dresser.ask = ({ id, project, params, pkey }: FontView, name, key) => {
   }
   return { done: false, g: was?.g }
 }
+
+// a letter another view had dressed is this one's last look too
+dresser.saw = ({ id, project }, name, g) => keep(lookKey(id, project, name), ++count, '', g)
 
 export type Undressed = { name: string; why: string }[]
 const reviews = new Map<string, Undressed>()

@@ -249,8 +249,9 @@ export const autoKernValue = (t: KernTable, l: string, r: string) => {
 }
 
 /** Dressing a letter takes up to a frame: on the main thread someone else does it (lib/dress). `ask` queues it and returns what it
- * looked like last, if it ever did; the bare letter stands in otherwise. `done`: that is all there will be. Workers and tests, which set none, dress in place. */
-export const dresser: { ask?: (font: FontView, name: string, key: string) => { g?: RGlyph; done: boolean } } = {}
+ * looked like last, if it ever did; the bare letter stands in otherwise. `done`: that is all there will be. `saw`: a
+ * dressed letter was shown. Workers and tests, which set none, dress in place. */
+export const dresser: { ask?: (font: FontView, name: string, key: string) => { g?: RGlyph; done: boolean }; saw?: (font: FontView, name: string, g: RGlyph) => void } = {}
 /** A glyph already built under this key. */
 export const keptGlyph = (key: string) => glyphCache.get(key)
 
@@ -279,6 +280,7 @@ export const makeFont = (id: string, given: Project, params: Params): FontView =
       const key = lacks(n)
       if (key) return dresser.ask!(view, n, key).g ?? buildOne(body, params, pkey, n)
       memo.set(n, (g = has.has(n) ? buildOne(p, params, pkey, n) : null))
+      if (p.skin && g) dresser.saw?.(view, n, g)
       return g
     },
     ready: (n) => {

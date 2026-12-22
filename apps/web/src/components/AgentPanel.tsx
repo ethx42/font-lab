@@ -1,12 +1,12 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import type { Project } from '@lab/engine'
+import { isSkin, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
 import { DrawnLetters } from './DrawnLetters'
-import { sampleOf } from '../lib/skin'
+import { costs, sampleOf } from '../lib/skin'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -62,6 +62,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
       <div className="prop-title">{pr.title}</div>
       {pr.rationale && <div className="prop-why">{pr.rationale}</div>}
       {next && changes && <DrawnLetters id={pr.id} before={project} after={next} names={lettersOf(changes, project, next)} />}
+      {next?.skin && isSkin(next.skin.id) && next.skin.id !== project.skin?.id && costs(project, next.skin.id).map((x) => <div className="prop-why" key={x}>{x}</div>)}
       {pending && (
         <div className="diff">
           {changes === null && <span className="muted">Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.</span>}
