@@ -12,6 +12,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { Starts } from './components/Starts'
 import { AddGlyph } from './components/AddGlyph'
 import { Complete } from './components/Complete'
+import { Trash } from './components/Trash'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
 import { GlyphsGrid } from './modes/GlyphsGrid'
@@ -133,6 +134,7 @@ export const App = () => {
       <Starts />
       <AddGlyph />
       <Complete />
+      <Trash />
       <Toasts />
     </div>
   )

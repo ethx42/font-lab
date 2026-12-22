@@ -26,8 +26,19 @@ const loadProposals = async (id: string) => {
   }
 }
 
+/** Projects in the trash: nothing of theirs is saved again, here or on the server, until one is opened anew. */
+const gone = new Set<string>()
+export const isGone = (id: string) => gone.has(id)
+export const forget = (id: string) => {
+  gone.add(id)
+  ls.drop(LOCAL_KEY(id))
+  if (ls.get('fontlab:lastProject', '') === id) ls.drop('fontlab:lastProject')
+}
+export const keep = (id: string) => void gone.delete(id)
+
 const adopt = (p: Project) => {
   const project = sanitize(p)
+  keep(project.id)
   const dm = defaultMaster(project)
   const urlState = readUrl()
   S.setState({
@@ -132,7 +143,7 @@ let inflight: Promise<void> | null = null
 
 export const saveNow = async (): Promise<void> => {
   const s = S.getState()
-  if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict) return
+  if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || gone.has(s.project.id)) return
   if (inflight) return inflight
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
@@ -149,6 +160,9 @@ export const saveNow = async (): Promise<void> => {
         const body = err.body as { project?: Project } | Project
         const remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
         S.setState({ saving: false, conflict: remote ? { remote: sanitize(remote), reason: '409', author: undefined } : null, saveError: remote ? null : 'Conflicto de revisión' })
+      } else if (err instanceof ApiError && err.status === 404) {
+        S.setState({ saving: false })
+        void syncProjects()
       } else if (err instanceof ApiError) {
         S.setState({ saving: false, saveError: err.message })
       } else {
@@ -160,6 +174,36 @@ export const saveNow = async (): Promise<void> => {
     }
   })()
   return inflight
+}
+
+/** Everything of the open project on the server, or in a snapshot when it cannot be. */
+export const settle = async () => {
+  for (let round = 0; round < 3 && (S.getState().dirty || inflight); round++) await saveNow()
+  if (S.getState().dirty) S.getState().takeSnapshot('Sin guardar')
+}
+
+/** Another typeface in the place of one that is gone: the next in the list, or a new one when none is left. */
+export const openAnother = async (id: string) => {
+  const { projects } = S.getState(), i = projects.findIndex((p) => p.id === id), rest = projects.filter((p) => p.id !== id)
+  S.setState({ projects: rest, conflict: null })
+  const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
+  await (next ? openProject(next.id).catch(boot) : boot())
+}
+
+/** The list again, after typefaces came or went elsewhere. The open one may be among them. */
+export const syncProjects = async () => {
+  const list = await api.listProjects().catch(() => null)
+  if (!list) return
+  S.setState({ projects: list })
+  const { id, meta } = S.getState().project
+  if (id === 'local' || gone.has(id) || list.some((p) => p.id === id)) return
+  // the list may be older than a typeface just created: only a 404 says it is gone
+  const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
+  if (!lost || gone.has(id) || S.getState().project.id !== id) return
+  if (S.getState().dirty) S.getState().takeSnapshot('Antes de eliminarse')
+  forget(id)
+  await openAnother(id)
+  S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.` })
 }
 
 export const resolveConflict = async (choice: 'mine' | 'theirs') => {
@@ -200,6 +244,7 @@ export const catchUp = async () => {
   const { id } = S.getState().project
   void loadProposals(id)
   void catchUpLettering()
+  void syncProjects()
   await applyRemote(id, Infinity, '')
 }
 
@@ -210,6 +255,7 @@ export const startEvents = () =>
       const pid = String(data.projectId ?? data.id ?? '')
       if (type.startsWith('lettering:')) return onLetteringEvent(type, data)
       if (type === 'project:updated') return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
+      if (type.startsWith('project:')) return void syncProjects()
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return
@@ -244,7 +290,7 @@ export const startPersistence = () => {
   return S.subscribe((s, prev) => {
     if (s.project !== prev.project) {
       clearTimeout(backup)
-      backup = setTimeout(() => ls.set(LOCAL_KEY(s.project.id), s.project), 400)
+      backup = setTimeout(() => gone.has(s.project.id) || ls.set(LOCAL_KEY(s.project.id), s.project), 400)
     }
     if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
       clearTimeout(saveTimer)

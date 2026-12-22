@@ -1,5 +1,6 @@
 import { openAddGlyph } from './AddGlyph'
 import { openComplete } from './Complete'
+import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
@@ -10,7 +11,7 @@ import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
-const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new'])
+const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new', 'delete-project', 'trash'])
 
 type Cmd = { id: string; group: string; label: string; sub?: string; keys?: string; glyph?: string; agent?: boolean; run: () => void }
 
@@ -70,6 +71,8 @@ export const CommandPalette = () => {
       { id: 'complete', group: 'Edición', label: 'Completar alfabeto…', sub: 'a partir de las letras que dibujaste', run: openComplete },
       { id: 'add-glyph', group: 'Edición', label: 'Añadir glifo…', run: openAddGlyph },
       { id: 'new', group: 'Proyectos', label: 'Nueva tipografía…', sub: 'elige de qué parte', run: () => set({ startsOpen: true }) },
+      { id: 'delete-project', group: 'Proyectos', label: 'Eliminar tipografía…', sub: s.project.meta.family, run: () => askDelete({ id: s.project.id, family: s.project.meta.family }) },
+      { id: 'trash', group: 'Proyectos', label: 'Papelera…', sub: 'recuperar una tipografía eliminada', run: openTrash },
       ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project)

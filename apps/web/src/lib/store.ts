@@ -52,6 +52,13 @@ const ls = {
       /* quota */
     }
   },
+  drop: (k: string) => {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      /* storage blocked */
+    }
+  },
 }
 export { ls }
 

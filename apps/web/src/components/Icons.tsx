@@ -14,6 +14,7 @@ export const Reset = () => <I d="M3 8a5 5 0 1 0 1.5-3.5M3 3v2.5h2.5" width="12" 
 export const Play = () => <I d="M5 3.5v9l7-4.5z" />
 export const Pause = () => <I d="M5.5 3.5v9M10.5 3.5v9" />
 export const Plus = () => <I d="M8 3v10M3 8h10" />
+export const Trash = () => <I d="M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.6 9h5.8l.6-9M7 7v4M9 7v4" />
 export const Check = () => <I d="m3.5 8.5 3 3 6-7" />
 export const X = () => <I d="M4 4l8 8M12 4l-8 8" />
 export const Sun = () => <I d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
