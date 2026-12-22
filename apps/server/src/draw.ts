@@ -1,11 +1,12 @@
 import {
-  allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
 import { badRequest } from './errors'
 import { applyPatch, type ProposalPatch } from './patch'
-import { guides, renderPng, svgPng } from './render'
+import { renderPng } from './ir'
+import { guides, svgPng } from './render'
 import type { ToolInput } from './specs'
 
 export const defOf = (p: Project, name: string): GlyphDef => {
@@ -103,6 +104,12 @@ type Shape = { drawing: Drawing; notes: string[] }
 
 const short = (sig: string) => (sig.length > 60 ? `${sig.slice(0, 60)}… (${sig.length})` : sig || 'nothing')
 
+/** The normalised path is longer than what was sent and adds relative steps up: it is measured before anything reads it again. */
+const sound = (p: Project, name: string, drawing: Drawing) => {
+  const why = letterProblem({ ...p, glyphEdits: { [name]: { drawing } } }, name)
+  if (why) throw badRequest(`"${name}": ${why}`)
+}
+
 const strokesFrom = (p: Project, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
   const m = masterOf(p, input.master), q = paramsOf(p, m), side = sideBearing(resolve(q), 'stem', def.category)
   const limp: string[] = []
@@ -142,6 +149,7 @@ const outlineFrom = (p: Project, name: string, input: DrawInput): Shape => {
     notes.push(`${m.id} worked out from ${from.id}: every point gains what the same point of "${source}" gains. Look at it closely.`)
   }
   const outline: Outline = { kind: 'outline', masters: Object.fromEntries(p.masters.map((m) => { const l = layers.get(m.id)!, q = paramsOf(p, m); return [m.id, { d: contoursToSvgPath(l.cs), adv: Math.round(l.adv), ...(q.slant && { slant: q.slant }), spacing: q.spacing }] })) }
+  sound(p, name, outline)
   // the letter's own contours already turn the right way: overlapping parts are not holes
   const kept = same && refOf(have[0]).every((c, i) => contourArea(c) * contourArea(cs.get(have[0].id)![i]) > 0)
   return { drawing: kept ? outline : tidyOutline(outline), notes }
@@ -150,7 +158,10 @@ const outlineFrom = (p: Project, name: string, input: DrawInput): Shape => {
 export const shapeFrom = (p: Project, name: string, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
   if (!input.masters === !input.strokes) throw badRequest('send either "masters" (an outline) or "strokes" (a skeleton)')
   if (def.category === 'space' || name === '.notdef') throw badRequest(`"${name}" is not a letter to draw`)
-  return input.strokes ? strokesFrom(p, def, input) : outlineFrom(p, name, input)
+  if (!input.strokes) return outlineFrom(p, name, input)
+  const shape = strokesFrom(p, def, input)
+  sound(p, name, shape.drawing)
+  return shape
 }
 
 /** Glyphs side by side as one outline: where an alternate or a ligature starts. */

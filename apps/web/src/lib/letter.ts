@@ -1,8 +1,9 @@
 import {
   type Contour, type DrawnStroke, type Drawing, type GlyphEdit, type Master, type OutlineLayer, type Params, type Project, type Pt, type Stroke, type StrokeEnd,
-  bounds, contoursOf, contoursToSvgPath, emptyOutline, frameOf, misturned, outlineOf, paramsOf, parsePath, pathContours, penThickness, pt, resolve, signature, skewX, sub, add, norm, len, withDrawing,
+  DRAWING_LIMITS as L, bounds, contoursOf, contoursToSvgPath, emptyOutline, frameOf, misturned, outlineOf, paramsOf, parsePath, pathContours, penThickness, pt, resolve, signature, skewX, sub, add, norm, len, withDrawing,
 } from '@lab/engine'
 import { type Path, mapPath, pathToSvg, read, reversed } from './draw'
+import { clampTo } from './limits'
 import { applyDeltas, bareOf, buildOne, glyphDef, glyphSet, knobsProject, paramsKey, stageOf, type Stage } from './engine'
 
 /** How free a letter is: each grade keeps fewer decisions for the knobs. */
@@ -235,12 +236,19 @@ export const withPaths = (p: Project, name: string, where: Where, kind: 'trazo' 
   const turn = misturned([...before, ...contours(per(home.id))]).slice(before.length)
   return edited(q, name, where, (ps, id) => [...ps, ...per(id).map((c, i) => (turn[i] ? reversed(c) : c))], true)
 }
-/** Set the advance or a margin of a drawn letter; moving the left one carries the ink. */
-export const withMargin = (p: Project, name: string, where: Where, side: 'left' | 'right' | 'advance', by: number): GlyphEdit => {
+/** How much a margin or the advance can still change: no letter is narrower than nothing, and margins have an end. */
+export const marginRoom = (p: Project, name: string, where: Where, side: 'left' | 'right' | 'advance'): [number, number] => {
   const e = p.glyphEdits[name] ?? {}, dr = e.drawing
+  if (dr?.kind === 'outline') { const advs = Object.entries(dr.masters).flatMap(([id, l]) => (where.master === 'all' || where.master === id ? [l.adv] : [])); return [L.advance[0] - Math.min(...advs), L.advance[1] - Math.max(...advs)] }
+  const now = (side === 'left' ? (dr ?? e).lsb : (dr ?? e).rsb) ?? 0, adv = built(p, where.params, name)?.advance ?? 0
+  return [Math.min(0, Math.max(L.side[0] - now, -adv)), Math.max(0, L.side[1] - now)]
+}
+/** Set the advance or a margin of a drawn letter; moving the left one carries the ink. */
+export const withMargin = (p: Project, name: string, where: Where, side: 'left' | 'right' | 'advance', want: number): GlyphEdit => {
+  const e = p.glyphEdits[name] ?? {}, dr = e.drawing, by = clampTo(marginRoom(p, name, where, side), want)
   if (dr?.kind === 'strokes') {
     const st: Stage | null = stageOf(p, where.params, name), air = st && dr.lsb ? st.d.lsb! / dr.lsb : 1
-    return { ...e, drawing: side === 'left' ? { ...dr, lsb: n2(dr.lsb + by / air) } : { ...dr, rsb: n2(dr.rsb + by / air) } }
+    return { ...e, drawing: side === 'left' ? { ...dr, lsb: clampTo(L.side, n2(dr.lsb + by / air)) } : { ...dr, rsb: clampTo(L.side, n2(dr.rsb + by / air)) } }
   }
   if (!dr) return side === 'left' ? { ...e, lsb: Math.round((e.lsb ?? 0) + by) } : { ...e, rsb: Math.round((e.rsb ?? 0) + by) }
   const moved = side === 'left' ? editOutline(p, name, dr, where.master, (ps) => ps.map((q) => mapPath(q, (v) => pt(v.x + by, v.y)))) : editOutline(p, name, dr, where.master, (ps) => ps)

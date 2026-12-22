@@ -1,14 +1,17 @@
 /// <reference types="bun" />
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
+import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, syncProjects } from './persistence'
 import { useStore } from './store'
 
 const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
-const hadLocation = 'location' in globalThis
+const hadLocation = 'location' in globalThis, realDisk = { ...disk }
+beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {} }))
 afterEach(() => {
   Object.assign(api, real)
+  Object.assign(disk, realDisk)
   if (!hadLocation) delete (globalThis as { location?: unknown }).location
 })
 

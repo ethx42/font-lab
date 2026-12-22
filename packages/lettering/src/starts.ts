@@ -18,12 +18,23 @@ const sans = (patch: Partial<Params>, heavy: Partial<Params>, brief: Partial<Pro
   return { ...base, brief: { ...base.brief, ...brief }, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, ...patch, ...(m.id === 'bold' ? heavy : m.id === 'light' ? thin : {}) } })) }
 }
 
+/** The book roman: Light, Regular and Bold sit on the masters, so the axis ends at Bold. */
+const roman = (patch: Partial<Params>, thin: Partial<Params>, heavy: Partial<Params>, brief: Partial<Project['brief']>) => (id: string, family: string): Project => {
+  const p = sans({ serif: 'bracket', ...patch }, heavy, brief, thin)(id, family)
+  return {
+    ...p, axes: p.axes.map((a) => ({ ...a, max: 700 })), instances: p.instances.filter((i) => i.weightClass <= 700),
+    masters: p.masters.map((m) => (m.id === 'bold' ? { ...m, location: { wght: 700 } } : m)),
+  }
+}
+
 export const STARTS: Start[] = [
   { id: 'lienzo', label: 'Lienzo vacío', use: 'propio', note: 'Nada dibujado. Cada letra nace de tu mano; las de una sans neutra quedan de guía.', make: (id, family) => ({ ...newProject(id, family), blank: { kept: [] } }) },
   { id: 'neutra', label: 'Neutra', use: 'texto', note: 'Sans limpia, de Light a ExtraBold. Para interfaces y texto corrido.', make: newProject },
   { id: 'humanista', label: 'Humanista', use: 'texto', note: 'Sans con contraste, eje inclinado y formas abiertas. Para leer largo.', make: sans({ contrast: 0.5, stress: -22, aperture: 0.95, terminalCut: 0.1, squareness: 0, xHeight: 490, width: 0.95 }, { contrast: 0.56, width: 1 }, { purpose: 'Texto corrido', useCases: ['text'], personality: ['cálida', 'abierta'] }) },
   { id: 'redonda', label: 'Redonda', use: 'texto', note: 'Trazo parejo y puntas redondas. Para marcas amables e interfaces.', make: sans({ terminal: 'round', contrast: 0.02, squareness: 0.35, xHeight: 550, weight: 96, joinThin: 0.9, width: 1.08 }, { contrast: 0.08, weight: 170, joinThin: 0.7, width: 1.12 }, { purpose: 'Interfaz y marca', useCases: ['ui', 'logo'], personality: ['amable', 'suave'] }, { weight: 58 }) },
   { id: 'egipcia', label: 'Egipcia', use: 'texto', note: 'Serifas rectas y firmes. Para titulares con peso y texto editorial.', make: sans({ serif: 'slab', serifLength: 0.6, serifWeight: 0.85, contrast: 0.18 }, { contrast: 0.26 }, { purpose: 'Editorial', useCases: ['text', 'display'], personality: ['firme', 'editorial'] }) },
+  { id: 'romana', label: 'Romana', use: 'texto', note: 'Serifas unidas al asta con una curva, eje inclinado y contraste de pluma. Para libros y prensa.', make: roman({ weight: 76, contrast: 0.56, stress: -18, xHeight: 452, capHeight: 652, ascender: 706, descender: -222, overshoot: 0.02, joinThin: 0.8, roundComp: 1.06, squareness: 0, aperture: 0.6, width: 1, spacing: 1 }, { weight: 56, contrast: 0.5, joinThin: 0.85 }, { weight: 122, contrast: 0.68, joinThin: 0.7, width: 1.05 }, { purpose: 'Libros y prensa', useCases: ['text'], personality: ['clásica', 'serena'] }) },
+  { id: 'didona', label: 'Didona', use: 'titular', note: 'Contraste extremo, serifas de hilo sin curva y gotas en bola. Para portadas y titulares grandes.', make: roman({ weight: 92, contrast: 0.75, stress: 0, xHeight: 470, capHeight: 690, ascender: 720, descender: -230, overshoot: 0.016, joinThin: 0.8, roundComp: 1.1, squareness: 0.12, aperture: 0.25, width: 0.98, serifBracket: 0, serifTip: 1, serifWeight: 0.85, serifLength: 0.62, ball: 1 }, { weight: 58, contrast: 0.66 }, { weight: 144, contrast: 0.75, width: 1.06, ball: 0.72 }, { purpose: 'Portadas y titulares', useCases: ['display', 'editorial'], personality: ['elegante', 'dramática'] }) },
   { id: 'condensada', label: 'Condensada', use: 'titular', note: 'Estrecha, alta y de costados rectos. Para carteles y mucha letra en poco sitio.', make: sans({ width: 0.74, squareness: 0.6, xHeight: 570, aperture: 0.3, spacing: 0.85 }, { width: 0.8 }, { purpose: 'Titulares y carteles', useCases: ['display', 'poster'], personality: ['directa', 'compacta'] }) },
   { id: 'prisma', label: 'Prisma', use: 'titular', note: 'Triángulos y círculos macizos con cortes finos. Eje de esténcil.', make: (id, family) => decoProject(id, 'prisma', family) },
   { id: 'orbita', label: 'Órbita', use: 'titular', note: 'La geometría de Prisma con vértices redondeados; más legible.', make: (id, family) => decoProject(id, 'orbita', family) },

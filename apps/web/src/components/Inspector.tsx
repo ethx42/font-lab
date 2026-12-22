@@ -20,7 +20,7 @@ export const extent = (s: ParamSpec) => {
   return { lo: Math.max(s.min! - span, FLOOR[s.key] ?? -Infinity), hi: Math.min(s.max! + span, CEIL[s.key] ?? Infinity) }
 }
 
-const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab' }
+const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab', bracket: 'Romana' }
 
 export const Group = ({ title, children, defaultOpen = true, count }: { title: string; children: React.ReactNode; defaultOpen?: boolean; count?: React.ReactNode }) => {
   const [open, setOpen] = useState(defaultOpen)
@@ -283,7 +283,7 @@ const MetaSection = memo(function MetaSection() {
             className="field"
             defaultValue={meta[m.key]}
             key={`${m.key}:${meta[m.key]}`}
-            onBlur={(e) => e.target.value !== meta[m.key] && edit(`${m.label}: ${e.target.value}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: e.target.value } }))}
+            onBlur={(e) => { const v = e.target.value; if (v !== meta[m.key] && !edit(`${m.label}: ${v}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: v } }))) e.target.value = meta[m.key] }}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           />
         </div>

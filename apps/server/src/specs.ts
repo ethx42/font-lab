@@ -4,43 +4,51 @@
  */
 import { z } from 'zod'
 export { z }
-import { ENDS, INTENTS, isLibrary, isSkin, MAX_AXES, MAX_PATH, NUMERIC_PARAMS, OWN_NAME, PARAM_SPECS } from '@lab/engine'
+import { DRAWING_LIMITS as L, ENDS, FRAME_LIMITS as F, INTENTS, isLibrary, isSkin, MAX_AXES, NUMERIC_PARAMS, OWN_NAME, PARAM_SPECS, type Range } from '@lab/engine'
+
+/** A number between the engine's own limits, which the editor checks too. */
+const within = ([lo, hi]: Range) => z.number().min(lo).max(hi)
 
 const paramField = (s: (typeof PARAM_SPECS)[number]) =>
   (s.options ? z.enum(s.options as [string, ...string[]]) : z.number().min(s.min!).max(s.max!)).describe(`${s.label} — ${s.hint}${s.options ? '' : ` [${s.min}..${s.max}]`}`).optional()
 
 export const ParamsPatch = z.object(Object.fromEntries(PARAM_SPECS.map((s) => [s.key, paramField(s)]))).describe('Partial master params (design DNA)')
 
+/** A sidebearing, or how far a point goes (units). */
+const Side = within(L.side)
+const Nudges = z.array(z.object({ stroke: z.int().min(0).max(1000), node: z.int().min(0).max(10_000), dx: Side, dy: Side })).max(L.nudges)
+const Deltas = z.partialRecord(z.enum(NUMERIC_PARAMS as [string, ...string[]]), z.number())
+const Strength = z.number().min(0).max(5), Kern = z.number().min(-5000).max(5000)
+
 export const GlyphEditSchema = z.object({
-  paramDeltas: z.partialRecord(z.enum(NUMERIC_PARAMS as [string, ...string[]]), z.number()).optional().describe('Per-glyph deltas added to the master params, e.g. {"weight": -4, "aperture": 0.05}'),
-  nudges: z.array(z.object({ stroke: z.int().min(0), node: z.int().min(0), dx: z.number(), dy: z.number() })).optional().describe('Move skeleton node `node` of stroke `stroke` by (dx, dy) font units; handles follow'),
-  lsb: z.number().optional().describe('Left sidebearing delta (units)'),
-  rsb: z.number().optional().describe('Right sidebearing delta (units)'),
+  paramDeltas: Deltas.optional().describe('Per-glyph deltas added to the master params, e.g. {"weight": -4, "aperture": 0.05}'),
+  nudges: Nudges.optional().describe('Move skeleton node `node` of stroke `stroke` by (dx, dy) font units; handles follow'),
+  lsb: Side.optional().describe('Left sidebearing delta (units)'),
+  rsb: Side.optional().describe('Right sidebearing delta (units)'),
   note: z.string().optional(),
 })
 
 // ---- drawn letters: what a project may store -------------------------------------------------
 
-const Unit = z.number().min(-20_000).max(20_000)
-const PathData = z.string().max(MAX_PATH)
+const Unit = within(L.coord)
+const PathData = z.string().max(L.path)
 const MasterId = z.string().min(1).max(64)
-const Side = z.number().min(-5000).max(5000)
 const StrokeSchema = z.object({
   d: PathData.min(1).describe('One SVG subpath: the centre line, in font units with y up. Close it with Z for a ring'),
-  ws: z.array(z.number().min(0.05).max(8)).max(1000).optional().describe('Pen multiplier per on-curve point (1 = the pen of the knobs)'),
+  ws: z.array(within(L.pen)).max(L.pens).optional().describe('Pen multiplier per on-curve point (1 = the pen of the knobs)'),
   ends: z.tuple([z.enum(ENDS), z.enum(ENDS)]).optional().describe('What each end wears: auto (the family terminal), flat, round, serif (both sides), serif-l, serif-r. Serifs only show when the family has them'),
 })
-/** The knobs a skeleton was drawn with; heights divide, so none may be zero. */
+/** The knobs a skeleton was drawn with. */
 const FrameSchema = z.object({
-  xHeight: z.number().min(50).max(3000), capHeight: z.number().min(50).max(3000), ascender: z.number().min(50).max(3000), descender: z.number().min(-3000).max(-1),
-  width: z.number().min(0.05).max(10), weight: z.number().min(1).max(1000), slant: z.number().min(-60).max(60), spacing: z.number().min(0).max(20),
+  xHeight: within(F.xHeight), capHeight: within(F.capHeight), ascender: within(F.ascender), descender: within(F.descender),
+  width: within(F.width), weight: within(F.weight), slant: within(F.slant), spacing: within(F.spacing),
 })
 export const DrawingSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('outline'), masters: z.record(MasterId, z.object({ d: PathData, adv: z.number().min(0).max(20_000), slant: z.number().min(-60).max(60).optional(), spacing: z.number().min(0).max(20).optional() })) }),
-  z.object({ kind: z.literal('strokes'), strokes: z.array(StrokeSchema).min(1).max(64), ref: FrameSchema, lsb: Side, rsb: Side }),
+  z.object({ kind: z.literal('outline'), masters: z.record(MasterId, z.object({ d: PathData, adv: within(L.advance), slant: within(L.slant).optional(), spacing: within(L.spacing).optional() })) }),
+  z.object({ kind: z.literal('strokes'), strokes: z.array(StrokeSchema).min(1).max(L.strokes), ref: FrameSchema, lsb: Side, rsb: Side }),
 ])
-const Moves = z.array(z.tuple([z.int().min(0), z.int().min(0), Unit, Unit])).max(8000)
-export const RetouchSchema = z.object({ sig: z.string().max(20_000).regex(/^[LC|]*$/), moves: Moves })
+const Moves = z.array(z.tuple([z.int().min(0), z.int().min(0), Unit, Unit])).max(L.moves)
+export const RetouchSchema = z.object({ sig: z.string().max(L.signature).regex(/^[LC|]*$/), moves: Moves })
 const OWN_CATEGORIES = ['lower', 'upper', 'figure', 'punct', 'symbol'] as const
 const OwnName = z.string().max(63).regex(OWN_NAME, 'a glyph name like a.ss01, f_i or a.sc')
 const CodePoint = z.int().min(0x20).max(0x10ffff).refine((u) => u < 0xd800 || u > 0xdfff, 'not a character')
@@ -72,8 +80,8 @@ export const MetaPatch = z.object({
   description: z.string(),
 }).partial()
 
-const SkinKnobs = z.record(z.string().max(40), z.number())
-const SkinSchema = z.object({ id: z.string().refine(isSkin, 'unknown skin'), seed: z.int().min(0).max(2 ** 32), knobs: SkinKnobs })
+const SkinKnobs = z.record(z.string().max(40), z.number()).refine((k) => Object.keys(k).length <= 40, 'at most 40 knobs')
+const SkinSchema = z.object({ id: z.string().refine(isSkin, 'unknown skin'), seed: z.int().min(0).max(2 ** 32 - 1), knobs: SkinKnobs })
 
 export const ProposalPatchSchema = z.object({
   masters: z.array(z.object({ id: z.string(), params: ParamsPatch })).optional(),
@@ -81,7 +89,7 @@ export const ProposalPatchSchema = z.object({
   extra: Extra.optional(),
   blank: Kept.optional(),
   fill: z.literal(true).optional().describe('A completion: only letters nobody has drawn take its edits, and the drawn ones keep their look'),
-  kerning: z.object({ auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), manual: z.record(z.string(), z.number().nullable()).optional() }).optional(),
+  kerning: z.object({ auto: z.boolean().optional(), strength: z.number().min(0).max(2).optional(), manual: z.record(z.string(), Kern.nullable()).optional() }).optional(),
   meta: MetaPatch.optional(),
   brief: BriefPatch.optional(),
   features: z.object({ extra: FeaCode }).partial().optional(),
@@ -89,7 +97,9 @@ export const ProposalPatchSchema = z.object({
   restore: z.int().min(0).optional(),
 })
 
-const Loc = z.record(z.string(), z.number())
+/** What an axis of a font file can hold (16.16). */
+const AxisValue = z.number().min(-32_768).max(32_767)
+const Loc = z.record(z.string(), AxisValue)
 /**
  * Structural checks on a whole project sent by a client (PUT, unsaved preview state): caps what the engine iterates
  * and types what the release HTML interpolates. Loose: unknown keys pass; callers keep the original object.
@@ -100,12 +110,13 @@ export const ProjectSchema = z.looseObject({
   library: z.string().refine(isLibrary, 'unknown glyph library').optional(),
   skin: SkinSchema.optional(),
   meta: z.looseObject({ family: Family }),
-  axes: z.array(z.looseObject({ tag: z.string(), name: z.string(), min: z.number(), default: z.number(), max: z.number() })).max(MAX_AXES),
+  axes: z.array(z.looseObject({ tag: z.string(), name: z.string(), min: AxisValue, default: AxisValue, max: AxisValue })).max(MAX_AXES),
   masters: z.array(z.looseObject({ id: z.string(), name: z.string(), location: Loc, params: z.record(z.string(), z.unknown()) })).min(1).max(2 ** MAX_AXES),
   instances: z.array(z.looseObject({ name: z.string(), location: Loc, weightClass: z.int().min(1).max(1000) })).max(64),
   features: z.looseObject({ extra: FeaCode }).optional(),
   brief: z.looseObject({ intent: z.enum(INTENTS).optional() }).optional(),
-  glyphEdits: z.record(z.string(), z.looseObject({ drawing: DrawingSchema.optional(), retouch: RetouchSchema.optional() })),
+  glyphEdits: z.record(z.string(), z.looseObject({ paramDeltas: Deltas.optional(), nudges: Nudges.optional(), lsb: Side.optional(), rsb: Side.optional(), drawing: DrawingSchema.optional(), retouch: RetouchSchema.optional() })),
+  kerning: z.looseObject({ auto: z.boolean(), strength: Strength, manual: z.record(z.string(), Kern) }),
   extra: Extra.optional(),
   blank: Kept.optional(),
 })
@@ -129,9 +140,9 @@ export const DRAWING_ADVICE = [
 export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean }
 
 const drawn = {
-  masters: z.record(MasterId, z.object({ d: PathData.min(1), adv: z.number().min(0).max(20_000).describe('Advance width') })).optional()
+  masters: z.record(MasterId, z.object({ d: PathData.min(1), adv: within(L.advance).describe('Advance width') })).optional()
     .describe('Outline: closed SVG path per master id (M L H V C S Q T Z, font units, y up), same commands in the same order on every master. With only some masters, the others follow the weights of the current letter (or of "like") when the structure is the same'),
-  strokes: z.array(StrokeSchema).min(1).max(64).optional().describe('Skeleton instead of an outline: centre lines. Thickness, contrast, terminals and serifs come from the knobs, so every weight comes by itself'),
+  strokes: z.array(StrokeSchema).min(1).max(L.strokes).optional().describe('Skeleton instead of an outline: centre lines. Thickness, contrast, terminals and serifs come from the knobs, so every weight comes by itself'),
   master: MasterId.optional().describe('Strokes only: the master whose heights and widths you drew on (default: the default master)'),
   lsb: Side.optional().describe('Strokes only: left sidebearing (default: that of a straight stem)'),
   rsb: Side.optional().describe('Strokes only: right sidebearing'),
@@ -163,7 +174,7 @@ export const TOOL_SPECS = {
     description: 'Put a skin on the project, retune the one it wears, or take it off (id null). The letters underneath are not touched. Same id: seed and knobs you leave out stay as they are. See list_skins; render the proposal to judge it.',
     input: z.object({
       id: z.string().max(40).nullable().describe('Skin id from list_skins; null = no skin'),
-      seed: z.int().min(0).max(2 ** 32).optional().describe('Another seed = another draw of what the skin leaves to chance'),
+      seed: z.int().min(0).max(2 ** 32 - 1).optional().describe('Another seed = another draw of what the skin leaves to chance'),
       knobs: SkinKnobs.optional().describe('Only the knobs to move; values are clamped to their range'),
       ...why,
     }),
@@ -216,7 +227,7 @@ export const TOOL_SPECS = {
     gated: true,
   },
   set_glyph_edit: {
-    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing. With "retouch", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal.',
+    description: 'Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing and its retouch, also with null. With "retouch", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal.',
     input: z.object({
       glyph: z.string().describe('Glyph name, e.g. "a"'),
       edit: GlyphEditSchema.extend({ retouch: z.object({ moves: Moves.min(1).describe('[contour, point, dx, dy], with the indices of get_outline') }).nullable().optional().describe('Move outline points from where they are; null removes the retouch') }).nullable(),
@@ -270,12 +281,12 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   build_release: {
-    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing.',
+    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing. An upright and its italic (two linked projects) go out together as one family.',
     input: z.object({}),
     mutating: false,
   },
   run_qa: {
-    description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if needed). Slow (minutes).',
+    description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if there is no release of the current revision). Slow (minutes).',
     input: z.object({}),
     mutating: false,
   },
@@ -290,7 +301,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   restore: {
-    description: 'Restore a previous revision (creates a new revision with that content).',
+    description: 'Restore a previous revision (creates a new revision with that content). If it changes drawn letters it is always a proposal, also in auto mode.',
     input: z.object({ rev: z.int().min(0), ...why }),
     mutating: true,
   },

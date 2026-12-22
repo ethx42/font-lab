@@ -9,7 +9,7 @@ import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
 import { turn, warp } from './cut'
 import { fillEdits } from './patch'
-import { type Kit, RECIPES } from './recipes'
+import { BOOK, type Kit, RECIPES } from './recipes'
 import { inkOf, row } from './scan'
 
 export type Deltas = Partial<Record<NumericParam, number>>
@@ -90,7 +90,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
   const wanted = ['n', 'h', 'u', 'o', 'H', 'O', 'p', 'd', 'b', 'q', 'six', 'nine'].filter((n) => drawn.has(n)), raw = p.masters.map((m) => seenLetters(p, m, wanted)), leans = raw.map((ls, i) => leanOf(ls) ?? knobs[i].slant)
   const up = raw.map((ls, i) => straighten(ls, leans[i])), all = (n: string): Letter[] | null => (up.every((ls) => ls[n]) ? up.map((ls) => ls[n]) : null)
   // heights as drawn: a knob may not reach that far
-  const xh = knobs.map((q, i) => fit.masters[i].read.xHeight ?? q.xHeight), ch = knobs.map((q, i) => fit.masters[i].read.capHeight ?? q.capHeight), slabs = knobs[0].serif === 'slab'
+  const xh = knobs.map((q, i) => fit.masters[i].read.xHeight ?? q.xHeight), ch = knobs.map((q, i) => fit.masters[i].read.capHeight ?? q.capHeight), slabs = knobs[0].serif !== 'none', book = knobs[0].serif === 'bracket'
   const none = (what: string) => `falta dibujar ${what}`
   const read = <T,>(n: string, f: (per: Letter[]) => Reading<T>): Reading<T> => { const per = all(n); return per ? f(per) : none(`la ${n}`) }
   const legged = (n: string) => read<Split>(n, (per) => splitStem(per, home, xh, [0.35, 1.02]))
@@ -145,6 +145,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
     const recipe = RECIPES[name]
     if (!recipe) return knob('no comparte piezas con las letras dibujadas')
     if (!sans) return knob('esta biblioteca ya tiene su propio trazo')
+    if (book && !BOOK.has(name)) return knob('la romana la dibuja entera, con sus propios remates')
     const missing = recipe.from.map((k) => parts[k]).find((r): r is string => typeof r === 'string')
     if (missing) return knob(upside ?? missing)
     const from = recipe.from.map((k) => (k === 'n' ? nName : k)), got = build(from, recipe.why, recipe.make(kits, home))

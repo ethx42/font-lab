@@ -8,6 +8,8 @@ export const OWN_NAME = /^[A-Za-z][A-Za-z0-9]*(_[A-Za-z][A-Za-z0-9]*)*(\.(ss(0[1
 export const ownDef = (o: OwnGlyph): GlyphDef => ({ name: o.name, unicode: o.unicode ?? null, category: o.category, draw: () => ({ strokes: [], left: 'none', right: 'none' }) })
 
 const FEATURE: Record<string, string> = { sc: 'smcp', alt: 'salt' }
+/** A glyph name in feature code: some are words of its language (by, mark, include), and the backslash says they are names. */
+const ref = (name: string) => `\\${name}`
 /** OpenType code the names ask for: `a.ss01` is a stylistic set, `f_i` a ligature, `a.sc` a small cap. */
 export const ownFea = (names: string[]): string => {
   const has = new Set(names), rules = new Map<string, string[]>()
@@ -17,10 +19,10 @@ export const ownFea = (names: string[]): string => {
     const [stem, suffix] = n.split('.')
     if (suffix && has.has(stem)) {
       const kind = suffix.replace(/^alt\d$/, 'alt')
-      add(FEATURE[kind] ?? kind, `sub ${stem} by ${n};`)
+      add(FEATURE[kind] ?? kind, `sub ${ref(stem)} by ${ref(n)};`)
     }
     const parts = stem.split('_')
-    if (!suffix && parts.length > 1 && parts.every((x) => has.has(x))) add('liga', `sub ${parts.join(' ')} by ${n};`)
+    if (!suffix && parts.length > 1 && parts.every((x) => has.has(x))) add('liga', `sub ${parts.map(ref).join(' ')} by ${ref(n)};`)
   }
   // salt offers one alternate per letter: a second rule for the same glyph would not compile
   const once = (tag: string, list: string[]) => (tag === 'liga' ? [...list].sort((a, b) => b.split(' ').length - a.split(' ').length) : list.filter((r, i) => list.findIndex((x) => x.split(' by ')[0] === r.split(' by ')[0]) === i))

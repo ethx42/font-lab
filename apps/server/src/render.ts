@@ -121,4 +121,5 @@ export const svgPng = async (svg: string): Promise<Uint8Array<ArrayBuffer>> => {
   return new Uint8Array(new Resvg(svg, { font }).render().asPng())
 }
 
-export const renderPng = (p: Project, opts: RenderOpts) => svgPng(renderSvg(p, opts))
+/** Drawn here and now: the server asks for it through `renderPng` (ir.ts), which draws in a process with a time limit. */
+export const drawPng = (p: Project, opts: RenderOpts) => svgPng(renderSvg(p, opts))

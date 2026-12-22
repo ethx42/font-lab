@@ -22,6 +22,7 @@ describe('paramApplies', () => {
   const states: [string, Project, Partial<Params>][] = [
     ['sans flat', sans, {}],
     ['sans round slab', sans, { terminal: 'round', serif: 'slab' }],
+    ['sans book serifs', sans, { serif: 'bracket', stress: -15, contrast: 0.5 }],
     ['prisma', deco, {}],
     ['orbita', deco, { terminal: 'round' }],
     ['sigilo', deco, { construction: 'line', contrast: 0 }],
@@ -33,7 +34,7 @@ describe('paramApplies', () => {
       const params = { ...p.masters[0].params, ...over }, ref = output(p, params)
       const live = PARAM_SPECS.filter((s) => output(p, { ...params, [s.key]: nudge(params, s.key) }) !== ref).map((s) => s.key)
       expect(PARAM_SPECS.filter((s) => paramApplies(p.library, params, s.key)).map((s) => s.key)).toEqual(live)
-    }, 180_000) // organic takes ~40 s on an M-series Mac; CI runners are about 2x slower
+    }, 360_000) // organic takes ~40 s on an M-series Mac and up to 159 s on a CI runner with four files at a time
 })
 
 describe('paramsAt', () => {

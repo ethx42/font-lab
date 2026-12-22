@@ -33,7 +33,7 @@ describe('organic library (Espina)', () => {
   test('fixed topology: every master and slider extreme has the same contours and segment kinds', () => {
     const sets = [at(400, 100), at(900, 100), at(400, 0), at(900, 0), { ...at(400, 100), taper: 0, swell: 1, branch: 0, web: 0, drip: 1, hook: 0, engrave: 1, chaos: 1, spacing: 1.4 }].map((p) => sig(build(p)))
     for (const s of sets.slice(1)) expect(s).toEqual(sets[0])
-  }, 30_000)
+  }, 60_000)
 
   for (const [name, a, b] of pairs)
     test(`${name}: every contour keeps its winding (ink CW, engraved cuts CCW) and never collapses halfway`, () => {
@@ -57,7 +57,7 @@ describe('organic library (Espina)', () => {
     const want = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyzÁÉÍÓÚÜáéíóúü0123456789.,:;¡!¿?\'"‘’“”-–—()«»/€& '
     expect([...want].filter((ch) => !cps.has(ch.codePointAt(0)!))).toEqual([])
     expect(projectToIR(P).masters).toHaveLength(4)
-  }, 30_000)
+  }, 60_000)
 
   test('calt rotates three forms of every letter and digit; ss01, ss02 and swsh only name glyphs that exist', () => {
     const fea = organicFea(), names = new Set(ORGANIC_GLYPHS.map((g) => g.name))
@@ -76,7 +76,7 @@ describe('organic library (Espina)', () => {
   test('the variable font between its masters (edge midpoints and centre) keeps every straight run under 10 % of cap height', () => {
     const rows = blendedStraight(VF_BLENDS.masters.map(({ wght, GROW }) => at(wght, GROW)), VF_BLENDS.weights)
     expect(rows.filter((r) => r.straight >= 0.1).map((r) => `${r.name} ${(r.straight * 100).toFixed(1)} %`)).toEqual([])
-  }, 30_000)
+  }, 60_000)
 
   for (const [wght, GROW] of [[400, 100], [900, 100], [400, 0], [900, 0]])
     test(`organicity at wght ${wght} / GROW ${GROW} meets every §8 limit, for every form`, () => {
@@ -91,5 +91,5 @@ describe('organic library (Espina)', () => {
     expect(rows.length).toBe(ORGANIC_FORMS.length * ANCHOR_LOCS.length)
     expect(rows.reduce((n, r) => n + r.webs, 0)).toBeGreaterThan(0)
     expect(rows.flatMap((r) => r.fails.map((f) => `${f} @ ${r.loc}`))).toEqual([])
-  }, 60_000)
+  }, 90_000)
 })

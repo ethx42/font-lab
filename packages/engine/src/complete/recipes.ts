@@ -16,7 +16,7 @@ export type Kit = { c: Ctx; C: Ctx; /** x-height as drawn */ xh: number; n?: Spl
 export type Recipe = { from: ('n' | 'H' | 'o' | 'O')[]; why: string; make: (ks: Kit[], home: number) => Letter[] | string }
 
 const each = (f: (k: Kit) => Letter): Recipe['make'] => (ks) => ks.map(f)
-const slabbed = (c: Ctx) => c.p.serif === 'slab'
+const slabbed = (c: Ctx) => c.p.serif !== 'none'
 
 // ---- stems ----
 
@@ -247,6 +247,9 @@ const graft = (name: string, draw: (c: Ctx) => Drawn, stemAt: number): Recipe['m
   return { contours: all, advance: inkOf(all).box.xMax + k.sides(name).rsb }
 })
 const I: Recipe['make'] = each((k) => ({ contours: k.H!.stem, advance: k.H!.xr + k.H!.left }))
+
+/** What a book roman builds from the drawn letters. The other recipes lean on the sans's arms and ends, and its own knobs draw those better. */
+export const BOOK = new Set(['n', 'm', 'h', 'u', 'i', 'dotlessi', 'l', 'I'])
 
 export const RECIPES: Record<string, Recipe> = {
   n: { from: ['n'], why: 'asta y arco de la h', make: n },

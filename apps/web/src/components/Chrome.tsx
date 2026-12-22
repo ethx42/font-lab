@@ -1,5 +1,6 @@
 import { useStore, MODES } from '../lib/store'
-import { reconnect, resolveConflict, saveNow } from '../lib/persistence'
+import { download } from '../lib/copies'
+import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persistence'
 import { diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
@@ -12,6 +13,7 @@ export const Banner = () => {
   const booted = useStore((s) => s.booted)
   const conflict = useStore((s) => s.conflict)
   const project = useStore((s) => s.project)
+  const unsaved = useStore((s) => s.unsaved)
   if (conflict) {
     const n = diffProjects(project, conflict.remote).length
     return (
@@ -28,6 +30,20 @@ export const Banner = () => {
       </div>
     )
   }
+  if (unsaved)
+    return (
+      <div className="banner refused" role="alert">
+        <span className="dot" />
+        <span className="grow">
+          <b>{unsaved.gone ? 'Sin guardar.' : 'No se guarda.'}</b> {unsaved.why}{' '}
+          {!unsaved.gone && (unsaved.kept ? 'Hay una copia en este navegador.' : 'Este navegador tampoco pudo guardar una copia.')}
+        </span>
+        {!unsaved.kept && <button className="btn" onClick={() => download(project)}>Descargar copia</button>}
+        {!unsaved.gone && <button className="btn" onClick={() => void saveNow()}>Reintentar</button>}
+        {!unsaved.gone && <button className="btn" title="Se puede deshacer" onClick={() => backToSaved()}>Volver a lo último guardado</button>}
+        {!!unsaved.letters.length && <button className="btn primary" title="El resto de tus cambios se guarda" onClick={() => backToSaved(unsaved.letters)}>Deshacer solo {unsaved.letters.length === 1 ? `«${unsaved.letters[0]}»` : `esas ${unsaved.letters.length} letras`}</button>}
+      </div>
+    )
   if (booted && server === 'offline')
     return (
       <div className="banner offline" role="status">

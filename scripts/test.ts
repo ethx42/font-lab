@@ -1,0 +1,83 @@
+/**
+ * Parallel test run: one `bun test` process per file, as many at a time as there are cores.
+ *   bun run test [path filter…] [--jobs=N]
+ * Fails on a failing test, a process that dies before its summary, counts that do not add up, or a run without tests.
+ */
+import { availableParallelism, tmpdir } from 'node:os'
+import { closeSync, openSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+
+const REPO = resolve(import.meta.dir, '..')
+const ROOTS = ['packages', 'apps/server', 'apps/mcp', 'apps/web']
+// the long ones start first so none is left running alone; a stale entry only costs time
+const SLOW = [
+  'packages/engine/src/params.test.ts',
+  'packages/engine/src/styles/organic/organic.test.ts',
+  'packages/lettering/src/liquid/liquid.test.ts',
+  'packages/lettering/src/lettering.test.ts',
+  'apps/server/src/lettering/lettering.test.ts',
+  'packages/lettering/src/liquid-finish.test.ts',
+  'apps/server/src/server.test.ts',
+  'packages/lettering/src/breed-organic.test.ts',
+]
+
+const args = Bun.argv.slice(2)
+const flags = args.filter((a) => a.startsWith('--'))
+const filters = args.filter((a) => !a.startsWith('--')).map((a) => a.replaceAll('\\', '/').replace(/^\.\//, ''))
+const asked = Number(flags.find((f) => f.startsWith('--jobs='))?.slice(7) ?? availableParallelism())
+if (flags.some((f) => !f.startsWith('--jobs=')) || !Number.isInteger(asked) || asked < 1) {
+  console.error('usage: bun run test [path filter…] [--jobs=N]')
+  process.exit(2)
+}
+
+// the names `bun test` looks for (checked on 1.3.10); like it, skip node_modules and dot directories
+const found = [...new Bun.Glob('{packages,apps}/**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}').scanSync(REPO)].map((f) => f.replaceAll('\\', '/'))
+const rank = (f: string) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length)
+const files = found
+  .filter((f) => !f.includes('node_modules/') && ROOTS.some((r) => f.startsWith(`${r}/`)) && (!filters.length || filters.some((x) => f.includes(x))))
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+
+const logs = await mkdtemp(join(tmpdir(), 'fontlab-tests-'))
+const seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(1)} s`
+const started = performance.now()
+
+const run = async (file: string, i: number) => {
+  const t = performance.now(), log = join(logs, `${i}.log`), fd = openSync(log, 'w')
+  // 60 s: tests that share the CPU take 2 to 3 times as long as alone (12 s became 29 s on the Windows runner)
+  // `./`: an exact path, not a substring filter. One descriptor for both streams keeps their order
+  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '60000', `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd], env: { ...process.env, FORCE_COLOR: '0' } })
+  const code = await proc.exited
+  closeSync(fd)
+  const text = await Bun.file(log).text()
+  // one literal pattern: with `new RegExp` built per call, Bun 1.3.10 on Windows gave the count of another file from the 27th on
+  const counts = Object.fromEntries([...text.matchAll(/^ *(\d+) (pass|fail|skip|todo)\r?$/gm)].map(([, n, what]) => [what, Number(n)]))
+  const { pass = 0, fail = 0, skip = 0, todo = 0 } = counts
+  const ran = text.match(/^Ran (\d+) tests? across (\d+) files?\./m)
+  const slow = [...text.matchAll(/^\(pass\) (.*) \[([\d.]+)ms\]\r?$/gm)].map((m) => ({ ms: Number(m[2]), name: `${file} > ${m[1]}` }))
+  const tests = Number(ran?.[1] ?? 0), adds = pass + fail + skip + todo === tests
+  const result = { file, slow, tests, pass, fail, skip: skip + todo, ok: code === 0 && ran?.[2] === '1' && adds }
+  if (!result.ok) console.log(`\n${text.trimEnd()}`)
+  const why = result.ok ? '' : !ran ? ` (exit ${proc.signalCode ?? code}, no summary: the process died)` : adds ? ` (exit ${code})` : ' (its counts do not add up)'
+  console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${file}: ${result.tests} tests in ${seconds(t)}${why}`)
+  return result
+}
+
+const jobs = Math.min(asked, files.length)
+console.log(`${files.length} test files, ${jobs} at a time`)
+const queue = files.entries()
+const results = (await Promise.all(Array.from({ length: jobs }, async () => {
+  const mine = []
+  for (const [i, file] of queue) mine.push(await run(file, i))
+  return mine
+}))).flat()
+await rm(logs, { recursive: true, force: true })
+
+const slowest = results.flatMap((r) => r.slow).sort((a, b) => b.ms - a.ms).slice(0, 10)
+if (slowest.length) console.log(`\nSlowest tests:\n${slowest.map((t) => `  ${(t.ms / 1000).toFixed(1).padStart(5)} s  ${t.name}`).join('\n')}`)
+const sum = (k: 'tests' | 'pass' | 'fail' | 'skip') => results.reduce((n, r) => n + r[k], 0)
+const failed = results.filter((r) => !r.ok)
+console.log(`\n ${sum('pass')} pass\n ${sum('skip')} skip\n ${sum('fail')} fail\nRan ${sum('tests')} tests across ${results.length} files. [${seconds(started)}]`)
+if (failed.length) console.log(`Failed: ${failed.map((r) => r.file).join(', ')}`)
+if (!sum('tests')) console.log('No tests ran')
+process.exit(failed.length || !sum('tests') ? 1 : 0)

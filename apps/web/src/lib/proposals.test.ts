@@ -16,10 +16,12 @@ describe('a proposal is previewed as the server will apply it', () => {
     const p = base({ lsb: 4, note: 'mía', paramDeltas: { weight: 3 }, nudges: [{ stroke: 0, node: 0, dx: 1, dy: 1 }] })
     expect(after(p, { glyphEdits: { n: { drawing: outline } } }).glyphEdits.n).toEqual({ lsb: 4, note: 'mía', drawing: outline })
   })
-  test('null takes away only the drawing, or the whole edit', () => {
+  test('null takes away only what it names: the drawing, or what the knobs carry', () => {
     const p = base({ lsb: 4, drawing: outline })
     expect(after(p, { glyphEdits: { n: { drawing: null } } }).glyphEdits.n).toEqual({ lsb: 4 })
-    expect(after(p, { glyphEdits: { n: null } }).glyphEdits.n).toBeUndefined()
+    expect(after(p, { glyphEdits: { n: null } }).glyphEdits.n).toEqual({ drawing: outline })
+    // and the card does not say that the drawing goes
+    expect(diffProjects(p, after(p, { glyphEdits: { n: null } }))).toEqual([{ kind: 'glyph', glyph: 'n', summary: 'lsb 4 → 0', drawn: false }])
   })
   test('letters kept add up on an empty canvas and mean nothing elsewhere', () => {
     expect(after(base({}, { blank: { kept: ['a'] } }), { blank: { kept: ['a', 'b'] } }).blank).toEqual({ kept: ['a', 'b'] })

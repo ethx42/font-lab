@@ -24,7 +24,7 @@ bun run dev     # API en http://127.0.0.1:4317, dashboard en http://localhost:53
    - **El agente integrado.** Copia `.env.example` a `.env`, pon una clave (por ejemplo `DEEPSEEK_API_KEY`) y lanza una tarea desde el panel Agentes.
 4. Revisa las propuestas en el panel Agentes: puedes verlas en el lienzo antes de aceptarlas o rechazarlas.
 
-Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packages apps/server`.
+Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test`.
 
 ## Usar con tu harness
 

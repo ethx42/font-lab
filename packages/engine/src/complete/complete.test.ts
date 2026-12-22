@@ -39,6 +39,17 @@ describe('fitKnobs', () => {
   })
 })
 
+const BOOKS: Record<string, Partial<Params>> = { old: { serif: 'bracket', contrast: 0.56, stress: -18, serifBracket: 0.8, serifTip: 0.4, serifWeight: 0.9, xHeight: 460, capHeight: 660 }, modern: { serif: 'bracket', contrast: 0.75, serifBracket: 0, serifTip: 1, serifLength: 0.6, xHeight: 470 } }
+for (const [name, knobs] of Object.entries(BOOKS)) test(`a ${name} roman is read as one, and completed with its own letters`, () => {
+  const src = family(knobs), p = canvas(src), c = completeFrom(p), full = applyCompletion(p, c)
+  for (const m of c.fit.masters) { expect(m.params.serif).toBe('bracket'); for (const e of Object.values(m.error)) expect(e).toBeLessThan(4) }
+  expect(partsOf(c)).toBe('Idotlessihilmu')
+  p.masters.forEach((_, i) => {
+    const names = [...'acersuEGLRST'], a = glyphs(full, i, names), b = glyphs(src, i, names)
+    for (const n of names) { const u = bounds(a.get(n)!.contours)!, v = bounds(b.get(n)!.contours)!; near(u.yMax, v.yMax, 14); near(u.yMin, v.yMin, 14); near(u.xMax - u.xMin, v.xMax - v.xMin, 24) }
+  })
+}, 60_000)
+
 describe('completeFrom', () => {
   for (const [name, knobs] of Object.entries(FAMILIES)) test(`${name}: parts are compatible, well wound and close to the family they come from`, () => {
     const src = family(knobs), p = canvas(src), c = completeFrom(p), full = applyCompletion(p, c), made = c.letters.filter((l) => l.drawing)

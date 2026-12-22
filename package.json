@@ -9,7 +9,7 @@
   "scripts": {
     "setup": "bun install && cd pipeline && uv sync",
     "spike": "bun scripts/spike.ts",
-    "test": "bun test packages",
+    "test": "bun scripts/test.ts",
     "typecheck": "tsc -b",
     "dev": "bun run --parallel server web",
     "share:prep": "FONTLAB_READONLY=1 bun run dev",
@@ -17,7 +17,7 @@
     "web": "bun run --cwd apps/web dev",
     "mcp": "bun apps/mcp/src/index.ts",
     "mcp:config": "bun scripts/mcp-config.ts",
-    "test:server": "bun test apps/server"
+    "test:server": "bun scripts/test.ts apps/server"
   },
   "devDependencies": {
     "@lab/engine": "workspace:*",

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { create } from 'zustand'
-import { OWN_NAME, type OwnGlyph, type Project } from '@lab/engine'
+import { OWN_NAME, glyphCodepoints, type OwnGlyph, type Project } from '@lab/engine'
 import { useStore, withGlyphEdit } from '../lib/store'
 import { glyphDef, glyphSet } from '../lib/engine'
 import { toOutline } from '../lib/letter'
@@ -24,7 +24,7 @@ export const glyphProblem = (p: Project, name: string, char: string): string | n
   if (defs.has(name)) return `«${name}» ya está en el juego de caracteres.`
   if (!char) return null
   if ([...char].length !== 1) return 'Escribe un solo carácter.'
-  const u = char.codePointAt(0), taken = [...defs.values()].find((d) => d.unicode === u)
+  const u = char.codePointAt(0)!, taken = [...defs.values()].find((d) => glyphCodepoints(d).includes(u))
   return taken ? `«${char}» ya lo dibuja «${taken.name}».` : null
 }
 
@@ -37,10 +37,11 @@ const Dialog = () => {
   const add = (e: FormEvent) => {
     e.preventDefault()
     if (!typed || problem) return
-    useStore.getState().edit(`Añadir el glifo ${typed}`, (p) => {
+    const added = useStore.getState().edit(`Añadir el glifo ${typed}`, (p) => {
       const next: Project = { ...p, extra: [...(p.extra ?? []), { name: typed, category, ...(char && { unicode: char.codePointAt(0)! }) }] }
       return source && copy ? withGlyphEdit(next, typed, { ...toOutline(p, source), note: undefined }) : next
     })
+    if (!added) return
     useStore.setState({ glyph: typed, mode: 'glyph' })
     setTool(source && copy ? 'mover' : 'pluma')
     ref.current?.close()

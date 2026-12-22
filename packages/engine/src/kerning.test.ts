@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { DEFAULT_PARAMS } from './params'
-import { buildGlyphs } from './build'
+import { type Glyph, buildGlyphs } from './build'
 import { autoKern, kernGroups } from './kerning'
-import { newProject, buildMaster, glyphDefs, kernFor, projectToIR } from './project'
+import { newProject, buildMaster, defsOf, glyphDefs, kernFor, projectToIR } from './project'
 import type { GlyphDef } from './glyphs/types'
 import { FIXTURE_DEFS } from './test-fixtures'
 
@@ -99,3 +99,12 @@ describe('kernFor / projectToIR', () => {
     }
   })
 })
+
+test('ink far outside the em neither hangs the kerning nor changes that of the rest', () => {
+  const p = newProject('x', 'X'), m = p.masters[1], glyphs = buildMaster(p, m), defs = defsOf(p), y = 5e8
+  const far = (g: Glyph): Glyph => ({ ...g, yMin: -y, yMax: y, contours: [[{ kind: 'L', p0: { x: 0, y: -y }, p1: { x: 200, y } }, { kind: 'L', p0: { x: 200, y }, p1: { x: 0, y: -y } }]] })
+  const plain = autoKern(glyphs, defs, m.params), t = performance.now(), odd = autoKern(glyphs.map((g) => (g.name === 'V' ? far(g) : g)), defs, m.params)
+  expect(performance.now() - t).toBeLessThan(5000)
+  const rest = (ks: typeof plain) => ks.filter((k) => !/_V$/.test(k.left) && !/_V$/.test(k.right))
+  expect([plain.length > 50, rest(odd)]).toEqual([true, rest(plain)])
+}, 20_000)

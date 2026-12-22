@@ -159,7 +159,7 @@ const guess = (now: Params, r: Measures): Params => {
   return { ...now, ...Object.fromEntries(Object.entries(some).map(([k, v]) => [k, within(k as keyof Params, v as number)])) }
 }
 
-const SHAPE: (keyof Params)[] = ['squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminalCut', 'serifLength', 'serifWeight', 'stress']
+const SHAPE: (keyof Params)[] = ['squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminalCut', 'serifLength', 'serifWeight', 'serifBracket', 'serifTip', 'stress']
 /** What capitals may differ in from the lowercase. */
 const OWN_TO_CAPS: NumericParam[] = ['width', 'weight', 'contrast', 'squareness']
 /** A difference may leave the range of the knob it is added to. */
@@ -177,15 +177,17 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   const reads = (k: keyof Params) => libraryReads(lib, k), lean = (m: Master) => (reads('slant') ? leanOf(seen.get(m.id)!) : undefined) ?? masterParams(m).slant
   const known = new Map(p.masters.map((m) => { const a = lean(m), up = straighten(seen.get(m.id)!, a); return [m.id, { lean: a, up, read: { ...measure(up, 0), slant: a }, targets: letters.map((n) => targetOf(n, defs.get(n)!, up[n].contours)) }] }))
   // the sans draws stems and flat heights exactly as its knobs say: where they were measured there is nothing to search
-  const straight = (['xHeight', 'capHeight', 'weight'] as const).filter((k) => lib === 'sans' && letters.some((n) => (k === 'capHeight' ? 'HIEFLT' : k === 'xHeight' ? 'nmrpui' : 'nmrpuihlbdkHIEFLT').includes(n)))
+  const measured = (['xHeight', 'capHeight', 'weight'] as const).filter((k) => lib === 'sans' && letters.some((n) => (k === 'capHeight' ? 'HIEFLT' : k === 'xHeight' ? 'nmrpui' : 'nmrpuihlbdkHIEFLT').includes(n)))
+  // a book roman peaks over the x-height with its oblique heads
+  const straight = (q: Params): (keyof Params)[] => (q.serif === 'bracket' ? measured.filter((k) => k !== 'xHeight') : measured)
   const specsFor = (q: Params) => PARAM_SPECS.filter((s): s is Range => s.interpolable && s.key !== 'slant' && s.key !== 'spacing' && paramApplies(lib, q, s.key))
   // a height no drawn letter reaches stays where it was
   const has = (...cats: string[]) => letters.some((n) => cats.includes(defs.get(n)!.category)), blind = [...(has('lower') ? [] : ['xHeight']), ...(has('upper', 'figure') ? [] : ['capHeight'])]
   // past 1.1 the library's bowls come to a point at their sides
-  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight') && !blind.includes(s.key)).map((s) => (s.key === 'roundComp' ? { ...s, max: 1.1 } : s))
+  const free = (ss: Range[], q: Params) => ss.filter((s) => !straight(q).includes(s.key) && !blind.includes(s.key)).map((s) => (s.key === 'roundComp' ? { ...s, max: 1.1 } : s))
 
-  const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = free(specsFor(start)), stem = known.get(m.id)!.read.stem ?? known.get(m.id)!.read.capStem) => {
-    const settle: Settle = (q) => (straight.includes('weight') && stem ? { ...q, weight: clamp(weightFor(stem, q), ...(specs.some((s) => s.max === ROOM.width!.max) ? [20, 260] : [30, 190]) as [number, number]) } : q)
+  const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = free(specsFor(start), start), stem = known.get(m.id)!.read.stem ?? known.get(m.id)!.read.capStem) => {
+    const settle: Settle = (q) => (measured.includes('weight') && stem ? { ...q, weight: clamp(weightFor(stem, q), ...(specs.some((s) => s.max === ROOM.width!.max) ? [20, 260] : [30, 190]) as [number, number]) } : q)
     const targets = known.get(m.id)!.targets.filter((t) => which.includes(t.name)), a = refine(targets, start, rest, specs, n, {}, settle)
     // a letter the library cannot draw like this (another construction) stops pulling the rest
     const gaps = targets.map((t) => gapOf(t, a.q)), usual = Math.max(4, median(gaps)), odd = gaps.map((g) => (g > usual * 2 ? (usual * 2) / g : 1))
@@ -195,12 +197,15 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
 
   // serif and terminal are one for the family: the default master tries the ones its measures allow
   const { read } = known.get(home.id)!, now = masterParams(home)
-  const serifs: Params['serif'][] = reads('serif') && lib === 'sans' ? (read.serifs === undefined ? [now.serif] : read.serifs ? ['slab', 'none'] : ['none']) : [now.serif]
+  const serifs: Params['serif'][] = reads('serif') && lib === 'sans' ? (read.serifs === undefined ? [now.serif] : read.serifs ? ['slab', 'bracket', 'none'] : ['none']) : [now.serif]
   const showsEnds = letters.some((n) => 'caesrftgjyJSCG'.includes(n)), ends: Params['terminal'][] = !reads('terminal') ? [now.terminal] : read.roundEnds ? ['round'] : showsEnds ? ['flat', 'round'] : [now.terminal]
   const tries = serifs.flatMap((serif) => ends.map((terminal) => ({ serif, terminal }))), start = guess(now, read)
-  const best = tries.map((d) => ({ d, ...run(home, { ...start, ...d }, { ...start, ...d }, tries.length > 1 ? 5 : rounds, letters) })).sort((a, b) => a.cost - b.cost)[0]
+  const runs = tries.map((d) => ({ d, ...run(home, { ...start, ...d }, { ...start, ...d }, tries.length > 1 ? 5 : rounds, letters) })).sort((a, b) => a.cost - b.cost)
+  // the book roman has more knobs to imitate with: it is one only when no drawn letter comes out worse than with the plain serifs
+  const gaps = (q: Params) => known.get(home.id)!.targets.map((t) => gapOf(t, q)), others = runs.filter((r) => r.d.serif !== 'bracket'), rival = others[0] && gaps(others[0].q)
+  const best = runs[0].d.serif === 'bracket' && rival && gaps(runs[0].q).some((g, i) => g > rival[i]) ? others[0] : runs[0]
   const first = tries.length > 1 ? { d: best.d, ...run(home, best.q, { ...start, ...best.d }, rounds, letters) } : best
-  const specs = specsFor(first.q), visible = new Set<keyof Params>([...straight, ...free(specs).filter((_, i) => first.seen[i] > 1e-3).map((s) => s.key)])
+  const specs = specsFor(first.q), visible = new Set<keyof Params>([...measured, ...free(specs, first.q).filter((_, i) => first.seen[i] > 1e-3).map((s) => s.key)])
 
   const all = p.masters.map((m) => {
     const { read } = known.get(m.id)!, was = masterParams(m)
@@ -209,7 +214,7 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   })
   // capitals of another width or weight: the knobs side with the lowercase and the capitals keep the difference
   const lows = letters.filter((n) => !isCap(n)), caps = letters.filter(isCap), own = specs.filter((s) => OWN_TO_CAPS.includes(s.key as NumericParam))
-  const apart = lows.length && caps.length ? all.map(({ m, q }) => ({ low: run(m, q, q, 6, lows, free(own)).q, cap: run(m, q, q, 6, caps, free(own).map((s) => ({ ...s, ...ROOM[s.key] })), known.get(m.id)!.read.capStem).q })) : []
+  const apart = lows.length && caps.length ? all.map(({ m, q }) => ({ low: run(m, q, q, 6, lows, free(own, q)).q, cap: run(m, q, q, 6, caps, free(own, q).map((s) => ({ ...s, ...ROOM[s.key] })), known.get(m.id)!.read.capStem).q })) : []
   const mean = (f: (a: (typeof apart)[number]) => number) => apart.reduce((s, a) => s + f(a), 0) / apart.length
   const split = apart.length ? Object.fromEntries(own.map((s) => [s.key, tidy(s, mean((a) => (a.cap[s.key] as number) - (a.low[s.key] as number)))]).filter(([, v]) => v)) as Partial<Record<NumericParam, number>> : {}
   const plus = (q: Params, d: Partial<Record<NumericParam, number>>): Params => Object.entries(d).reduce((acc, [k, v]) => set(acc, k as NumericParam, acc[k as NumericParam] + v!), q)

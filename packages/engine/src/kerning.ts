@@ -51,7 +51,7 @@ const profile = (g: Glyph): Profile => {
         continue
       }
       const xAt = (y: number) => p.x + ((y - p.y) * (q.x - p.x)) / (q.y - p.y)
-      for (let i = b0; i <= b1; i++) {
+      for (let i = Math.max(0, b0); i <= Math.min(NB - 1, b1); i++) {
         const ya = Math.max(lo, Y0 + i * BAND), yb = Math.min(hi, Y0 + (i + 1) * BAND)
         hit(i, xAt(ya)), hit(i, xAt(yb))
       }
@@ -98,7 +98,7 @@ export const autoKern = (glyphs: Glyph[], defs: GlyphDef[], params: Params, stre
       const sL = stem(a.upper), sR = stem(b.upper), s = (sL + sR) / 2
       const cap = s * t.capS + params.xHeight * t.capXh
       let sum = 0, sumL = 0, sumR = 0, n = 0, minD = Infinity
-      for (let i = Math.floor((zLo - Y0) / BAND); i <= Math.floor((zHi - Y0) / BAND); i++) {
+      for (let i = Math.max(0, Math.floor((zLo - Y0) / BAND)); i <= Math.min(NB - 1, Math.floor((zHi - Y0) / BAND)); i++) {
         const inkL = a.right[i] > -Infinity, inkR = b.left[i] < Infinity
         const gL = inkL ? a.advance - a.right[i] : cap
         const gR = inkR ? b.left[i] : cap
@@ -109,6 +109,7 @@ export const autoKern = (glyphs: Glyph[], defs: GlyphDef[], params: Params, stre
         sumR += acc(Math.min(sL + gR, cap))
         n++
       }
+      if (!n) continue
       const A = mean(sum, n), ref = (mean(sumL, n) + mean(sumR, n)) / 2
       const lo = Math.ceil(Math.max(-0.3 * Math.min(L.minAdv, R.minAdv), Math.min(0, s * t.minGap - minD)) / 5) * 5
       const value = Math.min(40, Math.max(lo, Math.round((-(A - ref) * strength * t.gain) / 5) * 5))

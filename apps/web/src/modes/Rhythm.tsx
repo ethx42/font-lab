@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Project } from '@lab/engine'
+import { DRAWING_LIMITS, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
-import { useFont } from '../lib/hooks'
+import { KERN, clampTo } from '../lib/limits'
+import { useFont, useGestureEnd } from '../lib/hooks'
 import { layoutLine, drawnChars, glyphDef, type FontView } from '../lib/engine'
 import { spacingStrings } from '../lib/texts'
 import { useWarmFirst } from '../lib/warm'
@@ -57,6 +58,7 @@ export const Rhythm = () => {
   const [size, setSize] = useState(140)
   const [active, setActive] = useState<Target | null>({ kind: 'lsb', name: glyph })
   const drag = useRef<Drag | null>(null)
+  useGestureEnd(() => { drag.current = null })
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => setActive({ kind: 'lsb', name: glyph }), [glyph])
 
@@ -81,7 +83,7 @@ export const Rhythm = () => {
 
   const valueOf = (t: Target) => (t.kind === 'kern' ? manual[t.pair] ?? 0 : edits[t.name]?.[t.kind] ?? 0)
   const apply = (t: Target, v: number, transient: boolean) => {
-    const r = Math.round(v)
+    const r = clampTo(t.kind === 'kern' ? KERN : DRAWING_LIMITS.side, Math.round(v))
     if (t.kind === 'kern') return setKern(t.pair, r, transient)
     setGlyphEdit(t.name, (e) => ({ ...e, [t.kind]: r }), `${t.name}: ${t.kind === 'lsb' ? 'margen izq.' : 'margen der.'} ${r > 0 ? '+' : ''}${r}`, transient)
   }

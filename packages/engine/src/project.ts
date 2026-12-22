@@ -1,10 +1,10 @@
 import { type Library, outerLibrary } from './libraries'
 import { type Home, type Skin, skinDef, withSkin } from './skin'
 import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
-import { add, type Pt } from './geometry'
+import { add, bounds, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
-import type { Stroke } from './stroke'
+import { type Stroke, expandStroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
 import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
@@ -130,7 +130,8 @@ export const allDefs = (p: Project): GlyphDef[] => {
   return [...defs, ...p.extra.filter((o, i, all) => OWN_NAME.test(o.name) && !names.has(o.name) && all.findIndex((x) => x.name === o.name) === i).map(ownDef)]
 }
 
-const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
+/** The forms that take their drawing from another letter. */
+export const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
 /** The glyph whose drawing `name` takes when it has none: its base, or the i and the j without their dots. */
 const drawnFrom = (p: Project, name: string) => (p.glyphEdits[name]?.drawing ? name : p.glyphEdits[DOTLESS[name]]?.drawing ? DOTLESS[name] : null)
 
@@ -248,7 +249,7 @@ const nudgeStroke = (s: Stroke, nudges: Nudge[]): Stroke => {
   const segs = s.segs.map((g, i) => {
     if (g.kind === 'L') return g
     const j = (i + 1) % s.nodes.length
-    return { kind: 'C' as const, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
+    return { ...g, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
   })
   return { ...s, nodes, segs }
 }
@@ -264,13 +265,21 @@ export const withNudges = (def: GlyphDef, nudges?: Nudge[]): GlyphDef =>
         },
       }
 
-const dotless = (dr: GlyphDef, xh: (c: Parameters<GlyphDef['draw']>[0]) => number): GlyphDef => ({
-  ...dr,
-  draw: (c) => {
-    const d = dr.draw(c), low = (y: number) => y < xh(c)
-    return { ...d, strokes: d.strokes.filter((s) => s.nodes.some((n) => low(n.p.y))), contours: d.contours?.filter((k) => k.some((g) => low(g.p0.y))) }
-  },
-})
+/** The body of an i or a j without its dot, told once for the whole family: every master drops the same strokes and contours. `on` draws the letter as one master has it. */
+const dotless = (dr: GlyphDef, on: (m: Master) => GlyphDef, p: Project): GlyphDef => {
+  const home = defaultMaster(p)
+  const read = (m: Master) => {
+    const c = resolve(paramsOf(p, m)), d = on(m).draw(c), boxes = [...d.strokes.map((s) => bounds(expandStroke(s, c.pen))), ...(d.contours ?? []).map((k) => bounds([k]))]
+    const up = boxes.filter((b) => b !== null).sort((x, y) => x.yMin - y.yMin)
+    const gap = up.filter((b, i) => i && b.yMin > Math.max(...up.slice(0, i).map((x) => x.yMax)) && b.yMin > c.xh * 0.8).at(-1)?.yMin
+    return { c, d, boxes, gap }
+  }
+  // the dot floats over the last gap, on the first master where there is one; if it always touches its stem, its height tells
+  const all = [home, ...p.masters.filter((m) => m !== home)].map(read), { c, d, boxes, gap } = all.find((r) => r.gap !== undefined) ?? all[0]
+  const starts = [...d.strokes.map((s) => Math.min(...s.nodes.map((n) => n.p.y))), ...(d.contours ?? []).map((k) => Math.min(...k.map((g) => g.p0.y)))]
+  const body = boxes.map((b, i) => !b || (gap === undefined ? starts[i] < c.xh * 1.04 : b.yMin < gap)), n = d.strokes.length
+  return { ...dr, draw: (x) => { const y = dr.draw(x); return { ...y, strokes: y.strokes.filter((_, i) => body[i]), contours: y.contours?.filter((_, i) => body[n + i]) } } }
+}
 
 /** The project without its skin: what is edited, measured, kerned and kept as geometry. */
 export const bare = (p: Project): Project => {
@@ -286,16 +295,18 @@ const bareDef = (p: Project, def: GlyphDef, mix: Mix, live = false): GlyphDef =>
   const own = p.glyphEdits[def.name], e = own ?? p.glyphEdits[def.base ?? '']
   const knobs = withNudges(def, e?.nudges), from = drawnFrom(p, def.name)
   const redrawn = (d: GlyphDef, name: string) => {
-    const dr = withDrawing(d, p.glyphEdits[name].drawing, mix, defaultMaster(p).id)
-    return name === d.name ? dr : dotless(dr, (c) => c.xh * 1.04)
+    const as = (x: Mix) => withDrawing(d, p.glyphEdits[name].drawing, x, defaultMaster(p).id)
+    return name === d.name ? as(mix) : dotless(as(mix), (m) => as({ [m.id]: 1 }), p)
   }
   if (from) return withRetouch(redrawn(knobs, from), own?.retouch, live)
   const base = def.base ? p.glyphEdits[def.base] : undefined, baseFrom = def.base ? drawnFrom(p, def.base) : null
-  const plain = base?.retouch || baseFrom ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
+  // a stylistic alternate or a swash is another design: the letter redrawn leaves it alone
+  const alternate = !p.blank && /\.(ss\d\d|swsh)$/.test(def.name)
+  const plain = !alternate && (base?.retouch || baseFrom) ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
   if (!plain) return withRetouch(knobs, own?.retouch, live)
   const stem = withNudges(plain, base?.nudges), over = withRetouch(baseFrom ? redrawn(stem, baseFrom) : stem, base?.retouch, live)
   // a proportional figure is its base's drawing with its own sides
-  const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right } }
+  const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right, lsb: k.lsb, rsb: k.rsb } }
   return withRetouch(def.feature ? { ...def, draw: sides } : overBase(knobs, withNudges(plain, e?.nudges), over, live), own?.retouch, live)
 }
 
@@ -368,14 +379,19 @@ const glyphOrder = (glyphs: Glyph[]) => {
   return ['.notdef', ...names.filter((n) => n !== '.notdef')]
 }
 
+/** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
+export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
+
 /** Full production IR: every master, kerning per master over a shared pair set. */
 export const projectToIR = (p: Project): FontIR => {
   const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
-  const defs = defsOf(p)
+  const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p)
+  // fractura is slanted by design (no roman to pair with): upright names and metadata, the lean lives in the outlines
+  const leans = (q: Params) => p.library !== 'fractura' && q.slant > 0
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
   // the elastic library ignores the sans ascender/descender params: take its line from the ink like cubiertaIR
   const vertical = p.library === 'elastic' ? inkMetrics((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: dm.params.ascender, descender: dm.params.descender }
@@ -388,25 +404,24 @@ export const projectToIR = (p: Project): FontIR => {
     licenseUrl: p.meta.licenseUrl,
     description: p.meta.description,
     upm: 1000,
-    // fractura is slanted by design (no roman to pair with): upright metadata, the lean lives in the outlines
     slant: p.library === 'fractura' ? 0 : dm.params.slant,
     metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(dm.params.capHeight), stem: Math.round(dm.params.weight) },
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.extra?.length ? ownFea(defs.map((d) => d.name)) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params), has) : '', p.library === 'fractura' ? fracturaFea(has) : '', p.library === 'organic' ? organicFea(has) : '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: isStatic(p) ? [] : p.axes,
-    instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
+    instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {
       const idx = built.findIndex((b) => b.m.id === m.id)
       const kmap = new Map(kerns[idx].map((k) => [`${k.left} ${k.right}`, k.value]))
       const inst = p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === m.location[a.tag]))
       return {
         name: m.name,
-        style: inst?.name ?? m.name,
+        style: styleName(inst?.name ?? m.name, leans(m.params)),
         weightClass: inst?.weightClass ?? m.location.wght ?? 400,
         location: m.location,
-        italic: p.library !== 'fractura' && m.params.slant > 0,
+        italic: leans(m.params),
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {
           const [l, r] = key.split(' ')

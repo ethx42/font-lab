@@ -1,6 +1,7 @@
+import { isDeepStrictEqual } from 'node:util'
 import { PARAM_SPECS, draws, isSkin, mergeEdit, patchLetters, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
 import { badRequest } from './errors'
-import { hasGlyph, projectProblem } from './gate'
+import { checkProject, hasGlyph } from './gate'
 
 export { draws, mergeEdit, type GlyphEditPatch }
 
@@ -28,6 +29,15 @@ export type Proposal = {
   resolvedAt?: string
   appliedRev?: number
 }
+
+/** What the designer decides about: drawings, retouches, own glyphs, and the letters of an empty canvas. */
+const drawnIn = (p: Project) => ({
+  letters: Object.fromEntries(Object.entries(p.glyphEdits).flatMap(([n, { drawing, retouch }]) => (drawing || retouch ? [[n, { drawing, retouch }]] : []))),
+  extra: p.extra ?? [],
+  blank: p.blank ?? null,
+})
+/** Whether going from one state to the other changes any of it. */
+export const redraws = (from: Project, to: Project) => !isDeepStrictEqual(drawnIn(from), drawnIn(to))
 
 const specOf = new Map(PARAM_SPECS.map((s) => [s.key, s]))
 
@@ -65,9 +75,7 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     brief: { ...p.brief, ...patch.brief },
     features: { ...p.features, ...patch.features },
   }
-  if (!draws(patch)) return next
   const stranger = Object.entries(patch.glyphEdits ?? {}).find(([g, e]) => (e?.drawing || e?.retouch) && !hasGlyph(next, g))
-  const why = stranger ? `glyph "${stranger[0]}" is not in this typeface` : projectProblem(next)
-  if (why) throw badRequest(why)
-  return next
+  if (stranger) throw badRequest(`glyph "${stranger[0]}" is not in this typeface`)
+  return checkProject(next, 'the change does not fit')
 }

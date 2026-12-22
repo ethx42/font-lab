@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useDressed } from '../lib/dress'
+import { recoverSnapshot } from '../lib/persistence'
 import { useStore, type TesterSection, type Renderer } from '../lib/store'
 import { useFont, useViewProject, useFontAt } from '../lib/hooks'
 import { fontAt, drawnChars, type FontView } from '../lib/engine'
@@ -276,6 +277,7 @@ export const Tester = () => {
             ))}
           </select>
         </label>
+        {snap && <button className="btn" onClick={() => (recoverSnapshot(snap), setTester({ compare: null }))} title="Vuelve a esa instantánea. Se puede deshacer">Recuperar</button>}
         <button className="btn" onClick={() => setTester({ compare: takeSnapshot().id })} title="Guarda el estado actual como A para comparar"><Ic.Camera /> Instantánea</button>
       </div>
       <div className="subbar">

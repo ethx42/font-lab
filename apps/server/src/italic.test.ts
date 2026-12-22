@@ -1,0 +1,98 @@
+import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fracturaProject, isItalic, type Project } from '@lab/engine'
+import { STARTS } from '@lab/lettering'
+import { createApp } from './app'
+import { createLab } from './lab'
+import type { Release } from './release'
+
+let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
+const call = async (method: string, path: string, json?: unknown) => {
+  const r = await app.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(json !== undefined && { body: JSON.stringify(json) }) })
+  return { status: r.status, body: (await r.json().catch(() => null)) as any }
+}
+const pairs = async () => Object.fromEntries(((await call('GET', '/api/projects')).body as { id: string; pair?: { id: string; half: string } }[]).map((p) => [p.id, p.pair]))
+const mate = async (id: string) => (await lab.store.companion(id))?.project.id
+
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fontlab-italic-'))
+  lab = createLab({ root })
+  app = createApp(lab)
+  await lab.store.create('Romana', 'romana', STARTS.find((s) => s.id === 'romana')!.make)
+})
+afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+
+test('the italic is a new project tied to its upright, which stays as it was', async () => {
+  const before = await call('GET', '/api/projects/romana'), history = await lab.store.history('romana')
+  const { status, body } = await call('POST', '/api/projects/romana/italic', {})
+  expect([status, body.id, body.meta.family, isItalic(body as Project)]).toEqual([201, 'romana-italica', 'Romana', true])
+  expect([(await call('GET', '/api/projects/romana')).body, await lab.store.history('romana')]).toEqual([before.body, history])
+  const p = await pairs()
+  expect([p.romana!.half, p['romana-italica']!.half, p.romana!.id === p['romana-italica']!.id]).toEqual(['upright', 'italic', true])
+  expect([await mate('romana'), await mate('romana-italica')]).toEqual(['romana-italica', 'romana'])
+  const twice = await call('POST', '/api/projects/romana/italic', {})
+  expect([twice.status, twice.body.companion]).toEqual([409, 'romana-italica'])
+  expect((await call('POST', '/api/projects/romana-italica/italic', {})).status).toBe(422)
+})
+
+test('the tie outlives a new name, an older revision and another id', async () => {
+  const p: Project = (await call('GET', '/api/projects/romana')).body
+  await call('PUT', '/api/projects/romana', { project: { ...p, meta: { ...p.meta, family: 'Otra' } } })
+  await call('POST', '/api/projects/romana/restore', { rev: 0 })
+  expect(await mate('romana')).toBe('romana-italica')
+  const { entry, pair } = (await call('DELETE', '/api/projects/romana-italica')).body
+  expect([pair.half, await mate('romana')]).toEqual(['italic', undefined])
+  await lab.store.create('Intrusa', 'romana-italica')
+  expect((await call('POST', `/api/trash/${entry}/restore`, {})).body.id).toBe('romana-italica-2')
+  expect([await mate('romana'), await mate('romana-italica-2'), await mate('romana-italica')]).toEqual(['romana-italica-2', 'romana', undefined])
+})
+
+test('with its half gone a family can have another; the old one comes back on its own and can be tied by hand', async () => {
+  const { entry } = (await call('DELETE', '/api/projects/romana-italica-2')).body
+  const next = (await call('POST', '/api/projects/romana/italic', {})).body.id
+  const old = (await call('POST', `/api/trash/${entry}/restore`, {})).body.id
+  expect([await mate('romana'), await mate(old)]).toEqual([next, undefined])
+  expect((await call('POST', `/api/projects/${old}/pair`, { with: 'romana' })).status).toBe(409)
+  await call('DELETE', `/api/projects/${next}`)
+  expect((await call('POST', `/api/projects/${old}/pair`, { with: 'romana-italica' })).status).toBe(200)
+  await call('DELETE', '/api/projects/romana-italica')
+  expect((await call('POST', `/api/projects/${old}/pair`, { with: 'romana' })).body).toEqual({ upright: 'romana', italic: old })
+  expect(await mate('romana')).toBe(old)
+  expect((await call('POST', `/api/projects/${old}/pair`, { with: old })).status).toBe(422)
+})
+
+test('only an upright of the letter engine has an italic to derive', async () => {
+  await lab.store.create('Gótica', 'gotica', fracturaProject)
+  const no = await call('POST', '/api/projects/gotica/italic', {})
+  expect([no.status, no.body.error]).toEqual([422, expect.stringContaining('biblioteca')])
+  expect((await call('POST', '/api/projects/nadie/italic', {})).status).toBe(404)
+})
+
+test('either half releases the whole family, and QA finds nothing to fail', async () => {
+  const italic = (await mate('romana'))!, r: Release = (await call('POST', `/api/projects/${italic}/release`, {})).body, names = r.files.map((f) => f.name)
+  expect(names).toEqual(expect.arrayContaining(['static/Romana-Regular.ttf', 'static/Romana-Italic.ttf', 'static/Romana-BoldItalic.ttf', 'variable/Romana[wght].ttf', 'variable/Romana-Italic[wght].ttf', 'fonts.css']))
+  expect(new Set(names).size).toBe(names.length)
+  expect([r.companion?.id, r.css.match(/font-style: italic/g)!.length, r.css.match(/font-style: normal/g)!.length, r.css.match(/Metric-matched/g)!.length]).toEqual(['romana', 4, 4, 1])
+  const qa = (await call('POST', '/api/projects/romana/qa', {})).body
+  expect([qa.companion.id, qa.note, qa.ots.length, qa.ots.every((o: { pass: boolean }) => o.pass)]).toEqual([italic, undefined, 24, true])
+  expect(qa.fontbakery.map((g: { counts: Record<string, number> }) => (g.counts.FAIL ?? 0) + (g.counts.ERROR ?? 0) + (g.counts.FATAL ?? 0))).toEqual([0, 0])
+}, 240_000)
+
+test('halves whose files would share a name do not go out', async () => {
+  const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
+  await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })
+  const r = await call('POST', '/api/projects/romana/release', {})
+  expect([r.status, r.body.error]).toEqual([409, expect.stringContaining('cursiva')])
+  await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
+})
+
+test('an italic alone still goes out, and QA says what it misses', async () => {
+  const id = (await mate('romana'))!
+  await call('DELETE', '/api/projects/romana')
+  const qa = (await call('POST', `/api/projects/${id}/qa`, {})).body
+  expect([qa.companion, qa.note]).toEqual([undefined, expect.stringContaining('redonda')])
+  const fails = qa.fontbakery.flatMap((g: { issues: { id: string; status: string }[] }) => g.issues.filter((i) => i.status === 'FAIL').map((i) => i.id))
+  expect(new Set(fails)).toEqual(new Set(['opentype/STAT/ital_axis']))
+}, 240_000)
