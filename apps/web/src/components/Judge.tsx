@@ -23,7 +23,7 @@ export const Letters = memo(function Letters({ f, project, scope, here, size = 3
     <span className="pair">
       <span className="pair-big">
         {letters.map((t) => {
-          const name = [...t].length === 1 ? font.cmap.get(t) : undefined, line = <TextLine font={font} text={t} size={size} kerning={false} inlineDefs label={t} />
+          const name = [...t].length === 1 ? font.cmap.get(t) : undefined, line = <TextLine font={font} text={t} size={letters.join('').length > 3 ? size * 0.7 : size} kerning={false} inlineDefs label={t} />
           return name && name !== here ? <button key={t} onClick={() => goToLetter(name, proposal)} title={`Ir a «${name}»`} aria-label={`Ir a «${name}»`}>{line}</button> : <span key={t}>{line}</span>
         })}
       </span>
