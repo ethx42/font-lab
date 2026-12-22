@@ -10,7 +10,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
 
 /** Three letters to try a skin on: the ones the designer drew first. */
 export const sampleOf = (p: Project) => {
-  const { has } = glyphSet(p), shows = (n: string) => has.has(n) && !isEmptyDrawing(p, n) && glyphDef(n, p)?.category !== 'space'
+  const { has } = glyphSet(p), shows = (n: string) => n !== '.notdef' && has.has(n) && !isEmptyDrawing(p, n) && glyphDef(n, p)?.category !== 'space'
   const mine = Object.entries(p.glyphEdits).filter(([, e]) => e.drawing || e.retouch?.moves.length).map(([n]) => n)
   const liked = [...new Set([...mine, 'n', 'a', 'o', 'H'])].filter(shows)
   return (liked.length ? liked : [...has].filter(shows)).slice(0, 3)
