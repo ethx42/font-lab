@@ -1,17 +1,22 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { newComposition, type Composition } from '@lab/lettering'
 import { api, ApiError, TimeoutError } from './api'
 import { SAVE_RETRY, loadLettering, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
-const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: SAVE_RETRY.ms }
+const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
 const piece = newComposition('naswa', 'araña', { seed: 7 })
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 // what fetch does with its signal: rejects with the abort reason, at once if it is already aborted
 const aborted = (signal?: AbortSignal) => new Promise<never>((_, reject) => (signal?.aborted ? reject(signal.reason) : signal?.addEventListener('abort', () => reject(signal.reason))))
 
+type Spy = { mock: { calls: unknown[][] }; mockClear: () => void; mockRestore: () => void }
+let log: Record<'error' | 'warn' | 'debug', Spy>
+const said = (level: keyof typeof log) => log[level].mock.calls.map((c) => String(c[0]))
+
 beforeEach(() => {
+  log = { error: spyOn(console, 'error').mockImplementation(() => {}), warn: spyOn(console, 'warn').mockImplementation(() => {}), debug: spyOn(console, 'debug').mockImplementation(() => {}) }
   useStore.setState({ server: 'online', readOnly: false })
   useLettering.setState({ projectId: 'espina', list: [], proposals: [], comp: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
   SAVE_RETRY.ms = 5
@@ -20,8 +25,9 @@ afterEach(async () => {
   Object.assign(api.lettering, real)
   globalThis.fetch = real.fetch
   AbortSignal.timeout = real.timeout
-  SAVE_RETRY.ms = real.retry
+  Object.assign(SAVE_RETRY, real.retry)
   await sleep(10)
+  Object.values(log).forEach((spy) => spy.mockRestore())
 })
 
 test('a request the server never answers fails with a readable timeout, not a bare abort', async () => {
@@ -62,7 +68,7 @@ test('a load the server never answers shows the timeout, and the next successful
   api.lettering.list = async () => (++calls === 1 ? Promise.reject(new TimeoutError('El servidor no respondió en 15 s')) : [])
   api.lettering.proposals = async () => []
   await loadLettering('espina')
-  expect(useLettering.getState()).toMatchObject({ error: 'El servidor no respondió en 15 s', loading: false })
+  expect(useLettering.getState()).toMatchObject({ error: 'No se pudo cargar el lettering: el servidor tardó demasiado.', loading: false })
   await loadLettering('espina')
   expect(useLettering.getState().error).toBeNull()
 })
@@ -72,20 +78,51 @@ test('an unanswered save shows the timeout, stays unsaved, and goes through on i
   api.lettering.put = async (_, comp) => (++calls === 1 ? Promise.reject(new TimeoutError('El servidor no respondió en 15 s')) : { ...comp, rev: 4 })
   useLettering.setState({ comp: { ...piece, seed: 8 }, dirty: true })
   await saveLettering()
-  expect(useLettering.getState()).toMatchObject({ error: 'El servidor no respondió en 15 s', dirty: true, saving: false })
+  expect(useLettering.getState()).toMatchObject({ error: 'No se pudo guardar: el servidor tardó demasiado. Reintentando…', dirty: true, saving: false })
   await sleep(30)
   expect(calls).toBe(2)
+  expect(said('warn')).toEqual([expect.stringMatching(/^\[font-lab\] save retry scheduled: PUT \/api\/projects\/espina\/lettering\/naswa status=timeout ms=\d+ attempt=1 id=espina\/naswa$/)])
   expect(useLettering.getState()).toMatchObject({ error: null, dirty: false, serverRev: 4 })
 })
 
-test('a save the server refuses still shows and is not retried', async () => {
+test('a save the server refuses still shows, keeps the edits unsaved and is not retried', async () => {
   let calls = 0
-  api.lettering.put = async () => (calls++, Promise.reject(new ApiError(500, { error: 'disk full' }, 'disk full')))
+  api.lettering.put = async () => (calls++, Promise.reject(new ApiError(422, { error: 'invalid composition: text' }, 'invalid composition: text')))
   useLettering.setState({ dirty: true })
   await saveLettering()
   await sleep(30)
   expect(calls).toBe(1)
-  expect(useLettering.getState()).toMatchObject({ error: 'disk full', dirty: true })
+  expect(useLettering.getState()).toMatchObject({ error: 'No se pudo guardar: el servidor lo rechazó (422): invalid composition: text. Los cambios siguen sin guardar; pulsa Guardar para reintentar.', dirty: true })
+})
+
+test('a save that gives up after its retries says so and keeps the banner and the unsaved edits', async () => {
+  let calls = 0
+  SAVE_RETRY.max = 2
+  api.lettering.put = async () => (calls++, Promise.reject(new TimeoutError('El servidor no respondió en 15 s')))
+  const edited = { ...piece, seed: 21 }
+  useLettering.setState({ comp: edited, dirty: true })
+  await saveLettering()
+  await sleep(40)
+  expect(calls).toBe(3)
+  expect(useLettering.getState()).toMatchObject({ comp: edited, dirty: true, saving: false, error: 'No se pudo guardar tras 3 intentos: el servidor tardó demasiado. Los cambios siguen sin guardar; pulsa Guardar para reintentar.' })
+  expect(said('error')).toEqual([expect.stringMatching(/^\[font-lab\] save gave up: PUT \S+ status=timeout ms=\d+ attempt=3 id=espina\/naswa$/)])
+  await sleep(30)
+  expect(calls).toBe(3)
+})
+
+test('the request log: a failure is one error line with its fields, a superseded request nothing at error level', async () => {
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 })) as unknown as typeof fetch
+  await api.lettering.put('espina', piece, 'Editar', 2).catch(() => {})
+  expect(said('error')).toEqual([expect.stringMatching(/^\[font-lab\] request failed: PUT \/api\/projects\/espina\/lettering\/naswa status=500 ms=\d+ attempt=2 id=espina\/naswa$/)])
+
+  log.error.mockClear()
+  const ctrl = new AbortController()
+  globalThis.fetch = (async (_: unknown, init?: RequestInit) => aborted(init?.signal ?? undefined)) as unknown as typeof fetch
+  const pending = api.lettering.list('espina', ctrl.signal).catch(() => {})
+  ctrl.abort()
+  await pending
+  expect(said('error')).toEqual([])
+  expect(said('debug')).toEqual([expect.stringMatching(/^\[font-lab\] superseded: GET \/api\/projects\/espina\/lettering status=aborted/)])
 })
 
 test('a 409 for a save that landed after the client gave up adopts the server rev instead of a conflict', async () => {
@@ -110,7 +147,7 @@ test('opening a piece reports a real failure and ignores a superseded open', asy
   const slow = openComposition('lenta')
   await openComposition('falta')
   await slow
-  expect(useLettering.getState().error).toBe('composition not found')
+  expect(useLettering.getState().error).toBe('No se pudo abrir «falta»: el servidor lo rechazó (404): composition not found.')
 })
 
 test('edits made while a save is in flight go out right after it, but never mid-gesture', async () => {

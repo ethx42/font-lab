@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
-import { api, ApiError, isAbort, type LetteringProposal, type LetteringSummary } from './api'
+import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
@@ -89,6 +89,15 @@ const L = useLettering
 const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().toast({ text, tone })
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+// a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
+const why = (e: unknown) => {
+  const o = outcomeOf(e)
+  return o === 'timeout' ? 'el servidor tardó demasiado' : o === 'network' ? 'no hay conexión con el servidor' : typeof o === 'number' && o >= 500 ? `el servidor falló (${o})` : `el servidor lo rechazó (${o}): ${errText(e)}`
+}
+const transient = (e: unknown) => {
+  const o = outcomeOf(e)
+  return o === 'timeout' || o === 'network' || (typeof o === 'number' && o >= 500)
+}
 
 // a newer load or open supersedes the one in flight: its abort is silent
 let loadCtrl: AbortController | null = null
@@ -107,7 +116,7 @@ export const loadLettering = async (projectId: string) => {
     L.setState({ list, proposals, loading: false, ...(L.getState().dirty ? {} : { error: null }) })
     if (!L.getState().comp && list[0]) await openComposition(list[0].name)
   } catch (e) {
-    if (!isAbort(e)) L.setState({ loading: false, error: errText(e) })
+    if (!isAbort(e)) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
   }
 }
 
@@ -119,7 +128,7 @@ export const openComposition = async (name: string) => {
     const comp = await api.lettering.get(projectId, name, ctrl.signal)
     L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, selected: null, conflict: null, error: null, previewProposal: null })
   } catch (e) {
-    if (!isAbort(e)) L.setState({ error: errText(e) })
+    if (!isAbort(e)) L.setState({ error: `No se pudo abrir «${name}»: ${why(e)}.` })
   }
 }
 
@@ -129,13 +138,13 @@ export const createComposition = (name: string, text: string) => {
   void saveLettering()
 }
 
-/** Without an answer (timeout, network) an unsaved piece is sent again after this long; a server's answer waits for the next edit. */
-export const SAVE_RETRY = { ms: 5000 }
+/** A save without an answer (timeout, no connection, 5xx) is sent again after `ms`, up to `max` more times; then it gives up, edits kept. */
+export const SAVE_RETRY = { ms: 5000, max: 3 }
 let retry: ReturnType<typeof setTimeout> | undefined
 // never mid-gesture: the autosave sends it when the gesture ends
-const resave = () => {
+const resave = (attempt = 1) => {
   const s = L.getState()
-  if (s.dirty && !s.gestureStart && !s.conflict) void saveLettering()
+  if (s.dirty && !s.gestureStart && !s.conflict) void saveLettering(attempt)
 }
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
@@ -146,7 +155,7 @@ const sameContent = (a: Composition, b: Composition) => {
   }
 }
 
-export const saveLettering = async () => {
+export const saveLettering = async (attempt = 1) => {
   clearTimeout(retry)
   const s = L.getState()
   if (!s.comp || !s.projectId || s.saving || !online() || useStore.getState().readOnly) return
@@ -159,19 +168,29 @@ export const saveLettering = async () => {
     if (now.comp !== sent) resave()
     return now
   }
+  const t0 = performance.now()
   try {
-    const saved = await api.lettering.put(s.projectId, { ...sent, rev: s.serverRev }, s.lastLabel || 'Editar lettering')
+    const saved = await api.lettering.put(s.projectId, { ...sent, rev: s.serverRev }, s.lastLabel || 'Editar lettering', attempt)
     const now = done(saved.rev ?? s.serverRev + 1)
     if (!now.list.some((x) => x.name === sent.name)) void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})
   } catch (e) {
+    const line = { method: 'PUT', path: letteringPath(s.projectId, sent.name), status: outcomeOf(e), ms: performance.now() - t0, attempt }
     if (e instanceof ApiError && e.status === 409) {
       const remote = await api.lettering.get(s.projectId, sent.name).catch(() => null)
       // a save that timed out here can still have landed: the server already holds exactly these changes
-      if (remote && sameContent(remote, sent)) return void done(remote.rev ?? s.serverRev + 1)
+      if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1))
+      logApi('error', 'save conflict', line)
       return L.setState({ saving: false, conflict: remote })
     }
-    L.setState({ saving: false, error: errText(e) })
-    if (!(e instanceof ApiError)) retry = setTimeout(resave, SAVE_RETRY.ms)
+    const again = transient(e) && attempt <= SAVE_RETRY.max
+    if (again) {
+      logApi('warn', 'save retry scheduled', line)
+      retry = setTimeout(() => resave(attempt + 1), SAVE_RETRY.ms)
+    } else if (attempt > 1 || transient(e)) logApi('error', 'save gave up', line)
+    L.setState({
+      saving: false,
+      error: again ? `No se pudo guardar: ${why(e)}. Reintentando…` : `No se pudo guardar${attempt > 1 ? ` tras ${attempt} intentos` : ''}: ${why(e)}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.`,
+    })
   }
 }
 
