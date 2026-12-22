@@ -1,6 +1,12 @@
 # Lettering coherente: diseño (2026-12-21)
 
-Estado: **propuesta, sin aprobar**. No hay código de producto en este PR. Citas sobre `5c72f8f`.
+Estado: **arquitectura A + B aprobada** por el diseñador (2026-12-21). Citas sobre `5c72f8f`.
+
+**Decisiones del diseñador (2026-12-21)**
+- Dos espacios, Tipografía y Composición, con el puente «Convertir en tipografía».
+- Un control que no cambia nada sobra, y la columna izquierda no debe mostrar una tipografía ajena a la pieza (§2.2, §2.3).
+- Lo que falta no sale al exportar. La meta es poder exportar **tipografías completas**: completar el set y promoverlo es el destino de los encargos.
+- El repo sigue público por ahora. «Emparentar» familias queda para cuando se entienda su valor.
 
 **Intención.** Lettering es el laboratorio de lo inédito. Lo que ves es lo que puedes usar, nada desaparece en silencio, cada carácter que falta queda encargado, y un experimento que lo merezca puede llegar a ser tipografía.
 
@@ -208,7 +214,6 @@ Aparte, dos PRs de rendimiento: un solo canal de eventos entre pestañas, y un s
 
 ## 6. Decisiones tomadas por mí (corrígelas)
 
-- El marcador no aparece en las exportaciones.
 - El encargo se crea solo al guardar, sin botón.
 - «Apta con encargos» crea el proyecto, pero bloquea Release.
 - La primera promoción es estática y en Mono.
