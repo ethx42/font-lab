@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CompositionError, parseComposition, type Composition } from '@lab/lettering'
+import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound } from '../errors'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
@@ -90,21 +90,21 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   /** Optimistic save: `rev` must match the stored one (absent or 0 creates). 409 carries the current rev. */
   const save = (id: string, raw: unknown, meta: SaveMeta) => {
     const c = checkComposition(raw)
-    return withLock(`${id}/${c.name}`, async () => {
+    return store.using(id, () => withLock(`${id}/${c.name}`, async () => {
       const cur = await find(id, c.name)
       const have = cur?.rev ?? 0
       if ((c.rev ?? 0) !== have) throw new HttpError(409, `rev conflict: you sent rev ${c.rev ?? 0}, current is ${have}`, { rev: have })
       return write(id, next(c, have + 1), meta)
-    })
+    }))
   }
 
   /** Last-writer-wins update of the latest composition (accept / auto mode). */
   const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) =>
-    withLock(`${id}/${name}`, async () => {
+    store.using(id, () => withLock(`${id}/${name}`, async () => {
       const cur = await find(id, name)
       const c = checkComposition({ ...fn(cur), name })
       return write(id, next(c, (cur?.rev ?? 0) + 1), meta)
-    })
+    }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
     await get(id, name)
@@ -127,13 +127,13 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return (await f.exists()) ? f.json() : []
   }
   const mutate = <T>(id: string, fn: (all: LetteringProposal[]) => T) =>
-    withLock(`${id}:lettering-proposals`, async () => {
+    store.using(id, () => withLock(`${id}:lettering-proposals`, async () => {
       const all = await proposals(id)
       const out = fn(all)
       await mkdir(dir(id), { recursive: true })
       await json(proposalsFile(id), all)
       return out
-    })
+    }))
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; composition: Composition }) => {
     const cur = await find(id, input.composition.name)
@@ -150,8 +150,8 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return found
   }
 
-  const resolve = (pid: string, status: 'accepted' | 'rejected') =>
-    withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
+  const resolve = async (pid: string, status: 'accepted' | 'rejected') =>
+    (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
       const saved = status === 'accepted' ? await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title }) : undefined
@@ -162,9 +162,19 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       })
       bus?.emit(`lettering:proposal-${status}`, resolved)
       return { proposal: resolved, composition: saved }
-    })
+    }))
 
-  return { get, find, list, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir, encargos }
+  /** Pieces of other projects set with letters of `id`. */
+  const usersOf = async (id: string) => {
+    await store.get(id)
+    const others = (await store.list()).filter((p) => p.id !== id)
+    return (await Promise.all(others.map(async (p) => {
+      const names = (await list(p.id)).map((c) => c.name), pieces = await Promise.all(names.map((n) => find(p.id, n).catch(() => null)))
+      return pieces.filter((c): c is Composition => !!c && speciesOf(c).needs(c).some((f) => f.project === id)).map((c) => ({ project: p.id, family: p.family, name: c.name, text: c.text }))
+    }))).flat()
+  }
+
+  return { get, find, list, usersOf, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir, encargos }
 }
 
 export type LetteringStore = ReturnType<typeof createLetteringStore>

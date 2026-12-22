@@ -52,6 +52,13 @@ const ls = {
       /* quota */
     }
   },
+  drop: (k: string) => {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      /* storage blocked */
+    }
+  },
 }
 export { ls }
 
@@ -77,6 +84,9 @@ const cleanEdit = (e: GlyphEdit): GlyphEdit | null => {
   if (nudges.length) out.nudges = nudges
   const pd = Object.fromEntries(Object.entries(e.paramDeltas ?? {}).filter(([, v]) => v)) as GlyphEdit['paramDeltas']
   if (pd && Object.keys(pd).length) out.paramDeltas = pd
+  const moves = (e.retouch?.moves ?? []).filter(([, , dx, dy]) => dx || dy)
+  if (e.retouch && moves.length) out.retouch = moves.length === e.retouch.moves.length ? e.retouch : { ...e.retouch, moves }
+  if (e.drawing) out.drawing = e.drawing
   if (e.note) out.note = e.note
   return Object.keys(out).length ? out : null
 }

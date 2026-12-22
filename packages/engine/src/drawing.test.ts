@@ -33,6 +33,11 @@ describe('outline', () => {
       expect(b.masters[i].kerning).toEqual(m.kerning)
     })
   })
+  test('converting keeps a letter with its own slant and spacing where it was', () => {
+    const q = edit(p, 'n', { paramDeltas: { slant: 6, spacing: 0.3 } }), a = one(q, 'n'), b = one(edit(q, 'n', { drawing: outlineOf(q, 'n') }), 'n')
+    expect(b.advance).toBe(a.advance)
+    a.contours[0].forEach((s, i) => close(s.p0.x, b.contours[0][i].p0.x))
+  })
   test('a weight in between is the linear blend the variable font makes', () => {
     const q = edit(p, 'n', { drawing: outlineOf(p, 'n') }), mid = previewIR(q, { wght: 600 }).masters[0].glyphs.n, [r, b] = [one(q, 'n', regular), one(q, 'n', bold)]
     expect(mixAt(q, { wght: 600 })).toEqual({ regular: 0.5, bold: 0.5 })

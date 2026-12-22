@@ -8,7 +8,9 @@ export type Outline = Extract<Drawing, { kind: 'outline' }>
 export const outlineOf = (p: Project, name: string): Outline => ({
   kind: 'outline',
   masters: Object.fromEntries(p.masters.map((m): [string, OutlineLayer] => {
-    const q = paramsOf(p, m), g = buildMaster(bare(p), m, new Set([name]))[0], own = p.glyphEdits[name]
+    const g = buildMaster(bare(p), m, new Set([name]))[0], own = p.glyphEdits[name], deltas = own?.paramDeltas
+    // the slant and spacing it was drawn with, its own deltas included: they stay in the edit too
+    const q = { slant: paramsOf(p, m).slant + (deltas?.slant ?? 0), spacing: paramsOf(p, m).spacing + (deltas?.spacing ?? 0) }
     // the sidebearing deltas stay in the edit: the layer keeps the drawing before them
     const back = (own?.lsb ?? 0)
     const contours = (g?.contours ?? []).map((c) => mapContour(c, (v) => ({ x: v.x - back, y: v.y })))

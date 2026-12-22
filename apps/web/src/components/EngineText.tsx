@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { glyphNamesIn, layoutLine, layoutParagraph, type FontView, type Missing } from '../lib/engine'
+import { glyphNamesIn, layoutLine, layoutParagraph, type FontView, type Missing, type RGlyph } from '../lib/engine'
 import { useWarm } from '../lib/warm'
 
 export const gid = (fontId: string, name: string) => `${fontId}-${name.replace(/[^A-Za-z0-9_-]/g, (c) => `_${c.charCodeAt(0)}`)}`
@@ -104,16 +104,14 @@ export const Paragraph = memo(function Paragraph({
   )
 })
 
-/** One glyph fitted in a square: shared baseline across a grid so proportions compare honestly. */
-export const GlyphIcon = memo(function GlyphIcon({ font, name, pad = 80, className }: { font: FontView; name: string; pad?: number; className?: string }) {
-  const g = font.glyph(name)
-  const { asc, desc } = font.metrics
+/** One glyph fitted in a square: shared baseline across a grid so proportions compare honestly. It redraws only when the glyph does. */
+export const GlyphShape = memo(function GlyphShape({ g, asc, desc, pad = 80, className }: { g: RGlyph | null; asc: number; desc: number; pad?: number; className?: string }) {
   const S = asc - desc + pad * 2
   if (!g) return <svg className={className} viewBox={`0 0 ${S} ${S}`} />
-  const cx = g.advance / 2
   return (
-    <svg className={className} viewBox={`${cx - S / 2} ${-asc - pad} ${S} ${S}`} fill="currentColor" aria-hidden="true">
+    <svg className={className} viewBox={`${g.advance / 2 - S / 2} ${-asc - pad} ${S} ${S}`} fill="currentColor" aria-hidden="true">
       <path d={g.d} transform="scale(1 -1)" />
     </svg>
   )
 })
+export const GlyphIcon = ({ font, name, ...rest }: { font: FontView; name: string; pad?: number; className?: string }) => <GlyphShape g={font.glyph(name)} asc={font.metrics.asc} desc={font.metrics.desc} {...rest} />

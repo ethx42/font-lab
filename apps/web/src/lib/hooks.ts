@@ -18,7 +18,9 @@ export const useViewProject = (): Project => {
 export const useFont = (id = 'cur') => {
   const p = useViewProject()
   const loc = useStore((s) => s.location)
-  return useMemo(() => fontAt(id, p, loc), [p, loc, id])
+  // a gesture draws with the last kerning table (see dragState): letting go asks for the real one
+  const dragging = useStore((s) => !!s.gestureStart)
+  return useMemo(() => fontAt(id, p, loc), [p, loc, id, dragging])
 }
 
 export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)

@@ -197,10 +197,10 @@ export const createReleaser = (store: Store, worker: Worker) => {
     return run
   }
 
-  const release = (p: Project) => serial(p.id, () => build(p))
+  const release = (p: Project) => store.using(p.id, () => serial(p.id, () => build(p)), true)
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
-  const qa = async (p: Project) => {
+  const qa = (p: Project) => store.using(p.id, async () => {
     const file = Bun.file(join(store.dir(p.id), 'build', 'release.json'))
     if (!(await file.exists())) await release(p)
     return serial(p.id, async () => {
@@ -213,7 +213,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       await Bun.write(join(store.dir(p.id), 'build', 'qa.json'), JSON.stringify(out, null, 2))
       return out
     })
-  }
+  }, true)
 
   return { release, qa }
 }

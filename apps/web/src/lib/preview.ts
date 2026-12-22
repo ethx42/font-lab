@@ -1,5 +1,6 @@
 import { useStore, type State } from './store'
 import { api } from './api'
+import { shapeKey } from './engine'
 
 const S = useStore
 let n = 0
@@ -9,7 +10,7 @@ let current: FontFace | null = null
 
 /** Identity of what the browser font should reflect. */
 export const fontKey = (s: Pick<State, 'project' | 'location'>) =>
-  JSON.stringify([s.project.masters.map((m) => m.params), s.project.glyphEdits, s.project.kerning, s.project.charset, s.location])
+  `${shapeKey(s.project)}@${JSON.stringify(s.location)}`
 
 const compile = async () => {
   const s = S.getState()
