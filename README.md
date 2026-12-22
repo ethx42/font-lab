@@ -24,7 +24,7 @@ bun run dev     # API on http://127.0.0.1:4317, dashboard on http://localhost:53
    - **The built-in agent.** Copy `.env.example` to `.env`, set one key (for example `DEEPSEEK_API_KEY`), then launch a run from the Agents panel.
 4. Review the proposals in the Agents panel. Preview each one on the canvas, then accept or reject it.
 
-Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packages apps/server`.
+Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test`.
 
 ## Use with your agent harness
 
@@ -184,7 +184,7 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 | `bun run mcp` | MCP server over stdio (harnesses start it from their config) |
 | `bun run mcp:config <harness> [--write]` | print or install the MCP entry for a harness |
 | `bun run share:prep` | the whole lab in read-only mode |
-| `bun run test` / `bun run test:server` | engine tests / server tests |
+| `bun run test` / `bun run test:server` | all tests, in parallel by file / server tests only |
 
 Scripts in `scripts/` run from the repo root and write to `out/`. `proof.ts` makes sans proof sheets, `deco-proof.ts` and `deco-release.ts` cover the deco directions, and `cubierta.ts` produces Cubierta proofs and its variable release.
 
