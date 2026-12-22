@@ -7,11 +7,11 @@ import { RASTER, rasterize, rasterWidth } from './raster'
 export type Format = 'svg' | 'png' | 'pdf'
 const TYPES: Record<Format, string> = { svg: 'image/svg+xml', png: 'image/png', pdf: 'application/pdf' }
 
-/** Font sources are cached per project rev and location (glyphs build lazily inside). */
+/** Font sources are cached per saved revision and location (glyphs build lazily inside). */
 const fonts = new Map<string, LetterSource>()
 const fontFor = async (store: Store, project: string, location?: Record<string, number>): Promise<LetterSource> => {
   const p = await store.get(project)
-  const key = `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}`
+  const key = `${p.id}@${p.rev}@${p.updatedAt}@${JSON.stringify(location ?? null)}`
   if (!fonts.has(key)) {
     if (fonts.size >= 8) fonts.delete(fonts.keys().next().value!)
     fonts.set(key, fontSource(p, location))

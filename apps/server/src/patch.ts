@@ -1,10 +1,18 @@
-import { PARAM_SPECS, type Brief, type GlyphEdit, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, type Brief, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch } from '@lab/engine'
 import { badRequest } from './errors'
+import { hasGlyph, projectProblem } from './gate'
+
+/** An edit as proposed: `drawing` and `retouch` stay as they are when absent and go when null. */
+export type GlyphEditPatch = Omit<GlyphEdit, 'drawing' | 'retouch'> & { drawing?: Drawing | null; retouch?: Retouch | null }
 
 /** Partial project changes an agent can propose. Applied onto the latest project at accept time. */
 export type ProposalPatch = {
   masters?: { id: string; params: Partial<Params> }[]
-  glyphEdits?: Record<string, GlyphEdit | null>
+  glyphEdits?: Record<string, GlyphEditPatch | null>
+  /** own glyphs to add, or to replace by name */
+  extra?: OwnGlyph[]
+  /** letters of the knobs that join an empty canvas */
+  blank?: { kept: string[] }
   kerning?: { auto?: boolean; strength?: number; manual?: Record<string, number | null> }
   meta?: Partial<Project['meta']>
   brief?: Partial<Brief>
@@ -45,6 +53,23 @@ export const clampParams = (params: Partial<Params>): Partial<Params> =>
 const familyWide = (patch: ProposalPatch): Partial<Params> =>
   Object.fromEntries((patch.masters ?? []).flatMap((m) => Object.entries(clampParams(m.params)).filter(([k]) => !specOf.get(k as keyof Params)?.interpolable)))
 
+/** Whether a patch draws or adds letters: those wait for the designer even in auto mode. */
+export const draws = (patch: ProposalPatch) =>
+  !!patch.extra?.length || !!patch.blank?.kept.length || Object.values(patch.glyphEdits ?? {}).some((e) => e?.drawing !== undefined || e?.retouch !== undefined)
+
+/**
+ * A patch about the knobs replaces deltas, nudges, sidebearings and note, as ever, and leaves drawing and retouch alone.
+ * One that draws keeps everything of the designer's but what the drawing takes over: the retouch and the nudges, and with an outline the param deltas too.
+ */
+export const mergeEdit = (cur: GlyphEdit | undefined, { drawing, retouch, ...knobs }: GlyphEditPatch): GlyphEdit => {
+  const { drawing: hadDrawing, retouch: hadRetouch, paramDeltas, nudges, ...rest } = cur ?? {}
+  const shape = drawing ? drawing : drawing === undefined ? hadDrawing : undefined, points = retouch ?? (retouch === undefined && drawing === undefined ? hadRetouch : undefined)
+  const kept = drawing === undefined && retouch === undefined ? {} : { ...rest, ...(paramDeltas && drawing?.kind !== 'outline' && { paramDeltas }), ...(nudges && !drawing && { nudges }) }
+  return { ...kept, ...knobs, ...(points && { retouch: points }), ...(shape && { drawing: shape }) }
+}
+
+const withOwn = (had: OwnGlyph[] = [], add: OwnGlyph[]) => [...had.filter((o) => !add.some((x) => x.name === o.name)), ...add]
+
 export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
   for (const m of patch.masters ?? []) if (!p.masters.some((x) => x.id === m.id)) throw badRequest(`unknown master "${m.id}" (have: ${p.masters.map((x) => x.id).join(', ')})`)
   const shared = familyWide(patch)
@@ -53,11 +78,11 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     return own || Object.keys(shared).length ? { ...m, params: { ...m.params, ...(own ? clampParams(own.params) : {}), ...shared } } : m
   })
   const glyphEdits = { ...p.glyphEdits }
-  for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = e) : delete glyphEdits[g]
+  for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = mergeEdit(glyphEdits[g], e)) : delete glyphEdits[g]
   const manual = { ...p.kerning.manual }
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
-  return {
+  const next: Project = {
     ...p,
     masters,
     glyphEdits,
@@ -65,5 +90,12 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     meta: { ...p.meta, ...patch.meta },
     brief: { ...p.brief, ...patch.brief },
     features: { ...p.features, ...patch.features },
+    ...(patch.extra?.length && { extra: withOwn(p.extra, patch.extra) }),
+    ...(p.blank && patch.blank && { blank: { kept: [...new Set([...p.blank.kept, ...patch.blank.kept])] } }),
   }
+  if (!draws(patch)) return next
+  const stranger = Object.entries(patch.glyphEdits ?? {}).find(([g, e]) => (e?.drawing || e?.retouch) && !hasGlyph(next, g))
+  const why = stranger ? `glyph "${stranger[0]}" is not in this typeface` : projectProblem(next)
+  if (why) throw badRequest(why)
+  return next
 }

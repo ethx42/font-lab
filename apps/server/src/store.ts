@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
-import { applyPatch, type Proposal, type ProposalPatch } from './patch'
+import { applyPatch, draws, type Proposal, type ProposalPatch } from './patch'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -106,6 +106,8 @@ export const createStore = (root: string, bus?: Bus) => {
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
     const p = await get(id)
+    // a drawing that could not be accepted is refused now, with its reason
+    if (draws(input.patch)) applyPatch(p, input.patch)
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)
@@ -128,7 +130,12 @@ export const createStore = (root: string, bus?: Bus) => {
   const resolve = (pid: string, status: 'accepted' | 'rejected') => withLock(`${pid.split('~')[0]}:resolve`, async () => {
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
-    const project = status === 'accepted' ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title }) : undefined
+    const project = status === 'accepted'
+      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title }).catch((e) => {
+          if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)
+          throw e
+        })
+      : undefined
     const resolved = await mutateProposals(prop.projectId, (all) => {
       const x = all.find((y) => y.id === pid)!
       Object.assign(x, { status, resolvedAt: new Date().toISOString(), appliedRev: project?.rev })

@@ -1,4 +1,4 @@
-import { defaultMaster, paramsAt, type Project } from '@lab/engine'
+import { defaultMaster, type Project } from '@lab/engine'
 import { drawIR } from './ir'
 import { badRequest } from './errors'
 import type { Worker } from './worker'
@@ -27,13 +27,14 @@ export const parseLocation = (p: Project, raw: unknown): Location => {
 
 const LRU_SIZE = 64
 
-/** Real-font previews (TTF) of any design location, cached by a hash of everything that shapes the outlines. */
+/** The whole project but what never reaches a font: a field added tomorrow counts by default. The hash resists collisions because clients send drafts. */
+export const previewKey = ({ rev: _rev, updatedAt: _at, brief: _brief, ...shape }: Project, location: Location) =>
+  new Bun.CryptoHasher('sha256').update(JSON.stringify([location, shape])).digest('hex')
+
+/** Real-font previews (TTF) of any design location, cached by content. */
 export const createPreview = (worker: Worker) => {
   const cache = new Map<string, Uint8Array<ArrayBuffer>>()
   const inflight = new Map<string, Promise<Uint8Array<ArrayBuffer>>>()
-
-  const keyOf = (p: Project, location: Location) =>
-    Bun.hash(JSON.stringify([paramsAt(p, location), location, p.glyphEdits, p.kerning, p.features, p.charset, p.library, p.meta])).toString(36)
 
   const remember = (key: string, ttf: Uint8Array<ArrayBuffer>) => {
     cache.delete(key)
@@ -49,7 +50,7 @@ export const createPreview = (worker: Worker) => {
   }
 
   const get = async (p: Project, location: Location) => {
-    const key = keyOf(p, location)
+    const key = previewKey(p, location)
     const hit = cache.get(key)
     if (hit) {
       remember(key, hit)
@@ -63,7 +64,7 @@ export const createPreview = (worker: Worker) => {
     return { ttf: await job, key, cached: false }
   }
 
-  return { get, keyOf }
+  return { get }
 }
 
 export type Preview = ReturnType<typeof createPreview>
