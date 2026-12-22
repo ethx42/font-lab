@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
-import { applyPatch, draws, type Proposal, type ProposalPatch } from './patch'
+import { checkProject } from './gate'
+import { applyPatch, type Proposal, type ProposalPatch } from './patch'
 import { trashOf } from './trash'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
@@ -74,8 +75,9 @@ export const createStore = (root: string, bus?: Bus) => {
     const base = id ?? slug(family)
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
+    const made = checkProject(make(free, family))
     await mkdir(join(dir(free), 'history'), { recursive: true })
-    return write(make(free, family), { author, message })
+    return write(made, { author, message })
   })
 
   const trash = trashOf(root)
@@ -108,7 +110,7 @@ export const createStore = (root: string, bus?: Bus) => {
     using(id, () => withLock(id, async () => {
       const cur = await get(id)
       const next = await fn(cur)
-      return write({ ...next, id, rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
+      return write(checkProject({ ...next, id, rev: cur.rev + 1, updatedAt: new Date().toISOString() }), meta)
     }))
 
   /** Optimistic save: `project.rev` must equal the stored rev, else 409. */
@@ -116,7 +118,7 @@ export const createStore = (root: string, bus?: Bus) => {
     using(project.id, () => withLock(project.id, async () => {
       const cur = await get(project.id)
       if (project.rev !== cur.rev) throw new HttpError(409, `rev conflict: you sent rev ${project.rev}, current is ${cur.rev}`, { rev: cur.rev })
-      return write({ ...project, rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
+      return write({ ...checkProject(project), rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
     }))
 
   const history = async (id: string): Promise<HistoryEntry[]> => {
@@ -153,8 +155,8 @@ export const createStore = (root: string, bus?: Bus) => {
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
     const p = await get(id)
-    // a drawing that could not be accepted is refused now, with its reason
-    if (draws(input.patch)) applyPatch(p, input.patch)
+    // what could not be accepted is refused now, with its reason
+    if (input.patch.restore === undefined) applyPatch(p, input.patch)
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)

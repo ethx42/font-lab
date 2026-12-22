@@ -3,11 +3,12 @@ import * as engine from '@lab/engine'
 import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
-import { complete } from './ir'
+import { checkProject } from './gate'
+import { checksOf, complete, renderPng, spacingOf } from './ir'
 import type { Lab } from './lab'
 import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
-import { defaultText, missingIn, renderPng, type RenderRow } from './render'
+import { defaultText, missingIn, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
 import { isLetteringTool } from './lettering/specs'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
@@ -42,7 +43,7 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   if (o.proposalId) {
     const prop = await lab.store.proposalById(o.proposalId)
     if (prop.projectId !== projectId) throw badRequest(`proposal ${o.proposalId} belongs to ${prop.projectId}`)
-    p = prop.patch.restore !== undefined ? (await lab.store.snapshot(projectId, prop.patch.restore)).project : applyPatch(p, prop.patch)
+    p = prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
   }
   const axis = p.axes[0]
   const rows: RenderRow[] = o.params
@@ -248,7 +249,7 @@ const impl: Impl = {
 
   solve_spacing: async (ctx, { groups, masters, all, calibrated, figures, dryRun }) => {
     const p = await ctx.lab.store.get(ctx.projectId)
-    const sol = engine.solveSpacing(p, { masters, all, figures, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
+    const sol = await spacingOf(p, { masters, all, figures, ...(calibrated !== undefined && { calibration: calibrated ? (engine.SPACING_CALIBRATION[p.library ?? 'sans'] ?? engine.PRO_SANS) : null }) })
     const unknown = (groups ?? []).filter((id) => !sol.groups.some((g) => g.id === id))
     if (unknown.length) throw badRequest(`no spacing group ${unknown.join(', ')} (have: ${sol.groups.map((g) => g.id).join(', ') || 'none'})`)
     const chosen = sol.groups.filter((g) => !groups?.length || groups.includes(g.id))
@@ -280,10 +281,9 @@ const impl: Impl = {
   },
 
   run_checks: async ({ lab, projectId }) => {
-    const runChecks = (engine as Record<string, unknown>).runChecks
-    if (typeof runChecks !== 'function') return { text: 'Lab checks are not available yet (engine does not export runChecks); skipped.', data: { skipped: true } }
+    const p = await lab.store.get(projectId)
     try {
-      const result = await runChecks(await lab.store.get(projectId))
+      const result = await checksOf(p)
       return { text: compact(result), data: result }
     } catch (e) {
       return { text: `Lab checks could not run: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
