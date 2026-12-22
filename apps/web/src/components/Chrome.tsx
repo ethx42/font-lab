@@ -4,7 +4,7 @@ import { diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
-import { saveLettering, useLettering } from '../lib/lettering'
+import { composeWithFont, saveLettering, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 
 export const Banner = () => {
@@ -110,10 +110,11 @@ export const Toasts = () => {
 export const ModeBar = ({ right }: { right?: React.ReactNode }) => {
   const mode = useStore((s) => s.mode)
   const setMode = useStore((s) => s.setMode)
+  if (mode === 'lettering') return null
   return (
     <div className="modebar">
       <nav className="modes" aria-label="Modos del lienzo">
-        {MODES.map((m) => (
+        {MODES.filter((m) => m.id !== 'lettering').map((m) => (
           <button key={m.id} aria-current={mode === m.id ? 'page' : undefined} onClick={() => setMode(m.id)} title={`${m.label} (${m.key})`}>
             {m.label}
             <span className="k">{m.key}</span>
@@ -122,6 +123,7 @@ export const ModeBar = ({ right }: { right?: React.ReactNode }) => {
       </nav>
       <div style={{ flex: 1 }} />
       {right}
+      <button className="btn sm" onClick={composeWithFont} title="Empezar una pieza de lettering con las letras de esta fuente">Componer con esta fuente</button>
     </div>
   )
 }

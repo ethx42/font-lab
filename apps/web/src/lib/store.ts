@@ -12,7 +12,7 @@ export const MODES: { id: Mode; label: string; key: string }[] = [
   { id: 'rhythm', label: 'Ritmo', key: '4' },
   { id: 'variations', label: 'Variaciones', key: '5' },
   { id: 'release', label: 'Release', key: '6' },
-  { id: 'lettering', label: 'Lettering', key: '7' },
+  { id: 'lettering', label: 'Composición', key: '7' },
 ]
 
 export type TesterSection = 'text' | 'waterfall' | 'paragraphs' | 'ui' | 'spacing'
@@ -291,3 +291,8 @@ export const masterValue = (p: Project, target: string, key: keyof Params) =>
   (target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p)).params[key]
 
 export type { NumericParam }
+
+// two spaces: the typeface (every mode but the last) and the pieces composed with letters; each returns to where it was
+let typeMode: Mode = 'tester'
+useStore.subscribe((s) => void (s.mode !== 'lettering' && (typeMode = s.mode)))
+export const goToType = () => useStore.getState().setMode(typeMode)

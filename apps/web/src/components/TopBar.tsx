@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEve
 import type { Axis } from '@lab/engine'
 import { useShallow } from 'zustand/react/shallow'
 import { useLettering } from '../lib/lettering'
-import { useStore } from '../lib/store'
+import { goToType, useStore } from '../lib/store'
 import { openProject } from '../lib/persistence'
 import { api } from '../lib/api'
 import { fontKey } from '../lib/preview'
@@ -205,6 +205,10 @@ export const TopBar = () => {
         <span className="brand-mark" title="Font Lab"><Ic.Mark /></span>
       </div>
       <ProjectMenu />
+      <div className="seg" role="group" aria-label="Espacio de trabajo">
+        <button aria-pressed={!lettering} onClick={goToType} title="La familia: glifos, ritmo, variaciones y release (1–6)">Tipografía</button>
+        <button aria-pressed={lettering} onClick={() => s.setMode('lettering')} title="Piezas únicas compuestas con letras (7)">Composición</button>
+      </div>
       <div className="sep" />
       {!lettering && (
         <>
@@ -213,7 +217,7 @@ export const TopBar = () => {
           <CompileStatus />
         </>
       )}
-      {s.readOnly && <span className="ro-badge" title="Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.">Solo lectura — demo pública</span>}
+      {s.readOnly && <span className="ro-badge" title="Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.">Solo lectura</span>}
       <div style={{ flex: 1 }} />
       <button className="palette-btn" onClick={() => s.set({ paletteOpen: true })} aria-label="Abrir paleta de comandos">
         <Ic.Search />

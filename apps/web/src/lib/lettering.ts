@@ -3,7 +3,8 @@ import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
-import { useStore } from './store'
+import { openProject } from './persistence'
+import { goToType, useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
 
@@ -24,6 +25,8 @@ type LState = {
   selected: number | null
   proposals: LetteringProposal[]
   previewProposal: string | null
+  /** font project a new piece is being started with (the bridge from Tipografía) */
+  composeWith: string | null
   loading: boolean
   /** the stage's latest render, for the letters column */
   stage: StageDrawing | null
@@ -50,6 +53,7 @@ export const useLettering = create<LState>()((set, get) => ({
   selected: null,
   proposals: [],
   previewProposal: null,
+  composeWith: null,
   loading: false,
   stage: null,
 
@@ -112,7 +116,7 @@ export const loadLettering = async (projectId: string) => {
   const ctrl = (loadCtrl = supersede(loadCtrl))
   const switched = L.getState().projectId !== projectId
   if (switched) openCtrl?.abort()
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, error: null } : {}) })
+  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
   try {
     const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
     // an error left by a failed save stays until the save goes through
@@ -120,6 +124,23 @@ export const loadLettering = async (projectId: string) => {
     if (!L.getState().comp && list[0]) await openComposition(list[0].name)
   } catch (e) {
     if (!isAbort(e)) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
+  }
+}
+
+/** A piece name taken from a family's, not in use yet. */
+export const freeName = (family: string, taken: string[]) => {
+  const base = family.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 56).replace(/^-+|-+$/g, '') || 'pieza'
+  return taken.includes(base) ? Array.from({ length: 999 }, (_, i) => `${base}-${i + 2}`).find((x) => !taken.includes(x))! : base
+}
+
+/** The bridges between the two spaces. */
+export const composeWithFont = () => (L.setState({ composeWith: useStore.getState().project.id, previewProposal: null }), useStore.getState().setMode('lettering'))
+export const openTypeface = async (id: string) => {
+  try {
+    if (useStore.getState().project.id !== id) await openProject(id)
+    goToType()
+  } catch (e) {
+    useStore.getState().toast({ text: `No se pudo abrir la tipografía: ${why(e)}.`, tone: 'error' })
   }
 }
 
@@ -135,9 +156,9 @@ export const openComposition = async (name: string) => {
   }
 }
 
-export const createComposition = (name: string, text: string) => {
-  const comp = newComposition(name, text, { seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null })
+export const createComposition = (name: string, text: string, source?: Composition['source']) => {
+  const comp = newComposition(name, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
+  L.setState({ comp, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
   void saveLettering()
 }
 

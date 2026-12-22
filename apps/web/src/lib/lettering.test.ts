@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, loadLettering, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, loadLettering, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -237,4 +237,10 @@ test('undrawn characters are marked between their neighbours, inside the canvas'
   const x = (i: number) => marks.find((m) => m.index === i)!.x
   expect(x(0) < x(2) && x(2) < x(3) && x(3) < x(5)).toBe(true)
   expect(missingMarks({ chars: ['@'], letters: [] }, 100)).toEqual([])
+})
+
+test('a piece started from a family takes a valid name nobody uses', () => {
+  expect(freeName('Lab Sans', [])).toBe('lab-sans')
+  expect(freeName('Ñandú Ácida', ['nandu-acida', 'nandu-acida-2'])).toBe('nandu-acida-3')
+  expect(freeName('字', [])).toBe('pieza')
 })

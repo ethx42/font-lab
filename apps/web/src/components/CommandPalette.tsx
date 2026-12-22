@@ -4,6 +4,7 @@ import { useFont, MOD } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
 import { openProject, saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
+import { saveLettering, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
@@ -45,11 +46,13 @@ export const CommandPalette = () => {
     if (!open) return []
     const set = useStore.setState
     const st = useStore.getState
+    // like ⌘Z and ⌘S, these act on the space in view
+    const lettering = s.mode === 'lettering', hist = lettering ? useLettering.getState() : s
     const out: Cmd[] = [
       ...MODES.map((m) => ({ id: `mode:${m.id}`, group: 'Modos', label: `Ir a ${m.label}`, keys: m.key, run: () => s.setMode(m.id) })),
-      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: s.past.at(-1)?.label, keys: `${MOD}Z`, run: s.undo },
-      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: s.future[0]?.label, keys: `⇧${MOD}Z`, run: s.redo },
-      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void saveNow() },
+      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: hist.past.at(-1)?.label, keys: `${MOD}Z`, run: hist.undo },
+      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: hist.future[0]?.label, keys: `⇧${MOD}Z`, run: hist.redo },
+      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveLettering() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
       { id: 'theme', group: 'Vista', label: s.theme === 'dark' ? 'Tema claro' : 'Tema oscuro', run: () => set({ theme: s.theme === 'dark' ? 'light' : 'dark' }) },
       { id: 'left', group: 'Vista', label: s.leftOpen ? 'Ocultar panel de glifos' : 'Mostrar panel de glifos', keys: `${MOD}B`, run: () => set({ leftOpen: !s.leftOpen }) },

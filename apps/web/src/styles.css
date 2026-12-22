@@ -168,14 +168,16 @@ select.field { padding-right: 4px; }
 .sep { width: 1px; height: 20px; background: var(--line); flex: none; }
 .compile { display: flex; align-items: center; gap: 6px; color: var(--text-2); height: 24px; padding: 0 var(--s2); border-radius: var(--r-ctl); white-space: nowrap; }
 .compile .bar { width: 28px; height: 4px; border-radius: 2px; background: var(--skel-2); }
-.palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; min-width: 200px; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
+.palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; min-width: 76px; width: 226px; flex: 0 8 auto; overflow: hidden; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
 .palette-btn:hover { border-color: var(--line-2); color: var(--text-2); }
-.palette-btn .grow { flex: 1; text-align: left; }
+.palette-btn .grow { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1480px) { .topbar .brand-mark, .topbar .sep, .topbar .palette-btn .grow { display: none; } .topbar .axis-track, .axis[data-multi='true'] .axis-track { min-width: 48px; } .topbar > .palette-btn { min-width: 0; width: auto; flex: none; } }
+.topbar > .seg, .topbar > .btn, .topbar > .compile, .topbar > .brand { flex: none; }
 .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; background: var(--magenta); color: #fff; }
 
 /* axis scrubber */
 .axis { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.axis-track { position: relative; width: 260px; height: 28px; cursor: ew-resize; touch-action: none; flex: none; }
+.axis-track { position: relative; width: 260px; min-width: 64px; height: 28px; cursor: ew-resize; touch-action: none; flex: 0 1 auto; }
 .axis-track .rule { position: absolute; left: 0; right: 0; top: 13px; height: 2px; border-radius: 1px; background: var(--line-2); }
 .axis-track .fill { position: absolute; left: 0; top: 13px; height: 2px; background: var(--text-3); border-radius: 1px; }
 .axis-track .tick { position: absolute; top: 9px; width: 1px; height: 10px; background: var(--text-3); transform: translateX(-0.5px); }
