@@ -78,6 +78,10 @@ describe('putting it on, tuning it and taking it off', () => {
     expect(costs(p, 'facetas')).toEqual([])
     expect(hiddenRetouches(put(base, 'o', { drawing: outlineOf(base, 'o') }), 'hueso')).toEqual([])
     expect([filesOf(p), filesOf(wear(p, 'espinas')), !!filesOf(wear(p, 'eco'))]).toEqual([null, null, true])
+    const italic = { half: 'italic' as const, id: 'x' }
+    expect(filesOf(p, { pair: italic })).toBeNull()
+    expect(filesOf(p, { pair: italic, fixed: true })).toMatch(/^Su cursiva lleva una piel.*ninguna fuente variable\./)
+    expect(filesOf(wear(p, 'eco'), { pair: italic })).toContain('Tampoco de su cursiva')
   })
   test('another version, only where there is one', () => {
     expect(['hueso', 'espinas', 'facetas', 'cortes', 'eco'].map((id) => canReroll({ id, seed: 1, knobs: {} }))).toEqual([true, true, false, false, false])

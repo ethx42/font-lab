@@ -78,18 +78,20 @@ const LOOPS = {
   eight: 'M250 370 C130 440 90 500 90 570 C90 660 160 712 250 712 C340 712 410 660 410 570 C410 500 370 440 250 370 C110 290 60 240 60 160 C60 60 140 -12 250 -12 C360 -12 440 60 440 160 C440 240 390 290 250 370 Z',
   e: 'M20 180 C200 180 400 260 400 390 C400 470 340 500 280 500 C160 500 90 380 90 240 C90 90 170 0 290 0 C380 0 440 50 470 110',
 }
+/** Whether a point is ink as a font fills it: turns of the outline around it, never the area, which an 8 does not have. */
+const filled = ({ contours }: { contours: Parameters<typeof flatten>[0][] }, x: number) => (y: number) =>
+  contours.map((c) => flatten(c, 12)).reduce((w, q) => w + q.reduce((n, a, i) => { const b = q[(i + 1) % q.length]; return a.y <= y !== b.y <= y && a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y) > x ? n + (b.y > a.y ? 1 : -1) : n }, 0), 0) !== 0
 test.each(IDS)('%s respects a stroke that crosses itself: counters open, no hole at the crossing, one structure when it can vary', (id) => {
   const p = make('neutra'), ref = frameOf(masterParams(defaultMaster(p)))
   const on = wear({ ...p, glyphEdits: Object.fromEntries(Object.entries(LOOPS).map(([n, d]) => [n, { drawing: { kind: 'strokes', strokes: [{ d }], ref, lsb: 40, rsb: 40 } }])) }, id)
   const drawn = p.masters.map((m) => [letters(bare(on), 'eight e', m), letters(on, 'eight e', m)] as const)
-  for (const [plain, dressed] of drawn) for (const n of ['eight', 'e']) {
-    const g = dressed.get(n)!, ink = (cs: typeof g.contours) => { const polys = cs.map((c) => flatten(c, 8)), sign = cs.map((c) => Math.sign(contourArea(c))); return (x: number, y: number) => polys.reduce((w, q, i) => w + (pointInPoly({ x, y }, q) ? sign[i] : 0), 0) !== 0 }
-    expect(g.undressed).toBeUndefined()
-    if (n === 'e') continue
-    // the dressed letter only grows its sides: the axis of the 8 stays in the middle of the body
-    const at = ink(g.contours), was = ink(plain.get(n)!.contours), dx = g.lsb - plain.get(n)!.lsb, x = plain.get(n)!.advance / 2
-    expect([was(x, 160), was(x, 570)]).toEqual([false, false])
-    expect([at(x + dx, 160), at(x + dx, 570)]).toEqual([false, false])
+  for (const [plain, dressed] of drawn) {
+    const [was, g] = [plain.get('eight')!, dressed.get('eight')!], x = g.advance / 2
+    expect([g.undressed, dressed.get('e')!.undressed]).toEqual([undefined, undefined])
+    expect([160, 370, 570].map(filled(was, was.advance / 2))).toEqual([false, true, false])
+    // bone is pierced and its horns go where they like; a cut may fall on the crossing
+    if (id !== 'hueso') expect([160, 570].map(filled(g, x))).toEqual([false, false])
+    if (id !== 'hueso' && id !== 'cortes') expect(filled(g, x)(370)).toBe(true)
   }
   if (!isStatic(on)) for (const n of ['eight', 'e']) expect(new Set(drawn.map(([, l]) => signature(l.get(n)!.contours))).size).toBe(1)
 })
