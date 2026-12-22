@@ -1,6 +1,6 @@
 # Stack brief (2026-12-20)
 
-stack-fingerprint: c80dd154813f
+stack-fingerprint: abeab95b1109
 updated: 2026-12-22
 
 Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeScript 7 (`bunx tsc -p tsconfig.json`), Python pipeline via `uv`.
@@ -55,7 +55,8 @@ Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeSc
 - DeepSeek Harness (`@deepseek-ai/dsh` 0.3.0-rc.4, npm, github.com/deepseek-ai/deepseek-harness): config is YAML cordis patch layers — `$DSH_HOME/profiles/<p>/cordis.patch.yml`, home layer `$DSH_HOME/cordis.patch.yml` (DSH_HOME default `~/.dsh`), `--patch <file>` overlays; add rows with `- insert: [...]`. MCP row: `name: '@deepseek-ai/dsh-mcp-client'`, `config: {serverName, transport: stdio, command, args, env, cwd}` (package READMEs of dsh-mcp-client / dsh-mcp-manager 0.3.0-rc.4). Instruction files: AGENTS.md + CLAUDE.md per directory (dsh-agent-instructions `DEFAULT_INSTRUCTION_FILE_CANDIDATES`). Images in MCP results reach the model when it accepts images.
 
 ## CI: GitHub Actions (.github/workflows/ci.yml), verified 2026-12-22
-- Matrix ubuntu/macos/windows-latest, `fail-fast: false`, `defaults.run.shell: bash` (Windows' default pwsh only fails a step on its last command's exit code), one command per step.
+- Pull requests run ubuntu and windows, and both must be green to merge. macOS runs the same steps on every push to main and on `workflow_dispatch`, because on 2026-12-22 `macos-latest` (macos-26-arm64) was cancelled after 15 minutes without a machine again and again ("The job was not acquired by Runner of type hosted", with a notice about arm64 capacity); `macos-15` and `macos-26` got none in 11 minutes, `macos-15-intel` none in 5. macOS red on main is fixed before anything else is merged; "not acquired by Runner" is not a code failure and is rerun later.
+- Matrix by event through `fromJSON`, `fail-fast: false`, `defaults.run.shell: bash` (Windows' default pwsh only fails a step on its last command's exit code), one command per step.
 - `actions/checkout@v7` (7.0.1), `actions/cache@v6` (6.1.0), `actions/upload-artifact@v7` (7.0.2): floating major tags exist and point at the latest release (`gh api repos/<r>/commits/<tag>`).
 - `oven-sh/setup-bun@v2` (2.2.0, Node 24 runtime). Inputs `bun-version` / `bun-version-file` (`package.json`, `.bun-version`, `.tool-versions`); with neither it reads package.json, else `latest`. The repo pins nothing, so CI pins `bun-version: 1.3.10` (the local toolchain; 1.5.0 is out). It caches only the Bun binary, and only for a pinned version. Packages: `actions/cache` on `~/.bun/install/cache` (or `BUN_INSTALL_CACHE_DIR`) keyed on `bun.lock`. `bun ci` = `bun install --frozen-lockfile`. Context7 `/oven-sh/setup-bun`, `/oven-sh/bun`.
 - `astral-sh/setup-uv`: no floating `v10` tag (404). Pin by SHA as its README does: `@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2`. `python-version` only sets `UV_PYTHON` (uv finds or downloads it, so no setup-python). `enable-cache`, `cache-dependency-glob` (relative to `working-directory`, default the repo root). `version: 0.12.18` pins the local toolchain's uv (lock `revision = 3`). Context7 `/astral-sh/setup-uv`.
