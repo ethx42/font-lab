@@ -8,7 +8,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, subset_woff2
+from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
 from fontlab.qa import run_qa
 
 # web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
@@ -46,6 +46,7 @@ def build_release(p: dict) -> dict:
     if ir.get("axes") and len(ir["masters"]) > 1:
         tags = ",".join(a["tag"] for a in ir["axes"])
         res = compile_variable(ir)
+        family += "-Italic" if is_italic(ir) else ""
         write(f"variable/{family}[{tags}].ttf", res["ttf"], "variable-ttf")
         write(f"web/{family}[{tags}].woff2", res["woff2"], "variable-woff2")
         if p.get("subsets"):

@@ -87,7 +87,7 @@ export const fontsCss = (ir: FontIR, files: ReleaseFile[], fb: Fallback, rel = (
   const primary = variable && wght
     ? [
         `/* Variable: one file for every weight ${wght.min}–${wght.max} */`,
-        face(`src: url("${rel(variable)}") format("woff2-variations");\nsrc: url("${rel(variable)}") format("woff2") tech(variations);`, `${wght.min} ${wght.max}`),
+        face(`src: url("${rel(variable)}") format("woff2-variations");\nsrc: url("${rel(variable)}") format("woff2") tech(variations);`, `${wght.min} ${wght.max}`, ir.masters.every((m) => m.italic) ? 'italic' : 'normal'),
         statics.length ? `\n/* Static fallbacks for engines without variable font support */\n@supports not (font-variation-settings: normal) {\n${staticFaces('  ')}\n}` : '',
       ].join('\n')
     : `/* Static styles */\n${staticFaces()}`

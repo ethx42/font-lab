@@ -8,6 +8,7 @@ quadratic jointly across masters and the outlines stay interpolation-compatible.
 from __future__ import annotations
 
 import io
+import math
 import re
 import sys
 import time
@@ -68,6 +69,11 @@ def _quadratic_glyphs(masters: list[dict], name: str) -> list:
     return [pen.glyph() for pen in pens]
 
 
+def _upright(style: str) -> str:
+    """The weight an italic style leans: "Bold Italic" → "Bold", "Italic" → "Regular"."""
+    return re.sub(r"\s*\bItalic$", "", style) or "Regular"
+
+
 def _names(ir: dict, style: str, variable: bool) -> dict:
     family = ir["family"]
     ps_family = family.replace(" ", "")
@@ -75,8 +81,9 @@ def _names(ir: dict, style: str, variable: bool) -> dict:
     ribbi = style in RIBBI
     names = {
         "copyright": ir.get("copyright") or f"Copyright {datetime.now().year} {ir.get('designer') or 'Font Lab'}",
-        "familyName": family if ribbi or variable else f"{family} {style}",
-        "styleName": style if ribbi or variable else "Regular",
+        # a four-style family per weight: "Light Italic" is the Italic of "Family Light"
+        "familyName": family if ribbi or variable else f"{family} {_upright(style)}",
+        "styleName": style if ribbi or variable else "Italic" if style.endswith(" Italic") else "Regular",
         "uniqueFontIdentifier": f"{ir.get('version', '1.000')};{ir.get('vendor', 'NONE')};{ps_family}-{ps_style}",
         "fullName": f"{family} {style}",
         "version": f"Version {ir.get('version', '1.000')}",
@@ -117,6 +124,12 @@ def family_win(ir: dict) -> dict:
     return {"asc": max(ys, default=0), "desc": -min(ys, default=0)}
 
 
+def is_italic(ir: dict) -> bool:
+    """Whether the family leans at its default location (what the variable font is named after)."""
+    default = {ax["tag"]: ax["default"] for ax in ir.get("axes") or []}
+    return bool(next((m for m in ir["masters"] if m.get("location") == default), ir["masters"][0]).get("italic"))
+
+
 def build_master(ir: dict, master: dict, glyphs: dict, style: str, weight_class: int, italic: bool, variable: bool) -> TTFont:
     order = ir["glyphOrder"]
     fb = FontBuilder(ir.get("upm", 1000), isTTF=True)
@@ -132,7 +145,9 @@ def build_master(ir: dict, master: dict, glyphs: dict, style: str, weight_class:
     fb.setupHorizontalMetrics(metrics)
     v = _vertical(ir, glyf)
     m = ir["metrics"]
-    fb.setupHorizontalHeader(ascent=v["typo_asc"], descent=v["typo_desc"], lineGap=0)
+    upm = ir.get("upm", 1000)
+    caret = dict(caretSlopeRise=upm, caretSlopeRun=round(math.tan(math.radians(ir.get("slant", 0))) * upm)) if italic else {}
+    fb.setupHorizontalHeader(ascent=v["typo_asc"], descent=v["typo_desc"], lineGap=0, **caret)
     fb.setupNameTable(_names(ir, style, variable), mac=False)
     bold = style in ("Bold", "Bold Italic")
     fs_selection = 0x80  # USE_TYPO_METRICS
@@ -259,6 +274,13 @@ def _remove_overlaps(font: TTFont) -> list[str]:
     return kept
 
 
+def _ital_axis(ir: dict, italic: bool) -> list[dict]:
+    """The `ital` axis of STAT ties an italic to its upright. An upright only declares it when the IR says it has an italic (`paired`)."""
+    if italic:
+        return [{"tag": "ital", "name": "Italic", "values": [{"value": 1, "name": "Italic"}]}]
+    return [{"tag": "ital", "name": "Italic", "values": [{"value": 0, "name": "Roman", "flags": 0x2, "linkedValue": 1}]}] if ir.get("paired") else []
+
+
 def compile_static(ir: dict, master_index: int = 0, preview: bool = False) -> dict:
     t0 = time.perf_counter()
     masters = ir["masters"]
@@ -266,6 +288,9 @@ def compile_static(ir: dict, master_index: int = 0, preview: bool = False) -> di
     glyphs = {name: _quadratic_glyphs([master], name)[0] for name in ir["glyphOrder"]}
     font = build_master(ir, master, glyphs, master.get("style", "Regular"), master.get("weightClass", 400), bool(master.get("italic")), variable=False)
     if not preview:
+        if ital := _ital_axis(ir, bool(master.get("italic"))):
+            weight = {"value": master.get("weightClass", 400), "name": _upright(master.get("style", "Regular"))}
+            buildStatTable(font, [{"tag": "wght", "name": "Weight", "values": [weight | ({"flags": 0x2} if weight["value"] == 400 else {})]}, *ital], macNames=False)
         _remove_overlaps(font)
         fix_unhinted(font)
     ttf = _to_bytes(font)
@@ -315,9 +340,9 @@ def compile_variable(ir: dict) -> dict:
         for inst in ir.get("instances", []):
             loc = inst["location"][ax["tag"]]
             if all(v["value"] != loc for v in values):
-                values.append({"value": loc, "name": inst["name"].split(" ")[0], **({"flags": 0x2} if loc == ax["default"] else {})})
+                values.append({"value": loc, "name": _upright(inst["name"]).split(" ")[0], **({"flags": 0x2} if loc == ax["default"] else {})})
         stat_axes.append({"tag": ax["tag"], "name": ax["name"], "values": values})
-    buildStatTable(vf, stat_axes)
+    buildStatTable(vf, [*stat_axes, *_ital_axis(ir, is_italic(ir))])
     vf["name"].removeNames(platformID=1)
     fix_unhinted(vf)
     ttf = _to_bytes(vf)
