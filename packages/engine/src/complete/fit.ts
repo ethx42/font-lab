@@ -1,4 +1,5 @@
 import { buildGlyph } from '../build'
+import { isEmptyDrawing } from '../checks'
 import { type Contour, clamp, rad } from '../geometry'
 import type { GlyphDef } from '../glyphs/types'
 import { type ParamSpec, type Params, PARAM_SPECS, libraryReads, paramApplies, resolve } from '../params'
@@ -40,7 +41,7 @@ const CELL = 1 / 20
 const DOUBT = 20
 
 /** The designer's letters: drawn, with ink, and with a letter of the library to compare them with. */
-export const drawnNames = (p: Project): string[] => glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && p.glyphEdits[d.name]?.drawing).map((d) => d.name)
+export const drawnNames = (p: Project): string[] => glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && p.glyphEdits[d.name]?.drawing && !isEmptyDrawing(p, d.name)).map((d) => d.name)
 /** Drawn letters of a master as they are seen. */
 export const seenLetters = (p: Project, m: Master, names: string[]): Letters =>
   Object.fromEntries(buildMaster(p, m, new Set(names)).filter((g) => g.contours.length).map((g) => [g.name, { contours: g.contours, advance: g.advance }]))

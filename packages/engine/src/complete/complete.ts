@@ -1,14 +1,14 @@
 import { type Contour, type Seg, bounds, contoursToSvgPath, mapContour, pt, skewX } from '../geometry'
 import { type Drawing, type OutlineLayer, drawingProblem, signature } from '../drawing'
-import { outlineOf } from '../outline-ops'
 import type { GlyphDef } from '../glyphs/types'
 import { type Params, resolve } from '../params'
 import { gridFor, opening, rasterize } from '../perception/raster'
-import { type GlyphEdit, type NumericParam, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
+import { type NumericParam, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
 import { type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
 import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
 import { turn, warp } from './cut'
+import { fillEdits } from './patch'
 import { type Kit, RECIPES } from './recipes'
 import { inkOf, row } from './scan'
 
@@ -155,17 +155,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
 
 /** The project with a completion in it (only `names`, or all): knobs set, letters added, and the drawn ones told what they were drawn with, so they stay exactly as they are. */
 export const applyCompletion = (p: Project, c: Completion, names = c.letters.map((l) => l.name)): Project => {
-  const chosen = c.letters.filter((l) => names.includes(l.name) && !p.glyphEdits[l.name]?.drawing)
-  const glyphEdits = Object.fromEntries(Object.entries(p.glyphEdits).map(([name, e]): [string, GlyphEdit] => {
-    if (e.drawing?.kind !== 'outline') return [name, e]
-    const now = outlineOf({ ...p, glyphEdits: { ...p.glyphEdits, [name]: { ...e, retouch: undefined } } }, name).masters
-    const layers = e.drawing.masters, masters = Object.fromEntries(p.masters.map((m): [string, OutlineLayer] => {
-      const was = masterParams(m), { slant, spacing } = { ...was, ...c.params[m.id] }
-      return [m.id, slant === was.slant && spacing === was.spacing ? layers[m.id] : { ...now[m.id], slant, spacing }]
-    }))
-    return [name, { ...e, drawing: { ...e.drawing, masters } }]
-  }))
-  for (const l of chosen) if (l.drawing || l.deltas) glyphEdits[l.name] = { ...p.glyphEdits[l.name], ...(l.drawing ? { drawing: l.drawing } : { paramDeltas: l.deltas }) }
+  const chosen = c.letters.filter((l) => names.includes(l.name)), masters = p.masters.map((m) => ({ ...m, params: { ...m.params, ...c.params[m.id] } }))
   const kept = p.blank && [...new Set([...p.blank.kept, ...chosen.filter((l) => l.how === 'perillas').map((l) => l.name)])]
-  return { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...c.params[m.id] } })), glyphEdits, ...(kept && { blank: { kept } }) }
+  return { ...p, masters, glyphEdits: fillEdits(p, masters, Object.fromEntries(chosen.map((l) => [l.name, { drawing: l.drawing, paramDeltas: l.deltas }]))), ...(kept && { blank: { kept } }) }
 }

@@ -1,3 +1,5 @@
 export { fitKnobs, type FitOpts, type KnobFit, type MasterFit } from './fit'
 export { completeFrom, applyCompletion, type Completion, type CompletedLetter, type Deltas } from './complete'
+export { completionPatches, fillEdits, type CompletionGroup, type FillPatch } from './patch'
+export { drawnNames } from './fit'
 export type { Measures } from './measure'

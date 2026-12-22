@@ -4,7 +4,7 @@ import { bounds, contourArea, contoursToSvgPath, flatten } from '../geometry'
 import { outlineOf } from '../outline-ops'
 import { DEFAULT_PARAMS, PARAM_SPECS, type Params } from '../params'
 import { type Project, buildMaster, newProject } from '../project'
-import { applyCompletion, completeFrom, fitKnobs } from './index'
+import { applyCompletion, completeFrom, completionPatches, fillEdits, fitKnobs, type FillPatch } from './index'
 
 const KEYS = ['n', 'o', 'H', 'O'], ids = (p: Project) => p.masters.map((m) => m.id)
 const family = (all: Partial<Params>): Project => { const p = newProject('source'); return { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...all } })) } }
@@ -138,4 +138,55 @@ test('letters merged into one contour split too, and the stem comes out whole', 
   const l = c.letters.find((q) => q.name === 'l')!.drawing!
   if (l.kind !== 'outline') throw new Error('an outline was expected')
   ids(p).forEach((id, i) => { const b = bounds(pathContours(l.masters[id].d))!; near(b.xMin, 60, 1); near(b.xMax, 60 + [40, 88, 150][i], 1) })
+})
+
+describe('completionPatches', () => {
+  const accept = (p: Project, f: FillPatch): Project => {
+    const masters = p.masters.map((m) => ({ ...m, params: { ...m.params, ...f.masters?.find((x) => x.id === m.id)?.params } }))
+    return { ...p, masters, glyphEdits: fillEdits(p, masters, f.glyphEdits), ...(p.blank && f.blank && { blank: { kept: [...new Set([...p.blank.kept, ...f.blank.kept])] } }) }
+  }
+  const orders = <T,>(xs: T[]): T[][] => (xs.length < 2 ? [xs] : xs.flatMap((x, i) => orders(xs.filter((_, k) => k !== i)).map((r) => [x, ...r])))
+  const same = (a: Project, b: Project, names: string[], by: number) => a.masters.forEach((_, i) => {
+    const x = glyphs(a, i, names), y = glyphs(b, i, names)
+    for (const n of names) { near(x.get(n)!.advance, y.get(n)!.advance, by); const u = bounds(x.get(n)!.contours)!, v = bounds(y.get(n)!.contours)!; for (const k of ['xMin', 'xMax', 'yMin', 'yMax'] as const) near(u[k], v[k], by) }
+  })
+  const all = 'nohmuribdpqceaHOEFLTICDGQARS'.split('')
+
+  test('accepted in any order, they give the family applyCompletion gives, slant and spacing included', () => {
+    const p = canvas(family({ slant: 9, spacing: 1.2 })), c = completeFrom(p), groups = completionPatches(p, c), full = applyCompletion(p, c)
+    expect(groups.map((g) => g.id)).toEqual(['perillas', 'minusculas', 'mayusculas'])
+    for (const order of orders(groups)) same(order.reduce((q, g) => accept(q, g.patch), p), full, all, 1)
+  })
+  test('each one alone leaves the drawn letters as they are, and its own as they were meant', () => {
+    const p = canvas(family({ slant: 9, spacing: 1.2 })), c = completeFrom(p), full = applyCompletion(p, c)
+    for (const g of completionPatches(p, c)) {
+      const q = accept(p, g.patch)
+      same(q, p, KEYS, 1)
+      if (g.id !== 'perillas') same(q, full, g.letters, 1)
+    }
+  })
+  test('what the designer draws or corrects meanwhile wins', () => {
+    const src = family({}), p = canvas(src), [knobs, low] = completionPatches(p, completeFrom(p)), own = outlineOf(family({ width: 1.3 }), 'm'), redrawn = outlineOf(family({ width: 1.2 }), 'n')
+    const later: Project = { ...p, glyphEdits: { ...p.glyphEdits, m: { drawing: own }, n: { drawing: redrawn, lsb: 5 } } }, q = accept(accept(later, low.patch), knobs.patch)
+    same(q, later, ['m', 'n'], 1)
+    expect([q.glyphEdits.n.lsb, !!q.glyphEdits.h.drawing]).toEqual([5, true])
+  })
+  test('only the letters asked for, and the knobs only when one needs them', () => {
+    const p = canvas(family({ width: 1.2 })), c = completeFrom(p)
+    expect(completionPatches(p, c, ['m', 'E']).map((g) => [g.id, g.letters])).toEqual([['minusculas', ['m']], ['mayusculas', ['E']]])
+    const [knobs] = completionPatches(p, c, ['a'])
+    expect([knobs.letters, knobs.patch.blank, knobs.patch.masters!.length]).toEqual([['a'], { kept: ['a'] }, 3])
+    expect(completionPatches(p, c, ['n'])).toEqual([])
+  })
+  test('a skeleton keeps its shape on the default master when the knobs change', () => {
+    const p = canvas(family({ width: 1.25, xHeight: 560 }), ['o', 'H', 'O']), q0 = p.masters[1].params, ref = { xHeight: q0.xHeight, capHeight: q0.capHeight, ascender: q0.ascender, descender: q0.descender, width: q0.width, weight: q0.weight, slant: q0.slant, spacing: q0.spacing }
+    const q: Project = { ...p, glyphEdits: { ...p.glyphEdits, v: { drawing: { kind: 'strokes', strokes: [{ d: 'M40 520L260 0L480 520' }], ref, lsb: 20, rsb: 20 } } } }, c = completeFrom(q), full = applyCompletion(q, c)
+    const u = bounds(glyphs(q, 1, ['v']).get('v')!.contours)!, v = bounds(glyphs(full, 1, ['v']).get('v')!.contours)!, thick = Math.abs((full.masters[1].params.weight - q0.weight)) + 2
+    near(u.xMax - u.xMin, v.xMax - v.xMin, thick * 1.3); near(u.yMax, v.yMax, thick)
+  })
+  test('an emptied letter counts as not drawn', () => {
+    const p = canvas(family({})), empty: Drawing = { kind: 'outline', masters: Object.fromEntries(ids(p).map((id) => [id, { d: '', adv: 300 }])) }, q: Project = { ...p, glyphEdits: { ...p.glyphEdits, m: { drawing: empty }, a: { drawing: empty } } }
+    const full = completionPatches(q, completeFrom(q)).reduce<Project>((a, g) => accept(a, g.patch), q)
+    expect([full.glyphEdits.m.drawing === empty, full.glyphEdits.a.drawing, glyphs(full, 1, ['a']).get('a')!.contours.length > 0]).toEqual([false, undefined, true])
+  })
 })
