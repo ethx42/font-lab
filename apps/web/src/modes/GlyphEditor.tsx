@@ -4,6 +4,7 @@ import { useStore } from '../lib/store'
 import { useFont, useViewProject, MOD } from '../lib/hooks'
 import { fontAt, glyphDef, skeletonOf } from '../lib/engine'
 import { FontDefs, TextLine, GlyphIcon } from '../components/EngineText'
+import { useWarmFirst } from '../lib/warm'
 import { inField, orderedGlyphs } from '../lib/nav'
 import * as Ic from '../components/Icons'
 
@@ -163,6 +164,8 @@ export const GlyphEditor = () => {
   const isFilled = filled || space
   const realG = realFont?.glyph(name)
   const ctx = `nn${name.length === 1 ? name : `/${name} `}nn HH${name.length === 1 ? name : `/${name} `}HH oo${name.length === 1 ? name : `/${name} `}oo`
+  // the first render waits for a worker to build the context line (part of espina's load in this mode); then it follows edits live
+  const ctxReady = useWarmFirst(font, ctx)
 
   return (
     <>
@@ -236,8 +239,12 @@ export const GlyphEditor = () => {
           )
         })}
         <div style={{ flex: 1, minWidth: 16, display: 'flex', alignItems: 'center', overflow: 'hidden' }} className="context-line">
-          <FontDefs font={font} text={ctx} />
-          <TextLine font={font} text={ctx} size={40} missing="hide" />
+          {ctxReady ? (
+            <>
+              <FontDefs font={font} text={ctx} />
+              <TextLine font={font} text={ctx} size={40} missing="hide" />
+            </>
+          ) : <span className="skel" aria-busy="true" style={{ display: 'inline-block', width: '50%', height: 28 }} />}
         </div>
       </div>
     </>

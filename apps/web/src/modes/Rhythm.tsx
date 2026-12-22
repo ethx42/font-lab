@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { useFont } from '../lib/hooks'
-import { layoutLine, drawnChars, glyphDef } from '../lib/engine'
+import { layoutLine, drawnChars, glyphDef, type FontView } from '../lib/engine'
 import { spacingStrings } from '../lib/texts'
+import { useWarmFirst } from '../lib/warm'
 import { FontDefs, TextLine, gid, useWidth } from '../components/EngineText'
 import { orderedGlyphs } from '../lib/nav'
 
@@ -14,6 +15,32 @@ const same = (a: Target | null, b: Target) => !!a && a.kind === b.kind && (a.kin
 const tok = (n: string, library: Project['library']) => {
   const u = glyphDef(n, library)?.unicode
   return u != null ? String.fromCodePoint(u) : `/${n} `
+}
+
+/** Characters with ink. When most glyphs still have to be built (page load in this mode, another weight) they are looked up in 8 ms
+ * slices, the last set standing in meanwhile: building them all in the render was one 0.5 s task on espina. */
+const useDrawnChars = (font: FontView) => {
+  const cheap = useMemo(() => font.names.filter((n) => !font.built(n)).length <= 8, [font])
+  const [found, setFound] = useState<{ font: FontView; chars: string[] } | null>(null)
+  const last = useRef<string[]>([])
+  const chars = cheap ? drawnChars(font) : found?.font === font ? found.chars : null
+  useEffect(() => {
+    if (chars) last.current = chars
+  })
+  useEffect(() => {
+    if (cheap) return
+    let i = 0
+    let t: ReturnType<typeof setTimeout>
+    const step = () => {
+      const t0 = performance.now()
+      while (i < font.names.length && performance.now() - t0 < 8) font.glyph(font.names[i++])
+      if (i < font.names.length) t = setTimeout(step)
+      else setFound({ font, chars: drawnChars(font) })
+    }
+    t = setTimeout(step)
+    return () => clearTimeout(t)
+  }, [font, cheap])
+  return chars ?? last.current
 }
 
 export const Rhythm = () => {
@@ -33,7 +60,9 @@ export const Rhythm = () => {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => setActive({ kind: 'lsb', name: glyph }), [glyph])
 
-  const { items, width } = layoutLine(font, text, { kerning: true, missing: 'box' })
+  // the first render waits for a worker to build these glyphs (with the control lines' H O n o): ~65 ms of espina's load in this mode
+  const ready = useWarmFirst(font, `${text} HOno`)
+  const { items, width } = ready ? layoutLine(font, text, { kerning: true, missing: 'box' }) : { items: [], width: 0 }
   const { asc, desc } = font.metrics
   const pad = 40
   const [lineRef, cw] = useWidth<HTMLDivElement>()
@@ -97,7 +126,7 @@ export const Rhythm = () => {
     endGesture(useStore.getState().lastLabel || 'Espaciado')
   }
 
-  const chars = drawnChars(font)
+  const chars = useDrawnChars(font)
   const controls = spacingStrings(chars).slice(0, 2)
   const fs = 11 / s
   const row1 = -desc + fs * 1.5, row2 = -desc + fs * 3.2
@@ -114,9 +143,10 @@ export const Rhythm = () => {
         </label>
       </div>
       <div className="rhythm rh" tabIndex={0} ref={root} onKeyDown={onKey} aria-label="Espaciado y kerning. Tab cambia de objetivo, flechas ajustan.">
-        <FontDefs font={font} text={text + controls.map((c) => c.text).join(' ')} />
+        {ready && <FontDefs font={font} text={text + controls.map((c) => c.text).join(' ')} />}
         <div className="rh-line" ref={lineRef}>
-          <svg width={(width + pad * 2) * s} height={H * s} viewBox={`${-pad} ${-asc - pad} ${width + pad * 2} ${H}`} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          {!ready && <span className="skel" aria-busy="true" style={{ display: 'block', width: '60%', height: ((asc - desc) * size) / 1000 }} />}
+          {ready && <svg width={(width + pad * 2) * s} height={H * s} viewBox={`${-pad} ${-asc - pad} ${width + pad * 2} ${H}`} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
             {items.map((it, i) => {
               if (it.name === 'space') return null
               const rg = font.glyph(it.name)
@@ -147,7 +177,7 @@ export const Rhythm = () => {
                 </g>
               )
             })}
-          </svg>
+          </svg>}
         </div>
         <p className="muted" style={{ margin: '12px 0 28px' }}>
           {active?.kind === 'kern'
@@ -156,7 +186,7 @@ export const Rhythm = () => {
               ? `${active.name}: ${active.kind === 'lsb' ? 'margen izquierdo' : 'margen derecho'} Δ ${valueOf(active)} sobre el espaciado paramétrico. Afecta a todos los masters.`
               : 'Haz clic en un margen o en el hueco entre dos glifos.'}
         </p>
-        {controls.map((c) => (
+        {ready && controls.map((c) => (
           <div key={c.label} className="spec-row" style={{ marginBottom: 8 }}>
             <span className="spec-cap">{c.label}</span>
             <div className="spec-line"><TextLine font={font} text={c.text} size={36} missing="hide" /></div>

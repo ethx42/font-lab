@@ -10,6 +10,11 @@ Bun 1.3 workspaces (isolated linker: deps live in `apps/*/node_modules`), TypeSc
 - `c.body()` wants `Uint8Array<ArrayBuffer>` (wrap resvg's Buffer in `new Uint8Array`).
 - Bun.serve `idleTimeout` default 10 s, max 255, `0` disables; per request `server.timeout(req, 0)` (used for SSE, release, QA).
 
+## apps/web — React 19.3, Zustand 5, Vite 8 (verified 2026-12-21, perf-pestanas)
+- Zustand reads through `useSyncExternalStore`: a store update is always rendered as a blocking update, even inside `startTransition` (react.dev, useSyncExternalStore caveats). To keep a heavy subtree off the input path, read the store value through `useDeferredValue` (the canvas does this for `mode`); the background render is time-sliced but a single component's render stays atomic.
+- Anything that costs more than a few ms per component (whole-font builds, organic glyphs ≈ 8 ms each, lettering compose) goes to a module worker: `new Worker(new URL('./x.worker.ts', import.meta.url), { type: 'module' })` (font.worker, lettering.worker, criadero.worker). Results land in content-keyed caches so later renders stay synchronous.
+- Measure tab switches in dev mode (what the designer runs): React dev builds fill `fiber.actualDuration` when a DevTools hook exists before React loads.
+
 ## @anthropic-ai/sdk 1.23.0 (in-app agent)
 - Manual streaming loop on `client.beta.messages.stream(...).finalMessage()`; model `claude-opus-5-5` (env `FONTLAB_MODEL`).
 - Opus 5.5: `thinking: {type: 'adaptive', display: 'summarized'}`, set `output_config.effort` explicitly (default is medium), forced `tool_choice` 400s, `fallbacks: 'default'` + beta `server-side-fallback-2026-07-01`, top-level `cache_control: {type: 'ephemeral'}`.

@@ -36,6 +36,8 @@ const adopt = (p: Project) => {
     location: { ...dm.location, ...(urlState.project === project.id ? Object.fromEntries(project.axes.filter((a) => urlState.location?.[a.tag] !== undefined).map((a) => [a.tag, urlState.location![a.tag]])) : {}) },
     target: dm.id,
     glyph: urlState.glyph && project ? urlState.glyph : S.getState().glyph,
+    // a preview belongs to the project it was opened in
+    previewProposal: null,
   })
   S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
   // the offline placeholder must not become the project to reopen

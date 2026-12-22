@@ -1,5 +1,5 @@
-import { useEffect, lazy, Suspense } from 'react'
-import { useStore, MODES } from './lib/store'
+import { useEffect, lazy, memo, Suspense, useDeferredValue } from 'react'
+import { useStore, MODES, type Mode } from './lib/store'
 import { boot, startPersistence, applyUrlToStore, saveNow } from './lib/persistence'
 import { startPreview } from './lib/preview'
 import { TopBar } from './components/TopBar'
@@ -54,13 +54,29 @@ const useGlobalKeys = () =>
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+const ModeView = memo(function ModeView({ mode }: { mode: Mode }) {
+  if (mode === 'tester') return <Tester />
+  if (mode === 'glyphs') return <GlyphsGrid />
+  if (mode === 'glyph') return <GlyphEditor />
+  if (mode === 'rhythm') return <Rhythm />
+  if (mode === 'variations') return <Variations />
+  if (mode === 'lettering') return <Lettering />
+  return (
+    <Suspense fallback={<div className="stage-pad"><div className="skel" style={{ height: 120 }} /></div>}>
+      <Release />
+    </Suspense>
+  )
+})
+
 const Canvas = () => {
-  const mode = useStore((s) => s.mode)
+  const live = useStore((s) => s.mode)
+  // the mode bar answers at once; the new mode renders in the background (interruptible) while the old one stays up
+  const mode = useDeferredValue(live)
   const pid = useStore((s) => s.previewProposal)
   const prop = useStore((s) => s.proposals.find((p) => p.id === s.previewProposal))
   const readOnly = useStore((s) => s.readOnly)
   return (
-    <main className="canvas" aria-label="Lienzo">
+    <main className="canvas" aria-label="Lienzo" aria-busy={mode !== live}>
       <ModeBar />
       {pid && (
         <div className="proposal-flag" role="status">
@@ -69,17 +85,7 @@ const Canvas = () => {
           <button className="btn sm ai" disabled={readOnly} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void acceptProposal(pid)}>Aceptar</button>
         </div>
       )}
-      {mode === 'tester' && <Tester />}
-      {mode === 'glyphs' && <GlyphsGrid />}
-      {mode === 'glyph' && <GlyphEditor />}
-      {mode === 'rhythm' && <Rhythm />}
-      {mode === 'variations' && <Variations />}
-      {mode === 'lettering' && <Lettering />}
-      {mode === 'release' && (
-        <Suspense fallback={<div className="stage-pad"><div className="skel" style={{ height: 120 }} /></div>}>
-          <Release />
-        </Suspense>
-      )}
+      <ModeView mode={mode} />
     </main>
   )
 }

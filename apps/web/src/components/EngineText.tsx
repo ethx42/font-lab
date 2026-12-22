@@ -1,11 +1,14 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { glyphNamesIn, layoutLine, layoutParagraph, type FontView, type Missing } from '../lib/engine'
+import { useWarm } from '../lib/warm'
 
 export const gid = (fontId: string, name: string) => `${fontId}-${name.replace(/[^A-Za-z0-9_-]/g, (c) => `_${c.charCodeAt(0)}`)}`
 
-/** Shared glyph paths for every <use> in a view: params change → only these paths update. */
-export const FontDefs = memo(function FontDefs({ font, text }: { font: FontView; text: string }) {
-  const names = useMemo(() => glyphNamesIn(font, text), [font, text])
+/** Shared glyph paths for every <use> in a view: params change → only these paths update. `offThread`: the glyphs are built in a
+ * worker first (pair it with the TextLine that uses them). */
+export const FontDefs = memo(function FontDefs({ font, text, offThread = false }: { font: FontView; text: string; offThread?: boolean }) {
+  const ready = useWarm(font, text, offThread)
+  const names = useMemo(() => (ready ? glyphNamesIn(font, text) : []), [font, text, ready])
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
@@ -32,12 +35,16 @@ const Run = ({ font, items, missingH }: { font: FontView; items: ReturnType<type
   </>
 )
 
+/** `offThread`: a skeleton of the line's height until a worker has built its glyphs (and kerning), never a main-thread build. */
 export const TextLine = memo(function TextLine({
-  font, text, size, tracking = 0, kerning = true, missing = 'box', inlineDefs = false, label,
-}: { font: FontView; text: string; size: number; inlineDefs?: boolean; label?: string } & TextOpts) {
-  const { items, width } = useMemo(() => layoutLine(font, text, { tracking, kerning, missing }), [font, text, tracking, kerning, missing])
+  font, text, size, tracking = 0, kerning = true, missing = 'box', inlineDefs = false, label, offThread = false,
+}: { font: FontView; text: string; size: number; inlineDefs?: boolean; label?: string; offThread?: boolean } & TextOpts) {
+  const ready = useWarm(font, text, offThread)
+  const line = useMemo(() => (ready ? layoutLine(font, text, { tracking, kerning, missing }) : null), [ready, font, text, tracking, kerning, missing])
   const { asc, desc, cap } = font.metrics
   const h = asc - desc
+  if (!line) return <span className="skel" role="img" aria-label={label ?? text} aria-busy="true" style={{ display: 'inline-block', width: (Math.max(1, [...text].length) * size) / 2, height: (h * size) / 1000 }} />
+  const { items, width } = line
   const w = Math.max(width, 1)
   return (
     <svg className="engine-text" role="img" aria-label={label ?? text} width={(w * size) / 1000} height={(h * size) / 1000} viewBox={`0 0 ${w} ${h}`} fill="currentColor">
