@@ -185,9 +185,9 @@ test('edits made while a save is in flight go out right after it, but never mid-
 })
 
 test('a render names every character it left out, once, spaces aside', () => {
-  const comp = newComposition('p', 'araña 2026', { source: { kind: 'liquid' } })
+  const comp = newComposition('p', 'ara@ #ß#', { source: { kind: 'liquid' } })
   const { letters } = compose(comp, liquidSource(), { fast: true })
-  expect(missingChars({ chars: shownChars(comp), letters })).toEqual(['ñ', '2', '0', '6'])
+  expect(missingChars({ chars: shownChars(comp), letters })).toEqual(['@', '#', 'ß'])
   expect(missingChars({ chars: ['a', ' '], letters: letters.slice(0, 1) })).toEqual([])
 })
 

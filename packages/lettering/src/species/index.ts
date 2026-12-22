@@ -53,7 +53,13 @@ const liquidSection: Section = {
   defaults: (c) => liquidDefaults(liquidStyle(c.liquid)),
   write: (c, patch) => ({ ...c, liquid: { ...liquidStyle(c.liquid), ...patch } }),
   presets: LIQUID_PRESETS,
-  upgrade: (c) => (liquidStyle(c.liquid).edition === 2 ? null : { label: 'Primera edición', hint: 'Esta pieza conserva las letras con las que se hizo. En ella Ritmo solo cambia las alturas.', patch: { edition: 2 } }),
+  upgrade: (c) => {
+    const { edition } = liquidStyle(c.liquid)
+    if (edition === 3) return null
+    return edition === 2
+      ? { label: 'Segunda edición', hint: 'Las mismas letras a–z, sin eñe, tildes, cifras ni signos. Pasar a la nueva solo añade esos caracteres.', patch: { edition: 3 } }
+      : { label: 'Primera edición', hint: 'Esta pieza conserva las letras con las que se hizo. En ella Ritmo solo cambia las alturas.', patch: { edition: 3 } }
+  },
   caption: { read: (c) => liquidStyle(c.liquid).caption, fresh: () => LiquidCaptionSchema.parse({}) },
 }
 
@@ -88,7 +94,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     breeding: organicBreeding,
   },
   liquid: {
-    label: 'Líquida (a–z)',
+    label: 'Líquida',
     section: liquidSection,
     needs: (c) => ((caption) => (caption ? [{ project: caption.font }] : []))(liquidStyle(c.liquid).caption),
     source: (_, [caption]) => liquidSource(caption ?? undefined),

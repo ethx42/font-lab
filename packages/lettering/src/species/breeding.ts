@@ -78,7 +78,7 @@ const LEVEL_TIPS = Object.fromEntries((['menos', 'media', 'mas'] as const).map((
 export const liquidBreeding = (comp: Composition): Breeding<LiquidGenome> | string => {
   const st = liquidStyle(comp.liquid), chars = shownChars(comp)
   const locks = chars.flatMap((ch, i) => (liquidVariants(ch, st) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : []))
-  if (!locks.length) return `Líquida no dibuja ninguna letra de «${comp.text}» (solo a–z): no hay nada que criar.`
+  if (!locks.length) return `Líquida no dibuja ninguna letra de «${comp.text}»: no hay nada que criar.`
   const placed = placedOf(comp)
   const style = Object.fromEntries(Object.entries(st).filter(([k]) => !(KNOBS as readonly string[]).includes(k)))
   return {
@@ -89,7 +89,7 @@ export const liquidBreeding = (comp: Composition): Breeding<LiquidGenome> | stri
     carried: { ...bare(comp), seed: 0, liquid: { ...style, edition: st.edition ?? 1 }, letters: placed },
     levels: LEVEL_TIPS,
     locks,
-    notes: st.edition === 2 ? [] : [{ text: 'Pieza de la primera edición: aquí Ritmo solo cambia alturas y las crías varían menos. «Pasar a la nueva», en el inspector, la lleva a las letras y el ritmo actuales (cambia su aspecto; se puede deshacer).', warn: true }],
+    notes: st.edition ? [] : [{ text: 'Pieza de la primera edición: aquí Ritmo solo cambia alturas y las crías varían menos. «Pasar a la nueva», en el inspector, la lleva a las letras y el ritmo actuales (cambia su aspecto; se puede deshacer).', warn: true }],
     patch: liquidPatch,
     proposal: liquidProposal,
   }

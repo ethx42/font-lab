@@ -210,4 +210,20 @@ describe('liquid species', () => {
     }
     expect([liquidVariants('T', {}), liquidVariants('t', { edition: 2 }), liquidVariants('7', { edition: 2 })]).toEqual([1, 2, 0])
   })
+
+  test('edition 3 adds Spanish, figures and signs and leaves a–z exactly as edition 2 draws them', () => {
+    const three = liquidStyle({ ...LIQUID_START, edition: 3 }), two = liquidStyle({ ...LIQUID_START, edition: 2 })
+    for (const text of ['abcdefghijklm', 'nopqrstuvwxyz', 'hola lab']) expect(layoutWord(chars(text), 5, three)).toEqual(layoutWord(chars(text), 5, two))
+    const added = [...'áéíóúüñÁÉÍÓÚÜÑ0123456789¿?¡!.,:;…-–—()/«»“”‘’"\'+=*%&']
+    expect(layoutWord(chars(added.join('')), 5, three).missing).toEqual([])
+    expect(layoutWord(chars(added.join('')), 5, two).missing).toEqual(added)
+    for (const ch of added) for (const l of layoutWord(chars(ch), 5, three).letters) for (const s of l.spines) for (const p of s.pts) expect(Number.isFinite(p.x) && Number.isFinite(p.y), ch).toBe(true)
+  })
+
+  test('í keeps its body and loses the flame; signs keep one size whatever the rhythm', () => {
+    const [i] = layoutWord(chars('i'), 5, LIQUID_START).letters, [acute] = layoutWord(chars('í'), 5, LIQUID_START).letters
+    expect(acute.spines.length).toBeLessThanOrEqual(i.spines.length)
+    const wild = layoutWord(chars('a:b:c:'), 5, liquidStyle({ ...LIQUID_START, rhythm: 2 })).letters.filter((l) => l.char === ':')
+    expect(new Set(wild.map((l) => l.sy)).size).toBe(1)
+  })
 })
