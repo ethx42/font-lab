@@ -376,3 +376,14 @@ describe('feature code', () => {
     expect((await lab.releaser.release(p)).files.length).toBeGreaterThan(0)
   }, 120_000)
 })
+
+test('a skeleton for a letter with deltas of its own comes out where it was drawn, and get_outline reads it with them', async () => {
+  const p = STARTS.find((s) => s.id === 'romana')!.make('esqueleto', 'E'), middles = (q: Project) => drawn(q, 'H').contours.map((c) => { const xs = c.map((s) => s.p0.x); return [Math.min(...xs), Math.max(...xs)] })
+  await lab.store.create('E', 'esqueleto', () => p)
+  // the bar is the one stroke of a book H; the stems are outlines
+  const { data } = await tool('get_outline', { glyph: 'H' }, 'esqueleto'), ends = data.strokes[0].d.match(/-?[\d.]+/g)!.map(Number), [bar] = middles(p)
+  expect(Math.abs(ends[2] - ends[0])).toBeCloseTo(bar[1] - bar[0], 0)
+  const { data: made } = await tool('draw_glyph', { glyph: 'H', strokes: [{ d: 'M90 0L90 652' }, { d: 'M590 0L590 652' }] }, 'esqueleto')
+  const [l, r] = middles(applyPatch(p, (await proposals('esqueleto')).find((x) => x.id === made.proposalId)!.patch)).map(([a, b]) => (a + b) / 2)
+  expect(r - l).toBeCloseTo(500, 0)
+})

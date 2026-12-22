@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { bounds, buildWithParams, defaultMaster, glyphDefs, isLibrary, italicOf, masterParams, owedChars, paramApplies, paramsAt, signature, type Params } from '@lab/engine'
+import { applyCompletion, bounds, buildWithParams, completeFrom, defaultMaster, glyphDefs, isLibrary, italicOf, masterParams, outlineOf, owedChars, paramApplies, paramsAt, signature, type Params } from '@lab/engine'
 import { STARTS } from './starts'
 
 test('every starting point is a family a release would take: known library, no owed character, a master at the default', () => {
@@ -23,7 +23,7 @@ test('no two starting points draw the same letters, and none sets a knob its lib
   expect(new Set(drawn).size).toBe(STARTS.length)
 })
 
-test('the H of the book romans stays as wide as a book asks, at every weight and in the italic, with open counters', () => {
+test('the H of the book romans stays as wide as a book asks, at every weight and in the italic; the counter of the upright stays open', () => {
   for (const id of ['romana', 'didona']) {
     const p = STARTS.find((s) => s.id === id)!.make('x', 'X')
     for (const [q, kind] of [[p, 'roman'], [italicOf(p), 'italic']] as const) {
@@ -44,4 +44,14 @@ test('the H of the book romans stays as wide as a book asks, at every weight and
       expect(new Set(drawn.map((g) => signature(g.contours))).size).toBe(1)
     }
   }
+})
+
+test('the narrower H of the start still follows drawn capitals when the alphabet is completed, once', () => {
+  const p = STARTS.find((s) => s.id === 'romana')!.make('x', 'X'), heavy = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, weight: m.params.weight * 1.7, width: m.params.width * 0.7 } })) }
+  const drawn = (n: string) => [n, { drawing: outlineOf(n < 'a' ? heavy : p, n) }]
+  const q = { ...p, glyphEdits: { ...p.glyphEdits, ...Object.fromEntries(['n', 'o', 'a', 'O', 'E', 'D'].map(drawn)) } }
+  const done = applyCompletion(q, completeFrom(q)), H = done.glyphEdits.H.paramDeltas!, N = done.glyphEdits.N.paramDeltas!
+  expect(N.weight).toBeGreaterThan(20)
+  expect(H).toEqual({ ...N, width: -0.05 })
+  expect(applyCompletion(done, completeFrom(done)).glyphEdits.H.paramDeltas).toEqual(H)
 })

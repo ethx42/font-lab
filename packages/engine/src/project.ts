@@ -235,7 +235,7 @@ const knobsAt = (p: Project, location: Record<string, number>): Params => {
   return out
 }
 
-const applyDeltas = (p: Params, d?: GlyphEdit['paramDeltas']): Params => {
+export const applyDeltas = (p: Params, d?: GlyphEdit['paramDeltas']): Params => {
   if (!d) return p
   const out = { ...p }
   for (const [k, v] of Object.entries(d)) out[k as NumericParam] = (out[k as NumericParam] as number) + (v ?? 0)

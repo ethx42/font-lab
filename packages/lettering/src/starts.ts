@@ -28,7 +28,7 @@ const roman = (patch: Partial<Params>, thin: Partial<Params>, heavy: Partial<Par
   return {
     ...p, axes: p.axes.map((a) => ({ ...a, max: 700 })), instances: p.instances.filter((i) => i.weightClass <= 700),
     masters: p.masters.map((m) => (m.id === 'bold' ? { ...m, location: { wght: 700 } } : m)),
-    glyphEdits: { H: { paramDeltas: { width: -narrowH }, note: 'Más estrecha: sus dos astas gruesas la ensanchan frente a la O.' } },
+    glyphEdits: { H: { paramDeltas: { width: -narrowH }, note: 'De partida, más estrecha: sus dos astas gruesas la ensanchan frente a la O.' } },
   }
 }
 
