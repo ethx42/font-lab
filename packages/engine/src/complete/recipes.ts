@@ -1,4 +1,4 @@
-import { type Contour, type Pt, clamp, cross, pt, rad } from '../geometry'
+import { type Contour, type Pt, clamp, cross, lerp, pt, rad } from '../geometry'
 import { CWidth, drawUpperC, drawUpperE, drawUpperF, drawUpperG, drawUpperL, drawUpperQ, drawUpperT } from '../glyphs/upper'
 import { drawE as drawLowerE } from '../glyphs/control'
 import { bWidth, drawC, drawI, drawR } from '../glyphs/lower'
@@ -6,13 +6,13 @@ import { OWidth, bowlFit, endOut, inkBox, nWidth, oWidth, serifT, startOut } fro
 import type { Drawn } from '../glyphs/types'
 import type { Ctx } from '../params'
 import { type Stroke, expandStroke } from '../stroke'
-import { type Cut, bend, box, capOf, close, crossings, placeOf, sameCut, shift, slice, turn, warp } from './cut'
+import { type Cut, bend, box, capOf, close, crossings, headingOf, placeOf, sameCut, shift, slice, turn, warp } from './cut'
 import type { Letter } from './measure'
-import { type Ring, type Split, ringSides } from './parts'
+import type { Ring, Split } from './parts'
 import { inkOf, row } from './scan'
 
 /** One master's parts and knobs (upright: slant comes back at the end). */
-export type Kit = { c: Ctx; C: Ctx; n?: Split; H?: Split; o?: Ring; O?: Ring; seen: Record<string, Letter>; sides: (name: string) => { lsb: number; rsb: number } }
+export type Kit = { c: Ctx; C: Ctx; /** x-height as drawn */ xh: number; n?: Split; /** the split came from an h: its stem is already an ascender */ tall?: boolean; H?: Split; o?: Ring; O?: Ring; seen: Record<string, Letter>; sides: (name: string) => { lsb: number; rsb: number } }
 export type Recipe = { from: ('n' | 'H' | 'o' | 'O')[]; why: string; make: (ks: Kit[], home: number) => Letter[] | string }
 
 const each = (f: (k: Kit) => Letter): Recipe['make'] => (ks) => ks.map(f)
@@ -32,8 +32,8 @@ const dress = (s: Split, name: string, c: Ctx): Contour[] => {
 /** Lifts the top of the stem (or lowers its foot) and lets the middle stretch. */
 const lift = (cs: Contour[], h: number, up: number, down = 0) =>
   bend(cs, (p) => { const t = clamp((p.y / h - 0.3) / 0.35, 0, 1), s = t * t * (3 - 2 * t); return pt(p.x, p.y + up * s + down * (1 - s)) })
-/** From n, h or both: the height the lowercase stem takes, seen from the one it was drawn with. */
-const toAsc = (k: Kit) => k.c.asc - k.n!.top, toX = (k: Kit) => k.c.xh - k.n!.top
+/** What the lowercase stem grows or shrinks from the letter it was drawn in. */
+const toAsc = (k: Kit) => (k.tall ? 0 : k.c.asc - k.c.xh), toX = (k: Kit) => (k.tall ? k.c.xh - k.c.asc : 0)
 
 // ---- n ----
 
@@ -49,7 +49,7 @@ const m: Recipe['make'] = each((k) => {
 const h: Recipe['make'] = each((k) => ({ contours: [...lift(k.n!.stem, k.n!.top, toAsc(k)), ...k.n!.rest], advance: k.n!.advance }))
 const n: Recipe['make'] = each((k) => ({ contours: [...lift(k.n!.stem, k.n!.top, toX(k)), ...k.n!.rest], advance: k.n!.advance }))
 const u: Recipe['make'] = each((k) => {
-  const { c, n } = k, s = n!, X = s.xl + s.gr, base = lift(s.stem, s.top, toX(k)), top = c.xh
+  const { c, n } = k, s = n!, X = s.xl + s.gr, base = lift(s.stem, s.top, toX(k)), top = k.xh
   if (!slabbed(c)) return { contours: turn([...base, ...s.rest], X / 2, top / 2), advance: s.advance }
   // with serifs the turned leg loses its foot and takes the head of the stem; the right stem stands on half a foot
   const leg = warp(s.rest, (p) => (p.x > (s.xr + s.gl) / 2 && p.y < top * 0.3 ? pt(clamp(p.x, s.gl, s.gr), Math.max(p.y, top * 0.2)) : p))
@@ -76,23 +76,26 @@ const cutAngle = (s: Stroke, which: 'start' | 'end') => {
 }
 
 const r: Recipe['make'] = (ks, home) => {
-  const plan = ks.map((k) => {
-    const s = k.n!, [, arm] = drawR(k.c).strokes, tip = arm.nodes[arm.nodes.length - 1].p, lib = { xr: k.c.V, gl: nWidth(k.c) - k.c.V }
-    const x = s.xr + ((tip.x - lib.xr) / (lib.gl - lib.xr)) * (s.gl - s.xr), span = row(inkOf(s.rest.map((c) => c.map((g) => (g.kind === 'L' ? { kind: 'L', p0: pt(g.p0.y, g.p0.x), p1: pt(g.p1.y, g.p1.x) } : { kind: 'C', p0: pt(g.p0.y, g.p0.x), c1: pt(g.c1.y, g.c1.x), c2: pt(g.c2.y, g.c2.x), p1: pt(g.p1.y, g.p1.x) })))), x).at(-1)
-    return span && { at: pt(x, (span[0] + span[1]) / 2), angle: cutAngle(arm, 'end'), thick: span[1] - span[0] }
+  const J = ks.map((k) => k.n!.rest[0])
+  const plan = ks.map((k, z) => {
+    const s = k.n!, arm = drawR(k.c).strokes[1], tip = arm.nodes[arm.nodes.length - 1].p.x, x = s.xr + ((tip - k.c.V) / (nWidth(k.c) - 2 * k.c.V)) * (s.gl - s.xr)
+    const [o, i] = crossings(J[z], (p) => p.x - x).filter((q) => placeOf(J[z], q).y > k.xh * 0.5).sort((u, v) => placeOf(J[z], v).y - placeOf(J[z], u).y)
+    if (!o || !i) return null
+    const O = placeOf(J[z], o), I = placeOf(J[z], i), a = headingOf(J[z], o), b = headingOf(J[z], i), d = pt(a.x - b.x, a.y - b.y), square = (Math.atan2(d.y, d.x) * 180) / Math.PI + 90
+    return { at: pt(x, (O.y + I.y) / 2), half: (O.y - I.y) / 2, angle: k.c.p.terminal === 'round' ? square : lerp(square, 90, k.c.p.terminalCut) }
   })
   if (plan.some((q) => !q)) return 'el hombro no llega a donde termina la r'
-  const J = ks.map((k) => k.n!.rest[0]), find = (z: number, up: 1 | -1) => { const q = plan[z]!, mid = pt(q.at.x, q.at.y + (up * q.thick) / 2); return nearestCut(J[z], across(q.at, q.angle), mid) }
-  const a = find(home, 1), b = find(home, -1)
+  if (plan.some((q, z) => q!.half * 2 < ks[z].c.V * 0.22)) return 'el arco arranca demasiado fino para terminar una r'
+  const line = (z: number) => across(plan[z]!.at, plan[z]!.angle), find = (up: 1 | -1) => nearestCut(J[home], line(home), pt(plan[home]!.at.x, plan[home]!.at.y + up * plan[home]!.half))
+  const a = find(1), b = find(-1)
   if (!a || !b || a.seg === b.seg) return 'el hombro no se deja cortar'
   const out: Letter[] = []
   for (const [z, k] of ks.entries()) {
-    const q = plan[z]!, s = k.n!, line = across(q.at, q.angle), [o, e] = z === home ? [a, b] : [sameCut(J[z], a, line, k.c.xh * 0.15), sameCut(J[z], b, line, k.c.xh * 0.15)]
-    if (!o || !e) return 'el hombro cambia de estructura entre pesos'
-    // from the start of the inner edge backwards: the arm is what is left of the arch before the leg
-    const keep = slice(J[z], e, o), cap = capOf(placeOf(J[z], o), placeOf(J[z], e), k.c.p.terminal === 'round')
-    const arm = [...keep, ...cap], stem = lift(s.stem, s.top, toX(k)), ink = inkOf([...stem, arm]).box
-    out.push({ contours: [...stem, arm], advance: ink.xMax + k.sides('r').rsb })
+    const s = k.n!, [o, i] = z === home ? [a, b] : [sameCut(J[z], a, line(z), k.c.xh * 0.12), sameCut(J[z], b, line(z), k.c.xh * 0.12)]
+    if (!o || !i) return 'el hombro cambia de estructura entre pesos'
+    // what is left of the arch before the leg, from its inner edge around the join to its outer one
+    const arm = [...slice(J[z], i, o), ...capOf(placeOf(J[z], o), placeOf(J[z], i), k.c.p.terminal === 'round')], contours = [...lift(s.stem, s.top, toX(k)), arm]
+    out.push({ contours, advance: inkOf(contours).box.xMax + k.sides('r').rsb })
   }
   return out
 }
@@ -107,14 +110,14 @@ const lean = (o: Ring, side: 1 | -1, reach: number, yo: number, yi: number, xh: 
   const edge = (side < 0 ? cx - xMin : xMax - cx), inner = side < 0 ? cx - o.in.box.xMin : o.in.box.xMax - cx
   const so = clamp(reach / Math.max(1, mean(o.out, yo)), (reach + V * 0.12) / edge, (reach + V * 0.8) / edge), si = clamp(reach / Math.max(1, mean(o.in, yi)), (reach + V * 0.02) / inner, (reach + V * 0.45) / inner)
   const half = (k: number) => (p: Pt) => (Math.sign(p.x - cx) === side ? pt(cx + (p.x - cx) * k, p.y) : p)
-  return si * inner > so * edge - V * 0.1 ? null : [...warp([o.outer], half(so)), ...warp([o.inner], half(si))]
+  return si * inner > so * edge - 4 ? null : [...warp([o.outer], half(so)), ...warp([o.inner], half(si))]
 }
 const bowled = (name: 'b' | 'd' | 'p' | 'q'): Recipe['make'] => (ks) => {
   const right = name === 'b' || name === 'p', deep = name === 'p' || name === 'q'
   const out: Letter[] = []
   for (const k of ks) {
     const { c, n, o } = k, s = n!, ring = o!, V = s.xr - s.xl, W = (ring.out.box.xMax - ring.out.box.xMin) * (bWidth(c) / oWidth(c)), half = (ring.out.box.xMax - ring.out.box.xMin) / 2
-    const bowl = lean(ring, right ? -1 : 1, W - half - V, s.yo, s.yi, c.xh, V)
+    const bowl = lean(ring, right ? -1 : 1, W - half - V, s.yo, s.yi, k.xh, V)
     if (!bowl) return 'el arranque de la n no cabe en el anillo de la o'
     const own = dress(s, name, c), stem = deep ? lift(own, s.top, toX(k), c.dsc) : lift(own, s.top, toAsc(k))
     const x0 = right ? s.xl : ring.left, dStem = right ? 0 : ring.left + W - V - s.xl, dBowl = right ? x0 + W - ring.out.box.xMax : 0
@@ -123,11 +126,13 @@ const bowled = (name: 'b' | 'd' | 'p' | 'q'): Recipe['make'] => (ks) => {
   return out
 }
 
-/** Narrows the counter of a ring to a new total width. */
+/** A ring of another width: both edges come in by the same amount, so the sides keep their weight and the curves theirs. */
 const slim = (o: Ring, W: number): Ring => {
-  const f = narrow(o.in.box.xMin, o.in.box.xMax, 1 - (o.out.box.xMax - o.out.box.xMin - W) / (o.in.box.xMax - o.in.box.xMin)), [outer] = bend([o.outer], f), [inner] = bend([o.inner], f)
+  const d = (spread(o) - W) / 2, squeeze = (k: Ring['out']) => { const m = (k.box.xMin + k.box.xMax) / 2, h = (k.box.xMax - k.box.xMin) / 2; return (p: Pt) => pt(m + ((p.x - m) * (h - d)) / h, p.y) }
+  const [outer] = warp([o.outer], squeeze(o.out)), [inner] = warp([o.inner], squeeze(o.in))
   return { ...o, outer, inner, out: inkOf([outer]), in: inkOf([inner]), ink: inkOf([outer, inner]) }
 }
+const spread = (r: Ring) => r.out.box.xMax - r.out.box.xMin
 type End = { at: Pt; angle: number; round: boolean }
 /** Opens rings between two ends given on the library's bowl, matching their place on the drawn one. */
 const open = (rings: Ring[], ends: { upper: End; lower: End }[], home: number): Contour[] | string => {
@@ -159,7 +164,6 @@ const endOn = (s: Stroke, which: 'start' | 'end', W: number, yb: number, yt: num
 }
 /** A height on the right side of a ring, cut level. */
 const level = (r: Ring, y: number): End => { const cy = (r.out.box.yMin + r.out.box.yMax) / 2, v = clamp((y - cy) / ((r.out.box.yMax + r.in.box.yMax) / 2 - cy), -0.9, 0.9); return { at: pt(Math.sqrt(1 - v * v), v), angle: 0, round: false } }
-const spread = (r: Ring) => r.out.box.xMax - r.out.box.xMin
 /** Middle of the right stroke of a ring. */
 const rightMid = (r: Ring) => (r.out.box.xMax + r.in.box.xMax) / 2, leftMid = (r: Ring) => (r.out.box.xMin + r.in.box.xMin) / 2
 
@@ -213,12 +217,18 @@ const D: Recipe['make'] = (ks, home) => {
 
 // ---- H ----
 
+/** Whether the stem is whole where an arm meets it, at its head and at its foot: a pointed end leaves a step. */
+const carries = (k: Kit, head: boolean, foot: boolean) => {
+  const s = k.H!, ink = inkOf(s.stem), V = s.xr - s.xl, t = k.C.H, full = (y: number) => row(ink, y).some(([a, b]) => a < s.xl + V * 0.12 && b > s.xr - V * 0.12)
+  return (!head || (full(s.top - t * 0.2) && full(s.top - t))) && (!foot || (full(t * 0.2) && full(t)))
+}
 /** The library's letter with the drawn stem in place of its own: arms, thickness and widths come from the knobs. */
-const graft = (name: string, draw: (c: Ctx) => Drawn, stemAt: number): Recipe['make'] => each((k) => {
+const graft = (name: string, draw: (c: Ctx) => Drawn, stemAt: number): Recipe['make'] => (ks) => ks.some((k) => !carries(k, name !== 'L', name !== 'F' && name !== 'T')) ? 'los extremos del asta no dan para apoyar un brazo' : ks.map((k) => {
   const c = k.C, s = k.H!, d = draw(c), x = d.strokes[stemAt].nodes[0].p.x, t = serifT(c)
   // the library's own serifs go with its stem
   const slabs = (q: Stroke) => { const [p, z] = q.nodes; return slabbed(c) && q.nodes.length === 2 && p.p.y === z.p.y && Math.min(p.p.x, z.p.x) < x - c.V / 2 - 1 && Math.abs(q.nodes[0].w! - t) < 0.01 && (Math.abs(p.p.y - t / 2) < 0.01 || (name !== 'T' && Math.abs(p.p.y - c.ch + t / 2) < 0.01)) }
-  const arms = strokes(d.strokes.filter((q, i) => i !== stemAt && !slabs(q)), c), own = dress(s, name, c), mid = (s.xl + s.xr) / 2
+  // the arms follow the height the H was drawn at, whatever the knob reaches
+  const arms = warp(strokes(d.strokes.filter((q, i) => i !== stemAt && !slabs(q)), c), (p) => pt(p.x, p.y + (s.top - c.ch) * clamp((p.y / c.ch - 0.2) / 0.6, 0, 1))), own = dress(s, name, c), mid = (s.xl + s.xr) / 2
   const dx = name === 'T' ? k.sides('T').lsb - inkOf([...arms, ...shift(own, x - mid)]).box.xMin : mid - x, all = [...shift(own, dx + x - mid), ...shift(arms, dx)]
   return { contours: all, advance: inkOf(all).box.xMax + k.sides(name).rsb }
 })

@@ -54,7 +54,11 @@ export const leanOf = (ls: Letters): number | undefined => {
   }
 }
 
-const stemOf = (k: Ink, a: number, b: number) => median(steps(k.box.yMin + (k.box.yMax - k.box.yMin) * a, k.box.yMin + (k.box.yMax - k.box.yMin) * b, 9).flatMap((y) => row(k, y).slice(0, 1).map(wide)))
+/** Stem thickness; a stem that flares counts with the ink of its ends, but not a serif. */
+const stemOf = (k: Ink, a: number, b: number) => {
+  const at = (lo: number) => steps(k.box.yMin + (k.box.yMax - k.box.yMin) * lo, k.box.yMin + (k.box.yMax - k.box.yMin) * b, 9).flatMap((y) => row(k, y).slice(0, 1).map(wide)), mid = median(at(a)), foot = footOf(k), all = at(0.04)
+  return foot.slab || foot.round ? mid : clamp(all.reduce((s, v) => s + v, 0) / all.length, mid, mid * 1.2)
+}
 
 type Round = { thin: number; side: number; stress: number; squareness: number }
 /** Reads a closed bowl by rays from its centre. */

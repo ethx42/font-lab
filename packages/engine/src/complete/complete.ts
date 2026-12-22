@@ -79,7 +79,8 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
   // letters as seen, set upright; each layer leans back at the end exactly as much
   const wanted = ['n', 'h', 'u', 'o', 'H', 'O', 'six', 'nine'].filter((n) => drawn.has(n)), raw = p.masters.map((m) => seenLetters(p, m, wanted)), leans = raw.map((ls, i) => leanOf(ls) ?? knobs[i].slant)
   const up = raw.map((ls, i) => straighten(ls, leans[i])), all = (n: string): Letter[] | null => (up.every((ls) => ls[n]) ? up.map((ls) => ls[n]) : null)
-  const xh = knobs.map((q) => q.xHeight), ch = knobs.map((q) => q.capHeight), slabs = knobs[0].serif === 'slab'
+  // heights as drawn: a knob may not reach that far
+  const xh = knobs.map((q, i) => fit.masters[i].read.xHeight ?? q.xHeight), ch = knobs.map((q, i) => fit.masters[i].read.capHeight ?? q.capHeight), slabs = knobs[0].serif === 'slab'
   const none = (what: string) => `falta dibujar ${what}`
   const read = <T,>(n: string, f: (per: Letter[]) => Reading<T>): Reading<T> => { const per = all(n); return per ? f(per) : none(`la ${n}`) }
   const legged = (n: string) => read<Split>(n, (per) => splitStem(per, home, xh, [0.35, 1.02]))
@@ -90,7 +91,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
 
   const kits = p.masters.map((_, i): Kit => {
     const at = <T,>(r: Reading<T>) => (typeof r === 'string' ? undefined : r[i])
-    return { c: resolve({ ...knobs[i], slant: 0 }), C: resolve({ ...plus(knobs[i], fit.caps), slant: 0 }), n: at(parts.n), H: at(parts.H), o: at(parts.o), O: at(parts.O), seen: up[i], sides: (name) => library(name, i) }
+    return { c: resolve({ ...knobs[i], slant: 0 }), C: resolve({ ...plus(knobs[i], fit.caps), slant: 0 }), n: at(parts.n), tall: nName === 'h', xh: xh[i], H: at(parts.H), o: at(parts.o), O: at(parts.O), seen: up[i], sides: (name) => library(name, i) }
   })
 
   const layered = (per: Letter[]): Drawing => {
@@ -107,7 +108,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
       const hair = Math.min(knobs[i].weight * (1 - knobs[i].contrast), 60) * 0.12, u = shapeOf(l.contours, hair), v = shapeOf(lib.contours, hair)
       if (u.inks !== v.inks || u.whites !== v.whites) return 'al unir las piezas se cierra o se parte la forma'
       if (u.frail > v.frail + 0.03) return 'al unir las piezas quedan astillas'
-      if (Math.abs(a.xMax - a.xMin - b.xMax + b.xMin) > 0.35 * (b.xMax - b.xMin) || Math.abs(a.yMax - b.yMax) > 70 || Math.abs(a.yMin - b.yMin) > 70) return 'las proporciones se alejan demasiado de la familia'
+      if (Math.abs(a.xMax - a.xMin - b.xMax + b.xMin) > Math.max(0.35 * (b.xMax - b.xMin), knobs[i].weight * 2.3) || Math.abs(a.yMax - b.yMax) > 70 || Math.abs(a.yMin - b.yMin) > 70) return 'las proporciones se alejan demasiado de la familia'
     }
     return null
   }

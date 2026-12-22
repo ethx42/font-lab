@@ -1,5 +1,5 @@
 // Completing an alphabet from a few drawn letters, judged by eye: what was drawn, what came of it, the knobs alone, and the original when there is one.
-// bun scripts/complete-proof.ts <folder outside the repo> [start|altered|file.json ...]
+// bun scripts/complete-proof.ts <folder outside the repo> [start|altered|file.json ...] [--only=letters] [--master=id] [--size=0.15] [--text=word]
 // A .json holds one object per master: { "n": { "d": "<path, y up>", "adv": 560 }, … }; every letter in it but n o H O is the truth to compare with.
 import { basename, resolve } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
@@ -8,11 +8,11 @@ import {
 } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 
-const [out, ...asked] = process.argv.slice(2)
+const args = process.argv.slice(2), [out, ...asked] = args.filter((a) => !a.startsWith('--')), opt = (k: string) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3)
 if (!out || resolve(out).startsWith(resolve(import.meta.dir, '..'))) throw new Error('give a folder outside the repo for the sheets')
 
 const KEYS = ['n', 'o', 'H', 'O']
-const LOWER = [...'nohmuribdpqlceagsftjkvwxyz'], UPPER = [...'HOILEFTDCGQUJBPRSKANMVWXYZ']
+const some = opt('only') ? new Set(opt('only')) : null, LOWER = [...'nohmuribdpqlceagsftjkvwxyz'].filter((n) => !some || some.has(n)), UPPER = [...'HOILEFTDCGQUJBPRSKANMVWXYZ'].filter((n) => !some || some.has(n))
 type Case = { id: string; drawn: Project; truth?: (name: string, i: number) => string | undefined; note?: (c: Completion) => string }
 
 /** An empty canvas with the masters of `like`, factory knobs, and the given drawings. */
@@ -39,14 +39,14 @@ const flare = (cs: Contour[]) => cs.map((c) => c.map((s): Seg => {
   return { kind: 'C', p0: s.p0, c1: { x: s.p0.x + inward, y: s.p0.y + dy * 0.3 }, c2: { x: s.p1.x + inward, y: s.p1.y - dy * 0.3 }, p1: s.p1 }
 }))
 /** Letters no knob gives, bent out of a start. */
-const ALTERED: Record<string, { from: string; f: (cs: Contour[], id: string, name: string) => Contour[] }> = {
+const ALTERED: Record<string, { from: string; f: (cs: Contour[], id: string, name: string) => Contour[]; wide?: number }> = {
   acampanada: { from: 'neutra', f: flare },
   torcida: { from: 'neutra', f: (cs, _id, name) => (name.toLowerCase() === 'o' ? points((p) => ({ x: p.x + (p.x > 260 ? (p.x - 260) * 0.12 : 0), y: p.y + (p.x - 260) * 0.09 }))(cs) : cs) },
-  espigada: { from: 'neutra', f: points((p) => ({ x: p.x * 0.72, y: p.y * 1.13 })) },
+  espigada: { from: 'neutra', f: points((p) => ({ x: p.x * 0.72, y: p.y * 1.13 })), wide: 0.72 },
 }
 const altered = (id: string): Case => {
-  const { from, f } = ALTERED[id], src = STARTS.find((s) => s.id === from)!.make(id, id)
-  return { id, drawn: canvas(src, Object.fromEntries(KEYS.map((n) => { const o = asDrawn(outlineOf(src, n)); return [n, each(o, (cs, mid) => f(cs, mid, n))] }))) }
+  const { from, f, wide = 1 } = ALTERED[id], src = STARTS.find((s) => s.id === from)!.make(id, id)
+  return { id, drawn: canvas(src, Object.fromEntries(KEYS.map((n) => { const o = asDrawn(outlineOf(src, n)); const bent = each(o, (cs, mid) => f(cs, mid, n)); return [n, { ...bent, masters: Object.fromEntries(Object.entries(bent.masters).map(([mid, l]) => [mid, { ...l, adv: Math.round(l.adv * wide) }])) }] }))) }
 }
 const fromFile = async (path: string): Promise<Case> => {
   const layers: Record<string, { d: string; adv: number }>[] = await Bun.file(path).json(), base = newProject('proof'), masters = layers.length === 3 ? base.masters : [base.masters[1]]
@@ -55,7 +55,7 @@ const fromFile = async (path: string): Promise<Case> => {
 }
 
 const esc = (s: string) => s.replace(/[&<]/g, (c) => `&#${c.charCodeAt(0)};`)
-const S = 0.13, LINE = 160
+const S = Number(opt('size') ?? 0.15), LINE = S * 1190
 const setLine = (gs: Map<string, Glyph>, text: string[], colour: (n: string) => string, y: number, x0 = 130) => {
   let x = x0 / S
   return text.map((n) => { const g = gs.get(n); if (!g) return ''; const at = x; x += g.advance; return `<path transform="translate(${at * S} ${y}) scale(${S} ${-S})" fill="${colour(n)}" d="${contoursToSvgPath(g.contours)}"/>` }).join('')
@@ -71,26 +71,27 @@ const sheet = (c: Case) => {
   text(`${c.id} · ${ms} ms · azul: dibujada, negro: partes, gris: perillas · error ${JSON.stringify(done.fit.error)}${done.fit.caps ? ` · mayúsculas ${JSON.stringify(done.fit.caps)}` : ''}`, 14, '#111')
   if (c.note) { y += 20; text(c.note(done)) }
   c.drawn.masters.forEach((m, i) => {
+    if (opt('master') && opt('master') !== m.id) return
     const only = new Set([...LOWER, ...UPPER]), a = new Map(buildMaster(full, full.masters[i], only).map((g) => [g.name, g])), b = new Map(buildMaster(knobsOnly, knobsOnly.masters[i], only).map((g) => [g.name, g]))
     const real = c.truth && new Map([...only].flatMap((n) => { const d = c.truth!(n, i), g = d && pathContours(d), box = g && bounds(g); return g && box ? [[n, { contours: g, advance: a.get(n)?.advance ?? 600 } as Glyph]] : [] }))
-    for (const set of [LOWER, UPPER]) for (const [label, gs, paint] of [['completa', a, ink], ['perillas', b, (n: string) => (c.drawn.glyphEdits[n] ? '#1452cc' : '#b5764a')], ...(real ? [['original', real, () => '#3a8a5a'] as const] : [])] as const) {
+    for (const set of [LOWER, UPPER].filter((l) => l.length)) for (const [label, gs, paint] of [['completa', a, ink], ['perillas', b, (n: string) => (c.drawn.glyphEdits[n] ? '#1452cc' : '#b5764a')], ...(real ? [['original', real, () => '#3a8a5a'] as const] : [])] as const) {
       y += LINE
       text(`${m.id} ${label}`)
       rows.push(setLine(gs as Map<string, Glyph>, set, paint as (n: string) => string, y))
     }
     y += LINE
     text(`${m.id} texto`)
-    rows.push(setLine(a, [...'hamburbolnumeroHOLLOWdepuebloquimeroFIDELITECODGQ'], () => '#111', y))
+    rows.push(setLine(a, [...(opt('text') ?? 'hamburbolnumeroHOLLOWdepuebloquimeroFIDELITECODGQ')], () => '#111', y))
   })
   y += 70
   const why = done.letters.filter((l) => l.name.length === 1 && l.how === 'perillas' && !l.why.startsWith('no comparte')).map((l) => `${l.name}: ${l.why}`)
   for (const w of why) { text(w); y += 17 }
-  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2050" height="${y + 20}"><rect width="100%" height="100%" fill="#fff"/>${rows.join('')}</svg>`, ms, done }
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="${y + 20}"><rect width="100%" height="100%" fill="#fff"/>${rows.join('')}</svg>`, ms, done }
 }
 
 const known = ['neutra', 'humanista', 'egipcia', 'condensada', 'redonda', 'fractura']
 for (const id of asked.length ? asked : [...known, ...Object.keys(ALTERED)]) {
-  const c = id.endsWith('.json') ? await fromFile(id) : ALTERED[id] ? altered(id) : fromStart(id), { svg, ms, done } = sheet(c), file = `${out}/${c.id}.png`
+  const c = id.endsWith('.json') ? await fromFile(id) : ALTERED[id] ? altered(id) : fromStart(id), { svg, ms, done } = sheet(c), file = `${out}/${c.id}${opt('tag') ?? ''}.png`
   await Bun.write(file, new Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng())
   console.log(file, `${ms} ms`, done.letters.filter((l) => l.how === 'partes').map((l) => l.name).join(' '), '| perillas:', done.letters.filter((l) => l.name.length === 1 && l.how === 'perillas' && !l.why.startsWith('no comparte')).map((l) => `${l.name} (${l.why})`).join('; ') || '—')
 }

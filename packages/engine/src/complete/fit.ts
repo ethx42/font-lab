@@ -164,7 +164,7 @@ const OWN_TO_CAPS: NumericParam[] = ['width', 'weight', 'contrast', 'squareness'
 /** A difference may leave the range of the knob it is added to. */
 const ROOM: Partial<Record<keyof Params, Pick<Range, 'min' | 'max'>>> = { width: { min: 0.4, max: 1.8 }, weight: { min: 20, max: 260 } }
 /** How much a direct measure is trusted over a closer overall picture. */
-const TRUST: Partial<Record<keyof Params, number>> = { weight: 5, xHeight: 5, capHeight: 5, contrast: 2, overshoot: 2, stress: 2, squareness: 2 }
+const TRUST: Partial<Record<keyof Params, number>> = { weight: 5, xHeight: 5, capHeight: 5, contrast: 2, overshoot: 2, stress: 2, squareness: 4, roundComp: 4 }
 
 /** Measure the drawn letters of every master and turn the knobs until the library's own come as close as they can. */
 export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
@@ -178,7 +178,8 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   // the sans draws stems and flat heights exactly as its knobs say: where they were measured there is nothing to search
   const straight = (['xHeight', 'capHeight', 'weight'] as const).filter((k) => lib === 'sans' && letters.some((n) => (k === 'capHeight' ? 'HIEFLT' : k === 'xHeight' ? 'nmrpui' : 'nmrpuihlbdkHIEFLT').includes(n)))
   const specsFor = (q: Params) => PARAM_SPECS.filter((s): s is Range => s.interpolable && s.key !== 'slant' && s.key !== 'spacing' && paramApplies(lib, q, s.key))
-  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight'))
+  // past 1.1 the library's bowls come to a point at their sides
+  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight')).map((s) => (s.key === 'roundComp' ? { ...s, max: 1.1 } : s))
 
   const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = free(specsFor(start)), stem = known.get(m.id)!.read.stem ?? known.get(m.id)!.read.capStem) => {
     const settle: Settle = (q) => (straight.includes('weight') && stem ? { ...q, weight: clamp(weightFor(stem, q), ...(specs.some((s) => s.max === ROOM.width!.max) ? [20, 260] : [30, 190]) as [number, number]) } : q)
