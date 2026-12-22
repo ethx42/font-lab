@@ -1,7 +1,8 @@
 /**
  * Allow-list validator for the SVG this package emits (defence in depth: the model holds no markup, but every SVG
  * that leaves the server passes here). Rejects anything that could run code or fetch: scripts, event handlers,
- * foreignObject, images, styles, entities, external or javascript: references.
+ * foreignObject, styles, entities, external or javascript: references, and images. `picture` lets in one
+ * thing, for the finishes shaded per pixel: a PNG held in the file itself.
  */
 const ELEMENTS = new Set([
   'svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'use', 'clipPath', 'mask', 'linearGradient', 'radialGradient', 'stop',
@@ -16,11 +17,13 @@ const ATTRS = new Set([
   'operator', 'k1', 'k2', 'k3', 'k4', 'baseFrequency', 'numOctaves', 'seed', 'stitchTiles', 'dx', 'dy', 'flood-color', 'flood-opacity', 'mode', 'radius', 'maskUnits',
 ])
 const LOCAL_REF = /^#[A-Za-z][\w-]*$/
+/** Pixels only: a PNG cannot carry markup or scripts, unlike an SVG or HTML data URI. */
+const EMBEDDED_PNG = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/
 const URL_VALUE = /url\(\s*([^)]*)\)/gi
 
 export class UnsafeSvgError extends Error {}
 
-export const assertSafeSvg = (svg: string): void => {
+export const assertSafeSvg = (svg: string, { picture = false } = {}): void => {
   const fail = (why: string) => {
     throw new UnsafeSvgError(`unsafe SVG: ${why}`)
   }
@@ -35,7 +38,7 @@ export const assertSafeSvg = (svg: string): void => {
       continue
     }
     const [whole, name, rest] = m
-    if (!ELEMENTS.has(name)) fail(`element <${name}>`)
+    if (!ELEMENTS.has(name) && !(picture && name === 'image')) fail(`element <${name}>`)
     if (whole.startsWith('</')) {
       depth--
       continue
@@ -48,6 +51,10 @@ export const assertSafeSvg = (svg: string): void => {
     while ((a = attr.exec(rest))) {
       const key = a[1], value = a[3] ?? a[4] ?? ''
       if (!ATTRS.has(key)) fail(`attribute ${key} on <${name}>`)
+      if (name === 'image' && key === 'href') {
+        if (!EMBEDDED_PNG.test(value)) fail('image that is not an embedded PNG')
+        continue
+      }
       if (/javascript:|data:|&#|&[a-z]+;/i.test(value) && key !== 'd') fail(`value of ${key}`)
       if (key === 'href' && !LOCAL_REF.test(value)) fail('external reference')
       for (const u of value.matchAll(URL_VALUE)) if (!LOCAL_REF.test(u[1].trim().replace(/^['"]|['"]$/g, ''))) fail('external url()')
@@ -57,9 +64,9 @@ export const assertSafeSvg = (svg: string): void => {
   if (depth !== 0) fail('unbalanced tags')
 }
 
-export const isSafeSvg = (svg: string) => {
+export const isSafeSvg = (svg: string, opts?: { picture?: boolean }) => {
   try {
-    assertSafeSvg(svg)
+    assertSafeSvg(svg, opts)
     return true
   } catch {
     return false

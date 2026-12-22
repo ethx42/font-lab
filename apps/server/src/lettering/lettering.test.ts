@@ -105,12 +105,21 @@ describe('lettering render', () => {
   test('draft → sanitized SVG, PNG and PDF', async () => {
     const svg = await req('/api/projects/demo/lettering/render', { json: { composition: comp(), format: 'svg' } })
     expect(svg.headers.get('content-type')).toBe('image/svg+xml')
-    expect(isSafeSvg(await svg.text())).toBe(true)
+    expect(isSafeSvg(await svg.text(), { picture: true })).toBe(true)
     const png = await req('/api/projects/demo/lettering/render', { json: { name: 'logo', format: 'png', width: 200 } })
     expect(png.status).toBe(200)
     expect([...new Uint8Array(await png.arrayBuffer()).slice(1, 4)]).toEqual([80, 78, 71])
     const pdf = await req('/api/projects/demo/lettering/render', { json: { composition: comp({ finish: { kind: 'mono' } as never }), format: 'pdf', width: 120 } })
     expect(new TextDecoder().decode((await pdf.arrayBuffer()).slice(0, 5))).toBe('%PDF-')
+  })
+
+  test('Plata and Cromo hold the same shaded picture in PNG, SVG and PDF', async () => {
+    const out = async (format: string) => new Uint8Array(await (await req('/api/projects/demo/lettering/render', { json: { composition: comp({ text: 'a<b', finish: { kind: 'chrome' } as never }), format, width: 4000 } })).arrayBuffer())
+    const [png, svg, pdf] = await Promise.all([out('png'), out('svg'), out('pdf')])
+    const text = new TextDecoder().decode(svg)
+    expect(text).toContain('<title>a&lt;b</title>')
+    expect(Buffer.from(text.match(/base64,([^"]+)/)![1], 'base64').equals(Buffer.from(png))).toBe(true)
+    expect(new TextDecoder('latin1').decode(pdf)).toContain('/Subtype/Image/Width 4000/Height 2400')
   })
 
   test('raster width respects the side and pixel budgets', () => {
@@ -170,7 +179,7 @@ describe('lettering tools', () => {
     const served = await req(e.data.files[0].url)
     expect(served.status).toBe(200)
     expect(served.headers.get('content-security-policy')).toContain("script-src 'none'")
-    expect(isSafeSvg(await served.text())).toBe(true)
+    expect(isSafeSvg(await served.text(), { picture: true })).toBe(true)
   })
 
   test('Criadero save: the kept genome lands as an open proposal (nothing saved) that renders as its tile', async () => {

@@ -1,20 +1,21 @@
 /**
- * Scene → single-page vector PDF, no raster and no dependencies. The page is the canvas at 96 dpi (1 px = 0.75 pt).
+ * Scene → single-page PDF, vector except for a given `picture`, no dependencies. The page is the canvas at 96 dpi (1 px = 0.75 pt).
  * - mono: exact.
  * - engrave (Grabado): exact, except the contour inlines inside font outlines (an SVG erosion filter), left out.
- * - silver / chrome (Plata / Cromo): the inset layer stack painted in flat tones (no blur, light or grain), the
- *   graphite hatching or chrome striae, and the hairs, all as vector paths. It prints and cuts as banded vector art;
- *   the airbrushed look itself is raster-only (export PNG for it).
+ * - silver / chrome (Plata / Cromo): with `picture`, the shaded image itself fills the page, since flat vector tones
+ *   cannot hold a continuous metal. Without it, the inset layer stack in flat tones plus the graphite hatching.
  * Streams are Flate-compressed when `deflate` (zlib format, e.g. node:zlib deflateSync) is given.
  */
 import { ribbonOutline } from './brush'
 import { type Outline, type Pt, clamp, simplify } from './geom'
 import { liquidLayers, liquidPaint } from './liquid-finish'
-import { engraveCuts, fillRings, hairShade, hatchLines, hatchStyle, hex, liquidOpts, litLayers, litPlan, primaryHw, rdCuts, rdHatch, striae, striaeOpacity } from './render'
+import { engraveCuts, fillRings, hairShade, hatchLines, hatchStyle, hex, liquidOpts, litLayers, litPlan, primaryHw, rdCuts, rdHatch } from './render'
 import type { Finish } from './schema'
 import type { Scene } from './types'
 
-export type PdfOpts = { finish: Finish; title?: string; deflate?: (bytes: Uint8Array) => Uint8Array }
+/** `rows`: RGB rows, each led by its PNG filter byte, zlib-compressed (a PNG's own IDAT). */
+export type Picture = { width: number; height: number; rows: Uint8Array }
+export type PdfOpts = { finish: Finish; title?: string; picture?: Picture; deflate?: (bytes: Uint8Array) => Uint8Array }
 
 const n = (v: number) => {
   const r = Math.round(v * 100) / 100
@@ -72,7 +73,7 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
       else fill(bg, engraveCuts(scene, hwPx, I).map((c) => polyOps(ribbonOutline(c), tol)).join(''))
   }
   const lit = () => {
-    const plan = litPlan(finish, false, 20)
+    const plan = litPlan(finish, false, 40)
     litLayers(scene, plan.layers).forEach((polys, li) => fill(plan.flat(li), polys.map((q) => polyOps(q, tol)).join('')))
     for (const f of scene.fills) {
       const path = f.outlines.map(outlineOps).join('')
@@ -81,8 +82,9 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
       out.push('Q\n')
     }
     const body = scene.ribbons.filter((r) => r.level < 3)
-    if (plan.chrome) out.push(`q\n${gs(striaeOpacity(I))}`, `0 0 0 rg\n${striae(body, hwPx).map((c) => polyOps(ribbonOutline(c), tol)).join('')}f\nQ\n`)
-    else if (finish.texture === 'rd') {
+    if (plan.chrome) {
+      // polished: nothing engraved over the metal
+    } else if (finish.texture === 'rd') {
       const rd = rdHatch(scene, hwPx, I)
       out.push(`q\n${gs(rd.opacity)}`)
       evenOdd([0, 0, 0], rd.polys.map((q) => polyOps(q, tol)).join(''))
@@ -102,7 +104,9 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
     fill(ink.map((v) => v * hairShade(plan.chrome)), scene.ribbons.filter((r) => r.level === 3).map((r) => polyOps(ribbonOutline(r), tol)).join(''))
   }
   const painters: Record<Finish['kind'], () => void> = { mono: flat, engrave: flat, silver: lit, chrome: lit, liquid }
-  painters[finish.kind]()
+  const pic = opts.picture
+  if (pic) out.push(`q ${W} 0 0 -${H} 0 ${H} cm /P Do Q\n`)
+  else painters[finish.kind]()
 
   const enc = new TextEncoder()
   const raw = enc.encode(out.join(''))
@@ -112,9 +116,10 @@ export const renderPdf = (scene: Scene, opts: PdfOpts): Uint8Array<ArrayBuffer> 
   const objects: (string | [string, Uint8Array])[] = [
     '<</Type/Catalog/Pages 2 0 R>>',
     '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pageW} ${pageH}]/Resources<</ExtGState<<${states}>>>>/Contents 4 0 R>>`,
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pageW} ${pageH}]/Resources<</ExtGState<<${states}>>${pic ? '/XObject<</P 6 0 R>>' : ''}>>/Contents 4 0 R>>`,
     [`<</Length ${content.length}${opts.deflate ? '/Filter/FlateDecode' : ''}>>`, content],
     `<</Producer ${pdfText('Font Lab lettering')}${opts.title ? `/Title ${pdfText(opts.title)}` : ''}>>`,
+    ...(pic ? [[`<</Type/XObject/Subtype/Image/Width ${pic.width}/Height ${pic.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode/DecodeParms<</Predictor 15/Colors 3/Columns ${pic.width}>>/Length ${pic.rows.length}>>`, pic.rows] as [string, Uint8Array]] : []),
   ]
   const chunks: Uint8Array[] = [enc.encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')]
   let size = chunks[0].length

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer } from 'react'
 import { formPiece, shownChars, speciesOf, type Composition, type Form, type PlacedLetter } from '@lab/lettering'
 import { fontsFor, type FontData, type FormJob } from './lettering'
 
-export type FormDrawing = { svg: string; box: PlacedLetter['box'] } | { error: string }
+export type FormDrawing = { svg: string; pixels?: Blob; box: PlacedLetter['box'] } | { error: string }
 export type FormTile = { form: Form; drawn?: FormDrawing }
 
 const cache = new Map<string, FormDrawing>()

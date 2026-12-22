@@ -1,10 +1,11 @@
 import { deflateSync } from 'node:zlib'
-import { BudgetError, assertSafeSvg, compose, fontSource, renderPdf, renderSvg, speciesOf, type Composition, type LetterSource } from '@lab/lettering'
+import { BudgetError, assertSafeSvg, compose, fontSource, isMaterial, renderPdf, renderSvg, speciesOf, type Composition, type LetterSource } from '@lab/lettering'
 import { HttpError } from '../errors'
 import type { Store } from '../store'
-import { rasterize, rasterWidth } from './raster'
+import { RASTER, rasterize, rasterWidth } from './raster'
 
 export type Format = 'svg' | 'png' | 'pdf'
+const TYPES: Record<Format, string> = { svg: 'image/svg+xml', png: 'image/png', pdf: 'application/pdf' }
 
 /** Font sources are cached per project rev and location (glyphs build lazily inside). */
 const fonts = new Map<string, LetterSource>()
@@ -41,8 +42,15 @@ export const toSvg = async (store: Store, comp: Composition, fast = false) => {
   return { svg, scene }
 }
 
-/** SVG and vector PDF are built in-process; PNG goes through the resvg subprocess. PDF ignores `width` (vector). */
+/** SVG and vector PDF of the other finishes are built in-process; PNG goes through the resvg subprocess. PDF ignores `width` (vector). */
 export const renderComposition = async (store: Store, comp: Composition, opts: { format: Format; width?: number; fast?: boolean }) => {
+  // Plata and Cromo: one shaded picture in every format, at print size inside SVG and PDF
+  if (isMaterial(comp.finish) && !opts.fast) {
+    const scene = await toScene(store, comp), { format } = opts
+    const bytes = await rasterize(JSON.stringify({ scene, finish: comp.finish, format, title: comp.text }), rasterWidth(comp.canvas, format === 'png' ? opts.width : RASTER.maxSide))
+    if (format === 'svg') assertSafeSvg(new TextDecoder().decode(bytes), { picture: true })
+    return { bytes, type: TYPES[format], scene }
+  }
   if (opts.format === 'pdf') {
     const scene = await toScene(store, comp)
     return { bytes: renderPdf(scene, { finish: comp.finish, title: comp.text, deflate: (b) => deflateSync(b) }), type: 'application/pdf', scene }
