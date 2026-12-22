@@ -1,6 +1,6 @@
 import type { Side as SideKind } from '../glyphs/types'
 import type { Band } from '../perception'
-import type { Library } from '../project'
+import type { Library } from '../libraries'
 
 /**
  * What professional spacing does that pure white equalisation does not, as a target per side class.

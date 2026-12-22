@@ -1,6 +1,6 @@
 import {
   FONT_ROOT, PARAM_SPECS, REACH, buildWithParams, contoursToSvgPath, defaultMaster, dormant, fontBreed, fontLock, fontProject, fontProposal, glyphCodepoints, glyphDefs, kernFor, kernPairLookup,
-  masterParams, paramApplies, paramsAt, type FontGenome, type Params, type Project,
+  masterParams, outerLibrary, paramApplies, paramsAt, type FontGenome, type Params, type Project,
 } from '@lab/engine'
 import { hash } from '@lab/lettering'
 import { api } from './api'
@@ -86,7 +86,7 @@ const labelOf = (key: string) => PARAM_SPECS.find((s) => s.key === key)?.label ?
 const FREEZES = 'Fijar una letra también congela el peso, los remates, las serifas y las alturas sobre las que se apoya: la letra los lleva consigo.'
 
 /** Why this project cannot be bred, or ''. */
-export const cannotBreed = (p: Project) => (p.library === 'organic' ? 'El Criadero de fuentes aún no cría la biblioteca orgánica: cada cría tarda segundos en construirse.' : '')
+export const cannotBreed = (p: Project) => outerLibrary(p.library)?.noBreed ?? (p.library === 'organic' ? 'El Criadero de fuentes aún no cría la biblioteca orgánica: cada cría tarda segundos en construirse.' : '')
 
 /** The font Criadero for the open project, its sample text and the letters already locked; or why it cannot breed it. */
 export const fontKind = (p: Project, text: string, locked: readonly string[], theme: keyof typeof THEMES = 'dark'): Kind<FontGenome> | string => {

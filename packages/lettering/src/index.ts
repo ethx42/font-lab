@@ -1,3 +1,4 @@
+import './liquid/library'
 export * from './schema'
 export * from './types'
 export { compose, shownChars, BudgetError, MAX_POINTS } from './compose'
@@ -24,3 +25,4 @@ export { CPPN_AMOUNT, LITTER, VARIATION, criaderoProposal, genomeStyle, litter, 
 export { GUARD, KNOBS, LIQUID_VARIATION, letterLock, letterPatch, liquidBreed, liquidChild, liquidPatch, liquidProposal, liquidRoot, type LiquidGenome } from './breed-liquid'
 export { ORGANIC_GUARD, ORGANIC_KNOBS, ORGANIC_VARIATION, organicChanges, organicChild, organicGenomeBreed, organicKey, organicPatch, organicProposal, organicRoot, organicTile, organicVariants, type OrganicGenome, type OrganicKnob } from './breed-organic'
 export { isMaterial, renderPixels, type Pixels } from './material'
+export { fromPiece } from './species/project'

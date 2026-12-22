@@ -239,7 +239,7 @@ export const useStore = create<State>()((set, get) => ({
     get().edit(`Restablecer ${spec.label}`, (base) => {
       if (!spec.interpolable || target !== 'all') {
         const m = baseline.masters.find((x) => x.id === target) ?? defaultMaster(baseline)
-        return applyParam(base, target === 'all' ? 'all' : target, key, m.params[key])
+        return applyParam(base, target === 'all' ? 'all' : target, key, m.params[key] as number | string)
       }
       return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: baseline.masters.find((b) => b.id === m.id)?.params[key] ?? m.params[key] } })) }
     })

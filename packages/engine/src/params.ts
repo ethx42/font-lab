@@ -1,3 +1,4 @@
+import { outerLibrary } from './libraries'
 import { lerp, rad } from './geometry'
 import type { Cap, Pen } from './stroke'
 import { penThickness } from './stroke'
@@ -6,7 +7,11 @@ import { penThickness } from './stroke'
  * The design DNA of a family. Continuous params can differ per master (interpolable);
  * discrete params (`terminal`, `serif`) are family-wide because they change outline topology.
  */
-export type Params = {
+/** The knobs and seed of a library drawn outside the engine (see libraries.ts); a master carries them, nothing interpolates them. */
+export type SpeciesParams = { style: unknown; seed: number }
+export type Params = Knobs & { species?: SpeciesParams }
+
+type Knobs = {
   // proportions (units per em = 1000)
   xHeight: number
   capHeight: number
@@ -115,7 +120,8 @@ const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'rou
 /** Why `key` has no effect for this library and these (family-wide) params, as a one-line hint; undefined when it applies. */
 export const paramInapplicable = (library: string | undefined, p: Params, key: keyof Params): string | undefined => {
   const lib = library ?? 'sans'
-  if (IGNORED[lib]?.includes(key)) return 'No aplica a esta biblioteca'
+  const outer = outerLibrary(lib)
+  if (outer ? !outer.reads.includes(key) : IGNORED[lib]?.includes(key)) return 'No aplica a esta biblioteca'
   if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
   if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
   if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && p.serif !== 'slab') return 'Sólo con serifas slab'

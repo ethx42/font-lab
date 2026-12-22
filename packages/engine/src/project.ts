@@ -1,3 +1,4 @@
+import { type Library, outerLibrary } from './libraries'
 import { add, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
@@ -15,7 +16,7 @@ export type Axis = { tag: string; name: string; min: number; default: number; ma
 export type Master = { id: string; name: string; location: Record<string, number>; params: Params }
 export type Instance = { name: string; location: Record<string, number>; weightClass: number }
 
-export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[keyof Params]
+export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[Exclude<keyof Params, 'species'>]
 export const NUMERIC_PARAMS = PARAM_SPECS.filter((s) => s.interpolable).map((s) => s.key as NumericParam)
 
 /** Skeleton nudge: move node `node` of stroke `stroke` by (dx, dy); handles follow. */
@@ -38,9 +39,6 @@ export type Brief = {
   references: string
   constraints: string
 }
-
-/** Glyph library (family-wide): the parametric sans or the geometric display system (Prisma/Esténcil/Órbita/Sigilo). */
-export type Library = 'sans' | 'deco' | 'elastic' | 'fractura' | 'organic'
 
 export type Project = {
   id: string
@@ -97,6 +95,11 @@ export const glyphDefs = (charset: CharsetId, library: Library = 'sans'): GlyphD
   if (library === 'elastic') return ELASTIC_GLYPHS
   if (library === 'fractura') return FRACTURA_GLYPHS
   if (library === 'organic') return ORGANIC_GLYPHS
+  if (library !== 'sans') {
+    const outer = outerLibrary(library)
+    if (!outer) throw new Error(`Unknown glyph library "${library}"`)
+    return outer.glyphs()
+  }
   const names = new Set(CHARSETS[charset])
   return GLYPHS.filter((g) => names.has(g.name))
 }

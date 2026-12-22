@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Composition, Fitness, FitnessCheck, FitnessShape as Shape } from '@lab/lettering'
 import type { FitnessReply } from '../lib/fitness.worker'
-import { useLettering } from '../lib/lettering'
+import { api } from '../lib/api'
+import { openTypeface, useLettering } from '../lib/lettering'
+import { useStore } from '../lib/store'
 import { useBlobUrl } from '../lib/hooks'
 
 const VERDICT: Record<Fitness['verdict'], string> = { apta: 'Apta', encargos: 'Apta con encargos', no: 'Todavía no' }
@@ -33,6 +35,31 @@ const AsPiece = () => {
   const xs = stage.letters.flatMap((l) => [l.box.x0, l.box.x1]), ys = stage.letters.flatMap((l) => [l.box.y0, l.box.y1])
   const x = Math.min(...xs), y = Math.min(...ys)
   return <svg viewBox={`${x} ${y} ${Math.max(...xs) - x} ${Math.max(...ys) - y}`} role="img" aria-label="La palabra como pieza"><image href={url} width={canvas.width} height={canvas.height} /></svg>
+}
+
+const Promote = ({ comp, owed, onDone }: { comp: Composition; owed: number; onDone: () => void }) => {
+  const readOnly = useStore((s) => s.readOnly), online = useStore((s) => s.server === 'online')
+  const [family, setFamily] = useState(''), [state, setState] = useState<{ busy?: boolean; error?: string }>({})
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setState({ busy: true })
+    try {
+      const { id } = await api.fromPiece(family.trim(), comp)
+      useStore.setState((st) => ({ projects: [...st.projects, { id, family: family.trim() }] }))
+      onDone()
+      await openTypeface(id)
+    } catch (x) {
+      setState({ error: x instanceof Error ? x.message : String(x) })
+    }
+  }
+  return (
+    <form className="fit-promote" onSubmit={(e) => void create(e)}>
+      <input className="field" value={family} onChange={(e) => setFamily(e.target.value)} placeholder="Nombre de la tipografía" aria-label="Nombre de la tipografía" maxLength={64} required disabled={state.busy} />
+      <button className="btn primary" disabled={readOnly || !online || state.busy || !family.trim()} title={readOnly ? 'Solo lectura' : online ? undefined : 'Necesita el servidor'}>{state.busy ? <span className="skel" style={{ width: 90, height: 10, display: 'inline-block' }} /> : 'Convertir en tipografía'}</button>
+      <p className="muted">Crea un proyecto nuevo con estas letras. La pieza no cambia.{owed > 0 && ` Release queda bloqueado hasta dibujar las ${owed} que faltan.`}</p>
+      {state.error && <p role="alert" className="fit-error">{state.error}</p>}
+    </form>
+  )
 }
 
 /** Whether the letters of this piece can live as a typeface, with what fails drawn. */
@@ -67,6 +94,7 @@ export const FitnessPanel = ({ comp, onClose }: { comp: Composition; onClose: ()
           </li>
         ))}
       </ul>
+      {report && report.verdict !== 'no' && <Promote comp={comp} owed={report.missing.length} onDone={() => ref.current?.close()} />}
     </dialog>
   )
 }

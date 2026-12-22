@@ -167,7 +167,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       </button>
       {comp.source.kind !== 'font' && (
         <button className="btn" disabled={preview || typeof typeface === 'string'} onClick={() => setChecking(true)} title={typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta'}>
-          Revisar como tipografía…
+          Convertir en tipografía…
         </button>
       )}
       {checking && <FitnessPanel comp={comp} onClose={() => setChecking(false)} />}

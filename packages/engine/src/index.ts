@@ -2,6 +2,7 @@ export * from './geometry'
 export * from './stroke'
 export * from './skeleton'
 export * from './params'
+export * from './libraries'
 export * from './build'
 export * from './glyphs/types'
 export * from "./ir"

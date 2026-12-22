@@ -1,11 +1,11 @@
-import { CLOSED, TARGET_CODEPOINTS, type Glyph, type Pt, confusionMatrix, counters, perceptFont } from '@lab/engine'
+import { CLOSED, TARGET_CODEPOINTS, type Glyph, type Library, type OwnLibrary, type Pt, confusionMatrix, counters, perceptFont } from '@lab/engine'
 import { shownChars } from '../compose'
 import type { SpeciesGlyph } from '../liquid/glyph'
 import type { Composition } from '../schema'
 import { speciesOf } from './index'
 
 /** How a species leaves its pieces and becomes a typeface. */
-export type Typeface = { chars: (c: Composition) => string[]; glyphs: (c: Composition, chars: string[], cell?: number) => SpeciesGlyph[] }
+export type Typeface = { library: Exclude<Library, OwnLibrary>; species: (c: Composition) => { style: unknown; seed: number }; chars: (c: Composition) => string[]; glyphs: (c: Composition, chars: string[], cell?: number) => SpeciesGlyph[] }
 
 export type Shape = { d: string; box: [x: number, y: number, w: number, h: number] }
 export type FitnessCheck = { id: 'contorno' | 'cobertura' | 'legibilidad' | 'maestros' | 'qa'; label: string; status: 'ok' | 'aviso' | 'falla' | 'pendiente'; detail: string; fix?: string; shapes?: { label: string; paths: Shape[] }[] }

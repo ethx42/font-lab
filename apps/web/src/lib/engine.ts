@@ -1,3 +1,4 @@
+import '@lab/lettering/src/liquid/library'
 import {
   GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, withNudges, kernFor, glyphDefs, paramsAt, contoursToSvgPath,
   sideBearing, expandStroke, bounds, skewX, glyphCodepoints,
@@ -10,7 +11,7 @@ export type RGlyph = Glyph & { d: string; ink?: boolean }
 /** Whether a glyph has contours, without rebuilding a worker-built glyph's contours to find out. */
 export const hasInk = (g: RGlyph | null | undefined) => !!g && (g.ink ?? g.contours.length > 0)
 
-export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|')
+export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|') + (p.species ? JSON.stringify(p.species) : '')
 
 const defMaps = new Map<string, Map<string, GlyphDef>>()
 /** Def by name in the project's library: deco/elastic reuse sans names with their own drawings and categories (charset only filters sans). */

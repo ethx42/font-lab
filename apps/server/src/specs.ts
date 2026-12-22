@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 export { z }
-import { MAX_AXES, NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
+import { isLibrary, MAX_AXES, NUMERIC_PARAMS, PARAM_SPECS } from '@lab/engine'
 
 const paramField = (s: (typeof PARAM_SPECS)[number]) =>
   (s.options ? z.enum(s.options as [string, ...string[]]) : z.number().min(s.min!).max(s.max!)).describe(`${s.label} — ${s.hint}${s.options ? '' : ` [${s.min}..${s.max}]`}`).optional()
@@ -60,6 +60,7 @@ const Loc = z.record(z.string(), z.number())
 export const ProjectSchema = z.looseObject({
   id: z.string(),
   rev: z.number(),
+  library: z.string().refine(isLibrary, 'unknown glyph library').optional(),
   meta: z.looseObject({ family: Family }),
   axes: z.array(z.looseObject({ tag: z.string(), name: z.string(), min: z.number(), default: z.number(), max: z.number() })).max(MAX_AXES),
   masters: z.array(z.looseObject({ id: z.string(), name: z.string(), location: Loc, params: z.record(z.string(), z.unknown()) })).min(1).max(2 ** MAX_AXES),

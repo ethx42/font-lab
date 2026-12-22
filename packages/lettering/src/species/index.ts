@@ -109,6 +109,8 @@ export const SPECIES: Record<Source['kind'], Species> = {
     letter: [],
     breeding: liquidBreeding,
     typeface: {
+      library: 'liquid',
+      species: (c) => ({ style: liquidStyle(c.liquid), seed: c.seed }),
       chars: (c) => Object.keys(skeletonsOf(liquidStyle(c.liquid))),
       glyphs: (c, chars, cell) => liquidGlyphs(chars, liquidStyle(c.liquid), c.seed, cell),
     },

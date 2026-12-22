@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { PARAM_SPECS, defaultMaster, type ParamSpec, type Project } from '@lab/engine'
+import { PARAM_SPECS, defaultMaster, outerLibrary, type ParamSpec, type Project } from '@lab/engine'
 import { useStore, applyParam } from '../lib/store'
 import { fontAt } from '../lib/engine'
 import { rng } from '../lib/texts'
@@ -83,7 +83,7 @@ const Cell = memo(function Cell({ id, p, base, text, size, n, onClick, current, 
 const NONE: string[] = []
 
 /** The grid (adopt, interpolate, cross) or the Criadero; the grid's keys are off while the Criadero is open, since it is unmounted. */
-export const Variations = () => {
+const SkeletonVariations = () => {
   const open = useCriadero((s) => s.open === 'fuente')
   // switching to a family it cannot breed closes it, so the grid comes back
   const blocked = useStore((s) => !!cannotBreed(s.project))
@@ -188,4 +188,10 @@ const Grid = ({ sample }: { sample: string }) => {
       </div>
     </>
   )
+}
+
+/** A family born from a piece has nothing here to vary: its knobs live in the piece. */
+export const Variations = () => {
+  const born = useStore((s) => outerLibrary(s.project.library)?.noBreed)
+  return born ? <p className="muted" style={{ padding: 'var(--s5)', maxWidth: 520 }}>{born} Para probar otra versión, cambia la pieza y vuelve a convertirla.</p> : <SkeletonVariations />
 }
