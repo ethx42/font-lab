@@ -258,12 +258,12 @@ const INTENT: Record<Intent, [string, string]> = {
 const IntentRow = () => {
   const intent = useStore((s) => s.project.brief.intent), edit = useStore((s) => s.edit)
   return (
-    <div className="prow" style={{ gridTemplateColumns: '96px 1fr' }}>
+    <div className="prow" style={{ gridTemplateColumns: 'minmax(0, 1fr)', rowGap: 4 }}>
       <span className="plabel" id="intent">Para qué es</span>
       <div className="seg" role="group" aria-labelledby="intent">
         {INTENTS.map((k) => <button key={k} style={{ flex: 1 }} aria-pressed={intent === k} title={INTENT[k][1]} onClick={() => intent !== k && edit(`Para qué es: ${INTENT[k][0]}`, (p) => ({ ...p, brief: { ...p.brief, intent: k } }))}>{INTENT[k][0]}</button>)}
       </div>
-      <div className="insp-note" style={{ gridColumn: '1 / -1', marginTop: 4 }}>{intent ? INTENT[intent][1] : 'Elige para qué la dibujas y el laboratorio ajusta sus avisos.'}</div>
+      <div className="insp-note">{intent ? INTENT[intent][1] : 'Elige para qué la dibujas y el laboratorio ajusta sus avisos.'}</div>
     </div>
   )
 }

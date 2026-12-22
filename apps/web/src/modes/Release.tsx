@@ -162,7 +162,7 @@ export default function Release() {
             )}
           </div>
         </section>
-        <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignContent: 'start' }}>
           <section className="card">
             <div className="card-h">
               <span className="grow">Release web</span>

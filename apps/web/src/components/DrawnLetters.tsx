@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from '../lib/store'
-import { fontAt } from '../lib/engine'
+import { fontAt, glyphDef } from '../lib/engine'
 import { GlyphShape } from './EngineText'
 
 const SHOWN = 6
@@ -14,7 +14,7 @@ export const DrawnLetters = memo(function DrawnLetters({ id, before, after, name
     <div className="prop-letters">
       {names.slice(0, SHOWN).map((n) => (
         <button key={n} onClick={() => useStore.setState({ glyph: n, mode: 'glyph', previewProposal: id })} title={`Ver «${n}» en el lienzo`}>
-          <span className="was" data-ghost={!a.has(n)}><GlyphShape g={a.glyph(n) ?? a.guide(n)} asc={asc} desc={desc} /><small>{a.has(n) ? 'Antes' : 'Sin dibujar'}</small></span>
+          <span className="was" data-ghost={!a.has(n)}><GlyphShape g={a.glyph(n) ?? a.guide(n)} asc={asc} desc={desc} /><small>{a.has(n) ? 'Antes' : glyphDef(n, before) ? 'Sin dibujar' : 'Aún no existe'}</small></span>
           <span className="now"><GlyphShape g={b.glyph(n)} asc={asc} desc={desc} /><small>Después</small></span>
           <span className="name">{n}</span>
         </button>
