@@ -35,6 +35,20 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **Segundo lector ciego, con el motor congelado** (`veredictos-ciclo2b.json`; se repite porque el motor cambió). Fallan L1 → L2, mejoran / empeoran: New Rocker 34 → 6, 35 / 3; Monoton 48 → 1, 48 / 0; Oi 46 → 15, 36 / 8; Bodoni 5 → 2, 13 / 0. Este lector sí ve bajar Bodoni; el primero no contó ningún fallo en L1. En c, e y G de New Rocker, el remate nuevo empeora la letra. Pasan los 621 tests y los tipos.
 - **Reservadas abiertas** el 2026-12-22 con el guion de `fb37b50` y el motor `1cf95a4`. Recuento según `protocolo-reservadas.md`. Ya no se toca el motor para mejorarlas.
 
+| Reservada | Letras que cambian (L1 / L2) | `edge` hoy → L1 y L2 | Cerca de Lab Sans |
+|---|---|---|---|
+| Jost | 0 / 0 | 12,3 → 12,3 | 35 → 35 |
+| Zilla Slab | 0 / 0 | 8,2 → 8,2 | 11 → 11 |
+| Plaster | 0 / 13 | 35,4 → 36,8 | 29 → 30 |
+| Jersey 10 | 0 / 28 | 19,1 → 19,4 | 15 → 10 |
+| Literata | 47 / 0 | 12,7 → 14,9 | 12 → 5 |
+
+- **No se cumplen, por medida:** la libertad en Plaster (pedía bajar un 20 % y sube una letra) y el freno de `edge` en Literata (+17 %, con tope de 5 %).
+- **Plaster:** L2 no la reconoce como trazo que copiar. Entra por la regla de Bodoni (contraste muy alto y serifa en seco) y sus 13 cambios son hilos finos, no trazo prestado.
+- **Literata:** todo su cambio viene de L1.
+- **Archivos:** con dos pesos, OTS pasa y Font Bakery no da ningún FAIL en las cinco.
+- **Pendiente:** el lector ciego (láminas en marcha; clave en `estudio/tmp/clave-reservadas.json`) y las 10 comparaciones del diseñador (`estudio/diez.html`; clave en `estudio/tmp/clave-diez.json`).
+
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.
 - **Causa:** el margen se cuenta desde la punta del gancho, no desde el asta (`drawDotlessJ`).
