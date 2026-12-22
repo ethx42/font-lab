@@ -95,6 +95,11 @@ describe('putting it on, tuning it and taking it off', () => {
     expect(canReroll({ id: 'cortes', seed: 1, knobs: { azar: 0.4 } })).toBe(true)
   })
   test('the samples start with what the designer drew', () => expect(sampleOf(p)).toEqual(['a', 'n', 'o']))
+  test('an empty canvas that keeps another letter is tried on that one; a hidden retouch is said even when no sample has a skeleton', () => {
+    expect(sampleOf({ ...base, blank: { kept: ['e'] } })[0]).toBe('e')
+    const outlined = ['n', 'a', 'o'].reduce((q, n) => put(q, n, { drawing: outlineOf(base, n) }), touched(base, 'e'))
+    expect(costs(outlined, 'espinas').join(' ')).toContain('Ahora mismo: e.')
+  })
 })
 
 test('a proposal shows the skin it brings, and applies only that', () => {

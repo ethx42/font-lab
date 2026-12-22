@@ -29,11 +29,13 @@ registerSkin('hueso', {
   dress: (drawn, ctx, glyph, { seed, knobs: k }) => {
     // a drawing without a skeleton lends its centre lines; only what is small and round stays a dot
     const boxes = (drawn.contours ?? []).map((c) => bounds([c])!)
-    const dots = (drawn.contours ?? []).filter((c, i) => {
+    const round = (drawn.contours ?? []).filter((c, i) => {
       const b = boxes[i], w = b.xMax - b.xMin, h = b.yMax - b.yMin
       return Math.max(w, h) < Math.min(ctx.V * 2.6, 1.6 * Math.min(w, h)) && Math.abs(contourArea(c)) > w * h * 0.6 && !boxes.some((o, k) => k !== i && holds(o, b))
     })
-    const shape = (drawn.contours ?? []).filter((c) => !dots.includes(c)), spines = shape.length ? spinesOf(shape) : []
+    const shape = (drawn.contours ?? []).filter((c) => !round.includes(c)), { strokes: spines, loose } = shape.length ? spinesOf(shape) : { strokes: [], loose: [] }
+    // so does a piece too small to have a line, beside others that do
+    const dots = spines.length ? [...round, ...loose] : round
     const p = { web: k.calado, branch: k.cuernos, taper: k.agujas, hook: k.gancho, engrave: k.barbas, chaos: k.azar }, name = `${letterOf(glyph)}:${seed}`
     // the dots go apart: ö wears the bones of o
     const parts = [{ strokes: [...drawn.strokes, ...spines], contours: spines.length ? [] : shape }, { strokes: [], contours: dots }]

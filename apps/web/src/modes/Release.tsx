@@ -118,7 +118,9 @@ const Readiness = () => {
           <span>{c.label}</span>
         </div>
       ))}
-      {p.skin && (undressed ? (
+      {p.skin && (typeof undressed === 'string' ? (
+        <div className="check"><span className="dot yellow" /><span>{undressed === 'unknown skin' ? `La piel «${p.skin.id}» no está en este laboratorio y no se dibuja. Quítala o elige otra.` : 'No se pudo revisar la piel letra por letra. Sal de Release y vuelve a entrar para intentarlo otra vez.'}</span></div>
+      ) : undressed ? (
         <div className="check">
           <span className={`dot ${undressed.length ? 'yellow' : 'cyan'}`} />
           {undressed.length ? <span>Letras sin piel: {undressed.map((u) => u.name).join(', ')}. Salen como están dibujadas ({[...new Set(undressed.map((u) => u.why))].join('; ')}). Simplifica su dibujo o baja las perillas de la piel.</span> : <span>Piel {skinLabel(p.skin.id)}: viste todas las letras</span>}

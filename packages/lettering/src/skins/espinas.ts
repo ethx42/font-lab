@@ -154,7 +154,7 @@ registerSkin('espinas', {
       const dot = Math.max(w, h) < V0 * 2.4, sign = Math.sign(contourArea(m)), at = (k: Contour, s: Spot) => { const t = dirAt(k[s.seg], s.t), n = left(t); return { root: segAt(k[s.seg], s.t), t, out: { x: n.x * -sign, y: n.y * -sign } } }
       // a hole's outside is the ink: thorns grow towards the paper on both
       const hole = model.outlines.some((_, k) => k !== i && sizes[k] > sizes[i] && boxes[k].xMin <= b.xMax && boxes[k].xMax >= b.xMin && boxes[k].yMin <= b.yMax && boxes[k].yMax >= b.yMin && inside(m, model.shapes[k])), way = hole ? -1 : 1
-      const count = dot ? 3 : Math.min(LIMITS.each, Math.round(total / (step * 1.5)))
+      const count = !densidad ? 0 : dot ? 3 : Math.min(LIMITS.each, Math.round(total / (step * 1.5)))
       spend(count)
       for (let k = 0; k < count; k++) {
         const s = spotAt(ls, (k + 0.5 + (rng() - 0.5) * 0.7 * azar) / count), size = (k % 3 === 1 ? 1 : 0.65) * (1 + (rng() - 0.5) * 0.7 * azar) * (dot ? 0.6 : 1)

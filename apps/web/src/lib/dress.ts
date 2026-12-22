@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { defsOf, isSkin, paramsAt, type Params, type Project } from '@lab/engine'
 import { type FontView, type RGlyph, dresser, keptGlyph, makeFont, only, shapeKey, warmKey } from './engine'
@@ -55,7 +55,9 @@ const flush = () => {
       for (const n of names) {
         const key = r.asked.get(n)!, g = keptGlyph(key)
         if (g) keep(lookKey(id, r.project, n), r.at, key, g)
-        else lost.set(key, (lost.get(key) ?? 0) + 1), r.asked.delete(n)
+        else lost.set(key, (lost.get(key) ?? 0) + 1)
+        // asked again if the caches drop it later
+        r.asked.delete(n)
       }
       tell()
     }))
@@ -90,24 +92,27 @@ dresser.ask = ({ id, project, params, pkey }: FontView, name, key) => {
 dresser.saw = ({ id, project }, name, g) => keep(lookKey(id, project, name), ++count, '', g)
 
 export type Undressed = { name: string; why: string }[]
+const NONE: Undressed = []
 const reviews = new Map<string, Undressed>()
-/** Letters the skin gives up on at some master, which come out as drawn. `null` while the workers go through the font. */
-export const useUndressed = (p: Project): Undressed | null => {
-  const key = p.skin && isSkin(p.skin.id) ? shapeKey(p) : '', [, bump] = useState(0)
+/** Letters the skin gives up on at some master, which come out as drawn. `null` while the workers go through the font; a reason when that cannot be told. */
+export const useUndressed = (p: Project): Undressed | 'unknown skin' | 'not reviewed' | null => {
+  const key = p.skin && isSkin(p.skin.id) ? shapeKey(p) : '', [, bump] = useState(0), [failed, fail] = useState('')
   useEffect(() => {
     if (!key || reviews.has(key)) return
     const settle = (list: Undressed) => { if (reviews.size > 8) reviews.clear(); reviews.set(key, list); bump((n) => n + 1) }
     const found = new Map<string, string>(), names = defsOf(p).filter((d) => d.category !== 'space' && d.name !== '.notdef').map((d) => d.name)
     const jobs = p.masters.flatMap((m) => batches(names).map((list) => ({ params: paramsAt(p, m.location), list })))
-    let left = jobs.length
+    let left = jobs.length, missing = false
     if (!left) return settle([])
     const drops = jobs.map(({ params, list }) => dress(p, params, list, () => {
       const f = makeFont('repaso', p, params)
-      for (const n of list) { const why = f.dressed(n)?.undressed; if (why) found.set(n, why) }
+      for (const n of list) { const g = f.dressed(n); if (!g) missing = true; else if (g.undressed) found.set(n, g.undressed) }
       if (--left) return
+      if (missing) return fail(key)
       settle(names.flatMap((name) => (found.has(name) ? [{ name, why: found.get(name)! }] : [])))
     }))
     return () => drops.forEach((drop) => drop())
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  return useMemo(() => (key ? reviews.get(key) ?? null : []), [key, reviews.get(key)]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!key) return p.skin ? 'unknown skin' : NONE
+  return reviews.get(key) ?? (failed === key ? 'not reviewed' : null)
 }

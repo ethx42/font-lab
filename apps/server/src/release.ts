@@ -112,22 +112,22 @@ ${faces}
  * Without a variable font, masters of one weight (a plain cut and its stencil) would answer to the same name, and only the last would load:
  * the ones after the first go by a family of their own.
  */
-export const cutFamilies = (ir: FontIR): string[] => {
+export const cutFamilies = (ir: FontIR): Map<string, string> => {
   const first = new Map<string, string>()
-  return ir.masters.map(({ weightClass, italic, style }) => {
+  return new Map(ir.masters.map(({ name, weightClass, italic, style }) => {
     const key = `${weightClass} ${!!italic}`, plain = first.get(key)
     if (plain === undefined) first.set(key, style)
-    return plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`
-  })
+    return [name, plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`]
+  }))
 }
 
 const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
   const families = cutFamilies(ir)
   const variable = files.find((f) => f.kind === 'variable-woff2')
   const wght = ir.axes?.find((a) => a.tag === 'wght')
-  const statics = ir.masters.flatMap((m, i) => {
+  const statics = ir.masters.flatMap((m) => {
     const f = files.find((x) => x.kind === 'woff2' && x.name === `web/${psSlug(ir.family)}-${psSlug(m.style)}.woff2`)
-    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families[i] }] : []
+    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families.get(m.name) }] : []
   })
   const face = (src: string, weight: string, style = 'normal', indent = '', family = ir.family) =>
     [`@font-face {`, `  font-family: ${cssStr(family)};`, ...src.split('\n').map((l) => `  ${l}`), `  font-weight: ${weight};`, `  font-style: ${style};`, `  font-display: swap;`, `}`].map((l) => indent + l).join('\n')
@@ -141,7 +141,7 @@ const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
     : `/* Static styles */\n${staticFaces()}`
 }
 
-export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
+export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr = ir) => {
   const fam = cssStr(ir.family)
   const stack = `${fam}, ${cssStr(`${ir.family} Fallback`)}, sans-serif`
   const wght = ir.axes?.find((a) => a.tag === 'wght')
@@ -151,9 +151,8 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
   // without an axis only the masters have a file: the weights in between would show a neighbour's
   const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
-  const families = cutFamilies(ir)
   /** The family of a cut that shares its weight with another; most need none. */
-  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.findIndex((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = families[at] ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
+  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(at.name)) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
@@ -224,7 +223,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const css = fontsCss(ir, main.files, fallback, second)
     const extra = [
       { name: 'fonts.css', data: css, kind: 'css' },
-      { name: 'specimen.html', data: specimenHtml(lead, ir, italic), kind: 'html' },
+      { name: 'specimen.html', data: specimenHtml(lead, ir, italic, leaning), kind: 'html' },
     ]
     for (const e of extra) {
       await Bun.write(join(outDir, e.name), e.data)

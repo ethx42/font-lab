@@ -75,11 +75,13 @@ test('knobs: inherited names are strangers, counts are whole, and nothing to cha
 
 test('cuts of one weight get a family each when there is no variable font, and keep the one name when there is', () => {
   const p = startOf('prisma')!.make('p', 'P'), ir = projectToIR(p)
-  expect(cutFamilies({ ...ir, axes: [] })).toEqual(['P', 'P Stencil', 'P', 'P Stencil'])
-  expect(new Set(cutFamilies(ir))).toEqual(new Set(['P']))
+  expect(Object.fromEntries(cutFamilies({ ...ir, axes: [] }))).toEqual({ Regular: 'P', Stencil: 'P Stencil', Black: 'P', 'Black Stencil': 'P Stencil' })
+  expect(new Set(cutFamilies(ir).values())).toEqual(new Set(['P']))
   const files = ir.masters.map((m) => ({ name: `web/P-${m.style.replace(/ /g, '')}.woff2`, kind: 'woff2', bytes: 1, url: `/build/${m.style}` }))
   const css = fontsCss({ ...ir, axes: [] }, files, { local: ['Arial'], sizeAdjust: 100, ascentOverride: 90, descentOverride: 20, lineGapOverride: 0, reference: 'Arial' })
   const faces = [...css.matchAll(/font-family: (.+);\n.*\n\s*font-weight: (\d+);\n\s*font-style: (\w+)/g)].map((m) => m.slice(1).join())
   expect([faces.length, new Set(faces).size]).toEqual([4, 4])
-  expect(specimenHtml(p, { ...ir, axes: [] }).match(/font-family:&#34;P Stencil&#34;/g)).toHaveLength(2)
+  // the project keeps its masters in another order than the font
+  const rows = [...specimenHtml(p, { ...ir, axes: [] }).matchAll(/class="tag">([A-Z][\w ]*?) \d+<\/span><p style="([^"]*)"/g)].map(([, name, style]) => [name, style.includes('P Stencil')])
+  expect(Object.fromEntries(rows)).toEqual({ Regular: false, Stencil: true, Black: false, 'Black Stencil': true })
 })
