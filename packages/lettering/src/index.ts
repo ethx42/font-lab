@@ -9,6 +9,8 @@ export { describeKnobs, knobMeta, type Knob as Slider, type KnobMeta } from './k
 export { FINISHES, FINISH_RESET, enterFinish, type FinishInfo } from './finishes'
 export { DRAWN_SPECIES, SPECIES, formPiece, speciesOf, undrawn, type Breeding, type Form, type FontNeed, type Section, type Species } from './species'
 export { SPECIES_SECTIONS } from './species/manifest'
+export { SAME_LETTER, asGlyph, fitness, type Fitness, type Shape, type FitnessCheck, type Shape as FitnessShape, type Typeface } from './species/fitness'
+export { GLYPH_SCALE, liquidGlyphs, type SpeciesGlyph } from './liquid/glyph'
 export { composeLiquid, liquidSource, MAX_LIQUID_POINTS, type LiquidLetterOpts, type LiquidScene } from './liquid/compose'
 export { liquidVariants } from './liquid/letter'
 export { LIQUID_PRESETS, LIQUID_START, LiquidCaptionSchema, LiquidStyleSchema, liquidDefaults, liquidStyle, type LiquidCaption, type LiquidStyle, type LiquidStyleInput } from './liquid/style'

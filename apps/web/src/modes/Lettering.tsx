@@ -1,5 +1,6 @@
+import { FitnessPanel } from '../components/FitnessPanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial } from '@lab/lettering'
+import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
@@ -91,6 +92,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   const preview = useLettering((s) => !!s.previewProposal)
   const selected = useLettering((s) => s.selected)
 
+  const [checking, setChecking] = useState(false), { typeface } = speciesOf(comp)
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
     setExporting(format)
     try {
@@ -163,6 +165,12 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       >
         <Ic.Brood /> Criadero
       </button>
+      {comp.source.kind !== 'font' && (
+        <button className="btn" disabled={preview || typeof typeface === 'string'} onClick={() => setChecking(true)} title={typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta'}>
+          Revisar como tipografía…
+        </button>
+      )}
+      {checking && <FitnessPanel comp={comp} onClose={() => setChecking(false)} />}
       <div style={{ flex: 1 }} />
       <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
       {FINISHES[comp.finish.kind].heavy && (

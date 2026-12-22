@@ -1,3 +1,6 @@
+import { liquidGlyphs } from '../liquid/glyph'
+import { skeletonsOf } from '../liquid/letter'
+import type { Typeface } from './fitness'
 /**
  * The registry of species: everything a host (stage, server, workers, inspector) needs to draw a piece without asking what
  * kind of letters it has. A new species is its own module, an entry here and one in ./manifest.
@@ -78,6 +81,8 @@ export type Species = {
   /** How the Criadero breeds it, or why it cannot. The genome is its own business. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   breeding: (c: Composition) => Breeding<any> | string
+  /** Its letters as glyphs of a typeface, or why they are not. */
+  typeface: Typeface | string
   /** Its letters arrive fused: a finish that melts them has nothing to add. */
   fused?: boolean
 }
@@ -92,6 +97,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     layout: true,
     letter: ['rotate', 'grow', 'web'],
     breeding: organicBreeding,
+    typeface: 'El pincel orgánico crece sobre la palabra entera: sus letras no existen por separado. Su versión tipográfica en el laboratorio es Espina.',
   },
   liquid: {
     label: 'Líquida',
@@ -102,6 +108,10 @@ export const SPECIES: Record<Source['kind'], Species> = {
     layout: false,
     letter: [],
     breeding: liquidBreeding,
+    typeface: {
+      chars: (c) => Object.keys(skeletonsOf(liquidStyle(c.liquid))),
+      glyphs: (c, chars, cell) => liquidGlyphs(chars, liquidStyle(c.liquid), c.seed, cell),
+    },
     fused: true,
   },
   font: {
@@ -114,6 +124,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     letter: ['rotate'],
     breeding: () =>
       'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí: Orgánico (pincel) o Líquida.',
+    typeface: 'Las letras de esta pieza ya son de una tipografía.',
   },
 }
 
