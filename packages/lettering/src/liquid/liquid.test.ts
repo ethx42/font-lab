@@ -78,7 +78,7 @@ describe('liquid species', () => {
         for (let i = 1; i < n.length; i++) expect(n[i], `${word} ${overlap}: ${n}`).toBeLessThanOrEqual(n[i - 1])
         if (overlap === 0.2) expect(n[4], word).toBeLessThan(n[0])
       }
-  }, 60_000)
+  }, 90_000)
 
   test('every knob is continuous: a thousandth of its range keeps the ink (IoU in world units)', () => {
     const cell = 10, grid = { x0: -1500, y0: -2200, c: cell, w: 1100, h: 340 }

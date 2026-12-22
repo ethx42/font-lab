@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, jest, test } from 'bun:test'
 import { SILENCE, connectEvents } from './api'
 
 const real = { locks: Object.getOwnPropertyDescriptor(navigator, 'locks'), EventSource: globalThis.EventSource }
@@ -27,6 +27,7 @@ const fakeLocks = () => {
 }
 
 afterEach(() => {
+  jest.useRealTimers()
   real.locks ? Object.defineProperty(navigator, 'locks', real.locks) : Reflect.deleteProperty(navigator, 'locks')
   globalThis.EventSource = real.EventSource
   Source.all = []
@@ -63,18 +64,22 @@ test('tabs share one connection, all hear every event, and the next takes over w
 test('a line with no pings is dead, whatever it says: it is opened again', async () => {
   Reflect.deleteProperty(navigator, 'locks')
   globalThis.EventSource = Source as never
-  const usual = SILENCE.ms, states: boolean[] = []
-  SILENCE.ms = 60
+  const states: boolean[] = []
+  // a clock moved by hand: on a loaded machine real pauses run past the silence
+  jest.useFakeTimers()
+  const pass = async (ms: number) => (jest.advanceTimersByTime(ms), await Promise.resolve())
   const close = connectEvents(() => {}, (open) => states.push(open))
   for (let i = 0; i < 6; i++) {
-    await tick()
+    await pass(SILENCE.ms * 0.6)
     Source.all[0].on.get('ping')!()
   }
   expect([Source.all.length, states]).toEqual([1, [true]])
-  await new Promise((r) => setTimeout(r, 90))
+  await pass(SILENCE.ms - 1)
+  expect([Source.all.length, states]).toEqual([1, [true]])
+  await pass(1)
+  await pass(1)
   expect([Source.all[0].closed, Source.all.length, states]).toEqual([true, 2, [true, false, true]])
   close()
-  SILENCE.ms = usual
 })
 
 test('without locks each tab keeps its own connection', async () => {

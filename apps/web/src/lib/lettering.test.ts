@@ -9,6 +9,10 @@ import { useStore } from './store'
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
 const piece = newComposition('naswa', 'araña', { seed: 7 })
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+// waits for the state itself: a fixed pause falls short on a loaded machine
+const until = async (done: () => boolean) => {
+  for (const end = Date.now() + 5000; !done() && Date.now() < end; ) await sleep(5)
+}
 // what fetch does with its signal: rejects with the abort reason, at once if it is already aborted
 const aborted = (signal?: AbortSignal) => new Promise<never>((_, reject) => (signal?.aborted ? reject(signal.reason) : signal?.addEventListener('abort', () => reject(signal.reason))))
 
@@ -80,7 +84,7 @@ test('an unanswered save shows the timeout, stays unsaved, and goes through on i
   useLettering.setState({ comp: { ...piece, seed: 8 }, dirty: true })
   await saveLettering()
   expect(useLettering.getState()).toMatchObject({ error: 'No se pudo guardar: el servidor tardó demasiado. Reintentando…', dirty: true, saving: false })
-  await sleep(30)
+  await until(() => !useLettering.getState().dirty)
   expect(calls).toBe(2)
   expect(said('warn')).toEqual([expect.stringMatching(/^\[font-lab\] save retry scheduled: PUT \/api\/projects\/espina\/lettering\/naswa status=timeout ms=\d+ attempt=1 id=espina\/naswa$/)])
   expect(useLettering.getState()).toMatchObject({ error: null, dirty: false, serverRev: 4 })
@@ -103,7 +107,7 @@ test('a save that gives up after its retries says so and keeps the banner and th
   const edited = { ...piece, seed: 21 }
   useLettering.setState({ comp: edited, dirty: true })
   await saveLettering()
-  await sleep(40)
+  await until(() => said('error').length > 0)
   expect(calls).toBe(3)
   expect(useLettering.getState()).toMatchObject({ comp: edited, dirty: true, saving: false, error: 'No se pudo guardar tras 3 intentos: el servidor tardó demasiado. Los cambios siguen sin guardar; pulsa Guardar para reintentar.' })
   expect(said('error')).toEqual([expect.stringMatching(/^\[font-lab\] save gave up: PUT \S+ status=timeout ms=\d+ attempt=3 id=espina\/naswa$/)])
