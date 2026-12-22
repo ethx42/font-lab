@@ -96,6 +96,7 @@ export const useLettering = create<LState>()((set, get) => ({
 }))
 
 const L = useLettering
+useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
 const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().toast({ text, tone })
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -119,7 +120,7 @@ export const loadLettering = async (projectId: string) => {
   const ctrl = (loadCtrl = supersede(loadCtrl))
   const switched = L.getState().projectId !== projectId
   if (switched) openCtrl?.abort()
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
+  L.setState({ projectId, loading: true, ...(switched ? { comp: null, gestureStart: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
   try {
     const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
     // an error left by a failed save stays until the save goes through
@@ -184,7 +185,7 @@ export const openComposition = async (name: string) => {
   const ctrl = (openCtrl = supersede(openCtrl))
   try {
     const comp = await api.lettering.get(projectId, name, ctrl.signal)
-    L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, selected: null, conflict: null, error: null, previewProposal: null })
+    L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, gestureStart: null, selected: null, conflict: null, error: null, previewProposal: null })
   } catch (e) {
     if (!isAbort(e)) L.setState({ error: `No se pudo abrir «${name}»: ${why(e)}.` })
   }
@@ -285,12 +286,15 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
 /** Debounced autosave after the last committed edit (never mid-gesture). */
 export const startLetteringAutosave = () => {
   let t: ReturnType<typeof setTimeout> | undefined
-  return L.subscribe((s, prev) => {
+  const close = () => L.getState().endGesture(), ends = ['blur', 'pagehide', 'pointercancel'] as const
+  ends.forEach((e) => window.addEventListener(e, close))
+  const stop = L.subscribe((s, prev) => {
     const gestureEnded = !!prev.gestureStart && !s.gestureStart
     if ((s.comp === prev.comp && !gestureEnded) || !s.dirty || s.gestureStart || s.conflict) return
     clearTimeout(t)
     t = setTimeout(() => void saveLettering(), 900)
   })
+  return () => (stop(), ends.forEach((e) => window.removeEventListener(e, close)))
 }
 
 export const acceptLetteringProposal = async (pid: string) => {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Project } from '@lab/engine'
 import { useStore } from '../lib/store'
-import { useFont } from '../lib/hooks'
+import { useFont, useGestureEnd } from '../lib/hooks'
 import { layoutLine, drawnChars, glyphDef, type FontView } from '../lib/engine'
 import { spacingStrings } from '../lib/texts'
 import { useWarmFirst } from '../lib/warm'
@@ -57,6 +57,7 @@ export const Rhythm = () => {
   const [size, setSize] = useState(140)
   const [active, setActive] = useState<Target | null>({ kind: 'lsb', name: glyph })
   const drag = useRef<Drag | null>(null)
+  useGestureEnd(() => { drag.current = null })
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => setActive({ kind: 'lsb', name: glyph }), [glyph])
 

@@ -309,3 +309,11 @@ export type { NumericParam }
 let typeMode: Mode = 'tester'
 useStore.subscribe((s) => void (s.mode !== 'lettering' && (typeMode = s.mode)))
 export const goToType = () => useStore.getState().setMode(typeMode)
+
+/** Ends the gesture under way, whoever started it, and keeps what it did. */
+export const closeGesture = () => { const s = useStore.getState(); if (s.gestureStart) s.endGesture(s.lastLabel) }
+/** What is in hand and not in the project yet (a path under the pen): put there before the project is left. */
+export const inHand = new Set<() => void>()
+export const letGo = () => (closeGesture(), inHand.forEach((put) => put()))
+// a gesture belongs to what was on screen when it began
+useStore.subscribe((s, was) => { if (s.gestureStart && (s.glyph !== was.glyph || s.mode !== was.mode || s.previewProposal !== was.previewProposal)) closeGesture() })

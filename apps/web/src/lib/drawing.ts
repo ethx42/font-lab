@@ -5,7 +5,7 @@ import {
 } from './draw'
 import { applyDeltas, glyphDef, glyphSet } from './engine'
 import { type Grade, type Op, type Where, edited, gradeOf, isPaused, masterAt, nearestMaster, pathsOf, toKnobs, toOutline, toStrokes, withMargin, withPaths } from './letter'
-import { ls, useStore, withGlyphEdit } from './store'
+import { inHand, ls, useStore, withGlyphEdit } from './store'
 import { readSvg, writeSvg } from './svg'
 
 export type Tool = 'mover' | 'pluma' | 'trazo' | 'rect' | 'elipse' | 'boceto'
@@ -46,8 +46,10 @@ D.subscribe((s, was) => {
   if (s.knobs !== was.knobs) ls.set('fontlab:guide:knobs', s.knobs)
   if (s.weights !== was.weights) ls.set('fontlab:guide:weights', s.weights)
 })
-// another letter (or project) starts clean; what was under the pen is kept in the letter it belongs to
+// another letter, mode or project starts clean; what was under the pen is kept in the letter it belongs to
+inHand.add(() => endDraft())
 S.subscribe((s, was) => {
+  if (s.mode !== was.mode && was.mode === 'glyph') endDraft(false, was.glyph)
   if (s.glyph === was.glyph && s.project.id === was.project.id) return
   if (D.getState().draft && s.project === was.project) endDraft(false, was.glyph)
   D.setState({ sel: NONE, loose: NONE, draft: null, guides: [], fresh: null, touching: false, bone: null, note: null })
@@ -195,8 +197,12 @@ export function endDraft(closed = false, name?: string) {
   const ws = draft.ws && nodes.map((_, i) => draft.ws![i] ?? 1), q: Path = { ...path, ...(ws && { ws }), ...(draft.ends && !loop && { ends: draft.ends }) }
   const back = S.getState().glyph
   // leaving a letter with the pen down: its path still belongs to it
-  if (name && name !== back) return void S.getState().edit(`${name}: dibujar`, (base) => { const at = letter(name); return withGlyphEdit(base, name, withPaths(base, name, at.where, draft.kind, [q], !!D.getState().fresh)) })
-  if (from !== undefined) return change('seguir un trazo', (ps) => ps.map((x, i) => (i === from ? q : x)), { structural: true, sel: [] })
+  const goOn: Op = (ps) => ps.map((x, i) => (i === from ? q : x))
+  if (name && name !== back) {
+    const { where } = letter(name), fresh = !!D.getState().fresh
+    return S.getState().edit(`${name}: ${from !== undefined ? 'seguir un trazo' : 'dibujar'}`, (base) => withGlyphEdit(base, name, from !== undefined ? edited(base, name, where, goOn, true) : withPaths(base, name, where, draft.kind, [q], fresh)))
+  }
+  if (from !== undefined) return change('seguir un trazo', goOn, { structural: true, sel: [] })
   addPaths(draft.kind === 'trazo' ? 'dibujar un trazo' : 'dibujar un contorno', draft.kind, [q])
 }
 export const dropNode = () => {

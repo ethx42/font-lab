@@ -297,3 +297,13 @@ test('an old slow list of proposals does not replace a newer one', async () => {
   await sleep(50)
   expect(useLettering.getState().proposals.map((p) => p.id)).toEqual(['nueva'])
 })
+
+test('a gesture on a piece cut short by a change of mode is kept', () => {
+  useLettering.setState({ comp: { name: 'p', text: 'a' } as never, gestureStart: null, dirty: false, past: [] })
+  useStore.setState({ mode: 'lettering' })
+  useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'ab' }), { transient: true })
+  useStore.getState().setMode('glyphs')
+  const s = useLettering.getState()
+  expect([s.gestureStart, s.dirty, s.past.length]).toEqual([null, true, 1])
+  useLettering.setState({ comp: null, dirty: false, past: [] })
+})

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useStore } from '../../lib/store'
+import { closeGesture, useStore } from '../../lib/store'
 import { inField } from '../../lib/nav'
 import { TOOLS, copyPaths, current, dropNode, endDraft, erase, moveBone, nudge, pastePaths, select, selectAll, setTool, step, useDraw } from '../../lib/drawing'
 import { everyNode } from '../../lib/draw'
@@ -13,16 +13,12 @@ export const useKeys = (opts: Opts) => {
   const live = useRef(opts)
   live.current = opts
   useEffect(() => {
-    const { vp, setSpace, onGesture } = live.current
+    const { vp, setSpace } = live.current
     let going: { x: number; y: number } | null = null
     const busy = () => inField(document.activeElement) || useStore.getState().paletteOpen || !!document.querySelector('dialog[open]')
     const take = (e: Event) => (e.preventDefault(), e.stopPropagation())
-    const settle = () => {
-      if (!going) return
-      going = null
-      useStore.getState().endGesture(useStore.getState().lastLabel)
-      onGesture(false)
-    }
+    const settle = () => { if (going) closeGesture() }
+    const stop = useStore.subscribe((s, was) => { if (going && was.gestureStart && !s.gestureStart) going = null, live.current.onGesture(false) })
     const down = (e: KeyboardEvent) => {
       if (busy()) return
       const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), { draft, sel, bone, tool } = useDraw.getState(), focused = vp.box.current === document.activeElement
@@ -41,7 +37,7 @@ export const useKeys = (opts: Opts) => {
       if (e.key.startsWith('Arrow') && (sel.size || bone)) {
         take(e)
         const by = e.shiftKey ? 10 : 1
-        if (!going) onGesture(true)
+        if (!going) live.current.onGesture(true)
         going = { x: (going?.x ?? 0) + (k === 'arrowleft' ? -by : k === 'arrowright' ? by : 0), y: (going?.y ?? 0) + (k === 'arrowup' ? by : k === 'arrowdown' ? -by : 0) }
         return bone ? moveBone(bone, going, true) : nudge(going, true)
       }
@@ -77,6 +73,7 @@ export const useKeys = (opts: Opts) => {
     document.addEventListener('paste', paste)
     return () => {
       settle()
+      stop()
       window.removeEventListener('keydown', down, true)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)

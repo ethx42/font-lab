@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent } from 'react'
 import { type Pt, add, flatten, len, mul, sub } from '@lab/engine'
-import { useStore } from '../../lib/store'
-import { useFont, useViewProject } from '../../lib/hooks'
+import { closeGesture, useStore } from '../../lib/store'
+import { useFont, useGestureEnd, useViewProject } from '../../lib/hooks'
 import { applyDeltas, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
 import { type Path, type Stops, corners, ellipse, keyOf, move, nearestOn, onAxis, pathsToSvg, penNodes, pull, read, rectangle, snap, stopsOf, wholePath } from '../../lib/draw'
 import { gradeOf, pathsOf, penAt, type Where } from '../../lib/letter'
@@ -72,13 +72,31 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     }
     const by = start.current?.shift() ?? 0
     start.current = null
-    if (by) setView((v) => ({ ...v, tx: v.tx + by * v.s }))
-  }, [setView])
+    // the view is this letter's: another one on screen has its own
+    if (by && useStore.getState().glyph === name) setView((v) => ({ ...v, tx: v.tx + by * v.s }))
+  }, [setView, name])
   const hold = start.current?.shift() ?? 0
 
   useKeys({ vp, editable, setSpace, onGesture, metrics: { asc, desc }, centre: adv / 2 })
   // the pen, a drag and the view all point at one letter: a new one starts with none of them
-  useLayoutEffect(() => { drag.current = null; start.current = null; setBusy(null); setBox(null); setShape(null) }, [name])
+  const drop = () => {
+    const d = drag.current
+    if (d?.moved && start.current) onGesture(false)
+    if (d?.k === 'sketch' && d.moved) keepSketch()
+    drag.current = null
+    setBusy(null)
+    setBox(null)
+    setShape(null)
+    useDraw.setState({ guides: [] })
+  }
+  const letGoOf = useRef(drop)
+  letGoOf.current = drop
+  useGestureEnd(() => { if (drag.current?.moved && start.current) drop() })
+  useLayoutEffect(() => {
+    const leave = () => (letGoOf.current(), closeGesture())
+    window.addEventListener('blur', leave)
+    return () => (window.removeEventListener('blur', leave), leave())
+  }, [name])
   useEffect(() => { if (tool === 'mover') setHover(null) }, [tool])
 
   const s = view.s, px = (n: number) => n / s
@@ -231,17 +249,12 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
   const onPointerUp = () => {
     const d = drag.current
     if (!d) return
-    if (d.moved && start.current) onGesture(false), useStore.getState().endGesture(useStore.getState().lastLabel)
-    drag.current = null
-    setBusy(null)
-    setBox(null)
-    useDraw.setState({ guides: [] })
-    if (d.k === 'sketch' && d.moved) return keepSketch()
+    drop()
+    closeGesture()
     if (d.k === 'pen' && d.close) return endDraft(true)
     if (d.k === 'points' && !d.moved) return d.click?.()
     if (d.k !== 'shape' || !shape) return
     addPaths(tool === 'rect' ? 'dibujar un rectángulo' : 'dibujar una elipse', penKind(tool), [shape])
-    setShape(null)
     useDraw.setState({ tool: 'mover' })
   }
 

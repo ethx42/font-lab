@@ -1,7 +1,7 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { catchUpLettering, onLetteringEvent } from './lettering'
-import { useStore, ls, type TesterState, type Mode } from './store'
+import { useStore, closeGesture, letGo, ls, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
@@ -180,6 +180,7 @@ export const saveNow = async (): Promise<void> => {
 
 /** Everything of the open project on the server, or in a snapshot when it cannot be. */
 export const settle = async () => {
+  letGo()
   for (let round = 0; round < 3 && (S.getState().dirty || inflight); round++) await saveNow()
   if (S.getState().dirty) S.getState().takeSnapshot('Sin guardar')
 }
@@ -203,6 +204,7 @@ export const syncProjects = async () => {
   // the list may be older than a typeface just created: only a 404 says it is gone
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
+  letGo()
   if (S.getState().dirty) S.getState().takeSnapshot('Antes de eliminarse')
   forget(id)
   await openAnother(id)
@@ -291,7 +293,10 @@ export const startEvents = () =>
 
 export const startPersistence = () => {
   let backup: ReturnType<typeof setTimeout> | undefined
-  return S.subscribe((s, prev) => {
+  // the end of a gesture can go unheard: the window left behind mid-drag, a slider that went away under the pointer
+  const ends = ['blur', 'pagehide', 'pointerup', 'pointercancel'] as const
+  ends.forEach((e) => window.addEventListener(e, closeGesture))
+  const stop = S.subscribe((s, prev) => {
     if (s.project !== prev.project) {
       clearTimeout(backup)
       backup = setTimeout(() => gone.has(s.project.id) || ls.set(LOCAL_KEY(s.project.id), s.project), 400)
@@ -304,6 +309,7 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
+  return () => (stop(), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
 }
 
 // ---------- shareable URL ----------
