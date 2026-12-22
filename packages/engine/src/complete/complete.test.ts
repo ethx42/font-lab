@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { type Drawing, drawingProblem, pathContours, tidyOutline } from '../drawing'
-import { bounds, contourArea, contoursToSvgPath } from '../geometry'
+import { bounds, contourArea, contoursToSvgPath, flatten } from '../geometry'
 import { outlineOf } from '../outline-ops'
 import { DEFAULT_PARAMS, PARAM_SPECS, type Params } from '../params'
 import { type Project, buildMaster, newProject } from '../project'
@@ -53,8 +53,9 @@ describe('completeFrom', () => {
       for (const n of names) {
         const u = bounds(a.get(n)!.contours)!, v = bounds(b.get(n)!.contours)!
         near(u.yMax, v.yMax, 14); near(u.yMin, v.yMin, 14); near(u.xMin, v.xMin, 12)
-        // how far the arm of the r goes is not written in the drawn letters
-        if (n !== 'r') { near(u.xMax, v.xMax, 24); near(a.get(n)!.advance, b.get(n)!.advance, 24) }
+        // the arm of the r is cut from the arch of the n: in a narrow bold it cannot reach as far as the library's
+        if (n === 'r') { const stem = bounds(a.get('dotlessi')!.contours)!.xMax; near(u.xMax, v.xMax, i < 2 ? 24 : 100); expect(u.xMax - stem).toBeGreaterThan((v.xMax - stem) * 0.5) }
+        else { near(u.xMax, v.xMax, 24); near(a.get(n)!.advance, b.get(n)!.advance, 24) }
       }
     })
   })
@@ -80,6 +81,31 @@ describe('completeFrom', () => {
   })
   test('is deterministic', () => { const p = canvas(family({ contrast: 0.3 })); expect(completeFrom(p)).toEqual(completeFrom(p)) })
 
+  test('turned pairs: 6 and 9, n and u, p and d, b and q', () => {
+    for (const [drawn, twin] of [['nine', 'six'], ['six', 'nine'], ['u', 'n'], ['p', 'd'], ['d', 'p'], ['b', 'q'], ['q', 'b']]) {
+      const src = family({}), p = canvas(src, [drawn]), c = completeFrom(p), l = c.letters.find((q) => q.name === twin)!, full = applyCompletion(p, c)
+      expect(l).toMatchObject({ how: 'partes', from: [drawn] })
+      expect(drawingProblem(l.drawing!, ids(p))).toBeNull()
+      p.masters.forEach((_, i) => { const u = bounds(glyphs(full, i, [twin]).get(twin)!.contours)!, v = bounds(glyphs(src, i, [twin]).get(twin)!.contours)!; near(u.yMax, v.yMax, 20); near(u.yMin, v.yMin, 20); near(u.xMax - u.xMin, v.xMax - v.xMin, 20) })
+    }
+  })
+  test('serifs are not turned upside down', () => {
+    const src = family({ serif: 'slab' })
+    for (const [drawn, twin] of [['p', 'd'], ['d', 'p'], ['b', 'q'], ['q', 'b'], ['u', 'n']]) expect(completeFrom(canvas(src, [drawn])).letters.find((l) => l.name === twin)!.how).toBe('perillas')
+  })
+  test('accented letters stand on the drawn stem and bowl', () => {
+    const p = canvas(family({ serif: 'slab' })), c = completeFrom(p), full = applyCompletion(p, c)
+    expect(c.letters.find((l) => l.name === 'dotlessi')!.how).toBe('partes')
+    p.masters.forEach((_, i) => { const g = glyphs(full, i, ['iacute', 'dotlessi']), stem = contoursToSvgPath(g.get('dotlessi')!.contours); expect(contoursToSvgPath(g.get('iacute')!.contours)).toContain(stem) })
+  })
+  test('a stem a little thinner over the join comes out straight', () => {
+    const n = 'M64 523H148V449Q185 495 227 515Q268 535 319 535Q430 535 469 457Q491 415 491 335V0H401V330Q401 377 387 407Q364 456 302 456Q271 456 251 449Q215 438 188 406Q166 380 159 353Q152 325 152 274V0H64Z'
+    const src = canvas(family({})), p: Project = { ...src, glyphEdits: { n: { drawing: tidyOutline({ kind: 'outline', masters: Object.fromEntries(src.masters.map((m) => [m.id, { d: n, adv: 556, spacing: 1 }])) }) } } }
+    const l = completeFrom(p).letters.find((q) => q.name === 'dotlessi')!
+    if (l.drawing?.kind !== 'outline') throw new Error('an outline was expected')
+    const xs = pathContours(l.drawing.masters[ids(p)[0]].d).flatMap((c) => flatten(c, 6)).map((q) => q.x).filter((x) => x > 100)
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(2)
+  })
   test('one letter is enough to start: the h gives the stem family', () => {
     const c = completeFrom(canvas(family({}), ['h'])), m = c.letters.find((l) => l.name === 'm')!
     expect(m.how).toBe('partes'); expect(m.from).toEqual(['h'])

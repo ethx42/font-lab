@@ -81,7 +81,7 @@ const sheet = (c: Case) => {
     }
     y += LINE
     text(`${m.id} texto`)
-    rows.push(setLine(a, [...(opt('text') ?? 'hamburbolnumeroHOLLOWdepuebloquimeroFIDELITECODGQ')], () => '#111', y))
+    rows.push(setLine(new Map([...buildMaster(full, full.masters[i])].map((g) => [g.unicode ? String.fromCodePoint(g.unicode) : g.name, g])), [...(opt('text') ?? 'hamburbolnumeroHOLLOWdepuebloquimeroFIDELITECODGQ')], () => '#111', y))
   })
   y += 70
   const why = done.letters.filter((l) => l.name.length === 1 && l.how === 'perillas' && !l.why.startsWith('no comparte')).map((l) => `${l.name}: ${l.why}`)

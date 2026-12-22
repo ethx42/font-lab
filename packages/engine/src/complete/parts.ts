@@ -66,7 +66,8 @@ export const splitStem = (per: Letter[], home: number, tall: number[], band: [nu
     const near = V * 0.045, smooth = (p: Pt) => {
       if (Math.hypot(p.x - O.x, p.y - O.y) < 0.5 || (p.x > high && Math.abs(p.y - O.y) < 0.5)) return pt(high, p.y)
       if (p.y > O.y) return Math.abs(p.x - over) < near ? pt(high === low ? low : p.x, p.y) : p
-      return p.y > N.y - tall[i] * 0.3 && p.x > low - near ? pt(low, p.y) : p
+      // the corner where the arch leaves lies between both cuts: a stem a little thinner over the join has it further in
+      return p.y > N.y - tall[i] * 0.3 && p.x > low - (p.y > N.y ? V * 0.12 : near) ? pt(low, p.y) : p
     }
     const mid = column(k, (l.xl + l.xr) / 2)
     const stem = [...(merged ? warp([close(slice(j, n, o))], smooth) : []), ...c.filter((_, x) => toStem[x])], alone = inkOf(stem), head = mid[mid.length - 1][1]

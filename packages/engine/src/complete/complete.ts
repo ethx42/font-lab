@@ -1,4 +1,4 @@
-import { type Contour, type Seg, bounds, contoursToSvgPath, mapContour, skewX } from '../geometry'
+import { type Contour, type Seg, bounds, contoursToSvgPath, mapContour, pt, skewX } from '../geometry'
 import { type Drawing, type OutlineLayer, drawingProblem, signature } from '../drawing'
 import { outlineOf } from '../outline-ops'
 import type { GlyphDef } from '../glyphs/types'
@@ -8,9 +8,9 @@ import { type GlyphEdit, type NumericParam, type Project, defaultMaster, glyphDe
 import { type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
 import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
-import { turn } from './cut'
+import { turn, warp } from './cut'
 import { type Kit, RECIPES } from './recipes'
-import { inkOf } from './scan'
+import { inkOf, row } from './scan'
 
 export type Deltas = Partial<Record<NumericParam, number>>
 export type CompletedLetter = {
@@ -34,7 +34,17 @@ export type Completion = {
 
 const flip = (l: Letter, h: number): Letter => ({ contours: turn(l.contours, l.advance / 2, h / 2), advance: l.advance })
 /** Letters that are another one upside down, when that one is drawn. */
-const TURNED: Record<string, string> = { six: 'nine', nine: 'six', u: 'n', n: 'u' }
+const TURNED: Record<string, string> = { six: 'nine', nine: 'six', u: 'n', n: 'u', p: 'd', d: 'p', b: 'q', q: 'b' }
+/** A stem whose free end carries a serif: upside down it would stand on the wrong side. */
+const footed = (name: string, l: Letter, xh: number): boolean => {
+  const k = inkOf(l.contours), [from, end] = name === 'u' ? [xh * 0.55, xh] : 'pq'.includes(name) ? [0, k.box.yMin] : [xh * 1.05, k.box.yMax], at = (t: number) => { const r = row(k, from + (end - from) * t)[0]; return r ? r[1] - r[0] : 0 }
+  return Math.max(...[0.82, 0.88, 0.94, 0.98].map(at)) > at(0.5) * 1.45
+}
+/** Takes the free end of a turned stem to `end`: the part past the x-height, or under the line, stretches. */
+const stretch = (l: Letter, xh: number, end: number): Letter => {
+  const b = inkOf(l.contours).box, up = end > 0, from = up ? xh : 0, far = up ? b.yMax : b.yMin, k = (end - from) / (far - from)
+  return { ...l, contours: warp(l.contours, (p) => (up ? p.y > xh * 1.04 : p.y < -xh * 0.04) ? pt(p.x, from + (p.y - from) * k) : p) }
+}
 
 /** Pieces of ink and of enclosed white, and how much of the ink is thinner than a hair. */
 const shapeOf = (cs: Contour[], hair: number) => {
@@ -77,14 +87,14 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
   const library = (name: string, i: number) => { const d = byName.get(name)!; return libraryLetter(d, plus(knobs[i], own(d))) }
 
   // letters as seen, set upright; each layer leans back at the end exactly as much
-  const wanted = ['n', 'h', 'u', 'o', 'H', 'O', 'six', 'nine'].filter((n) => drawn.has(n)), raw = p.masters.map((m) => seenLetters(p, m, wanted)), leans = raw.map((ls, i) => leanOf(ls) ?? knobs[i].slant)
+  const wanted = ['n', 'h', 'u', 'o', 'H', 'O', 'p', 'd', 'b', 'q', 'six', 'nine'].filter((n) => drawn.has(n)), raw = p.masters.map((m) => seenLetters(p, m, wanted)), leans = raw.map((ls, i) => leanOf(ls) ?? knobs[i].slant)
   const up = raw.map((ls, i) => straighten(ls, leans[i])), all = (n: string): Letter[] | null => (up.every((ls) => ls[n]) ? up.map((ls) => ls[n]) : null)
   // heights as drawn: a knob may not reach that far
   const xh = knobs.map((q, i) => fit.masters[i].read.xHeight ?? q.xHeight), ch = knobs.map((q, i) => fit.masters[i].read.capHeight ?? q.capHeight), slabs = knobs[0].serif === 'slab'
   const none = (what: string) => `falta dibujar ${what}`
   const read = <T,>(n: string, f: (per: Letter[]) => Reading<T>): Reading<T> => { const per = all(n); return per ? f(per) : none(`la ${n}`) }
   const legged = (n: string) => read<Split>(n, (per) => splitStem(per, home, xh, [0.35, 1.02]))
-  const tried = legged('n'), fromH = typeof tried === 'string' ? legged('h') : null, turned = typeof tried === 'string' && drawn.has('u') && !drawn.has('n') && !slabs && all('u') ? splitStem(all('u')!.map((l, i) => flip(l, xh[i])), home, xh, [0.35, 1.02]) : null
+  const tried = legged('n'), fromH = typeof tried === 'string' ? legged('h') : null, turned = typeof tried === 'string' && drawn.has('u') && !drawn.has('n') && !slabs && all('u') && !all('u')!.some((l, i) => footed('u', l, xh[i])) ? splitStem(all('u')!.map((l, i) => flip(l, xh[i])), home, xh, [0.35, 1.02]) : null
   const [nName, nParts]: [string, Reading<Split>] = fromH && typeof fromH !== 'string' ? ['h', fromH] : turned && typeof turned !== 'string' ? ['u', turned] : ['n', tried]
   const parts = { n: nParts, H: read<Split>('H', (per) => splitStem(per, home, ch, [0.22, 0.8])), o: read<Ring>('o', (per) => readRing(per, home)), O: read<Ring>('O', (per) => readRing(per, home)) }
   const sans = (p.library ?? 'sans') === 'sans'
@@ -125,16 +135,18 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
       const drawing = layered(per), problem = drawingProblem(drawing, p.masters.map((m) => m.id))
       return problem ? 'los pesos no quedan compatibles' : { name, how: 'partes', from, drawing, why }
     }
-    const figure = name === 'six' || name === 'nine'
-    if (pair && (figure || name === 'n')) {
-      const got = build([twin], `la ${twin === 'nine' ? '9' : twin === 'six' ? '6' : twin} de cabeza`, pair.map((l, i) => flip(l, figure ? ch[i] : xh[i])))
+    const figure = name === 'six' || name === 'nine', stemmed = 'pdbq'.includes(name)
+    let upside: string | undefined
+    if (pair && (figure || name === 'n' || stemmed)) {
+      const got = !figure && pair.some((l, i) => footed(twin, l, xh[i])) ? `la ${twin} lleva remates y de cabeza quedarían al revés` : build([twin], `la ${twin === 'nine' ? '9' : twin === 'six' ? '6' : twin} de cabeza`, pair.map((l, i) => { const t = flip(l, figure ? ch[i] : xh[i]); return stemmed ? stretch(t, xh[i], name === 'd' || name === 'b' ? knobs[i].ascender : knobs[i].descender) : t }))
       if (typeof got !== 'string') return got
+      upside = got
     }
     const recipe = RECIPES[name]
     if (!recipe) return knob('no comparte piezas con las letras dibujadas')
     if (!sans) return knob('esta biblioteca ya tiene su propio trazo')
     const missing = recipe.from.map((k) => parts[k]).find((r): r is string => typeof r === 'string')
-    if (missing) return knob(missing)
+    if (missing) return knob(upside ?? missing)
     const from = recipe.from.map((k) => (k === 'n' ? nName : k)), got = build(from, recipe.why, recipe.make(kits, home))
     return typeof got === 'string' ? knob(got) : got
   })

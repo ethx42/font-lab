@@ -9,7 +9,7 @@ import { type Stroke, expandStroke } from '../stroke'
 import { type Cut, bend, box, capOf, close, crossings, headingOf, placeOf, sameCut, shift, slice, turn, warp } from './cut'
 import type { Letter } from './measure'
 import type { Ring, Split } from './parts'
-import { inkOf, row } from './scan'
+import { inkOf, row, steps } from './scan'
 
 /** One master's parts and knobs (upright: slant comes back at the end). */
 export type Kit = { c: Ctx; C: Ctx; /** x-height as drawn */ xh: number; n?: Split; /** the split came from an h: its stem is already an ascender */ tall?: boolean; H?: Split; o?: Ring; O?: Ring; seen: Record<string, Letter>; sides: (name: string) => { lsb: number; rsb: number } }
@@ -58,6 +58,7 @@ const u: Recipe['make'] = each((k) => {
   return { contours: [...left, ...turn(leg, X / 2, top / 2), ...right], advance: s.advance }
 })
 const l: Recipe['make'] = each((k) => ({ contours: lift(k.n!.stem, k.n!.top, toAsc(k)), advance: k.n!.xr + k.n!.right }))
+const dotless: Recipe['make'] = each((k) => ({ contours: lift(k.n!.stem, k.n!.top, toX(k)), advance: k.n!.xr + k.n!.right }))
 const i: Recipe['make'] = each((k) => {
   const s = k.n!, stem = lift(s.stem, s.top, toX(k)), dot = drawI(k.c).contours!
   return { contours: [...stem, ...shift(dot, (s.xl + s.xr) / 2 - k.c.V / 2)], advance: s.xr + s.right }
@@ -75,14 +76,25 @@ const cutAngle = (s: Stroke, which: 'start' | 'end') => {
   return cap?.kind === 'flat' && cap.angle !== undefined ? cap.angle : (Math.atan2(d.y, d.x) * 180) / Math.PI + 90
 }
 
+/** How much thicker than at its crown the arch may get before it is already the leg. */
+const SWELL = 1.4, OPEN = 1.25
 const r: Recipe['make'] = (ks, home) => {
   const J = ks.map((k) => k.n!.rest[0])
+  const armAt = (z: number, t: number) => {
+    const k = ks[z], s = k.n!, x = lerp(s.xr, s.gl, t), [o, i] = crossings(J[z], (p) => p.x - x).filter((q) => placeOf(J[z], q).y > k.xh * 0.5).sort((u, v) => placeOf(J[z], v).y - placeOf(J[z], u).y)
+    return o && i ? { o, i, x, O: placeOf(J[z], o), I: placeOf(J[z], i) } : null
+  }
+  const wants = ks.map((k) => (inkOf(expandStroke(drawR(k.c).strokes[1], k.c.pen)).box.xMax - k.c.V) / (nWidth(k.c) - 2 * k.c.V))
+  // as far as the ink of the library's arm goes, but not into the turn where the arch swells to become the leg
+  const reach = Math.min(...ks.map((_, z) => {
+    const at = steps(0.3, clamp(wants[z], 0.31, 0.92), 32).flatMap((t) => { const q = armAt(z, t); return q ? [{ t, y: q.O.y, thick: q.O.y - q.I.y }] : [] }), crown = at.reduce((u, v) => (v.y > u.y + 0.01 ? v : u), at[0])
+    return at.filter((q) => q.t <= crown?.t || q.thick < crown.thick * SWELL).at(-1)?.t ?? 0
+  }))
   const plan = ks.map((k, z) => {
-    const s = k.n!, arm = drawR(k.c).strokes[1], tip = arm.nodes[arm.nodes.length - 1].p.x, x = s.xr + ((tip - k.c.V) / (nWidth(k.c) - 2 * k.c.V)) * (s.gl - s.xr)
-    const [o, i] = crossings(J[z], (p) => p.x - x).filter((q) => placeOf(J[z], q).y > k.xh * 0.5).sort((u, v) => placeOf(J[z], v).y - placeOf(J[z], u).y)
-    if (!o || !i) return null
-    const O = placeOf(J[z], o), I = placeOf(J[z], i), a = headingOf(J[z], o), b = headingOf(J[z], i), d = pt(a.x - b.x, a.y - b.y), square = (Math.atan2(d.y, d.x) * 180) / Math.PI + 90
-    return { at: pt(x, (O.y + I.y) / 2), half: (O.y - I.y) / 2, angle: k.c.p.terminal === 'round' ? square : lerp(square, 90, k.c.p.terminalCut) }
+    const q = armAt(z, reach)
+    if (!q) return null
+    const a = headingOf(J[z], q.o), b = headingOf(J[z], q.i), d = pt(a.x - b.x, a.y - b.y), square = (Math.atan2(d.y, d.x) * 180) / Math.PI + 90
+    return { at: pt(q.x, (q.O.y + q.I.y) / 2), half: (q.O.y - q.I.y) / 2, angle: k.c.p.terminal === 'round' ? square : lerp(square, 90, k.c.p.terminalCut) }
   })
   if (plan.some((q) => !q)) return 'el hombro no llega a donde termina la r'
   if (plan.some((q, z) => q!.half * 2 < ks[z].c.V * 0.22)) return 'el arco arranca demasiado fino para terminar una r'
@@ -94,7 +106,9 @@ const r: Recipe['make'] = (ks, home) => {
     const s = k.n!, [o, i] = z === home ? [a, b] : [sameCut(J[z], a, line(z), k.c.xh * 0.12), sameCut(J[z], b, line(z), k.c.xh * 0.12)]
     if (!o || !i) return 'el hombro cambia de estructura entre pesos'
     // what is left of the arch before the leg, from its inner edge around the join to its outer one
-    const arm = [...slice(J[z], i, o), ...capOf(placeOf(J[z], o), placeOf(J[z], i), k.c.p.terminal === 'round')], contours = [...lift(s.stem, s.top, toX(k)), arm]
+    const arm = [...slice(J[z], i, o), ...capOf(placeOf(J[z], o), placeOf(J[z], i), k.c.p.terminal === 'round')]
+    // a tight arch gives a short arm: it opens sideways, which keeps its thickness
+    const wider = clamp(wants[z] / reach, 1, OPEN), contours = [...lift(s.stem, s.top, toX(k)), ...bend([arm], (p) => pt(p.x > s.xr ? s.xr + (p.x - s.xr) * wider : p.x, p.y))]
     out.push({ contours, advance: inkOf(contours).box.xMax + k.sides('r').rsb })
   }
   return out
@@ -241,6 +255,7 @@ export const RECIPES: Record<string, Recipe> = {
   u: { from: ['n'], why: 'la n de cabeza', make: u },
   r: { from: ['n'], why: 'asta y arranque del arco de la n', make: r },
   i: { from: ['n'], why: 'asta de la n; el punto sale de las perillas', make: i },
+  dotlessi: { from: ['n'], why: 'asta de la n', make: dotless },
   l: { from: ['n'], why: 'asta de la n hasta la ascendente', make: l },
   b: { from: ['o', 'n'], why: 'anillo de la o y asta de la n, con su mismo arranque', make: bowled('b') },
   d: { from: ['o', 'n'], why: 'anillo de la o y asta de la n, con su mismo arranque', make: bowled('d') },

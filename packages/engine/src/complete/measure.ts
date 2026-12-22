@@ -57,7 +57,8 @@ export const leanOf = (ls: Letters): number | undefined => {
 /** Stem thickness; a stem that flares counts with the ink of its ends, but not a serif. */
 const stemOf = (k: Ink, a: number, b: number) => {
   const at = (lo: number) => steps(k.box.yMin + (k.box.yMax - k.box.yMin) * lo, k.box.yMin + (k.box.yMax - k.box.yMin) * b, 9).flatMap((y) => row(k, y).slice(0, 1).map(wide)), mid = median(at(a)), foot = footOf(k), all = at(0.04)
-  return foot.slab || foot.round ? mid : clamp(all.reduce((s, v) => s + v, 0) / all.length, mid, mid * 1.2)
+  // another stroke meets the stem there: only its middle counts
+  return foot.slab || foot.round || Math.max(...all) > mid * 1.7 ? mid : clamp(all.reduce((s, v) => s + v, 0) / all.length, mid, mid * 1.2)
 }
 
 type Round = { thin: number; side: number; stress: number; squareness: number }
@@ -94,10 +95,10 @@ export const measure = (seen: Letters, lean = leanOf(seen)): Measures => {
   const first = (...names: string[]) => names.map((n) => k[n]).find(Boolean)
   const topAt = (q: Ink | undefined, y: number) => { const s = q && row(q, y)[0]; return s ? column(q, (s[0] + s[1]) / 2).at(-1)?.[1] : undefined }
   const straight = first('n', 'm', 'r', 'p', 'u', 'i'), o = k.o && roundOf(k.o), O = k.O && roundOf(k.O), H = first('H', 'I', 'E', 'F', 'L', 'T')
-  const xHeight = topAt(straight, 90) ?? (k.o ? k.o.box.yMax + k.o.box.yMin : undefined)
+  const cup = straight === k.u, xHeight = topAt(straight, cup ? 340 : 90) ?? (k.o ? k.o.box.yMax + k.o.box.yMin : undefined)
   const capHeight = H?.box.yMax ?? (k.O ? k.O.box.yMax + k.O.box.yMin : undefined)
   const tall = first('h', 'l', 'b', 'd', 'k'), deep = first('p', 'q')
-  const stem = straight ? stemOf(straight, 0.18, 0.42) : tall ? stemOf(tall, 0.15, 0.4) : o?.side, capStem = H ? stemOf(H, 0.18, 0.4) : O?.side
+  const stem = straight ? (cup ? stemOf(straight, 0.6, 0.85) : straight === k.p ? stemOf(straight, 0.08, 0.24) : stemOf(straight, 0.18, 0.42)) : tall ? (tall === k.h || tall === k.l ? stemOf(tall, 0.15, 0.4) : stemOf(tall, 0.78, 0.93)) : o?.side, capStem = H ? stemOf(H, 0.18, 0.4) : O?.side
   const bar = k.H && (() => { const s = column(k.H!, (k.H!.box.xMin + k.H!.box.xMax) / 2); return s.length === 1 ? wide(s[0]) : undefined })()
   const thin = o?.thin ?? O?.thin ?? bar, foot = straight ?? tall ?? H
   const over = k.o && xHeight && straight ? (k.o.box.yMax - xHeight) / xHeight : k.O && capHeight && H ? (k.O.box.yMax - capHeight) / capHeight : undefined

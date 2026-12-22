@@ -178,8 +178,10 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   // the sans draws stems and flat heights exactly as its knobs say: where they were measured there is nothing to search
   const straight = (['xHeight', 'capHeight', 'weight'] as const).filter((k) => lib === 'sans' && letters.some((n) => (k === 'capHeight' ? 'HIEFLT' : k === 'xHeight' ? 'nmrpui' : 'nmrpuihlbdkHIEFLT').includes(n)))
   const specsFor = (q: Params) => PARAM_SPECS.filter((s): s is Range => s.interpolable && s.key !== 'slant' && s.key !== 'spacing' && paramApplies(lib, q, s.key))
+  // a height no drawn letter reaches stays where it was
+  const has = (...cats: string[]) => letters.some((n) => cats.includes(defs.get(n)!.category)), blind = [...(has('lower') ? [] : ['xHeight']), ...(has('upper', 'figure') ? [] : ['capHeight'])]
   // past 1.1 the library's bowls come to a point at their sides
-  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight')).map((s) => (s.key === 'roundComp' ? { ...s, max: 1.1 } : s))
+  const free = (ss: Range[]) => ss.filter((s) => !straight.includes(s.key as 'weight') && !blind.includes(s.key)).map((s) => (s.key === 'roundComp' ? { ...s, max: 1.1 } : s))
 
   const run = (m: Master, start: Params, rest: Params, n: number, which: string[], specs = free(specsFor(start)), stem = known.get(m.id)!.read.stem ?? known.get(m.id)!.read.capStem) => {
     const settle: Settle = (q) => (straight.includes('weight') && stem ? { ...q, weight: clamp(weightFor(stem, q), ...(specs.some((s) => s.max === ROOM.width!.max) ? [20, 260] : [30, 190]) as [number, number]) } : q)
