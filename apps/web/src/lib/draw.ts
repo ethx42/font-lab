@@ -1,4 +1,4 @@
-import { type Pt, type Seg, type StrokeEnd, add, bounds, cubicAt, dot, len, lerp, lerpPt, mul, norm, pt, sub } from '@lab/engine'
+import { DRAWING_LIMITS, type Pt, type Seg, type StrokeEnd, add, bounds, cubicAt, dot, len, lerp, lerpPt, mul, norm, pt, sub } from '@lab/engine'
 
 /** A line the editor can hold: a closed contour, or a skeleton stroke (open or closed) with its pen multipliers and ends. */
 export type Path = { segs: Seg[]; closed: boolean; ws?: number[]; ends?: [StrokeEnd, StrokeEnd] }
@@ -63,6 +63,16 @@ export const isSmoothAt = (path: Path, n: number, turn = 7) => {
 
 // ---- moving ------------------------------------------------------------------------------
 
+/** Room for the slant and the margins that a stored point adds to the one on screen. */
+const EDGE = 0.9 * DRAWING_LIMITS.coord[1]
+/** How far the selected points can go before the edge of what a drawing holds. */
+const within = (paths: Path[], sel: Sel, d: Pt): Pt => {
+  if (Math.abs(d.x) < 1000 && Math.abs(d.y) < 1000) return d
+  const pts = paths.flatMap((p, pi) => read(p).pts.filter((_, i) => sel.has(keyOf(pi, i))))
+  const fit = (v: number, at: number[]) => Math.max(Math.min(0, -EDGE - Math.min(...at)), Math.min(Math.max(0, EDGE - Math.max(...at)), v))
+  return pts.length ? pt(fit(d.x, pts.map((p) => p.x)), fit(d.y, pts.map((p) => p.y))) : d
+}
+
 type MoveOpts = { alt?: boolean; loose?: Sel; axis?: boolean }
 /** The longer of the two directions only. */
 export const onAxis = (d: Pt): Pt => (Math.abs(d.x) >= Math.abs(d.y) ? pt(d.x, 0) : pt(0, d.y))
@@ -102,7 +112,7 @@ const movePath = (path: Path, pi: number, sel: Sel, d: Pt, { alt, loose, axis }:
   return withPoints(path, to)
 }
 /** Move the selected points; nodes take their handles along, and smooth nodes stay smooth (`alt` or a loosened node breaks them). */
-export const move = (paths: Path[], sel: Sel, d: Pt, o: MoveOpts = {}) => paths.map((p, i) => movePath(p, i, sel, d, o))
+export const move = (paths: Path[], sel: Sel, d: Pt, o: MoveOpts = {}) => { const by = within(paths, sel, d); return paths.map((p, i) => movePath(p, i, sel, by, o)) }
 
 /** Pull a segment: a line moves whole, a curve passes under the pointer keeping its smooth ends smooth. */
 export const pull = (paths: Path[], pi: number, si: number, t: number, d: Pt, loose?: Sel): Path[] => {
