@@ -18,6 +18,8 @@ export type Glyph = {
   yMin: number
   yMax: number
   anchorX: number
+  /** why the project's skin left it as it was */
+  undressed?: string
 }
 
 export const sideBearing = (c: Ctx, side: Side, cat: GlyphCategory) => {
@@ -30,7 +32,7 @@ export const sideBearing = (c: Ctx, side: Side, cat: GlyphCategory) => {
 export type SpacingOverride = { lsb?: number; rsb?: number; lsbDelta?: number; rsbDelta?: number }
 
 /** A drawing whose ornaments reach past it: sides, centring and advance are those of its body. */
-export type Placed = Drawn & { body?: { xMin: number; xMax: number } }
+export type Placed = Drawn & { body?: { xMin: number; xMax: number }; undressed?: string }
 
 export const buildGlyph = (def: GlyphDef, c: Ctx, sp: SpacingOverride = {}): Glyph => {
   const d: Placed = def.draw(c)
@@ -62,6 +64,7 @@ export const buildGlyph = (def: GlyphDef, c: Ctx, sp: SpacingOverride = {}): Gly
     yMin: fb.yMin,
     yMax: fb.yMax,
     anchorX: (d.anchorX ?? (b.xMin + b.xMax) / 2) + dx,
+    ...(d.undressed && { undressed: d.undressed }),
   }
 }
 

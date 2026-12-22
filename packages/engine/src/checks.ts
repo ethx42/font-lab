@@ -283,10 +283,14 @@ export const buildForChecks = (p: Project): BuiltMaster[] =>
   })
 
 /** What a skin changes in the file, said once: its weights are not incompatible by mistake. */
-const checkSkin = (p: Project): Check[] =>
-  isStatic(p) && p.masters.length > 1
+const checkSkin = (p: Project, built: BuiltMaster[]): Check[] => {
+  const left = new Map(built.flatMap((b) => b.glyphs.flatMap((g) => (g.undressed ? [[g.name, g.undressed] as const] : [])))), names = [...left.keys()]
+  const bald: Check[] = names.length ? [{ id: 'skin.undressed', severity: 'warn', title: `Letras sin piel: ${names.length}`, detail: `${list(names)}: ${[...new Set(left.values())].join('; ')}. Salen como están dibujadas.`, glyphs: names, fix: 'Simplifica su dibujo o baja las perillas de la piel.' }] : []
+  const fixed: Check[] = isStatic(p) && p.masters.length > 1
     ? [{ id: 'skin.static', severity: 'info', title: `Piel ${skinDef(p.skin!.id).label}: una fuente por peso`, detail: `Dibuja cada peso a su manera, así que la fuente sale en ${p.masters.map((m) => m.name).join(', ')}, sin eje variable. Los pesos intermedios se ven aquí pero no salen en los archivos.` }]
     : []
+  return [...bald, ...fixed]
+}
 
 const ORDER: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
 
@@ -295,7 +299,7 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p
   // under a skin, reading and drawing are judged on the letter that wears it
   const body = p.skin ? buildForChecks(bare(p)) : built
   return [
-    ...checkSkin(p),
+    ...checkSkin(p, built),
     ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
     ...(isStatic(p) ? [] : checkCompatibility(built)),

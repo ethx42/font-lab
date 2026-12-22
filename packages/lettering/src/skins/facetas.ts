@@ -31,7 +31,7 @@ registerSkin('facetas', {
           const turn = Math.atan2(cross(into, away), into.x * away.x + into.y * away.y)
           // outer corners only (ink turns clockwise), and only the ones that show
           const tip = { x: m.p0.x + (into.x / (len(into) || 1) - away.x / (len(away) || 1)) * 1.5, y: m.p0.y + (into.y / (len(into) || 1) - away.y / (len(away) || 1)) * 1.5 }
-          const corner = turn < -0.9 && Math.min(len(into), len(away)) > 12 && !polys.some((q, i) => i !== ci && pointInPoly(tip, q))
+          const corner = bisel > 0 && turn < -0.9 && Math.min(len(into), len(away)) > 12 && !polys.some((q, i) => i !== ci && pointInPoly(tip, q))
           const at = { p: s.p0, corner }
           if (s.kind === 'L' || m.kind === 'L') return [at]
           // a short arc is one facet's worth of turn: its corner stands where the tangents meet, as in the longer ones

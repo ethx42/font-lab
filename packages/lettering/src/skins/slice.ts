@@ -30,7 +30,7 @@ type Arc = { segs: Seg[]; over: boolean; from: number; to: number }
  */
 export const split = (cs: Contour[], n: Pt, at: number): [Contour[], Contour[]] => {
   // a point standing on the line would have no side
-  while (cs.some((c) => c.some((s) => Math.abs(n.x * s.p0.x + n.y * s.p0.y - at) < 0.01))) at += 0.037
+  for (let k = 0; k < 40 && cs.some((c) => c.some((s) => Math.abs(n.x * s.p0.x + n.y * s.p0.y - at) < 0.01)); k++) at += 0.037
   const dist = (p: Pt) => n.x * p.x + n.y * p.y - at, along = (p: Pt) => n.y * p.x - n.x * p.y
   const out: [Contour[], Contour[]] = [[], []], arcs: Arc[] = []
   for (const c of cs) {

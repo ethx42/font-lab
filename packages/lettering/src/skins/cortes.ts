@@ -1,5 +1,5 @@
 /** Cortes: the letter sliced by parallel cuts at the same heights in the whole alphabet, with every other slice slid along the cut. */
-import { type Contour, type Pt, bounds, contourArea, contoursOf, mapContour, registerSkin } from '@lab/engine'
+import { type Contour, type Pt, TooComplex, bounds, contourArea, contoursOf, mapContour, registerSkin } from '@lab/engine'
 import { stream } from '../rng'
 import { split } from './slice'
 
@@ -23,9 +23,11 @@ registerSkin('cortes', {
     const a = (angulo * Math.PI) / 180, dir: Pt = { x: Math.cos(a), y: Math.sin(a) }, n: Pt = { x: -dir.y, y: dir.x }, cx = (b.xMin + b.xMax) / 2
     const H = TALL.test(glyph) ? ctx.ch : ctx.xh, pitch = H / (cortes + 1), out: Contour[] = []
     const levels: number[] = []
+    // cuts closer than this leave no slice between them
+    if (!(pitch >= 8)) throw new TooComplex('una altura demasiado baja para cortarla')
     // the grid goes on into ascenders and descenders, but never on the lines the letters stand on, nor through an accent
     const top = Math.min(b.yMax, TALL.test(glyph) ? ctx.ch : ctx.asc), foot = Math.max(b.yMin, ctx.dsc)
-    for (let k = Math.ceil(foot / pitch); k * pitch < top - pitch * 0.45; k++) if (k !== 0 && k !== cortes + 1 && k * pitch > foot + pitch * 0.45) levels.push((k + (rng() - 0.5) * 0.5 * azar) * pitch)
+    for (let k = Math.max(-40, Math.ceil(foot / pitch)); k <= 40 && k * pitch < top - pitch * 0.45; k++) if (k !== 0 && k !== cortes + 1 && k * pitch > foot + pitch * 0.45) levels.push((k + (rng() - 0.5) * 0.5 * azar) * pitch)
     let rest = cs
     const slide = (pieces: Contour[], i: number) => {
       const d = (i % 2 ? 0.5 : -0.5) * desliz * (1 + (rng() - 0.5) * 1.2 * azar)
@@ -39,7 +41,7 @@ registerSkin('cortes', {
     })
     slide(rest, levels.length)
     // a mark so small that the cuts eat it stays whole
-    const ink = (k: Contour[]) => k.reduce((n, c) => n + Math.abs(contourArea(c)), 0)
+    const ink = (k: Contour[]) => Math.abs(k.reduce((n, c) => n + contourArea(c), 0))
     return { contours: ink(out) > ink(cs) * 0.55 ? out : cs }
   },
 })

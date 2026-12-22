@@ -22,9 +22,10 @@ registerSkin('hueso', {
   },
   dress: (drawn, ctx, glyph, { seed, knobs: k }) => {
     // a drawing without a skeleton lends its centre lines; only what is small and round stays a dot
-    const dots = (drawn.contours ?? []).filter((c) => {
-      const b = bounds([c])!, w = b.xMax - b.xMin, h = b.yMax - b.yMin
-      return Math.max(w, h) < Math.min(ctx.V * 2.6, 1.6 * Math.min(w, h)) && Math.abs(contourArea(c)) > w * h * 0.6 && !drawn.contours!.some((o) => o !== c && holds(bounds([o])!, b))
+    const boxes = (drawn.contours ?? []).map((c) => bounds([c])!)
+    const dots = (drawn.contours ?? []).filter((c, i) => {
+      const b = boxes[i], w = b.xMax - b.xMin, h = b.yMax - b.yMin
+      return Math.max(w, h) < Math.min(ctx.V * 2.6, 1.6 * Math.min(w, h)) && Math.abs(contourArea(c)) > w * h * 0.6 && !boxes.some((o, k) => k !== i && holds(o, b))
     })
     const shape = (drawn.contours ?? []).filter((c) => !dots.includes(c)), spines = shape.length ? spinesOf(shape) : []
     const p = { web: k.calado, branch: k.cuernos, taper: k.agujas, hook: k.gancho, engrave: k.barbas, chaos: k.azar }, name = `${letterOf(glyph)}:${seed}`

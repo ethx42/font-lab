@@ -1,12 +1,14 @@
 /** The centre lines of a free outline: a shape drawn with the pen has no skeleton, so it is thinned until one is left. */
-import { type Contour, type Pt, type Stroke } from '@lab/engine'
+import { type Contour, type Pt, type Stroke, TooComplex } from '@lab/engine'
 import { fieldOf } from './edge'
 
-const STEP = 9
+const ASKED = 9
+/** Peeling visits every cell once per layer of ink, so this grid is far smaller than the ones that are traced. */
+const CELLS = 60_000
 const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]
 
 export const spinesOf = (cs: Contour[]): Stroke[] => {
-  const f = fieldOf(cs, STEP, STEP), { w, h } = f, on = Uint8Array.from(f.d, (v) => +(v < 0))
+  const f = fieldOf(cs, ASKED, ASKED, CELLS), { w, h, c: STEP } = f, on = Uint8Array.from(f.d, (v) => +(v < 0))
   const at = (q: number) => RING.map(([x, y]) => on[q + y * w + x])
   // Zhang and Suen: peel the edge, two sides at a time, while nothing comes apart
   for (let changed = true; changed; ) {
@@ -30,9 +32,10 @@ export const spinesOf = (cs: Contour[]): Stroke[] => {
   const walk = () => {
     const cells = [...on.keys()].filter((q) => on[q]), knots = new Set(cells.filter((q) => near(q).length !== 2)), used = new Set<string>(), paths: number[][] = []
     const follow = (a: number, b: number) => {
+      if (paths.length > 400) throw new TooComplex('demasiados trazos para sacarle un esqueleto')
       const path = [a, b]
       used.add(`${a}:${b}`)
-      while (!knots.has(path.at(-1)!) && path.at(-1) !== a) {
+      while (!knots.has(path.at(-1)!) && path.at(-1) !== a && path.length <= cells.length) {
         const next = near(path.at(-1)!).find((q) => q !== path.at(-2))
         if (next === undefined) break
         path.push(next)

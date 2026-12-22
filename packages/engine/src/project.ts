@@ -309,7 +309,7 @@ export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef =
   return withSkin(bareDef(p, def, mix, live), p.skin, () => {
     const ctx = home?.ctx ?? resolve(applyDeltas(masterParams(dm), deltasOf(p, def.name, def.base)))
     return (home ??= { drawn: bareDef(p, def, { [dm.id]: 1 }, live).draw(ctx), ctx })
-  })
+  }, () => bareDef(p, def, mix))
 }
 
 /** Build every glyph of the project for one set of master params. */
