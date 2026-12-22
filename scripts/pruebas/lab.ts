@@ -1,5 +1,5 @@
 /** A throwaway lab for the trial typefaces: the real API and tools over a temporary folder. It never touches `projects/`. */
-import { mkdir, mkdtemp } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { Project } from '@lab/engine'
@@ -29,7 +29,9 @@ export const openTrial = async (name: string) => {
     apply: async (id: string, name: string, input: object) => {
       const { data, text } = await tool(id, name, { rationale: 'Tipografía de prueba', ...input })
       if (!data?.proposalId) throw new Error(`${name}: ${text}`)
-      await call('POST', `/api/proposals/${data.proposalId}/accept`, {})
+      const { project: { rev } } = await call<{ project: Project }>('POST', `/api/proposals/${data.proposalId}/accept`, {})
+      // nobody goes back here, and hundreds of whole copies of a drawn typeface take over a gigabyte
+      await rm(join(dir, 'projects', id, 'history', `${rev}.json`), { force: true })
     },
     sheet: async (id: string, file: string, input: object) => {
       const { images } = await tool(id, 'render_specimen', input)
