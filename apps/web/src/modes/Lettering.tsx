@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, openTypeface, saveLettering, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -45,15 +45,22 @@ const useSize = (ref: React.RefObject<HTMLElement | null>) => {
 const Empty = () => {
   const font = useLettering((s) => s.composeWith), list = useLettering((s) => s.list), hasPiece = useLettering((s) => !!s.comp)
   const family = useStore((s) => s.project.meta.family)
-  const [name, setName] = useState(font ? freeName(family, list.map((x) => x.name)) : 'nasqa')
+  // until it is typed over, the suggestion follows the list, which may still be loading
+  const [typed, setName] = useState<string | null>(null), [creating, setCreating] = useState(false)
+  const name = typed ?? (font ? freeName(family, list.map((x) => x.name)) : 'nasqa')
   const [text, setText] = useState(font ? clean(family).slice(0, LIMITS.text) : 'nasqa')
   const loading = useLettering((s) => s.loading)
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
   if (loading) return <div className="stage-pad"><div className="skel" style={{ height: 28, width: 320, marginBottom: 12 }} /><div className="skel" style={{ height: 240 }} /></div>
-  const valid = /^[a-z0-9][a-z0-9_-]{0,63}$/.test(name) && name !== 'render' && name !== 'proposals' && text.trim().length > 0 && !(font && list.some((x) => x.name === name))
+  const valid = /^[a-z0-9][a-z0-9_-]{0,63}$/.test(name) && !RESERVED.includes(name) && text.trim().length > 0 && !(font && list.some((x) => x.name === name))
   const create = async () => {
-    if (useLettering.getState().dirty) await saveLettering()
+    const { projectId } = useLettering.getState()
+    setCreating(true)
+    const safe = await leavePiece()
+    setCreating(false)
+    const now = useLettering.getState()
+    if (!safe || now.projectId !== projectId || now.composeWith !== font) return
     createComposition(name, text, font ? { kind: 'font', project: font } : undefined)
   }
   return (
@@ -64,8 +71,8 @@ const Empty = () => {
       <div className="row">
         <input className="field" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} aria-label="Nombre de la composición" placeholder="nombre" />
         <input className="field" value={text} maxLength={LIMITS.text} onChange={(e) => setText(clean(e.target.value))} aria-label="Texto" placeholder="texto" />
-        <button className="btn primary" disabled={!valid} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
-        {font && hasPiece && <button className="btn" onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
+        <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
+        {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>
     </div>
   )
@@ -106,7 +113,10 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   return (
     <div className="subbar">
-      <select className="field" value={comp.name} disabled={preview} onChange={(e) => (e.target.value === '+' ? useLettering.setState({ comp: null }) : void openComposition(e.target.value))} aria-label="Composición">
+      <select className="field" value={comp.name} disabled={preview} onChange={(e) => {
+        const to = e.target.value
+        void leavePiece().then((safe) => safe && (to === '+' ? useLettering.setState({ comp: null }) : void openComposition(to)))
+      }} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
@@ -306,7 +316,7 @@ const useKeys = () =>
     const onKey = (e: KeyboardEvent) => {
       if (inField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || useStore.getState().paletteOpen) return
       const s = useLettering.getState()
-      if (!s.comp || s.previewProposal || useCriadero.getState().open === 'lettering') return
+      if (!s.comp || s.composeWith || s.previewProposal || useCriadero.getState().open === 'lettering') return
       const i = s.selected
       if (e.key === 'Escape') return useLettering.setState({ selected: null })
       if (e.key.toLowerCase() === 'c') {

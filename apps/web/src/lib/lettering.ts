@@ -76,7 +76,9 @@ export const useLettering = create<LState>()((set, get) => ({
     const changed = s.gestureStart !== s.comp
     set({ gestureStart: null, ...(changed ? { past: [...s.past, { comp: s.gestureStart, label: label ?? s.lastLabel }].slice(-200), future: [], dirty: true } : {}) })
   },
+  // behind the «Componer con…» form the piece is out of sight: its keys must not change it
   undo: () => {
+    if (get().composeWith) return
     get().endGesture()
     const { past, comp, future } = get()
     const e = past.at(-1)
@@ -84,6 +86,7 @@ export const useLettering = create<LState>()((set, get) => ({
     set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: true, lastLabel: `Deshacer: ${e.label}` })
   },
   redo: () => {
+    if (get().composeWith) return
     get().endGesture()
     const { past, comp, future } = get()
     const e = future[0]
@@ -127,21 +130,49 @@ export const loadLettering = async (projectId: string) => {
   }
 }
 
+/** Names the lettering routes keep for themselves. */
+export const RESERVED = ['render', 'proposals']
+
 /** A piece name taken from a family's, not in use yet. */
 export const freeName = (family: string, taken: string[]) => {
   const base = family.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 56).replace(/^-+|-+$/g, '') || 'pieza'
-  return taken.includes(base) ? Array.from({ length: 999 }, (_, i) => `${base}-${i + 2}`).find((x) => !taken.includes(x))! : base
+  const used = new Set([...taken, ...RESERVED])
+  // one more candidate than names in use: one of them is always free
+  return [base, ...Array.from({ length: used.size + 1 }, (_, i) => `${base}-${i + 2}`)].find((x) => !used.has(x))!
+}
+
+/** Before another piece or project takes the place of this one: false, and says why, while its edits are not safe on the server. */
+export const leavePiece = async () => {
+  if (useStore.getState().readOnly) return true
+  for (let round = 0; round < 3 && L.getState().comp && (L.getState().dirty || L.getState().saving); round++) {
+    if (L.getState().saving) await new Promise<void>((done) => {
+      const off = L.subscribe((s) => s.saving || (off(), done()))
+    })
+    else if (L.getState().conflict) break
+    else await saveLettering()
+  }
+  const { comp, dirty, saving, conflict } = L.getState()
+  if (!comp || !(dirty || saving || conflict)) return true
+  useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
+  return false
+}
+
+export const switchProject = async (id: string) => {
+  try {
+    if (useStore.getState().project.id === id) return true
+    if (!(await leavePiece())) return false
+    await openProject(id)
+    return true
+  } catch (e) {
+    useStore.getState().toast({ text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
+    return false
+  }
 }
 
 /** The bridges between the two spaces. */
 export const composeWithFont = () => (L.setState({ composeWith: useStore.getState().project.id, previewProposal: null }), useStore.getState().setMode('lettering'))
 export const openTypeface = async (id: string) => {
-  try {
-    if (useStore.getState().project.id !== id) await openProject(id)
-    goToType()
-  } catch (e) {
-    useStore.getState().toast({ text: `No se pudo abrir la tipografía: ${why(e)}.`, tone: 'error' })
-  }
+  if (await switchProject(id)) goToType()
 }
 
 export const openComposition = async (name: string) => {

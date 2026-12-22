@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
 import type { Axis } from '@lab/engine'
 import { useShallow } from 'zustand/react/shallow'
-import { useLettering } from '../lib/lettering'
+import { switchProject, useLettering } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
-import { openProject } from '../lib/persistence'
 import { api } from '../lib/api'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
@@ -32,7 +31,7 @@ const ProjectMenu = () => {
     try {
       const p = await api.createProject(family)
       useStore.setState({ projects: [...useStore.getState().projects, { id: p.id, family }] })
-      await openProject(p.id)
+      await switchProject(p.id)
     } catch (e) {
       useStore.getState().toast({ text: `No se pudo crear el proyecto: ${(e as Error).message}`, tone: 'error' })
     }
@@ -47,7 +46,7 @@ const ProjectMenu = () => {
         <div className="menu" role="menu" style={{ top: 32, left: 0 }}>
           {server !== 'online' && <div className="muted" style={{ padding: '6px 8px' }}>Sin servidor: sólo el proyecto local.</div>}
           {projects.map((p) => (
-            <button key={p.id} role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void openProject(p.id))}>
+            <button key={p.id} role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
               <span style={{ flex: 1 }}>{p.family}</span>
               <span className="muted code">{p.id}</span>
             </button>
