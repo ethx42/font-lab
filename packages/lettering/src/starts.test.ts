@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { buildWithParams, defaultMaster, glyphDefs, isLibrary, masterParams, owedChars, paramApplies, type Params } from '@lab/engine'
+import { bounds, buildWithParams, defaultMaster, glyphDefs, isLibrary, italicOf, masterParams, owedChars, paramApplies, paramsAt, signature, type Params } from '@lab/engine'
 import { STARTS } from './starts'
 
 test('every starting point is a family a release would take: known library, no owed character, a master at the default', () => {
@@ -21,4 +21,27 @@ test('no two starting points draw the same letters, and none sets a knob its lib
     return JSON.stringify(buildWithParams(p, params, names).map((g) => g.contours))
   })
   expect(new Set(drawn).size).toBe(STARTS.length)
+})
+
+test('the H of the book romans stays as wide as a book asks, at every weight and in the italic, with open counters', () => {
+  for (const id of ['romana', 'didona']) {
+    const p = STARTS.find((s) => s.id === id)!.make('x', 'X')
+    for (const [q, kind] of [[p, 'roman'], [italicOf(p), 'italic']] as const) {
+      const drawn = [300, 400, 700].map((wght) => {
+        const params = paramsAt(q, { wght }), by = new Map(buildWithParams(q, params, new Set(['H', 'O'])).map((g) => [g.name, g])), H = by.get('H')!, O = by.get('O')!
+        const ink = (g: typeof H) => g.advance - g.lsb - g.rsb
+        for (const [what, ratio] of [['ink', ink(H) / ink(O)], ['advance', H.advance / O.advance]] as const) {
+          const said = `${id} ${kind} ${wght} ${what} H/O ${ratio.toFixed(3)}`
+          expect(ratio, said).toBeGreaterThan(0.92)
+          expect(ratio, said).toBeLessThan(1.08)
+        }
+        // the bar, then the two stems with their serifs: the counter is what the serifs leave free
+        const [, left, right] = H.contours.map((ct) => bounds([ct])!)
+        if (kind === 'roman') expect(right.xMin - left.xMax, `${id} ${wght} counter`).toBeGreaterThan(params.capHeight * 0.35)
+        return H
+      })
+      expect(drawn.map((g) => g.advance)).toEqual(drawn.map((g) => g.advance).sort((a, b) => a - b))
+      expect(new Set(drawn.map((g) => signature(g.contours))).size).toBe(1)
+    }
+  }
 })
