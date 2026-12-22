@@ -1,6 +1,6 @@
 import { PARAM_SPECS, fillEdits, type Brief, type FillPatch, type Drawing, type GlyphEdit, type OwnGlyph, type Params, type Project, type Retouch } from '@lab/engine'
 import { badRequest } from './errors'
-import { hasGlyph, projectProblem } from './gate'
+import { checkProject, hasGlyph } from './gate'
 
 /** An edit as proposed: `drawing` and `retouch` stay as they are when absent and go when null. */
 export type GlyphEditPatch = Omit<GlyphEdit, 'drawing' | 'retouch'> & { drawing?: Drawing | null; retouch?: Retouch | null }
@@ -95,9 +95,7 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
     ...(patch.extra?.length && { extra: withOwn(p.extra, patch.extra) }),
     ...(p.blank && patch.blank && { blank: { kept: [...new Set([...p.blank.kept, ...patch.blank.kept])] } }),
   }
-  if (!draws(patch)) return next
   const stranger = Object.entries(patch.glyphEdits ?? {}).find(([g, e]) => (e?.drawing || e?.retouch) && !hasGlyph(next, g))
-  const why = stranger ? `glyph "${stranger[0]}" is not in this typeface` : projectProblem(next)
-  if (why) throw badRequest(why)
-  return next
+  if (stranger) throw badRequest(`glyph "${stranger[0]}" is not in this typeface`)
+  return checkProject(next, 'the change does not fit')
 }

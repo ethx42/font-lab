@@ -1,6 +1,7 @@
 import { createAgents, type Agents } from './agent'
 import { PORT, PROJECTS_DIR } from './config'
 import { createBus, type Bus } from './events'
+import { restDrawing } from './ir'
 import { createPreview, type Preview } from './preview'
 import { createReleaser, type Releaser } from './release'
 import { createStore, type Store } from './store'
@@ -28,6 +29,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string } = {}): Lab &
     stop: () => {
       fast.stop()
       batch.stop()
+      restDrawing()
     },
   }
   return { ...lab, agents: createAgents(lab) }

@@ -65,8 +65,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       const dec = new TextDecoder()
       let buf = ''
       for await (const chunk of p.stdout) {
+        const seen = buf.length
         buf += dec.decode(chunk, { stream: true })
-        for (let i = buf.indexOf('\n'); i >= 0; i = buf.indexOf('\n')) {
+        for (let i = buf.indexOf('\n', seen); i >= 0; i = buf.indexOf('\n')) {
           const line = buf.slice(0, i)
           buf = buf.slice(i + 1)
           if (proc === p && line.trim()) onLine(line)
@@ -91,7 +92,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       id,
       timer: setTimeout(() => {
         if (current?.id !== id) return
-        fail(new WorkerError(`${name} worker timeout: ${job.cmd} exceeded ${job.timeout} ms (restarting)`))
+        console.error(`[${name}] ${job.cmd} exceeded ${job.timeout} ms: restarting`)
+        fail(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`))
         kill()
         pump()
       }, job.timeout),
@@ -106,25 +108,38 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     }
   }
 
-  const enqueue = (job: Omit<Job, 'waiters'>) =>
+  const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal) =>
     new Promise<unknown>((resolve, reject) => {
       if (stopped) return reject(new WorkerError(`${name} worker stopped`))
-      queue.push({ ...job, waiters: [{ resolve, reject }] })
+      const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
+        const i = queue.indexOf(job)
+        if (i >= 0) queue.splice(i, 1), reject(new HttpError(503, 'Request abandoned'))
+      }
+      queue.push(job)
+      if (signal?.aborted) return abandon()
+      signal?.addEventListener('abort', abandon, { once: true })
       pump()
     })
 
+  /** Ends the process and what it was asked; the next request starts another. */
+  const rest = () => {
+    queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerError(`${name} worker stopped`))))
+    fail(new WorkerError(`${name} worker stopped`))
+    kill()
+  }
+
   return {
     name,
-    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000) => (await enqueue({ cmd, payload, timeout })) as T,
+    /** `signal`: whoever asked is gone; the job leaves the queue, or ends if it had started. */
+    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal) => (await enqueue({ cmd, payload, timeout }, signal)) as T,
     get busy() {
       return !!current || queue.length > 0
     },
     stop: () => {
       stopped = true
-      queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerError(`${name} worker stopped`))))
-      fail(new WorkerError(`${name} worker stopped`))
-      kill()
+      rest()
     },
+    rest,
   }
 }
 

@@ -3,11 +3,12 @@ import * as engine from '@lab/engine'
 import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
-import { complete } from './ir'
+import { checkProject } from './gate'
+import { complete, renderPng } from './ir'
 import type { Lab } from './lab'
 import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
-import { defaultText, missingIn, renderPng, type RenderRow } from './render'
+import { defaultText, missingIn, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
 import { isLetteringTool } from './lettering/specs'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
@@ -42,7 +43,7 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   if (o.proposalId) {
     const prop = await lab.store.proposalById(o.proposalId)
     if (prop.projectId !== projectId) throw badRequest(`proposal ${o.proposalId} belongs to ${prop.projectId}`)
-    p = prop.patch.restore !== undefined ? (await lab.store.snapshot(projectId, prop.patch.restore)).project : applyPatch(p, prop.patch)
+    p = prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
   }
   const axis = p.axes[0]
   const rows: RenderRow[] = o.params

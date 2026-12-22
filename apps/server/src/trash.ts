@@ -1,6 +1,7 @@
 import { mkdir, readdir, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HttpError, notFound } from './errors'
+import { checkProject } from './gate'
 
 /** Deleted projects, whole, beside the others: no project id starts with an underscore. */
 export const TRASH = '_papelera'
@@ -73,7 +74,7 @@ export const trashOf = (root: string) => {
   const take = async (entry: string, free: (id: string) => Promise<string>) => {
     const e = await describe(entry)
     if (!e) throw notFound(`trash entry "${entry}"`)
-    const id = await free(e.id), from = join(bin, entry), inside: string = (await jsonAt(join(from, 'project.json'))).id
+    const id = await free(e.id), from = join(bin, entry), inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
     if (id !== e.id || id !== inside) await relabel(from, [e.id, inside], id)
     await move(from, join(root, id))
     return { ...e, id }
