@@ -1,0 +1,115 @@
+import { describe, expect, test } from 'bun:test'
+import { type Drawing, drawingProblem, pathContours, tidyOutline } from '../drawing'
+import { bounds, contourArea, contoursToSvgPath } from '../geometry'
+import { outlineOf } from '../outline-ops'
+import { DEFAULT_PARAMS, PARAM_SPECS, type Params } from '../params'
+import { type Project, buildMaster, newProject } from '../project'
+import { applyCompletion, completeFrom, fitKnobs } from './index'
+
+const KEYS = ['n', 'o', 'H', 'O'], ids = (p: Project) => p.masters.map((m) => m.id)
+const family = (all: Partial<Params>): Project => { const p = newProject('source'); return { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...all } })) } }
+/** An empty canvas at factory knobs where only `names` are drawn, as outlines. */
+const canvas = (src: Project, names = KEYS): Project => ({
+  ...newProject('canvas'), blank: { kept: [] }, masters: src.masters.map((m) => ({ ...m, params: { ...DEFAULT_PARAMS } })),
+  glyphEdits: Object.fromEntries(names.map((n) => { const o = outlineOf(src, n); return [n, { drawing: { ...o, masters: Object.fromEntries(Object.entries(o.masters).map(([id, l]) => [id, { d: l.d, adv: l.adv, spacing: 1 }])) } }] })),
+})
+const glyphs = (p: Project, i: number, names: string[]) => new Map(buildMaster(p, p.masters[i], new Set(names)).map((g) => [g.name, g]))
+const partsOf = (c: ReturnType<typeof completeFrom>) => c.letters.filter((l) => l.how === 'partes').map((l) => l.name).sort().join('')
+const near = (a: number, b: number, by: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(by)
+
+const FAMILIES: Record<string, Partial<Params>> = {
+  plain: {}, slab: { serif: 'slab', serifWeight: 0.85, width: 1.05 }, slanted: { slant: 9, contrast: 0.35 }, narrow: { width: 0.78, squareness: 0.55, xHeight: 540 },
+}
+
+describe('fitKnobs', () => {
+  for (const [name, knobs] of Object.entries(FAMILIES)) test(`recovers the ${name} family from n o H O`, () => {
+    const src = family(knobs), fit = fitKnobs(canvas(src))
+    fit.masters.forEach((m, i) => {
+      const was = src.masters[i].params, got = { ...DEFAULT_PARAMS, ...m.params }
+      near(got.weight, was.weight, 2); near(got.width, was.width, 0.02); near(got.contrast, was.contrast, 0.03)
+      near(got.xHeight, was.xHeight, 2); near(got.capHeight, was.capHeight, 2); near(got.slant, was.slant, 0.3); near(got.spacing, was.spacing, 0.03)
+      expect(got.serif).toBe(was.serif)
+      for (const e of Object.values(m.error)) expect(e).toBeLessThan(1)
+    })
+  })
+  test('stays in range, whatever is drawn', () => {
+    const src = family({}), p = canvas(src)
+    for (const e of Object.values(p.glyphEdits)) if (e.drawing?.kind === 'outline') for (const l of Object.values(e.drawing.masters)) l.d = contoursToSvgPath(pathContours(l.d).map((c) => c.map((s) => { const f = (q: { x: number; y: number }) => ({ x: q.x * 2.2, y: q.y * 1.5 }); return s.kind === 'L' ? { ...s, p0: f(s.p0), p1: f(s.p1) } : { ...s, p0: f(s.p0), c1: f(s.c1), c2: f(s.c2), p1: f(s.p1) } })))
+    for (const m of fitKnobs(p).masters) for (const s of PARAM_SPECS) { const v = m.params[s.key]; if (typeof v === 'number') { expect(v).toBeGreaterThanOrEqual(s.min!); expect(v).toBeLessThanOrEqual(s.max!) } }
+  })
+})
+
+describe('completeFrom', () => {
+  for (const [name, knobs] of Object.entries(FAMILIES)) test(`${name}: parts are compatible, well wound and close to the family they come from`, () => {
+    const src = family(knobs), p = canvas(src), c = completeFrom(p), full = applyCompletion(p, c), made = c.letters.filter((l) => l.drawing)
+    for (const n of 'mhuilbdpqceILEFTCGQ') expect(partsOf(c)).toContain(n)
+    for (const l of made) {
+      expect(drawingProblem(l.drawing!, ids(p))).toBeNull()
+      if (l.drawing!.kind !== 'outline') throw new Error('an outline was expected')
+      for (const layer of Object.values(l.drawing!.masters)) expect(contourArea(pathContours(layer.d).reduce((a, k) => (Math.abs(contourArea(k)) > Math.abs(contourArea(a)) ? k : a)))).toBeLessThan(0)
+    }
+    p.masters.forEach((_, i) => {
+      const names = made.map((l) => l.name), a = glyphs(full, i, names), b = glyphs(src, i, names)
+      for (const n of names) {
+        const u = bounds(a.get(n)!.contours)!, v = bounds(b.get(n)!.contours)!
+        near(u.yMax, v.yMax, 14); near(u.yMin, v.yMin, 14); near(u.xMin, v.xMin, 12)
+        // how far the arm of the r goes is not written in the drawn letters
+        if (n !== 'r') { near(u.xMax, v.xMax, 24); near(a.get(n)!.advance, b.get(n)!.advance, 24) }
+      }
+    })
+  })
+
+  test('leaves what is drawn exactly as it was, even when slant and spacing change', () => {
+    const p = canvas(family({ slant: 9, spacing: 1.2 })), c = completeFrom(p), full = applyCompletion(p, c)
+    expect(c.letters.some((l) => KEYS.includes(l.name))).toBe(false)
+    p.masters.forEach((_, i) => {
+      const a = glyphs(p, i, KEYS), b = glyphs(full, i, KEYS)
+      for (const n of KEYS) {
+        const u = bounds(a.get(n)!.contours)!, v = bounds(b.get(n)!.contours)!
+        near(a.get(n)!.advance, b.get(n)!.advance, 1)
+        for (const k of ['xMin', 'xMax', 'yMin', 'yMax'] as const) near(u[k], v[k], 1)
+      }
+    })
+  })
+  test('never offers a letter already drawn, and adds only the names asked for', () => {
+    const p = canvas(family({}), [...KEYS, 'h', 'E']), c = completeFrom(p), some = applyCompletion(p, c, ['m', 'h'])
+    expect(c.letters.some((l) => l.name === 'h' || l.name === 'E')).toBe(false)
+    expect(some.glyphEdits.m?.drawing).toBeDefined()
+    expect(some.glyphEdits.h).toEqual(applyCompletion(p, c, []).glyphEdits.h)
+    expect(some.glyphEdits.b).toBeUndefined()
+  })
+  test('is deterministic', () => { const p = canvas(family({ contrast: 0.3 })); expect(completeFrom(p)).toEqual(completeFrom(p)) })
+
+  test('one letter is enough to start: the h gives the stem family', () => {
+    const c = completeFrom(canvas(family({}), ['h'])), m = c.letters.find((l) => l.name === 'm')!
+    expect(m.how).toBe('partes'); expect(m.from).toEqual(['h'])
+    expect(c.letters.find((l) => l.name === 'b')).toMatchObject({ how: 'perillas', why: 'falta dibujar la o' })
+  })
+  test('nothing drawn: knobs as they are and a reason for each letter', () => {
+    const c = completeFrom(canvas(family({}), []))
+    expect(c.letters.length).toBeGreaterThan(50)
+    expect(c.letters.every((l) => l.how === 'perillas' && !!l.why && !l.drawing)).toBe(true)
+  })
+  test('an unreadable n falls back to the knobs and says why', () => {
+    const p = canvas(family({})), blob = 'M0 0 L0 500 L400 500 L400 0 Z', drawing: Drawing = { kind: 'outline', masters: Object.fromEntries(ids(p).map((id) => [id, { d: blob, adv: 460, spacing: 1 }])) }
+    const c = completeFrom({ ...p, glyphEdits: { ...p.glyphEdits, n: { drawing } } })
+    for (const n of 'mhurilbdpq') { const l = c.letters.find((q) => q.name === n)!; expect(l.how).toBe('perillas'); expect(l.why.length).toBeGreaterThan(10) }
+    expect(c.letters.find((l) => l.name === 'c')!.how).toBe('partes')
+  })
+})
+
+/** n and H as people draw them: one contour, the arch merged into the stem. */
+const merged = (V: number[]): Record<string, Drawing> => {
+  const p = newProject('x'), layer = (f: (v: number) => { d: string; adv: number }): Drawing => tidyOutline({ kind: 'outline', masters: Object.fromEntries(p.masters.map((m, i) => [m.id, { ...f(V[i]), spacing: 1 }])) })
+  return {
+    n: layer((v) => { const a = 60 + v, b = a + 210, c = b + v, t = v * 0.8; return { adv: c + 58, d: `M60 0 L60 500 L${a} 500 L${a} 430 C${a + 30} 485 ${a + 80} 512 ${a + 130} 512 C${c - 50} 512 ${c} 455 ${c} 350 L${c} 0 L${b} 0 L${b} 340 C${b} ${470 - t * 0.6} ${b - 40} ${512 - t} ${a + 105} ${512 - t} C${a + 50} ${512 - t} ${a} ${440 - t * 0.6} ${a} ${330 - t * 0.3} L${a} 0 Z` } }),
+    H: layer((v) => { const a = 70 + v, b = a + 340, c = b + v, y = 350 - v * 0.42, z = 350 + v * 0.42; return { adv: c + 70, d: `M70 0 L70 700 L${a} 700 L${a} ${z} L${b} ${z} L${b} 700 L${c} 700 L${c} 0 L${b} 0 L${b} ${y} L${a} ${y} L${a} 0 Z` } }),
+  }
+}
+test('letters merged into one contour split too, and the stem comes out whole', () => {
+  const p = canvas(family({ xHeight: 500, capHeight: 700 }), ['o', 'O']), c = completeFrom({ ...p, glyphEdits: { ...p.glyphEdits, ...Object.fromEntries(Object.entries(merged([40, 88, 150])).map(([n, drawing]) => [n, { drawing }])) } })
+  for (const n of 'mhulibdpqILEFT') expect(c.letters.find((l) => l.name === n)).toMatchObject({ name: n, how: 'partes' })
+  const l = c.letters.find((q) => q.name === 'l')!.drawing!
+  if (l.kind !== 'outline') throw new Error('an outline was expected')
+  ids(p).forEach((id, i) => { const b = bounds(pathContours(l.masters[id].d))!; near(b.xMin, 60, 1); near(b.xMax, 60 + [40, 88, 150][i], 1) })
+})

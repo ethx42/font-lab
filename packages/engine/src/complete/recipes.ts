@@ -126,9 +126,9 @@ const bowled = (name: 'b' | 'd' | 'p' | 'q'): Recipe['make'] => (ks) => {
   return out
 }
 
-/** A ring of another width: both edges come in by the same amount, so the sides keep their weight and the curves theirs. */
+/** A ring of another width, standing where it stood: both edges come in by the same amount, so the sides keep their weight and the curves theirs. */
 const slim = (o: Ring, W: number): Ring => {
-  const d = (spread(o) - W) / 2, squeeze = (k: Ring['out']) => { const m = (k.box.xMin + k.box.xMax) / 2, h = (k.box.xMax - k.box.xMin) / 2; return (p: Pt) => pt(m + ((p.x - m) * (h - d)) / h, p.y) }
+  const d = (spread(o) - W) / 2, squeeze = (k: Ring['out']) => { const m = (k.box.xMin + k.box.xMax) / 2, h = (k.box.xMax - k.box.xMin) / 2; return (p: Pt) => pt(m - d + ((p.x - m) * (h - d)) / h, p.y) }
   const [outer] = warp([o.outer], squeeze(o.out)), [inner] = warp([o.inner], squeeze(o.in))
   return { ...o, outer, inner, out: inkOf([outer]), in: inkOf([inner]), ink: inkOf([outer, inner]) }
 }
