@@ -1,7 +1,7 @@
 import type { Project } from '@lab/engine'
 import { type Snapshot, ls } from './store'
 
-/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `ref/<project>` the state its changes are compared with, `abierta/<project>` how it was when last opened. */
+/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it. */
 export type Pending = { at: number; project: Project }
 export const windowId = Math.random().toString(36).slice(2, 10)
 const LOCK = 'fontlab:ventana:', SNAPSHOTS = 20
@@ -59,7 +59,9 @@ export const keepLocal = async (project: Project) => {
   return ok
 }
 export const localOf = async (id: string) => ((await disk.get(`local/${id}`).catch(() => null)) ?? ls.get<Project | null>(`fontlab:project:${id}`, null)) as Project | null
-export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.drop(`local/${id}`)), quiet(disk.drop(`ref/${id}`)), quiet(disk.drop(`abierta/${id}`)))
+export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.drop(`local/${id}`)))
+/** The states a typeface was compared with: they go only once it is really deleted. */
+export const dropReferences = (id: string) => quiet(Promise.all([disk.drop(`ref/${id}`), disk.all(`abierta/${id}/`).then((all) => Promise.all(all.map(([k]) => disk.drop(k))))]))
 
 export const keepPending = (project: Project) => did(disk.put(`open/${project.id}/${windowId}`, { at: Date.now(), project } satisfies Pending))
 export const dropPending = (id: string, of = windowId) => disk.drop(`open/${id}/${of}`).catch(() => {})

@@ -57,10 +57,14 @@ export const wanted = (p: Project): Finding[] => {
   })
 }
 
+/** Accepted letters of checks that say nothing now: they would keep quiet if the trouble came back, so they are listed too. */
+export const asleep = (p: Pick<Project, 'accepted'>, checks: Check[]) => { const live = new Set(checks.flatMap(keysOf)); return Object.keys(p.accepted ?? {}).filter((k) => k.startsWith('check:') && !live.has(k)) }
+export const unacceptKeys = (p: Project, keys: string[]) => withKeys(p, keys.map((k) => [k, null]))
+
 /** What a change adds to the checks and what it settles: a check that was not there, or its new letters. */
 export const checksChange = (before: Check[], after: Check[]) => {
   const news = (from: Check[], to: Check[]) => to.filter((c) => c.severity !== 'info').flatMap((c) => {
-    const old = from.filter((x) => x.id === c.id), glyphs = c.glyphs?.filter((g) => !old.some((x) => x.glyphs?.includes(g)))
+    const old = from.filter((x) => x.id === c.id && x.severity !== 'info'), glyphs = c.glyphs?.filter((g) => !old.some((x) => x.glyphs?.includes(g)))
     return !old.length ? [c] : glyphs?.length ? [{ ...c, glyphs }] : []
   })
   return { added: news(before, after), settled: news(after, before) }

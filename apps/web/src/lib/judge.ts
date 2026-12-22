@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react'
 import { create } from 'zustand'
-import { accept, isAccepted, unaccept, type Check, type Finding, type Project } from '@lab/engine'
+import { accept, isAccepted, unaccept, unacceptKeys, type Check, type Finding, type Project } from '@lab/engine'
 import { disk } from './copies'
 import { lettersKey, shapeKey } from './engine'
 import type { JudgeJob, JudgeReply } from './judge.worker'
@@ -123,6 +123,7 @@ const refer = (reference: Reference) => (J.setState({ reference }), compare())
 const opened = new Map<string, Reference>()
 /** Whether this window opened the font before a reload: then the work since is still the same work. */
 const visit = { get: (id: string) => { try { return Number(sessionStorage.getItem(`fontlab:abierta:${id}`)) || 0 } catch { return 0 } }, set: (id: string, at: number) => { try { sessionStorage.setItem(`fontlab:abierta:${id}`, String(at)) } catch { /* storage blocked */ } } }
+const KEEP_MS = 3 * 86_400_000
 const NO_ROOM = 'Este navegador no pudo guardar el punto de comparación: dura lo que esta ventana.'
 /** Moves the point of comparison, and offers the way back: the notices it takes away are not undone with the drawing. */
 const move = (next: Reference, says: string) => {
@@ -148,10 +149,15 @@ export const startJudge = () => {
       const still = () => mine === id && J.getState().reference === now
       if (!opened.has(id)) opened.set(id, now)
       J.setState({ findings: [], status: 'idle', about: 'work', reference: now })
-      void Promise.all([disk.get(`ref/${id}`), before && now.project === s.project ? disk.get(`abierta/${id}`) : undefined]).then(([pin, first]) => {
+      void Promise.all([disk.get(`ref/${id}`), before && now.project === s.project ? disk.get(`abierta/${id}/${before}`) : undefined]).then(([pin, first]) => {
         const kept = pin as Kept | undefined, was = first as Kept | undefined
         if (was?.project && was.at === before) opened.set(mine, { ...was, pinned: false })
-        else if (now.project === s.project) (visit.set(mine, now.at), void disk.put(`abierta/${mine}`, { project: now.project, at: now.at }).catch(() => {}))
+        else if (now.project === s.project) {
+          visit.set(mine, now.at)
+          void disk.put(`abierta/${mine}/${now.at}`, { project: now.project, at: now.at }).catch(() => {})
+          // each window keeps its own; the ones of windows long gone go
+          void disk.all(`abierta/${mine}/`).then((all) => all.forEach(([k, v]) => { if ((v as Kept).at < Date.now() - KEEP_MS) void disk.drop(k).catch(() => {}) }), () => {})
+        }
         if (still()) refer(kept?.project ? { project: kept.project, at: kept.at, pinned: true } : opened.get(mine)!)
       }, () => {})
     }
@@ -189,6 +195,7 @@ export const useMarked = () => {
 
 const short = (x: Finding | Check) => ('kind' in x ? x.letters.join('/') || `${x.each?.length ?? 0} a la vez` : x.title)
 export const wantIt = (x: Finding | Check) => void useStore.getState().edit(`Lo quiero así: ${short(x)}`, (p) => accept(p, x))
+export const watchKeys = (keys: string[]) => void useStore.getState().edit('Volver a avisar', (p) => unacceptKeys(p, keys))
 export const watchIt = (x: Finding | Check) => void useStore.getState().edit(`Volver a avisar: ${short(x)}`, (p) => unaccept(p, x))
 
 const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(new Date(at).toDateString() !== new Date().toDateString() && { day: 'numeric', month: 'short' }) })

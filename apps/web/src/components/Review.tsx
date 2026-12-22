@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { allDefs, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
+import { allDefs, asleep, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { glyphDef } from '../lib/engine'
-import { retry, useChecks, useFindings, useJudge, wantIt, watchIt } from '../lib/judge'
+import { retry, useChecks, useFindings, useJudge, wantIt, watchIt, watchKeys } from '../lib/judge'
 import { Against, Failed, goToLetter, Letters, Triangle, wantHint } from './Judge'
 
 type Level = 'error' | 'warn' | 'info' | 'ok'
@@ -97,9 +97,10 @@ export const Review = () => {
     const ready = readiness(project).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
     // what breaks the file is in the checks too, with its remedy: said once
     const changes = work ? worse.filter((f) => f.kind !== 'broken' || checks?.status !== 'ready').map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
-    return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).filter((f) => !(work && [...kept, ...worse].some((k) => k.id === f.id || (f.each && k.kind === f.kind)))).map(ofFinding), ...quiet.map(ofCheck)] }
+    const live = new Set(work ? [...kept, ...worse].flatMap((f) => [f, ...(f.each ?? [])]).map((f) => f.id) : [])
+    return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).flatMap((f) => { const each = f.each?.filter((x) => !live.has(x.id)); return f.each ? (each!.length ? [{ ...f, each }] : []) : live.has(f.id) ? [] : [f] }).map(ofFinding), ...quiet.map(ofCheck)] }
   }, [project, checks, worse, better, kept, work])
-  const blocks = items.of('error'), warns = items.of('warn'), busy = checks?.status === 'busy', failed = checks?.status === 'error' || judging === 'error'
+  const blocks = items.of('error'), silent = checks?.status === 'ready' ? asleep(project, checks.value) : [], warns = items.of('warn'), busy = checks?.status === 'busy', failed = checks?.status === 'error' || judging === 'error'
   return (
     <section className="card review" aria-busy={busy || judging === 'busy'}>
       <div className="card-h"><span className="grow">Revisión</span><span className="muted" role="status" style={{ fontWeight: 400 }}>{busy || judging === 'busy' ? 'Revisando…' : failed ? 'Sin terminar' : blocks.length ? 'No está lista para publicar' : warns.length ? `${warns.length} por revisar` : 'Sin avisos'}</span></div>
@@ -109,6 +110,7 @@ export const Review = () => {
         {busy && <div className="review-skel" aria-label="Revisando la fuente">{[78, 64, 70].map((w) => <span key={w} className="skel" style={{ width: `${w}%`, height: 14 }} />)}</div>}
         <Section title="Conviene revisar" tone="warn" items={warns} />
         <Section title="Lo quieres así" tone="info" items={items.quiet} folded kept />
+        {silent.length > 0 && <div className="issue change"><span className="grow">{silent.length === 1 ? 'Un aviso que aceptaste no aparece ahora' : `${silent.length} avisos que aceptaste no aparecen ahora`}. Si vuelve{silent.length > 1 ? 'n' : ''}, no se dirá.</span><button className="btn sm ghost" onClick={() => watchKeys(silent)}>Volver a avisar</button></div>}
         <Section title="Para saber" tone="info" items={items.of('info')} folded />
         <Section title="En orden" tone="pass" items={items.of('ok')} folded />
         {judging === 'error' && checks?.status !== 'error' && <Failed />}

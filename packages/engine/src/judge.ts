@@ -8,7 +8,7 @@ import { memo, once } from './cache'
 import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkMetrics, checkSpacing } from './checks'
 import { mapContour } from './geometry'
 import { DOCUMENTED_PAIRS, type PerceptFont, counters, heaviestMaster, letterKey, ncc, outlineHash, perceptFont, rasterize, silhouette } from './perception'
-import { type Master, type Project, buildMaster, defaultMaster, defsOf, glyphDefs } from './project'
+import { DOTLESS, type Master, type Project, buildMaster, defaultMaster, defsOf, glyphDefs } from './project'
 
 /** Thickness of the first stroke met from the left, low in the letter, and of the first met from above, at its middle (units). */
 export const strokes = (g: Glyph): [number, number] => {
@@ -203,7 +203,7 @@ const drawFrom = (p: Project, names: Set<string>, like: Reading) => {
   const was = like.project.glyphEdits, touched = new Set([...new Set([...Object.keys(was), ...Object.keys(p.glyphEdits)])].filter((n) => was[n] !== p.glyphEdits[n] && JSON.stringify(was[n]) !== JSON.stringify(p.glyphEdits[n])))
   // an empty canvas has the letters its edits bring: which ones there are is read from the project, never from the last state
   const had = new Set(like.exam.built[0]?.glyphs.map((g) => g.name)), here = defsOf(p).filter((d) => names.has(d.name))
-  const fresh = new Set(here.filter((d) => !had.has(d.name) || touched.has(d.name) || touched.has(d.base ?? '')).map((d) => d.name))
+  const fresh = new Set(here.filter((d) => !had.has(d.name) || touched.has(d.name) || touched.has(d.base ?? '') || touched.has(DOTLESS[d.name] ?? '')).map((d) => d.name))
   return (master: Master) => {
     const now = new Map((fresh.size ? buildMaster(p, master, fresh) : []).map((g) => [g.name, g]))
     const was = new Map(like.exam.built.find((b) => b.master.id === master.id)!.glyphs.map((g) => [g.name, g]))

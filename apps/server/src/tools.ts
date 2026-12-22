@@ -35,8 +35,8 @@ const SpecimenInput = TOOL_SPECS.render_specimen.input.extend({
 const paramsOn = (p: Project, id: string | undefined, params: Partial<Params>): Params => { const m = masterOf(p, id); return paramsOf(p, { ...m, params: { ...m.params, ...params } }) }
 
 /** The project as a proposal would leave it. */
-const withProposal = async (lab: Lab, projectId: string, id: string) => {
-  const p = await lab.store.get(projectId), prop = await lab.store.proposalById(id)
+const withProposal = async (lab: Lab, p: Project, id: string) => {
+  const projectId = p.id, prop = await lab.store.proposalById(id)
   if (prop.projectId !== projectId) throw badRequest(`proposal ${id} belongs to ${prop.projectId}`)
   return prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
 }
@@ -47,7 +47,7 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   if (!parsed.success) throw badRequest(`invalid specimen options: ${z.prettifyError(parsed.error)}`)
   const o = parsed.data as SpecimenOpts
   let p = await lab.store.get(projectId)
-  if (o.proposalId) p = await withProposal(lab, projectId, o.proposalId)
+  if (o.proposalId) p = await withProposal(lab, p, o.proposalId)
   const axis = p.axes[0]
   const rows: RenderRow[] = o.params
     ? [{ label: `${o.master ?? defaultMaster(p).id} + ${Object.keys(o.params).join(', ')}`, params: paramsOn(p, o.master, clampParams(o.params)) }]
@@ -286,17 +286,18 @@ const impl: Impl = {
   },
 
   run_checks: async ({ lab, projectId }, { proposalId }) => {
-    const p = await lab.store.get(projectId), after = proposalId ? await withProposal(lab, projectId, proposalId) : null
+    const p = await lab.store.get(projectId), after = proposalId ? await withProposal(lab, p, proposalId) : null
     try {
       if (!after) {
         const found = await checksOf(p), result = found.map((c) => (c.severity !== 'info' && engine.openLetters(p, c) === null ? { ...c, accepted: true } : c))
         return { text: compact(result), data: result }
       }
-      const { findings, checks } = await comparisonOf(p, after), kept = findings.filter((f) => engine.isAccepted(p, f))
+      const { findings, checks: { added, settled } } = await comparisonOf(p, after), wanted = added.filter((c) => engine.openLetters(p, c) === null)
+      const checks = { added: added.filter((c) => !wanted.includes(c)).map((c) => (c.glyphs ? { ...c, glyphs: engine.openLetters(p, c)! } : c)), settled }, kept = findings.filter((f) => engine.isAccepted(p, f))
       const worse = findings.filter((f) => f.change === 'worse' && !kept.includes(f)), better = findings.filter((f) => f.change === 'better')
       const list = (title: string, xs: string[]) => (xs.length ? [`${title}:`, ...xs.map((x) => `- ${x}`)] : []), say = (c: engine.Check) => `[${c.severity}] ${c.title}: ${c.glyphs?.length ? c.glyphs.join(' ') : c.detail}`
-      const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', kept.map((f) => f.text)), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say))]
-      return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.'])].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, checks } }
+      const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', [...kept.map((f) => f.text), ...wanted.map(say)]), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say))]
+      return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.'])].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, acceptedChecks: wanted, checks } }
     } catch (e) {
       return { text: `Lab checks could not run, so nothing is known about this ${after ? 'proposal' : 'font'}: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
     }

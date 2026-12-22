@@ -18,18 +18,19 @@ export const Letters = memo(function Letters({ f, project, scope, here, size = 3
   // of many at once, the pair this letter is in, or the clearest
   const letters = f.each ? (f.each.find((x) => !!hereCh && x.letters.includes(hereCh)) ?? f.each[0]).letters : f.letters
   if (!letters?.length || !m) return null
-  const font = fontAt(`${scope}-${f.id.replace(/\W/g, '_')}-${m.id}`, project, m.location)
+  // kerned as the judge sees it: by hand only
+  const font = fontAt(`${scope}-${f.id.replace(/\W/g, '_')}-${m.id}`, { ...project, kerning: { ...project.kerning, auto: false } }, m.location)
   return (
     <span className="pair">
       <span className="pair-big">
         {letters.map((t) => {
-          const name = [...t].length === 1 ? font.cmap.get(t) : undefined, line = <TextLine font={font} text={t} size={letters.join('').length > 3 ? size * 0.7 : size} kerning={false} inlineDefs label={t} />
+          const name = [...t].length === 1 ? font.cmap.get(t) : undefined, line = <TextLine font={font} text={t} size={letters.join('').length > 3 ? size * 0.7 : size} inlineDefs label={t} />
           return name && name !== here ? <button key={t} onClick={() => goToLetter(name, proposal)} title={`Ir a «${name}»`} aria-label={`Ir a «${name}»`}>{line}</button> : <span key={t}>{line}</span>
         })}
       </span>
       {f.size && letters.length > 1 && (
         <span className="pair-small" title={`A ${f.size} px, donde más se nota`}>
-          {letters.map((t) => <TextLine key={t} font={font} text={t} size={f.size!} kerning={false} inlineDefs label={`${t} a ${f.size} px`} />)}
+          {letters.map((t) => <TextLine key={t} font={font} text={t} size={f.size!} inlineDefs label={`${t} a ${f.size} px`} />)}
         </span>
       )}
     </span>
@@ -96,7 +97,7 @@ export const NoticeCount = ({ only, onOnly }: { only: boolean; onOnly: (on: bool
   if (status === 'error') return <button className="btn sm" onClick={retry} title="No se pudo comparar con cómo estaba: no sabemos si algo empeoró. Clic para reintentar">Sin comparar</button>
   if (!worse.length) return null
   const since = !work ? '' : reference ? ` ${sayReference(reference)}.` : ''
-  if (!n) return <button className="btn sm notices" onClick={() => useStore.getState().setMode('release')} title={`${worse[0].text}${since} Ver en Release`} aria-label={`${worse.length} avisos de la familia. Ver en Release`}><Triangle />{worse.length}</button>
+  if (!n) return <button className="btn sm notices" onClick={() => (work ? useStore.getState().setMode('release') : useStore.setState({ agentOpen: true }))} title={`${worse[0].text}${since} Ver en ${work ? 'Release' : 'la propuesta'}`} aria-label={`${worse.length} avisos de la familia. Ver en ${work ? 'Release' : 'la propuesta'}`}><Triangle />{worse.length}</button>
   return <button className="btn sm notices" aria-pressed={only} onClick={() => onOnly(!only)} title={`${n === 1 ? 'Una letra empeoró' : `${n} letras empeoraron`} ${work ? 'con los cambios' : 'con la propuesta'}.${since} ${only ? 'Ver todas' : 'Ver solo esas'}`} aria-label={`${n} con aviso. ${only ? 'Ver todas las letras' : 'Ver solo esas'}`}><Triangle />{n}</button>
 }
 

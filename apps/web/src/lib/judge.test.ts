@@ -167,6 +167,17 @@ test('pinning makes the present the reference and stores it; unpinning goes back
   expect(ids()).toEqual(['since-open'])
 })
 
+test('a reload goes on with the state this window opened, whatever another window opened since', async () => {
+  const p = fresh(), q = moved(p, 10), at = Date.now() - 1000, seen = new Map([[`fontlab:abierta:${p.id}`, String(at)]]), had = globalThis.sessionStorage
+  globalThis.sessionStorage = { getItem: (k: string) => seen.get(k) ?? null, setItem: (k: string, v: string) => void seen.set(k, v) } as never
+  held.set(`abierta/${p.id}/${at}`, { project: p, at })
+  held.set(`abierta/${p.id}/${at + 500}`, { project: q, at: at + 500 })
+  open(q)
+  await tick()
+  expect([J().reference?.project, J().reference?.pinned, asked()]).toEqual([p, false, 1])
+  globalThis.sessionStorage = had
+})
+
 test('a stored reference is used when the judge starts', async () => {
   const p = fresh(), kept = moved(p, 5)
   held.set(`ref/${p.id}`, { project: kept, at: 123 })

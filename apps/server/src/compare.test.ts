@@ -71,6 +71,16 @@ test('a proposal that is not there, or of another font, is refused with its reas
   expect(other.body.error).toContain('belongs to otra')
 })
 
+test('a check the designer accepted is not news in a proposal', async () => {
+  const patch: ProposalPatch = { glyphEdits: { n: { lsb: -90 } } }, ask = async () => (await tool('run_checks', { proposalId: await propose(patch, 'otra') }, 'otra')).body.data
+  const c = (await ask()).checks.added.find((x: { id: string }) => x.id === 'spacing.negative')
+  expect(c.glyphs).toContain('n')
+  await lab.store.update('otra', (p) => accept(p, c), { author: 'designer', message: 'x' })
+  const again = await ask()
+  expect([again.checks.added.some((x: { id: string }) => x.id === c.id), again.acceptedChecks.map((x: { id: string }) => x.id)]).toEqual([false, [c.id]])
+  await lab.store.update('otra', ({ accepted: _, ...p }) => p, { author: 'designer', message: 'x' })
+}, SLOW)
+
 test('an agent that restores an old revision leaves what the designer accepted', async () => {
   const { accepted } = await lab.store.get('demo')
   expect(Object.keys(accepted ?? {}).length).toBeGreaterThan(0)

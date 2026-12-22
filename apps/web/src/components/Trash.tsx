@@ -1,3 +1,4 @@
+import { dropReferences } from '../lib/copies'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { api, ApiError, type TrashEntry, type Use } from '../lib/api'
@@ -41,6 +42,7 @@ const remove = async ({ id, family }: Family) => {
   forget(id)
   try {
     const gone = await api.deleteProject(id)
+    dropReferences(id)
     if (here) await openAnother(id)
     await Promise.all([syncProjects(), loadTrash()])
     toast({ text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', run: () => void restore(gone, here) } })

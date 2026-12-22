@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { accept, canAccept, isAccepted, openLetters, unaccept, wanted } from './accepted'
+import { accept, asleep, canAccept, checksChange, isAccepted, openLetters, unaccept, unacceptKeys, wanted } from './accepted'
 import { breedLitter } from './breed'
 import { FONT_ROOT, fontBreed } from './breed-font'
 import { runChecks } from './checks'
@@ -78,6 +78,9 @@ describe('what a change did', () => {
     const names = (r: ReturnType<typeof readFont>) => r.exam.built.map((b) => b.glyphs.map((g) => g.name))
     const empty = make('lienzo'), one = edit(empty, { l: tail }), two = edit({ ...empty, blank: { kept: ['n'] } }, { l: tail, I: bars })
     for (const [a, b] of [[empty, one], [one, empty], [one, two], [two, one]]) expect(names(readFont(b, readFont(a)))).toEqual(names(readFont(b)))
+    // the dotless i takes its drawing from the i
+    const dots = edit(lab, { dotlessi: { lsb: 5 } }), drawn = edit(dots, { i: tail })
+    expect(readFont(drawn, readFont(dots)).exam.built).toEqual(readFont(drawn).exam.built)
     const more = edit(two, { l: { ...tail, paramDeltas: { weight: 60 } } })
     expect(judge(readFont(two), readFont(more, readFont(two, readFont(one))))).toEqual(judge(readFont(two), readFont(more)))
   }, SLOW)
@@ -121,6 +124,14 @@ describe('lo quiero así', () => {
     expect(openLetters(p, c)).toBeNull()
     expect(openLetters(p, { ...c, glyphs: [...c.glyphs!, 'q'] })).toEqual(['q'])
     expect(unaccept(p, c)).toEqual(lab)
+  })
+  test('an accepted check that says nothing now can still be taken back, and one that turns serious is news', () => {
+    const c = runChecks(lab).find((x) => x.id === 'spacing.negative')!, p = accept(lab, c)
+    expect(asleep(p, [c])).toEqual([])
+    expect(unacceptKeys(p, asleep(p, []))).toEqual(lab)
+    expect(checksChange([{ ...c, severity: 'info' }], [c]).added).toEqual([c])
+    expect(checksChange([c], [{ ...c, severity: 'info' }]).settled).toEqual([c])
+    expect(checksChange([c], [c])).toEqual({ added: [], settled: [] })
   })
   test('what breaks the file cannot be accepted', () => {
     const f = says(all(lab, { ascender: -100 })).find((x) => x.kind === 'broken')!
