@@ -327,6 +327,8 @@ export type FontData = { key: string; project: Project; location?: Record<string
 export type StageDrawing = { svg: string; letters: PlacedLetter[]; unit: number; ms: number; chars: string[] }
 export type StageRender = StageDrawing | { error: string }
 export type StageJob = { comp: Composition; fonts: FontData[] }
+/** One letter of a piece, for the strip of forms. */
+export type FormJob = StageJob & { letter: number }
 
 /** The fonts of a piece as plain data (null while one loads; `onReady` then fires). */
 export const fontsFor = (comp: Composition, onReady: () => void): FontData[] | null => {

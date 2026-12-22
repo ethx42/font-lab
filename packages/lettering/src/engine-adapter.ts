@@ -10,6 +10,7 @@ import type { Bone, Skel } from './organic/skeletons'
 import { XH } from './organic/skeletons'
 import type { End, LetterPlan, LetterSource } from './types'
 
+export type { Project } from '@lab/engine'
 export { LITTER, breedLitter, type Breed, type Level, type Locks } from '@lab/engine'
 
 const toOutline = (c: Contour): Outline => ({
@@ -24,12 +25,22 @@ const terminal = (polys: Pt[][], side: 1 | -1, y0: number, y1: number): Pt | und
   return best
 }
 
+const byCharOf = (project: Project) => {
+  const defs = glyphDefs(project.charset, project.library), byChar = new Map<string, string>()
+  for (const d of defs) for (const u of glyphCodepoints(d)) if (!byChar.has(String.fromCodePoint(u))) byChar.set(String.fromCodePoint(u), d.name)
+  return { byChar, names: new Set(defs.map((d) => d.name)) }
+}
+
+/** The alternates a project draws of a character, by their glyph suffix (`ss01` for A.ss01). */
+export const fontForms = (project: Project, char: string): string[] => {
+  const { byChar, names } = byCharOf(project), base = byChar.get(char)
+  return base ? [...names].filter((n) => n.startsWith(`${base}.`)).map((n) => n.slice(base.length + 1)) : []
+}
+
 export const fontSource = (project: Project, location?: Record<string, number>): LetterSource => {
   const loc = location ?? defaultMaster(project).location
   const params = paramsAt(project, loc)
-  const defs = glyphDefs(project.charset, project.library)
-  const byChar = new Map<string, string>()
-  for (const d of defs) for (const u of glyphCodepoints(d)) if (!byChar.has(String.fromCodePoint(u))) byChar.set(String.fromCodePoint(u), d.name)
+  const { byChar, names } = byCharOf(project)
   const cache = new Map<string, ReturnType<typeof buildWithParams>[number] | null>()
   const glyph = (name: string) => {
     if (!cache.has(name)) cache.set(name, buildWithParams(project, params, new Set([name]))[0] ?? null)
@@ -42,7 +53,7 @@ export const fontSource = (project: Project, location?: Record<string, number>):
     kind: 'font',
     spaceAdvance: space ?? 260,
     plan: (ctx): LetterPlan | null => {
-      const name = byChar.get(ctx.char)
+      const base = byChar.get(ctx.char), alt = `${base}.${ctx.override?.form}`, name = names.has(alt) ? alt : base
       const g = name ? glyph(name) : null
       if (!g || !g.contours.length) return null
       const outlines = g.contours.map(toOutline)

@@ -111,6 +111,8 @@ export const LetterOverrideSchema = z.object({
   dx: z.number().min(-3).max(3).optional(),
   dy: z.number().min(-3).max(3).optional(),
   variant: z.int().min(0).max(7).optional(),
+  /** letters from a font project: the alternate to use, by its glyph suffix (`ss01`, `v1`, `swsh`); one the font lacks is ignored */
+  form: z.string().regex(/^[A-Za-z0-9_.]{1,16}$/).optional(),
   /** this letter's own growth and web budget (replace style.grow / style.web for it alone) */
   grow: z.number().min(0).max(1).optional(),
   web: z.number().min(0).max(1).optional(),
