@@ -1,7 +1,7 @@
 /**
  * Parallel test run: one `bun test` process per file, as many at a time as there are cores.
  *   bun run test [path filter…] [--jobs=N]
- * Fails on a failing test, a process that dies before its summary, or a run without tests.
+ * Fails on a failing test, a process that dies before its summary, counts that do not add up, or a run without tests.
  */
 import { availableParallelism, tmpdir } from 'node:os'
 import { closeSync, openSync } from 'node:fs'
@@ -50,12 +50,15 @@ const run = async (file: string, i: number) => {
   const code = await proc.exited
   closeSync(fd)
   const text = await Bun.file(log).text()
-  const count = (what: string) => Number(text.match(new RegExp(`^ *(\\d+) ${what}\\r?$`, 'm'))?.[1] ?? 0)
+  // one literal pattern: on Windows, Bun 1.3.10 starts returning a stale match from `new RegExp` built per call
+  const counts = Object.fromEntries([...text.matchAll(/^ *(\d+) (pass|fail|skip|todo)\r?$/gm)].map(([, n, what]) => [what, Number(n)]))
+  const { pass = 0, fail = 0, skip = 0, todo = 0 } = counts
   const ran = text.match(/^Ran (\d+) tests? across (\d+) files?\./m)
   const slow = [...text.matchAll(/^\(pass\) (.*) \[([\d.]+)ms\]\r?$/gm)].map((m) => ({ ms: Number(m[2]), name: `${file} > ${m[1]}` }))
-  const result = { file, slow, tests: Number(ran?.[1] ?? 0), pass: count('pass'), fail: count('fail'), skip: count('skip') + count('todo'), ok: code === 0 && ran?.[2] === '1' }
+  const tests = Number(ran?.[1] ?? 0), adds = pass + fail + skip + todo === tests
+  const result = { file, slow, tests, pass, fail, skip: skip + todo, ok: code === 0 && ran?.[2] === '1' && adds }
   if (!result.ok) console.log(`\n${text.trimEnd()}`)
-  const why = result.ok ? '' : ran ? ` (exit ${code})` : ` (exit ${proc.signalCode ?? code}, no summary: the process died)`
+  const why = result.ok ? '' : !ran ? ` (exit ${proc.signalCode ?? code}, no summary: the process died)` : adds ? ` (exit ${code})` : ' (its counts do not add up)'
   console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${file}: ${result.tests} tests in ${seconds(t)}${why}`)
   return result
 }
