@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride } from '@lab/lettering'
+import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
@@ -82,6 +82,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
     try {
       if (server !== 'online') {
         if (format !== 'svg') throw new Error('PNG y PDF necesitan el servidor')
+        if (isMaterial(comp.finish)) throw new Error('Plata y Cromo se exportan con el servidor')
         const src = sourceFor(comp, () => {})
         const r = src && renderLocal(comp, src, false)
         if (!r || 'error' in r) throw new Error(r ? r.error : 'Fuente aún no cargada')
@@ -175,10 +176,10 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const endGesture = useLettering((s) => s.endGesture)
   const local = useStageRender(comp, live)
   useEffect(() => useLettering.setState({ stage: local && 'letters' in local ? local : null }), [local])
-  const fastUrl = useBlobUrl(local && 'svg' in local ? local.svg : null)
+  const fastUrl = useBlobUrl(local && 'svg' in local ? (local.pixels ?? local.svg) : null)
 
-  // heavy Plata/Cromo/Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
-  const key = keyOf(comp)
+  // heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
+  const key = keyOf(comp), twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
   const [heavy, setHeavy] = useState(() => lastHeavy)
   const [heavyState, setHeavyState] = useState<HeavyState>('idle')
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -188,7 +189,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   // re-render the heavy image only when the needed width changes by a 200 px step
   const widthStep = Math.ceil(pxWidth / 200)
   useEffect(() => {
-    if (!FINISHES[comp.finish.kind].heavy) return setHeavyState('idle')
+    if (!twoPass) return setHeavyState('idle')
     if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
     setHeavyState('busy')
     const ctrl = new AbortController()
@@ -214,7 +215,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const heavyUrl = useBlobUrl(heavy?.blob ?? null)
   const ms = local && 'ms' in local ? local.ms : undefined
   useEffect(() => onStats((s) => (s.ms === ms && s.heavy === heavyState ? s : { ms, heavy: heavyState })), [ms, heavyState, onStats])
-  const showHeavy = !!heavy && heavy.key === key && FINISHES[comp.finish.kind].heavy
+  const showHeavy = !!heavy && heavy.key === key && twoPass
 
   // letter drag: canvas px → em in the letter's frame, with the scale frozen at gesture start
   const hitRef = useRef<SVGSVGElement>(null)

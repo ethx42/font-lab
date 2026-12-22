@@ -116,10 +116,10 @@ export const engraveCuts = (scene: Scene, hwPx: number, I: number) => {
  * Plata/Cromo layer stack: inset fractions of a tube (dark rim → bright axis) with height √(1 − r²)-ish, and the
  * tone curve (height → value): chrome mixes satin with a banded horizon; graphite falls off softly to dark edges.
  */
-/** `bands`: graphite layer count; the SVG filter blurs 10 into a smooth ridge, the vector PDF has no blur and wants 20. */
-export const litPlan = (finish: Finish, fast: boolean, bands = 10) => {
+/** `bands`: layer count; the SVG filter blurs them into a smooth ridge, the vector PDF has no blur and wants more. */
+export const litPlan = (finish: Finish, fast: boolean, bands = finish.kind === 'chrome' ? 20 : 14) => {
   const chrome = finish.kind === 'chrome', I = finish.intensity
-  const layers = fast ? [1, 0.75, 0.5, 0.25] : chrome ? [1, 0.88, 0.76, 0.64, 0.52, 0.4, 0.28, 0.16] : Array.from({ length: bands }, (_, i) => 1 - (i * 0.92) / bands)
+  const layers = fast ? [1, 0.75, 0.5, 0.25] : Array.from({ length: bands }, (_, i) => 1 - (i * 0.92) / bands)
   const heights = layers.map((k) => lerp(0.08, 1, (1 - k * 0.94) ** 0.85))
   const satin = [0.03, 0.12, 0.26, 0.44, 0.62, 0.78, 0.9, 1]
   const band = [0.02, 0.16, 0.5, 0.82, 0.38, 0.58, 0.9, 1]
@@ -160,14 +160,6 @@ export const fillRings = (n: number, em: number) => {
   const depth = em * 0.034
   return Array.from({ length: n - 1 }, (_, li) => ({ li: n - 2 - li, width: 2 * depth * (n - 1 - li) * (4 / n) }))
 }
-
-/** Cromo: brushed-metal striae, a few per primary stroke. */
-export const striae = (body: Ribbon[], hwPx: number) =>
-  cutsFor(body.filter((r) => r.level === 0), hwPx * 0.38, (hw) => clamp(hw * 0.014, 0.25, 1.1), (hw) => {
-    const j = ((hw * 7919) % 1) * 0.2
-    return hw > hwPx * 0.85 ? [-0.7 + j, -0.28 + j, 0.46 - j] : [-0.35 + j]
-  })
-export const striaeOpacity = (I: number) => 0.08 + 0.12 * I
 
 /**
  * Plata: dense directional hatching along every stroke wide enough to carry it (pencil/airbrush striations), dark
@@ -331,8 +323,7 @@ const lit: Painter = ({ scene, opts, finish, tol, bg, ink, body, hairs, shapeD, 
       `</filter>` +
       (chromeLook ? `<filter id="halo" ${region}><feGaussianBlur stdDeviation="${f1(clamp(hwPx * 0.45, 3, 40))}"/></filter>` : '')
   const hatch = (() => {
-    if (chromeLook) return `<path fill="#000000" opacity="${f2(striaeOpacity(I))}" d="${striae(body, hwPx).map((c) => polyD(ribbonOutline(c), tol)).join('')}"/>`
-    if (opts.fast) return ''
+    if (chromeLook || opts.fast) return ''
     if (finish.texture === 'rd') {
       const rd = rdHatch(scene, hwPx, I)
       return `<path fill="#000000" fill-opacity="${f2(rd.opacity)}" fill-rule="evenodd" d="${rd.polys.map((q) => polyD(q, tol)).join('')}"/>`
