@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { glyphDefs, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
+import { allDefs, defsOf, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJobs, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
@@ -79,9 +79,9 @@ const FbGroup = ({ g, qaRole }: { g: QaGroup; qaRole?: string }) => {
 const Readiness = () => {
   const p = useStore((s) => s.project)
   const checks = useMemo(() => {
-    const defs = glyphDefs(p.charset, p.library)
+    const defs = defsOf(p)
     const wanted = CHARSETS[p.charset as keyof typeof CHARSETS]
-    const total = outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? wanted.length : defs.length
+    const total = p.blank ? allDefs(p).length : outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
     return [
       { ok: defs.length >= total, label: `Glifos: ${defs.length} de ${total} del juego «${p.charset}»` },
       { ok: !!p.meta.family.trim(), label: `Familia: ${p.meta.family || 'sin nombre'}` },
@@ -90,7 +90,7 @@ const Readiness = () => {
       { ok: /^\d+\.\d{3}$/.test(p.meta.version), label: `Versión: ${p.meta.version}` },
       { ok: !!p.meta.designer, label: `Diseño: ${p.meta.designer || 'sin autor'}` },
     ]
-  }, [p.charset, p.meta])
+  }, [p.charset, p.library, p.meta, p.blank, p.extra, p.glyphEdits])
   return (
     <div>
       {checks.map((c) => (

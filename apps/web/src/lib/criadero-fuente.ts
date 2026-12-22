@@ -1,10 +1,11 @@
 import {
-  FONT_ROOT, PARAM_SPECS, REACH, buildWithParams, contoursToSvgPath, defaultMaster, dormant, fontBreed, fontLock, fontProject, fontProposal, glyphCodepoints, glyphDefs, kernFor, kernPairLookup,
+  FONT_ROOT, PARAM_SPECS, REACH, buildWithParams, contoursToSvgPath, defaultMaster, defsOf, dormant, fontBreed, fontLock, fontProject, fontProposal, kernFor, kernPairLookup,
   masterParams, outerLibrary, paramApplies, paramsAt, type FontGenome, type Params, type Project,
 } from '@lab/engine'
 import { hash } from '@lab/lettering'
 import { api } from './api'
 import type { Drawn, Kind } from './criadero'
+import { glyphSet } from './engine'
 import { saveNow } from './persistence'
 import { useStore } from './store'
 
@@ -17,7 +18,7 @@ type Group = (typeof PARAM_SPECS)[number]['group']
 const GROUPS: Group[] = ['Proporciones', 'Color', 'Forma', 'Remates', 'Ritmo']
 
 /** Everything a litter depends on: another value starts the session over (an accepted proposal does). */
-const pieceOf = (p: Project) => JSON.stringify([p.id, p.library ?? 'sans', p.charset, p.axes, p.masters, p.glyphEdits])
+const pieceOf = (p: Project) => JSON.stringify([p.id, p.library ?? 'sans', p.charset, p.axes, p.masters, p.glyphEdits, p.extra, p.blank])
 
 /** One breed per piece: its calibration (what a visible step is in this font) is paid once. */
 const breeds = new Map<number, ReturnType<typeof fontBreed>>()
@@ -30,18 +31,13 @@ const breedOf = (p: Project, piece: string) => {
   return breeds.get(k)!
 }
 
-const cmaps = new Map<string, Map<string, string>>()
-const cmapOf = (p: Project) => {
-  const k = `${p.library ?? 'sans'}:${p.charset}`
-  if (!cmaps.has(k)) cmaps.set(k, new Map(glyphDefs(p.charset, p.library).flatMap((d) => glyphCodepoints(d).map((u) => [String.fromCodePoint(u), d.name] as const))))
-  return cmaps.get(k)!
-}
+const cmapOf = (p: Project) => glyphSet(p).cmap
 
 /** One line of text in font units: only its own glyphs are built, and kerned among themselves (the same pairs as the whole font). */
 const line = (p: Project, params: Params, text: string, held: ReadonlySet<string>) => {
   const cmap = cmapOf(p), names = new Set([...text].flatMap((ch) => cmap.get(ch) ?? []))
   const glyphs = buildWithParams(p, params, names), by = new Map(glyphs.map((g) => [g.name, g]))
-  const kern = kernPairLookup(kernFor(p, glyphs, params), glyphDefs(p.charset, p.library))
+  const kern = kernPairLookup(kernFor(p, glyphs, params), defsOf(p))
   let x = 0, prev = ''
   const d = [...text].map((ch) => {
     const g = by.get(cmap.get(ch) ?? '')
@@ -92,7 +88,7 @@ export const cannotBreed = (p: Project) => outerLibrary(p.library)?.noBreed ?? (
 export const fontKind = (p: Project, text: string, locked: readonly string[], theme: keyof typeof THEMES = 'dark'): Kind<FontGenome> | string => {
   if (cannotBreed(p)) return cannotBreed(p)
   const piece = pieceOf(p), breed = breedOf(p, piece), cmap = cmapOf(p), dm = masterParams(defaultMaster(p))
-  const defs = new Map(glyphDefs(p.charset, p.library).map((d) => [d.name, d]))
+  const { defs } = glyphSet(p)
   const chars = [...new Set([...text].filter((ch) => ch.trim() && cmap.has(ch)))]
   const extra = locked.filter((id) => id.startsWith('glyph:') && !chars.some((ch) => fontLock.glyph(cmap.get(ch)!) === id))
   const groupTip = (g: Group) => PARAM_SPECS.filter((s) => s.group === g && paramApplies(p.library, dm, s.key) && s.key !== 'slant').map((s) => s.label.toLowerCase())

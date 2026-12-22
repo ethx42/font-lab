@@ -10,6 +10,7 @@ import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
 import { CommandPalette } from './components/CommandPalette'
 import { Starts } from './components/Starts'
+import { AddGlyph } from './components/AddGlyph'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
 import { GlyphsGrid } from './modes/GlyphsGrid'
@@ -129,6 +130,7 @@ export const App = () => {
       <CommandPalette />
       <HelpSheet />
       <Starts />
+      <AddGlyph />
       <Toasts />
     </div>
   )

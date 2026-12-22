@@ -27,6 +27,14 @@ export const Brood = () => <I d="M2.5 2.5h3v3h-3zM6.5 2.5h3v3h-3zM10.5 2.5h3v3h-
 export const Dice = () => <I d="M3 3h10v10H3zM6 6h.01M10 10h.01M10 6h.01M6 10h.01" />
 export const Camera = () => <I d="M2.5 5.5h2l1-1.5h5l1 1.5h2v7h-11zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
 export const Link = () => <I d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.5.5M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.5-.5" />
+export const Cursor = () => <I d="M4 2.5v10l2.8-2.6 1.8 3.9 1.7-.8-1.8-3.8 3.7-.3z" />
+export const Pen = () => <I d="M3 13l1.2-5L10 2.5 13.5 6 8 11.8zM3 13l4-4M8.3 7.7h.01" />
+export const Stroke = () => <I d="M2.5 11.5c2-7 4-7 5.5-3.5s3.5 3.5 5.5-3.5M2.5 11.5h.01M13.5 4.5h.01" strokeWidth="2" />
+export const Rect = () => <I d="M3 4h10v8H3z" />
+export const Ellipse = () => <I d="M8 12.5c3 0 5.5-2 5.5-4.5S11 3.5 8 3.5 2.5 5.5 2.5 8 5 12.5 8 12.5Z" />
+export const Image = () => <I d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6h.01" />
+export const FlipH = () => <I d="M8 2.5v11M6 5v6H2zM10 5v6h4z" width="14" height="14" />
+export const FlipV = () => <I d="M2.5 8h11M5 6h6V2zM5 10h6v4z" width="14" height="14" />
 export const Mark = () => (
   <svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true">
     <path d="M7 26V6h3.6v20zM13 26c0-7.6 4.6-11.5 12-11.5v3.6c-5 0-8.4 2.6-8.4 7.9z" fill="var(--cyan)" />

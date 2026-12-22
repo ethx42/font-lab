@@ -4,17 +4,25 @@ import { api } from '../lib/api'
 import { fontAt } from '../lib/engine'
 import { switchProject } from '../lib/lettering'
 import { useStore } from '../lib/store'
+import { setTool } from '../lib/drawing'
 import { FontDefs, TextLine } from './EngineText'
 
 const USES: { id: Start['use']; label: string }[] = [
+  { id: 'propio', label: 'Desde cero' },
   { id: 'texto', label: 'Para leer' },
   { id: 'titular', label: 'Para titulares' },
   { id: 'experimental', label: 'Experimentales' },
 ]
-const SAMPLE = 'Hamburgo'
+const SAMPLE = 'Hamburgo', EMPTY = 'lienzo'
 
 const Card = memo(function Card({ start, text, chosen, onPick }: { start: Start; text: string; chosen: boolean; onPick: (s: Start) => void }) {
   const font = useMemo(() => { const p = start.make(`start-${start.id}`, start.label); return fontAt(`st-${start.id}`, p, Object.fromEntries(p.axes.map((a) => [a.tag, a.default]))) }, [start])
+  if (start.id === EMPTY) return (
+    <button type="button" className="vcell start empty-start" aria-pressed={chosen} onClick={() => onPick(start)}>
+      <svg viewBox="0 0 300 84" aria-hidden="true">{[14, 34, 66].map((y) => <line key={y} x1="0" x2="300" y1={y} y2={y} />)}<path d="M22 66V34M22 46C24 30 52 28 52 48V66" /><circle cx="22" cy="46" r="2.5" /><circle cx="52" cy="48" r="2.5" /><rect x="19.5" y="63.5" width="5" height="5" /></svg>
+      <span><b>{start.label}</b><small>{start.note}</small></span>
+    </button>
+  )
   return (
     <button type="button" className="vcell start" aria-pressed={chosen} onClick={() => onPick(start)}>
       <FontDefs font={font} text={text} offThread />
@@ -29,7 +37,7 @@ const Gallery = () => {
   const ref = useRef<HTMLDialogElement>(null)
   const online = useStore((s) => s.server === 'online' && !s.readOnly)
   const [sample, setSample] = useState(''), text = useDeferredValue(sample.trim() || SAMPLE)
-  const [start, setStart] = useState(STARTS[0]), [family, setFamily] = useState(''), [purpose, setPurpose] = useState('')
+  const [start, setStart] = useState(STARTS.find((s) => s.id === 'neutra') ?? STARTS[0]), [family, setFamily] = useState(''), [purpose, setPurpose] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string }>({})
   useEffect(() => ref.current?.showModal(), [])
   const name = family.trim() || start.label
@@ -40,7 +48,11 @@ const Gallery = () => {
       const { id } = await api.createProject(name, start.id, purpose.trim() ? { purpose: purpose.trim() } : undefined)
       useStore.setState((s) => ({ projects: [...s.projects.filter((p) => p.id !== id), { id, family: name }] }))
       await switchProject(id)
-      if (useStore.getState().project.id === id) useStore.getState().setMode('tester')
+      if (useStore.getState().project.id === id) {
+        // an empty canvas has nothing to test: straight to the first letter, pen in hand
+        useStore.setState(start.id === EMPTY ? { mode: 'glyph', glyph: 'n' } : { mode: 'tester' })
+        if (start.id === EMPTY) setTool('pluma')
+      }
       ref.current?.close()
     } catch (x) {
       setState({ error: x instanceof Error ? x.message : String(x) })

@@ -12,8 +12,8 @@ type Target = { kind: 'lsb' | 'rsb'; name: string } | { kind: 'kern'; pair: stri
 type Drag = { t: Target; x0: number; v0: number; ppu: number }
 
 const same = (a: Target | null, b: Target) => !!a && a.kind === b.kind && (a.kind === 'kern' ? a.pair === (b as { pair: string }).pair : a.name === (b as { name: string }).name)
-const tok = (n: string, library: Project['library']) => {
-  const u = glyphDef(n, library)?.unicode
+const tok = (n: string, p: Project) => {
+  const u = glyphDef(n, p)?.unicode
   return u != null ? String.fromCodePoint(u) : `/${n} `
 }
 
@@ -51,7 +51,7 @@ export const Rhythm = () => {
   const setKern = useStore((s) => s.setKern)
   const endGesture = useStore((s) => s.endGesture)
   const font = useFont('cur')
-  const g = tok(glyph, font.project.library)
+  const g = tok(glyph, font.project)
   const [custom, setCustom] = useState<string | null>(null)
   const text = custom ?? `HH${g}HH nn${g}nn oo${g}oo`
   const [size, setSize] = useState(140)
