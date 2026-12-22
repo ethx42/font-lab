@@ -200,8 +200,10 @@ export const fitKnobs = (p: Project, opts: FitOpts = {}): KnobFit => {
   const serifs: Params['serif'][] = reads('serif') && lib === 'sans' ? (read.serifs === undefined ? [now.serif] : read.serifs ? ['slab', 'bracket', 'none'] : ['none']) : [now.serif]
   const showsEnds = letters.some((n) => 'caesrftgjyJSCG'.includes(n)), ends: Params['terminal'][] = !reads('terminal') ? [now.terminal] : read.roundEnds ? ['round'] : showsEnds ? ['flat', 'round'] : [now.terminal]
   const tries = serifs.flatMap((serif) => ends.map((terminal) => ({ serif, terminal }))), start = guess(now, read)
-  // the book roman has more knobs to imitate with: it has to be clearly closer than the slab
-  const best = tries.map((d) => ({ d, ...run(home, { ...start, ...d }, { ...start, ...d }, tries.length > 1 ? 5 : rounds, letters) })).sort((a, b) => a.cost * (a.d.serif === 'bracket' ? 1.15 : 1) - b.cost * (b.d.serif === 'bracket' ? 1.15 : 1))[0]
+  const runs = tries.map((d) => ({ d, ...run(home, { ...start, ...d }, { ...start, ...d }, tries.length > 1 ? 5 : rounds, letters) })).sort((a, b) => a.cost - b.cost)
+  // the book roman has more knobs to imitate with: it is one only when no drawn letter comes out worse than with the plain serifs
+  const gaps = (q: Params) => known.get(home.id)!.targets.map((t) => gapOf(t, q)), others = runs.filter((r) => r.d.serif !== 'bracket'), rival = others[0] && gaps(others[0].q)
+  const best = runs[0].d.serif === 'bracket' && rival && gaps(runs[0].q).some((g, i) => g > rival[i]) ? others[0] : runs[0]
   const first = tries.length > 1 ? { d: best.d, ...run(home, best.q, { ...start, ...best.d }, rounds, letters) } : best
   const specs = specsFor(first.q), visible = new Set<keyof Params>([...measured, ...free(specs, first.q).filter((_, i) => first.seen[i] > 1e-3).map((s) => s.key)])
 
