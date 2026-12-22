@@ -1,6 +1,6 @@
-import { isSkin } from '@lab/engine'
+import { hiddenRetouches, isSkin } from '@lab/engine'
 import { useStore } from '../../lib/store'
-import { hiddenRetouches, skinLabel } from '../../lib/skin'
+import { skinLabel } from '../../lib/skin'
 import { useBareFont, useFont, useViewProject } from '../../lib/hooks'
 import { glyphDef } from '../../lib/engine'
 import { gradeOf, isPaused } from '../../lib/letter'

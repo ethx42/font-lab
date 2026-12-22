@@ -1,10 +1,10 @@
 /// <reference types="bun" />
 import { afterEach, describe, expect, test } from 'bun:test'
-import { italicOf, newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, kernFor, skinList, type GlyphEdit, type Project } from '@lab/engine'
+import { fracturaProject, italicOf, newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, hiddenRetouches, kernFor, skinList, type GlyphEdit, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 import { bareOf, dresser, fontAt, only, warmKey, makeFont } from './engine'
 import { diffProjects, normalizeProposal, proposedProject } from './proposals'
-import { canReroll, costs, filesOf, hiddenRetouches, putOn, reroll, sampleOf, takeOff, turnKnob } from './skin'
+import { canReroll, costs, filesOf, putOn, reroll, sampleOf, takeOff, turnKnob } from './skin'
 import { useStore } from './store'
 
 const base = newProject('x', 'X'), loc = defaultMaster(base).location
@@ -81,6 +81,9 @@ describe('putting it on, tuning it and taking it off', () => {
     const roman = STARTS.find((s) => s.id === 'romana')!.make('r', 'R')
     expect([costs(roman, 'hueso')[0], costs(roman, 'cortes')[0], costs(italicOf(roman), 'cortes')[0]]).toEqual([expect.stringContaining('iguala gruesos y finos, y en Bold'), expect.stringContaining('Sin fuente variable'), expect.stringContaining('astillas')])
     expect(hiddenRetouches(put(base, 'o', { drawing: outlineOf(base, 'o') }), 'hueso')).toEqual([])
+    // a letter drawn as outlines has no skeleton to grow from: its retouches show
+    const gothic = touched(fracturaProject('g', 'G'), 'n')
+    expect([hiddenRetouches(p, 'hueso'), hiddenRetouches(gothic, 'hueso'), costs(gothic, 'espinas')]).toEqual([['a'], [], []])
     expect([filesOf(p), filesOf(wear(p, 'espinas')), !!filesOf(wear(p, 'eco'))]).toEqual([null, null, true])
     const italic = { half: 'italic' as const, id: 'x' }
     expect(filesOf(p, { pair: italic })).toBeNull()

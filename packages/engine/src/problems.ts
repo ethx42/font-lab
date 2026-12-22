@@ -104,7 +104,7 @@ export const letterProblem = (p: Project, name: string): string | null => {
 export const skinProblem = ({ id, seed, knobs }: Skin): string | null =>
   !isSkin(id) ? `skin ${shown(id)} is not in this lab`
   : !(Number.isInteger(seed) && fits(seed, SEED)) ? `the seed of the skin is ${shown(seed)}, not a whole number from 0 to ${SEED[1]}`
-  : first(Object.entries(knobs), ([k, v]) => { const s = skinDef(id).knobs[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
+  : first(Object.entries(knobs), ([k, v]) => { const own = skinDef(id).knobs, s = Object.hasOwn(own, k) && own[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
 
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {

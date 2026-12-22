@@ -46,7 +46,8 @@ export const skinList = () => [...skins].map(([id, { label, note, on, static: fi
 export const fullSkin = ({ id, seed, knobs }: Skin): Skin => ({
   id,
   seed: Number.isFinite(seed) ? Math.abs(Math.trunc(seed)) % 2 ** 32 : 0,
-  knobs: Object.fromEntries(Object.entries(skinDef(id).knobs).map(([k, s]) => [k, Number.isFinite(knobs?.[k]) ? Math.min(s.max, Math.max(s.min, knobs[k])) : s.default])),
+  // a knob that counts takes whole numbers
+  knobs: Object.fromEntries(Object.entries(skinDef(id).knobs).map(([k, s]) => [k, Number.isFinite(knobs?.[k]) ? Math.min(s.max, Math.max(s.min, s.step < 1 ? knobs[k] : Math.round(knobs[k]))) : s.default])),
 })
 
 /** Bytes the dressed letters may take: a whole family in bone, with its weights. The least used go first. */

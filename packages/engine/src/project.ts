@@ -312,6 +312,17 @@ const bareDef = (p: Project, def: GlyphDef, mix: Mix, live = false): GlyphDef =>
 
 const deltasOf = (p: Project, name: string, base?: string) => (p.glyphEdits[name] ?? p.glyphEdits[base ?? ''])?.paramDeltas
 
+/** Whether a skin that grows from skeletons has one to grow from in this letter; without it, it dresses the outline, retouches included. */
+export const hasSkeleton = (p: Project, name: string) => {
+  const def = defsOf(p).find((d) => d.name === name), m = defaultMaster(p)
+  return !!def && bareDef(bare(p), def, { [m.id]: 1 }, true).draw(resolve(masterParams(m))).strokes.length > 0
+}
+/** Letters whose point retouches do not show under this skin: it grows from their skeleton. */
+export const hiddenRetouches = (p: Project, id: string) =>
+  skinDef(id).on === 'strokes' ? Object.entries(p.glyphEdits).filter(([n, e]) => e.retouch?.moves.length && hasSkeleton(p, n)).map(([n]) => n) : []
+/** Whether this skin would take the variable font away. */
+export const splitsWeights = (p: Project, id: string) => !!skinDef(id).static && p.masters.length > 1 && p.axes.length > 0
+
 /** The def as this project draws it: the designer's letter and, last, the skin. */
 export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef => {
   if (!p.skin || def.category === 'space' || def.name === '.notdef') return bareDef(p, def, mix)
