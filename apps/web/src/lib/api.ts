@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The server gave no answer in time: a real failure, unlike an abort by the caller (a superseded request). */
+export class TimeoutError extends Error {
+  override name = 'TimeoutError'
+}
+
+/** A request its caller cancelled because a newer one replaced it: never an error to show. */
+export const isAbort = (e: unknown) => (e as { name?: unknown } | null)?.name === 'AbortError'
+
 const errMessage = (body: unknown, fallback: string) =>
   typeof body === 'object' && body && ('error' in body || 'message' in body)
     ? String((body as { error?: unknown; message?: unknown }).error ?? (body as { message?: unknown }).message)
@@ -19,12 +27,11 @@ const errMessage = (body: unknown, fallback: string) =>
 
 const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number } = {}): Promise<T> => {
   const { json, timeout = 15000, ...rest } = init
-  const ctrl = new AbortController()
-  const t = setTimeout(() => ctrl.abort(), timeout)
+  const timer = AbortSignal.timeout(timeout)
   try {
     const res = await fetch(BASE + path, {
       ...rest,
-      signal: rest.signal ?? ctrl.signal,
+      signal: rest.signal ? AbortSignal.any([rest.signal, timer]) : timer,
       headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
       body: json !== undefined ? JSON.stringify(json) : rest.body,
     })
@@ -37,8 +44,9 @@ const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeou
     }
     if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
     return body as T
-  } finally {
-    clearTimeout(t)
+  } catch (e) {
+    if (timer.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
+    throw e
   }
 }
 
@@ -109,8 +117,8 @@ export const api = {
   accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
   lettering: {
-    list: (id: string) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`),
-    get: (id: string, name: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`),
+    list: (id: string, signal?: AbortSignal) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`, { signal }),
+    get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** rev-checked: 409 → ApiError whose body carries the current rev */
     put: (id: string, comp: Composition, message: string) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(comp.name)}`, { method: 'PUT', json: { composition: comp, author: 'designer', message } }),
     render: async (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
@@ -123,7 +131,7 @@ export const api = {
       }
       return { blob: await res.blob(), ms: Number(res.headers.get('x-render-ms')) || 0 }
     },
-    proposals: (id: string) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`),
+    proposals: (id: string, signal?: AbortSignal) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`, { signal }),
     accept: (pid: string) => req<{ composition?: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
     /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { compose, fontSource, liquidSource, liquidStyle, newComposition, organicSource, parseComposition, renderSvg, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
-import { api, ApiError, type LetteringProposal, type LetteringSummary } from './api'
+import { api, ApiError, isAbort, type LetteringProposal, type LetteringSummary } from './api'
 import { useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
@@ -90,24 +90,37 @@ const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().to
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
+// a newer load or open supersedes the one in flight: its abort is silent
+let loadCtrl: AbortController | null = null
+let openCtrl: AbortController | null = null
+const supersede = (prev: AbortController | null) => (prev?.abort(), new AbortController())
+
 export const loadLettering = async (projectId: string) => {
   if (!online()) return L.setState({ projectId, list: [], proposals: [] })
+  const ctrl = (loadCtrl = supersede(loadCtrl))
   const switched = L.getState().projectId !== projectId
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null } : {}) })
+  if (switched) openCtrl?.abort()
+  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, error: null } : {}) })
   try {
-    const [list, proposals] = await Promise.all([api.lettering.list(projectId), api.lettering.proposals(projectId).catch(() => [])])
-    L.setState({ list, proposals, loading: false })
+    const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
+    // an error left by a failed save stays until the save goes through
+    L.setState({ list, proposals, loading: false, ...(L.getState().dirty ? {} : { error: null }) })
     if (!L.getState().comp && list[0]) await openComposition(list[0].name)
   } catch (e) {
-    L.setState({ loading: false, error: errText(e) })
+    if (!isAbort(e)) L.setState({ loading: false, error: errText(e) })
   }
 }
 
 export const openComposition = async (name: string) => {
   const { projectId } = L.getState()
   if (!projectId) return
-  const comp = await api.lettering.get(projectId, name)
-  L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, selected: null, conflict: null, error: null, previewProposal: null })
+  const ctrl = (openCtrl = supersede(openCtrl))
+  try {
+    const comp = await api.lettering.get(projectId, name, ctrl.signal)
+    L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, selected: null, conflict: null, error: null, previewProposal: null })
+  } catch (e) {
+    if (!isAbort(e)) L.setState({ error: errText(e) })
+  }
 }
 
 export const createComposition = (name: string, text: string) => {
@@ -116,23 +129,44 @@ export const createComposition = (name: string, text: string) => {
   void saveLettering()
 }
 
+/** Without an answer (timeout, network) an unsaved piece is sent again after this long; a server's answer waits for the next edit. */
+export const SAVE_RETRY = { ms: 5000 }
+let retry: ReturnType<typeof setTimeout> | undefined
+const sameContent = (a: Composition, b: Composition) => {
+  const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
+  try {
+    return strip(a) === strip(b)
+  } catch {
+    return false
+  }
+}
+
 export const saveLettering = async () => {
+  clearTimeout(retry)
   const s = L.getState()
   if (!s.comp || !s.projectId || s.saving || !online() || useStore.getState().readOnly) return
   const sent = s.comp
   L.setState({ saving: true })
+  const done = (rev: number) => {
+    const now = L.getState()
+    // edits made while saving stay dirty, and go out next
+    L.setState({ saving: false, serverRev: rev, dirty: now.comp !== sent, error: null, ...(now.comp === sent ? { comp: { ...sent, rev } } : {}) })
+    if (now.comp !== sent) void saveLettering()
+    return now
+  }
   try {
     const saved = await api.lettering.put(s.projectId, { ...sent, rev: s.serverRev }, s.lastLabel || 'Editar lettering')
-    const now = L.getState()
-    // edits made while saving stay dirty
-    L.setState({ saving: false, serverRev: saved.rev ?? s.serverRev + 1, dirty: now.comp !== sent, error: null, ...(now.comp === sent ? { comp: { ...sent, rev: saved.rev } } : {}) })
-    if (!now.list.some((x) => x.name === sent.name)) void api.lettering.list(s.projectId).then((list) => L.setState({ list }))
+    const now = done(saved.rev ?? s.serverRev + 1)
+    if (!now.list.some((x) => x.name === sent.name)) void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) {
       const remote = await api.lettering.get(s.projectId, sent.name).catch(() => null)
+      // a save that timed out here can still have landed: the server already holds exactly these changes
+      if (remote && sameContent(remote, sent)) return void done(remote.rev ?? s.serverRev + 1)
       return L.setState({ saving: false, conflict: remote })
     }
     L.setState({ saving: false, error: errText(e) })
+    if (!(e instanceof ApiError)) retry = setTimeout(() => void (L.getState().dirty && saveLettering()), SAVE_RETRY.ms)
   }
 }
 
