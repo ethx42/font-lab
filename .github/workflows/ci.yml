@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # branches are covered by their pull request; a bare push would run everything twice
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -10,7 +12,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # a new push replaces the run of its pull request; a merge never cancels the check of the previous one
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lab:
@@ -60,9 +63,9 @@ jobs:
       - name: Typecheck dashboard
         run: bunx tsc -p apps/web
 
-      # default 5 s per test is tight on hosted runners; explicit per-test timeouts still win
+      # one `bun test` process per file, as many at a time as cores (30 s default per test; explicit per-test timeouts win)
       - name: Test
-        run: bun test --timeout 30000 packages apps/server apps/mcp apps/web
+        run: bun run test
 
       - name: Build the demo font (TTF + WOFF2) and run OTS
         run: bun scripts/ci-build.ts demo
