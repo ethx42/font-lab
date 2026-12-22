@@ -9,7 +9,7 @@ export const LetterRail = () => {
   const comp = useViewComposition()
   const stage = useLettering((s) => s.stage)
   const selected = useLettering((s) => s.selected)
-  const url = useBlobUrl(stage?.svg ?? null)
+  const url = useBlobUrl(stage?.pixels ?? stage?.svg ?? null)
   if (!comp || !stage) return <aside className="rail" aria-label="Letras de la pieza">{comp && <div className="cov"><span className="skel" style={{ width: 96, height: 10 }} /></div>}</aside>
   const { width, height } = comp.canvas
   const cells = stage.chars.flatMap((ch, i) => (/\s/u.test(ch) ? [] : [{ ch, i, letter: stage.letters.find((l) => l.index === i) }]))
