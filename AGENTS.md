@@ -62,6 +62,7 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - Stack: Bun workspaces + TypeScript (`packages/engine`, `apps/server`, `apps/mcp`, `apps/web`) and a Python pipeline in `pipeline/` (uv, fontTools).
 - Checks before you call work done: `bunx tsc -p tsconfig.json`, `bunx tsc -p apps/web`, `bun test packages apps/server`.
 - The tool contracts live in `apps/server/src/specs.ts` (lettering: `apps/server/src/lettering/specs.ts`) and are shared by the HTTP API, the in-app agent and the MCP server. Change them there, once.
+- A new lettering species is its own module plus one entry in `packages/lettering/src/species/index.ts` (how it draws, its forms, its knobs, how it breeds) and one in `species/manifest.ts` (its `source` and document section). A new finish is its kind in `FinishSchema`, an entry in `finishes.ts` and a painter in `render.ts` and `pdf.ts`; TypeScript lists what is missing. Then describe either in `apps/server/src/lettering/specs.ts` for the agents.
 - Lettering geometry and rendering live in `packages/lettering` (pure TS, no DOM; design: `docs/superpowers/specs/2026-12-20-lettering-design.md`). Only `engine-adapter.ts` imports `@lab/engine`.
 - Secrets live only in the repo's `.env` (see `.env.example`). Never export provider keys globally, and never commit `.env`.
 - Generated output (`out/`, `projects/*/build/`) is not versioned.

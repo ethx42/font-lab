@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FinishSchema, LIMITS, mergeComposition, shownChars, switchPrint, type Composition, type LetterOverride } from '@lab/lettering'
+import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
@@ -12,20 +12,9 @@ import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 
-/** Select value of the liquid species: the colon keeps it apart from every project id. */
-const LIQUID = ':liquida'
-const FINISHES: { id: Composition['finish']['kind']; label: string }[] = [
-  { id: 'mono', label: 'Mono' },
-  { id: 'engrave', label: 'Grabado' },
-  { id: 'silver', label: 'Plata' },
-  { id: 'chrome', label: 'Cromo' },
-  { id: 'liquid', label: 'Cromo líquido' },
-]
-const isLit = (c: Composition) => c.finish.kind === 'silver' || c.finish.kind === 'chrome' || c.finish.kind === 'liquid'
-const FINISH_DEFAULTS = FinishSchema.parse({})
-// Cromo líquido prints dark reflections on paper: over the untouched light-on-black defaults it would come out as a negative
-const withKind = (f: Composition['finish'], kind: Composition['finish']['kind']): Composition['finish'] =>
-  switchPrint(f.kind, kind === 'liquid' && f.ink === FINISH_DEFAULTS.ink && f.background === FINISH_DEFAULTS.background ? { ...f, kind, ink: '#111111', background: '#f2f0eb' } : { ...f, kind })
+/** Select value of a species: the colon keeps it apart from every project id. */
+const speciesValue = (id: string) => `:${id}`
+const finishes = Object.entries(FINISHES) as [Composition['finish']['kind'], (typeof FINISHES)['mono']][]
 const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
 const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
@@ -80,7 +69,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const list = useLettering((s) => s.list)
-  const finishLabel = FINISHES.find((f) => f.id === comp.finish.kind)?.label ?? ''
+  const finishLabel = FINISHES[comp.finish.kind].label
   const projects = useStore((s) => s.projects)
   const projectId = useStore((s) => s.project.id)
   const server = useStore((s) => s.server)
@@ -127,17 +116,16 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       <select
         className="field"
         disabled={preview}
-        value={comp.source.kind === 'font' ? comp.source.project : comp.source.kind === 'liquid' ? LIQUID : ''}
-        onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value === LIQUID ? { kind: 'liquid' } : e.target.value ? { kind: 'font', project: e.target.value } : { kind: 'organic' } }))}
+        value={comp.source.kind === 'font' ? comp.source.project : speciesValue(comp.source.kind)}
+        onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
         aria-label="Fuente de letras"
       >
-        <option value="">Orgánico (pincel)</option>
-        <option value={LIQUID}>Líquida (a–z)</option>
+        {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
         {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
       </select>
       <div className="seg" role="group" aria-label="Acabado">
-        {FINISHES.map((f) => (
-          <button key={f.id} aria-pressed={comp.finish.kind === f.id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: withKind(c.finish, f.id) }))}>{f.label}</button>
+        {finishes.map(([id, f]) => (
+          <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
         ))}
       </div>
       <button
@@ -158,7 +146,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       </button>
       <div style={{ flex: 1 }} />
       <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
-      {isLit(comp) && (
+      {FINISHES[comp.finish.kind].heavy && (
         <span className="lt-heavy-state muted" data-state={heavy} title="Acabado completo (resvg en el servidor)">
           {heavy === 'busy' ? <span className="skel" style={{ width: 44, height: 10, display: 'inline-block' }} /> : heavy === 'done' ? finishLabel : heavy === 'local' ? `${finishLabel} (navegador)` : heavy === 'error' ? `${finishLabel}: error` : ''}
         </span>
@@ -200,7 +188,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   // re-render the heavy image only when the needed width changes by a 200 px step
   const widthStep = Math.ceil(pxWidth / 200)
   useEffect(() => {
-    if (!isLit(comp)) return setHeavyState('idle')
+    if (!FINISHES[comp.finish.kind].heavy) return setHeavyState('idle')
     if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
     setHeavyState('busy')
     const ctrl = new AbortController()
@@ -226,7 +214,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const heavyUrl = useBlobUrl(heavy?.blob ?? null)
   const ms = local && 'ms' in local ? local.ms : undefined
   useEffect(() => onStats((s) => (s.ms === ms && s.heavy === heavyState ? s : { ms, heavy: heavyState })), [ms, heavyState, onStats])
-  const showHeavy = !!heavy && heavy.key === key && isLit(comp)
+  const showHeavy = !!heavy && heavy.key === key && FINISHES[comp.finish.kind].heavy
 
   // letter drag: canvas px → em in the letter's frame, with the scale frozen at gesture start
   const hitRef = useRef<SVGSVGElement>(null)

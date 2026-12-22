@@ -141,7 +141,9 @@ export const FinishSchema = z.object({
   variation: unit.optional(),
 })
 
-export const PRINT_SLIDERS = describeKnobs(FinishSchema, {
+export const LIQUID_FINISH_SLIDERS = describeKnobs(FinishSchema, {
+  fusion: { label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.' },
+  inflate: { label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.' },
   blacks: { label: 'Negros', hint: 'Negro macizo en vientres, uniones y el lado en sombra, con reflejos finos por dentro. 0: contorno limpio.' },
   dryness: { label: 'Sequedad', hint: 'Fotocopia gastada: los cortes de tono se deshilachan y se rayan a lo largo del trazo. 0: bordes limpios.' },
   variation: { label: 'Variación', hint: 'La luz gira y cambia poco a poco a lo largo de la palabra. 0: el mismo reflejo en todas las letras.' },

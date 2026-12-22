@@ -10,6 +10,9 @@ import { LIQUID_PRESETS, LIQUID_SLIDERS, LiquidCaptionSchema, type LiquidCaption
 import { type Composition, type LetterOverride, type Source, STYLE_SLIDERS, StyleSchema } from '../schema'
 import { organicSource } from '../sources'
 import type { LetterSource } from '../types'
+import { type Breeding, liquidBreeding, organicBreeding } from './breeding'
+
+export type { Breeding } from './breeding'
 
 /** A font project the piece needs loaded before it can be drawn, as plain data. */
 export type FontNeed = { project: string; location?: Record<string, number> }
@@ -66,6 +69,9 @@ export type Species = {
   layout: boolean
   /** Letter overrides that act on it, besides seed, form, scale and offset. */
   letter: readonly Extract<keyof LetterOverride, 'rotate' | 'grow' | 'web'>[]
+  /** How the Criadero breeds it, or why it cannot. The genome is its own business. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  breeding: (c: Composition) => Breeding<any> | string
   /** Its letters arrive fused: a finish that melts them has nothing to add. */
   fused?: boolean
 }
@@ -80,16 +86,18 @@ export const SPECIES: Record<Source['kind'], Species> = {
     plainForm: 0,
     layout: true,
     letter: ['rotate', 'grow', 'web'],
+    breeding: organicBreeding,
   },
   liquid: {
     label: 'Líquida (a–z)',
     section: liquidSection,
     needs: (c) => ((caption) => (caption ? [{ project: caption.font }] : []))(liquidStyle(c.liquid).caption),
-    source: (_, [caption]) => liquidSource(caption),
+    source: (_, [caption]) => liquidSource(caption ?? undefined),
     forms: (c, char) => liquidVariants(char, liquidStyle(c.liquid)),
     plainForm: null,
     layout: false,
     letter: [],
+    breeding: liquidBreeding,
     fused: true,
   },
   font: {
@@ -101,7 +109,12 @@ export const SPECIES: Record<Source['kind'], Species> = {
     plainForm: 0,
     layout: true,
     letter: ['rotate'],
+    breeding: () =>
+      'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí: Orgánico (pincel) o Líquida.',
   },
 }
+
+/** The species a piece can switch to without choosing a font project. */
+export const DRAWN_SPECIES = (['organic', 'liquid'] as const).map((id) => ({ id, label: SPECIES[id].label }))
 
 export const speciesOf = (c: Pick<Composition, 'source'>) => SPECIES[c.source.kind]

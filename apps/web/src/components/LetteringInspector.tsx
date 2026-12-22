@@ -1,4 +1,4 @@
-import { CanvasSchema, FinishSchema, LIMITS, LIQUID_PRINT, LayoutSchema, PRINT_SLIDERS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider } from '@lab/lettering'
+import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
 import { setLetter, useViewComposition } from '../modes/Lettering'
@@ -16,11 +16,6 @@ const PATHS: { kind: BaselinePath['kind']; label: string; make: () => BaselinePa
   { kind: 'line', label: 'Recta', make: () => ({ kind: 'line' }) },
   { kind: 'arc', label: 'Arco', make: () => ({ kind: 'arc', bend: 0.3 }) },
   { kind: 'diagonal', label: 'Diagonal', make: () => ({ kind: 'diagonal', angle: 24 }) },
-]
-const ENVS: { id: Composition['finish']['env']; label: string; hint: string }[] = [
-  { id: 'horizon', label: 'Horizonte', hint: 'Cielo blanco y suelo negro: charcos negros bajo cada curva.' },
-  { id: 'studio', label: 'Estudio', hint: 'Fondo blanco con paredes oscuras: cantos negros parejos.' },
-  { id: 'strips', label: 'Ventanas', hint: 'Estudio a oscuras con tres luces altas: cuerpo negro con franjas.' },
 ]
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -96,6 +91,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
   )
   const path = comp.layout.path
   const species = speciesOf(comp)
+  const finish = FINISHES[comp.finish.kind]
   const { section } = species, values = section.values(comp), defaults = section.defaults(comp), upgrade = section.upgrade?.(comp)
   return (
     <>
@@ -153,31 +149,18 @@ const Controls = ({ comp }: { comp: Composition }) => {
       <Group title="Acabado">
         {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish')}
         {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish')}
-        {comp.finish.kind === 'liquid' && (
-          <>
-            {/* the liquid species arrives already fused: its own Fusión rules */}
-            {!species.fused && row({ key: 'fusion', label: 'Fusión', hint: 'Cuánto se funden las letras entre sí: 0 solo se solapan; 1 se derriten en una masa.', min: 0, max: 1, step: 0.01 }, comp.finish.fusion, FINISH_DEFAULTS.fusion, (c, v) => ({ ...c, finish: { ...c.finish, fusion: v } }), 'finish')}
-            {row({ key: 'inflate', label: 'Inflado', hint: 'Volumen: de placa con canto fino a globo.', min: 0, max: 1, step: 0.01 }, comp.finish.inflate, FINISH_DEFAULTS.inflate, (c, v) => ({ ...c, finish: { ...c.finish, inflate: v } }), 'finish')}
-            {/* absent in pieces older than these knobs: 0 */}
-            {PRINT_SLIDERS.map((k) => row(k, comp.finish[k.key as keyof typeof LIQUID_PRINT] ?? 0, LIQUID_PRINT[k.key as keyof typeof LIQUID_PRINT], (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish'))}
-            <div className="prow discrete" title="Lo que refleja el cromo.">
-              <span className="plabel">Entorno</span>
-              <div className="seg" role="group" aria-label="Entorno" style={{ gridColumn: '2 / 4' }}>
-                {ENVS.map((e) => (
-                  <button key={e.id} aria-pressed={comp.finish.env === e.id} title={e.hint} onClick={() => edit(`Entorno: ${e.label}`, (c) => ({ ...c, finish: { ...c.finish, env: e.id } }))}>{e.label}</button>
-                ))}
-              </div>
+        {/* a species that arrives already fused has its own Fusión */}
+        {finish.sliders?.filter((k) => k.key !== 'fusion' || !species.fused).map((k) => row(k, (comp.finish[k.key as 'blacks'] ?? 0), FINISH_RESET[k.key as 'blacks']!, (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish'))}
+        {finish.choices?.map(({ key, label, hint, options }) => (
+          <div key={key} className="prow discrete" title={hint}>
+            <span className="plabel">{label}</span>
+            <div className="seg" role="group" aria-label={label} style={{ gridColumn: '2 / 4' }}>
+              {options.map((o) => (
+                <button key={o.value} aria-pressed={comp.finish[key] === o.value} title={o.hint} onClick={() => edit(`${label}: ${o.label}`, (c) => ({ ...c, finish: { ...c.finish, [key]: o.value } }))}>{o.label}</button>
+              ))}
             </div>
-            <div className="prow discrete" title="Tonos planos de la impresión: tinta y fondo, o con un gris intermedio.">
-              <span className="plabel">Tonos</span>
-              <div className="seg" role="group" aria-label="Tonos" style={{ gridColumn: '2 / 4' }}>
-                {[2, 3].map((n) => (
-                  <button key={n} aria-pressed={comp.finish.tones === n} onClick={() => edit('Tonos', (c) => ({ ...c, finish: { ...c.finish, tones: n } }))}>{n}</button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+          </div>
+        ))}
         {(['ink', 'background'] as const).map((k) => (
           <div className="prow" key={k} style={{ gridTemplateColumns: '1fr auto' }}>
             <label className="plabel" htmlFor={`lt-${k}`}>{k === 'ink' ? 'Tinta' : 'Fondo'}</label>

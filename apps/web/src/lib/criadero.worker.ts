@@ -1,30 +1,32 @@
 /// <reference lib="webworker" />
-// Criadero work off the main thread: tiles of the liquid species and of the organic brush (a tenth of a second or more for a
-// long word), and the organic candidates, each a quick render measured.
-import { candidate, type Candidate, type LitterSpec, type Project } from '@lab/engine'
-import { compose, fontSource, hash, liquidSource, organicGenomeBreed, organicSource, renderSvg, type Composition, type OrganicGenome, type Scene } from '@lab/lettering'
+// Criadero work off the main thread: tiles (a tenth of a second or more for a long word), and the candidates of a species
+// that needs a quick render to judge each.
+import { candidate, type Breed, type Candidate, type LitterSpec } from '@lab/engine'
+import { compose, fontSource, hash, renderSvg, speciesOf, type Composition } from '@lab/lettering'
+import type { FontData } from './lettering'
 
 export type TileJob =
-  | { id: number; job: 'liquid'; comp: Composition; caption: { key: string; project: Project } | null }
-  | { id: number; job: 'organic'; comp: Composition }
-  | { id: number; job: 'measure'; piece: Composition; spec: LitterSpec<OrganicGenome>; ids: number[] }
+  | { id: number; job: 'tile'; comp: Composition; fonts: (FontData | null)[] }
+  | { id: number; job: 'measure'; piece: Composition; spec: LitterSpec<unknown>; ids: number[] }
 type Pt = { x: number; y: number }
 
 const fonts = new Map<string, ReturnType<typeof fontSource>>()
-const captionFont = (c: NonNullable<Extract<TileJob, { job: 'liquid' }>['caption']>) => {
-  if (!fonts.has(c.key)) {
+const font = ({ key, project, location }: FontData) => {
+  if (!fonts.has(key)) {
     if (fonts.size > 3) fonts.delete(fonts.keys().next().value!)
-    fonts.set(c.key, fontSource(c.project))
+    fonts.set(key, fontSource(project, location))
   }
-  return fonts.get(c.key)!
+  return fonts.get(key)!
 }
 /** One breed per piece: it keeps the looks it measured, the parents' among them. */
-const breeds = new Map<number, ReturnType<typeof organicGenomeBreed>>()
+const breeds = new Map<number, Breed<unknown>>()
 const breedOf = (piece: Composition) => {
   const k = hash(JSON.stringify(piece))
   if (!breeds.has(k)) {
+    const b = speciesOf(piece).breeding(piece)
+    if (typeof b === 'string') throw new Error(b)
     if (breeds.size > 3) breeds.delete(breeds.keys().next().value!)
-    breeds.set(k, organicGenomeBreed(piece))
+    breeds.set(k, b.breed)
   }
   return breeds.get(k)!
 }
@@ -38,32 +40,26 @@ const frameOf = (points: (each: (p: Pt, r?: number) => void) => void, comp: Comp
   return inside ? { x0: Math.max(0, b.x0 - m), y0: Math.max(0, b.y0 - m), x1: Math.min(w, b.x1 + m), y1: Math.min(h, b.y1 + m) } : { x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m, y1: b.y1 + m }
 }
 
-const organicTile = (comp: Composition) => {
-  const scene: Scene = compose(comp, organicSource(), { fast: true }), at = (i: number) => scene.letters.at(i)?.center ?? { x: 0, y: 0 }
+/** A grown piece may reach past the canvas and moves as a whole: its frame stays inside, pinned on its first and last letters. */
+const tile = (comp: Composition, data: (FontData | null)[]) => {
+  const source = speciesOf(comp).source(comp, data.map((f) => f && font(f)) as ReturnType<typeof fontSource>[])
+  const scene = compose(comp, source, { fast: true }), at = (i: number) => scene.letters.at(i)?.center ?? { x: 0, y: 0 }
   const frame = frameOf((grow) => {
     for (const r of scene.ribbons) r.pts.forEach((p, i) => grow(p, r.hw[i]))
-    for (const bl of scene.blobs) bl.poly.forEach((p) => grow(p))
-  }, comp, true)
-  return { svg: renderSvg(scene, { finish: comp.finish, fast: true, title: comp.text }), frame, pins: [at(0), at(-1)] }
-}
-
-const liquidTile = (comp: Composition, caption: Extract<TileJob, { job: 'liquid' }>['caption']) => {
-  const scene = compose(comp, liquidSource(caption ? captionFont(caption) : undefined), { fast: true })
-  const frame = frameOf((grow) => {
-    scene.fills.forEach((f) => f.outlines.forEach((o) => (grow(o.start), o.segs.forEach((s) => grow(s.p1)))))
-    scene.blobs.forEach((bl) => bl.poly.forEach((p) => grow(p)))
-  }, comp)
-  return { svg: renderSvg(scene, { finish: comp.finish, fast: true, title: comp.text }), frame }
+    for (const f of scene.fills) f.outlines.forEach((o) => (grow(o.start), o.segs.forEach((s) => grow(s.p1))))
+    for (const b of scene.blobs) b.poly.forEach((p) => grow(p))
+  }, comp, source.grown)
+  return { svg: renderSvg(scene, { finish: comp.finish, fast: true, title: comp.text }), frame, ...(source.grown && { pins: [at(0), at(-1)] }) }
 }
 
 self.onmessage = ({ data }: MessageEvent<TileJob>) => {
   const { id } = data
   try {
     if (data.job === 'measure') {
-      const breed = breedOf(data.piece), candidates: Candidate<OrganicGenome>[] = data.ids.map((i) => candidate(breed, data.spec, i))
+      const breed = breedOf(data.piece), candidates: Candidate<unknown>[] = data.ids.map((i) => candidate(breed, data.spec, i))
       return self.postMessage({ id, candidates })
     }
-    self.postMessage({ id, ...(data.job === 'organic' ? organicTile(data.comp) : liquidTile(data.comp, data.caption)) })
+    self.postMessage({ id, ...tile(data.comp, data.fonts) })
   } catch (e) {
     self.postMessage({ id, error: e instanceof Error ? e.message : String(e) })
   }
