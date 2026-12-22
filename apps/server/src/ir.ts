@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import type { Completion, FontIR, Project } from '@lab/engine'
+import type { Check, Completion, FontIR, Project, SpacingOpts, SpacingSolution } from '@lab/engine'
 import { badRequest } from './errors'
 import { paramsProblem } from './gate'
 import type { DrawJobs } from './ir.cli'
@@ -7,12 +7,12 @@ import type { RenderOpts } from './render'
 import { createWorker } from './worker'
 
 /** Longest a drawing may take (ms) before its process is ended: Osario and Líquida need up to 20 s from cold on a busy laptop. A release draws every master, and nobody waits in front of it. */
-export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, ir: 600_000 } as const
+export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, checks: 120_000, spacing: 300_000, ir: 600_000 } as const
 
 /** Three processes, each started by its first job and with its jobs in order: neither a sheet nor a release holds the type tester. */
 const cmd = [process.execPath, join(import.meta.dir, 'ir.cli.ts')]
 const lanes = { preview: createWorker('dibujo', { cmd }), png: createWorker('muestra', { cmd }), batch: createWorker('familia', { cmd }) }
-const lane = { preview: lanes.preview, png: lanes.png, complete: lanes.batch, ir: lanes.batch }
+const lane = { preview: lanes.preview, png: lanes.png, complete: lanes.batch, checks: lanes.batch, spacing: lanes.batch, ir: lanes.batch }
 const draw = <T, K extends keyof DrawJobs = keyof DrawJobs>(job: K, payload: DrawJobs[K], limit: number = DRAW_LIMITS[job], signal?: AbortSignal) => lane[job].request<T>(job, payload, limit, signal)
 
 /** The IR of a project, or of one design location (its process keeps drawn glyphs between jobs). */
@@ -20,6 +20,9 @@ export const drawIR = (project: Project, location?: Record<string, number>, limi
   location ? draw<FontIR>('preview', { project, location }, limit, signal) : draw<FontIR>('ir', { project }, limit)
 /** The letters nobody has drawn, in the hand of the ones there are. */
 export const complete = (project: Project, limit?: number) => draw<Completion>('complete', { project }, limit)
+/** The lab checks and the spacing solver kern whole families, so they are drawn away from the server too. */
+export const checksOf = (project: Project) => draw<Check[]>('checks', { project })
+export const spacingOf = (project: Project, opts: SpacingOpts) => draw<SpacingSolution>('spacing', { project, opts })
 /** A specimen as PNG. The letters' own deltas also have to fit the params a row tries. */
 export const renderPng = async (project: Project, opts: RenderOpts, limit?: number) => {
   const why = opts.rows.map((r) => r.params && paramsProblem(project, r.params, r.label ?? 'params')).find(Boolean)

@@ -130,7 +130,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   return {
     name,
-    /** `signal`: whoever asked is gone; the job leaves the queue, or ends if it had started. */
+    /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. */
     request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal) => (await enqueue({ cmd, payload, timeout }, signal)) as T,
     get busy() {
       return !!current || queue.length > 0
