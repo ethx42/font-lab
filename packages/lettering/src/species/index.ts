@@ -5,16 +5,56 @@
 import { organicVariants } from '../breed-organic'
 import { liquidSource } from '../liquid/compose'
 import { liquidVariants } from '../liquid/letter'
-import { liquidStyle } from '../liquid/style'
-import type { Composition, LetterOverride, Source } from '../schema'
+import type { Knob } from '../knobs'
+import { LIQUID_PRESETS, LIQUID_SLIDERS, LiquidCaptionSchema, type LiquidCaption, liquidDefaults, liquidStyle } from '../liquid/style'
+import { type Composition, type LetterOverride, type Source, STYLE_SLIDERS, StyleSchema } from '../schema'
 import { organicSource } from '../sources'
 import type { LetterSource } from '../types'
 
 /** A font project the piece needs loaded before it can be drawn, as plain data. */
 export type FontNeed = { project: string; location?: Record<string, number> }
 
+/** The document section that shapes a species, as the inspector shows it. */
+export type Section = {
+  key: 'style' | 'liquid'
+  title: string
+  sliders: Knob[]
+  values: (c: Composition) => Record<string, unknown>
+  /** What each knob resets to. */
+  defaults: (c: Composition) => Record<string, unknown>
+  write: (c: Composition, patch: Record<string, unknown>) => Composition
+  /** One-click starting points. */
+  presets?: { id: string; label: string; hint: string; style: Record<string, unknown> }[]
+  /** Offered to a piece that keeps an older edition; null when it has the current one. */
+  upgrade?: (c: Composition) => { label: string; hint: string; patch: Record<string, unknown> } | null
+  /** A small technical line under the word. */
+  caption?: { read: (c: Composition) => LiquidCaption | null; fresh: () => LiquidCaption }
+}
+
+const STYLE_DEFAULTS = StyleSchema.parse({})
+const styleSection: Section = {
+  key: 'style',
+  title: 'Estilo',
+  sliders: STYLE_SLIDERS,
+  values: (c) => c.style,
+  defaults: () => STYLE_DEFAULTS,
+  write: (c, patch) => ({ ...c, style: { ...c.style, ...patch } }),
+}
+const liquidSection: Section = {
+  key: 'liquid',
+  title: 'Líquida',
+  sliders: LIQUID_SLIDERS,
+  values: (c) => liquidStyle(c.liquid),
+  defaults: (c) => liquidDefaults(liquidStyle(c.liquid)),
+  write: (c, patch) => ({ ...c, liquid: { ...liquidStyle(c.liquid), ...patch } }),
+  presets: LIQUID_PRESETS,
+  upgrade: (c) => (liquidStyle(c.liquid).edition === 2 ? null : { label: 'Primera edición', hint: 'Esta pieza conserva las letras con las que se hizo. En ella Ritmo solo cambia las alturas.', patch: { edition: 2 } }),
+  caption: { read: (c) => liquidStyle(c.liquid).caption, fresh: () => LiquidCaptionSchema.parse({}) },
+}
+
 export type Species = {
   label: string
+  section: Section
   /** Fonts to load; `source` gets them in this order. */
   needs: (c: Composition) => FontNeed[]
   source: (c: Composition, fonts: LetterSource[]) => LetterSource
@@ -22,8 +62,8 @@ export type Species = {
   forms: (c: Composition, char: string) => number
   /** The form of a letter with no choice stored; null = the seed picks it. */
   plainForm: 0 | null
-  /** Honours the shared Trazado and Estilo sections. */
-  shared: boolean
+  /** Honours the shared Trazado section (baseline, tracking, case, mirror). */
+  layout: boolean
   /** Letter overrides that act on it, besides seed, form, scale and offset. */
   letter: readonly Extract<keyof LetterOverride, 'rotate' | 'grow' | 'web'>[]
   /** Its letters arrive fused: a finish that melts them has nothing to add. */
@@ -33,30 +73,33 @@ export type Species = {
 export const SPECIES: Record<Source['kind'], Species> = {
   organic: {
     label: 'Orgánico (pincel)',
+    section: styleSection,
     needs: () => [],
     source: organicSource,
     forms: (_, char) => organicVariants(char),
     plainForm: 0,
-    shared: true,
+    layout: true,
     letter: ['rotate', 'grow', 'web'],
   },
   liquid: {
     label: 'Líquida (a–z)',
+    section: liquidSection,
     needs: (c) => ((caption) => (caption ? [{ project: caption.font }] : []))(liquidStyle(c.liquid).caption),
     source: (_, [caption]) => liquidSource(caption),
     forms: (c, char) => liquidVariants(char, liquidStyle(c.liquid)),
     plainForm: null,
-    shared: false,
+    layout: false,
     letter: [],
     fused: true,
   },
   font: {
     label: 'Fuente',
+    section: styleSection,
     needs: ({ source }) => (source.kind === 'font' ? [{ project: source.project, location: source.location }] : []),
     source: (_, [font]) => font,
     forms: () => 1,
     plainForm: 0,
-    shared: true,
+    layout: true,
     letter: ['rotate'],
   },
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { describeKnobs } from './knobs'
 import { GENES, WMAX } from './cppn'
 import { switchPrint } from './liquid-finish'
 import { SPECIES_SECTIONS, SPECIES_SOURCES, startSections } from './species/manifest'
@@ -84,6 +85,25 @@ export const StyleSchema = z.object({
   genome: z.array(z.number().min(-WMAX).max(WMAX)).length(GENES).optional(),
 })
 
+// the genome is a weight vector, not a slider: the Criadero breeds it
+export const STYLE_SLIDERS = describeKnobs(StyleSchema, {
+  grow: { label: 'Crecimiento', hint: 'Cuánto brota cada letra: ramas, espinas, membranas.' },
+  interlock: { label: 'Enlace', hint: 'Bajo: puentes con cintura. Alto: garras que se cruzan y enganchan.' },
+  symmetry: { label: 'Simetría', hint: 'Ramas espejadas; por encima de 0.66 los sigilos forman emblema.' },
+  chaos: { label: 'Caos', hint: 'Deriva de ángulos, longitudes y curvatura.' },
+  weight: { label: 'Peso', hint: 'Grosor del trazo principal (fracción del em).', step: 0.005 },
+  whip: { label: 'Látigos', hint: 'Longitud de los látigos en los extremos libres.' },
+  swell: { label: 'Nudos', hint: 'Engrosamiento en los nudos y uniones.' },
+  web: { label: 'Telaraña', hint: 'Nidos en los huecos y hilos entre puntas.' },
+  drip: { label: 'Goteo', hint: 'Gotas y estalactitas colgando de las curvas bajas.' },
+  hook: { label: 'Ganchos', hint: 'Curvatura final de látigos y garras.' },
+  sigils: { label: 'Sigilos', hint: 'Runas sueltas alrededor de la composición.', step: 1 },
+  silk: { label: 'Seda', hint: '0: la telaraña de receta en cada hueco. Más: cada hueco teje la de su forma (orbe, sector, sábana, maraña, hilo suelto); cuanto más alto, más viejas y rotas.' },
+  field: { label: 'Campo', hint: 'Los huecos de las letras empujan ramas, pelos y telas hacia fuera. 0: apagado (giran o se cortan).' },
+  reach: { label: 'Alcance', hint: 'Hasta dónde llega el campo más allá del borde de cada hueco (fracción de su radio).' },
+  noise: { label: 'Ruido', hint: 'Temblor y curvatura: 0 ondas senoidales, 1 ruido coherente sin periodo visible.' },
+})
+
 export const LetterOverrideSchema = z.object({
   seed: seed.optional(),
   scale: z.number().min(0.25).max(4).optional(),
@@ -119,6 +139,12 @@ export const FinishSchema = z.object({
   blacks: unit.optional(),
   dryness: unit.optional(),
   variation: unit.optional(),
+})
+
+export const PRINT_SLIDERS = describeKnobs(FinishSchema, {
+  blacks: { label: 'Negros', hint: 'Negro macizo en vientres, uniones y el lado en sombra, con reflejos finos por dentro. 0: contorno limpio.' },
+  dryness: { label: 'Sequedad', hint: 'Fotocopia gastada: los cortes de tono se deshilachan y se rayan a lo largo del trazo. 0: bordes limpios.' },
+  variation: { label: 'Variación', hint: 'La luz gira y cambia poco a poco a lo largo de la palabra. 0: el mismo reflejo en todas las letras.' },
 })
 
 export const CanvasSchema = z.object({
