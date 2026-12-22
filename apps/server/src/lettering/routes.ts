@@ -62,7 +62,7 @@ export const mountLettering = (app: Hono, lab: Lab) => {
       'Content-Type': r.type,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
       'X-Render-Ms': String(Math.round(performance.now() - t0)),
       'X-Render-Points': String(r.scene.stats.points),
     })

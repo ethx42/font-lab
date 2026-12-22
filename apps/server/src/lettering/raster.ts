@@ -26,11 +26,11 @@ export const rasterWidth = (canvas: { width: number; height: number }, requested
   return Math.max(16, Math.min(w, RASTER.maxSide, byPixels, byHeight))
 }
 
-/** Rasterize a sanitized lettering SVG in a subprocess (no event-loop blocking, killable, crash-isolated). */
-export const rasterize = async (svg: string, width: number): Promise<Uint8Array<ArrayBuffer>> => {
+/** Rasterize a sanitized lettering SVG (or a scene to shade, as JSON) in a subprocess (no event-loop blocking, killable, crash-isolated). */
+export const rasterize = async (input: string, width: number): Promise<Uint8Array<ArrayBuffer>> => {
   await slot()
   try {
-    const proc = Bun.spawn([process.execPath, CLI, String(width)], { stdin: new TextEncoder().encode(svg), stdout: 'pipe', stderr: 'pipe', timeout: RASTER.timeoutMs })
+    const proc = Bun.spawn([process.execPath, CLI, String(width)], { stdin: new TextEncoder().encode(input), stdout: 'pipe', stderr: 'pipe', timeout: RASTER.timeoutMs })
     const [buf, err, code] = await Promise.all([new Response(proc.stdout).arrayBuffer(), new Response(proc.stderr).text(), proc.exited])
     const out = new Uint8Array(buf)
     if (proc.signalCode) throw new HttpError(422, `Render exceeded the ${RASTER.timeoutMs / 1000} s budget: lower the canvas, width or growth`)
