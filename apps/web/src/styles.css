@@ -373,6 +373,9 @@ select.field { padding-right: 4px; }
 .vcell.empty-start svg path { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-linecap: round; }
 .vcell.empty-start svg circle, .vcell.empty-start svg rect { fill: var(--stage); stroke: var(--cyan); }
 .add-glyph { width: 420px; }
+.empty-lab { height: 100vh; display: grid; place-content: center; justify-items: center; gap: var(--s4); }
+.empty-lab h1 { margin: 0; font-size: 15px; font-weight: 600; }
+.empty-lab div { display: flex; gap: var(--s2); }
 .trash { width: 460px; margin-top: 18vh; }
 .trash-body { padding: var(--s4); display: grid; gap: var(--s3); line-height: 1.5; overflow: auto; }
 .trash-body p, .trash-body ul { margin: 0; }

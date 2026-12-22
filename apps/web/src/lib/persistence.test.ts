@@ -116,3 +116,16 @@ test('what is not saved goes to the server before leaving', async () => {
   await settle()
   expect([sent, useStore.getState().dirty, useStore.getState().snapshots.length]).toEqual([1, false, 0])
 })
+
+test('with no typeface left the gallery opens; the first to appear is opened', async () => {
+  await open('a')
+  useStore.setState({ projects: [row('a')], startsOpen: false })
+  forget('a')
+  await openAnother('a')
+  expect([useStore.getState().projects.length, useStore.getState().startsOpen]).toEqual([0, true])
+  api.listProjects = async () => [row('una-2')]
+  api.getProject = async (id) => at(id, 1)
+  await syncProjects()
+  expect(useStore.getState().project.id).toBe('una-2')
+  useStore.setState({ startsOpen: false })
+})

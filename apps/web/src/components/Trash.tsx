@@ -12,6 +12,8 @@ export const openTrash = () => (useTrash.setState({ open: true }), void loadTras
 export const loadTrash = () => api.trash().then((entries) => useTrash.setState({ entries }), () => {})
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
+/** A 409 already says in plain Spanish what is in the way. */
+const failure = (what: string, e: unknown) => (e instanceof ApiError && e.status === 409 ? e.message : `${what}: ${why(e)}`)
 
 const restore = async ({ entry, family }: TrashEntry, reopen: boolean) => {
   try {
@@ -19,11 +21,13 @@ const restore = async ({ entry, family }: TrashEntry, reopen: boolean) => {
     keep(id)
     await Promise.all([syncProjects(), loadTrash()])
     if (reopen) await switchProject(id)
-    toast({ text: `«${family}» está de vuelta.`, ...(!reopen && { action: { label: 'Abrir', run: () => void switchProject(id) } }) })
+    const here = useStore.getState().project.id === id
+    if (here) useTrash.setState({ open: false })
+    toast({ text: `«${family}» está de vuelta.`, ...(!here && { action: { label: 'Abrir', run: () => void switchProject(id) } }) })
   } catch (e) {
     void loadTrash()
     if (e instanceof ApiError && e.status === 404) return toast({ text: `«${family}» ya no está en la papelera.` })
-    toast({ text: `No se pudo recuperar «${family}»: ${why(e)}`, tone: 'error' })
+    toast({ text: failure(`No se pudo recuperar «${family}»`, e), tone: 'error' })
   }
 }
 
@@ -77,7 +81,7 @@ const Ask = ({ family }: { family: Family }) => {
       await remove(family)
       close()
     } catch (e) {
-      setError(`No se pudo eliminar: ${why(e)}`)
+      setError(failure('No se pudo eliminar', e))
       setBusy(false)
     }
   }
@@ -87,7 +91,7 @@ const Ask = ({ family }: { family: Family }) => {
         <div className="trash-body">
           <p><b>«{family.family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.</p>
           {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} />}
-          {last && <p className="muted">Es la única que tienes: se abrirá una nueva en su lugar.</p>}
+          {last && <p className="muted">Es la única que tienes: después podrás empezar otra.</p>}
           {error && <p role="alert" className="fit-error">{error}</p>}
         </div>
         <div className="starts-foot">
@@ -118,6 +122,21 @@ const Bin = () => {
         </div>
       )}
     </Sheet>
+  )
+}
+
+/** No typeface left: begin one, or bring one back. */
+export const EmptyLab = () => {
+  const trashed = useTrash((s) => s.entries.length)
+  useEffect(() => void loadTrash(), [])
+  return (
+    <main className="empty-lab">
+      <h1>No hay ninguna tipografía</h1>
+      <div>
+        <button type="button" className="btn primary" onClick={() => useStore.setState({ startsOpen: true })}>Nueva tipografía…</button>
+        {trashed > 0 && <button type="button" className="btn" onClick={openTrash}>Papelera ({trashed})</button>}
+      </div>
+    </main>
   )
 }
 
