@@ -57,7 +57,7 @@ export const StatusBar = () => {
   const hints: Record<string, string> = {
     tester: `1–7 modos · ${MOD}K comandos · / buscar glifo · Instantánea para comparar A/B`,
     glyphs: 'Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente',
-    glyph: `Arrastra nodos del esqueleto · Espacio+arrastrar mueve · ${MOD}+/− zoom · ${MOD}0 encajar · [ ] glifo`,
+    glyph: `V mover · P pluma · B trazo · doble clic en un punto: esquina o curva · ⇧ recto · ⌥ rompe el tirador · Espacio+arrastrar mueve el lienzo · ${MOD}0 encajar`,
     rhythm: 'Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo',
     variations: 'Clic elige (hasta 2) · ↵ aplica · R nueva tirada · I interpola · B cruza · C Criadero',
     release: 'QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS',
@@ -135,11 +135,18 @@ export const HelpSheet = () => {
     [[`${MOD}K`, 'Paleta de comandos'], ['1 – 7', 'Cambiar de modo'], ['/', 'Buscar glifo'], ['[  ]', 'Glifo anterior / siguiente'], [`${MOD}Z  ⇧${MOD}Z`, 'Deshacer / rehacer'], [`${MOD}S`, 'Guardar ahora'], [`${MOD}B`, 'Panel de glifos'], [`${MOD}J`, 'Panel de agentes'], ['?', 'Esta ayuda']],
     [['Espacio + arrastrar', 'Mover el lienzo (Glifo)'], ['Espacio', 'Vista rellena (Glifo)'], [`${MOD} + / −  /  ${MOD}0`, 'Zoom / encajar'], ['← →  ⇧', 'Ajustar ±1 / ±10 (Ritmo)'], ['Tab', 'Siguiente objetivo (Ritmo)'], ['⌥ ← →', 'Glifo anterior / siguiente (Ritmo)'], ['R  I  B  ↵', 'Variar · interpolar · cruzar · adoptar'], ['C', 'Criadero (Variaciones y Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada']],
   ]
+  const draw: [string, string][] = [
+    ['V  P  B  R  O', 'Mover · Pluma · Trazo · Rectángulo · Elipse'], ['Esc  ↵', 'Terminar lo que dibujas'], [`⌫  ${MOD}Z`, 'Quitar el último punto de la pluma'], ['← → ↑ ↓  ⇧', 'Mover puntos 1 / 10'],
+    ['⇧ + clic', 'Sumar puntos a los elegidos'], [`${MOD}A`, 'Elegir todos los puntos'], ['Doble clic', 'Esquina o curva · contorno entero'], ['⌥ + arrastrar', 'Mover un tirador sin el otro'],
+    [`${MOD} + arrastrar`, 'Sin imán'], [`${MOD}C  ${MOD}V`, 'Copiar y pegar contornos (también SVG)'], ['⌫', 'Borrar lo elegido en todos los pesos'], ['Tab', 'Punto siguiente'],
+  ]
   return (
     <div className="overlay" onMouseDown={() => useStore.setState({ helpOpen: false })}>
       <div className="palette help" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Atajos de teclado">
         <h4>General</h4>
         {rows[0].map(([k, v]) => <div className="hk" key={v}><span>{v}</span><span className="kbd">{k}</span></div>)}
+        <h4>Dibujar una letra (Glifo)</h4>
+        {draw.map(([k, v]) => <div className="hk" key={v}><span>{v}</span><span className="kbd">{k}</span></div>)}
         <h4>Lienzo</h4>
         {rows[1].map(([k, v]) => <div className="hk" key={v}><span>{v}</span><span className="kbd">{k}</span></div>)}
       </div>

@@ -1,0 +1,47 @@
+import { type FillPatch, fillEdits } from './complete/patch'
+import type { Drawing, Retouch } from './drawing'
+import type { OwnGlyph } from './own-glyphs'
+import type { GlyphEdit, Project } from './project'
+
+/** An edit as proposed: `drawing` and `retouch` stay as they are when absent and go when null. */
+export type GlyphEditPatch = Omit<GlyphEdit, 'drawing' | 'retouch'> & { drawing?: Drawing | null; retouch?: Retouch | null }
+/** The part of a proposal that touches letters, applied the same way by the server and by the screen that previews it. */
+export type LettersPatch = {
+  glyphEdits?: Record<string, GlyphEditPatch | null>
+  /** own glyphs to add, or to replace by name */
+  extra?: OwnGlyph[]
+  /** letters of the knobs that join an empty canvas */
+  blank?: { kept: string[] }
+  /** a completion: it only fills letters nobody has drawn, and the drawn ones stay as they look */
+  fill?: true
+}
+
+/** Whether a patch draws or adds letters: those wait for the designer even in auto mode. */
+export const draws = (patch: LettersPatch) =>
+  !!patch.fill || !!patch.extra?.length || !!patch.blank?.kept.length || Object.values(patch.glyphEdits ?? {}).some((e) => e?.drawing !== undefined || e?.retouch !== undefined)
+
+/**
+ * A patch about the knobs replaces deltas, nudges, sidebearings and note, as ever, and leaves drawing and retouch alone.
+ * One that draws keeps everything of the designer's but what the drawing takes over: the retouch and the nudges, and with an outline the param deltas too.
+ */
+export const mergeEdit = (cur: GlyphEdit | undefined, { drawing, retouch, ...knobs }: GlyphEditPatch): GlyphEdit => {
+  const { drawing: hadDrawing, retouch: hadRetouch, paramDeltas, nudges, ...rest } = cur ?? {}
+  const shape = drawing ? drawing : drawing === undefined ? hadDrawing : undefined, points = retouch ?? (retouch === undefined && drawing === undefined ? hadRetouch : undefined)
+  const kept = drawing === undefined && retouch === undefined ? {} : { ...rest, ...(paramDeltas && drawing?.kind !== 'outline' && { paramDeltas }), ...(nudges && !drawing && { nudges }) }
+  return { ...kept, ...knobs, ...(points && { retouch: points }), ...(shape && { drawing: shape }) }
+}
+
+const withOwn = (had: OwnGlyph[] = [], add: OwnGlyph[]) => [...had.filter((o) => !add.some((x) => x.name === o.name)), ...add]
+
+/** `masters`: the ones the patch leaves, which a completion needs to keep the drawn letters as they look. */
+export const patchLetters = (p: Project, patch: LettersPatch, masters = p.masters): Project => {
+  const glyphEdits = patch.fill ? fillEdits(p, masters, (patch.glyphEdits ?? {}) as FillPatch['glyphEdits']) : { ...p.glyphEdits }
+  if (!patch.fill) for (const [g, e] of Object.entries(patch.glyphEdits ?? {})) e ? (glyphEdits[g] = mergeEdit(glyphEdits[g], e)) : delete glyphEdits[g]
+  return {
+    ...p,
+    masters,
+    glyphEdits,
+    ...(patch.extra?.length && { extra: withOwn(p.extra, patch.extra) }),
+    ...(p.blank && patch.blank && { blank: { kept: [...new Set([...p.blank.kept, ...patch.blank.kept])] } }),
+  }
+}
