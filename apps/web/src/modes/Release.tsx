@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { glyphDefs, CHARSETS } from '@lab/engine'
+import { glyphDefs, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJobs, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
@@ -81,7 +81,7 @@ const Readiness = () => {
   const checks = useMemo(() => {
     const defs = glyphDefs(p.charset, p.library)
     const wanted = CHARSETS[p.charset as keyof typeof CHARSETS]
-    const total = Array.isArray(wanted) ? wanted.length : defs.length
+    const total = outerLibrary(p.library) ? defs.length + owedChars(p).length : Array.isArray(wanted) ? wanted.length : defs.length
     return [
       { ok: defs.length >= total, label: `Glifos: ${defs.length} de ${total} del juego «${p.charset}»` },
       { ok: !!p.meta.family.trim(), label: `Familia: ${p.meta.family || 'sin nombre'}` },

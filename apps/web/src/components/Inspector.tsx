@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
+import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, outerLibrary, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
@@ -46,7 +46,9 @@ const MasterParams = () => {
   return (
     <>
       {GROUPS.map((g) => {
-        const specs = PARAM_SPECS.filter((s) => s.group === g)
+        // a family born from a piece reads three params: the rest would be dead controls
+        const specs = PARAM_SPECS.filter((s) => s.group === g && !(outerLibrary(project.library) && na(s.key)))
+        if (!specs.length) return null
         const changed = specs.filter((s) => masterValue(project, target, s.key) !== masterValue(baseline, target, s.key)).length
         return (
           <Group key={g} title={g} count={changed ? `${changed} modificado${changed > 1 ? 's' : ''}` : undefined}>
@@ -268,7 +270,7 @@ export const Inspector = () => {
   }
   const note = useMemo(() => {
     if (target === 'all') return <>Los cambios se aplican como <b>el mismo delta</b> en todos los masters (valores mostrados: {defaultMaster(project).name}).</>
-    if (atMaster?.id === target) return <>Editando el master <b>{tm?.name}</b> en {where}.</>
+    if (atMaster?.id === target) return <>Editando el master <b>{tm?.name}</b>{where ? <> en {where}</> : null}.</>
     return <>Ves {where}{atMaster ? ` (${atMaster.name})` : ' interpolado'}; editas el master <b>{tm?.name}</b>.</>
   }, [target, atMaster, tm, where, project])
   return (
