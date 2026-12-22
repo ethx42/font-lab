@@ -1,5 +1,5 @@
 import { type Library, outerLibrary } from './libraries'
-import { type Home, type Skin, skinDef, withSkin } from './skin'
+import { type Home, type Skin, isSkin, skinDef, withSkin } from './skin'
 import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
 import { add, bounds, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
@@ -288,7 +288,7 @@ export const bare = (p: Project): Project => {
   return rest
 }
 /** Whether its weights cannot interpolate, because the skin draws each one its own way: the release has one font per master. */
-export const isStatic = (p: Project) => !!p.skin && !!skinDef(p.skin.id).static
+export const isStatic = (p: Project) => !!p.skin && isSkin(p.skin.id) && !!skinDef(p.skin.id).static
 
 /** The library's def, nudged, retouched or redrawn by the designer; accents follow their base. `live` keeps skeletons as strokes for the skin. */
 const bareDef = (p: Project, def: GlyphDef, mix: Mix, live = false): GlyphDef => {

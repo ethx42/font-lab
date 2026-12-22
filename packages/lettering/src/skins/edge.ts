@@ -32,14 +32,10 @@ const winding = (edges: Edge[]) => {
   }
 }
 
-/** Whether a point is inside an odd number of these polygons. */
+/** Whether a point is ink for these polygons, as a font fills them: a stroke over itself is still ink. */
 export const inkOf = (polys: Pt[][]) => {
-  const at = banded(polys.flatMap((q) => q.map((a, i) => ({ a, b: q[(i + q.length - 1) % q.length] }))))
-  return (p: Pt) => {
-    let odd = false
-    for (const { a, b } of at(p.y)) if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) odd = !odd
-    return odd
-  }
+  const at = winding(polys.flatMap((q) => q.map((a, i) => ({ a, b: q[(i + 1) % q.length] }))))
+  return (p: Pt) => at(p.x, p.y) !== 0
 }
 
 /** The pieces of outline that separate ink from paper: what runs inside another stroke is not an edge. */

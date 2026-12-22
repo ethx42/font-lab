@@ -137,7 +137,7 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
   // a canvas in progress shows its own letters, never a sample half in the fallback font
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
   // without an axis only the masters have a file: the weights in between would show a neighbour's
-  const cuts = (q: Project) => (isStatic(q) ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
+  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
@@ -196,7 +196,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
       return { ir, raw: files, files: files.map(({ name, bytes, kind }): ReleaseFile => ({ name, bytes, kind, url: fileUrl(p.id, name) })) }
     }
     // the family is the upright's: its name, version and license
-    const ir = await irOf(lead), leaning = italic && (await irOf({ ...italic, meta: lead.meta }))
+    // a family is variable whole or not at all: a skin that breaks the axis of one half leaves both with one font per weight
+    const fixed = isStatic(lead) || (!!italic && isStatic(italic)), still = (x: FontIR): FontIR => (fixed ? { ...x, axes: [] } : x)
+    const ir = still(await irOf(lead)), leaning = italic && still(await irOf({ ...italic, meta: lead.meta }))
     const main = await make(ir, leaning), second = leaning && (await make(leaning, ir))
     const files = [...main.files, ...(second?.files ?? [])], raw = [...main.raw, ...(second?.raw ?? [])]
     const regular = main.raw.find((f) => f.kind === 'ttf' && /-(Regular|Italic)\.ttf$/.test(f.name)) ?? main.raw.find((f) => f.kind === 'ttf')

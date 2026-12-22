@@ -106,6 +106,8 @@ registerSkin('espinas', {
     const spend = (n: number) => { if ((spent += n) > LIMITS.thorns) throw new TooComplex(`más de ${LIMITS.thorns} púas`) }
 
     now.strokes.forEach((line, i) => {
+      // a loop passes over itself: a drawn stroke can hide its own roots
+      const crossed = !!at0.drawn.strokes[i]?.turn
       const m = model.strokes[i], ls = lengths(m.segs), total = ls.reduce((a, b) => a + b, 0), rng = stream('espinas', letter, seed, i)
       const others = model.all.filter((_, k) => k !== i), rest = now.all.filter((_, k) => k !== i)
       const wild = (k: number) => 1 + (rng() - 0.5) * k * azar
@@ -127,7 +129,7 @@ registerSkin('espinas', {
         // a root under another stroke, or with no room to grow, is no thorn
         const aimH = unit(add(h.out, h.lean, 0.6))
         const roomy = clear(others, add(h.root, h.out, 3), aimH, want0 * 2)
-        if (others.some((ink) => ink(h.root)) || roomy < V0 * 0.55) continue
+        if (others.some((ink) => ink(h.root)) || (crossed && m.ink(add(h.root, h.out, 3))) || roomy < V0 * 0.55) continue
         const p = place(line), aim = unit(add(p.out, p.lean, 0.6)), free = clear([...rest, line.ink], add(p.root, p.out, 6), aim, want * 2.2)
         const l = Math.max(9, fit(p.root, aim, Math.min(want, free * 0.5)))
         out.push(thorn(p.root, p.out, p.lean, l, Math.min(l * 0.42, V * 0.5), gancho, Math.min(V * 0.3, line.half(s))))
@@ -137,6 +139,7 @@ registerSkin('espinas', {
         const at = (l: Line) => { const g = l.segs[e ? l.segs.length - 1 : 0], t = dirAt(g, e), o = e ? t : { x: -t.x, y: -t.y }; return { p: e ? g.p1 : g.p0, o, half: l.half({ seg: e ? l.segs.length - 1 : 0, t: e }) } }
         const h = at(m), side = rng() < 0.5 ? 1 : -1, vary = wild(0.5)
         if (others.some((ink) => ink(add(h.p, h.o, 2)) || ink(add(h.p, h.o, -Math.min(thick, 6))))) continue
+        if (crossed && m.ink(add(h.p, h.o, h.half + 3))) continue
         const c = at(line), corner = (k: number) => { const q = add(h.p, left(h.o), k * h.half); return line.points[m.points.reduce((x, y, j) => (len(sub(y, q)) < len(sub(m.points[x], q)) ? j : x), 0)] }, mid = (box0.xMin + box0.xMax) / 2, n = left(h.o)
         // feet and heads open outwards, horizontal ends hook towards the middle of the letter
         const away = Math.abs(h.o.y) > 0.6 ? Math.sign(n.x * (h.p.x - mid)) || side : Math.sign(n.y * (h.p.y > at0.ctx.xh / 2 ? -1 : 1)) || side

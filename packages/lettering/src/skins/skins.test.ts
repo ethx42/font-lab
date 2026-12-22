@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, isStatic, lintGlyph, outlineOf, projectToIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
+import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, frameOf, isStatic, italicOf, masterParams, lintGlyph, outlineOf, projectToIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
 import '../libraries'
 import { startOf } from '../starts'
 import { pointInPoly } from '../geom'
@@ -67,11 +67,32 @@ describe.each(IDS)('%s', (id) => {
 })
 
 test('the skins that keep their structure keep it on every weight and every glyph, so the axis works', () => {
-  for (const { id } of skinList().filter((s) => !s.static)) for (const start of ['neutra', 'egipcia', 'condensada']) {
-    const p = wear(make(start), id), [first, ...rest] = p.masters.map((m) => buildMaster(p, m))
+  for (const { id } of skinList().filter((s) => !s.static)) for (const start of ['neutra', 'egipcia', 'condensada', 'romana', 'didona', 'romana cursiva', 'didona cursiva']) {
+    const [name, italic] = start.split(' '), upright = wear(make(name), id), p = italic ? italicOf(upright) : upright, [first, ...rest] = p.masters.map((m) => buildMaster(p, m))
     for (const other of rest) for (const [i, g] of other.entries()) if (signature(g.contours) !== signature(first[i].contours)) throw new Error(`${id} ${start} ${g.name}`)
   }
 }, 20_000)
+
+/** An 8 and a cursive e, each in one stroke of the pen over itself. */
+const LOOPS = {
+  eight: 'M250 370 C130 440 90 500 90 570 C90 660 160 712 250 712 C340 712 410 660 410 570 C410 500 370 440 250 370 C110 290 60 240 60 160 C60 60 140 -12 250 -12 C360 -12 440 60 440 160 C440 240 390 290 250 370 Z',
+  e: 'M20 180 C200 180 400 260 400 390 C400 470 340 500 280 500 C160 500 90 380 90 240 C90 90 170 0 290 0 C380 0 440 50 470 110',
+}
+test.each(IDS)('%s respects a stroke that crosses itself: counters open, no hole at the crossing, one structure when it can vary', (id) => {
+  const p = make('neutra'), ref = frameOf(masterParams(defaultMaster(p)))
+  const on = wear({ ...p, glyphEdits: Object.fromEntries(Object.entries(LOOPS).map(([n, d]) => [n, { drawing: { kind: 'strokes', strokes: [{ d }], ref, lsb: 40, rsb: 40 } }])) }, id)
+  const drawn = p.masters.map((m) => [letters(bare(on), 'eight e', m), letters(on, 'eight e', m)] as const)
+  for (const [plain, dressed] of drawn) for (const n of ['eight', 'e']) {
+    const g = dressed.get(n)!, ink = (cs: typeof g.contours) => { const polys = cs.map((c) => flatten(c, 8)), sign = cs.map((c) => Math.sign(contourArea(c))); return (x: number, y: number) => polys.reduce((w, q, i) => w + (pointInPoly({ x, y }, q) ? sign[i] : 0), 0) !== 0 }
+    expect(g.undressed).toBeUndefined()
+    if (n === 'e') continue
+    // the dressed letter only grows its sides: the axis of the 8 stays in the middle of the body
+    const at = ink(g.contours), was = ink(plain.get(n)!.contours), dx = g.lsb - plain.get(n)!.lsb, x = plain.get(n)!.advance / 2
+    expect([was(x, 160), was(x, 570)]).toEqual([false, false])
+    expect([at(x + dx, 160), at(x + dx, 570)]).toEqual([false, false])
+  }
+  if (!isStatic(on)) for (const n of ['eight', 'e']) expect(new Set(drawn.map(([, l]) => signature(l.get(n)!.contours))).size).toBe(1)
+})
 
 test('a static skin releases one font per master, without an axis and without nagging', () => {
   const p = wear(make('neutra'), 'cortes'), ir = projectToIR(p)

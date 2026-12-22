@@ -160,6 +160,20 @@ describe('tools', () => {
     expect([same.text.startsWith('Applied'), (await get()).rev]).toEqual([true, last.rev + 1])
     await put({ ...(await get()), glyphEdits: p.glyphEdits })
   })
+  test('a skin draws nothing: in auto mode it applies, and a restore with one still waits when letters change under it', async () => {
+    const p = await get(), auto = async (name: string, input: object) => { const { rev } = await get(), r = await tool(name, input, 'demo', 'auto'); return [r.text.split(' ')[0], (await get()).rev - rev] }
+    const drawing = outlineOf(p, 'z'), skin = { id: 'hueso', seed: 2, knobs: {} }
+    const worn = await put({ ...p, skin }), both = await put({ ...(await get()), skin, glyphEdits: { ...p.glyphEdits, z: { drawing } } })
+    await put({ ...(await get()), skin: undefined, glyphEdits: p.glyphEdits })
+    expect(await auto('restore', { rev: both.rev })).toEqual(['Proposal', 0])
+    expect(await auto('restore', { rev: worn.rev })).toEqual(['Applied', 1])
+    expect(await auto('set_skin', { id: 'eco' })).toEqual(['Applied', 1])
+    const q = await get()
+    expect([q.skin!.id, q.glyphEdits]).toEqual(['eco', p.glyphEdits])
+    // a drawing is read and proposed bare, whatever it wears
+    expect(outlineOf(q, 'n')).toEqual(outlineOf(p, 'n'))
+    expect(await auto('set_skin', { id: null })).toEqual(['Applied', 1])
+  })
   test('one master is enough when the structure is known; otherwise it says what to do', async () => {
     const o = (await tool('get_outline', { glyph: 'o', master: 'regular' })).data.masters.regular
     const r = await tool('draw_glyph', { glyph: 'o', masters: { regular: { d: o.d, adv: o.adv + 20 } } })

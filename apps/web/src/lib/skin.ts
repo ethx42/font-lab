@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { fullSkin, isEmptyDrawing, isSkin, isStatic, skinDef, type Project, type Skin, type SkinKnob } from '@lab/engine'
+import type { ProjectSummary } from './api'
 import { glyphDef, glyphSet } from './engine'
 import { undoable } from './drawing'
 import { useStore } from './store'
@@ -27,10 +28,13 @@ export const costs = (p: Project, id: string): string[] => {
   ].filter(Boolean)
 }
 
-/** What the release makes when the skin leaves no variable font. */
-export const filesOf = (p: Project) => p.skin && isSkin(p.skin.id) && isStatic(p) && p.masters.length > 1 && p.axes.length
-  ? `Con la piel ${skinLabel(p.skin.id)} sale un TTF y un WOFF2 por peso (${list(p.masters.map((m) => m.name))}), cada uno con su subconjunto latino, y ninguna fuente variable. Los pesos intermedios se ven aquí, pero no salen en los archivos.`
-  : null
+/** What the release makes when a skin, its own or its other half's, leaves no variable font. */
+export const filesOf = (p: Project, mate?: Pick<ProjectSummary, 'fixed' | 'pair'>) => {
+  const own = isStatic(p), other = mate?.pair?.half === 'italic' ? 'cursiva' : 'redonda'
+  if (!(own || mate?.fixed) || p.masters.length < 2 || !p.axes.length) return null
+  const why = own ? `Con la piel ${skinLabel(p.skin!.id)}` : `Su ${other} lleva una piel que dibuja cada peso a su manera, y las dos salen como una sola familia. Por eso`
+  return `${why} sale un TTF y un WOFF2 por peso (${list(p.masters.map((m) => m.name))}), cada uno con su subconjunto latino, y ninguna fuente variable${own && mate && !mate.fixed ? `. Tampoco de su ${other}: las dos salen como una sola familia` : ''}. Los pesos intermedios se ven aquí, pero no salen en los archivos.`
+}
 
 /** Whether another seed would draw something else. */
 export const canReroll = (s?: Skin) => {

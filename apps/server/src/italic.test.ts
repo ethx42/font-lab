@@ -80,6 +80,30 @@ test('either half releases the whole family, and QA finds nothing to fail', asyn
   expect(qa.fontbakery.map((g: { counts: Record<string, number> }) => (g.counts.FAIL ?? 0) + (g.counts.ERROR ?? 0) + (g.counts.FATAL ?? 0))).toEqual([0, 0])
 }, 240_000)
 
+test('an italic is born with the skin of its upright, and a skin that breaks the axis of one half leaves the family with one font per weight', async () => {
+  const skin = { id: 'cortes', seed: 5, knobs: { hueco: 20 } }
+  await lab.store.create('Vestida', 'vestida', (id, name) => ({ ...STARTS.find((s) => s.id === 'didona')!.make(id, name), skin }))
+  const italic: Project = (await call('POST', '/api/projects/vestida/italic', {})).body
+  expect(italic.skin).toEqual(skin)
+  await call('PUT', `/api/projects/${italic.id}`, { project: { ...italic, skin: { id: 'facetas', seed: 1, knobs: {} } } })
+  const listed = (await call('GET', '/api/projects')).body as { id: string; fixed?: boolean }[]
+  expect(['vestida', italic.id].map((id) => listed.find((p) => p.id === id)!.fixed)).toEqual([true, undefined])
+
+  const r: Release = (await call('POST', '/api/projects/vestida/release', {})).body, names = r.files.map((f) => f.name)
+  expect(names.filter((n) => n.startsWith('static/')).length).toBe(6)
+  expect(names.filter((n) => n.includes('[wght]'))).toEqual([])
+  // every weight of both halves has its own face, and every face its file
+  const faces = [...r.css.matchAll(/url\("([^"]+)"\)[^}]*font-weight: (\d+);\s*font-style: (\w+)/g)].map(([, file, weight, style]) => [file, weight, style])
+  expect(faces.map(([, w, s]) => `${s} ${w}`)).toEqual(['normal 300', 'normal 400', 'normal 700', 'italic 300', 'italic 400', 'italic 700'])
+  expect(faces.every(([file, , s]) => names.includes(file) && file.includes('Italic') === (s === 'italic'))).toBe(true)
+  expect(r.css).not.toContain('variations')
+  const html = await Bun.file(join(root, 'vestida', 'build', 'specimen.html')).text()
+  expect(html.match(/class="row"/g)!.length).toBe(6)
+  const qa = (await call('POST', '/api/projects/vestida/qa', {})).body
+  expect(qa.ots.every((o: { pass: boolean }) => o.pass)).toBe(true)
+  expect(qa.fontbakery.map((g: { counts: Record<string, number> }) => (g.counts.FAIL ?? 0) + (g.counts.ERROR ?? 0) + (g.counts.FATAL ?? 0))).toEqual([0])
+}, 240_000)
+
 test('halves whose files would share a name do not go out', async () => {
   const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
   await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })

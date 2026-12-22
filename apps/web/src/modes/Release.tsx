@@ -153,14 +153,14 @@ export default function Release() {
   const dirty = useStore((s) => s.dirty)
   const id = useStore((s) => s.project.id)
   const readOnly = useStore((s) => s.readOnly)
-  const online = server === 'online' && !readOnly, fixed = useStore((s) => filesOf(s.project))
+  const online = server === 'online' && !readOnly
   const [qaRole, setQaRole] = useState<string>()
   useEffect(() => {
     if (online) void checkAgent().then((st) => st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
   }, [online])
   const otsFail = qa.result?.ots.filter((o) => !o.pass) ?? []
   const fails = (qa.result?.fontbakery ?? []).reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0) + (g.counts?.ERROR ?? 0), 0)
-  const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined
+  const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined, project = useStore((s) => s.project), fixed = filesOf(project, mate)
   const stale = (job: { rev?: number; status: string; result?: { companion?: { id: string; rev: number } } }) =>
     job.status === 'done' && (job.rev !== rev || dirty || job.result?.companion?.id !== mate?.id || job.result?.companion?.rev !== mate?.rev)
   return (
