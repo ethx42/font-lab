@@ -326,7 +326,9 @@ export const layoutWord = (chars: { char: string; index: number }[], seed: numbe
       const slot = skel.apart || prev.skel.apart ? 190 * st.extend : skel.blade && prev.skel.blade && target < 0 ? target * 0.3 : target
       // a letter never slides over more than its share: narrow ones would drown in their neighbours
       const share = beat && slot < 0 ? clamp((Math.min(prev.adv, skel.adv * ext) / st.extend - 460) / 300, 0, 1) : 1
-      const dx = slot * share + ((skel.apart || prev.skel.apart ? 0 : (beat?.gap ?? 0)) + (prev.skel.open ?? 0)) * st.extend - g
+      const fit = slot * share + ((skel.apart || prev.skel.apart ? 0 : (beat?.gap ?? 0)) + (prev.skel.open ?? 0)) * st.extend - g
+      // nothing at the same height to stop it: a sign still never slides back over its neighbour
+      const dx = skel.apart || prev.skel.apart ? Math.max(fit, prev.x + prev.adv * (skel.apart && prev.skel.apart ? 0.9 : 0.7) - x) : fit
       slide({ frame, spines, pins }, dx)
     }
     plans.push({ index, char: ch, variant, skel, webs: [], spines, adv: skel.adv * ext, sy, x: frame.x, defs: skel.strokes, frame, pins, dy, gapBefore: gap })

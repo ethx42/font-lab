@@ -247,19 +247,19 @@ describe('encargos', () => {
   const save = (name: string, text: string, rev = 0) => req(`/api/projects/demo/lettering/${name}`, { method: 'PUT', json: { composition: comp({ name, text, rev, source: { kind: 'liquid' } }), message: 'x' } })
 
   test('saving a piece commissions what its letters do not draw, once', async () => {
-    expect((await save('uno', 'a@#a')).status).toBe(200)
-    expect((await save('uno', 'a@#aa', 1)).status).toBe(200)
-    expect((await save('dos', '@b')).status).toBe(200)
-    expect(await list('liquid')).toMatchObject([{ char: '#', pieces: ['demo/uno'], status: 'pedido' }, { char: '@', pieces: ['demo/uno', 'demo/dos'], status: 'pedido' }])
+    expect((await save('uno', 'aЖΩa')).status).toBe(200)
+    expect((await save('uno', 'aЖΩaa', 1)).status).toBe(200)
+    expect((await save('dos', 'Жb')).status).toBe(200)
+    expect(await list('liquid')).toMatchObject([{ char: 'Ω', pieces: ['demo/uno'], status: 'pedido' }, { char: 'Ж', pieces: ['demo/uno', 'demo/dos'], status: 'pedido' }])
     expect((await (await req('/api/projects')).json()).map((p: { id: string }) => p.id)).not.toContain('_encargos')
     const said = await (await tool('list_commissions', { letters: 'liquid' })).json()
     expect(JSON.stringify(said)).toContain('demo/dos')
   })
 
   test('a discarded one stays so when asked again; one the species draws reads as drawn', async () => {
-    expect((await req('/api/encargos/liquid', { json: { char: '@', status: 'descartado' } })).status).toBe(200)
-    await save('tres', '@')
-    expect((await list('liquid')).find((e) => e.char === '@')).toMatchObject({ status: 'descartado', pieces: ['demo/uno', 'demo/dos', 'demo/tres'] })
+    expect((await req('/api/encargos/liquid', { json: { char: 'Ж', status: 'descartado' } })).status).toBe(200)
+    await save('tres', 'Ж')
+    expect((await list('liquid')).find((e) => e.char === 'Ж')).toMatchObject({ status: 'descartado', pieces: ['demo/uno', 'demo/dos', 'demo/tres'] })
     const file = join(root, '_encargos', 'liquid.json'), all = await Bun.file(file).json()
     await Bun.write(file, JSON.stringify({ ...all, a: { pieces: ['demo/uno'], at: '', status: 'pedido' } }))
     expect((await list('liquid')).find((e) => e.char === 'a')?.status).toBe('dibujado')
