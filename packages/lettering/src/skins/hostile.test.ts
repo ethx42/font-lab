@@ -23,6 +23,10 @@ const HOSTILE: Record<string, string> = {
   '2,600 curves': `M900 350 ${range(2600).map((i) => { const a = ((i + 1) * Math.PI) / 1300, far = i % 2 ? 400 : 350, x = Math.round(450 + far * Math.cos(a)), y = Math.round(350 + far * Math.sin(a)); return `C${x + 9} ${y} ${x} ${y + 9} ${x} ${y}` }).join('')}Z`,
   'a comb of 8,000 points': poly([...range(7998).map((i): [number, number] => [i / 8, i % 2 ? 700 : 20]), [1000, 0], [0, 0]]),
   'a comb across 40,000 units': poly([...range(7998).map((i): [number, number] => [-19_990 + i * 4.9, i % 2 ? 19_900 : -19_900]), [19_990, -19_990], [-19_990, -19_990]]),
+  // these stay just under the caps, so all the work is done
+  'a low comb of 8,000 points': poly([...range(7998).map((i): [number, number] => [i / 8, i % 2 ? 328 : 300]), [1000, 280], [0, 280]]),
+  'a tall comb of 320 teeth': poly([...range(640).map((i): [number, number] => [i * 1.5, i % 2 ? 350 : 0]), [960, -20], [0, -20]]),
+  'a wide comb': poly([...range(1500).map((i): [number, number] => [-15_000 + i * 20, i % 2 ? 1000 : 0]), [15_000, -50], [-15_000, -50]]),
   'a million crossings': `${poly([...range(3998).map((i): [number, number] => [i / 5, i % 2 ? 700 : 0]), [800, -9]])} ${poly([...range(3998).map((i): [number, number] => [i % 2 ? 800 : 0, i / 6]), [-9, 700]])}`,
   'a star of thousands of crossings': poly(range(201).map((i) => [500 + 400 * Math.cos((i * 100 * 2 * Math.PI) / 201), 350 + 400 * Math.sin((i * 100 * 2 * Math.PI) / 201)])),
 }

@@ -84,12 +84,15 @@ const rim = (polys: Pt[][]): { edges: Edge[]; rim: Edge[]; corners: Pt[] } => {
 export const fieldOf = (cs: Contour[], pad: number, step = 4, cells = LIMITS.cells): Field => {
   // a drawing with thousands of curves is read with fewer points each
   const curves = cs.reduce((n, k) => n + k.length, 0), fine = curves * 9 <= LIMITS.edges ? 9 : Math.max(2, Math.floor(LIMITS.edges / curves))
-  const polys = cs.map((k) => flatten(k, fine)), { edges, rim: near, corners } = rim(polys), xs = near.flatMap((e) => [e.a.x, e.b.x]), ys = near.flatMap((e) => [e.a.y, e.b.y])
+  const polys = cs.map((k) => flatten(k, fine)), all = polys.flat()
+  const least = (v: number[]) => v.reduce((a, b) => Math.min(a, b), Infinity), most = (v: number[]) => v.reduce((a, b) => Math.max(a, b), -Infinity), span = (v: number[]) => most(v) - least(v) + 2 * pad
+  // an outline this long would only be traced to be thrown away: said before any work on it
+  const long = polys.reduce((n, q) => q.reduce((m, a, i) => { const b = q[(i + 1) % q.length]; return m + Math.hypot(a.x - b.x, a.y - b.y) }, n), 0)
+  if (all.length && long / stepFor(span(all.map((q) => q.x)), span(all.map((q) => q.y)), step, cells) > 2 * LIMITS.traced) throw new TooComplex('un contorno demasiado largo para trazarlo')
+  const { edges, rim: near, corners } = rim(polys), xs = near.flatMap((e) => [e.a.x, e.b.x]), ys = near.flatMap((e) => [e.a.y, e.b.y])
   if (!near.length) throw new TooComplex('un dibujo sin borde')
-  const least = (v: number[]) => v.reduce((a, b) => Math.min(a, b), Infinity), most = (v: number[]) => v.reduce((a, b) => Math.max(a, b), -Infinity), [l, r, d0, u0] = [least(xs), most(xs), least(ys), most(ys)]
+  const [l, r, d0, u0] = [least(xs), most(xs), least(ys), most(ys)]
   const c = stepFor(r - l + 2 * pad, u0 - d0 + 2 * pad, step, cells), x0 = l - pad - 2 * c, y0 = d0 - pad - 2 * c, w = Math.ceil((r + pad + 2 * c - x0) / c), h = Math.ceil((u0 + pad + 2 * c - y0) / c)
-  // an edge this long would only be traced to be thrown away
-  if (near.reduce((n, { a, b }) => n + Math.hypot(a.x - b.x, a.y - b.y), 0) / c > 2 * LIMITS.traced) throw new TooComplex('un contorno demasiado largo para trazarlo')
   const d = new Float32Array(w * h).fill(1e12), who = new Int32Array(w * h).fill(-1), E = new Float64Array(near.length * 5)
   near.forEach(({ a, b }, i) => E.set([a.x - x0 - c / 2, a.y - y0 - c / 2, b.x - a.x, b.y - a.y, 1 / Math.max(1e-9, (b.x - a.x) ** 2 + (b.y - a.y) ** 2)], i * 5))
   const reach = (q: number, i: number, j: number, k: number) => {
