@@ -4,6 +4,7 @@ import { boot, startPersistence, applyUrlToStore, saveNow } from './lib/persiste
 import { startPreview } from './lib/preview'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
+import { LetterRail } from './components/LetterRail'
 import { inField, orderedGlyphs } from './lib/nav'
 import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
@@ -42,7 +43,7 @@ const useGlobalKeys = () =>
       if (e.key === 'Escape') return s.set({ helpOpen: false, ...(s.previewProposal ? { previewProposal: null } : {}) }), useLettering.setState({ previewProposal: null })
       const m = MODES.find((x) => x.key === e.key)
       if (m) return s.setMode(m.id)
-      if (e.key === '/') {
+      if (e.key === '/' && s.mode !== 'lettering') {
         e.preventDefault()
         s.set({ leftOpen: true })
         return setTimeout(() => document.getElementById('glyph-search')?.focus(), 0)
@@ -119,7 +120,7 @@ export const App = () => {
     <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
       <TopBar />
       <div className="banner-slot"><Banner /></div>
-      {leftOpen ? <GlyphRail /> : <div className="rail" />}
+      {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
       <Canvas />
       {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}
       <AgentPanel />

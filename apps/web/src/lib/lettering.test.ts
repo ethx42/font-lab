@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
-import { newComposition, type Composition } from '@lab/lettering'
+import { compose, liquidSource, newComposition, organicSource, shownChars, type Composition } from '@lab/lettering'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, loadLettering, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, loadLettering, missingChars, openComposition, saveLettering, useLettering, variantsOf } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -181,4 +181,26 @@ test('edits made while a save is in flight go out right after it, but never mid-
   await sleep(30)
   expect(sent).toHaveLength(3)
   useLettering.setState({ gestureStart: null })
+})
+
+test('a render names every character it left out, once, spaces aside', () => {
+  const comp = newComposition('p', 'araña 2026', { source: { kind: 'liquid' } })
+  const { letters } = compose(comp, liquidSource(), { fast: true })
+  expect(missingChars({ chars: shownChars(comp), letters })).toEqual(['ñ', '2', '0', '6'])
+  expect(missingChars({ chars: ['a', ' '], letters: letters.slice(0, 1) })).toEqual([])
+})
+
+test('variants are offered only where they change the drawing', () => {
+  const forms = (ch: string, source: Composition['source']) => {
+    const comp = newComposition('p', ch, { source, seed: 7 }), src = source.kind === 'liquid' ? liquidSource() : organicSource()
+    const drawn = Array.from({ length: 4 }, (_, variant) => {
+      const s = compose({ ...comp, letters: [{ variant }] }, src, { fast: true })
+      return JSON.stringify([s.ribbons, s.blobs, s.fills])
+    })
+    return { offered: variantsOf(comp, ch), different: new Set(drawn).size }
+  }
+  for (const ch of 'acO') expect(forms(ch, { kind: 'organic' })).toEqual(ch === 'a' ? { offered: 2, different: 2 } : { offered: 1, different: 1 })
+  const a = forms('a', { kind: 'liquid' })
+  expect(a.different).toBe(Math.min(4, a.offered))
+  expect(variantsOf(newComposition('p', 'a', { source: { kind: 'font', project: 'demo' } }), 'a')).toBe(1)
 })

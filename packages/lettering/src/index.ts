@@ -1,6 +1,6 @@
 export * from './schema'
 export * from './types'
-export { compose, BudgetError, MAX_POINTS } from './compose'
+export { compose, shownChars, BudgetError, MAX_POINTS } from './compose'
 export { renderSvg, type RenderOpts } from './render'
 export { LIQUID_PRINT, switchPrint } from './liquid-finish'
 export { renderPdf, type PdfOpts } from './pdf'

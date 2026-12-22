@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FinishSchema, LIMITS, mergeComposition, switchPrint, type Composition, type LetterOverride } from '@lab/lettering'
+import { FinishSchema, LIMITS, mergeComposition, shownChars, switchPrint, type Composition, type LetterOverride } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -186,6 +186,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const local = useStageRender(comp, live)
+  useEffect(() => useLettering.setState({ stage: local && 'letters' in local ? local : null }), [local])
   const fastUrl = useBlobUrl(local && 'svg' in local ? local.svg : null)
 
   // heavy Plata/Cromo/Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
@@ -315,7 +316,7 @@ const useKeys = () =>
         return s.edit(i === null ? 'Nueva semilla' : `Otra semilla: letra ${i + 1}`, (c) => (i === null ? { ...c, seed: newSeed() } : setLetter(c, i, { seed: newSeed() })))
       }
       if (i === null) return
-      if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min([...s.comp.text].length - 1, i + (e.key === ']' ? 1 : -1))) })
+      if (e.key === '[' || e.key === ']') return useLettering.setState({ selected: Math.max(0, Math.min(shownChars(s.comp).length - 1, i + (e.key === ']' ? 1 : -1))) })
       if (e.key === 'Backspace' || e.key === 'Delete') return s.edit(`Restablecer letra ${i + 1}`, (c) => setLetter(c, i, null))
       const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
       const a = arrows[e.key]
@@ -380,9 +381,14 @@ const Brood = ({ comp }: { comp: Composition }) => {
 /** Bar shows the stage's timings. */
 const LetteringView = ({ comp }: { comp: Composition }) => {
   const [stats, setStats] = useState<Stats>({ heavy: 'idle' })
+  const stage = useLettering((s) => s.stage)
+  const missing = stage ? missingChars(stage) : []
   return (
     <>
       <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
+      {missing.length > 0 && (
+        <div className="lt-missing" role="status">Sin dibujo todavía: <b>{missing.join(' ')}</b> · No aparecen en la pieza ni al exportarla.</div>
+      )}
       <Stage comp={comp} onStats={setStats} />
     </>
   )

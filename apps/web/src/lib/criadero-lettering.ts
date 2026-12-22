@@ -1,7 +1,7 @@
 import type { Candidate, Level, LitterSpec, Project } from '@lab/engine'
 import {
   KNOBS, LIQUID_VARIATION, ORGANIC_KNOBS, hash, letterLock, liquidBreed, liquidChild, liquidPatch, liquidProposal, liquidRoot, liquidStyle, liquidVariants, mergeComposition, organicGenomeBreed, organicPatch,
-  organicProposal, organicRoot, organicTile, organicVariants, type Composition, type LiquidGenome, type OrganicGenome,
+  organicProposal, organicRoot, organicTile, organicVariants, shownChars, type Composition, type LiquidGenome, type OrganicGenome,
 } from '@lab/lettering'
 import { api } from './api'
 import type { Drawn, Kind } from './criadero'
@@ -55,7 +55,6 @@ const applyTo = (piece: string, label: string, recipe: (c: Composition) => Compo
   }
 }
 
-const charsOf = (comp: Composition) => [...(comp.layout.case === 'upper' ? comp.text.toUpperCase() : comp.layout.case === 'lower' ? comp.text.toLowerCase() : comp.text)]
 /** What each letter carries besides the genome's seed and variant (a letter with nothing else is no override). */
 const placedOf = (comp: Composition) =>
   comp.letters.map((l) => {
@@ -133,7 +132,7 @@ const KNOB_LOCKS = [
 
 /** The organic brush: a genome is what the designer rolls by hand (knobs, seeds, Espejo, letters), measured and drawn in workers. */
 const organicKind = (comp: Composition): Kind<OrganicGenome> | string => {
-  const chars = charsOf(comp), placed = placedOf(comp)
+  const chars = shownChars(comp), placed = placedOf(comp)
   const letters = chars.flatMap((ch, i) => (organicVariants(ch) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : []))
   if (!letters.length) return `El pincel no dibuja ninguna letra de «${comp.text}»: no hay nada que criar.`
   const genes = new Set<string>([...ORGANIC_KNOBS, 'cppn', 'genome'])
@@ -167,7 +166,7 @@ const fontKey = (p: Project) => `${p.id}@${p.rev}@${hash(JSON.stringify(p.master
 
 const liquidKind = (comp: Composition): Kind<LiquidGenome> | string => {
   const st = liquidStyle(comp.liquid), cap = st.caption
-  const chars = charsOf(comp)
+  const chars = shownChars(comp)
   const locks = chars.flatMap((ch, i) => (liquidVariants(ch, st) ? [{ id: letterLock(i), label: ch, title: `Fijar la letra ${i + 1} (${ch}): su forma pasa igual a todas las crías, y con ella la semilla de la palabra` }] : []))
   if (!locks.length) return `Líquida no dibuja ninguna letra de «${comp.text}» (solo a–z): no hay nada que criar.`
   const caption = cap && projectFor(cap.font).then((project) => project && { key: fontKey(project), project })
