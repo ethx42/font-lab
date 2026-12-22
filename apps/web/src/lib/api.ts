@@ -239,27 +239,31 @@ const openEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) 
   }
 }
 
-type Shared = { event: ServerEvent } | { open: boolean } | { ask: true }
+type Shared = { event: ServerEvent } | { open: boolean; reply?: true } | { ask: true }
 
 /**
  * Server events with one connection for all the tabs of this browser: over HTTP/1.1 it allows six per server, and each tab
  * used to hold one for good, so a few open tabs left none for renders. The tab that holds the lock listens and passes on
- * what it hears; when it closes, the next one takes over (and its `onState(true)` makes it catch up, as on a reconnection).
+ * what it hears; when it closes, the next one takes over. Every `onState(true)` after a tab's first means events may have
+ * been missed (a reconnection or a takeover).
  */
 export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
   if (!('locks' in navigator) || !('BroadcastChannel' in globalThis)) return openEvents(onEvent, onState)
   const name = `fontlab-events ${BASE}`, channel = new BroadcastChannel(name), left = new AbortController()
-  let leading = false, live = false
+  let leading = false, live = false, told = false
   const state = (open: boolean) => {
     live = open
     channel.postMessage({ open } satisfies Shared)
     onState(open)
   }
   channel.onmessage = ({ data }: MessageEvent<Shared>) => {
-    if ('ask' in data) return void (leading && channel.postMessage({ open: live } satisfies Shared))
+    if ('ask' in data) return void (leading && channel.postMessage({ open: live, reply: true } satisfies Shared))
     if (leading) return
-    if ('event' in data) onEvent(data.event)
-    else onState(data.open)
+    if ('event' in data) return onEvent(data.event)
+    // the answer to a tab that just opened: the others already know
+    if (data.reply && told) return
+    told = true
+    onState(data.open)
   }
   channel.postMessage({ ask: true } satisfies Shared)
   navigator.locks

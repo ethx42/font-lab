@@ -1,6 +1,6 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
-import { onLetteringEvent } from './lettering'
+import { catchUpLettering, onLetteringEvent } from './lettering'
 import { useStore, ls, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -192,6 +192,16 @@ const applyRemote = async (id: string, rev: number, author: string) => {
   now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
 }
 
+/** What changed while no events arrived. */
+const catchUp = async () => {
+  const { id } = S.getState().project
+  void loadProposals(id)
+  void catchUpLettering()
+  const now = await api.getProject(id).catch(() => null)
+  if (now) void applyRemote(id, now.rev, '')
+}
+let heard = false
+
 export const startEvents = () =>
   connectEvents(
     ({ type, data }) => {
@@ -219,7 +229,11 @@ export const startEvents = () =>
         }
       }
     },
-    (open) => S.setState({ events: open }),
+    (open) => {
+      S.setState({ events: open })
+      if (open && heard) void catchUp()
+      heard ||= open
+    },
   )
 
 // ---------- autosave + local backup ----------

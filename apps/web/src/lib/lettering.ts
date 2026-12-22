@@ -269,6 +269,18 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
   }
 }
 
+/** The same, for whatever happened while no events arrived. */
+export const catchUpLettering = async () => {
+  const { projectId } = L.getState()
+  if (!projectId) return
+  const [list, proposals] = await Promise.all([api.lettering.list(projectId), api.lettering.proposals(projectId)]).catch(() => [])
+  const s = L.getState()
+  if (!list || !proposals || s.projectId !== projectId) return
+  L.setState({ list, proposals })
+  const saved = list.find((x) => x.name === s.comp?.name)
+  if (saved && saved.rev > s.serverRev && !s.dirty && !s.saving) void openComposition(saved.name)
+}
+
 // ---- local render (fast path) -----------------------------------------------------------------
 
 const fonts = new Map<string, LetterSource>()

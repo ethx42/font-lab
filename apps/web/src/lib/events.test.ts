@@ -45,7 +45,13 @@ test('tabs share one connection, all hear every event, and the next takes over w
   expect(heard.sort()).toEqual(['a:x', 'b:x'])
   closeA()
   await tick()
-  expect([Source.all[0].closed, Source.all.length, states.at(-1)]).toEqual([true, 2, 'b:true'])
+  // a second `true` for b: it may have missed events
+  expect([Source.all[0].closed, Source.all.length, states]).toEqual([true, 2, ['a:true', 'b:true', 'b:true']])
+  const closeC = tab('c')
+  await tick()
+  // the newcomer is told; b is not told again
+  expect(states).toEqual(['a:true', 'b:true', 'b:true', 'c:true'])
+  closeC()
   closeB()
   await tick()
   expect(Source.all[1].closed).toBe(true)
