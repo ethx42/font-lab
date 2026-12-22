@@ -71,7 +71,7 @@ export const orphans = async (id: string): Promise<(Pending & { window: string }
 }
 
 export const download = (p: Project) => {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' })), download: `${p.meta.family} ${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.json` })
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' })), download: `${p.meta.family} ${new Date().toLocaleString('sv').slice(0, 16).replace(':', '.')}.json` })
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 60_000)
 }

@@ -75,7 +75,7 @@ test('leaving work the server refuses: kept here, and said', async () => {
   refuse()
   expect(await switchProject('b')).toBe(true)
   expect([...held.keys()].some((k) => k.startsWith('snap/a/'))).toBe(true)
-  expect([st().project.id, st().unsaved, said().includes('Alfa')]).toEqual(['b', null, true])
+  expect([st().project.id, st().unsaved, said().includes('Alfa'), st().toasts.length, [...held.keys()].filter((k) => k.startsWith('snap/a/')).length]).toEqual(['b', null, true, 1, 1])
 })
 test('work neither saved nor kept is never left behind', async () => {
   slip('n', 9000)
@@ -116,6 +116,13 @@ test('a window that died with unsaved work gives it back', async () => {
   expect([!!st().project.glyphEdits.n, held.has('open/a/muerta'), st().snapshots.length]).toEqual([false, false, 1])
   st().toasts.find((t) => t.action?.label === 'Recuperar')!.action!.run()
   expect([st().project.glyphEdits.n?.lsb, st().dirty]).toEqual([44, true])
+})
+test('the offer comes even when the list of snapshots loads first', async () => {
+  held.set('open/a/muerta', { at: Date.now(), project: withGlyphEdit(st().project, 'n', { lsb: 3 }) })
+  const { put } = disk
+  disk.put = async (k, v) => { await put(k, v); if (k.startsWith('snap/')) S.setState({ snapshots: [v as never] }) }
+  await recover('a')
+  expect([said().includes('Recuperar'), st().snapshots.length]).toEqual([true, 1])
 })
 test('the copy of a window still open is left alone; one the server already has goes away', async () => {
   held.set('open/a/viva', { at: 1, project: withGlyphEdit(st().project, 'n', { lsb: 3 }) })

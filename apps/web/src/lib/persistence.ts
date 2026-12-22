@@ -71,6 +71,7 @@ export const recoverSnapshot = (snap: Snapshot) => {
   S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${snap.label}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${snap.label}»` })
 }
 
+const offered = new Set<string>()
 /** Work that a window closed or broken left unsaved becomes a snapshot, and is offered. */
 export const recover = async (id: string) => {
   const left = await orphans(id)
@@ -83,8 +84,9 @@ export const recover = async (id: string) => {
     if (!(await keepSnapshot(id, snap))) continue
     await dropPending(id, window)
     if (S.getState().project.id !== id) return
-    if (S.getState().snapshots.some((x) => x.id === snap.id)) continue
-    S.setState((x) => ({ snapshots: [snap, ...x.snapshots] }))
+    if (offered.has(snap.id)) continue
+    offered.add(snap.id)
+    S.setState((x) => ({ snapshots: [snap, ...x.snapshots.filter((y) => y.id !== snap.id)] }))
     S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => S.getState().project.id === id && recoverSnapshot(snap) } })
   }
 }
@@ -264,11 +266,13 @@ export const backToSaved = (letters?: string[]) => {
 }
 
 export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', run: () => download(project) } }) }
+let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
 const stash = async (label: string): Promise<'kept' | 'lost'> => {
   const { project } = S.getState(), snap = asSnapshot(project, label)
   if (!(await keepSnapshot(project.id, snap))) return 'lost'
   if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
+  stashed = project
   await dropPending(project.id)
   return 'kept'
 }
@@ -279,6 +283,7 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   for (let round = 0; round < 3 && (S.getState().dirty || inflight); round++) await saveNow()
   const { dirty, project } = S.getState()
   if (!dirty) return 'saved'
+  if (project === stashed) return 'kept'
   const at = await stash(`Sin guardar, ${hour(Date.now())}`)
   if (at === 'lost') offerCopy(`No se puede dejar «${project.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`)
   else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.` })
