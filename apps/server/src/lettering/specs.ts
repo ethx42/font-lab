@@ -33,6 +33,11 @@ export const LETTERING_TOOL_SPECS = {
     input: z.object({}),
     mutating: false,
   },
+  list_commissions: {
+    description: 'Characters that saved lettering pieces asked for and their letters do not draw yet (the designer\'s «encargos»), with the pieces that want them and their status: pedido (wanted), dibujado (drawn since), descartado (the designer dropped it).',
+    input: z.object({ letters: z.string().max(80).default('liquid').describe('liquid, organic, or font-<project id>') }),
+    mutating: false,
+  },
   compose_lettering: {
     description:
       'Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating.',

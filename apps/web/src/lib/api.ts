@@ -115,6 +115,9 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   rev: typeof x.rev === 'number' ? x.rev : undefined,
 })
 
+/** A character pieces asked for and their letters did not draw. */
+export type Encargo = { char: string; pieces: string[]; at: string; status: 'pedido' | 'dibujado' | 'descartado' }
+
 export const api = {
   base: BASE,
   health: () => req<{ ok?: boolean; readOnly?: boolean }>('/api/health', { timeout: 2500 }),
@@ -156,6 +159,8 @@ export const api = {
   accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
   lettering: {
+    encargos: (letters: string) => req<Encargo[]>(`/api/encargos/${encodeURIComponent(letters)}`),
+    markEncargo: (letters: string, char: string, status: 'pedido' | 'descartado') => req<Encargo[]>(`/api/encargos/${encodeURIComponent(letters)}`, { method: 'POST', json: { char, status } }),
     list: (id: string, signal?: AbortSignal) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`, { signal }),
     get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** rev-checked: 409 → ApiError whose body carries the current rev */

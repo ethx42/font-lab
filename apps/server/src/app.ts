@@ -36,7 +36,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(['get_project', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_lettering', 'list_commissions', 'render_lettering'])
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])

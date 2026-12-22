@@ -385,6 +385,25 @@ export const missingChars = ({ chars, letters }: Pick<StageDrawing, 'chars' | 'l
   return [...new Set(chars.filter((ch, i) => !drawn.has(i) && !/\s/u.test(ch)))]
 }
 
+/** Where each undrawn character would go: a small box over the joint of its neighbours, inside the canvas. Canvas px. */
+export const missingMarks = ({ chars, letters }: Pick<StageDrawing, 'chars' | 'letters'>, width: number) => {
+  if (!letters.length) return []
+  const at = new Map(letters.map((l) => [l.index, l.box])), order = [...at.keys()].sort((a, b) => a - b)
+  const size = 0.24 * Math.max(...letters.map((l) => l.box.y1 - l.box.y0)), step = size * 1.15
+  const runs = new Map<string, { prev?: number; next?: number; own: number[] }>()
+  chars.forEach((ch, i) => {
+    if (at.has(i) || /\s/u.test(ch)) return
+    const prev = order.filter((k) => k < i).at(-1), next = order.find((k) => k > i), key = `${prev}:${next}`
+    runs.set(key, { prev, next, own: [...(runs.get(key)?.own ?? []), i] })
+  })
+  return [...runs.values()].flatMap(({ prev, next, own }) => {
+    const a = prev === undefined ? undefined : at.get(prev), b = next === undefined ? undefined : at.get(next)
+    const mid = a && b ? (a.x1 + b.x0) / 2 : a ? a.x1 : b!.x0, span = step * own.length
+    const x0 = Math.max(0, Math.min(width - span, mid - span / 2)), y = Math.max(0, Math.min(a?.y0 ?? Infinity, b?.y0 ?? Infinity) - size * 1.2)
+    return own.map((index, k) => ({ index, char: chars[index], x: x0 + k * step, y, size }))
+  })
+}
+
 export const validComposition = (raw: unknown) => {
   try {
     return parseComposition(raw)

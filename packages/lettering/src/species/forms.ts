@@ -33,7 +33,9 @@ export const liquidForms = (c: Composition, char: string, index: number): Form[]
 }
 
 export const projectForms = (c: Composition, char: string, index: number, font: Project | undefined): Form[] => {
-  const alts = font ? fontForms(font, char) : [], now = c.letters[index]?.form
+  const alts = font ? fontForms(font, char) : []
+  if (!alts) return []
+  const now = c.letters[index]?.form
   return [undefined, ...alts].map((form) => ({ id: form ?? 'base', label: form ?? 'Base', patch: { form }, on: form === (alts.includes(now ?? '') ? now : undefined) }))
 }
 

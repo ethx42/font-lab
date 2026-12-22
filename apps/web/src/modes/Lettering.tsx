@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -275,6 +275,13 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
               >
                 <title>{`${l.char} · letra ${l.index + 1} (arrastra para mover, R para otra semilla)`}</title>
               </polygon>
+            ))}
+            {missingMarks(scene, W).map((m) => (
+              <g key={`m${m.index}`} className="lt-mark">
+                <title>{`${m.char}: encargada, aún sin dibujo. No se exporta.`}</title>
+                <rect x={m.x} y={m.y} width={m.size} height={m.size} rx={m.size * 0.12} />
+                <text x={m.x + m.size / 2} y={m.y + m.size * 0.7} fontSize={m.size * 0.62} textAnchor="middle">{m.char}</text>
+              </g>
             ))}
           </svg>
         )}

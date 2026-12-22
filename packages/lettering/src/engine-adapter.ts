@@ -31,10 +31,10 @@ const byCharOf = (project: Project) => {
   return { byChar, names: new Set(defs.map((d) => d.name)) }
 }
 
-/** The alternates a project draws of a character, by their glyph suffix (`ss01` for A.ss01). */
-export const fontForms = (project: Project, char: string): string[] => {
+/** The alternates a project draws of a character, by their glyph suffix (`ss01` for A.ss01); null when it lacks the character. */
+export const fontForms = (project: Project, char: string): string[] | null => {
   const { byChar, names } = byCharOf(project), base = byChar.get(char)
-  return base ? [...names].filter((n) => n.startsWith(`${base}.`)).map((n) => n.slice(base.length + 1)) : []
+  return base ? [...names].filter((n) => n.startsWith(`${base}.`)).map((n) => n.slice(base.length + 1)) : null
 }
 
 export const fontSource = (project: Project, location?: Record<string, number>): LetterSource => {

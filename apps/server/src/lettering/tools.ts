@@ -49,6 +49,11 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
     return { text: all.map((c) => `${c.name} · "${c.text}" · ${c.source.kind === 'font' ? `font ${c.source.project}` : c.source.kind} · ${c.finish} · rev ${c.rev}`).join('\n') || 'No lettering compositions yet.', data: all }
   },
 
+  list_commissions: async ({ lab }, { letters }) => {
+    const all = await letteringOf(lab).encargos.list(letters)
+    return { text: all.map((e) => `${e.char} · ${e.status} · ${e.pieces.join(', ')}`).join('\n') || `Nothing commissioned for ${letters}.`, data: all }
+  },
+
   compose_lettering: async (ctx, { name, patch, title, rationale }) => {
     const next = merge(await baseOf(ctx, name, patch), patch)
     return commit(ctx, next, title ?? `Compose "${next.text}"`, rationale)

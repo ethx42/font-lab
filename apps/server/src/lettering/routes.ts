@@ -16,6 +16,7 @@ const RenderBody = z.object({
   width: z.int().min(16).max(4000).optional(),
   fast: z.boolean().default(false),
 })
+const MarkBody = z.object({ char: z.string().min(1).max(8), status: z.enum(['pedido', 'descartado']) })
 const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit') })
 const ExportBody = z.object({ formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png', 'pdf']), width: z.int().min(16).max(4000).optional() })
 
@@ -31,6 +32,13 @@ export const mountLettering = (app: Hono, lab: Lab) => {
   const base = '/api/projects/:id/lettering'
   // compositions are a few KB; nothing here needs a large body
   app.use(`${base}/*`, bodyLimit({ maxSize: 256 * 1024, onError: () => { throw new HttpError(400, 'Request body too large') } }))
+
+  /** Characters asked for and not drawn yet, per species (`liquid`, `organic`, `font-<project>`). */
+  app.get('/api/encargos/:species', async (c) => c.json(await L.encargos.list(c.req.param('species'))))
+  app.post('/api/encargos/:species', bodyLimit({ maxSize: 1024 }), async (c) => {
+    const b = await parse(c, MarkBody)
+    return c.json(await L.encargos.mark(c.req.param('species'), b.char, b.status))
+  })
 
   app.get(base, async (c) => c.json(await L.list(c.req.param('id')!)))
 

@@ -481,6 +481,10 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .lt-hit polygon:hover { stroke: color-mix(in srgb, var(--cyan) 55%, transparent); stroke-dasharray: 4 4; }
 .lt-hit polygon[data-sel='true'] { stroke: var(--cyan); stroke-dasharray: none; fill: color-mix(in srgb, var(--cyan) 6%, transparent); }
 .lt-hit polygon:active { cursor: grabbing; }
+.lt-mark rect { fill: var(--panel); fill-opacity: 0.85; stroke: var(--cyan); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.lt-mark text { fill: var(--text); }
+.encargos { display: flex; flex-wrap: wrap; gap: 4px; padding: var(--s2) var(--s3); }
+.encargos .btn[data-status='descartado'] { opacity: 0.5; text-decoration: line-through; }
 .lt-error { position: absolute; left: 12px; bottom: 12px; color: var(--red); font-size: 11px; background: var(--panel); padding: 4px 8px; border-radius: 4px; }
 .lt-heavy-state { min-width: 56px; display: inline-flex; justify-content: flex-end; }
 .lt-heavy-state[data-state='error'] { color: var(--red); }

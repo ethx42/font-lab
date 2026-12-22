@@ -1,4 +1,5 @@
 import { missingChars, useLettering } from '../lib/lettering'
+import { Encargos } from './Encargos'
 import { FormStrip } from './FormStrip'
 import { useBlobUrl } from '../lib/hooks'
 import { useViewComposition } from '../modes/Lettering'
@@ -34,7 +35,7 @@ export const LetterRail = () => {
           })}
         </div>
         {selected !== null && cells.some((c) => c.i === selected && c.letter) && <FormStrip comp={comp} index={selected} />}
-        {missing.length > 0 && <div className="cov">Faltan: {missing.join(' ')}</div>}
+        <Encargos comp={comp} missing={missing} />
       </div>
     </aside>
   )
