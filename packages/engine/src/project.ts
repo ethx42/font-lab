@@ -1,9 +1,11 @@
 import { type Library, outerLibrary } from './libraries'
+import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
 import { add, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
 import { buildGlyph, type Glyph } from './build'
 import type { Stroke } from './stroke'
 import type { GlyphDef } from './glyphs/types'
+import { type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
 import { glyphToIR, cmapOf, type FontIR } from './ir'
@@ -16,7 +18,7 @@ export type Axis = { tag: string; name: string; min: number; default: number; ma
 export type Master = { id: string; name: string; location: Record<string, number>; params: Params }
 export type Instance = { name: string; location: Record<string, number>; weightClass: number }
 
-export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[Exclude<keyof Params, 'species'>]
+export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[Exclude<keyof Params, 'species' | 'mix'>]
 export const NUMERIC_PARAMS = PARAM_SPECS.filter((s) => s.interpolable).map((s) => s.key as NumericParam)
 
 /** Skeleton nudge: move node `node` of stroke `stroke` by (dx, dy); handles follow. */
@@ -29,6 +31,10 @@ export type GlyphEdit = {
   lsb?: number
   rsb?: number
   note?: string
+  /** points moved over the outline the knobs give */
+  retouch?: Retouch
+  /** the designer's own skeleton or outline, instead of the library's */
+  drawing?: Drawing
 }
 
 export type Brief = {
@@ -61,6 +67,10 @@ export type Project = {
   glyphEdits: Record<string, GlyphEdit>
   kerning: { auto: boolean; strength: number; manual: Record<string, number> }
   features: { extra: string }
+  /** glyphs the designer adds to the library's */
+  extra?: OwnGlyph[]
+  /** an empty canvas: only what is drawn, or kept from the knobs, belongs to the font */
+  blank?: { kept: string[] }
   updatedAt: string
 }
 
@@ -104,6 +114,29 @@ export const glyphDefs = (charset: CharsetId, library: Library = 'sans'): GlyphD
   return GLYPHS.filter((g) => names.has(g.name))
 }
 
+/** Every glyph this project may hold: its library's and the designer's own. */
+export const allDefs = (p: Project): GlyphDef[] => {
+  const defs = glyphDefs(p.charset, p.library)
+  if (!p.extra?.length) return defs
+  const names = new Set(defs.map((d) => d.name))
+  return [...defs, ...p.extra.filter((o) => !names.has(o.name)).map(ownDef)]
+}
+
+const DOTLESS: Record<string, string> = { dotlessi: 'i', dotlessj: 'j' }
+/** The glyph whose drawing `name` takes when it has none: its base, or the i and the j without their dots. */
+const drawnFrom = (p: Project, name: string) => (p.glyphEdits[name]?.drawing ? name : p.glyphEdits[DOTLESS[name]]?.drawing ? DOTLESS[name] : null)
+
+/** Whether the glyph belongs to the font: on an empty canvas, once it (or its base) is drawn or kept. */
+export const isIn = (p: Project, d: GlyphDef): boolean => {
+  if (d.name === '.notdef' || d.category === 'space') return true
+  if (p.extra?.some((o) => o.name === d.name)) return !!p.glyphEdits[d.name]?.drawing
+  if (!p.blank) return true
+  const has = (n: string) => p.blank!.kept.includes(n) || !!drawnFrom(p, n)
+  return has(d.name) || (!!d.base && has(d.base))
+}
+/** The glyphs of the font: what is built, kerned and compiled. */
+export const defsOf = (p: Project): GlyphDef[] => (p.blank || p.extra?.length ? allDefs(p).filter((d) => isIn(p, d)) : glyphDefs(p.charset, p.library))
+
 export const defaultMaster = (p: Project) => {
   const def = Object.fromEntries(p.axes.map((a) => [a.tag, a.default]))
   return p.masters.find((m) => p.axes.every((a) => m.location[a.tag] === def[a.tag])) ?? p.masters[0]
@@ -136,8 +169,45 @@ const gridParams = (p: Project, location: Record<string, number>): Params | null
   return out
 }
 
+const outlined = new WeakMap<Project['glyphEdits'], boolean>()
+/** Whether some glyph keeps one outline per master (then params carry the masters' mix). */
+export const hasOutlines = (p: Project) => {
+  let yes = outlined.get(p.glyphEdits)
+  if (yes === undefined) outlined.set(p.glyphEdits, (yes = Object.values(p.glyphEdits).some((e) => e.drawing?.kind === 'outline')))
+  return yes
+}
+
+/** Share of each master at a location, as the variable font will blend them (same cells as `paramsAt`). */
+export const mixAt = (p: Project, location: Record<string, number>): Mix => {
+  if (!p.axes.length || p.masters.length === 1) return { [p.masters[0].id]: 1 }
+  const ends = (tag: string, d: number) => {
+    const vs = [...new Set(p.masters.map((m) => m.location[tag]))].sort((x, y) => x - y)
+    const v = Math.min(Math.max(location[tag] ?? d, vs[0]), vs[vs.length - 1])
+    const i = Math.max(0, vs.findIndex((x, k) => k < vs.length - 1 && v <= vs[k + 1])), lo = vs[i], hi = vs[Math.min(i + 1, vs.length - 1)]
+    return { tag, lo, hi, t: hi === lo ? 0 : (v - lo) / (hi - lo) }
+  }
+  const blend = (cell: ReturnType<typeof ends>[]) => {
+    const out: Mix = {}
+    for (let bits = 0; bits < 2 ** cell.length; bits++) {
+      const w = cell.reduce((a, c, k) => a * (bits & (1 << k) ? c.t : 1 - c.t), 1)
+      const m = p.masters.find((x) => cell.every((c, k) => x.location[c.tag] === (bits & (1 << k) ? c.hi : c.lo)))
+      if (!m) return null
+      if (w) out[m.id] = (out[m.id] ?? 0) + w
+    }
+    return out
+  }
+  const grid = p.axes.length > 1 && p.axes.length <= MAX_AXES && 2 ** p.axes.length <= p.masters.length ? blend(p.axes.map((a) => ends(a.tag, a.default))) : null
+  return grid ?? blend([ends(p.axes[0].tag, p.axes[0].default)])!
+}
+
+/** A master's params as the builders take them. */
+export const paramsOf = (p: Project, m: Master): Params => (hasOutlines(p) && !m.params.mix ? { ...masterParams(m), mix: { [m.id]: 1 } } : masterParams(m))
+
+/** Params at a location, with the masters' mix when some outline needs it. */
+export const paramsAt = (p: Project, location: Record<string, number>): Params => (hasOutlines(p) ? { ...knobsAt(p, location), mix: mixAt(p, location) } : knobsAt(p, location))
+
 /** Piecewise-linear interpolation of params along the first axis (masters sorted by location); multilinear over a master grid for several axes. */
-export const paramsAt = (p: Project, location: Record<string, number>): Params => {
+const knobsAt = (p: Project, location: Record<string, number>): Params => {
   const axis = p.axes[0]
   if (!axis || p.masters.length === 1) return masterParams(p.masters[0])
   if (p.axes.length > 1) {
@@ -186,20 +256,46 @@ export const withNudges = (def: GlyphDef, nudges?: Nudge[]): GlyphDef =>
         },
       }
 
-/** Build every glyph of the project's charset for one set of master params. */
+const dotless = (dr: GlyphDef, xh: (c: Parameters<GlyphDef['draw']>[0]) => number): GlyphDef => ({
+  ...dr,
+  draw: (c) => {
+    const d = dr.draw(c), low = (y: number) => y < xh(c)
+    return { ...d, strokes: d.strokes.filter((s) => s.nodes.some((n) => low(n.p.y))), contours: d.contours?.filter((k) => k.some((g) => low(g.p0.y))) }
+  },
+})
+
+/** The def as this project draws it: the library's, nudged, retouched or redrawn by the designer; accents follow their base. */
+export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef => {
+  const own = p.glyphEdits[def.name], e = own ?? p.glyphEdits[def.base ?? '']
+  const knobs = withNudges(def, e?.nudges), from = drawnFrom(p, def.name)
+  const redrawn = (d: GlyphDef, name: string) => {
+    const dr = withDrawing(d, p.glyphEdits[name].drawing, mix, defaultMaster(p).id)
+    return name === d.name ? dr : dotless(dr, (c) => c.xh * 1.04)
+  }
+  if (from) return withRetouch(redrawn(knobs, from), own?.retouch)
+  const base = def.base ? p.glyphEdits[def.base] : undefined, baseFrom = def.base ? drawnFrom(p, def.base) : null
+  const plain = base?.retouch || baseFrom ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
+  if (!plain) return withRetouch(knobs, own?.retouch)
+  const stem = withNudges(plain, base?.nudges), over = withRetouch(baseFrom ? redrawn(stem, baseFrom) : stem, base?.retouch)
+  // a proportional figure is its base's drawing with its own sides
+  const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right } }
+  return withRetouch(def.feature ? { ...def, draw: sides } : overBase(knobs, withNudges(plain, e?.nudges), over), own?.retouch)
+}
+
+/** Build every glyph of the project for one set of master params. */
 export const buildWithParams = (p: Project, params: Params, only?: Set<string>): Glyph[] => {
   const base = resolve(params)
-  return glyphDefs(p.charset, p.library)
+  return defsOf(p)
     .filter((d) => !only || only.has(d.name))
     .map((def) => {
       const e = p.glyphEdits[def.name] ?? p.glyphEdits[def.base ?? '']
       const ctx = e?.paramDeltas ? resolve(applyDeltas(params, e.paramDeltas)) : base
       const own = p.glyphEdits[def.name]
-      return buildGlyph(withNudges(def, e?.nudges), ctx, { lsbDelta: own?.lsb, rsbDelta: own?.rsb })
+      return buildGlyph(projectDef(p, def, params.mix), ctx, { lsbDelta: own?.lsb, rsbDelta: own?.rsb })
     })
 }
 
-export const buildMaster = (p: Project, m: Master) => buildWithParams(p, masterParams(m))
+export const buildMaster = (p: Project, m: Master, only?: Set<string>) => buildWithParams(p, paramsOf(p, m), only)
 
 const pairRank = (k: KernPair) => +k.left.startsWith('@') + +k.right.startsWith('@')
 
@@ -208,7 +304,7 @@ export const sortPairs = (ks: KernPair[]) => [...ks].sort((a, b) => pairRank(a) 
 
 /** Auto class kerning plus manual deltas; a manual glyph pair becomes an exception = its classes' value + delta. */
 export const kernFor = (p: Project, glyphs: Glyph[], params: Params): KernPair[] => {
-  const defs = glyphDefs(p.charset, p.library)
+  const defs = defsOf(p)
   const groups = kernGroups(defs)
   const auto = p.kerning.auto ? autoKern(glyphs, defs, params, p.kerning.strength) : []
   const map = new Map(auto.map((k) => [`${k.left} ${k.right}`, k]))
@@ -245,7 +341,7 @@ export const projectToIR = (p: Project): FontIR => {
   const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
-  const defs = glyphDefs(p.charset, p.library)
+  const defs = defsOf(p)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p)
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
@@ -266,7 +362,7 @@ export const projectToIR = (p: Project): FontIR => {
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.extra?.length ? ownFea(defs.map((d) => d.name)) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: p.axes,
     instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {

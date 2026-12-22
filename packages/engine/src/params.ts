@@ -9,7 +9,8 @@ import { penThickness } from './stroke'
  */
 /** The knobs and seed of a library drawn outside the engine (see libraries.ts); a master carries them, nothing interpolates them. */
 export type SpeciesParams = { style: unknown; seed: number }
-export type Params = Knobs & { species?: SpeciesParams }
+/** `mix`: share of each master at this location; only projects with drawn outlines carry it (see drawing.ts) */
+export type Params = Knobs & { species?: SpeciesParams; mix?: Record<string, number> }
 
 type Knobs = {
   // proportions (units per em = 1000)

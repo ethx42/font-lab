@@ -3,7 +3,7 @@ import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
 import { type GlyphDef, glyphCodepoints } from './glyphs/types'
 import { kernGroups, type KernPair } from './kerning'
-import { type Master, type Project, buildMaster, defaultMaster, glyphDefs, kernFor } from './project'
+import { type Master, type Project, buildMaster, defaultMaster, defsOf, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -226,7 +226,7 @@ export const buildForChecks = (p: Project): BuiltMaster[] =>
 const ORDER: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
 
 /** Instant lab QA (no Python): coverage, metrics, compatibility, geometry, spacing, kerning, legibility. */
-export const runChecks = (p: Project, built = buildForChecks(p), defs = glyphDefs(p.charset, p.library)): Check[] =>
+export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] =>
   [
     ...checkCoverage(p, built),
     ...checkMetrics(p, built),
@@ -240,6 +240,6 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = glyphDef
 /** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {
   if (!outerLibrary(p.library)) return []
-  const drawn = new Set(glyphDefs(p.charset, p.library).flatMap(glyphCodepoints))
+  const drawn = new Set(defsOf(p).flatMap(glyphCodepoints))
   return TARGET_CODEPOINTS['latin-core'].filter((u) => !drawn.has(u)).map((u) => String.fromCodePoint(u))
 }

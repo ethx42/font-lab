@@ -7,7 +7,7 @@ import type { Glyph } from './build'
 import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkMetrics, checkSpacing } from './checks'
 import { mapContour } from './geometry'
 import { type ParamSpec, type Params, PARAM_SPECS, paramApplies } from './params'
-import { type GlyphEdit, type NumericParam, type Project, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
+import { type GlyphEdit, type NumericParam, type Project, buildMaster, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
 import { counters, ncc, perceptFont, rasterize, silhouette } from './perception'
 
 type Shift = Partial<Record<NumericParam, number>>
@@ -202,7 +202,7 @@ const examine = (p: Project, names: Set<string>) => {
   let failed = ''
   const built: BuiltMaster[] = p.masters.map((master) => {
     try {
-      return { master, glyphs: buildWithParams(p, masterParams(master), names), kern: [] }
+      return { master, glyphs: buildMaster(p, master, names), kern: [] }
     } catch (e) {
       // a kit that cannot draw these params is a broken font, not a broken litter
       failed = `build ${e instanceof Error ? e.message : e}`
