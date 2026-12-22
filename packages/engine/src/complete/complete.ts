@@ -159,13 +159,15 @@ export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters
     const c = kits[i][d.category === 'upper' ? 'C' : 'c'], h = hands[i] as Hand, thin = hairlines(d.name, d.draw(c), c, h.left.xr - h.left.xl, h.barT)
     return thin ? [buildGlyph({ ...d, draw: () => thin }, c)] : []
   })
+  // the open bowls of the recipes end as the knobs say: a hand with ends of its own puts them there too
   const borrowed = (l: CompletedLetter): CompletedLetter => {
     const d = byName.get(l.name)!
     if (dry && !l.drawing && 'lower upper'.split(' ').includes(d.category) && !p.glyphEdits[l.name]) {
       const per = thinned(d), drawing = per.length === p.masters.length && per.every((x) => signature(x.contours) === signature(per[0].contours)) ? layered(per) : null
       return drawing && !drawingProblem(drawing, p.masters.map((m) => m.id)) ? { name: l.name, how: 'partes', from: ['H'], drawing, why: 'los trazos que suben toman el hilo de la barra de la H' } : l
     }
-    if (!rough || l.drawing || !'lower upper figure'.split(' ').includes(d.category) || p.glyphEdits[l.name]) return l
+    const ends = rough && 'ceCG'.includes(l.name) && l.name.length === 1 && !(hands[home] as Hand).left.plain.foot
+    if (!rough || (l.drawing && !ends) || !'lower upper figure'.split(' ').includes(d.category) || p.glyphEdits[l.name]) return l
     const per = dressed(d) as Letter[]
     if (per.some((x) => !x.contours.length || signature(x.contours) !== signature(per[0].contours) || x.contours.flat().some((s) => !Number.isFinite(s.p0.x + s.p0.y)))) return l
     const drawing = layered(per)

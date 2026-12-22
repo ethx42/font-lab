@@ -134,7 +134,7 @@ export const isRough = (h: Hand, serifs: boolean): boolean => {
 /** Stands a stem between two points, `w` thick: its ends keep their size, the middle takes up the length. An end that is not free is left out. */
 const stand = (p: Post, a: Pt, b: Pt, w: number, free: [foot: boolean, head: boolean]): Contour[] => {
   const V = p.xr - p.xl, c = (p.xl + p.xr) / 2, L = Math.hypot(b.x - a.x, b.y - a.y), d = norm(sub(b, a)), k = clamp((w / V) * 1.15, 0.35, 1), room = Math.min(k, (L * 0.46) / Math.max(p.foot, p.head))
-  const one = free[0] !== free[1], lo = free[0] || !one ? p.foot : p.top * 0.42, hi = free[1] || !one ? p.top - p.head : p.top * 0.58, zf = free[0] ? lo * room : 0, zh = free[1] ? p.head * room : 0
+  const one = free[0] !== free[1], lo = free[0] ? p.foot : p.top * (one ? 0.42 : 0.14), hi = free[1] ? p.top - p.head : p.top * (one ? 0.58 : 0.86), zf = free[0] ? lo * room : 0, zh = free[1] ? p.head * room : 0
   let cs = p.cs
   if (!free[0]) cs = beside(cs, pt(0, lo), pt(1, 0), 1)
   if (!free[1]) cs = beside(cs, pt(0, hi), pt(1, 0), -1)
@@ -143,11 +143,13 @@ const stand = (p: Post, a: Pt, b: Pt, w: number, free: [foot: boolean, head: boo
   const across = pt(1, 0), W = w / Math.max(0.3, Math.abs(d.y))
   return carry(cs, (q) => { const u = q.x - c, e = Math.abs(u) - V / 2, s = Math.sign(u) * (Math.min(Math.abs(u), V / 2) * (W / V) + Math.max(0, e) * k); return add(add(a, mul(d, along(q.y))), mul(across, s)) })
 }
-/** Only the foot of a stem, `z` long, with its end at `tip` and pointing along `out`. */
+/** Only the foot of a stem, `z` long, with its end at `tip` and pointing along `out`; `w` = how thick it is where it goes on into the stroke. */
 const tipped = (p: Post, tip: Pt, out: Pt, z: number, w: number): Contour[] => {
-  const V = p.xr - p.xl, c = (p.xl + p.xr) / 2, k = clamp(w / V, 0.35, 1)
+  const [x0, x1] = band(row(inkOf(p.cs), p.foot - 1)), V = Math.max(1, x1 - x0), c = (x0 + x1) / 2, k = clamp(w / V, 0.35, 1)
   return carry(beside(p.cs, pt(0, p.foot), pt(1, 0), -1), (q) => { const u = q.x - c, s = Math.sign(u) * (Math.min(Math.abs(u), V / 2) * (w / V) + Math.max(0, Math.abs(u) - V / 2) * k); return add(add(tip, mul(out, -q.y * (z / p.foot))), mul(pt(-out.y, out.x), s)) })
 }
+/** Ink of a piece across `d` at `p`, as distances from it: the stretch `p` lies in, or the nearest. */
+const breadth = (cs: Contour[], p: Pt, d: Pt): Span | null => { const r = row(inkOf(cs.map((c) => c.map((s): Seg => { const f = (q: Pt) => { const u = sub(q, p); return pt(u.y * d.x - u.x * d.y, u.x * d.x + u.y * d.y) }; return s.kind === 'L' ? { kind: 'L', p0: f(s.p0), p1: f(s.p1) } : { kind: 'C', p0: f(s.p0), c1: f(s.c1), c2: f(s.c2), p1: f(s.p1) } }))), 0); const far = ([a, b]: Span) => (a > 0 ? a : b < 0 ? -b : 0); return r.length ? r.reduce((u, v) => (far(v) < far(u) ? v : u)) : null }
 const strip = (a: Pt, b: Pt, w: number, threads: Span[]): Contour[] => {
   const d = norm(sub(b, a)), n = pt(-d.y, d.x), L = Math.hypot(b.x - a.x, b.y - a.y)
   return threads.map(([p, q]) => box(0, p * w, L, q * w).map((s): Seg => { const f = (v: Pt) => add(add(a, mul(d, v.x)), mul(n, v.y)); return { kind: 'L', p0: f(s.p0), p1: f(s.p1) } }))
@@ -202,7 +204,7 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
   const hoop = (lower ? hand.lowHoop : hand.hoop) ?? hand.hoop ?? hand.lowHoop, many = hand.threads > 1, first = (lower && hand.low) || hand.left, V = first.xr - first.xl
   const T = hoop ? pt(hoop.out.x - hoop.in.x, hoop.out.y - hoop.in.y) : pt(V, hand.barT)
   const solids = d.strokes.map((s) => inkOf(expandStroke(s, c.pen))), all = solids.map((k) => k.box), xMin = Math.min(...all.map((b) => b.xMin)), xMax = Math.max(...all.map((b) => b.xMax)), centre = (xMin + xMax) / 2
-  const cover: { a: Pt; d: Pt; L: number; w: number; me: number }[] = [], parts: { me: number; bar?: Way[]; cs: Contour[]; own?: number }[] = []
+  const cover: { a: Pt; d: Pt; L: number; w: number; me: number }[] = [], parts: { me: number; bar?: Way[]; curve?: [Pt, Pt]; cs: Contour[]; own?: number }[] = []
   const thick = (s: Stroke) => (i: number, dir: Pt) => { const n = s.nodes[i], pen = penThickness(c.pen, dir); return ((n.w ?? pen) * (n.ws ?? 1)) / Math.max(1, pen) }
   const near = (p: Pt, me: number) => solids.some((k, j) => j !== me && [pt(0, 0), pt(0, 3), pt(0, -3), pt(3, 0), pt(-3, 0)].some((o) => inkHas(k, add(p, o))))
   d.strokes.forEach((given, me) => {
@@ -215,10 +217,11 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
       const share = (q: Way) => (many ? 1 : q.w)
       if (r.kind === 'curve') {
         const full = r.way.map((q): Way => ({ ...q, w: share(q) * (T.x * q.d.y ** 2 + T.y * q.d.x ** 2) }))
-        if (hoop) parts.push({ me, cs: round(hoop, { ...r, way: full }, many || runs.length < 2 ? 0.012 : 0.07) })
+        const bent = hoop ? round(hoop, { ...r, way: full }, many || runs.length < 2 ? 0.012 : 0.07) : []
+        parts.push({ me, curve: [a.p, b.p], cs: bent })
         for (const e of [0, 1]) if (open[e] && cutBack[e]) {
-          const q = full[e ? full.length - 1 : 0], z = cutBack[e], out = mul(q.d, e ? 1 : -1), tip = add(q.p, mul(out, z))
-          parts.push({ me, cs: tipped(first, tip, out, z * 1.06, q.w) })
+          const q = full[e ? full.length - 1 : 0], z = cutBack[e], out = mul(q.d, e ? 1 : -1), seen = many ? null : breadth(bent, add(q.p, mul(out, -2)), out), at = seen ? add(q.p, mul(pt(-out.y, out.x), (seen[0] + seen[1]) / 2)) : q.p, tip = add(at, mul(out, z))
+          parts.push({ me, cs: tipped(first, tip, out, z * 1.06, seen ? seen[1] - seen[0] : q.w) })
         }
         return
       }
@@ -240,7 +243,11 @@ export const wear = (d: Drawn, c: Ctx, hand: Hand, lower: boolean): Contour[] =>
       if (rounded && open[1]) parts.push({ me, cs: tipped(first, p1, dir, z, w) })
     })
   })
-  if (!many) return parts.flatMap((q) => q.cs)
+  // a curve that leaves a stem starts at its middle: past it, it would show on the other side of a waist
+  if (!many) return parts.flatMap((q) => cover.reduce((cs, k) => {
+    const from = q.curve && k.me !== q.me ? q.curve.map((p) => { const u = sub(p, k.a); return pt(u.x * k.d.x + u.y * k.d.y, u.x * k.d.y - u.y * k.d.x) }) : [], e = from.findIndex((u) => Math.abs(u.y) < k.w * 0.5 && u.x > 0 && u.x < k.L)
+    return e < 0 || Math.abs(from[1 - e].y) < k.w * 0.5 ? cs : beside(cs, k.a, k.d, from[1 - e].y > 0 ? -1 : 1)
+  }, q.cs))
   // threads do not cross: a stem goes over whatever reaches it, and an earlier one over a later one; only a bar that runs along its end goes over it
   const tops = (k: (typeof cover)[number], bar: Way[]) => { const end = [k.a, add(k.a, mul(k.d, k.L))].some((e) => Math.abs(e.y - bar[0].p.y) < hand.barT * 0.75); return end && bar.some((q) => q.p.x < k.a.x - k.w * 0.6) && bar.some((q) => q.p.x > k.a.x + k.w * 0.6) }
   return parts.flatMap((q) => {
