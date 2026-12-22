@@ -13,7 +13,7 @@ export type SaveMeta = { author: string; message: string }
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
-const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
 const json = (path: string, data: unknown) => Bun.write(path, JSON.stringify(data, null, 2))
 
 export const createStore = (root: string, bus?: Bus) => {

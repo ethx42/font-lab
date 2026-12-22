@@ -152,3 +152,7 @@ test('the read-only demo neither deletes, restores nor shows the bin; no tool re
   expect([(await call('DELETE', '/api/projects/una', undefined, demo)).status, (await call('GET', '/api/trash', undefined, demo)).status, (await call('POST', '/api/trash/x/restore', {}, demo)).status]).toEqual([403, 403, 403])
   expect(Object.keys({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter((n) => /delete|trash|remove|papelera/.test(n))).toEqual([])
 })
+
+test('a family with accents gets a clean folder name', async () => {
+  expect((await lab.store.create('Lienzo vacío Ñandú')).id).toBe('lienzo-vacio-nandu')
+})
