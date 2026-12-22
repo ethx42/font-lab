@@ -1,72 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import '@lab/lettering/src/libraries'
-import { STARTS } from '@lab/lettering/src/starts'
 import { accept, canAccept, isAccepted, openLetters, unaccept, wanted } from './accepted'
-import { FONT_ROOT, fontBreed } from './breed-font'
 import { breedLitter } from './breed'
+import { FONT_ROOT, fontBreed } from './breed-font'
 import { runChecks } from './checks'
-import { frameOf } from './drawing'
-import { type Finding, judge, readFont } from './judge'
-import { dice, nudge } from './judge-fixtures'
-import { type GlyphEdit, type Project, defaultMaster, glyphDefs, newProject } from './project'
-
-const SLOW = 120_000
-const make = (id: string) => STARTS.find((s) => s.id === id)!.make('x', 'X')
-const all = (p: Project, by: Record<string, number>, only?: string): Project => ({ ...p, masters: p.masters.map((m) => (only && m.id !== only ? m : { ...m, params: { ...m.params, ...Object.fromEntries(Object.entries(by).map(([k, v]) => [k, (m.params[k as 'weight'] ?? 0) + v])) } })) })
-const edit = (p: Project, glyphEdits: Record<string, GlyphEdit>): Project => ({ ...p, glyphEdits: { ...p.glyphEdits, ...glyphEdits } })
-const lab = newProject('demo', 'Lab Sans'), read = readFont(lab)
-const says = (p: Project, from = read) => judge(from, readFont(p))
-const ids = (fs: Finding[], change: Finding['change']) => fs.filter((f) => f.change === change).map((f) => f.id)
-
-const q = defaultMaster(lab).params
-const skeleton = (d: string[], side: number): GlyphEdit => ({ drawing: { kind: 'strokes', strokes: d.map((x) => ({ d: x })), ref: frameOf(q), lsb: side, rsb: side } })
-const h = q.weight / 2
-const tail = skeleton([`M 0 ${q.ascender} L 0 150 C 0 70 40 ${h} 110 ${h} L 150 ${h}`], 70)
-const bars = skeleton([`M 130 0 L 130 ${q.capHeight}`, `M 0 ${q.capHeight - h} L 260 ${q.capHeight - h}`, `M 0 ${h} L 260 ${h}`], 50)
-const repaired = edit(lab, { l: tail, I: bars })
-
-describe('silence', () => {
-  for (const s of STARTS) test(`${s.label}: the same font, drawn again, gives nothing`, () => {
-    const p = s.make('x', 'X')
-    expect(judge(readFont(p), readFont(JSON.parse(JSON.stringify(p))))).toEqual([])
-  }, SLOW)
-
-  test('what nobody would see is not said: a unit more on every margin, a hair of weight, a name', () => {
-    const names = glyphDefs(lab.charset, lab.library).map((d) => d.name)
-    expect(says(edit(lab, Object.fromEntries(names.map((n) => [n, { lsb: 1 }]))))).toEqual([])
-    expect(says(all(lab, { weight: 1 }))).toEqual([])
-    expect(says({ ...lab, meta: { ...lab.meta, family: 'Otra' }, brief: { ...lab.brief, purpose: 'otra cosa' } })).toEqual([])
-  }, SLOW)
-
-  test('small changes at random hardly ever raise a notice', () => {
-    const loud = ['neutra', 'romana', 'prisma'].flatMap((id) => {
-      const p = make(id), base = readFont(p)
-      return Array.from({ length: 24 }, (_, i) => nudge(p, dice(i * 7919 + id.length))).flatMap((c) => { const bad = judge(base, readFont(c.project, base)).filter((f) => f.change === 'worse'); return bad.length ? [`${id}, ${c.what}: ${bad[0].text}`] : [] })
-    })
-    // 1 in 495 when it was calibrated
-    expect(loud.length, loud.join('\n')).toBeLessThanOrEqual(1)
-  }, SLOW)
-
-  test('what was already wrong is not blamed on the change', () => {
-    // I and l are one stick from the start; the o has nothing to do with it
-    const f = says(edit(lab, { o: { paramDeltas: { width: 0.2 } } }))
-    expect(f.filter((x) => x.letters.some((l) => 'Il1'.includes(l)))).toEqual([])
-    const shut = all(lab, { weight: 32, width: -0.25 })
-    expect(judge(readFont(shut), readFont(edit(shut, { n: { lsb: 3 } })))).toEqual([])
-  }, SLOW)
-
-  test('a letter that was not there has no before: a canvas being drawn gives nothing', () => {
-    const empty = make('lienzo')
-    expect(judge(readFont(empty), readFont(edit(empty, { l: tail })))).toEqual([])
-    expect(judge(readFont(edit(empty, { l: tail })), readFont(edit(empty, { l: tail, I: bars })))).toEqual([])
-  })
-
-  test('a unicase whose heights cross, or a stencil as bold as its regular, is nothing wrong', () => {
-    const sigilo = make('sigilo'), prisma = make('prisma')
-    expect(ids(judge(readFont(sigilo), readFont(all(sigilo, { capHeight: -14 }))), 'worse')).toEqual([])
-    expect(ids(judge(readFont(prisma), readFont(all(prisma, { weight: -20 }, 'stencil'))), 'worse').filter((x) => x === 'step')).toEqual([])
-  }, SLOW)
-})
+import { judge, readFont } from './judge'
+import { SLOW, all, edit, ids, lab, make, read, repaired, says } from './judge-cases'
+import type { Project } from './project'
 
 describe('what a change did', () => {
   const found = says(repaired)
