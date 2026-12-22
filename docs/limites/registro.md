@@ -64,7 +64,7 @@ Una entrada por límite. Se corrige, no se borra: lo refutado se queda para no r
 - **No se cumplen:** ninguna fuente con más de 3 empeoradas netas (Plaster, 11), la libertad en Plaster, el freno de `edge` en Literata y Font Bakery sin FAIL (`ital_axis` en New Rocker, Oi y Peine). El conjunto no pasa tal como se fijó.
 - **Las tres piezas, por separado:** la romana (L1) mejora Literata 37 a 0. El trazo prestado funciona en las de trabajo y las reglas, y queda en 14 a 10 en Jersey 10, sin bajar los fallos. El hilo fino mejora Bodoni 13 a 0 y empeora Plaster 11 a 0.
 - **Matiz de L1 y el trazo prestado:** en las manos con trazo prestado, c, e, C y G de las recetas sí cambian, porque toman el remate dibujado.
-- **Propuesta, pendiente del diseñador:** conservar L1 y el trazo prestado; dejar el hilo fino apagado hasta que no confunda una plantilla con una didona. Corregido eso, hace falta una fuente nueva para comprobarlo: las reservadas ya están vistas.
+- **Decisión del diseñador (2026-12-22):** se quedan L1, aunque se salta el freno de `edge`, y el trazo prestado. El hilo fino queda apagado (`hair`, opción del motor, `false` por defecto) hasta que no confunda una plantilla con una didona; para volver a encenderlo hace falta probarlo en una fuente nueva, porque las reservadas ya están vistas. Con él apagado, Bodoni sale como en L1 y Plaster como hoy: se pierden las 13 mejoras de una y los 11 daños de la otra.
 
 ## L3. La j deja un hueco a la izquierda
 - **Dónde:** las seis.

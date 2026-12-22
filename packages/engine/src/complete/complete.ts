@@ -99,7 +99,7 @@ const skeletonFor = (q: Params, h: Hand, xh: number, ch: number, seen: Record<st
 }
 
 /** Knobs and drawings for the letters the designer has not drawn, in the hand of the ones there are. Nothing drawn is touched. */
-export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters the parts do not reach with the drawn stem, bar and bowl (default true) */ borrow?: boolean } = {}): Completion => {
+export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters the parts do not reach with the drawn stem, bar and bowl (default true) */ borrow?: boolean; /** thin the light diagonals of a dry high contrast hand (default false: it takes a stencil for a didone) */ hair?: boolean } = {}): Completion => {
   const fit = fitKnobs(p, opts), drawn = new Set(drawnNames(p)), defs = glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && d.name !== '.notdef'), home = Math.max(0, p.masters.indexOf(defaultMaster(p)))
   const own = (d: GlyphDef): Deltas | undefined => (d.category === 'upper' ? fit.caps : undefined), byName = new Map(defs.map((d) => [d.name, d]))
   const knobs = p.masters.map((m, i): Params => ({ ...masterParams(m), ...fit.masters[i].params }))
@@ -154,7 +154,7 @@ export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters
     return b ? { contours: shift(contours, dx), advance: plain.advance } : { contours: [], advance: 0 }
   })
   // a dry hand of thick and thin: the knobs give both diagonals nearly the same weight, its bar says how thin the light one is
-  const dry = !rough && !book && hands.length > 0 && hands.every((h): h is Hand => !!h && h.barT < (h.left.xr - h.left.xl) * HAIR)
+  const dry = opts.hair && !rough && !book && hands.length > 0 && hands.every((h): h is Hand => !!h && h.barT < (h.left.xr - h.left.xl) * HAIR)
   const thinned = (d: GlyphDef): Letter[] => p.masters.flatMap((_, i) => {
     const c = kits[i][d.category === 'upper' ? 'C' : 'c'], h = hands[i] as Hand, thin = hairlines(d.name, d.draw(c), c, h.left.xr - h.left.xl, h.barT)
     return thin ? [buildGlyph({ ...d, draw: () => thin }, c)] : []

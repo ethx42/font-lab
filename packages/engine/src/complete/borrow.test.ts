@@ -38,6 +38,13 @@ describe('borrowed stroke', () => {
       for (const l of made) expect(drawingProblem(l.drawing!, p.masters.map((m) => m.id))).toBeNull()
     }
   })
+  test('the light diagonals of a dry high contrast hand stay with the knobs unless asked for', () => {
+    const src = newProject('source'), dry = { ...src, masters: src.masters.slice(0, 1).map((m) => ({ ...m, params: { ...m.params, contrast: 0.8 } })) }
+    const layer = Object.fromEntries(['n', 'o', 'H', 'O'].map((n) => { const g = buildMaster(dry, dry.masters[0], new Set([n]))[0]; return [n, { d: contoursToSvgPath(g.contours), adv: g.advance }] }))
+    const p = canvas(layer), how = (o = {}) => completeFrom(p, o).letters.find((l) => l.name === 'v')!.how
+    expect(how()).toBe('perillas')
+    expect(how({ hair: true })).toBe('partes')
+  })
   test('it can be turned off, and the knobs are the same either way', async () => {
     const p = canvas(await rule('hilo')), off = completeFrom(p, { borrow: false })
     expect(off.letters.find((l) => l.name === 'v')!.how).toBe('perillas')
