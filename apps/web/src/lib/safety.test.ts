@@ -118,7 +118,7 @@ test('a window that died with unsaved work gives it back', async () => {
   expect([st().project.glyphEdits.n?.lsb, st().dirty]).toEqual([44, true])
 })
 test('the offer comes even when the list of snapshots loads first', async () => {
-  held.set('open/a/muerta', { at: Date.now(), project: withGlyphEdit(st().project, 'n', { lsb: 3 }) })
+  held.set('open/a/otra-muerta', { at: Date.now(), project: withGlyphEdit(st().project, 'n', { lsb: 3 }) })
   const { put } = disk
   disk.put = async (k, v) => { await put(k, v); if (k.startsWith('snap/')) S.setState({ snapshots: [v as never] }) }
   await recover('a')
