@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { buildWithParams, fracturaProject, italicOf, masterParams, newProject, projectToIR, signature, type Params, type Project } from './index'
+import { buildMaster, buildWithParams, contoursToSvgPath, defaultMaster, fracturaProject, frameOf, italicOf, italicPlan, masterParams, newProject, projectToIR, signature, type Params, type Project } from './index'
 
 const lean = (p: Project, slant: number): Project => ({ ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, slant } })) })
 
@@ -38,4 +38,28 @@ test('italic masters interpolate and keep the weight of the knobs', () => {
 test('a sans changes only its a; other libraries have no italic to derive', () => {
   expect(names(italicOf(newProject('s')))).toEqual(['a'])
   expect(() => italicOf(fracturaProject('f', 'F'))).toThrow()
+})
+
+test('what the designer drew is carried leaning; what was adjusted takes the cursive form, and the plan says so', () => {
+  const p = book(), reg = defaultMaster(p), at = (n: string) => buildMaster(p, reg, new Set([n]))[0]
+  const outline = { kind: 'outline' as const, masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: 'M50 0L150 0L150 400L50 400Z', adv: 200 }])) }
+  const strokes = { kind: 'strokes' as const, strokes: [{ d: 'M0 0L0 400', ws: [1, 1] }], ref: frameOf(masterParams(reg)), lsb: 50, rsb: 50 }
+  const retouch = (n: string) => ({ sig: signature(at(n).contours), moves: [[0, 0, 0, 12] as [number, number, number, number]] })
+  const q: Project = {
+    ...p, glyphEdits: { n: { drawing: outline }, l: { drawing: strokes }, H: { retouch: retouch('H') }, O: { retouch: { ...retouch('O'), sig: 'LL' } }, u: { retouch: retouch('u') }, e: { lsb: 40, note: 'abierta' } },
+    kerning: { ...p.kerning, manual: { 'H O': -5, 'H u': -6, 'H uacute': -7, 'n H': -8 } },
+  }
+  const frozen = structuredClone(q), it = italicOf(q), plan = italicPlan(q)
+  expect(plan).toEqual({ drawn: ['n', 'l'], recast: ['u', 'e'], retouched: ['H'], asleep: ['O'], pairs: ['H u', 'H uacute'] })
+  expect([q, it.glyphEdits.n, it.glyphEdits.l, it.glyphEdits.H]).toEqual([frozen, q.glyphEdits.n, q.glyphEdits.l, q.glyphEdits.H])
+  expect([Object.keys(it.glyphEdits.e), it.glyphEdits.e.note, it.glyphEdits.u.drawing?.kind]).toEqual([['drawing', 'note'], 'abierta', 'strokes'])
+  expect(it.kerning.manual).toEqual({ 'H O': -5, 'n H': -8 })
+  const tilt = (n: string) => { const d = contoursToSvgPath(buildMaster(it, defaultMaster(it), new Set([n]))[0].contours), pts = [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]), left = (y: number) => Math.min(...pts.filter((k) => Math.abs(k[1] - y) < 1).map((k) => k[0])); return Math.atan2(left(400) - left(0), 400) * 180 / Math.PI }
+  expect(tilt('n')).toBeCloseTo(11, 0)
+  expect(tilt('l')).toBeCloseTo(11, 0)
+})
+
+test('an empty canvas gets no letters it did not have', () => {
+  const p = { ...book(), blank: { kept: ['o'] } }, it = italicOf(p)
+  expect(names(it)).toEqual(['o'])
 })

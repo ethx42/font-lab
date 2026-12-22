@@ -1,7 +1,8 @@
 import { skewX } from './geometry'
-import { type Drawing, type DrawnStroke, type StrokeEnd, frameOf } from './drawing'
+import { type Drawing, type DrawnStroke, type StrokeEnd, frameOf, signature } from './drawing'
+import { kernGroups } from './kerning'
 import { type Params } from './params'
-import { type GlyphEdit, type Project, defaultMaster, masterParams } from './project'
+import { type GlyphEdit, type Project, buildMaster, defaultMaster, defsOf, masterParams } from './project'
 
 /** A node of a pen stroke, in x-heights from the baseline: where it goes, how it gets there (none = straight) and its weight. */
 type Node = [x: number, y: number, ws?: number, ...handles: number[]]
@@ -92,14 +93,44 @@ export const italicProblem = (p: Project): string | null =>
   : p.masters.some((m) => masterParams(m).slant > 0) ? 'Esta familia ya está inclinada: la cursiva se crea desde una redonda.'
   : null
 
-/**
- * The italic that goes with a roman, as a project of its own: leaning, narrower and a little lighter, with a cursive lowercase
- * (a sans only changes its `a`). Capitals and figures are the roman's, slanted. Same family name: its styles come out as Italic, Bold Italic…
- */
-export const italicOf = (p: Project, id = `${p.id}-italica`): Project => {
+/** What became of the designer's own work on the roman, by glyph name. */
+export type ItalicPlan = {
+  /** drawn by hand: the same drawing, leaning */
+  drawn: string[]
+  /** adjusted or retouched, and now in the cursive form instead */
+  recast: string[]
+  /** retouched, and still retouched */
+  retouched: string[]
+  /** retouched over an outline that changed: the retouch waits */
+  asleep: string[]
+  /** manual kerning pairs left out: they fitted letters that changed form */
+  pairs: string[]
+}
+
+const adjusted = (e?: GlyphEdit) => !!e && !e.drawing && (!!e.retouch?.moves.length || !!e.nudges?.length || !!Object.keys(e.paramDeltas ?? {}).length || e.lsb !== undefined || e.rsb !== undefined)
+
+const derive = (p: Project, id: string): { project: Project; plan: ItalicPlan } => {
   const why = italicProblem(p)
   if (why) throw new Error(why)
   const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, width: Math.max(0.7, q.width * 0.94), weight: q.weight * 0.95 } } })
-  const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, drawn = cursive(masterParams(defaultMaster(next)))
-  return { ...next, glyphEdits: { ...p.glyphEdits, ...drawn } }
+  const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, own = p.glyphEdits
+  // a letter drawn by hand stays the designer's, and an empty canvas only has the letters it had
+  const forms = Object.fromEntries(Object.entries(cursive(masterParams(defaultMaster(next)))).filter(([n]) => !own[n]?.drawing && (!p.blank || p.blank.kept.includes(n))).map(([n, e]) => [n, { ...e, ...(own[n]?.note && { note: own[n].note }) }]))
+  const defs = defsOf(p), groups = kernGroups(defs), turned = new Set(defs.filter((d) => forms[d.name] || (d.base && forms[d.base] && !own[d.name]?.drawing)).map((d) => d.name))
+  const fits = (key: string) => !key.split(' ').some((n) => (n.startsWith('@') ? (groups[n.slice(1)] ?? []) : [n]).some((g) => turned.has(g)))
+  const pairs = Object.keys(p.kerning.manual).filter((k) => !fits(k))
+  const project: Project = { ...next, glyphEdits: { ...own, ...forms }, kerning: { ...p.kerning, manual: Object.fromEntries(Object.entries(p.kerning.manual).filter(([k]) => fits(k))) } }
+  const names = Object.keys(own), moved = names.filter((n) => !forms[n] && !own[n].drawing && own[n].retouch?.moves.length)
+  const now = new Map(moved.length ? buildMaster(project, defaultMaster(project), new Set(moved)).map((g) => [g.name, signature(g.contours)]) : [])
+  const [retouched, asleep] = [true, false].map((fine) => moved.filter((n) => (now.get(n) === own[n].retouch!.sig) === fine))
+  return { project, plan: { drawn: names.filter((n) => own[n].drawing), recast: names.filter((n) => forms[n] && adjusted(own[n])), retouched, asleep, pairs } }
 }
+
+/**
+ * The italic that goes with a roman, as a project of its own: leaning, narrower and a little lighter, with a cursive lowercase
+ * (a sans only changes its `a`). Capitals and figures are the roman's, slanted, and so is any letter the designer drew. Same
+ * family name: its styles come out as Italic, Bold Italic…
+ */
+export const italicOf = (p: Project, id = `${p.id}-italica`): Project => derive(p, id).project
+/** What `italicOf` would do with the letters the designer worked on. */
+export const italicPlan = (p: Project): ItalicPlan => derive(p, p.id).plan

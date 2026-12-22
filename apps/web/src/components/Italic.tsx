@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { italicOf } from '@lab/engine'
+import { italicOf, italicPlan } from '@lab/engine'
 import { create } from 'zustand'
 import { api } from '../lib/api'
 import { fontAt } from '../lib/engine'
@@ -29,6 +29,25 @@ const Preview = () => {
     return [fontAt('it-0', project, at), fontAt('it-1', italicOf(project), at)]
   }, [project])
   return <div className="italic-look">{fonts.map((f) => <div key={f.id}><FontDefs font={f} text="Hamburgo fina y clave" offThread /><TextLine font={f} text="Hamburgo fina y clave" size={46} missing="hide" offThread /></div>)}</div>
+}
+
+const letters = (names: string[]) => names.slice(0, 24).map((n) => n.replace(/^uni([0-9A-F]{4})$/, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))).join(', ') + (names.length > 24 ? ` y ${names.length - 24} más` : '')
+/** What becomes of the designer's own letters, said before anything is created. */
+const Carried = () => {
+  const project = useDeferredValue(useStore((s) => s.project)), plan = useMemo(() => italicPlan(project), [project])
+  const rows = ([
+    ['Tus dibujos van inclinados', plan.drawn],
+    ['Toman la forma cursiva; tus ajustes se quedan en la redonda', plan.recast],
+    ['Conservan tu retoque', plan.retouched],
+    ['Tu retoque queda en pausa, porque el contorno cambia', plan.asleep],
+  ] as const).filter(([, names]) => names.length)
+  if (!rows.length && !plan.pairs.length) return null
+  return (
+    <dl className="carried" aria-label="Qué pasa con tus letras">
+      {rows.map(([what, names]) => <div key={what}><dt>{what}</dt><dd>{letters([...names])}</dd></div>)}
+      {!!plan.pairs.length && <div><dt>Kerning a mano que no pasa, porque sus letras cambian</dt><dd>{letters(plan.pairs)}</dd></div>}
+    </dl>
+  )
 }
 
 const Dialog = ({ pair }: { pair: Exclude<PairState, { kind: 'mate' }> }) => {
@@ -62,6 +81,7 @@ const Dialog = ({ pair }: { pair: Exclude<PairState, { kind: 'mate' }> }) => {
         <div className="trash-body">
           {pair.kind === 'create' ? <>
             <Preview />
+            <Carried />
             <p>Nace como otra tipografía, unida a «{family}»: podrás retocarla por su cuenta y las dos saldrán juntas en el release. La redonda no cambia.</p>
           </> : <p>Una cursiva se publica junto a su redonda, con el mismo nombre de familia. Unirlas no cambia el dibujo de ninguna.</p>}
           {pair.trashed && <div className="uses"><p>Su {half} está en la papelera. {pair.kind === 'create' && 'Si creas otra, la de la papelera quedará suelta.'}</p><button type="button" className="btn sm" disabled={!online || busy} onClick={() => void run(close, () => restore(pair.trashed!, false))}>Recuperarla</button></div>}

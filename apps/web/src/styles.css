@@ -380,6 +380,9 @@ select.field { padding-right: 4px; }
 .trash.wide { width: 620px; margin-top: 10vh; }
 .italic-look { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: 6px; background: var(--app); overflow: hidden; }
 .italic-look svg.engine-text { max-width: 100%; height: auto; }
+.carried { margin: 0; display: grid; gap: var(--s2); }
+.carried dt { color: var(--text-2); }
+.carried dd { margin: 0; overflow-wrap: anywhere; }
 .join { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .join .field { flex: 1; min-width: 160px; }
 .trash-body { padding: var(--s4); display: grid; gap: var(--s3); line-height: 1.5; overflow: auto; }
