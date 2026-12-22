@@ -63,7 +63,8 @@ const call = async (name: string, projectId: string, input: unknown) => {
 /** A PNG of the lab as base64, or null when it could not be drawn. */
 const image = async (path: string) => {
   const res = await fetch(`${BASE}${path}`).catch(() => null)
-  return res?.ok ? Buffer.from(await res.arrayBuffer()).toString('base64') : null
+  const bytes = res?.ok ? await res.arrayBuffer().catch(() => null) : null
+  return bytes && Buffer.from(bytes).toString('base64')
 }
 
 type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
@@ -128,7 +129,7 @@ const build = () => {
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (input: { family: string; start: string; brief?: unknown }) => {
-      const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
+      const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, author: AUTHOR }) })
       if (!r.ok) return text(r.error, true)
       active = r.body.id
       return text(`Created and active: ${r.body.id} (${r.body.meta.family}, library ${r.body.library ?? 'sans'}). Look at it with render_specimen, then propose changes.`)

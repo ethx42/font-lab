@@ -184,8 +184,8 @@ const impl: Impl = {
     const params = defaultMaster(p).params as Params
     const idle = [
       ...Object.keys(edit?.paramDeltas ?? {}).filter((k) => !paramApplies(p.library, params, k as keyof Params)).map((k) => `paramDeltas.${k}`),
-      // libraries drawn outside the engine have no skeleton to nudge
-      ...(edit?.nudges && engine.outerLibrary(p.library) ? ['nudges'] : []),
+      // some glyphs are drawn whole, with no skeleton to nudge
+      ...(edit?.nudges?.length && !glyphDefs(p.charset, p.library).find((d) => d.name === glyph)!.draw(engine.resolve(params)).strokes?.length ? ['nudges'] : []),
     ]
     return idle.length ? { ...res, text: `${res.text}\nWarning: no visible effect on this project (library ${p.library ?? 'sans'}): ${idle.join(', ')}.` } : res
   },

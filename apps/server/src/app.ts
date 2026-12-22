@@ -117,13 +117,14 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
   })
 
   app.post('/api/projects', async (c) => {
-    const { family, id, start: from = 'neutra', brief } = await body<{ family?: string; id?: string; start?: string; brief?: unknown }>(c)
+    const { family, id, start: from = 'neutra', brief, author = 'designer' } = await body<{ family?: string; id?: string; start?: string; brief?: unknown; author?: string }>(c)
     const start = startOf(from), parsed = Family.safeParse(family?.trim()), wants = BriefPatch.optional().safeParse(brief)
     if (!start) throw badRequest(`start: "${from}" is not one of ${STARTS.map((s) => s.id).join(', ')}`)
     if (!parsed.success) throw badRequest(`family: ${z.prettifyError(parsed.error)}`)
+    if (typeof author !== 'string' || !author || author.length > 80) throw badRequest('author: a short name')
     if (!wants.success) throw badRequest(`brief: ${z.prettifyError(wants.error)}`)
     const make = (pid: string, name: string) => { const p = start.make(pid, name); return { ...p, brief: { ...p.brief, ...wants.data } } }
-    return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`), 201)
+    return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
   app.get('/api/projects/:id', async (c) => c.json(await store.get(c.req.param('id'))))

@@ -8,6 +8,8 @@ test('every starting point is a family a release would take: known library, no o
     const p = s.make('x', 'X')
     expect([s.id, p.id, p.meta.family, isLibrary(p.library ?? 'sans'), owedChars(p)]).toEqual([s.id, 'x', 'X', true, []])
     expect(p.masters).toContain(defaultMaster(p))
+    // two equal masters would be an axis that moves nothing
+    expect([s.id, new Set(p.masters.map((m) => JSON.stringify(masterParams(m)))).size]).toEqual([s.id, p.masters.length])
   }
 })
 
