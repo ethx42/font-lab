@@ -761,7 +761,7 @@ label.tile:has(input):hover { border-color: var(--line-2); }
 .pair-big > span { padding: 0 5px; }
 .pair-small { gap: 6px; }
 
-.note { flex: none; width: 344px; max-width: 100%; margin-left: auto; display: flex; gap: var(--s3); align-items: stretch; padding-left: var(--s3); border-left: 1px solid var(--line); }
+.note { flex: none; width: 372px; max-width: 100%; margin-left: auto; display: flex; gap: var(--s3); align-items: stretch; padding-left: var(--s3); border-left: 1px solid var(--line); }
 /* little room: the letter and its notice stay, its neighbours leave */
 .masters-strip { container-type: inline-size; }
 @container (max-width: 700px) {
