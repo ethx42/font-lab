@@ -239,7 +239,7 @@ export const setSmooth = (on: boolean) => {
   const { sel, loose } = D.getState(), ps = current(), nodes = nodesIn(ps, sel), keys = nodes.map(([pi, n]) => keyOf(pi, read(ps[pi]).nodes[n].i))
   if (!on) return D.setState({ loose: new Set([...loose, ...keys]) })
   D.setState({ loose: new Set([...loose].filter((k) => !keys.includes(k))) })
-  const rough = nodes.filter(([pi, n]) => !isSmoothAt(ps[pi], n))
+  const rough = nodes.filter(([pi, n]) => !isSmoothAt(ps[pi], n, 0.5))
   if (!rough.length) return
   const run: Op = (q) => q.map((x, pi) => rough.filter(([i]) => i === pi).reduce((y, [, n]) => smooth(y, n), x)), after = run(ps, '')
   const structural = after.some((x, i) => x.segs.some((s, k) => s.kind !== ps[i].segs[k].kind))

@@ -51,14 +51,14 @@ export const sides = (path: Path, n: number) => ({
 })
 export const isEnd = (path: Path, n: number) => !path.closed && (n === 0 || n === path.segs.length)
 
-/** Smooth: a curve goes through the node without turning. */
-export const isSmoothAt = (path: Path, n: number) => {
+/** Smooth: a curve goes through the node without turning. The knobs' own round joins turn up to 6° and still read as one curve. */
+export const isSmoothAt = (path: Path, n: number, turn = 7) => {
   const { before, after } = sides(path, n)
   if (before < 0 || after < 0) return false
   const a = path.segs[before], b = path.segs[after]
   if (a.kind === 'L' && b.kind === 'L') return false
   const u = sub(b.p0, a.kind === 'C' ? a.c2 : a.p0), v = sub(b.kind === 'C' ? b.c1 : b.p1, b.p0), l = len(u) * len(v)
-  return l > 1e-6 && dot(u, v) / l > 0.9995
+  return l > 1e-6 && dot(u, v) / l > Math.cos((turn * Math.PI) / 180)
 }
 
 // ---- moving ------------------------------------------------------------------------------
