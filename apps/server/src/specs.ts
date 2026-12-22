@@ -250,7 +250,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   build_release: {
-    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing.',
+    description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing. An upright and its italic (two linked projects) go out together as one family.',
     input: z.object({}),
     mutating: false,
   },

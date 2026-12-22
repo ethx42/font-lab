@@ -84,12 +84,21 @@ const cursive = (p: Params): Record<string, GlyphEdit> => {
   }))
 }
 
+/** Whether every master leans, so its styles are named as italics; the fractura leans by design and has no roman to pair with. */
+export const isItalic = (p: Project) => p.library !== 'fractura' && p.masters.every((m) => masterParams(m).slant > 0)
+/** Why this family has no italic to derive, in the designer's words; null when it does. */
+export const italicProblem = (p: Project): string | null =>
+  (p.library ?? 'sans') !== 'sans' ? 'La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.'
+  : p.masters.some((m) => masterParams(m).slant > 0) ? 'Esta familia ya está inclinada: la cursiva se crea desde una redonda.'
+  : null
+
 /**
  * The italic that goes with a roman, as a project of its own: leaning, narrower and a little lighter, with a cursive lowercase
  * (a sans only changes its `a`). Capitals and figures are the roman's, slanted. Same family name: its styles come out as Italic, Bold Italic…
  */
 export const italicOf = (p: Project, id = `${p.id}-italica`): Project => {
-  if ((p.library ?? 'sans') !== 'sans') throw new Error('Only a family of the sans library has an italic to derive')
+  const why = italicProblem(p)
+  if (why) throw new Error(why)
   const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, width: Math.max(0.7, q.width * 0.94), weight: q.weight * 0.95 } } })
   const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, drawn = cursive(masterParams(defaultMaster(next)))
   return { ...next, glyphEdits: { ...p.glyphEdits, ...drawn } }

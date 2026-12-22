@@ -28,7 +28,7 @@ def build_release(p: dict) -> dict:
     if p.get("sibling"):  # the upright of this italic, or its italic: one family, so one set of vertical metrics and one underline
         other = p["sibling"]
         upright, far = other if is_italic(ir) else ir, family_win(other)
-        ir |= {"paired": True, "win": {k: max(v, far[k]) for k, v in ir["win"].items()}, "metrics": {**ir["metrics"], "stem": upright["metrics"]["stem"]}}
+        ir |= {"paired": True, "win": {k: max(v, far[k]) for k, v in ir["win"].items()}, "metrics": {**ir["metrics"], **{k: upright["metrics"][k] for k in ("ascender", "descender", "stem")}}}
     out_dir.mkdir(parents=True, exist_ok=True)
     family = _slug(ir["family"])
     files = []

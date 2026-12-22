@@ -293,7 +293,7 @@ const impl: Impl = {
   build_release: async ({ lab, projectId }) => {
     const r = await lab.releaser.release(await lab.store.get(projectId))
     return {
-      text: `Release built from rev ${r.rev}: ${r.files.map((f) => `${f.name} (${(f.bytes / 1024).toFixed(1)} KB)`).join(', ')}. Fallback: size-adjust ${r.fallback.sizeAdjust}%. Specimen: ${lab.baseUrl}${r.specimenUrl}${r.missing.length ? `\n\nNot drawn, so left out of the files (${r.missing.length}): ${r.missing.slice(0, 120).join(' ')}${r.missing.length > 120 ? ' …' : ''}. If only one case of a letter is drawn, the other types it.` : ''}\n\nfonts.css:\n${r.css}`,
+      text: `Release built from rev ${r.rev}${r.companion ? ` together with its ${r.companion.half} "${r.companion.id}" (rev ${r.companion.rev}), as one family` : ''}: ${r.files.map((f) => `${f.name} (${(f.bytes / 1024).toFixed(1)} KB)`).join(', ')}. Fallback: size-adjust ${r.fallback.sizeAdjust}%. Specimen: ${lab.baseUrl}${r.specimenUrl}${r.missing.length ? `\n\nNot drawn, so left out of the files (${r.missing.length}): ${r.missing.slice(0, 120).join(' ')}${r.missing.length > 120 ? ' …' : ''}. If only one case of a letter is drawn, the other types it.` : ''}\n\nfonts.css:\n${r.css}`,
       data: r,
     }
   },
@@ -301,11 +301,14 @@ const impl: Impl = {
   run_qa: async ({ lab, projectId }) => {
     const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
       rev: number
+      companion?: { id: string; rev: number; half: string }
+      note?: string
       ots: { file: string; pass: boolean; message: string }[]
       fontbakery: { group: string; counts: Record<string, number>; issues: { id: string; status: string; title: string; file: string; messages: string[] }[]; error?: string }[]
     }
     const lines = [
-      `QA of release rev ${r.rev}`,
+      `QA of release rev ${r.rev}${r.companion ? ` and its ${r.companion.half} "${r.companion.id}" (rev ${r.companion.rev})` : ''}`,
+      ...(r.note ? [r.note] : []),
       `OTS: ${r.ots.filter((o) => o.pass).length}/${r.ots.length} pass${r.ots.filter((o) => !o.pass).map((o) => `\n  FAIL ${o.file}: ${o.message}`).join('')}`,
       ...r.fontbakery.map((g) => `Font Bakery [${g.group}] ${g.error ? `error: ${g.error}` : compact(g.counts)}\n${g.issues.slice(0, 25).map((i) => `  ${i.status} ${i.id} (${i.file}): ${i.messages[0] ?? i.title}`).join('\n')}`),
     ]

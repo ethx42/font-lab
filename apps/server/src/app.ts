@@ -138,6 +138,15 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     return c.json(await store.save(checkProject(project), { author, message }))
   })
 
+  /** The italic of an upright family, as a new project tied to it. For the designer: no agent tool reaches it. */
+  app.post('/api/projects/:id/italic', async (c) => c.json(await store.createItalic(c.req.param('id')), 201))
+  /** Ties two families that already exist as upright and italic. */
+  app.post('/api/projects/:id/pair', async (c) => {
+    const { with: other } = await body<{ with?: string }>(c)
+    if (typeof other !== 'string' || !validId(other)) throw badRequest('with: a project id')
+    return c.json(await store.link(c.req.param('id'), other))
+  })
+
   /** To the bin (projects/_papelera), whole. For the designer: no agent tool reaches it. */
   app.delete('/api/projects/:id', async (c) => {
     const gone = await store.remove(c.req.param('id'))
