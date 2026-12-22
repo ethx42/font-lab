@@ -19,7 +19,7 @@ export const extent = (s: ParamSpec) => {
   return { lo: Math.max(s.min! - span, FLOOR[s.key] ?? -Infinity), hi: Math.min(s.max! + span, CEIL[s.key] ?? Infinity) }
 }
 
-const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab' }
+const DISCRETE_LABEL: Record<string, string> = { flat: 'Plano', round: 'Redondo', none: 'Sin serifa', slab: 'Slab', bracket: 'Romana' }
 
 export const Group = ({ title, children, defaultOpen = true, count }: { title: string; children: React.ReactNode; defaultOpen?: boolean; count?: React.ReactNode }) => {
   const [open, setOpen] = useState(defaultOpen)

@@ -1,4 +1,4 @@
-import { PARAM_SPECS, patchLetters, type GlyphEdit, type LettersPatch, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, masterParams, patchLetters, type GlyphEdit, type LettersPatch, type Params, type Project } from '@lab/engine'
 import type { RawProposal } from './api'
 import { editKey } from './engine'
 
@@ -137,8 +137,9 @@ export const diffProjects = (a: Project, b: Project): Change[] => {
   for (const mb of b.masters) {
     const ma = a.masters.find((m) => m.id === mb.id)
     if (!ma) continue
+    const pa = masterParams(ma), pb = masterParams(mb)
     for (const s of PARAM_SPECS) {
-      const x = ma.params[s.key], y = mb.params[s.key]
+      const x = pa[s.key], y = pb[s.key]
       if (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) > 1e-9 : x !== y)
         out.push({ kind: 'param', master: mb.id, masterName: mb.name, key: s.key, label: s.label, from: x, to: y })
     }
