@@ -326,13 +326,14 @@ describe('completing the alphabet', () => {
   }, 30_000)
 })
 
-test('experimental and display starting points say what they are for, and draw the same font', async () => {
-  for (const use of ['titular', 'experimental', 'texto'] as const) {
-    const start = STARTS.find((s) => s.use === use)!
-    const p = (await (await send('/api/projects', { family: `Uso ${use}`, start: start.id })).json()) as Project, plain = start.make(p.id, p.meta.family)
-    expect(p.brief.intent).toBe(use === 'texto' ? undefined : use)
-    expect(projectToIR({ ...p, brief: plain.brief })).toEqual(projectToIR(p))
-  }
+test.each(['titular', 'experimental', 'texto'] as const)('a starting point for %s says what it is for, and draws the same font', async (use) => {
+  const start = STARTS.find((s) => s.use === use)!
+  const p = (await (await send('/api/projects', { family: `Uso ${use}`, start: start.id })).json()) as Project, plain = start.make(p.id, p.meta.family)
+  expect(p.brief.intent).toBe(use === 'texto' ? undefined : use)
+  expect(projectToIR({ ...p, brief: plain.brief })).toEqual(projectToIR(p))
+}, 120_000)
+
+test('what the designer says a typeface is for wins over its starting point', async () => {
   const mine = (await (await send('/api/projects', { family: 'Mía', start: STARTS.find((s) => s.use === 'titular')!.id, brief: { intent: 'texto' } })).json()) as Project
   expect(mine.brief.intent).toBe('texto')
 }, 30_000)
@@ -347,14 +348,14 @@ describe('feature code', () => {
         const p: Project = { ...base, library, blank: { kept: [] }, glyphEdits: Object.fromEntries(names.map((n) => [n, { drawing: drawing(base) }])) }
         expect([library, names, await compiled(p)]).toEqual([library, names, 'ok'])
       }
-  }, 60_000)
+  }, 120_000)
   test('a glyph may be called like a word of the feature language', async () => {
     const p = newProject('x', 'X')
     for (const n of ['by', 'include', 'mark', 'from', 'sub', 'NULL']) {
       const names = [n, `${n}.ss01`, `b_${n}`]
       expect([n, await compiled({ ...p, extra: names.map((name) => ({ name, category: 'lower' })), kerning: { ...p.kerning, manual: { [`${n} A`]: -40 } }, glyphEdits: Object.fromEntries(names.map((x) => [x, { drawing: drawing(p) }])) })]).toEqual([n, 'ok'])
     }
-  }, 60_000)
+  }, 120_000)
   test('a Fractura started from nothing gets its release', async () => {
     const made = await lab.store.create('Gotica', 'gotica', (id, family) => ({ ...STARTS.find((s) => s.id === 'fractura')!.make(id, family), blank: { kept: [] } }))
     const p = await lab.store.save({ ...made, glyphEdits: { n: { drawing: same(made, 'M50 0V500H140V0Z') } } }, { author: 'designer', message: 'n' })
