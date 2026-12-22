@@ -1,0 +1,47 @@
+/** A throwaway lab for the trial typefaces: the real API and tools over a temporary folder. It never touches `projects/`. */
+import { mkdir, mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import type { Project } from '@lab/engine'
+import { createApp } from '../../apps/server/src/app'
+import { createLab } from '../../apps/server/src/lab'
+
+type Reply = { text: string; data?: { proposalId?: string }; images?: { data: string }[] }
+type Qa = { ots: { pass: boolean }[]; fontbakery: { counts: Record<string, number>; issues?: { id: string; status: string }[] }[] }
+
+export const openTrial = async (name: string) => {
+  const dir = Bun.argv[2] ? resolve(Bun.argv[2], name) : await mkdtemp(join(tmpdir(), `fontlab-${name}-`)), sheets = join(dir, 'laminas')
+  await mkdir(sheets, { recursive: true })
+  const lab = createLab({ root: join(dir, 'projects') }), app = createApp(lab)
+  const call = async <T>(method: string, path: string, json?: unknown): Promise<T> => {
+    const r = await app.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(json !== undefined && { body: JSON.stringify(json) }) }), body = await r.json()
+    if (!r.ok) throw new Error(`${method} ${path}: ${(body as { error?: string }).error}`)
+    return body as T
+  }
+  const tool = (projectId: string, tool: string, input: object) => call<Reply>('POST', `/api/tools/${tool}`, { projectId, input })
+  return {
+    dir,
+    create: (family: string, start: string, brief: object) => call<Project>('POST', '/api/projects', { family, start, brief }),
+    italic: (id: string) => call<Project>('POST', `/api/projects/${id}/italic`, {}),
+    project: (id: string) => call<Project>('GET', `/api/projects/${id}`),
+    tool,
+    /** Propose with a tool and accept it, as the designer would: this lab has no other. */
+    apply: async (id: string, name: string, input: object) => {
+      const { data, text } = await tool(id, name, { rationale: 'Tipografía de prueba', ...input })
+      if (!data?.proposalId) throw new Error(`${name}: ${text}`)
+      await call('POST', `/api/proposals/${data.proposalId}/accept`, {})
+    },
+    sheet: async (id: string, file: string, input: object) => {
+      const { images } = await tool(id, 'render_specimen', input)
+      await Bun.write(join(sheets, `${file}.png`), Buffer.from(images![0].data, 'base64'))
+    },
+    /** Release and QA; throws unless OTS passes on every file and Font Bakery has no FAIL. */
+    finish: async (id: string) => {
+      const release = await call<{ files: { name: string }[] }>('POST', `/api/projects/${id}/release`, {}), qa = await call<Qa>('POST', `/api/projects/${id}/qa`, {})
+      const passed = qa.ots.filter((o) => o.pass).length, bad = qa.fontbakery.flatMap((g) => (g.issues ?? []).filter((i) => ['FAIL', 'ERROR', 'FATAL'].includes(i.status)).map((i) => i.id))
+      console.log(`${id}: ${release.files.length} files, OTS ${passed}/${qa.ots.length}, Font Bakery ${JSON.stringify(qa.fontbakery.map((g) => g.counts))}\n${dir}`)
+      if (!qa.ots.length || passed < qa.ots.length || !qa.fontbakery.length || bad.length) throw new Error(`QA: ${bad.join(', ') || 'OTS'}`)
+    },
+    close: () => lab.stop(),
+  }
+}
