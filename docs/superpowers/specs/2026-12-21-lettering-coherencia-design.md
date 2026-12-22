@@ -37,7 +37,7 @@ Composición                                   Tipografía
       ◄──── «Componer con esta fuente» ─────────────┘
 ```
 
-**Encaje técnico de B.** `Drawn.contours` ya acepta contornos hechos (`engine/src/glyphs/types.ts`), así que un `GlyphDef` puede envolver a una especie. `@lab/lettering` importa `@lab/engine`, y al revés sería un ciclo: el motor expone un registro de bibliotecas y la especie se inscribe al arrancar (servidor, web y workers). `glyphDefs` (`engine/src/project.ts`) consulta ese registro además de sus ramas actuales.
+**Encaje técnico de B.** `Drawn.contours` ya acepta contornos hechos (`engine/src/glyphs/types.ts`), así que un `GlyphDef` puede envolver a una especie. `@lab/lettering` importa `@lab/engine`, y al revés sería un ciclo: el motor expone un registro de bibliotecas y la especie se inscribe al arrancar (servidor, web y workers). El motor ramifica por biblioteca en pocos sitios: `project.ts` (`:43`, `:96-99`, `:250`, `:261`, `:266`, `:278`), `params.ts:116-124`, `perception/index.ts:28` y la tabla de calibración; en la web, `lib/engine.ts:20` y `criadero-fuente.ts:89`. El registro absorbe esas ramas sin tocar los dibujantes. El servidor no valida `library` al guardar: habrá que rechazar las desconocidas.
 
 ### Puerta de aptitud (tu decisión del 2026-12-21)
 
@@ -154,7 +154,7 @@ La regla choca con tres mejoras, y se resuelve así:
 
 **Especie nueva:**
 - Paquete: `schema.ts:22` (unión de `source`) y `:142` (su sección), `newComposition` y `mergeComposition`; `compose.ts:31`; `index.ts`; módulo propio; genoma de cría.
-- Servidor: `lettering/render.ts:21` y `lettering/specs.ts:18`.
+- Servidor: `lettering/render.ts:21`, `lettering/specs.ts:18` y `lettering/tools.ts`.
 - Web: `lib/lettering.ts` (`sourceFor`, `SourceSpec`, `specFor`), `lettering.worker.ts`, `criadero.worker.ts`, `criadero-lettering.ts:198`, `modes/Lettering.tsx` (selector) y `LetteringInspector.tsx` (perillas, presets y excepciones).
 - `AGENTS.md` y tests.
 
