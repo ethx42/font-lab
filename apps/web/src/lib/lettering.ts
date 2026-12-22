@@ -3,7 +3,8 @@ import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
-import { useStore } from './store'
+import { openProject } from './persistence'
+import { goToType, useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
 
@@ -24,6 +25,8 @@ type LState = {
   selected: number | null
   proposals: LetteringProposal[]
   previewProposal: string | null
+  /** font project a new piece is being started with (the bridge from Tipografía) */
+  composeWith: string | null
   loading: boolean
   /** the stage's latest render, for the letters column */
   stage: StageDrawing | null
@@ -50,6 +53,7 @@ export const useLettering = create<LState>()((set, get) => ({
   selected: null,
   proposals: [],
   previewProposal: null,
+  composeWith: null,
   loading: false,
   stage: null,
 
@@ -72,7 +76,9 @@ export const useLettering = create<LState>()((set, get) => ({
     const changed = s.gestureStart !== s.comp
     set({ gestureStart: null, ...(changed ? { past: [...s.past, { comp: s.gestureStart, label: label ?? s.lastLabel }].slice(-200), future: [], dirty: true } : {}) })
   },
+  // behind the «Componer con…» form the piece is out of sight: its keys must not change it
   undo: () => {
+    if (get().composeWith) return
     get().endGesture()
     const { past, comp, future } = get()
     const e = past.at(-1)
@@ -80,6 +86,7 @@ export const useLettering = create<LState>()((set, get) => ({
     set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: true, lastLabel: `Deshacer: ${e.label}` })
   },
   redo: () => {
+    if (get().composeWith) return
     get().endGesture()
     const { past, comp, future } = get()
     const e = future[0]
@@ -112,7 +119,7 @@ export const loadLettering = async (projectId: string) => {
   const ctrl = (loadCtrl = supersede(loadCtrl))
   const switched = L.getState().projectId !== projectId
   if (switched) openCtrl?.abort()
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, error: null } : {}) })
+  L.setState({ projectId, loading: true, ...(switched ? { comp: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
   try {
     const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
     // an error left by a failed save stays until the save goes through
@@ -121,6 +128,51 @@ export const loadLettering = async (projectId: string) => {
   } catch (e) {
     if (!isAbort(e)) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
   }
+}
+
+/** Names the lettering routes keep for themselves. */
+export const RESERVED = ['render', 'proposals']
+
+/** A piece name taken from a family's, not in use yet. */
+export const freeName = (family: string, taken: string[]) => {
+  const base = family.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 56).replace(/^-+|-+$/g, '') || 'pieza'
+  const used = new Set([...taken, ...RESERVED])
+  // one more candidate than names in use: one of them is always free
+  return [base, ...Array.from({ length: used.size + 1 }, (_, i) => `${base}-${i + 2}`)].find((x) => !used.has(x))!
+}
+
+/** Before another piece or project takes the place of this one: false, and says why, while its edits are not safe on the server. */
+export const leavePiece = async () => {
+  if (useStore.getState().readOnly) return true
+  for (let round = 0; round < 3 && L.getState().comp && (L.getState().dirty || L.getState().saving); round++) {
+    if (L.getState().saving) await new Promise<void>((done) => {
+      const off = L.subscribe((s) => s.saving || (off(), done()))
+    })
+    else if (L.getState().conflict) break
+    else await saveLettering()
+  }
+  const { comp, dirty, saving, conflict } = L.getState()
+  if (!comp || !(dirty || saving || conflict)) return true
+  useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
+  return false
+}
+
+export const switchProject = async (id: string) => {
+  try {
+    if (useStore.getState().project.id === id) return true
+    if (!(await leavePiece())) return false
+    await openProject(id)
+    return true
+  } catch (e) {
+    useStore.getState().toast({ text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
+    return false
+  }
+}
+
+/** The bridges between the two spaces. */
+export const composeWithFont = () => (L.setState({ composeWith: useStore.getState().project.id, previewProposal: null }), useStore.getState().setMode('lettering'))
+export const openTypeface = async (id: string) => {
+  if (await switchProject(id)) goToType()
 }
 
 export const openComposition = async (name: string) => {
@@ -135,9 +187,9 @@ export const openComposition = async (name: string) => {
   }
 }
 
-export const createComposition = (name: string, text: string) => {
-  const comp = newComposition(name, text, { seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null })
+export const createComposition = (name: string, text: string, source?: Composition['source']) => {
+  const comp = newComposition(name, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
+  L.setState({ comp, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
   void saveLettering()
 }
 

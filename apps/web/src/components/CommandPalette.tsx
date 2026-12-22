@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
-import { openProject, saveNow, shareUrl } from '../lib/persistence'
+import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
+import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
@@ -45,11 +46,13 @@ export const CommandPalette = () => {
     if (!open) return []
     const set = useStore.setState
     const st = useStore.getState
+    // like ⌘Z and ⌘S, these act on the space in view
+    const lettering = s.mode === 'lettering', hist = lettering ? useLettering.getState() : s
     const out: Cmd[] = [
       ...MODES.map((m) => ({ id: `mode:${m.id}`, group: 'Modos', label: `Ir a ${m.label}`, keys: m.key, run: () => s.setMode(m.id) })),
-      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: s.past.at(-1)?.label, keys: `${MOD}Z`, run: s.undo },
-      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: s.future[0]?.label, keys: `⇧${MOD}Z`, run: s.redo },
-      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void saveNow() },
+      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: hist.past.at(-1)?.label, keys: `${MOD}Z`, run: hist.undo },
+      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: hist.future[0]?.label, keys: `⇧${MOD}Z`, run: hist.redo },
+      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveLettering() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
       { id: 'theme', group: 'Vista', label: s.theme === 'dark' ? 'Tema claro' : 'Tema oscuro', run: () => set({ theme: s.theme === 'dark' ? 'light' : 'dark' }) },
       { id: 'left', group: 'Vista', label: s.leftOpen ? 'Ocultar panel de glifos' : 'Mostrar panel de glifos', keys: `${MOD}B`, run: () => set({ leftOpen: !s.leftOpen }) },
@@ -62,7 +65,7 @@ export const CommandPalette = () => {
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
       ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => set({ location: { ...i.location } }) })),
-      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void openProject(p.id) })),
+      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project.library)
         const ch = d?.unicode != null ? String.fromCodePoint(d.unicode) : ''
@@ -70,7 +73,7 @@ export const CommandPalette = () => {
       }),
     ]
     return s.readOnly ? out.filter((c) => !READ_ONLY_HIDDEN.has(c.id)) : out
-  }, [open, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.projects, s.project.id, font.names]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, s.mode, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.projects, s.project.id, font.names]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project.library)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)

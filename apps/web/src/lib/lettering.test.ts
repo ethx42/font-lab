@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, loadLettering, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, leavePiece, loadLettering, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -237,4 +237,34 @@ test('undrawn characters are marked between their neighbours, inside the canvas'
   const x = (i: number) => marks.find((m) => m.index === i)!.x
   expect(x(0) < x(2) && x(2) < x(3) && x(3) < x(5)).toBe(true)
   expect(missingMarks({ chars: ['Ж'], letters: [] }, 100)).toEqual([])
+})
+
+test('a piece started from a family takes a valid name nobody uses', () => {
+  expect(freeName('Lab Sans', [])).toBe('lab-sans')
+  expect(freeName('Ñandú Ácida', ['nandu-acida', 'nandu-acida-2'])).toBe('nandu-acida-3')
+  expect(freeName('字', [])).toBe('pieza')
+  expect(freeName('Render', [])).toBe('render-2')
+  expect(freeName('A', ['a', ...Array.from({ length: 1200 }, (_, i) => `a-${i + 2}`)])).toBe('a-1202')
+})
+
+test('a piece is left only once its edits are on the server', async () => {
+  const edited = { ...piece, text: 'otra' }
+  useLettering.setState({ comp: edited, dirty: true })
+  api.lettering.put = (async () => Promise.reject(new ApiError(400, null, 'no'))) as never
+  expect(await leavePiece()).toBe(false)
+  expect([useLettering.getState().comp, useLettering.getState().dirty]).toEqual([edited, true])
+  // a save on its way without the last edit: both must land
+  let puts = 0
+  api.lettering.put = (async (_: string, c: Composition) => (await sleep(15), puts++, { ...c, rev: 3 + puts })) as never
+  void saveLettering()
+  useLettering.setState({ comp: { ...edited, text: 'última' }, dirty: true })
+  expect(await leavePiece()).toBe(true)
+  expect([useLettering.getState().dirty, useLettering.getState().saving, puts]).toEqual([false, false, 2])
+})
+
+test('keys do not undo a piece hidden behind the form', () => {
+  useLettering.setState({ composeWith: 'demo', past: [{ comp: { ...piece, text: 'antes' }, label: 'x' }] as never })
+  useLettering.getState().undo()
+  expect(useLettering.getState().comp).toEqual(piece)
+  useLettering.setState({ composeWith: null, past: [] })
 })
