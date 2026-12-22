@@ -4,7 +4,7 @@ import { useStore } from './store'
 import { saveNow, sanitize, expect } from './persistence'
 import { normalizeProposal } from './proposals'
 
-type Job<T> = { status: 'idle' | 'running' | 'done' | 'error'; result?: T; error?: string; at?: number; ms?: number; rev?: number }
+type Job<T> = { status: 'idle' | 'running' | 'done' | 'error'; result?: T; error?: string; at?: number; ms?: number; rev?: number; /** the project it was asked for */ project?: string }
 
 export const useJobs = create<{ qa: Job<QaResult>; release: Job<ReleaseResult> }>()(() => ({ qa: { status: 'idle' }, release: { status: 'idle' } }))
 
@@ -18,15 +18,23 @@ export const readOnlyBlocked = (what: string) => {
 
 const run = async <K extends 'qa' | 'release'>(k: K, fn: () => Promise<K extends 'qa' ? QaResult : ReleaseResult>) => {
   if (readOnlyBlocked(k === 'qa' ? 'el QA' : 'el release')) return
-  const t0 = performance.now()
-  useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'running', error: undefined } } as never)
+  const t0 = performance.now(), project = useStore.getState().project.id
+  // another project's answer says nothing of this one
+  const last = useJobs.getState()[k].project === project ? useJobs.getState()[k] : {}, current = () => useJobs.getState()[k].project === project
+  useJobs.setState({ [k]: { ...last, project, status: 'running', error: undefined } } as never)
   try {
     await saveNow()
     const result = await fn()
-    useJobs.setState({ [k]: { status: 'done', result, at: Date.now(), ms: Math.round(performance.now() - t0), rev: useStore.getState().serverRev } } as never)
+    if (current()) useJobs.setState({ [k]: { project, status: 'done', result, at: Date.now(), ms: Math.round(performance.now() - t0), rev: result.rev } } as never)
   } catch (e) {
-    useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: (e as Error).message, at: Date.now() } } as never)
+    if (current()) useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: (e as Error).message, at: Date.now() } } as never)
   }
+}
+
+/** The job as this project sees it. */
+export const useJob = <K extends 'qa' | 'release'>(k: K) => {
+  const id = useStore((s) => s.project.id), job = useJobs((s) => s[k])
+  return (job.project === id ? job : { status: 'idle' }) as ReturnType<typeof useJobs.getState>[K]
 }
 
 export const runQa = () => run('qa', () => api.qa(useStore.getState().project.id))

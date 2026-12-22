@@ -96,13 +96,17 @@ const pick = <T>(body: unknown, ...keys: string[]): T => {
   return body as T
 }
 
-export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number }
+/** An upright family and its italic share the token. */
+export type Pair = { id: string; half: 'upright' | 'italic' }
+export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean }
 
 export type QaIssue = { id: string; status: string; title: string; file?: string; messages: string[] }
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
-export type QaResult = { rev?: number; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
+/** The other half of the family, in the same package. */
+export type Companion = { id: string; family: string; rev: number; half: Pair['half'] }
+export type QaResult = { rev?: number; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[] }
+export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
 export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 
@@ -113,11 +117,13 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   family: String((x.meta as { family?: string })?.family ?? x.family ?? x.name ?? x.id),
   updatedAt: (x.updatedAt as string) ?? undefined,
   rev: typeof x.rev === 'number' ? x.rev : undefined,
+  ...(x.pair ? { pair: x.pair as Pair } : {}),
+  ...(x.italic === true && { italic: true }),
 })
 
 /** A piece of another project that uses a typeface's letters. */
 export type Use = { project: string; family: string; name: string }
-export type TrashEntry = { entry: string; id: string; family: string; deletedAt: string }
+export type TrashEntry = { entry: string; id: string; family: string; deletedAt: string; pair?: Pair }
 
 /** A character pieces asked for and their letters did not draw. */
 export type Encargo = { char: string; pieces: string[]; at: string; status: 'pedido' | 'dibujado' | 'descartado' }
@@ -129,6 +135,9 @@ export const api = {
   /** The letters of a piece as a new typeface project. */
   fromPiece: async (family: string, composition: Composition) => pick<Project>(await req('/api/projects/from-piece', { method: 'POST', json: { family, composition } }), 'project'),
   createProject: async (family: string, start?: string, brief?: Partial<Project['brief']>) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family, start, brief } }), 'project'),
+  /** The italic of an upright family, as a new project tied to it. */
+  createItalic: (id: string) => req<Project>(`/api/projects/${encodeURIComponent(id)}/italic`, { method: 'POST', json: {} }),
+  pair: (id: string, other: string) => req<{ upright: string; italic: string }>(`/api/projects/${encodeURIComponent(id)}/pair`, { method: 'POST', json: { with: other } }),
   getProject: async (id: string) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}`), 'project'),
   /** Moves it to the trash; the answer names the entry that brings it back. */
   deleteProject: (id: string) => req<TrashEntry>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE', json: {} }),
@@ -158,7 +167,7 @@ export const api = {
   release: (id: string) => req<ReleaseResult>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 180000 }),
   qa: async (id: string) => {
     const body = await req<Partial<QaResult>>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 300000 })
-    return { ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult
+    return { ...body, ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult
   },
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
@@ -206,7 +215,7 @@ export type LetteringProposal = { id: string; name: string; author: string; titl
 export type ServerEvent = { type: string; data: Record<string, unknown> }
 
 const EVENT_NAMES = [
-  'project:updated', 'project:created', 'project:deleted', 'project:restored', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
+  'project:updated', 'project:created', 'project:deleted', 'project:restored', 'project:paired', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
   'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
   'qa:done', 'release:done', 'compile:done',
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',

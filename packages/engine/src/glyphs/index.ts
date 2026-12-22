@@ -7,6 +7,8 @@ import * as U from './upper'
 import * as F from './figures'
 import * as P from './punct'
 import { type MarkId, type Place, composite, spacingMark } from './marks'
+import { ROMAN } from './roman-more'
+import { serifOf } from './serif'
 import { serifE } from './shapes'
 
 const cp = (ch: string | null) => (ch === null ? null : ch.codePointAt(0)!)
@@ -22,8 +24,10 @@ const slabSpacing = (draw: (c: Ctx) => Drawn, cat: GlyphCategory) => (c: Ctx): D
   }
   return { ...d, lsb: adj(d.left, d.lsb), rsb: adj(d.right, d.rsb) }
 }
+/** With book serifs the letter has a drawing of its own. */
+const roman = (name: string, draw: (c: Ctx) => Drawn) => (c: Ctx): Drawn => (c.p.serif === 'bracket' && ROMAN[name] ? ROMAN[name](c) : draw(c))
 const g = (name: string, ch: string | null, category: GlyphCategory, draw: (c: Ctx) => Drawn, kl?: string, kr?: string): GlyphDef => ({
-  name, unicode: cp(ch), category, draw: slabSpacing(draw, category), kl, kr,
+  name, unicode: cp(ch), category, draw: roman(name, slabSpacing(draw, category)), kl, kr,
 })
 
 const lower: GlyphDef[] = [
@@ -208,7 +212,8 @@ const stemR = (x: (c: Ctx, ax: number) => number) => (_: unknown, c: Ctx, ax: nu
 const ogR: Place = { mark: 'ogonek', x: (b, c) => b.xMax - c.V * 0.55 }
 const ogMid = (f: number): Place => ({ mark: 'ogonek', x: (b) => b.xMin + (b.xMax - b.xMin) * f })
 const ascent = (mark: MarkId): Place => ({ mark, y: (c) => c.asc, cap: false })
-const vert = (x: (c: Ctx, ax: number) => number, y: (c: Ctx) => number): Place => ({ mark: 'caronvert', x: stemR(x), y })
+/** `roman`: where the stem ends when the base is a book roman, from its anchor. */
+const vert = (x: (c: Ctx, ax: number) => number, y: (c: Ctx) => number, roman = x): Place => ({ mark: 'caronvert', x: stemR((c, ax) => (c.p.serif === 'bracket' ? roman : x)(c, ax)), y })
 
 type Spec = [name: string, ch: string, base: string, ...places: (MarkId | Place)[]]
 const specs: Spec[] = [
@@ -271,10 +276,10 @@ const composites: GlyphDef[] = [
   ...specs.map(([name, ch, base, ...places]) =>
     composite(name, cp((ch || compose(name, base)).normalize('NFC'))!, bases.get(base)!, places.map((p) => (typeof p === 'string' ? { mark: p } : p))),
   ),
-  composite('dcaron', cp('ď')!, bases.get('d')!, [vert((c) => L.bWidth(c), (c) => c.asc)], true),
+  composite('dcaron', cp('ď')!, bases.get('d')!, [vert((c) => L.bWidth(c), (c) => c.asc, (_, ax) => ax)], true),
   composite('lcaron', cp('ľ')!, bases.get('l')!, [vert((c) => c.V, (c) => c.asc)], true),
-  composite('tcaron', cp('ť')!, bases.get('t')!, [vert((c, ax) => ax + c.V / 2, (c) => c.asc * 0.96)], true),
-  composite('Lcaron', cp('Ľ')!, bases.get('L')!, [vert((c) => c.V + (c.p.serif === 'slab' ? serifE(c) * 0.7 : c.V * 0.1), (c) => c.ch)], true),
+  composite('tcaron', cp('ť')!, bases.get('t')!, [vert((c, ax) => ax + c.V / 2, (c) => c.asc * (c.p.serif === 'bracket' ? 1.07 : 0.96))], true),
+  composite('Lcaron', cp('Ľ')!, bases.get('L')!, [vert((c) => c.V + (c.p.serif === 'slab' ? serifE(c) * 0.7 : c.V * 0.1), (c) => c.ch, (c, ax) => ax + c.V * 0.6 + serifOf(c).e)], true),
 ]
 
 /** Proportional figures (pnum): unencoded, the default (tabular) figure's drawing and edits, their own side kinds and kerning classes. */

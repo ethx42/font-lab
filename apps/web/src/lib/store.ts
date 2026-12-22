@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { newProject, defaultMaster, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
+import { newProject, defaultMaster, masterParams, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
@@ -70,11 +70,11 @@ const specOf = (k: keyof Params) => PARAM_SPECS.find((s) => s.key === k)!
 export const applyParam = (base: Project, target: string, key: keyof Params, value: number | string): Project => {
   const spec = specOf(key)
   if (!spec.interpolable) return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: value } })) }
-  const [lo, hi] = PARAM_LIMITS.get(key) ?? [-Infinity, Infinity], all = base.masters.map((m) => m.params[key] as number)
+  const [lo, hi] = PARAM_LIMITS.get(key) ?? [-Infinity, Infinity], all = base.masters.map((m) => masterParams(m)[key] as number)
   if (target === 'all') {
-    const ref = defaultMaster(base).params[key] as number
+    const ref = masterParams(defaultMaster(base))[key] as number
     const delta = clampTo([Math.min(0, lo - Math.min(...all)), Math.max(0, hi - Math.max(...all))], (value as number) - ref)
-    return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((m.params[key] as number) + delta).toFixed(6) } })) }
+    return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: +((masterParams(m)[key] as number) + delta).toFixed(6) } })) }
   }
   return { ...base, masters: base.masters.map((m) => (m.id === target ? { ...m, params: { ...m.params, [key]: clampTo([lo, hi], value as number) } } : m)) }
 }
@@ -268,9 +268,9 @@ export const useStore = create<State>()((set, get) => ({
     get().edit(`Restablecer ${spec.label}`, (base) => {
       if (!spec.interpolable || target !== 'all') {
         const m = baseline.masters.find((x) => x.id === target) ?? defaultMaster(baseline)
-        return applyParam(base, target === 'all' ? 'all' : target, key, m.params[key] as number | string)
+        return applyParam(base, target === 'all' ? 'all' : target, key, masterParams(m)[key] as number | string)
       }
-      return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: baseline.masters.find((b) => b.id === m.id)?.params[key] ?? m.params[key] } })) }
+      return { ...base, masters: base.masters.map((m) => ({ ...m, params: { ...m.params, [key]: masterParams(baseline.masters.find((b) => b.id === m.id) ?? m)[key] } })) }
     })
   },
   setGlyphEdit: (name, recipe, label, transient) => get().edit(label, (base) => withGlyphEdit(base, name, recipe(base.glyphEdits[name] ?? {})), { transient }),
@@ -318,7 +318,7 @@ export const useStore = create<State>()((set, get) => ({
 }))
 
 export const masterValue = (p: Project, target: string, key: keyof Params) =>
-  (target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p)).params[key]
+  masterParams(target === 'all' ? defaultMaster(p) : p.masters.find((m) => m.id === target) ?? defaultMaster(p))[key]
 
 export type { NumericParam }
 

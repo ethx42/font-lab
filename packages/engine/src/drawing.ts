@@ -1,8 +1,9 @@
-import { type Contour, type Pt, type Seg, add, bounds, contourArea, contoursToSvgPath, flatten, len, mapContour, near, norm, pt, reverseContour, skewX, sub } from './geometry'
+import { type Contour, type Pt, type Seg, add, bounds, contourArea, contoursToSvgPath, flatten, len, mapContour, near, mul, norm, pt, reverseContour, skewX, sub } from './geometry'
 import { type Ctx, type Params, resolve } from './params'
 import type { Drawn, GlyphDef } from './glyphs/types'
+import { type Wear, endSerif, peak, serifOf } from './glyphs/serif'
 import { slab } from './glyphs/shapes'
-import { type Cap, type SkNode, type SkSeg, type Stroke, expandStroke } from './stroke'
+import { type Cap, type SkNode, type SkSeg, type Stroke, expandStroke, penThickness } from './stroke'
 import { sideBearing } from './build'
 
 /** One master's outline: closed SVG path data in font units (y up), in the coordinates seen on screen, and the advance. */
@@ -189,7 +190,8 @@ const follow = (ref: Frame, p: Params, x0: number, x1: number) => {
 
 export const frameOf = (p: Params): Frame => ({ xHeight: p.xHeight, capHeight: p.capHeight, ascender: p.ascender, descender: p.descender, width: p.width, weight: p.weight, slant: p.slant, spacing: p.spacing })
 
-const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): Stroke[] => {
+/** A drawn stroke with what its ends wear: slab serifs are strokes too, book serifs are contours. */
+const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): { strokes: Stroke[]; contours: Contour[] } => {
   const [{ start, segs, closed }] = parsePath(s.d)
   const list = closed && near(segs[segs.length - 1].p0, start, 0.005) ? segs.slice(0, -1) : segs
   const dirs = list.map((g) => ({ a: norm(sub(g.kind === 'C' && len(sub(g.c1, g.p0)) > 0.5 ? g.c1 : g.p1, g.p0)), b: norm(sub(g.p1, g.kind === 'C' && len(sub(g.p1, g.c2)) > 0.5 ? g.c2 : g.p0)) }))
@@ -200,18 +202,32 @@ const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): Stroke[] => {
     return { p: f(p), ...(s.ws?.[i] !== undefined && s.ws[i] !== 1 && { ws: s.ws[i] }), ...(corner && { corner }) }
   })
   const sk: SkSeg[] = list.map((g) => (g.kind === 'L' ? { kind: 'L' } : { kind: 'C', c1: f(g.c1), c2: f(g.c2) }))
-  if (closed) return [{ nodes, segs: sk, closed: true, turn: contourArea(list) > 0 ? 1 : -1 }]
-  const [from, to] = s.ends ?? ['auto', 'auto'], tail = nodes[nodes.length - 1].p
+  const book = c.p.serif === 'bracket', smooth = book && !nodes.some((q) => q.corner) && { smooth: true }
+  if (closed) return { strokes: [{ nodes, segs: sk, closed: true, turn: contourArea(list) > 0 ? 1 : -1, ...smooth }], contours: [] }
+  const [from, to] = s.ends ?? ['auto', 'auto']
   const cap = (e: StrokeEnd, d: Pt): Cap => (e === 'round' ? { kind: 'round' } : e === 'flat' ? c.flat() : e === 'auto' ? c.term(d.x, d.y) : c.flat(0))
   const serif = (e: StrokeEnd, p: Pt, out: Pt) => (e.startsWith('serif') ? slab(c, p.x, p.y, out.y < 0 ? 'b' : 't', e === 'serif-l' ? 'l' : e === 'serif-r' ? 'r' : 'both') : [])
-  return [{ nodes, segs: sk, turn: 1, start: cap(from, dirs[0].a), end: cap(to, dirs[n - 1].b) }, ...serif(from, nodes[0].p, { x: -dirs[0].a.x, y: -dirs[0].a.y }), ...serif(to, tail, dirs[n - 1].b)]
+  const line: Stroke = { nodes, segs: sk, turn: 1, start: cap(from, dirs[0].a), end: cap(to, dirs[n - 1].b), ...smooth }
+  if (!book) return { strokes: [line, ...serif(from, nodes[0].p, { x: -dirs[0].a.x, y: -dirs[0].a.y }), ...serif(to, nodes[n].p, dirs[n - 1].b)], contours: [] }
+  const contours = [from, to].flatMap((e, i) => {
+    if (!e.startsWith('serif')) return []
+    // a book serif stands on the stroke as it is before leaning
+    const g = sk[i * (n - 1)], at = i * n, { p, ws = 1 } = nodes[at], out = norm(sub(p, g.kind === 'C' ? (i ? g.c2 : g.c1) : nodes[i ? n - 1 : 1].p))
+    const top = out.y > 0, w = (penThickness(c.pen, out) * ws) / Math.max(0.5, Math.abs(out.y)), flag = top && e === 'serif-l'
+    const wear: Wear = flag ? { flag: 0.92 } : { ...(e !== 'serif-r' && { l: 1 }), ...(e !== 'serif-l' && { r: 1 }) }
+    // the stroke stays under the slope of an oblique head
+    if (flag) nodes[at] = { ...nodes[at], p: sub(p, mul(out, serifOf(c).slope * w * 0.7 + 1)) }
+    return [endSerif(c, p.x, flag ? peak(c, p.y, w) : p.y, top ? 't' : 'b', wear, w, Math.abs(out.y) > 0.3 ? out.x / out.y : 0)]
+  })
+  return { strokes: [line], contours }
 }
 
 const strokesDraw = (dr: Extract<Drawing, { kind: 'strokes' }>) => (c: Ctx): Drawn => {
   const xs = dr.strokes.flatMap((s) => parsePath(s.d).flatMap((q) => [q.start.x, ...q.segs.map((g) => g.p1.x)]))
   const up = dr.ref.slant ? skewX(-dr.ref.slant) : (p: Pt) => p, go = follow(dr.ref, c.p, Math.min(...xs), Math.max(...xs))
   const air = sideBearing(c, 'stem', 'lower') / Math.max(1, sideBearing(resolve({ ...c.p, ...dr.ref }), 'stem', 'lower'))
-  return { strokes: dr.strokes.flatMap((s) => strokeOf(s, c, (p) => go(up(p)))), left: 'none', right: 'none', lsb: dr.lsb * air, rsb: dr.rsb * air }
+  const parts = dr.strokes.map((s) => strokeOf(s, c, (p) => go(up(p))))
+  return { strokes: parts.flatMap((q) => q.strokes), contours: parts.flatMap((q) => q.contours), left: 'none', right: 'none', lsb: dr.lsb * air, rsb: dr.rsb * air }
 }
 
 export const contoursOf = (d: Drawn, c: Ctx): Contour[] => [...d.strokes.flatMap((s) => expandStroke(s, c.pen)), ...(d.contours ?? [])]

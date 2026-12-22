@@ -5,7 +5,14 @@ import { checkProject } from './gate'
 
 /** Deleted projects, whole, beside the others: no project id starts with an underscore. */
 export const TRASH = '_papelera'
-export type TrashEntry = { entry: string; id: string; family: string; rev: number; deletedAt: string }
+/** An upright family and its italic share the token in their folders' pair.json. */
+export type Half = 'upright' | 'italic'
+export type Pair = { id: string; half: Half }
+export const pairAt = async (dir: string): Promise<Pair | null> => {
+  const p = await jsonAt(join(dir, 'pair.json'))
+  return typeof p?.id === 'string' && (p.half === 'upright' || p.half === 'italic') ? { id: p.id, half: p.half } : null
+}
+export type TrashEntry = { entry: string; id: string; family: string; rev: number; deletedAt: string; pair?: Pair }
 
 const ENTRY = /^([a-z0-9][a-z0-9_-]{0,63})--(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z$/
 /** No colons in the time: Windows does not take them in a name. */
@@ -60,7 +67,9 @@ export const trashOf = (root: string) => {
   const bin = join(root, TRASH)
   const describe = async (entry: string): Promise<TrashEntry | null> => {
     const at = readEntry(entry), p = at && (await jsonAt(join(bin, entry, 'project.json')))
-    return at && p ? { entry, ...at, family: p.meta?.family ?? at.id, rev: p.rev ?? 0 } : null
+    if (!at || !p) return null
+    const pair = await pairAt(join(bin, entry))
+    return { entry, ...at, family: p.meta?.family ?? at.id, rev: p.rev ?? 0, ...(pair && { pair }) }
   }
   const list = async () =>
     (await Promise.all((await readdir(bin).catch(() => [] as string[])).map(describe))).filter((e): e is TrashEntry => !!e).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))

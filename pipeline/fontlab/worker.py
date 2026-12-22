@@ -8,7 +8,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, subset_woff2
+from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
 from fontlab.qa import run_qa
 
 # web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
@@ -25,6 +25,10 @@ def _slug(s: str) -> str:
 
 def build_release(p: dict) -> dict:
     ir, out_dir = {**p["ir"], "win": family_win(p["ir"])}, Path(p["outDir"])
+    if p.get("sibling"):  # the upright of this italic, or its italic: one family, so one set of vertical metrics and one underline
+        other = p["sibling"]
+        upright, far = other if is_italic(ir) else ir, family_win(other)
+        ir |= {"paired": True, "win": {k: max(v, far[k]) for k, v in ir["win"].items()}, "metrics": {**ir["metrics"], **{k: upright["metrics"][k] for k in ("ascender", "descender", "stem")}}}
     out_dir.mkdir(parents=True, exist_ok=True)
     family = _slug(ir["family"])
     files = []
@@ -46,6 +50,7 @@ def build_release(p: dict) -> dict:
     if ir.get("axes") and len(ir["masters"]) > 1:
         tags = ",".join(a["tag"] for a in ir["axes"])
         res = compile_variable(ir)
+        family += "-Italic" if is_italic(ir) else ""
         write(f"variable/{family}[{tags}].ttf", res["ttf"], "variable-ttf")
         write(f"web/{family}[{tags}].woff2", res["woff2"], "variable-woff2")
         if p.get("subsets"):

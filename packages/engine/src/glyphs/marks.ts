@@ -164,7 +164,7 @@ export const composite = (name: string, unicode: number, base: GlyphDef, places:
   draw: (c: Ctx): Drawn => {
     const d = base.draw(c)
     const b = inkBox(c, d)
-    const sans = c.p.serif === 'none' ? d : base.draw({ ...c, p: { ...c.p, serif: 'none' } })
+    const sans = c.p.serif !== 'slab' ? d : base.draw({ ...c, p: { ...c.p, serif: 'none' } })
     const ab = sans === d ? b : inkBox(c, sans)
     const ax = sans.anchorX ?? (ab.xMin + ab.xMax) / 2
     const upper = base.category === 'upper'

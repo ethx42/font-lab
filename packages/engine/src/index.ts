@@ -10,6 +10,7 @@ export * from "./ir"
 export * from './project'
 export * from './drawing'
 export * from './own-glyphs'
+export { isItalic, italicOf, italicPlan, italicProblem, type ItalicPlan } from './italic'
 export * from './outline-ops'
 export * from './edit-patch'
 export * from './problems'

@@ -22,6 +22,7 @@ describe('paramApplies', () => {
   const states: [string, Project, Partial<Params>][] = [
     ['sans flat', sans, {}],
     ['sans round slab', sans, { terminal: 'round', serif: 'slab' }],
+    ['sans book serifs', sans, { serif: 'bracket', stress: -15, contrast: 0.5 }],
     ['prisma', deco, {}],
     ['orbita', deco, { terminal: 'round' }],
     ['sigilo', deco, { construction: 'line', contrast: 0 }],

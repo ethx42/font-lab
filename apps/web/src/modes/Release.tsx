@@ -2,15 +2,19 @@ import { useEffect, useMemo, useState } from 'react'
 import { allDefs, defsOf, isEmptyDrawing, CHARSETS, outerLibrary, owedChars } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
-import { useJobs, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
+import { useJob, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
 import { leftOut } from '../lib/leftout'
 import * as Ic from '../components/Icons'
+import { goToPair, usePair } from '../components/Italic'
+import { loadTrash } from '../components/Trash'
+import { titleOf } from '../lib/pair'
 
 const SEV_ORDER = ['FATAL', 'ERROR', 'FAIL', 'WARN', 'INFO', 'SKIP', 'PASS']
 const SEV_LABEL: Record<string, string> = { FATAL: 'Fatal', ERROR: 'Error', FAIL: 'Falla', WARN: 'Aviso', INFO: 'Info', SKIP: 'Omitido', PASS: 'Pasa' }
 
 /** Designer-facing hints for common Font Bakery checks, matched on the check id. */
 const FIXES: [RegExp, string][] = [
+  [/ital_axis/i, 'A esta cursiva le falta su redonda. Publícalas juntas y el fallo desaparece.'],
   [/license/i, 'Completa Licencia y URL de licencia en «Familia y metadatos» del inspector (p. ej. SIL OFL 1.1).'],
   [/vendor|achvendid/i, 'Define un Vendor ID de 4 letras en «Familia y metadatos».'],
   [/version/i, 'Usa una versión con formato 1.000 en «Familia y metadatos».'],
@@ -116,9 +120,26 @@ const Readiness = () => {
   )
 }
 
+/** What goes out with this family: its other half, or the way to get one. */
+const Pair = () => {
+  const pair = usePair(), editable = useStore((s) => s.server === 'online' && !s.readOnly)
+  useEffect(() => void (editable && loadTrash()), [editable])
+  if (!pair) return null
+  return (
+    <section className="card">
+      <div className="card-h"><span className="grow">Redonda y cursiva</span><button className="btn" disabled={pair.kind !== 'mate' && !editable} onClick={() => goToPair(pair)}><Ic.Slant /> {pair.label}</button></div>
+      <div className="card-b"><p className="muted" style={{ margin: 0 }}>{
+        pair.kind === 'mate' ? `Sale junto a «${titleOf(pair.mate)}» en un solo paquete: un fonts.css y las mismas métricas verticales. El nombre, la versión y la licencia son los de la redonda.`
+        : pair.kind === 'create' ? 'Sale sola la redonda. Si creas su cursiva, irán juntas en el mismo paquete.'
+        : 'Sale sola la cursiva. Font Bakery le pondrá un fallo, «ital_axis»: los programas esperan encontrar también la redonda para enlazar el botón de cursiva. No está lista para publicar hasta que salga con ella.'
+      }</p></div>
+    </section>
+  )
+}
+
 export default function Release() {
-  const qa = useJobs((s) => s.qa)
-  const rel = useJobs((s) => s.release)
+  const qa = useJob('qa')
+  const rel = useJob('release')
   const server = useStore((s) => s.server)
   const rev = useStore((s) => s.serverRev)
   const dirty = useStore((s) => s.dirty)
@@ -131,7 +152,9 @@ export default function Release() {
   }, [online])
   const otsFail = qa.result?.ots.filter((o) => !o.pass) ?? []
   const fails = (qa.result?.fontbakery ?? []).reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0) + (g.counts?.ERROR ?? 0), 0)
-  const stale = (job: { rev?: number; status: string }) => job.status === 'done' && (job.rev !== rev || dirty)
+  const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined
+  const stale = (job: { rev?: number; status: string; result?: { companion?: { id: string; rev: number } } }) =>
+    job.status === 'done' && (job.rev !== rev || dirty || job.result?.companion?.id !== mate?.id || job.result?.companion?.rev !== mate?.rev)
   return (
     <div className="scroll stage-pad" style={{ background: 'var(--app)' }}>
       {readOnly && <p className="muted" style={{ marginTop: 0 }}>Solo lectura — demo pública: QA y release están desactivados en este servidor.</p>}
@@ -156,6 +179,8 @@ export default function Release() {
                   <strong>OTS</strong>
                   <span className="muted">{qa.result.ots.length} archivos · {fails ? `${fails} fallos de Font Bakery` : 'sin fallos de Font Bakery'}</span>
                 </div>
+                {(fails > 0 || otsFail.length > 0) && <p style={{ margin: '4px 0 0' }}><b>No está listo para publicar.</b> {qa.result.note ?? 'Resuelve los fallos y repite el QA.'}</p>}
+                {qa.result.note && pair && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => goToPair(pair)}><Ic.Slant /> {pair.label}</button>}
                 {otsFail.map((o) => <pre className="css" key={o.file} style={{ marginTop: 6 }}>{o.file}: {o.message}</pre>)}
                 {qa.result.fontbakery.map((g, i) => <FbGroup key={`${g.group}${i}`} g={g} qaRole={qaRole} />)}
               </>
@@ -196,6 +221,7 @@ export default function Release() {
               )}
             </div>
           </section>
+          <Pair />
           <section className="card">
             <div className="card-h"><span className="grow">Preparación</span><span className="muted" style={{ fontWeight: 400 }}>{id}</span></div>
             <div className="card-b"><Readiness /></div>

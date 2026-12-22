@@ -12,6 +12,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { Starts } from './components/Starts'
 import { AddGlyph } from './components/AddGlyph'
 import { Complete } from './components/Complete'
+import { Italic } from './components/Italic'
 import { EmptyLab, Trash } from './components/Trash'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
@@ -140,6 +141,7 @@ export const App = () => {
       {/* outside the shell: they outlive the step from an empty lab to a full one, and back */}
       <Starts />
       <Trash />
+      <Italic />
       <Toasts />
     </>
   )

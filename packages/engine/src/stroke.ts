@@ -14,9 +14,15 @@ export type SkNode = {
   ws?: number
   /** tangent discontinuity: offset with a miter instead of a shared normal */
   corner?: boolean
+  /** smooth strokes: where the left and right edges pass, from p (else half the thickness to each side) */
+  edge?: [l: Pt, r: Pt]
 }
 
-export type SkSeg = { kind: 'L' } | { kind: 'C'; c1: Pt; c2: Pt }
+export type SkSeg = { kind: 'L' } | {
+  kind: 'C'; c1: Pt; c2: Pt
+  /** smooth strokes: the handles of the left and right edges, from their own ends (else worked out from the skeleton) */
+  rim?: [l: [Pt, Pt], r: [Pt, Pt]]
+}
 
 export type Stroke = {
   nodes: SkNode[]
@@ -26,6 +32,8 @@ export type Stroke = {
   end?: Cap
   /** how `corner` nodes are joined: miter (default) or an arc on the outer side */
   join?: 'miter' | 'round'
+  /** thickness changes without a jump of slope at the nodes, so both edges stay smooth there */
+  smooth?: boolean
   /** a drawn stroke: the way it turns (1 = counterclockwise), told by its path and not by its area, which changes sign with the weight when it crosses itself */
   turn?: 1 | -1
 }
@@ -160,6 +168,39 @@ const orient = (c: Contour, outer: boolean): Contour => {
   return (outer ? a > 0 : a < 0) ? reverseContour(c) : c
 }
 
+/** Both edges of a smooth stroke: the ones it carries, and where it has none the offset of the skeleton, with its true tangents and a middle that fits. */
+const smoothSides = (s: Stroke, f: NodeFrame[]) => {
+  const m = s.segs.length, N = s.nodes.length, bez = s.segs.map((g, i): Bez => { const a = segFrom(s, i), b = segTo(s, i); return g.kind === 'C' ? [a, g.c1, g.c2, b] : [a, lerpPt(a, b, 1 / 3), lerpPt(a, b, 2 / 3), b] })
+  const w = (i: number) => f[i % N].w, size = bez.map((q) => Math.max(1e-6, arcParam(q, 0).total)), rate = s.segs.map((_, i) => (w(i + 1) - w(i)) / size[i])
+  const bend = ([p0, c1, c2]: Bez) => { const d = sub(c1, p0), l = len(d); return l > 1e-6 ? ((2 / 3) * cross(d, sub(sub(c2, c1), d))) / l ** 3 : 0 }
+  const node = s.nodes.map((_, i) => {
+    const a = s.closed || i > 0 ? (i - 1 + m) % m : -1, b = s.closed || i < m ? i % m : -1
+    if (a < 0) return { r: rate[b], k: bend(bez[b]), a, b }
+    const [p, q, u, v] = bez[a], ka = -bend([v, u, q, p])
+    if (b < 0) return { r: rate[a], k: ka, a, b }
+    const straight = s.segs[a].kind === 'L' ? a : s.segs[b].kind === 'L' ? b : -1, prod = rate[a] * rate[b]
+    return { r: straight >= 0 ? rate[straight] : prod > 0 ? (2 * prod) / (rate[a] + rate[b]) : 0, k: straight >= 0 ? 0 : (ka + bend(bez[b])) / 2, a, b }
+  })
+  const side = (sd: 0 | 1) => {
+    const sg = sd ? -1 : 1, rimOf = (i: number) => { const g = s.segs[i]; return g?.kind === 'C' ? g.rim?.[sd] : undefined }
+    const at = s.nodes.map((nd, i) => add(nd.p, nd.edge ? mul(nd.edge[sd], nd.ws ?? 1) : mul(leftNormal(f[i].t), (f[i].w / 2) * sg)))
+    const dir = node.map(({ r, k, a, b }, i) => {
+      const out = rimOf(b)?.[0], into = rimOf(a)?.[1]
+      return norm(out ?? (into ? mul(into, -1) : add(mul(f[i].t, Math.max(0.05, 1 - (k * sg * f[i].w) / 2)), mul(leftNormal(f[i].t), (sg * r) / 2))))
+    })
+    return s.segs.map((g, i): Seg => {
+      const j = (i + 1) % N, a = at[i], b = at[j], rim = rimOf(i)
+      if (g.kind === 'L') return { kind: 'L', p0: a, p1: b }
+      if (rim) return { kind: 'C', p0: a, c1: add(a, rim[0]), c2: add(b, rim[1]), p1: b }
+      const [q0, q1] = split(bez[i], 0.5), wm = (f[i].w + f[j].w) / 2 + ((node[i].r - node[j].r) * size[i]) / 8, mid = add(q0[3], mul(leftNormal(norm(sub(q1[1], q0[2]))), (wm / 2) * sg))
+      const c = len(sub(b, a)), t0 = dir[i], t1 = dir[j], h = mul(sub(mid, lerpPt(a, b, 0.5)), 8 / 3), det = -cross(t0, t1), ok = Math.abs(det) > 0.12, held = (x: number) => Math.min(c * 0.8, Math.max(c * 0.16, x))
+      const u = held(ok ? -cross(h, t1) / det : c / 3), v = held(ok ? cross(t0, h) / det : c / 3)
+      return { kind: 'C', p0: a, c1: add(a, mul(t0, u)), c2: sub(b, mul(t1, v)), p1: b }
+    })
+  }
+  return [side(0), side(1)]
+}
+
 export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   const f = frames(s, pen)
   const n = s.nodes.length
@@ -175,8 +216,7 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
       return rj(j, sd) ? [g, joinArc(s.nodes[j].p, g.p1, at(j, sd, f[j].outT))] : [g]
     })
   }
-  const left = side(1)
-  const right = side(-1)
+  const [left, right] = s.smooth ? smoothSides(s, f) : [side(1), side(-1)]
 
   if (s.closed && s.turn) return s.turn > 0 ? [reverseContour(right), left] : [left, reverseContour(right)]
   if (s.closed) {

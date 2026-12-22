@@ -1,5 +1,7 @@
 import { openAddGlyph } from './AddGlyph'
 import { openComplete } from './Complete'
+import { goToPair, usePair } from './Italic'
+import { titleOf } from '../lib/pair'
 import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
@@ -11,7 +13,7 @@ import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { GlyphIcon } from './EngineText'
 
-const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new', 'delete-project', 'trash'])
+const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new', 'delete-project', 'trash', 'pair'])
 
 type Cmd = { id: string; group: string; label: string; sub?: string; keys?: string; glyph?: string; agent?: boolean; run: () => void }
 
@@ -36,7 +38,7 @@ export const CommandPalette = () => {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const font = useFont('pal')
-  const s = useStore()
+  const s = useStore(), pair = usePair()
   useEffect(() => {
     if (open) {
       setQ('')
@@ -71,9 +73,10 @@ export const CommandPalette = () => {
       { id: 'complete', group: 'Edición', label: 'Completar alfabeto…', sub: 'a partir de las letras que dibujaste', run: openComplete },
       { id: 'add-glyph', group: 'Edición', label: 'Añadir glifo…', run: openAddGlyph },
       { id: 'new', group: 'Proyectos', label: 'Nueva tipografía…', sub: 'elige de qué parte', run: () => set({ startsOpen: true }) },
+      ...(pair ? [{ id: pair.kind === 'mate' ? 'pair-open' : 'pair', group: 'Proyectos', label: pair.label, sub: pair.kind === 'mate' ? pair.mate.id : pair.kind === 'create' ? 'una tipografía nueva, unida a esta' : 'para publicarlas juntas', run: () => goToPair(pair) }] : []),
       { id: 'delete-project', group: 'Proyectos', label: 'Eliminar tipografía…', sub: s.project.meta.family, run: () => askDelete({ id: s.project.id, family: s.project.meta.family }) },
       { id: 'trash', group: 'Proyectos', label: 'Papelera…', sub: 'recuperar una tipografía eliminada', run: openTrash },
-      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${p.family}`, sub: p.id, run: () => void switchProject(p.id) })),
+      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${titleOf(p)}`, sub: p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project)
         const ch = d?.unicode != null ? String.fromCodePoint(d.unicode) : ''
@@ -81,7 +84,7 @@ export const CommandPalette = () => {
       }),
     ]
     return s.readOnly ? out.filter((c) => !READ_ONLY_HIDDEN.has(c.id)) : out
-  }, [open, s.mode, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.projects, s.project.id, font.names]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, s.mode, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.projects, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)

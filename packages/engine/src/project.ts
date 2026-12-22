@@ -246,7 +246,7 @@ const nudgeStroke = (s: Stroke, nudges: Nudge[]): Stroke => {
   const segs = s.segs.map((g, i) => {
     if (g.kind === 'L') return g
     const j = (i + 1) % s.nodes.length
-    return { kind: 'C' as const, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
+    return { ...g, c1: add(g.c1, delta(i)), c2: add(g.c2, delta(j)) }
   })
   return { ...s, nodes, segs }
 }
@@ -352,6 +352,9 @@ const glyphOrder = (glyphs: Glyph[]) => {
   return ['.notdef', ...names.filter((n) => n !== '.notdef')]
 }
 
+/** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
+export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
+
 /** Full production IR: every master, kerning per master over a shared pair set. */
 export const projectToIR = (p: Project): FontIR => {
   const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
@@ -360,6 +363,8 @@ export const projectToIR = (p: Project): FontIR => {
   const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p)
+  // fractura is slanted by design (no roman to pair with): upright names and metadata, the lean lives in the outlines
+  const leans = (q: Params) => p.library !== 'fractura' && q.slant > 0
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
   // the elastic library ignores the sans ascender/descender params: take its line from the ink like cubiertaIR
   const vertical = p.library === 'elastic' ? inkMetrics((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: dm.params.ascender, descender: dm.params.descender }
@@ -372,7 +377,6 @@ export const projectToIR = (p: Project): FontIR => {
     licenseUrl: p.meta.licenseUrl,
     description: p.meta.description,
     upm: 1000,
-    // fractura is slanted by design (no roman to pair with): upright metadata, the lean lives in the outlines
     slant: p.library === 'fractura' ? 0 : dm.params.slant,
     metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(dm.params.capHeight), stem: Math.round(dm.params.weight) },
     glyphOrder: glyphOrder(built[0].glyphs),
@@ -380,17 +384,17 @@ export const projectToIR = (p: Project): FontIR => {
     kernClasses: groupMembers,
     features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params), has) : '', p.library === 'fractura' ? fracturaFea(has) : '', p.library === 'organic' ? organicFea(has) : '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: p.axes,
-    instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
+    instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {
       const idx = built.findIndex((b) => b.m.id === m.id)
       const kmap = new Map(kerns[idx].map((k) => [`${k.left} ${k.right}`, k.value]))
       const inst = p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === m.location[a.tag]))
       return {
         name: m.name,
-        style: inst?.name ?? m.name,
+        style: styleName(inst?.name ?? m.name, leans(m.params)),
         weightClass: inst?.weightClass ?? m.location.wght ?? 400,
         location: m.location,
-        italic: p.library !== 'fractura' && m.params.slant > 0,
+        italic: leans(m.params),
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {
           const [l, r] = key.split(' ')

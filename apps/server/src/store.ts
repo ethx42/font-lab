@@ -1,11 +1,11 @@
 import { appendFile, mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { newProject, type Project } from '@lab/engine'
+import { isItalic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
-import { trashOf } from './trash'
+import { pairAt, trashOf, type Half, type Pair } from './trash'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -52,7 +52,9 @@ export const createStore = (root: string, bus?: Bus) => {
   const list = async () => {
     const ids = await readdir(root).catch(() => [] as string[])
     const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
-    return projects.filter((p): p is Project => !!p).map((p) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt }))
+    const found = projects.filter((p): p is Project => !!p)
+    const pairs = await Promise.all(found.map((p) => pairOf(p.id)))
+    return found.map((p, i) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt, ...(pairs[i] && { pair: pairs[i]! }), ...(isItalic(p) && { italic: true }) }))
   }
 
   const write = async (p: Project, meta: SaveMeta) => {
@@ -70,15 +72,58 @@ export const createStore = (root: string, bus?: Bus) => {
     return taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !taken.has(x))! : base
   }
 
+  // ---- an upright and its italic: each folder holds the token they share, so the link outlives new names, ids and revisions ----
+  const pairFile = (id: string) => join(dir(id), 'pair.json')
+  const pairOf = (id: string) => pairAt(dir(id))
+  /** The other half of the family, when it is in the lab. */
+  const companion = async (id: string): Promise<{ project: Project; half: Half } | null> => {
+    const own = await pairOf(id)
+    if (!own) return null
+    for (const other of (await readdir(root)).filter((x) => validId(x) && x !== id)) {
+      const its = await pairOf(other), project = its?.id === own.id && its.half !== own.half && (await get(other).catch(() => null))
+      if (project) return { project, half: its!.half }
+    }
+    return null
+  }
+  const single = async (id: string) => {
+    const mate = await companion(id)
+    if (mate) throw new HttpError(409, `«${mate.project.meta.family}» ya tiene ${mate.half === 'italic' ? 'cursiva' : 'redonda'}.`, { companion: mate.project.id })
+  }
+  const tie = async (upright: string, italic: string) => {
+    const id = crypto.randomUUID()
+    await json(pairFile(upright), { id, half: 'upright' } satisfies Pair)
+    await json(pairFile(italic), { id, half: 'italic' } satisfies Pair)
+  }
+
   // one at a time: two families of the same name must not take the same free id
-  const create = (family: string, id?: string, make: (id: string, family: string) => Project = newProject, message = 'Created', author = 'designer') => withLock(' create', async () => {
+  const create = (family: string, id?: string, make: (id: string, family: string) => Project = newProject, message = 'Created', author = 'designer') => withLock(' create', () => born(family, id, make, { author, message }))
+  const born = async (family: string, id: string | undefined, make: (id: string, family: string) => Project, meta: SaveMeta, before?: (id: string) => Promise<void>) => {
     const base = id ?? slug(family)
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
     const made = checkProject(make(free, family))
     await mkdir(join(dir(free), 'history'), { recursive: true })
-    return write(made, { author, message })
-  })
+    await before?.(free)
+    return write(made, meta)
+  }
+  /** The italic of an upright family, as a project of its own tied to it. The upright's project is only read. */
+  const createItalic = (id: string) => withLock(' create', () => using(id, async () => {
+    const p = await get(id), why = italicProblem(p)
+    if (why) throw new HttpError(422, why)
+    await single(id)
+    return born(p.meta.family, `${id.slice(0, 48)}-italica`, (free) => italicOf(p, free), { author: 'designer', message: `Cursiva de «${p.meta.family}» (rev ${p.rev})` }, (free) => tie(id, free))
+  }))
+  /** Tie two families that already exist: one leans, the other does not. */
+  const link = (a: string, b: string) => withLock(' create', () => using(a, () => using(b, async () => {
+    if (a === b) throw new HttpError(422, 'Una familia no puede ser su propia pareja.')
+    const [italic, upright] = [await get(a), await get(b)].sort((x, y) => +isItalic(y) - +isItalic(x))
+    if (!isItalic(italic) || isItalic(upright)) throw new HttpError(422, 'Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.')
+    await single(a)
+    await single(b)
+    await tie(upright.id, italic.id)
+    bus?.emit('project:paired', { upright: upright.id, italic: italic.id })
+    return { upright: upright.id, italic: italic.id }
+  })))
 
   const trash = trashOf(root)
   /** Move a project to the bin, whole. Never erases. */
@@ -203,7 +248,7 @@ export const createStore = (root: string, bus?: Bus) => {
     return { proposal: resolved, project }
   }))
 
-  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, trashed: trash.list }
+  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, createItalic, link, companion, trashed: trash.list }
 }
 
 export type Store = ReturnType<typeof createStore>
