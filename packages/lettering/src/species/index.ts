@@ -2,17 +2,18 @@
  * The registry of species: everything a host (stage, server, workers, inspector) needs to draw a piece without asking what
  * kind of letters it has. A new species is its own module, an entry here and one in ./manifest.
  */
-import { organicVariants } from '../breed-organic'
+import type { Project } from '../engine-adapter'
 import { liquidSource } from '../liquid/compose'
-import { liquidVariants } from '../liquid/letter'
 import type { Knob } from '../knobs'
 import { LIQUID_PRESETS, LIQUID_SLIDERS, LiquidCaptionSchema, type LiquidCaption, liquidDefaults, liquidStyle } from '../liquid/style'
 import { type Composition, type LetterOverride, type Source, STYLE_SLIDERS, StyleSchema } from '../schema'
 import { organicSource } from '../sources'
 import type { LetterSource } from '../types'
 import { type Breeding, liquidBreeding, organicBreeding } from './breeding'
+import { type Form, liquidForms, organicForms, projectForms } from './forms'
 
 export type { Breeding } from './breeding'
+export { formPiece, type Form } from './forms'
 
 /** A font project the piece needs loaded before it can be drawn, as plain data. */
 export type FontNeed = { project: string; location?: Record<string, number> }
@@ -61,10 +62,8 @@ export type Species = {
   /** Fonts to load; `source` gets them in this order. */
   needs: (c: Composition) => FontNeed[]
   source: (c: Composition, fonts: LetterSource[]) => LetterSource
-  /** How many forms it can draw of a character: only two or more are worth a control. */
-  forms: (c: Composition, char: string) => number
-  /** The form of a letter with no choice stored; null = the seed picks it. */
-  plainForm: 0 | null
+  /** The forms the letter at `index` can take; `fonts` are the projects of `needs`. Fewer than two leave nothing to choose. */
+  forms: (c: Composition, char: string, index: number, fonts: Project[]) => Form[]
   /** Honours the shared Trazado section (baseline, tracking, case, mirror). */
   layout: boolean
   /** Letter overrides that act on it, besides seed, form, scale and offset. */
@@ -82,8 +81,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     section: styleSection,
     needs: () => [],
     source: organicSource,
-    forms: (_, char) => organicVariants(char),
-    plainForm: 0,
+    forms: organicForms,
     layout: true,
     letter: ['rotate', 'grow', 'web'],
     breeding: organicBreeding,
@@ -93,8 +91,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     section: liquidSection,
     needs: (c) => ((caption) => (caption ? [{ project: caption.font }] : []))(liquidStyle(c.liquid).caption),
     source: (_, [caption]) => liquidSource(caption ?? undefined),
-    forms: (c, char) => liquidVariants(char, liquidStyle(c.liquid)),
-    plainForm: null,
+    forms: liquidForms,
     layout: false,
     letter: [],
     breeding: liquidBreeding,
@@ -105,8 +102,7 @@ export const SPECIES: Record<Source['kind'], Species> = {
     section: styleSection,
     needs: ({ source }) => (source.kind === 'font' ? [{ project: source.project, location: source.location }] : []),
     source: (_, [font]) => font,
-    forms: () => 1,
-    plainForm: 0,
+    forms: (c, char, index, [font]) => projectForms(c, char, index, font),
     layout: true,
     letter: ['rotate'],
     breeding: () =>

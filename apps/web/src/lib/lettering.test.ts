@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
-import { compose, liquidSource, newComposition, organicSource, shownChars, speciesOf, type Composition } from '@lab/lettering'
+import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, type Composition } from '@lab/lettering'
+import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
 import { SAVE_RETRY, loadLettering, missingChars, openComposition, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
@@ -190,17 +191,26 @@ test('a render names every character it left out, once, spaces aside', () => {
   expect(missingChars({ chars: ['a', ' '], letters: letters.slice(0, 1) })).toEqual([])
 })
 
-test('variants are offered only where they change the drawing', () => {
-  const forms = (ch: string, source: Composition['source']) => {
-    const comp = newComposition('p', ch, { source, seed: 7 }), src = source.kind === 'liquid' ? liquidSource() : organicSource()
-    const drawn = Array.from({ length: 4 }, (_, variant) => {
-      const s = compose({ ...comp, letters: [{ variant }] }, src, { fast: true })
-      return JSON.stringify([s.ribbons, s.blobs, s.fills])
-    })
-    return { offered: speciesOf(comp).forms(comp, ch), different: new Set(drawn).size }
+test('a form is data: picking one changes the drawing, and a letter with a single form offers no choice', () => {
+  const forms = (ch: string, source: Composition['source'], fonts: Project[] = []) => {
+    const c = newComposition('p', `n${ch}`, { source, seed: 7 }), species = speciesOf(c), src = species.source(c, fonts.map((f) => fontSource(f)))
+    const all = species.forms(c, ch, 1, fonts)
+    const drawn = all.map((f) => ((s) => JSON.stringify([s.ribbons, s.blobs, s.fills]))(compose(parseComposition(formPiece(c, 1, f.patch, species.fused)), src, { fast: true })))
+    return { ids: all.map((f) => f.id), on: all.filter((f) => f.on).map((f) => f.id), different: new Set(drawn).size }
   }
-  for (const ch of 'acO') expect(forms(ch, { kind: 'organic' })).toEqual(ch === 'a' ? { offered: 2, different: 2 } : { offered: 1, different: 1 })
+  expect(forms('a', { kind: 'organic' })).toMatchObject({ on: ['0.0'], different: 12 })
+  expect(forms('c', { kind: 'organic' })).toMatchObject({ on: ['0.0'], different: 6 })
   const a = forms('a', { kind: 'liquid' })
-  expect(a.different).toBe(Math.min(4, a.offered))
-  expect(speciesOf({ source: { kind: 'font', project: 'demo' } }).forms(newComposition('p', 'a'), 'a')).toBe(1)
+  expect(a).toMatchObject({ on: [], different: a.ids.length })
+  const demo = useStore.getState().project
+  expect(forms('ñ', { kind: 'font', project: demo.id }, [demo]).ids[0]).toBe('base')
+  const espina = { ...demo, library: 'organic' as const }, A = forms('A', { kind: 'font', project: demo.id }, [espina])
+  expect(A.ids).toContain('ss01')
+  expect(A).toMatchObject({ on: ['base'], different: A.ids.length })
+})
+
+test('a form the font lacks draws the plain letter', () => {
+  const demo = useStore.getState().project, c = newComposition('p', 'n', { source: { kind: 'font', project: demo.id } }), src = fontSource(demo)
+  const ink = (form?: string) => JSON.stringify(compose({ ...c, letters: [{ form }] }, src).fills)
+  expect(ink('nope')).toBe(ink())
 })
