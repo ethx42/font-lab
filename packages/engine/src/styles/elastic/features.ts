@@ -1,5 +1,7 @@
 /** Skyline (calt) and chained stems (ss01): one table drives the .fea and the TS layout used for proofs. */
 
+import { type Has, all } from '../../glyphs/types'
+
 export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 export const ACCENTED: [name: string, ch: string, base: string, mark: 'acute' | 'dieresis' | 'tilde'][] = [
   ['Aacute', 'Á', 'A', 'acute'], ['Eacute', 'É', 'E', 'acute'], ['Iacute', 'Í', 'I', 'acute'], ['Oacute', 'Ó', 'O', 'acute'],
@@ -25,40 +27,45 @@ export const JOIN = {
   LT: ['T'],
 }
 
-const every = (ns: string[]) => ns.flatMap((n) => [n, lc(n), ...ALTS.map((k) => altName(n, k))])
+const forms = (ns: string[]) => ns.flatMap((n) => [n, lc(n), ...ALTS.map((k) => altName(n, k))])
 const cls = (name: string, ns: string[]) => `@${name} = [${ns.join(' ')}];`
 
 export type JoinValues = { stem: number; touch: number }
 
-export const cubiertaFea = (join: JoinValues) => {
-  const groups = [0, 1, 2].map((g) => SKY.filter((n) => group(n) === g))
+export const cubiertaFea = (join: JoinValues, has: Has = all) => {
+  // a letter joins the skyline with both its cases and all its heights
+  const sky = SKY.filter((n) => forms([n]).every(has)), groups = [0, 1, 2].map((g) => sky.filter((n) => group(n) === g)), used = [0, 1, 2].filter((g) => groups[g].length)
   const defs = [
-    ...groups.flatMap((ns, g) => [cls(`UC${g}`, ns), cls(`LC${g}`, ns.map(lc)), ...ALTS.map((k) => cls(`H${k}_${g}`, ns.map((n) => altName(n, k))))]),
-    cls('S0', [...SKY, ...SKY.map(lc)]),
-    ...ALTS.map((k) => cls(`S${k}`, SKY.map((n) => altName(n, k)))),
+    ...used.map((g) => [g, groups[g]] as const).flatMap(([g, ns]) => [cls(`UC${g}`, ns), cls(`LC${g}`, ns.map(lc)), ...ALTS.map((k) => cls(`H${k}_${g}`, ns.map((n) => altName(n, k))))]),
+    cls('S0', [...sky, ...sky.map(lc)]),
+    ...ALTS.map((k) => cls(`S${k}`, sky.map((n) => altName(n, k)))),
   ]
   const to = (ctx: string, g: number, k: number) =>
     k === 0
       ? [`  ignore sub ${ctx}@UC${g}';`, `  ignore sub ${ctx}@LC${g}';`]
       : [`  sub ${ctx}@UC${g}' by @H${k}_${g};`, `  sub ${ctx}@LC${g}' by @H${k}_${g};`]
-  const chain = [0, 1, 2].flatMap((g) => [0, 1, 2, 3].flatMap((prev) => to(`@S${prev} `, g, nextState(prev, g))))
-  const start = [0, 1, 2].flatMap((g) => (nextState(null, g) ? to('', g, nextState(null, g)) : []))
+  const chain = used.flatMap((g) => [0, 1, 2, 3].flatMap((prev) => to(`@S${prev} `, g, nextState(prev, g))))
+  const start = used.flatMap((g) => (nextState(null, g) ? to('', g, nextState(null, g)) : []))
+  const J = Object.fromEntries(Object.entries(JOIN).map(([k, ns]) => [`J${k}`, forms(ns).filter(has)]))
+  const joins = ([['JR', 'JL', join.stem], ['JR', 'JLT', join.touch], ['JRT', 'JL', join.touch]] as const).filter(([l, r]) => J[l].length && J[r].length)
   return [
-    ...defs,
-    cls('JR', every(JOIN.R)), cls('JL', every(JOIN.L)), cls('JRT', every(JOIN.RT)), cls('JLT', every(JOIN.LT)),
-    '',
-    '# skyline: every letter takes a height state from the (already substituted) letter before it',
-    'lookup SKYLINE {', ...chain, ...start, '} SKYLINE;',
-    '',
-    'feature calt {', '  lookup SKYLINE;', '} calt;',
-    '',
-    '# encadenado: neighbours share one stem (or an arm runs into the next stem)',
-    'feature ss01 {',
-    '  featureNames { name "Encadenado"; };',
-    `  pos @JR @JL ${-join.stem};`,
-    `  pos @JR @JLT ${-join.touch};`,
-    `  pos @JRT @JL ${-join.touch};`,
-    '} ss01;',
+    ...(sky.length ? defs : []),
+    ...(joins.length ? Object.entries(J).flatMap(([k, ns]) => (ns.length ? [cls(k, ns)] : [])) : []),
+    ...(sky.length ? [
+      '',
+      '# skyline: every letter takes a height state from the (already substituted) letter before it',
+      'lookup SKYLINE {', ...chain, ...start, '} SKYLINE;',
+      '',
+      'feature calt {', '  lookup SKYLINE;', '} calt;',
+    ] : []),
+    ...(joins.length ? [
+      '',
+      '# encadenado: neighbours share one stem (or an arm runs into the next stem)',
+      'feature ss01 {',
+      '  featureNames { name "Encadenado"; };',
+      ...joins.map(([l, r, by]) => `  pos @${l} @${r} ${-by};`),
+      '} ss01;',
+    ] : []),
   ].join('\n')
 }
 

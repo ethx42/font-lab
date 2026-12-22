@@ -42,4 +42,8 @@ export type GlyphDef = {
 }
 
 /** Every code point a glyph (or its def) answers to: its own plus the aliases. */
+/** Whether the font holds a glyph: on an empty canvas most of a library is missing, and feature code may only name what is there. */
+export type Has = (name: string) => boolean
+export const all: Has = () => true
+
 export const glyphCodepoints = (g: { unicode: number | null; alts?: number[] }): number[] => [...(g.unicode === null ? [] : [g.unicode]), ...(g.alts ?? [])]

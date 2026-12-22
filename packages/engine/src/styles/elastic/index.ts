@@ -2,7 +2,7 @@ import { bounds, mapContour } from '../../geometry'
 import { expandStroke, type Pen } from '../../stroke'
 import type { Glyph } from '../../build'
 import type { Ctx } from '../../params'
-import type { Drawn, GlyphCategory, GlyphDef, Side } from '../../glyphs/types'
+import type { Drawn, GlyphCategory, GlyphDef, Has, Side } from '../../glyphs/types'
 import { type FontIR, type IRMaster, glyphToIR } from '../../ir'
 import { type CubiertaParams, type Location, CUBIERTA_AXES, CUBIERTA_DEFAULTS, atLocation, fromCtx } from './params'
 import { type Out, type SB, bearing, frame } from './kit'
@@ -155,4 +155,4 @@ export const ELASTIC_GLYPHS: GlyphDef[] = CUBIERTA_DEFS.map((d) => ({
 }))
 
 /** calt + ss01 for a project using the elastic library (paste into features.extra). */
-export const elasticFeatures = (c: Ctx) => cubiertaFea(joinValues(fromCtx(c)))
+export const elasticFeatures = (c: Ctx, has?: Has) => cubiertaFea(joinValues(fromCtx(c)), has)

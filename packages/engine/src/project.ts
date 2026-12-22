@@ -352,7 +352,7 @@ export const projectToIR = (p: Project): FontIR => {
   const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
-  const defs = defsOf(p)
+  const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p)
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
@@ -373,7 +373,7 @@ export const projectToIR = (p: Project): FontIR => {
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params)) : '', p.library === 'fractura' ? fracturaFea() : '', p.library === 'organic' ? organicFea() : '', figureFea(defs), p.extra?.length ? ownFea(defs.map((d) => d.name)) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params), has) : '', p.library === 'fractura' ? fracturaFea(has) : '', p.library === 'organic' ? organicFea(has) : '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: p.axes,
     instances: p.instances.map((i) => ({ name: i.name, location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {
