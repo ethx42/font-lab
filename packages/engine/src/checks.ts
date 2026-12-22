@@ -115,7 +115,7 @@ export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
     return sigs.some((s) => s !== sigs[0])
   })
   if (bad.length)
-    out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa deltas y nudges del glifo; la topología debe ser idéntica en todos los masters.' })
+    out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.' })
   return out
 }
 
