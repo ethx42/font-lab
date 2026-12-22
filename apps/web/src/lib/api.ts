@@ -203,8 +203,8 @@ const EVENT_NAMES = [
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 
-/** SSE: listens to named events and to plain `message` events carrying `{type, ...}`. */
-export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
+/** One SSE connection: named events and plain `message` events carrying `{type, ...}`. */
+const openEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
   let es: EventSource | null = null
   let closed = false
   let retry: ReturnType<typeof setTimeout> | undefined
@@ -236,5 +236,42 @@ export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open:
     closed = true
     clearTimeout(retry)
     es?.close()
+  }
+}
+
+type Shared = { event: ServerEvent } | { open: boolean } | { ask: true }
+
+/**
+ * Server events with one connection for all the tabs of this browser: over HTTP/1.1 it allows six per server, and each tab
+ * used to hold one for good, so a few open tabs left none for renders. The tab that holds the lock listens and passes on
+ * what it hears; when it closes, the next one takes over (and its `onState(true)` makes it catch up, as on a reconnection).
+ */
+export const connectEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
+  if (!('locks' in navigator) || !('BroadcastChannel' in globalThis)) return openEvents(onEvent, onState)
+  const name = `fontlab-events ${BASE}`, channel = new BroadcastChannel(name), left = new AbortController()
+  let leading = false, live = false
+  const state = (open: boolean) => {
+    live = open
+    channel.postMessage({ open } satisfies Shared)
+    onState(open)
+  }
+  channel.onmessage = ({ data }: MessageEvent<Shared>) => {
+    if ('ask' in data) return void (leading && channel.postMessage({ open: live } satisfies Shared))
+    if (leading) return
+    if ('event' in data) onEvent(data.event)
+    else onState(data.open)
+  }
+  channel.postMessage({ ask: true } satisfies Shared)
+  navigator.locks
+    .request(name, { signal: left.signal }, () => new Promise<void>((release) => {
+      if (left.signal.aborted) return release()
+      leading = true
+      const close = openEvents((event) => (channel.postMessage({ event } satisfies Shared), onEvent(event)), state)
+      left.signal.addEventListener('abort', () => (close(), release()), { once: true })
+    }))
+    .catch(() => {})
+  return () => {
+    left.abort()
+    channel.close()
   }
 }
