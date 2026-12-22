@@ -104,7 +104,8 @@ export const projectProblem = (p: Project): string | null => {
   const library = glyphDefs(p.charset, p.library), own = new Set(library.map((d) => d.name)), taken = new Map(library.flatMap((d) => glyphCodepoints(d).map((u) => [u, d.name] as const)))
   return first(p.extra, (o) => {
     if (!OWN_NAME.test(o.name)) return `own glyph "${o.name.slice(0, 40)}": use a name like a.ss01, f_i or a.sc`
-    if (o.unicode === undefined || own.has(o.name)) return null
+    if (own.has(o.name)) return `own glyph "${o.name}" is already in this typeface: draw that one, or give yours another name`
+    if (o.unicode === undefined) return null
     if (taken.has(o.unicode)) return `own glyph "${o.name}": "${String.fromCodePoint(o.unicode)}" already belongs to "${taken.get(o.unicode)}"`
     taken.set(o.unicode, o.name)
     return null

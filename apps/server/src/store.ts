@@ -4,7 +4,7 @@ import { newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
-import { applyPatch, type Proposal, type ProposalPatch } from './patch'
+import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { trashOf } from './trash'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
@@ -171,10 +171,19 @@ export const createStore = (root: string, bus?: Bus) => {
   }
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
-  const applyProposalPatch = (id: string, patch: ProposalPatch, meta: SaveMeta) =>
-    patch.restore !== undefined
-      ? snapshot(id, patch.restore).then((s) => update(id, () => s.project, meta))
-      : update(id, (p) => applyPatch(p, patch), meta)
+  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, check?: (from: Project, to: Project) => void) => {
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
+    return update(id, (p) => {
+      const next = back ?? applyPatch(p, patch)
+      check?.(p, next)
+      return next
+    }, meta)
+  }
+  /** The same without the designer (auto mode): null, and nothing written, when it would change what is drawn. Told on the very project it applies to. */
+  const applyUndrawn = (id: string, patch: ProposalPatch, meta: SaveMeta): Promise<Project | null> => {
+    const drawn = new Error('changes what is drawn')
+    return applyProposalPatch(id, patch, meta, (from, to) => { if (redraws(from, to)) throw drawn }).catch((e) => { if (e === drawn) return null; throw e })
+  }
 
   const resolve = async (pid: string, status: 'accepted' | 'rejected') => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
     const prop = await proposalById(pid)
@@ -194,7 +203,7 @@ export const createStore = (root: string, bus?: Bus) => {
     return { proposal: resolved, project }
   }))
 
-  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyProposalPatch, resolve, dir, using, remove, recover, trashed: trash.list }
+  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, trashed: trash.list }
 }
 
 export type Store = ReturnType<typeof createStore>
