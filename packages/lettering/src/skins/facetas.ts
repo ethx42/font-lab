@@ -1,5 +1,5 @@
 /** Facetas: the letter cut with a knife. Every curve becomes three straight cuts and every sharp end loses its corner; the points stay the same on every weight. */
-import { type Contour, type Pt, type Seg, contoursOf, flatten, registerSkin } from '@lab/engine'
+import { type Contour, type Pt, type Seg, contoursOf, flatten, isItalic, registerSkin } from '@lab/engine'
 import { pointInPoly } from '../geom'
 import { stream } from '../rng'
 
@@ -13,6 +13,7 @@ registerSkin('facetas', {
   note: 'Tallada a cuchillo: las curvas son cortes rectos y las puntas pierden la esquina. Funciona con eje variable.',
   on: 'contours',
   seeded: 'pulso',
+  caution: (p) => (isItalic(p) ? 'En cursiva la a y la g quedan duras.' : undefined),
   knobs: {
     filo: { label: 'Filo', min: 0.2, max: 1.4, default: 0.75, step: 0.05, hint: 'bajo = un solo corte en rombo; 0.75 = octógono; alto = casi cuadrada' },
     bisel: { label: 'Bisel', min: 0, max: 0.5, default: 0, step: 0.02, hint: 'cuánta esquina pierden las puntas, en proporción al asta' },

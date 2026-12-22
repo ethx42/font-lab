@@ -85,7 +85,12 @@ test('an italic is born with the skin of its upright, and a skin that breaks the
   await lab.store.create('Vestida', 'vestida', (id, name) => ({ ...STARTS.find((s) => s.id === 'didona')!.make(id, name), skin }))
   const italic: Project = (await call('POST', '/api/projects/vestida/italic', {})).body
   expect(italic.skin).toEqual(skin)
+  // the dashboard learns from the event whether the other half still has a variable font
+  const told: unknown[] = [], off = lab.bus.subscribe((e) => { if (e.event === 'project:updated') told.push((e.data as { fixed: boolean }).fixed) })
   await call('PUT', `/api/projects/${italic.id}`, { project: { ...italic, skin: { id: 'facetas', seed: 1, knobs: {} } } })
+  await call('PUT', '/api/projects/vestida', { project: await lab.store.get('vestida') })
+  off()
+  expect(told).toEqual([false, true])
   const listed = (await call('GET', '/api/projects')).body as { id: string; fixed?: boolean }[]
   expect(['vestida', italic.id].map((id) => listed.find((p) => p.id === id)!.fixed)).toEqual([true, undefined])
 

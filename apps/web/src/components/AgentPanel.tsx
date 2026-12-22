@@ -141,7 +141,8 @@ export const AgentPanel = () => {
         if (st?.roles?.length) setRoles(st.roles)
       })
   }, [server, open])
-  useEffect(() => logEnd.current?.scrollIntoView({ block: 'nearest' }), [log.length])
+  // in braces: scrolling in recent Chrome returns a promise, which React would call as a cleanup
+  useEffect(() => { logEnd.current?.scrollIntoView({ block: 'nearest' }) }, [log.length])
 
   if (!open)
     return (

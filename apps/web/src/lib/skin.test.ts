@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, describe, expect, test } from 'bun:test'
-import { newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, kernFor, skinList, type GlyphEdit, type Project } from '@lab/engine'
+import { italicOf, newProject, outlineOf, paramsAt, retouchBase, buildMaster, defaultMaster, kernFor, skinList, type GlyphEdit, type Project } from '@lab/engine'
+import { STARTS } from '@lab/lettering'
 import { bareOf, dresser, fontAt, only, warmKey, makeFont } from './engine'
 import { diffProjects, normalizeProposal, proposedProject } from './proposals'
 import { canReroll, costs, filesOf, hiddenRetouches, putOn, reroll, sampleOf, takeOff, turnKnob } from './skin'
@@ -76,6 +77,9 @@ describe('putting it on, tuning it and taking it off', () => {
     expect(costs(p, 'hueso').join(' ')).toMatch(/Sin fuente variable.*Regular.*Ahora mismo: a\./)
     expect(costs(p, 'espinas').join(' ')).not.toContain('variable')
     expect(costs(p, 'facetas')).toEqual([])
+    expect(costs(base, 'hueso')[0]).toBe('Con estas letras, en Bold casi cierra los blancos de a, e y g.')
+    const roman = STARTS.find((s) => s.id === 'romana')!.make('r', 'R')
+    expect([costs(roman, 'hueso')[0], costs(roman, 'cortes')[0], costs(italicOf(roman), 'cortes')[0]]).toEqual([expect.stringContaining('iguala gruesos y finos, y en Bold'), expect.stringContaining('Sin fuente variable'), expect.stringContaining('astillas')])
     expect(hiddenRetouches(put(base, 'o', { drawing: outlineOf(base, 'o') }), 'hueso')).toEqual([])
     expect([filesOf(p), filesOf(wear(p, 'espinas')), !!filesOf(wear(p, 'eco'))]).toEqual([null, null, true])
     const italic = { half: 'italic' as const, id: 'x' }

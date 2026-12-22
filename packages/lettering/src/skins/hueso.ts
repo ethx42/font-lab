@@ -1,5 +1,5 @@
 /** Hueso: Osario's pierced beams, horns and needles on the skeleton of any family. */
-import { type Box, bounds, contourArea, registerSkin } from '@lab/engine'
+import { type Box, bounds, contourArea, masterParams, registerSkin } from '@lab/engine'
 import { bone } from '../osario/draw'
 import { letterOf } from './names'
 import { spinesOf } from './spine'
@@ -12,6 +12,11 @@ registerSkin('hueso', {
   note: 'El hueso calado de Osario sobre el esqueleto de tu letra: vigas con celdas, cuernos y agujas. Solo para verse grande: en texto pequeño el calado se empasta. Una fuente por peso.',
   on: 'strokes',
   static: true,
+  caution: (p) => {
+    const heavy = p.masters.filter((m) => masterParams(m).weight > 110).map((m) => m.name), flat = p.masters.some((m) => masterParams(m).contrast > 0.4)
+    const why = [flat && 'iguala gruesos y finos', heavy.length && `en ${heavy.join(' y ')} casi cierra los blancos de a, e y g`].filter(Boolean)
+    return why.length ? `Con estas letras, ${why.join(', y ')}.` : undefined
+  },
   seeded: true,
   knobs: {
     calado: knob('Calado', 0.7, 'cuánto se vacía el hueso por dentro'),

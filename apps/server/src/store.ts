@@ -63,7 +63,7 @@ export const createStore = (root: string, bus?: Bus) => {
     await json(join(dir(p.id), 'history', `${p.rev}.json`), { ...entry, project: p })
     await appendFile(join(dir(p.id), 'history', 'index.jsonl'), JSON.stringify(entry) + '\n')
     await json(projectFile(p.id), p)
-    bus?.emit('project:updated', { id: p.id, rev: p.rev, author: meta.author, message: meta.message })
+    bus?.emit('project:updated', { id: p.id, rev: p.rev, fixed: isStatic(p), author: meta.author, message: meta.message })
     return p
   }
 

@@ -1,5 +1,5 @@
 /** Cortes: the letter sliced by parallel cuts at the same heights in the whole alphabet, with every other slice slid along the cut. */
-import { type Contour, type Pt, TooComplex, bounds, contourArea, contoursOf, mapContour, registerSkin } from '@lab/engine'
+import { type Contour, type Pt, TooComplex, bounds, contourArea, contoursOf, mapContour, isItalic, registerSkin } from '@lab/engine'
 import { stream } from '../rng'
 import { split } from './slice'
 
@@ -12,6 +12,7 @@ registerSkin('cortes', {
   on: 'contours',
   static: true,
   seeded: 'azar',
+  caution: (p) => (isItalic(p) ? 'En cursiva los cortes caen casi a lo largo del trazo: trocean la letra y dejan astillas en la g.' : undefined),
   knobs: {
     cortes: { label: 'Cortes', min: 1, max: 9, default: 2, step: 1, hint: 'cuántos cruzan la altura de la letra' },
     angulo: { label: 'Ángulo', min: -50, max: 50, default: 18, step: 1, hint: 'inclinación de los cortes en grados' },

@@ -3,6 +3,7 @@ import { type Placed } from './build'
 import { contoursOf } from './drawing'
 import type { Ctx } from './params'
 import type { Drawn, GlyphDef } from './glyphs/types'
+import type { Project } from './project'
 
 /** What a project keeps of a skin: which one, its seed and the knobs moved from their defaults. Never its geometry. */
 export type Skin = { id: string; seed: number; knobs: Record<string, number> }
@@ -24,6 +25,8 @@ export type SkinDef = {
   /** another seed gives another drawing: always, or only while this knob is above its minimum */
   seeded?: true | string
   knobs: Record<string, SkinKnob>
+  /** where it draws poorly on this typeface, in one sentence; nothing when it suits it */
+  caution?: (p: Project) => string | undefined
   /** A skin that keeps its structure across weights takes every decision on `home`, and only measures on `drawn`. Knobs come complete and in range. */
   dress: (drawn: Drawn, ctx: Ctx, glyph: string, skin: Skin, home: () => Home) => Dressed
 }

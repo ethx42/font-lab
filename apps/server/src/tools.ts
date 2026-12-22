@@ -272,12 +272,13 @@ const impl: Impl = {
   set_meta: (ctx, { meta, title, rationale }) => commit(ctx, title ?? `Meta: ${describeChange(meta)}`, rationale, { meta }),
 
   list_skins: async ({ lab, projectId }) => {
-    const data = { worn: (await lab.store.get(projectId)).skin ?? null, skins: engine.skinList() }
+    const p = await lab.store.get(projectId), data = { worn: p.skin ?? null, skins: engine.skinList().map((s) => ({ ...s, caution: engine.skinDef(s.id).caution?.(p) })) }
     return { text: compact(data), data }
   },
 
   set_skin: async (ctx, { id, seed, knobs = {}, title, rationale }) => {
     const p = await ctx.lab.store.get(ctx.projectId), def = engine.skinList().find((s) => s.id === id)
+    if (id === null && !p.skin) throw badRequest('the project wears no skin: there is nothing to take off')
     if (id === null) return commit(ctx, title ?? 'Quitar la piel', rationale, { skin: null })
     if (!def) throw badRequest(`unknown skin "${id}" (have: ${engine.skinList().map((s) => s.id).join(', ')})`)
     const strange = Object.keys(knobs).filter((k) => !def.knobs[k])
@@ -286,6 +287,8 @@ const impl: Impl = {
     const skin = { id, seed: seed ?? had.seed, knobs: Object.fromEntries(Object.keys(asked).filter((k) => k in full).map((k) => [k, full[k]])) }
     const res = await commit(ctx, title ?? `Piel: ${def.label}`, rationale, { skin })
     const notes = [
+      ...Object.keys(knobs).filter((k) => knobs[k] !== full[k]).map((k) => `${k} was ${knobs[k]}, out of range: it stays at ${full[k]} (${def.knobs[k].min} to ${def.knobs[k].max}).`),
+      engine.skinDef(id).caution?.(p) ?? '',
       def.static && p.masters.length > 1 && p.axes.length ? `"${id}" is static: the release makes one font per master (${p.masters.map((m) => m.name).join(', ')}) and no variable font.` : '',
       def.on === 'strokes' && Object.values(p.glyphEdits).some((e) => e.retouch) ? `"${id}" grows from the skeleton: point retouches do not show under it.` : '',
     ].filter(Boolean)

@@ -23,6 +23,7 @@ export const hiddenRetouches = (p: Project, id: string) =>
 export const costs = (p: Project, id: string): string[] => {
   const names = hiddenRetouches(p, id), weights = p.masters.map((m) => m.name)
   return [
+    skinDef(id).caution?.(p) ?? '',
     skinDef(id).static && weights.length > 1 ? `Sin fuente variable: sale una fuente por peso (${list(weights)}).` : '',
     skinDef(id).on === 'strokes' ? `Crece del esqueleto, así que los puntos que muevas a mano no se ven con ella${names.length ? `. Ahora mismo: ${list(names)}` : ''}.` : '',
   ].filter(Boolean)

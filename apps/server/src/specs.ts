@@ -166,7 +166,7 @@ export const TOOL_SPECS = {
     mutating: true,
   },
   list_skins: {
-    description: 'Skins: finishes that dress every letter of the project, whatever its skeleton (knobs, own skeletons, outlines). Id, what each does, its knobs with range and default, and whether it is static (one font per master, no variable axis). Also the one the project wears.',
+    description: 'Skins: finishes that dress every letter of the project, whatever its skeleton (knobs, own skeletons, outlines). Id, what each does, its knobs with range and default, and whether it is static (one font per master, no variable axis), and a caution where it draws poorly on this typeface. Also the one the project wears.',
     input: z.object({}),
     mutating: false,
   },
