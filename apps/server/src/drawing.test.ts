@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { projectToIR, buildMaster, newProject, outlineOf, retouchBase, type GlyphEdit, type Outline, type Project } from '@lab/engine'
+import { projectToIR, buildMaster, missingChars, newProject, outlineOf, retouchBase, type GlyphEdit, type Outline, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 import { createApp } from './app'
 import { createLab } from './lab'
@@ -256,6 +256,48 @@ describe('empty canvas', () => {
     expect([r.status, r.data.missing.includes('b'), r.data.missing.includes('a')]).toEqual([200, true, false])
     expect(r.data.files.some((f: { name: string }) => f.name.includes('wght'))).toBe(true)
   }, 60_000)
+})
+
+describe('completing the alphabet', () => {
+  const canvas = (id: string, names: string, over: Partial<Project['masters'][number]['params']> = {}) => lab.store.create(id, id, (i, f) => { const p = newProject(i, f), src = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...over } })) }; return { ...p, blank: { kept: [] }, glyphEdits: Object.fromEntries([...names].map((n) => { const o = outlineOf(src, n); return [n, { lsb: 2, drawing: { ...o, masters: Object.fromEntries(Object.entries(o.masters).map(([k, l]) => [k, { d: l.d, adv: l.adv, spacing: 1 }])) } }] })) } })
+  test('always proposals, one per group, sound in any order, the drawn letters untouched', async () => {
+    const ends: Project[] = []
+    for (const [id, back] of [['completa', false], ['al-reves', true]] as const) {
+      const p = await canvas(id, 'noHO', { slant: 8, spacing: 1.15, width: 1.1 }), r = await tool('complete_alphabet', {}, id, 'auto')
+      expect([r.status, r.images!.length, (await get(id)).rev]).toEqual([200, 1, p.rev])
+      expect(r.data.proposals.map((x: { group: string }) => x.group)).toEqual(['perillas', 'minusculas', 'mayusculas'])
+      expect(r.data.letters.find((l: { name: string }) => l.name === 'm')).toEqual({ name: 'm', how: 'partes', from: ['n'], why: expect.any(String) })
+      expect(JSON.stringify(r.data)).not.toContain('"d":')
+      const open = r.data.proposals.map((x: { id: string }) => x.id)
+      for (const pid of back ? open.reverse() : open) expect((await accept(pid)).status).toBe(200)
+      const q = await get(id)
+      for (const n of 'noHO') for (const k of [0, 1, 2]) expect([n, Math.abs(drawn(q, n, k).advance - drawn(p, n, k).advance) <= 1, q.glyphEdits[n].lsb]).toEqual([n, true, 2])
+      expect((await put(q)).status).toBe(200)
+      ends.push(q)
+    }
+    for (const n of 'noHOmbdEaRs') for (const k of [0, 1, 2]) expect(Math.abs(drawn(ends[0], n, k).advance - drawn(ends[1], n, k).advance)).toBeLessThanOrEqual(1)
+    expect(missingIn(ends[0], 'Hamburgefonstiv 0123 ¿ñ? é')).toEqual([])
+    expect([missingChars(ends[0]), missingChars(await get('completa')).length]).toEqual([[], 0])
+    expect((await tool('complete_alphabet', { dryRun: true }, 'completa')).status).toBe(200)
+  }, 60_000)
+  test('a letter drawn after the proposal is not drawn over', async () => {
+    await canvas('luego', 'noHO')
+    const r = await tool('complete_alphabet', { letters: ['m', 'h', '1'] }, 'luego')
+    expect(r.data.proposals.map((x: { group: string; letters: string[] }) => [x.group, x.letters])).toEqual([['perillas', ['one']], ['minusculas', ['h', 'm']]])
+    const p = await get('luego'), mine = outlineOf(newProject('x', 'X'), 'w')
+    await put({ ...p, glyphEdits: { ...p.glyphEdits, m: { drawing: mine } } })
+    const { project } = await accept(r.data.proposals[1].id)
+    expect([project.glyphEdits.m.drawing, project.glyphEdits.h.drawing?.kind]).toEqual([mine, 'outline'])
+  }, 30_000)
+  test('it says what to draw first, and what is missing for more', async () => {
+    await canvas('nada', '')
+    expect((await tool('complete_alphabet', {}, 'nada'))).toMatchObject({ status: 400, error: expect.stringContaining('Dibuja primero n, o, H y O') })
+    await canvas('una-n', 'n')
+    const r = await tool('complete_alphabet', { dryRun: true }, 'una-n')
+    expect([r.text.includes('Faltan letras clave: o H O'), r.data.proposals, (await proposals('una-n')).length]).toEqual([true, [], 0])
+    expect((await tool('complete_alphabet', { letters: ['漢'] }, 'una-n')).status).toBe(400)
+    expect((await tool('complete_alphabet', { dryRun: true }, 'una-n', 'propose', createApp(lab, { readOnly: true }))).status).toBe(403)
+  }, 30_000)
 })
 
 test('experimental and display starting points say what they are for, and draw the same font', async () => {

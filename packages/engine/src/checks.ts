@@ -6,7 +6,7 @@ import { kernGroups, type KernPair } from './kerning'
 import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
 import { OWN_NAME } from './own-glyphs'
-import { type Master, type Project, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
+import { type Master, type Project, allDefs, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -51,10 +51,11 @@ export const isEmptyDrawing = (p: Project, name: string) => {
   const dr = p.glyphEdits[name]?.drawing
   return dr?.kind === 'outline' && Object.values(dr.masters).every((l) => !l.d.trim())
 }
-/** Characters of the project's set that the font does not have yet. */
+/** Characters the family could have, as any other of its library, and does not have yet. */
 export const missingChars = (p: Project): string[] => {
+  const could = new Set(allDefs(p).flatMap(glyphCodepoints))
   const drawn = new Set(defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).flatMap(glyphCodepoints))
-  return targetOf(p).filter((u) => !drawn.has(u)).map((u) => String.fromCodePoint(u))
+  return targetOf(p).filter((u) => could.has(u) && !drawn.has(u)).map((u) => String.fromCodePoint(u))
 }
 
 export const checkCoverage = (p: Project, built: BuiltMaster[]): Check[] => {

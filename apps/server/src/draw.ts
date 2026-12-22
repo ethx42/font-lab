@@ -1,7 +1,7 @@
 import {
-  allDefs, buildMaster, contourArea, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
-  type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
+  type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
 import { badRequest } from './errors'
 import { applyPatch, type ProposalPatch } from './patch'
@@ -207,4 +207,60 @@ export const proof = async (p: Project, patch: ProposalPatch, name: string) => {
     ? [`Marked on the proof (${lint.length}):`, ...lint.slice(0, MARKED).map((l) => `- ${l.severity === 'error' ? 'ERROR ' : ''}${l.id}${l.contour === undefined ? '' : ` ${l.contour}/${l.seg}`}${all(l.masters)}: ${l.detail}`), ...(lint.length > MARKED ? [`… and ${lint.length - MARKED} more`] : [])]
     : [next.glyphEdits[name]?.drawing?.kind === 'strokes' ? 'Nothing marked on stems, overshoot or height. The points of a skeleton are not checked: judge its joins and curves on the image.' : 'Nothing marked on the proof: no kinks, missing extremes, crossings, stray stems or overshoot.']
   return { image, lint, text: lines.join('\n') }
+}
+
+// ---- completing the alphabet -------------------------------------------------------------
+
+const KEYS = ['n', 'o', 'H', 'O'], SHOWN: GlyphCategory[] = ['lower', 'upper', 'figure']
+const INKS = { dibujada: '#1452cc', partes: '#111', perillas: '#9a9a9a' }
+
+/** Every letter and figure on every master, painted by where it comes from. */
+const completionSheet = (p: Project, next: Project, c: Completion) => {
+  const from = new Map(c.letters.map((l) => [l.name, l.how])), drawn = new Set(drawnNames(p)), S = 0.085, W = 1560, LINE = 112
+  const sets = SHOWN.map((k) => allDefs(next).filter((d) => d.category === k && !d.base).map((d) => d.name)), out: string[] = []
+  let y = 34, x = 16
+  const label = (s: string, at: number, fill: string) => `<text x="${at}" y="24" font-size="14" fill="${fill}">${s}</text>`
+  const legend = [label('azul: dibujada', 16, INKS.dibujada), label('negro: hecha con partes', 130, INKS.partes), label('gris: de las perillas', 310, '#777')]
+  for (const m of next.masters) {
+    y += 22
+    out.push(`<text x="16" y="${y}" font-size="13" fill="#888">${m.name.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}</text>`)
+    y -= 18
+    for (const names of sets) {
+      const glyphs = new Map(buildMaster(next, m, new Set(names)).map((g) => [g.name, g]))
+      x = 16
+      y += LINE
+      for (const n of names) {
+        const g = glyphs.get(n)
+        if (!g?.contours.length) continue
+        if (x + g.advance * S > W - 16) (x = 16), (y += LINE)
+        out.push(`<path transform="matrix(${S} 0 0 ${-S} ${x.toFixed(1)} ${y})" fill="${drawn.has(n) ? INKS.dibujada : INKS[from.get(n) ?? 'perillas']}" d="${contoursToSvgPath(g.contours)}"/>`)
+        x += g.advance * S + 6
+      }
+    }
+    y += 30
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.min(4000, y + 10)}" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#fff"/>${legend.join('')}${out.join('')}</svg>`
+}
+
+/** Reads what is asked for: glyph names, or characters. */
+const lettersAsked = (p: Project, c: Completion, asked?: string[]): string[] => {
+  if (!asked) return c.letters.map((l) => l.name)
+  const defs = allDefs(p), names = asked.map((a) => defs.find((d) => d.name === a)?.name ?? defs.find((d) => glyphCodepoints(d).some((u) => String.fromCodePoint(u) === a))?.name ?? null), lost = asked.filter((_, i) => !names[i])
+  if (lost.length) throw badRequest(`not in this typeface: ${lost.join(' ')}`)
+  return [...new Set(names as string[])]
+}
+
+export const completeAlphabet = async (p: Project, asked: string[] | undefined, run: (p: Project) => Promise<Completion>): Promise<{ groups: CompletionGroup[]; letters: Omit<Completion['letters'][number], 'drawing'>[]; text: string; image: Uint8Array }> => {
+  const drawn = drawnNames(p), lacking = KEYS.filter((k) => !drawn.includes(k))
+  if (!drawn.length) throw badRequest('Todavía no hay letras dibujadas de las que partir. Dibuja primero n, o, H y O (con la n y la o ya salen muchas minúsculas).')
+  const c = await run(p), names = lettersAsked(p, c, asked), groups = completionPatches(p, c, names), wanted = new Set(names), letters = c.letters.filter((l) => wanted.has(l.name)).map(({ drawing: _, ...l }) => l)
+  const next = groups.reduce((q, g) => applyPatch(q, g.patch), p), made = letters.filter((l) => l.how === 'partes'), rest = letters.filter((l) => l.how === 'perillas'), reasons = [...new Set(rest.map((l) => l.why))], left = names.filter((n) => drawn.includes(n))
+  const text = [
+    lacking.length ? `Faltan letras clave: ${lacking.join(' ')}. Lo que sale de ellas queda en las perillas; dibújalas y repite para que siga su trazo.` : '',
+    left.length && asked ? `Already drawn, left alone: ${left.join(' ')}.` : '',
+    made.length ? `From parts (${made.length}): ${made.map((l) => `${l.name} (${l.from.join('+')}: ${l.why})`).join('; ')}.` : 'From parts: none.',
+    ...reasons.map((why) => { const ls = rest.filter((l) => l.why === why); return `From the knobs (${ls.length}), ${why}: ${ls.map((l) => l.name).join(' ')}.` }),
+    `How far the fitted knobs are from each drawn letter, in units: ${Object.entries(c.fit.error).map(([n, e]) => `${n} ${e}`).join(', ')}.`,
+  ].filter(Boolean).join('\n')
+  return { groups, letters, text, image: await svgPng(completionSheet(p, next, c)) }
 }

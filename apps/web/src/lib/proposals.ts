@@ -46,8 +46,8 @@ const applyParams = (p: Project, target: string, params: Partial<Params>): Proje
   masters: p.masters.map((m) => (target === 'all' || target === '*' || m.id === target ? { ...m, params: { ...m.params, ...params } } : m)),
 })
 
-const applyPatch = (p: Project, patch: Patch): Project => {
-  let out = patchLetters(p, patch)
+export const applyPatch = (p: Project, patch: Patch): Project => {
+  let out = p
   if (patch.params) {
     out = isParamsLike(patch.params)
       ? applyParams(out, 'all', patch.params as Partial<Params>)
@@ -56,6 +56,7 @@ const applyPatch = (p: Project, patch: Patch): Project => {
   for (const m of patch.masters ?? []) if (m.params) out = applyParams(out, m.id, m.params)
   const shared = Object.fromEntries((patch.masters ?? []).flatMap((m) => Object.entries(m.params ?? {}).filter(([k]) => PARAM_SPECS.find((x) => x.key === k)?.options)))
   if (Object.keys(shared).length) out = applyParams(out, 'all', shared as Partial<Params>)
+  out = patchLetters(p, patch, out.masters)
   if (patch.kerning) {
     const manual = { ...out.kerning.manual }
     for (const [pair, v] of Object.entries(patch.kerning.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]

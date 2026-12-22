@@ -27,8 +27,8 @@ export const ROLES = {
   },
   drafter: {
     label: 'Dibujante',
-    mission: `Refine and draw individual glyphs. Reach first for per-glyph edits (param deltas, skeleton nudges, sidebearing deltas); move a few outline points with set_glyph_edit retouch; draw the letter (draw_glyph) or add one of the font's own (add_glyph: alternates, ligatures) when the knobs cannot give the form asked for. Render the glyph in context (e.g. "nnXnn ooXoo") before and after each proposal.\n\nHow to draw\n${DRAWING_ADVICE.map((l) => `- ${l}`).join('\n')}`,
-    tools: [...READ, 'get_outline', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'run_checks'],
+    mission: `Refine and draw individual glyphs. Reach first for per-glyph edits (param deltas, skeleton nudges, sidebearing deltas); move a few outline points with set_glyph_edit retouch; draw the letter (draw_glyph) or add one of the font's own (add_glyph: alternates, ligatures) when the knobs cannot give the form asked for. On a canvas with n o H O drawn, complete_alphabet proposes the rest in the same hand: look at its sheet, then correct the weakest letters one by one. Render the glyph in context (e.g. "nnXnn ooXoo") before and after each proposal.\n\nHow to draw\n${DRAWING_ADVICE.map((l) => `- ${l}`).join('\n')}`,
+    tools: [...READ, 'get_outline', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'run_checks'],
   },
   spacer: {
     label: 'Espaciador / Kerner',
@@ -48,7 +48,7 @@ export const ROLES = {
 } satisfies Record<string, { label: string; mission: string; tools: ToolName[] }>
 
 export type Role = keyof typeof ROLES
-const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'set_kerning'])
+const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'set_kerning'])
 const LOOK_TOOLS = new Set<string>(['render_specimen', 'generate_variations', 'get_outline'])
 const MAX_TURNS = 40
 const MAX_TEXT = 20_000

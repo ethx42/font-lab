@@ -28,7 +28,7 @@ Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun test packa
 
 ## Use with your agent harness
 
-The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 19 lab tools, the 6 lettering tools (`list_lettering`, `list_commissions`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`) plus `list_projects`, `use_project`, `list_starts` and `create_project`, so you switch or start projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
+The `font-lab` MCP server (`apps/mcp`) is a thin client of the lab's HTTP API. It exposes the 20 lab tools, the 6 lettering tools (`list_lettering`, `list_commissions`, `compose_lettering`, `reroll_letter`, `render_lettering`, `export_lettering`) plus `list_projects`, `use_project`, `list_starts` and `create_project`, so you switch or start projects by asking instead of editing files. Every tool also takes an optional `project`. The server resolves its own paths, so it runs from any working directory. It finds the API through `FONTLAB_URL` (generated and committed entries set it), or through `PORT` in the repo's `.env`.
 
 The committed project configs use `bun` and a path relative to the repo, so open the harness at the repo root. If your editor can't find `bun` (GUI apps often lack `~/.bun/bin` on their PATH), use `bun run mcp:config <harness> --write`. It installs the entry in your user config with absolute paths, keeps the other servers, and saves a `.bak` of the old file. Without `--write`, the command prints the snippet to stdout. The options are `--project <id>`, `--mode propose|auto` and `--url <api>` (a non-loopback one also needs `--allow-remote`).
 
@@ -146,12 +146,12 @@ The roles are the stages of a type foundry. Each one reads the project and looks
 |---|---|---|---|
 | Art director (`art-director`) | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and control glyphs |
 | Explorer (`explorer`) | Variants around the current direction | `generate_variations`, `propose_params` | picks or crosses |
-| Drafter (`drafter`) | Per-glyph optical corrections, and drawings when the knobs cannot give the form | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `run_checks` | final corrections, every drawing |
+| Drafter (`drafter`) | Per-glyph optical corrections, and drawings when the knobs cannot give the form | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer/kerner (`spacer`) | Sidebearings and moderate manual kerning | `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer (`engineer`) | Metadata, OpenType features, release | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor (`qa`) | OTS + Font Bakery, reports FAILs first, never changes the design | `run_checks`, `build_release`, `run_qa` | decides the release |
 
-Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `get_outline`, `draw_glyph`, `add_glyph`, `set_glyph_edit`, `solve_spacing`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
+Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations`, `get_outline`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `set_glyph_edit`, `solve_spacing`, `set_kerning`, `set_meta`, `set_features`, `render_specimen`, `run_checks`, `build_release`, `run_qa`, `list_history`, `list_proposals`, `restore`. MCP only: `list_projects`, `use_project`, `list_starts`, `create_project`. Shape, spacing and kerning proposals are refused until the agent has looked at a render. Everything lands in the history with its author (`designer` or `agent:<role>`) and can be restored.
 
 ## Release QA and compatibility criteria
 

@@ -11,7 +11,7 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 
 ## Hard rules
 
-- **Draw only as a proposal.** Glyphs come from a parametric engine (skeletons, stroke expansion, per-master params), and the designer may retouch or draw any letter; the drawing is stored in the font. You may draw too, with `draw_glyph`, `add_glyph` and the `retouch` of `set_glyph_edit`: these always create a proposal, even in `auto` mode. Try the knobs and the per-glyph deltas first, and never redraw a letter the designer drew unless they ask. Everything else goes through the tools as well: don't write glyph files by hand and don't edit `projects/*/project.json`, because the server owns revisions and history. Lettering pieces never store geometry.
+- **Draw only as a proposal.** Glyphs come from a parametric engine (skeletons, stroke expansion, per-master params), and the designer may retouch or draw any letter; the drawing is stored in the font. You may draw too, with `draw_glyph`, `add_glyph`, `complete_alphabet` and the `retouch` of `set_glyph_edit`: these always create a proposal, even in `auto` mode. Try the knobs and the per-glyph deltas first, and never redraw a letter the designer drew unless they ask. Everything else goes through the tools as well: don't write glyph files by hand and don't edit `projects/*/project.json`, because the server owns revisions and history. Lettering pieces never store geometry.
 - **Propose, don't overwrite.** Mutating tools create proposals in the default `propose` mode, and the designer accepts or rejects them in the dashboard. Don't switch to `auto` mode, and don't accept or reject proposals unless the designer explicitly asks.
 - **Look before you judge.** Never assess letterforms from numbers alone. Render, look at the image, then critique.
 - **Small, coherent moves.** Make a few well-argued proposals, not a batch of simultaneous changes. Keep masters coherent along the weight axis. Discrete params (terminal, serif) apply to the whole family.
@@ -35,6 +35,8 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 3. Look at the image it returns (the letter in context on every master) and read what the proof marks: kinks, missing extremes, crooked handles, crossings, stems and overshoot. Correct and propose again; say which proposal replaces which.
 4. `add_glyph` adds alternates (`a.ss01`), ligatures (`f_i`), small caps (`a.sc`) or a new character. The name turns the OpenType feature on.
 
+5. `complete_alphabet` finishes an alphabet once n o H O are drawn: knobs read from them, letters built from their parts, the rest from those knobs. One proposal per group, to accept in any order; it never touches a drawn letter. Look at the sheet and correct the weakest letters one by one.
+
 A letter the font does not have yet (empty canvas) shows as a faint grey guide in the renders, and the text lists it.
 
 ## Roles
@@ -45,7 +47,7 @@ The in-app agent gives each role only the tools of its stage. Through MCP you se
 |---|---|---|---|
 | Art director | Brief → family DNA, judged on n o H O a e | `set_brief`, `propose_params`, `generate_variations` | approves the DNA and the control glyphs |
 | Explorer | Variants around the current direction; propose the strongest | `generate_variations`, `propose_params` | picks or crosses |
-| Drafter | Per-glyph optical corrections; draws a letter or an alternate when the knobs cannot | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `run_checks` | final corrections, every drawing |
+| Drafter | Per-glyph optical corrections; draws a letter or an alternate when the knobs cannot | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | final corrections, every drawing |
 | Spacer / kerner | Rhythm: sidebearings, modest manual kerning (well under 40 % of the advance) | `solve_spacing`, `set_glyph_edit`, `set_kerning`, `run_checks` | signs off on pairs |
 | Engineer | Metadata, OpenType features, release build | `set_meta`, `set_features`, `build_release` | none |
 | QA auditor | OTS + Font Bakery; report FAILs first; never change the design | `run_checks`, `build_release`, `run_qa` | decides the release |

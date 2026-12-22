@@ -58,8 +58,7 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
   const next: Project = {
-    ...patchLetters(p, patch),
-    masters,
+    ...patchLetters(p, patch, masters),
     kerning: { auto, strength, manual },
     meta: { ...p.meta, ...patch.meta },
     brief: { ...p.brief, ...patch.brief },
