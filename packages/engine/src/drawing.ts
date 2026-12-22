@@ -29,7 +29,8 @@ export type Retouch = { sig: string; moves: [number, number, number, number][] }
 /** Share of each master in what is being drawn. */
 export type Mix = Record<string, number>
 
-export const MAX_PATH = 60_000
+/** Room for the busiest converted letter (an M of Espina: 86,000 characters). */
+export const MAX_PATH = 120_000
 const NUM = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi
 
 type Sub = { start: Pt; segs: Seg[]; closed: boolean }

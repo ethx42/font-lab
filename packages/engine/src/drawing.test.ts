@@ -115,6 +115,7 @@ describe('the glyphs of the font', () => {
     expect([fea.includes('sub a by a.ss01;'), fea.includes('sub f i by f_i;'), fea.includes('b.ss01')]).toEqual([true, true, false])
     const evil = 'a.ss01 by b;} ss01; include(x); feature ss02 {'
     expect([ownFea(['a', evil]), defsOf(edit({ ...p, extra: [{ name: evil, category: 'lower' }] }, evil, { drawing: outlineOf(p, 'n') })).some((d) => d.name === evil)]).toEqual(['', false])
+    expect(ownFea(['a', 'f', 'i', 'f_i', 'a.sc']).match(/feature \w+/g)).toEqual(['feature smcp', 'feature liga'])
     expect(ownFea(['a', 'a.alt', 'a.alt2'])).toBe('feature salt {\n  sub a by a.alt;\n} salt;')
   })
   test('without drawings nothing about the build changes', () => {

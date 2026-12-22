@@ -24,5 +24,6 @@ export const ownFea = (names: string[]): string => {
   }
   // salt offers one alternate per letter: a second rule for the same glyph would not compile
   const once = (tag: string, list: string[]) => (tag === 'liga' ? [...list].sort((a, b) => b.split(' ').length - a.split(' ').length) : list.filter((r, i) => list.findIndex((x) => x.split(' by ')[0] === r.split(' by ')[0]) === i))
-  return [...rules].map(([tag, list]) => `feature ${tag} {\n${once(tag, list).join('\n')}\n} ${tag};`).join('\n')
+  // small caps must act before ligatures join their letters
+  return [...rules].sort(([a], [b]) => +(a === 'liga') - +(b === 'liga')).map(([tag, list]) => `feature ${tag} {\n${once(tag, list).join('\n')}\n} ${tag};`).join('\n')
 }
