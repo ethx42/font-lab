@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { connectEvents } from './api'
+import { SILENCE, connectEvents } from './api'
 
 const real = { locks: Object.getOwnPropertyDescriptor(navigator, 'locks'), EventSource: globalThis.EventSource }
 const tick = () => new Promise((r) => setTimeout(r, 20))
@@ -12,7 +12,10 @@ class Source {
     Source.all.push(this)
     queueMicrotask(() => this.onopen?.())
   }
-  addEventListener() {}
+  on = new Map<string, () => void>()
+  addEventListener(name: string, fn: () => void) {
+    this.on.set(name, fn)
+  }
   close() {
     this.closed = true
   }
@@ -55,6 +58,23 @@ test('tabs share one connection, all hear every event, and the next takes over w
   closeB()
   await tick()
   expect(Source.all[1].closed).toBe(true)
+})
+
+test('a line with no pings is dead, whatever it says: it is opened again', async () => {
+  Reflect.deleteProperty(navigator, 'locks')
+  globalThis.EventSource = Source as never
+  const usual = SILENCE.ms, states: boolean[] = []
+  SILENCE.ms = 60
+  const close = connectEvents(() => {}, (open) => states.push(open))
+  for (let i = 0; i < 6; i++) {
+    await tick()
+    Source.all[0].on.get('ping')!()
+  }
+  expect([Source.all.length, states]).toEqual([1, [true]])
+  await new Promise((r) => setTimeout(r, 90))
+  expect([Source.all[0].closed, Source.all.length, states]).toEqual([true, 2, [true, false, true]])
+  close()
+  SILENCE.ms = usual
 })
 
 test('without locks each tab keeps its own connection', async () => {

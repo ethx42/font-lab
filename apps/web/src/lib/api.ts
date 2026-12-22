@@ -203,11 +203,14 @@ const EVENT_NAMES = [
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 
+/** The server sends a ping every 15 s. Past two of them the line is dead even if it looks open: the dev proxy never closes it. */
+export const SILENCE = { ms: 35_000 }
+
 /** One SSE connection: named events and plain `message` events carrying `{type, ...}`. */
 const openEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) => void) => {
   let es: EventSource | null = null
   let closed = false
-  let retry: ReturnType<typeof setTimeout> | undefined
+  let retry: ReturnType<typeof setTimeout> | undefined, silence: ReturnType<typeof setTimeout> | undefined
   const parse = (raw: string) => {
     try {
       return JSON.parse(raw) as Record<string, unknown>
@@ -215,26 +218,36 @@ const openEvents = (onEvent: (e: ServerEvent) => void, onState: (open: boolean) 
       return { raw } as Record<string, unknown>
     }
   }
+  const lost = (wait: number) => {
+    clearTimeout(silence)
+    onState(false)
+    es?.close()
+    retry = setTimeout(open, wait)
+  }
+  const alive = () => {
+    clearTimeout(silence)
+    silence = setTimeout(() => lost(0), SILENCE.ms)
+  }
   const open = () => {
     if (closed) return
     es = new EventSource(`${BASE}/api/events`)
-    es.onopen = () => onState(true)
-    es.onerror = () => {
-      onState(false)
-      es?.close()
-      retry = setTimeout(open, 3000)
-    }
+    alive()
+    es.onopen = () => (alive(), onState(true))
+    es.onerror = () => lost(3000)
+    es.addEventListener('ping', alive)
     es.onmessage = (m) => {
+      alive()
       const data = parse(m.data)
       const type = String(data.type ?? data.event ?? 'message')
       onEvent({ type, data: (data.data as Record<string, unknown>) ?? data })
     }
-    for (const name of EVENT_NAMES) es.addEventListener(name, (m) => onEvent({ type: name, data: parse((m as MessageEvent).data) }))
+    for (const name of EVENT_NAMES) es.addEventListener(name, (m) => (alive(), onEvent({ type: name, data: parse((m as MessageEvent).data) })))
   }
   open()
   return () => {
     closed = true
     clearTimeout(retry)
+    clearTimeout(silence)
     es?.close()
   }
 }
