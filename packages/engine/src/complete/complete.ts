@@ -1,4 +1,7 @@
-import { type Contour, type Seg, bounds, contoursToSvgPath, mapContour, pt, skewX } from '../geometry'
+import { buildGlyph } from '../build'
+import { type Contour, type Seg, bounds, clamp, contoursToSvgPath, mapContour, pt, skewX } from '../geometry'
+import { drawO, drawUpperO } from '../glyphs/control'
+import { expandStroke } from '../stroke'
 import { type Drawing, type OutlineLayer, drawingProblem, signature } from '../drawing'
 import type { GlyphDef } from '../glyphs/types'
 import { type Params, resolve } from '../params'
@@ -7,8 +10,9 @@ import { type NumericParam, type Project, defaultMaster, glyphDefs, masterParams
 import { type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
 import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
-import { turn, warp } from './cut'
+import { shift, turn, warp } from './cut'
 import { fillEdits } from './patch'
+import { type Hand, type Hoop, type Post, isRough, readHand, wear } from './borrow'
 import { BOOK, type Kit, RECIPES } from './recipes'
 import { inkOf, row } from './scan'
 
@@ -78,8 +82,22 @@ const tidy = (per: Contour[][]): Contour[][] => {
   }))
 }
 
+/** Mean gap, in font units, past which the knobs are drawing another typeface. */
+const STRANGE = 12
+/** Knobs for the skeletons a hand dresses: as heavy as its whole stroke, whatever the range of the knobs, and without the library's own ends. */
+const skeletonFor = (q: Params, h: Hand, xh: number, ch: number, seen: Record<string, Letter>) => {
+  const of = (name: 'o' | 'O') => { const l = seen[name], b = l && inkOf(l.contours).box; return b ? { w: b.xMax - b.xMin, left: b.xMin, right: l.advance - b.xMax } : undefined }
+  const make = (p: Post, ring: Hoop | undefined, name: 'o' | 'O', at: number, sides: [number, number]) => {
+    const V = p.xr - p.xl, thin = ring ? Math.min(1, (ring.out.y - ring.in.y) / (ring.out.x - ring.in.x)) : h.barT / V, o = of(name), base: Params = { ...q, xHeight: xh, capHeight: ch, weight: V, contrast: clamp(1 - Math.min(thin, h.barT / V), 0, 0.85), stress: 0, roundComp: 1, serif: 'none', terminal: 'flat', slant: 0, spacing: 1, width: 1 }
+    const width = o ? clamp(o.w / (at * (name === 'O' ? 0.82 : 0.7) + V * 1.25), 0.5, 2) : q.width, plain = buildGlyph({ name, unicode: null, category: name === 'O' ? 'upper' : 'lower', draw: name === 'O' ? drawUpperO : drawO }, resolve({ ...base, width })), lib = plain.lsb + plain.rsb, own = sides[0] + sides[1]
+    return resolve({ ...base, width, spacing: lib > 1 ? own / lib : q.spacing })
+  }
+  const l = of('o'), u = of('O'), low = h.low ?? h.left
+  return { low: make(low, h.lowHoop ?? h.hoop, 'o', xh, l ? [l.left, l.right] : [0, 0]), cap: make(h.left, h.hoop ?? h.lowHoop, 'O', ch, u ? [u.left, u.right] : [0, 0]) }
+}
+
 /** Knobs and drawings for the letters the designer has not drawn, in the hand of the ones there are. Nothing drawn is touched. */
-export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
+export const completeFrom = (p: Project, opts: FitOpts & { /** dress the letters the parts do not reach with the drawn stem, bar and bowl (default true) */ borrow?: boolean } = {}): Completion => {
   const fit = fitKnobs(p, opts), drawn = new Set(drawnNames(p)), defs = glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && d.name !== '.notdef'), home = Math.max(0, p.masters.indexOf(defaultMaster(p)))
   const own = (d: GlyphDef): Deltas | undefined => (d.category === 'upper' ? fit.caps : undefined), byName = new Map(defs.map((d) => [d.name, d]))
   const knobs = p.masters.map((m, i): Params => ({ ...masterParams(m), ...fit.masters[i].params }))
@@ -123,6 +141,25 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
     return null
   }
 
+  const miss = Object.values(fit.masters[home].error).reduce((s, v, _, all) => s + v / all.length, 0)
+  // a hand no knob can imitate lends its own strokes to the library's skeletons
+  const hands = opts.borrow === false || !sans ? [] : up.map((ls, i) => readHand(ls, typeof parts.n === 'string' ? undefined : parts.n[i])), rough = hands.length > 0 && hands.every((h): h is Hand => !!h) && (isRough(hands[home] as Hand, slabs) || miss > STRANGE)
+  const skeletons = rough ? (hands as Hand[]).map((h, i) => skeletonFor(knobs[i], h, xh[i], ch[i], up[i])) : []
+  const dressed = (d: GlyphDef): Letter[] | string => skeletons.map(({ low, cap }, i): Letter => {
+    const c = d.category === 'upper' ? cap : low, drawn = d.draw(c), contours = [...wear(drawn, c, hands[i] as Hand, d.category === 'lower'), ...(drawn.contours ?? [])], plain = buildGlyph({ ...d, draw: () => drawn }, c), b = bounds(contours)!
+    // the cell of the library's letter around the ink of its strokes; what sticks out of them hangs over
+    const a = bounds([...drawn.strokes.flatMap((s) => expandStroke(s, c.pen)), ...(drawn.contours ?? [])])!, dx = plain.lsb - a.xMin
+    return b ? { contours: shift(contours, dx), advance: plain.advance } : { contours: [], advance: 0 }
+  })
+  const borrowed = (l: CompletedLetter): CompletedLetter => {
+    const d = byName.get(l.name)!
+    if (!rough || l.drawing || !'lower upper figure'.split(' ').includes(d.category) || p.glyphEdits[l.name]) return l
+    const per = dressed(d) as Letter[]
+    if (per.some((x) => !x.contours.length || signature(x.contours) !== signature(per[0].contours) || x.contours.flat().some((s) => !Number.isFinite(s.p0.x + s.p0.y)))) return l
+    const drawing = layered(per)
+    return drawingProblem(drawing, p.masters.map((m) => m.id)) ? l : { name: l.name, how: 'partes', from: ['n', 'o', 'H', 'O'].filter((n) => drawn.has(n)), drawing, why: 'el esqueleto de las perillas, vestido con el asta, la barra y el anillo dibujados' }
+  }
+
   const letters = defs.filter((d) => !drawn.has(d.name) && !(d.name === 'dotlessi' || d.name === 'dotlessj' ? drawn.has(d.name.at(-1)!) : false)).map((d): CompletedLetter => {
     const { name } = d, deltas = own(d), knob = (why: string): CompletedLetter => ({ name, how: 'perillas', from: fit.from, ...(deltas && { deltas }), why })
     const e = p.glyphEdits[name]
@@ -150,7 +187,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
     if (missing) return knob(upside ?? missing)
     const from = recipe.from.map((k) => (k === 'n' ? nName : k)), got = build(from, recipe.why, recipe.make(kits, home))
     return typeof got === 'string' ? knob(got) : got
-  })
+  }).map(borrowed)
   return { params: Object.fromEntries(fit.masters.map((m) => [m.id, m.params])), letters, fit }
 }
 
