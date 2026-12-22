@@ -1,5 +1,5 @@
 import {
-  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, applyDeltas, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
@@ -72,7 +72,7 @@ export const readOutline = async (p: Project, { glyph, master }: ToolInput<'get_
   const inFont = !!buildMaster(p, m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
   const kind = dr ? (dr.kind === 'outline' ? 'outline' : 'skeleton') : edit?.retouch?.moves.length ? 'retouch' : 'knobs'
   const drawnBase = def.base && p.glyphEdits[def.base]?.drawing ? def.base : undefined
-  const strokes = dr ? (dr.kind === 'strokes' ? dr.strokes : []) : projectDef(guides(p), def, q.mix).draw(resolve(q)).strokes.map((s) => asDrawn(s, p, m))
+  const strokes = dr ? (dr.kind === 'strokes' ? dr.strokes : []) : projectDef(guides(p), def, q.mix).draw(resolve(applyDeltas(q, edit?.paramDeltas ?? p.glyphEdits[def.base ?? '']?.paramDeltas))).strokes.map((s) => asDrawn(s, p, m))
   const points = cs.map((c, ci) => contourPoints(c).map((v, i) => { const { seg, role } = pointRole(c, i); return { id: `${ci}:${i}`, x: round(v.x), y: round(v.y), role: role ? 'handle' : isSmooth(c, seg) ? 'smooth' : 'corner' } }))
   const others = p.masters.filter((x) => x.id !== m.id), fits = !master && others.reduce((n, x) => n + o.masters[x.id].d.length, 0) + layer.d.length < ROOM
   const metrics = { xHeight: Math.round(q.xHeight), capHeight: Math.round(q.capHeight), ascender: Math.round(q.ascender), descender: Math.round(q.descender), stem: Math.round(q.weight), slant: q.slant }
@@ -110,8 +110,9 @@ const sound = (p: Project, name: string, drawing: Drawing) => {
   if (why) throw badRequest(`"${name}": ${why}`)
 }
 
-const strokesFrom = (p: Project, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
-  const m = masterOf(p, input.master), q = paramsOf(p, m), side = sideBearing(resolve(q), 'stem', def.category)
+const strokesFrom = (p: Project, name: string, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
+  // the letter keeps its own deltas under the skeleton: it is drawn with them, so it does not move to follow them
+  const m = masterOf(p, input.master), q = applyDeltas(paramsOf(p, m), p.glyphEdits[name]?.paramDeltas), side = sideBearing(resolve(q), 'stem', def.category)
   const limp: string[] = []
   const strokes = input.strokes!.map((s, i): DrawnStroke => {
     const [sub, ...more] = (() => { try { return parsePath(s.d) } catch (e) { throw badRequest(`stroke ${i}: ${problem(e)}`) } })()
@@ -159,7 +160,7 @@ export const shapeFrom = (p: Project, name: string, def: Pick<GlyphDef, 'categor
   if (!input.masters === !input.strokes) throw badRequest('send either "masters" (an outline) or "strokes" (a skeleton)')
   if (def.category === 'space' || name === '.notdef') throw badRequest(`"${name}" is not a letter to draw`)
   if (!input.strokes) return outlineFrom(p, name, input)
-  const shape = strokesFrom(p, def, input)
+  const shape = strokesFrom(p, name, def, input)
   sound(p, name, shape.drawing)
   return shape
 }
