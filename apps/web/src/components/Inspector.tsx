@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, outerLibrary, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
+import { PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
@@ -46,8 +46,7 @@ const MasterParams = () => {
   return (
     <>
       {GROUPS.map((g) => {
-        // a family born from a piece reads three params: the rest would be dead controls
-        const specs = PARAM_SPECS.filter((s) => s.group === g && !(outerLibrary(project.library) && na(s.key)))
+        const specs = PARAM_SPECS.filter((s) => s.group === g && libraryReads(project.library, s.key))
         if (!specs.length) return null
         const changed = specs.filter((s) => masterValue(project, target, s.key) !== masterValue(baseline, target, s.key)).length
         return (

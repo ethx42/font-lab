@@ -149,6 +149,12 @@ describe('from piece to typeface', () => {
     expect((await req('/api/starts/osario/render.png?text=ni')).status).toBe(200)
   })
 
+  test('a glyph edit that would change nothing says so', async () => {
+    const edit = async (project: string, edit: object) => ((await (await req('/api/tools/set_glyph_edit', { json: { projectId: project, mode: 'propose', author: 'agent:test', input: { glyph: 'n', edit, rationale: 'prueba' } } })).json()) as { text: string }).text
+    expect(await edit('osario', { paramDeltas: { stress: 5, weight: 4 } })).toContain('no visible effect on this project (library osario): paramDeltas.stress.')
+    expect(await edit('demo', { paramDeltas: { weight: 4 } })).not.toContain('Warning')
+  })
+
   test('a project cannot be saved with a library nobody draws', async () => {
     const p = (await (await req('/api/projects/demo')).json()) as Project
     const res = await req('/api/projects/demo', { method: 'PUT', json: { project: { ...p, library: 'nada' } } })

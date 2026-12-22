@@ -185,7 +185,7 @@ const SpacingSection = ({ font, css }: { font: FontView; css: boolean }) => {
       <div className="spec-block">
         <h3>
           Texto de adhesión <span className="muted" style={{ fontWeight: 400 }}>sólo con los {chars.length} caracteres dibujados</span>
-          <button className="btn sm ghost" onClick={() => setSeed(seed + 1)} title="Otra tirada (semilla estable entre ediciones)"><Ic.Dice /> Otra tirada</button>
+          <button className="btn sm ghost" onClick={() => setSeed(seed + 1)} title="Nueva tirada (semilla estable entre ediciones)"><Ic.Dice /> Nueva tirada</button>
         </h3>
         <LabText font={font} text={adh} size={Math.max(18, px * 0.6)} lh={1.45} tracking={t.tracking} para css={css} />
       </div>

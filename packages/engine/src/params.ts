@@ -88,20 +88,20 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'serif', label: 'Serifas', group: 'Remates', options: ['none', 'slab'], interpolable: false, hint: 'Sin serifa o egipcia (slab).' },
   { key: 'serifLength', label: 'Largo de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Proporción del asta.' },
   { key: 'serifWeight', label: 'Grosor de serifa', group: 'Remates', min: 0.3, max: 1.2, step: 0.01, interpolable: true, hint: 'Proporción del trazo fino.' },
-  { key: 'construction', label: 'Construcción', group: 'Forma', options: ['solid', 'line'], interpolable: false, hint: 'Sólo biblioteca deco: sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).' },
-  { key: 'cutWidth', label: 'Corte fino', group: 'Remates', min: 0, max: 30, step: 1, interpolable: true, hint: 'Sólo deco: grosor de los cortes que separan las primitivas (0 = sin corte).' },
-  { key: 'stencil', label: 'Esténcil', group: 'Remates', min: 0, max: 60, step: 1, interpolable: true, hint: 'Sólo deco: hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.' },
-  { key: 'fracture', label: 'Fractura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo fractura: 0 = curvas de rotunda en facetas suaves, 1 = quiebres de textura en chaflán.' },
-  { key: 'grow', label: 'Crecimiento', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: 0 = letra sobria (espinas cortas, ramas retraídas), 1 = letra invadida. Eje GROW.' },
-  { key: 'taper', label: 'Látigo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de los látigos que salen de los extremos y se afinan hasta hilo.' },
-  { key: 'swell', label: 'Nudo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: contraste entre nudos hinchados en las uniones y cintura cóncava (hueso, tendón).' },
-  { key: 'branch', label: 'Ramas', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de las ramas de segundo y tercer nivel.' },
-  { key: 'web', label: 'Nido', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: densidad de los nidos de filamentos en las contraformas.' },
-  { key: 'drip', label: 'Goteo', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: largo de los goteos y tamaño de sus bulbas.' },
-  { key: 'hook', label: 'Garra', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: curvatura de los ganchos en las puntas (60° a 120°).' },
-  { key: 'engrave', label: 'Grabado', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: ancho de las estrías caladas que recorren los trazos gruesos.' },
-  { key: 'webs', label: 'Telarañas', group: 'Remates', options: ['grown', 'classic'], interpolable: false, hint: 'Sólo organic: cada contraforma cría su telaraña anclada a los trazos (orbe, sector, manto, puente, rocío) o la receta clásica de nidos.' },
-  { key: 'chaos', label: 'Caos', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Sólo organic: desorden de ángulos, largos y curvas con semilla fija (0 = orden).' },
+  { key: 'construction', label: 'Construcción', group: 'Forma', options: ['solid', 'line'], interpolable: false, hint: 'Sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).' },
+  { key: 'cutWidth', label: 'Corte fino', group: 'Remates', min: 0, max: 30, step: 1, interpolable: true, hint: 'Grosor de los cortes que separan las primitivas (0 = sin corte).' },
+  { key: 'stencil', label: 'Esténcil', group: 'Remates', min: 0, max: 60, step: 1, interpolable: true, hint: 'Hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.' },
+  { key: 'fracture', label: 'Fractura', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: '0 = curvas de rotunda en facetas suaves, 1 = quiebres de textura en chaflán.' },
+  { key: 'grow', label: 'Crecimiento', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: '0 = letra sobria (espinas cortas, ramas retraídas), 1 = letra invadida. Eje GROW.' },
+  { key: 'taper', label: 'Látigo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Largo de los látigos que salen de los extremos y se afinan hasta hilo.' },
+  { key: 'swell', label: 'Nudo', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Contraste entre nudos hinchados en las uniones y cintura cóncava (hueso, tendón).' },
+  { key: 'branch', label: 'Ramas', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Largo de las ramas de segundo y tercer nivel.' },
+  { key: 'web', label: 'Nido', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Densidad de los nidos de filamentos en las contraformas.' },
+  { key: 'drip', label: 'Goteo', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Largo de los goteos y tamaño de sus bulbas.' },
+  { key: 'hook', label: 'Garra', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Curvatura de los ganchos en las puntas (60° a 120°).' },
+  { key: 'engrave', label: 'Grabado', group: 'Color', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Ancho de las estrías caladas que recorren los trazos gruesos.' },
+  { key: 'webs', label: 'Telarañas', group: 'Remates', options: ['grown', 'classic'], interpolable: false, hint: 'Cada contraforma cría su telaraña anclada a los trazos (orbe, sector, manto, puente, rocío) o la receta clásica de nidos.' },
+  { key: 'chaos', label: 'Caos', group: 'Forma', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Desorden de ángulos, largos y curvas con semilla fija (0 = orden).' },
   { key: 'slant', label: 'Inclinación', group: 'Ritmo', min: -4, max: 16, step: 0.5, interpolable: true, hint: 'Grados (oblicua).' },
   { key: 'spacing', label: 'Espaciado', group: 'Ritmo', min: 0.6, max: 1.6, step: 0.01, interpolable: true, hint: 'Multiplicador de márgenes laterales.' },
 ]
@@ -117,11 +117,16 @@ const IGNORED: Record<string, (keyof Params)[]> = {
 }
 const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
 
+/** Whether this library draws with `key` at all, whatever the other params say. */
+export const libraryReads = (library: string | undefined, key: keyof Params) => {
+  const outer = outerLibrary(library)
+  return outer ? outer.reads.includes(key) : !IGNORED[library ?? 'sans']?.includes(key)
+}
+
 /** Why `key` has no effect for this library and these (family-wide) params, as a one-line hint; undefined when it applies. */
 export const paramInapplicable = (library: string | undefined, p: Params, key: keyof Params): string | undefined => {
   const lib = library ?? 'sans'
-  const outer = outerLibrary(lib)
-  if (outer ? !outer.reads.includes(key) : IGNORED[lib]?.includes(key)) return 'No aplica a esta biblioteca'
+  if (!libraryReads(lib, key)) return 'No aplica a esta biblioteca'
   if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
   if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
   if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && p.serif !== 'slab') return 'Sólo con serifas slab'

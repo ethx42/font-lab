@@ -180,7 +180,14 @@ const impl: Impl = {
   set_glyph_edit: async (ctx, { glyph, edit, title, rationale }) => {
     const p = await ctx.lab.store.get(ctx.projectId)
     if (!glyphDefs(p.charset, p.library).some((d) => d.name === glyph)) throw badRequest(`glyph "${glyph}" is not in the ${p.charset} charset`)
-    return commit(ctx, title ?? `Glyph ${glyph}: ${edit ? describeChange(edit) : 'clear edit'}`, rationale, { glyphEdits: { [glyph]: edit as engine.GlyphEdit | null } })
+    const res = await commit(ctx, title ?? `Glyph ${glyph}: ${edit ? describeChange(edit) : 'clear edit'}`, rationale, { glyphEdits: { [glyph]: edit as engine.GlyphEdit | null } })
+    const params = defaultMaster(p).params as Params
+    const idle = [
+      ...Object.keys(edit?.paramDeltas ?? {}).filter((k) => !paramApplies(p.library, params, k as keyof Params)).map((k) => `paramDeltas.${k}`),
+      // libraries drawn outside the engine have no skeleton to nudge
+      ...(edit?.nudges && engine.outerLibrary(p.library) ? ['nudges'] : []),
+    ]
+    return idle.length ? { ...res, text: `${res.text}\nWarning: no visible effect on this project (library ${p.library ?? 'sans'}): ${idle.join(', ')}.` } : res
   },
 
   set_kerning: (ctx, { manual, auto, strength, title, rationale }) =>

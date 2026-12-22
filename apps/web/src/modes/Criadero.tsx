@@ -268,7 +268,7 @@ export const Criadero = ({ kind: next, tools }: { kind: Kind<any>; tools?: React
           </span>
         </span>
         {!tools && fix}
-        <button className="btn sm" onClick={reroll} title="Otra camada de los mismos padres (R)"><Ic.Dice /> Otra tirada</button>
+        <button className="btn sm" onClick={reroll} title="Otra camada de los mismos padres (R)"><Ic.Dice /> Nueva tirada</button>
         <div style={{ flex: 1 }} />
         <button className="btn primary" disabled={!picks.length} onClick={breed} title={picks.length === 2 ? 'Cruzar las dos elegidas (↵)' : 'Criar de la elegida (↵)'}>Nueva camada <span className="kbd">↵</span></button>
         {kind.apply && (
