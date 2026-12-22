@@ -3,7 +3,7 @@ import { allDefs, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, oute
 import { useStore } from '../lib/store'
 import { glyphDef } from '../lib/engine'
 import { retry, useChecks, useFindings, useJudge, wantIt, watchIt } from '../lib/judge'
-import { Against, Failed, goToLetter, Letters, Triangle } from './Judge'
+import { Against, Failed, goToLetter, Letters, Triangle, wantHint } from './Judge'
 
 type Level = 'error' | 'warn' | 'info' | 'ok'
 type Item = { key: string; level: Level; title: string; detail?: string; fix?: string; letters?: string[]; about?: Finding | Check }
@@ -50,16 +50,22 @@ const Chips = ({ names }: { names: string[] }) => {
   )
 }
 
-const Accept = ({ x }: { x: Finding | Check }) => <button className="btn sm ghost" onClick={() => wantIt(x)} title="Deja de avisar. Queda en «Lo quieres así»; vuelve solo si empeora">Lo quiero así</button>
+/** All the cases behind one sentence, each a way in. */
+const Each = ({ all }: { all: NonNullable<Finding['each']> }) => {
+  const [whole, setWhole] = useState(false), project = useStore((s) => s.project), byChar = useMemo(() => new Map(allDefs(project).flatMap((d) => (d.unicode == null ? [] : [[String.fromCodePoint(d.unicode), d.name] as const]))), [project])
+  return <details className="each"><summary>Ver los {all.length}</summary><div className="chips">{all.slice(0, whole ? all.length : 24).map(({ id, letters }) => { const name = byChar.get([...letters[0]][0]); return <button key={id} className="btn sm" disabled={!name} onClick={() => name && goToLetter(name)}>{letters.join(' / ')}</button> })}{!whole && all.length > 24 && <button className="btn sm ghost" onClick={() => setWhole(true)}>y {all.length - 24} más</button>}</div></details>
+}
+
+const Accept = ({ x }: { x: Finding | Check }) => <button className="btn sm ghost" onClick={() => wantIt(x)} title={wantHint(x)}>Lo quiero así</button>
 
 const Row = ({ it, kept }: { it: Item; kept?: boolean }) => {
   const project = useStore((s) => s.project), { about } = it
   const act = about && (kept ? <button className="btn sm ghost" onClick={() => watchIt(about)}>Volver a avisar</button> : (it.level === 'warn' || it.level === 'error') && canAccept(about) ? <Accept x={about} /> : null)
   if (about && 'kind' in about)
     return (
-      <div className="issue change" data-tone={about.change}>
+      <div className="issue change" data-tone={about.change} data-many={!!about.each}>
         <Letters f={about} project={project} scope="rel" size={26} />
-        <div className="grow">{!kept && about.change === 'worse' && <Triangle />}{it.title}{!about.letters.length && <Chips names={about.glyphs} />}</div>
+        <div className="grow">{!kept && about.change === 'worse' && <Triangle />}{it.title}{about.each ? <Each all={about.each} /> : !about.letters.length && <Chips names={about.glyphs} />}</div>
         {act}
       </div>
     )
@@ -91,12 +97,12 @@ export const Review = () => {
     const ready = readiness(project).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
     // what breaks the file is in the checks too, with its remedy: said once
     const changes = work ? worse.filter((f) => f.kind !== 'broken' || checks?.status !== 'ready').map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
-    return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).filter((f) => !(work && [...kept, ...worse].some((k) => k.id === f.id))).map(ofFinding), ...quiet.map(ofCheck)], changes: changes.length + (work ? better.length : 0) }
+    return { of: (l: Level) => all.filter((x) => x.level === l), quiet: [...(work ? kept.map(ofFinding) : []), ...wanted(project).filter((f) => !(work && [...kept, ...worse].some((k) => k.id === f.id || (f.each && k.kind === f.kind)))).map(ofFinding), ...quiet.map(ofCheck)] }
   }, [project, checks, worse, better, kept, work])
-  const blocks = items.of('error'), warns = items.of('warn'), busy = checks?.status === 'busy'
+  const blocks = items.of('error'), warns = items.of('warn'), busy = checks?.status === 'busy', failed = checks?.status === 'error' || judging === 'error'
   return (
     <section className="card review" aria-busy={busy || judging === 'busy'}>
-      <div className="card-h"><span className="grow">Revisión</span><span className="muted" role="status" style={{ fontWeight: 400 }}>{busy ? 'Revisando…' : checks?.status === 'error' ? 'Sin terminar' : blocks.length ? 'No está lista para publicar' : warns.length ? `${warns.length} por revisar` : 'Sin avisos'}</span></div>
+      <div className="card-h"><span className="grow">Revisión</span><span className="muted" role="status" style={{ fontWeight: 400 }}>{busy || judging === 'busy' ? 'Revisando…' : failed ? 'Sin terminar' : blocks.length ? 'No está lista para publicar' : warns.length ? `${warns.length} por revisar` : 'Sin avisos'}</span></div>
       <div className="card-b">
         {checks?.status === 'error' && <p className="judge-failed" role="alert">No se pudo revisar la fuente: esta lista no está completa. <button className="btn sm" onClick={retry}>Reintentar</button></p>}
         <Section title="Impide publicar" tone="fail" items={blocks} />
@@ -105,7 +111,8 @@ export const Review = () => {
         <Section title="Lo quieres así" tone="info" items={items.quiet} folded kept />
         <Section title="Para saber" tone="info" items={items.of('info')} folded />
         <Section title="En orden" tone="pass" items={items.of('ok')} folded />
-        {judging === 'error' && checks?.status !== 'error' ? <Failed /> : items.changes > 0 || items.quiet.length > 0 ? <Against /> : null}
+        {judging === 'error' && checks?.status !== 'error' && <Failed />}
+        {work ? <Against /> : <span className="against">Esta revisión es de tu fuente, sin la propuesta que estás viendo.</span>}
       </div>
     </section>
   )

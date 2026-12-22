@@ -9,9 +9,11 @@ const AGAIN: Record<FindingKind, number> = { alike: NOTICE.rise, counter: NOTICE
 
 /** What breaks the file is no matter of taste. */
 export const canAccept = (x: Finding | Check) => ('kind' in x ? x.kind !== 'broken' && x.change === 'worse' : x.severity !== 'error')
+const quiet = (at: Record<string, number>, f: Pick<Finding, 'id' | 'kind' | 'to'>) => Object.hasOwn(at, f.id) && f.to <= at[f.id] + AGAIN[f.kind]
+/** A notice about many is wanted one by one: it stays quiet while at most a quarter of them are news. */
 export const isAccepted = (p: Pick<Project, 'accepted'>, f: Finding) => {
-  const at = p.accepted?.[f.id]
-  return canAccept(f) && at !== undefined && f.to <= (f.id.endsWith(':familia') ? 1.25 * at : at + AGAIN[f.kind])
+  const at = p.accepted
+  return !!at && canAccept(f) && (f.each ? f.each.filter((x) => !quiet(at, x)).length <= f.each.length / 4 : quiet(at, f))
 }
 
 /** A check is accepted letter by letter: a new letter with the same trouble is news. */
@@ -28,23 +30,32 @@ const withKeys = (p: Project, keys: [string, number | null][]): Project => {
   const { accepted: _, ...rest } = p
   return Object.keys(next).length ? { ...rest, accepted: next } : rest
 }
-export const accept = (p: Project, x: Finding | Check): Project => (canAccept(x) ? withKeys(p, 'kind' in x ? [[x.id, x.to]] : keysOf(x).map((k) => [k, 1])) : p)
-export const unaccept = (p: Project, x: Finding | Check): Project => withKeys(p, ('kind' in x ? [x.id] : keysOf(x)).map((k) => [k, null]))
+export const accept = (p: Project, x: Finding | Check): Project => (canAccept(x) ? withKeys(p, 'kind' in x ? (x.each ?? [x]).map((f) => [f.id, f.to]) : keysOf(x).map((k) => [k, 1])) : p)
+export const unaccept = (p: Project, x: Finding | Check): Project => withKeys(p, ('kind' in x ? (x.each ?? [x]).map((f) => f.id) : keysOf(x)).map((k) => [k, null]))
 
-const WANTED: Record<FindingKind, (of: string[]) => string> = {
-  alike: ([a, b]) => (b ? `${sentence(and(nameOf(a), nameOf(b)))} se parecen.` : 'Muchos pares de letras se parecen.'),
-  counter: ([c]) => (c ? `El hueco ${`de ${nameOf(c)}`.replace('de el ', 'del ')}, cerrado.` : 'Muchos huecos, cerrados.'),
-  colour: ([c]) => (c ? `${sentence(nameOf(c))}, con otro gris que las demás.` : 'Muchas minúsculas, con otro gris que las demás.'),
-  uneven: () => 'El gris del texto, desigual.',
-  step: () => 'Dos pesos vecinos, casi con el mismo grosor.',
-  broken: () => '',
+type Wanted = Exclude<FindingKind, 'broken'>
+const WANTED: Record<Wanted, [one: (of: string[]) => string, many: (n: number) => string]> = {
+  alike: [([a, b]) => `${sentence(and(nameOf(a), nameOf(b)))} se parecen.`, (n) => `${n} pares de letras se parecen.`],
+  counter: [([c]) => `El hueco ${`de ${nameOf(c)}`.replace('de el ', 'del ')}, cerrado.`, (n) => `${n} huecos, cerrados.`],
+  colour: [([c]) => `${sentence(nameOf(c))}, con otro gris que las demás.`, (n) => `${n} minúsculas, con otro gris que las demás.`],
+  uneven: [() => 'El gris del texto, desigual.', () => ''],
+  step: [([a, b]) => `${and(a, b)}, casi con el mismo grosor.`, (n) => `${n} parejas de pesos, casi con el mismo grosor.`],
 }
+const SHOWN = 8
 /** Everything the designer said they want, also what today's changes do not touch: it can be taken back months later. */
-export const wanted = (p: Project): Finding[] =>
-  Object.entries(p.accepted ?? {}).flatMap(([id, to]) => {
-    const [kind, of = ''] = id.split(':'), letters = of && of !== 'familia' ? of.split('/') : []
-    return kind in WANTED ? [{ id, kind: kind as FindingKind, change: 'worse' as const, letters, glyphs: [], master: defaultMaster(p).id, from: 0, to, text: WANTED[kind as FindingKind](letters) }] : []
+export const wanted = (p: Project): Finding[] => {
+  const all = Object.entries(p.accepted ?? {}).flatMap(([id, to]) => {
+    const [kind, of = ''] = id.split(':'), letters = of.split('/').filter(Boolean)
+    return Object.hasOwn(WANTED, kind) && (kind === 'uneven' || letters.length === (kind === 'alike' || kind === 'step' ? 2 : 1)) ? [{ id, kind: kind as Wanted, letters, to }] : []
   })
+  const rest = { change: 'worse' as const, glyphs: [], master: defaultMaster(p).id, from: 0 }
+  return (Object.keys(WANTED) as Wanted[]).flatMap((kind): Finding[] => {
+    const mine = all.filter((f) => f.kind === kind), [one, many] = WANTED[kind]
+    if (mine.length > SHOWN) return [{ ...rest, id: `${kind}:todo`, kind, letters: [], each: mine, to: mine.length, text: many(mine.length) }]
+    // the weights of a step are no letters to draw
+    return mine.map((f) => (kind === 'step' ? { ...rest, ...f, letters: [], text: one(f.letters.map((id) => p.masters.find((m) => m.id === id)?.name ?? id)) } : { ...rest, ...f, text: one(f.letters) }))
+  })
+}
 
 /** What a change adds to the checks and what it settles: a check that was not there, or its new letters. */
 export const checksChange = (before: Check[], after: Check[]) => {

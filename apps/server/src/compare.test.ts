@@ -71,6 +71,14 @@ test('a proposal that is not there, or of another font, is refused with its reas
   expect(other.body.error).toContain('belongs to otra')
 })
 
+test('an agent that restores an old revision leaves what the designer accepted', async () => {
+  const { accepted } = await lab.store.get('demo')
+  expect(Object.keys(accepted ?? {}).length).toBeGreaterThan(0)
+  const r = await post('/api/tools/restore', { projectId: 'demo', input: { rev: 0, rationale: 'x' } }), id = (await r.json()).data.proposalId
+  expect((await post(`/api/proposals/${id}/accept`, {})).status).toBe(200)
+  expect((await lab.store.get('demo')).accepted).toEqual(accepted)
+})
+
 test('an agent cannot accept a notice for the designer', async () => {
   const r = await post('/api/projects/otra/proposals', { author: 'agent:test', title: 'x', rationale: 'x', patch: { accepted: { 'alike:I/l': 1 } } })
   if (r.ok) await post(`/api/proposals/${(await r.json()).id}/accept`, {})

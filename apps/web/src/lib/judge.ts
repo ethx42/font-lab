@@ -77,7 +77,8 @@ export const useChecks = (project: Project) => {
 
 // ---------- the open project against the state it is compared with ----------
 
-export type Reference = { project: Project; at: number; pinned: boolean }
+type Kept = { project: Project; at: number }
+export type Reference = Kept & { pinned: boolean }
 type Judge = {
   reference: Reference | null
   findings: Finding[]
@@ -118,22 +119,23 @@ export const retry = () => {
   compare()
 }
 
-const refer = (project: Project, pinned: boolean, at = Date.now()) => (J.setState({ reference: { project, pinned, at } }), compare())
+const refer = (reference: Reference) => (J.setState({ reference }), compare())
 const opened = new Map<string, Reference>()
+/** Whether this window opened the font before a reload: then the work since is still the same work. */
+const visit = { get: (id: string) => { try { return Number(sessionStorage.getItem(`fontlab:abierta:${id}`)) || 0 } catch { return 0 } }, set: (id: string, at: number) => { try { sessionStorage.setItem(`fontlab:abierta:${id}`, String(at)) } catch { /* storage blocked */ } } }
+const NO_ROOM = 'Este navegador no pudo guardar el punto de comparación: dura lo que esta ventana.'
+/** Moves the point of comparison, and offers the way back: the notices it takes away are not undone with the drawing. */
+const move = (next: Reference, says: string) => {
+  const { toast } = useStore.getState(), was = J.getState().reference, id = next.project.id
+  const keep = (r: Reference) => (r.pinned ? disk.put(`ref/${id}`, { project: r.project, at: r.at }).catch(() => toast({ text: NO_ROOM, tone: 'error' })) : disk.drop(`ref/${id}`).catch(() => {}))
+  refer(next)
+  toast({ text: says, ...(was && { action: { label: 'Deshacer', run: () => { if (useStore.getState().project.id === id) (refer(was), void keep(was)) } } }) })
+  return keep(next)
+}
 /** Compare from here on with the font as it is now. It outlives the window. */
-export const pinReference = async () => {
-  const { project, toast } = useStore.getState(), at = Date.now()
-  refer(project, true, at)
-  await disk.put(`ref/${project.id}`, { project, at }).catch(() => toast({ text: 'Este navegador no pudo guardar el punto de comparación: dura lo que esta ventana.', tone: 'error' }))
-}
+export const pinReference = () => move({ project: useStore.getState().project, pinned: true, at: Date.now() }, 'Fijado: los avisos comparan desde ahora.')
 /** Back to how the font was when it was opened. */
-export const unpinReference = () => {
-  const { id } = useStore.getState().project, was = opened.get(id)
-  if (!was) return
-  void disk.drop(`ref/${id}`).catch(() => {})
-  J.setState({ reference: was })
-  compare()
-}
+export const unpinReference = () => { const was = opened.get(useStore.getState().project.id); return was && move(was, 'Suelto: los avisos comparan desde que la abriste.') }
 
 export const startJudge = () => {
   let id = ''
@@ -142,17 +144,22 @@ export const startJudge = () => {
     if (!s.booted) return
     if (s.project.id !== id) {
       id = s.project.id
-      J.setState({ findings: [], status: 'idle', about: 'work' })
-      opened.set(id, { project: s.project, at: Date.now(), pinned: false })
-      J.setState({ reference: opened.get(id)! })
-      const mine = id
-      void disk.get(`ref/${id}`).then((r) => { const kept = r as { project: Project; at: number } | undefined; if (kept?.project && mine === id && !J.getState().reference?.pinned) refer(kept.project, true, kept.at) }, () => {})
+      const mine = id, before = visit.get(id), now: Reference = opened.get(id) ?? { project: s.project, at: Date.now(), pinned: false }
+      const still = () => mine === id && J.getState().reference === now
+      if (!opened.has(id)) opened.set(id, now)
+      J.setState({ findings: [], status: 'idle', about: 'work', reference: now })
+      void Promise.all([disk.get(`ref/${id}`), before && now.project === s.project ? disk.get(`abierta/${id}`) : undefined]).then(([pin, first]) => {
+        const kept = pin as Kept | undefined, was = first as Kept | undefined
+        if (was?.project && was.at === before) opened.set(mine, { ...was, pinned: false })
+        else if (now.project === s.project) (visit.set(mine, now.at), void disk.put(`abierta/${mine}`, { project: now.project, at: now.at }).catch(() => {}))
+        if (still()) refer(kept?.project ? { project: kept.project, at: kept.at, pinned: true } : opened.get(mine)!)
+      }, () => {})
     }
     compare()
   }
   follow()
   return useStore.subscribe((s, was) => {
-    if (s.project !== was.project || s.gestureStart !== was.gestureStart || s.booted !== was.booted || s.previewProposal !== was.previewProposal) follow()
+    if (s.project !== was.project || s.gestureStart !== was.gestureStart || s.booted !== was.booted || s.previewProposal !== was.previewProposal || (s.previewProposal && s.proposals !== was.proposals)) follow()
   })
 }
 
@@ -173,14 +180,14 @@ export const useJudged = () => {
   return useMemo(() => { const pr = pid ? proposals.find((p) => p.id === pid) : undefined; return (pr && proposedProject(rest, pr)) || rest }, [rest, pid, proposals])
 }
 /** Whether a finding speaks of this letter. The other one of a pair hears of it too. */
-export const speaksOf = (f: Finding, name: string, ch: string | null) => f.glyphs.includes(name) || (!!ch && f.letters.some((t) => t === ch))
+export const speaksOf = (f: Finding, name: string, ch: string | null) => f.glyphs.includes(name) || (!!ch && [f, ...(f.each ?? [])].some((x) => x.letters.includes(ch)))
 /** Glyph → its worst notice, for the letters the change drew again. */
 export const useMarked = () => {
   const { worse } = useFindings()
   return useMemo(() => new Map([...worse].reverse().flatMap((f) => f.glyphs.map((g) => [g, f.text] as const))), [worse])
 }
 
-const short = (x: Finding | Check) => ('kind' in x ? x.letters.join('/') || 'la familia' : x.title)
+const short = (x: Finding | Check) => ('kind' in x ? x.letters.join('/') || `${x.each?.length ?? 0} a la vez` : x.title)
 export const wantIt = (x: Finding | Check) => void useStore.getState().edit(`Lo quiero así: ${short(x)}`, (p) => accept(p, x))
 export const watchIt = (x: Finding | Check) => void useStore.getState().edit(`Volver a avisar: ${short(x)}`, (p) => unaccept(p, x))
 

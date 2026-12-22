@@ -4,8 +4,8 @@ import { breedLitter } from './breed'
 import { FONT_ROOT, fontBreed } from './breed-font'
 import { runChecks } from './checks'
 import { judge, readFont } from './judge'
-import { SLOW, all, edit, ids, lab, make, read, repaired, says } from './judge-cases'
-import type { Project } from './project'
+import { SLOW, all, bars, edit, ids, lab, make, read, repaired, says, tail } from './judge-cases'
+import type { GlyphEdit, Project } from './project'
 
 describe('what a change did', () => {
   const found = says(repaired)
@@ -20,7 +20,9 @@ describe('what a change did', () => {
   test('undone, the same things turn round', () => {
     const back = judge(readFont(repaired), read)
     expect(ids(back, 'worse')).toContain('alike:I/l')
-    expect(ids(back, 'better')).toEqual(expect.arrayContaining(['alike:I/T', 'alike:rli/rti']))
+    expect(ids(back, 'better')).toContain('alike:rli/rti')
+    // I and T never came near enough for their parting to be good news
+    expect(ids(back, 'better')).not.toContain('alike:I/T')
   }, SLOW)
 
   test('it never says how a font reads, nor gives a mark', () => {
@@ -43,6 +45,19 @@ describe('what a change did', () => {
     expect(says(edit(lab, { u: { paramDeltas: { weight: 40 } } })).find((f) => f.id === 'colour:u')).toMatchObject({ change: 'worse', letters: ['u'] })
   })
 
+  test('kerning alone closes a run', () => {
+    const f = says({ ...lab, kerning: { ...lab.kerning, manual: { 'r n': -80 } } }).find((x) => x.id === 'alike:rn/m')
+    expect(f).toMatchObject({ change: 'worse', glyphs: ['r', 'n'] })
+  })
+
+  test('what breaks the file is said of any letter touched, and a letter left empty is missed', () => {
+    expect(says(edit(lab, { ntilde: { rsb: -3000 } })).map((f) => f.text)).toContain('Hay letras sin ancho: ntilde.')
+    const none: GlyphEdit = { drawing: { kind: 'outline', masters: Object.fromEntries(lab.masters.map((m) => [m.id, { d: '', adv: 500 }])) } }
+    const gone = edit(lab, { o: none })
+    expect(says(gone).find((f) => f.id === 'broken:lost')).toMatchObject({ change: 'worse', text: 'Se queda sin dibujo: o.' })
+    expect(judge(readFont(gone), read).find((f) => f.id === 'broken:lost')).toMatchObject({ change: 'better' })
+  }, SLOW)
+
   test('experimental: only the file and the weights', () => {
     const free = (p: Project): Project => ({ ...p, brief: { ...p.brief, intent: 'experimental' } })
     expect(judge(read, readFont(free(repaired)))).toEqual([])
@@ -59,6 +74,12 @@ describe('what a change did', () => {
   test('taking the letters that did not change from the last state gives the same answer', () => {
     for (const p of [repaired, edit(lab, { a: { paramDeltas: { weight: 20 } }, i: { lsb: 40 } }), all(repaired, { xHeight: 30 }), edit(repaired, { I: {} })])
       expect(judge(read, readFont(p, readFont(repaired, read)))).toEqual(says(p))
+    // on a canvas the edits decide which letters there are, both ways
+    const names = (r: ReturnType<typeof readFont>) => r.exam.built.map((b) => b.glyphs.map((g) => g.name))
+    const empty = make('lienzo'), one = edit(empty, { l: tail }), two = edit({ ...empty, blank: { kept: ['n'] } }, { l: tail, I: bars })
+    for (const [a, b] of [[empty, one], [one, empty], [one, two], [two, one]]) expect(names(readFont(b, readFont(a)))).toEqual(names(readFont(b)))
+    const more = edit(two, { l: { ...tail, paramDeltas: { weight: 60 } } })
+    expect(judge(readFont(two), readFont(more, readFont(two, readFont(one))))).toEqual(judge(readFont(two), readFont(more)))
   }, SLOW)
 })
 
@@ -74,6 +95,25 @@ describe('lo quiero así', () => {
     // months later, with nothing changed since, it can still be read and taken back
     expect(wanted(p)).toMatchObject([{ id: 'alike:I/T', letters: ['I', 'T'], text: 'La I y la T se parecen.' }])
     expect(unaccept(p, wanted(p)[0])).toEqual(repaired)
+  })
+  test('a notice about many is accepted for each of them: easing the change brings nothing back', () => {
+    const worse = (k: number) => says(all(lab, { weight: 32 * k, width: -0.25 * k })).filter((f) => f.change === 'worse' && f.kind !== 'broken')
+    const p = worse(1).reduce(accept, lab)
+    expect(worse(1).some((f) => f.each)).toBe(true)
+    for (const k of [1, 0.75]) expect(worse(k).filter((f) => f.kind !== 'colour' && f.kind !== 'uneven' && !isAccepted(p, f)).map((f) => f.text)).toEqual([])
+    expect(wanted(p).length).toBeLessThan(10)
+    expect(wanted(p).reduce(unaccept, p)).toEqual(lab)
+    // a quarter of news is news
+    const many = worse(1).find((f) => f.each)!
+    expect(isAccepted(p, { ...many, each: [...many.each!, ...many.each!.map((x) => ({ ...x, id: `${x.id}'` }))] })).toBe(false)
+  }, SLOW)
+  test('each pair of weights is wanted on its own', () => {
+    const close = says(all(lab, { weight: 34 }, 'light')).find((f) => f.kind === 'step')!, p = accept(lab, close)
+    expect(wanted(p)[0].text).toBe('Light y Regular, casi con el mismo grosor.')
+    expect(isAccepted(p, says(all(lab, { weight: -66 }, 'bold')).find((f) => f.kind === 'step')!)).toBe(false)
+  }, SLOW)
+  test('keys nobody wrote here do no harm', () => {
+    expect(wanted({ ...lab, accepted: { ['__proto__:a']: 1, 'valueOf:a': 1, 'broken:x': 1, 'alike:': 1, 'alike:I': 1, 'check:x/': 1, 'counter:a': 1 } }).map((f) => f.id)).toEqual(['counter:a'])
   })
   test('a check is accepted by letters: a new one with the same trouble comes back', () => {
     const c = runChecks(lab).find((x) => x.id === 'spacing.negative')!, p = accept(lab, c)

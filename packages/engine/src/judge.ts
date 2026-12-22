@@ -8,7 +8,7 @@ import { memo, once } from './cache'
 import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkMetrics, checkSpacing } from './checks'
 import { mapContour } from './geometry'
 import { DOCUMENTED_PAIRS, type PerceptFont, counters, heaviestMaster, letterKey, ncc, outlineHash, perceptFont, rasterize, silhouette } from './perception'
-import { type Master, type Project, buildMaster, defaultMaster, glyphDefs } from './project'
+import { type Master, type Project, buildMaster, defaultMaster, defsOf, glyphDefs } from './project'
 
 /** Thickness of the first stroke met from the left, low in the letter, and of the first met from above, at its middle (units). */
 export const strokes = (g: Glyph): [number, number] => {
@@ -100,7 +100,8 @@ export const examine = (p: Project, names: Set<string>, draw = (master: Master) 
     tones: once(() => tonesOf(regular.glyphs, font().xBand[1])),
   }
 }
-const uneven = (x: { tones: () => Map<string, number> }) => Math.sqrt(meanOf([...x.tones().values()].map((v) => (v - 1) ** 2)))
+const spread = (tones: Map<string, number>) => Math.sqrt(meanOf([...tones.values()].map((v) => (v - 1) ** 2)))
+const uneven = (x: Exam) => spread(x.tones())
 type Exam = ReturnType<typeof examine>
 
 /** Why a child is worse than its parents, or null. Being unusual is not a reason. Cheapest questions first. */
@@ -138,6 +139,8 @@ export type Finding = {
   text: string
   /** the letters it is about, as typed: two for a likeness ("rn", "m"), one for a letter, none for the family */
   letters: string[]
+  /** said of many at once: each of them, the clearest first */
+  each?: Pick<Finding, 'id' | 'kind' | 'letters' | 'to'>[]
   /** glyph names among them that the change drew again: the ones to look at first */
   glyphs: string[]
   /** where it shows most: master id and text size (px) */
@@ -150,7 +153,7 @@ export type Finding = {
 
 /** Below these a change is noise, whatever the letter (calibrated with scripts/juez.ts). `near`: a pair less alike than this is no news;
  * `sharp`: nor is one that stops being alike as soon as it is seen clearly (3 and I in a heavy condensed are two blots of one size). */
-export const NOTICE = { near: 0.88, sharp: 0.775, rise: 0.04, tone: LIMITS.held, uneven: 0.04, light: 0.12, step: 0.03 }
+export const NOTICE = { near: 0.88, sharp: 0.79, rise: 0.04, tone: LIMITS.held, uneven: 0.04, light: 0.12, step: 0.03 }
 /** Text sizes a likeness has to hold at, and the sizes of a counter: each falls on a raster grid of its own. */
 const SIZES = [10, 12, 16], HOLES = [20, 24, 30]
 /** How far (share of the em) two letters may slide to meet. A likeness that grows must grow with room to slide too: otherwise all that
@@ -185,6 +188,8 @@ const view = (p: Project, b: BuiltMaster) => {
     shape: memo(99, (ch) => { const g = font.byChar.get(ch)!; return outlineHash([{ ...g, advance: 0, contours: g.contours.map((c) => mapContour(c, (q) => ({ x: q.x - g.xMin, y: q.y }))) }], false) }),
     /** its counters at `size`: how light the darkest stays, and how much paper and ink there is */
     holes: memo(500, (k) => { const [size, ch] = k.split(' '), g = font.byChar.get(ch)!, found = counters(g, +size); return { v: Math.min(1, ...found.map((c) => c.lightest)), area: found.reduce((sum, c) => sum + c.area, 0) / ((g.xMax - g.xMin) * (g.yMax - g.yMin)), inked: inkOf(g) } satisfies Holes }),
+    /** the designer's own kerning inside a run */
+    gaps: (text: string) => [...text].slice(1).map((c, i) => font.kern(font.byChar.get([...text][i])!.name, font.byChar.get(c)!.name)).join(),
     tones: once(() => tonesOf(b.glyphs, font.xBand[1])),
   }
 }
@@ -196,20 +201,24 @@ const groundOf = ({ id: _i, rev: _r, meta: _m, brief: _b, updatedAt: _u, instanc
 const drawFrom = (p: Project, names: Set<string>, like: Reading) => {
   if (like.exam.failed || like.ground() !== groundOf(p)) return undefined
   const was = like.project.glyphEdits, touched = new Set([...new Set([...Object.keys(was), ...Object.keys(p.glyphEdits)])].filter((n) => was[n] !== p.glyphEdits[n] && JSON.stringify(was[n]) !== JSON.stringify(p.glyphEdits[n])))
-  const fresh = new Set(glyphDefs(p.charset, p.library).filter((d) => names.has(d.name) && (touched.has(d.name) || touched.has(d.base ?? ''))).map((d) => d.name))
+  // an empty canvas has the letters its edits bring: which ones there are is read from the project, never from the last state
+  const had = new Set(like.exam.built[0]?.glyphs.map((g) => g.name)), here = defsOf(p).filter((d) => names.has(d.name))
+  const fresh = new Set(here.filter((d) => !had.has(d.name) || touched.has(d.name) || touched.has(d.base ?? '')).map((d) => d.name))
   return (master: Master) => {
     const now = new Map((fresh.size ? buildMaster(p, master, fresh) : []).map((g) => [g.name, g]))
-    return like.exam.built.find((b) => b.master.id === master.id)!.glyphs.map((g) => now.get(g.name) ?? g)
+    const was = new Map(like.exam.built.find((b) => b.master.id === master.id)!.glyphs.map((g) => [g.name, g]))
+    return here.flatMap((d) => now.get(d.name) ?? was.get(d.name) ?? [])
   }
 }
 /** One state of a font, measured as far as it was asked. Keep it to compare the next change against the same state. `like`: another
  * state of the same font, whose unchanged letters are not drawn again. */
 export const readFont = (p: Project, like?: Reading): Reading => {
-  const names = alnumOf(p), exam = examine(p, names, like && drawFrom(p, names, like)), of = (m: Master) => view(p, exam.built.find((b) => b.master.id === m.id)!)
+  // the file has to hold for what the designer touched too, letter or not
+  const letters = alnumOf(p), names = new Set([...letters, ...Object.keys(p.glyphEdits)]), exam = examine(p, names, like && drawFrom(p, names, like)), at = memo(20, (id) => { const b = exam.built.find((x) => x.master.id === id); return b ? view(p, { ...b, glyphs: b.glyphs.filter((g) => letters.has(g.name)) }) : null })
   const regular = defaultMaster(p), heavy = heaviestMaster(p)
-  return { project: p, exam, ground: once(() => groundOf(p)), views: once(() => (heavy.id === regular.id ? [of(regular)] : [of(regular), of(heavy)])) }
+  return { project: p, exam, ground: once(() => groundOf(p)), at, views: () => [...new Set([regular.id, heavy.id])].map((id) => at(id)!) }
 }
-export type Reading = { project: Project; exam: Exam; ground: () => string; views: () => View[] }
+export type Reading = { project: Project; exam: Exam; ground: () => string; at: (master: string) => View | null; views: () => View[] }
 
 export const nameOf = (t: string) => (t.length > 1 ? `«${t}»` : /\d/.test(t) ? `el ${t}` : `la ${t}`)
 export const sentence = (t: string) => t[0].toUpperCase() + t.slice(1)
@@ -225,7 +234,8 @@ const likeness = (a: View, b: View, changed: Set<string>): Seen[] => {
   const pairs = chars.flatMap((x, i) => chars.slice(i + 1).filter((y) => letterKey(x) !== letterKey(y)).map((y) => [x, y]))
   return [...pairs, ...RUNS.filter((r) => r.every((t) => a.has(t) && b.has(t)))].flatMap(([x, y]): Seen[] => {
     // one letter against another is a matter of drawing; in a run the space between counts too
-    if (![...x, ...y].some((c) => (x.length + y.length > 2 ? changed : redrawn).has(c))) return []
+    const kerned = [x, y].filter((t) => t.length > 1 && a.gaps(t) !== b.gaps(t))
+    if (!kerned.length && ![...x, ...y].some((c) => (x.length + y.length > 2 ? changed : redrawn).has(c))) return []
     let least = Infinity, best = { size: 0, by: 0, from: 0, to: 0 }, dir = 0
     for (const size of SIZES) {
       const from = a.alike(x, y, size), to = b.alike(x, y, size), by = Math.abs(to - from)
@@ -237,8 +247,10 @@ const likeness = (a: View, b: View, changed: Set<string>): Seen[] => {
     }
     if (Math.max(best.from, best.to) < NOTICE.near || (!KNOWN.has(`${x} ${y}`) && (dir > 0 ? b : a).alike(x, y, CLEAR, ROOM) < NOTICE.sharp)) return []
     const worse = dir > 0
+    // good news only of letters that people take for one another, or that were nearly the same
+    if (!worse && x.length + y.length === 2 && !KNOWN.has(`${x} ${y}`) && best.from < LIMITS.alike) return []
     if (worse && b.alike(x, y, best.size, ROOM) - a.alike(x, y, best.size, ROOM) < NOTICE.rise / 2) return []
-    return [{ id: `alike:${x}/${y}`, kind: 'alike', change: worse ? 'worse' : 'better', letters: [x, y], glyphs: [], master: b.master.id, size: best.size, from: best.from, to: best.to, say: (where) => `${sentence(and(nameOf(x), nameOf(y)))} se parecen ${worse ? 'más' : 'menos'}${where}.` }]
+    return [{ id: `alike:${x}/${y}`, kind: 'alike', change: worse ? 'worse' : 'better', letters: [x, y], glyphs: [...new Set(kerned.join(''))], master: b.master.id, size: best.size, from: best.from, to: best.to, say: (where) => `${sentence(and(nameOf(x), nameOf(y)))} se parecen ${worse ? 'más' : 'menos'}${where}.` }]
   })
 }
 
@@ -254,22 +266,29 @@ const holes = (a: View, b: View, changed: Set<string>): Seen[] =>
     return [{ id: `counter:${c}`, kind: 'counter', change: worse ? 'worse' : 'better', letters: [c], glyphs: [], master: b.master.id, size: at.size, from: dark(at.x, at.y), to: dark(at.y, at.x), say: (where) => `El hueco ${`de ${nameOf(c)}`.replace('de el ', 'del ')} se ${worse ? 'cierra' : 'abre'}${where}.` }]
   })
 
+/** The tones of the letters both states have, each state against its own average of them: a letter added is not a change of colour. */
+const shared = (a: Map<string, number>, b: Map<string, number>) => {
+  const both = [...a.keys()].filter((k) => b.has(k)), over = (t: Map<string, number>) => { const mean = meanOf(both.map((k) => t.get(k)!)) || 1; return new Map(both.map((k) => [k, t.get(k)! / mean])) }
+  return [over(a), over(b)]
+}
 /** Lowercase letters that leave the colour of the line, or come back to it. */
-const colour = (a: View, b: View, changed: Set<string>): Seen[] =>
-  [...b.tones()].flatMap(([c, to]): Seen[] => {
-    const from = a.tones().get(c)
+const colour = (a: View, b: View, changed: Set<string>): Seen[] => {
+  const [was, now] = shared(a.tones(), b.tones())
+  return [...now].flatMap(([c, to]): Seen[] => {
+    const from = was.get(c)
     if (from === undefined || !changed.has(c) || Math.abs(to / from - 1) <= NOTICE.tone) return []
-    const was = Math.abs(from - 1), is = Math.abs(to - 1), worse = is > was
-    if (Math.max(was, is) < NOTICE.tone || Math.abs(is - was) < NOTICE.tone / 2) return []
-    return [{ id: `colour:${c}`, kind: 'colour', change: worse ? 'worse' : 'better', letters: [c], glyphs: [], master: b.master.id, from: was, to: is, say: (where) => `${sentence(nameOf(c))} ${worse ? (to > 1 ? 'queda más oscura que las demás' : 'queda más clara que las demás') : 'se acerca al gris de las demás'}${where}.` }]
+    const off = Math.abs(from - 1), is = Math.abs(to - 1), worse = is > off
+    if (Math.max(off, is) < NOTICE.tone || Math.abs(is - off) < NOTICE.tone / 2) return []
+    return [{ id: `colour:${c}`, kind: 'colour', change: worse ? 'worse' : 'better', letters: [c], glyphs: [], master: b.master.id, from: off, to: is, say: (where) => `${sentence(nameOf(c))} ${worse ? (to > 1 ? 'queda más oscura que las demás' : 'queda más clara que las demás') : 'se acerca al gris de las demás'}${where}.` }]
   })
+}
 
 /** How much bolder each weight is than the one before it on the weight axis alone: a stencil or a grown cut is no weight. */
 const weights = ({ project: p, exam }: Reading) => {
-  const at = (m: Master, tag: string) => m.location[tag] ?? p.axes.find((a) => a.tag === tag)!.default, home = defaultMaster(p)
+  const at = (m: Master, tag: string) => m.location[tag] ?? p.axes.find((a) => a.tag === tag)?.default ?? 0, home = defaultMaster(p)
   const line = exam.built.filter((b) => p.axes.every((a) => a.tag === 'wght' || at(b.master, a.tag) === at(home, a.tag))).sort((a, b) => at(a.master, 'wght') - at(b.master, 'wght'))
   const stem = (b: BuiltMaster) => { const g = ['H', 'n'].map((n) => b.glyphs.find((x) => x.name === n && x.contours.length)).find(Boolean); return g ? strokes(g)[0] : NaN }
-  return p.axes.some((a) => a.tag === 'wght') ? line.slice(1).map((b, i) => ({ names: and(line[i].master.name, b.master.name), step: Math.log(stem(b) / stem(line[i])) })) : []
+  return p.axes.some((a) => a.tag === 'wght') ? line.slice(1).map((b, i) => ({ id: `${line[i].master.id}/${b.master.id}`, names: and(line[i].master.name, b.master.name), step: Math.log(stem(b) / stem(line[i])) })) : []
 }
 
 const BROKEN: [RegExp, string, string][] = [
@@ -294,11 +313,18 @@ const family = (x: Reading, y: Reading, reads: boolean): Seen[] => {
     return out.length ? [whole('broken', 'better', a.length, b.length, `${back}${which(out)}.`, `broken:${re.source.replace(/\W/g, '')}`)] : []
   })
   if (x.exam.failed || y.exam.failed) return file
-  const [w0, w1] = [weights(x), weights(y)], near = w1.find((w, i) => w.step < LIMITS.step && w0[i] && w.step < w0[i].step - NOTICE.step), far = near ? undefined : w1.find((w, i) => w0[i] && w0[i].step < LIMITS.step && w.step > w0[i].step + NOTICE.step), gap = near ?? far
-  const [u0, u1] = [uneven(x.exam), uneven(y.exam)]
-  const step = gap ? [whole('step', near ? 'worse' : 'better', -w0[w1.indexOf(gap)].step, -gap.step, near ? `${gap.names} quedan casi con el mismo grosor.` : `${gap.names} se distinguen mejor por su grosor.`)] : []
+  const inked = (r: Reading) => new Map(r.views()[0].font.glyphs.map((g) => [g.name, g.contours.length > 0])), [i0, i1] = [inked(x), inked(y)]
+  const [lost, found] = [[...i1].filter(([n, is]) => !is && i0.get(n)), [...i1].filter(([n, is]) => is && i0.get(n) === false)].map((l) => l.map(([n]) => n))
+  if (lost.length) file.push(whole('broken', 'worse', 0, lost.length, `Se queda${lost.length > 1 ? 'n' : ''} sin dibujo: ${lost.slice(0, 6).join(', ')}${lost.length > 6 ? '…' : ''}.`, 'broken:lost'))
+  if (found.length) file.push(whole('broken', 'better', found.length, 0, `Recupera${found.length > 1 ? 'n' : ''} su dibujo: ${found.slice(0, 6).join(', ')}${found.length > 6 ? '…' : ''}.`, 'broken:lost'))
+  const steps = weights(y).flatMap((w): Seen[] => {
+    const was = weights(x).find((o) => o.id === w.id)?.step, near = was !== undefined && w.step < LIMITS.step && w.step < was - NOTICE.step
+    if (was === undefined || (!near && !(was < LIMITS.step && w.step > was + NOTICE.step))) return []
+    return [whole('step', near ? 'worse' : 'better', -was, -w.step, near ? `${w.names} quedan casi con el mismo grosor.` : `${w.names} se distinguen mejor por su grosor.`, `step:${w.id}`)]
+  })
+  const [t0, t1] = shared(x.exam.tones(), y.exam.tones()), [u0, u1] = [spread(t0), spread(t1)]
   const line = reads && Math.max(u0, u1) > LIMITS.uneven && Math.abs(u1 - u0) > NOTICE.uneven ? [whole('uneven', u1 > u0 ? 'worse' : 'better', u0, u1, u1 > u0 ? 'El gris del texto queda más desigual: unas minúsculas pesan más que otras.' : 'El gris del texto queda más parejo.')] : []
-  return [...file, ...step, ...line]
+  return [...file, ...steps, ...line]
 }
 
 /** More than this many letters of one kind and the change is the family's, not theirs: it is said once, with the worst of them. */
@@ -307,7 +333,7 @@ const gather = (fs: Finding[]): Finding[] => {
   if (!fs.length || fs.length <= (MANY[fs[0].kind] ?? Infinity)) return fs
   const { kind, change, master } = fs[0], worse = change === 'worse', top = fs.slice(0, 3), names = top.map((f) => f.letters.join('/'))
   const what = kind === 'alike' ? `${fs.length} pares de letras se parecen ${worse ? 'más' : 'menos'}` : kind === 'counter' ? `Se ${worse ? 'cierran' : 'abren'} los huecos de ${fs.length} letras` : `${fs.length} minúsculas ${worse ? 'se apartan del' : 'se acercan al'} gris de las demás`
-  return [{ id: `${kind}:familia`, kind, change, master, letters: [], glyphs: [...new Set(top.flatMap((f) => f.glyphs))], from: 0, to: fs.length, text: `${what}. ${worse ? 'Las que más' : 'Sobre todo'}: ${names.join(', ')}.` }]
+  return [{ id: `${kind}:familia`, kind, change, master, letters: [], each: fs.map(({ id, kind, letters, to }) => ({ id, kind, letters, to })), glyphs: [...new Set(top.flatMap((f) => f.glyphs))], from: 0, to: fs.length, text: `${what}. ${worse ? 'Las que más' : 'Sobre todo'}: ${names.join(', ')}.` }]
 }
 
 const KINDS: FindingKind[] = ['broken', 'alike', 'counter', 'colour', 'uneven', 'step']
@@ -321,15 +347,18 @@ export const judge = (before: Reading, after: Reading): Finding[] => {
       const same = seen.filter((f) => f.id === id), worse = same.filter((f) => f.change === 'worse'), { say: words, ...top } = (worse.length ? worse : same).reduce((p, q) => (Math.abs(q.to - q.from) > Math.abs(p.to - p.from) ? q : p))
       const all = same.length > 1 ? ', sobre todo' : '', master = after.project.masters.find((m) => m.id === top.master)?.name
       const where = `${top.size || (many && master) ? all : ''}${top.size ? ` a ${top.size} px` : ''}${many && master ? ` en ${master}` : ''}`
-      const chars = [...new Set(top.letters.flatMap((t) => [...t]))].filter((c) => drawn.has(c))
+      const chars = [...new Set(top.letters.flatMap((t) => [...t]))].filter((c) => drawn.has(c) || top.glyphs.includes(c))
       out.push({ ...top, glyphs: chars.flatMap((c) => after.views()[0].font.byChar.get(c)?.name ?? []), text: words(where) })
     }
   }
   const whole = family(before, after, reads)
   if (reads && !before.exam.failed && !after.exam.failed) {
-    const [xs, ys] = [before.views(), after.views()], drawn = new Set<string>()
-    const seen = ys.flatMap((b, i) => {
-      const a = xs[Math.min(i, xs.length - 1)], changed = new Set([...b.font.byChar.keys()].filter((c) => ALNUM.test(c) && a.has(c) && b.has(c) && a.drawn(c) !== b.drawn(c)))
+    const ys = after.views(), drawn = new Set<string>()
+    const seen = ys.flatMap((b) => {
+      // a weight that was not there has no before
+      const a = before.at(b.master.id)
+      if (!a) return []
+      const changed = new Set([...b.font.byChar.keys()].filter((c) => ALNUM.test(c) && a.has(c) && b.has(c) && a.drawn(c) !== b.drawn(c)))
       changed.forEach((c) => drawn.add(c))
       return [...likeness(a, b, changed), ...holes(a, b, changed), ...colour(a, b, changed)]
     })

@@ -41,6 +41,19 @@ describe('silence', () => {
     expect(judge(readFont(edit(empty, { l: tail })), readFont(edit(empty, { l: tail, I: bars })))).toEqual([])
   })
 
+  test('letters added to a canvas do not make its grey uneven, nor a new weight its fellows', () => {
+    const p = edit(make('lienzo'), { l: tail }), q = { ...p, blank: { kept: ['n', 'o'] } }
+    expect(judge(readFont(q), readFont({ ...q, blank: { kept: ['n', 'o', 'm', 'i'] } }))).toEqual([])
+    const few = { ...lab, masters: lab.masters.slice(0, 2) }, mid = { ...lab.masters[1], id: 'medium', name: 'Medium', location: { wght: 500 }, params: { ...lab.masters[1].params, weight: 96 } }
+    expect(judge(readFont(few), readFont(lab))).toEqual([])
+    expect(judge(readFont(lab), readFont({ ...lab, masters: [...lab.masters, mid] }))).toEqual([])
+  }, SLOW)
+
+  test('weights without an axis to stand on are no reason to fail', () => {
+    const p = { ...lab, axes: [], instances: [] }
+    expect(judge(readFont(p), readFont(p))).toEqual([])
+  })
+
   test('a unicase whose heights cross, or a stencil as bold as its regular, is nothing wrong', () => {
     const sigilo = make('sigilo'), prisma = make('prisma')
     expect(ids(judge(readFont(sigilo), readFont(all(sigilo, { capHeight: -14 }))), 'worse')).toEqual([])
