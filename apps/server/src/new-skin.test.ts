@@ -75,7 +75,10 @@ test('knobs: inherited names are strangers, counts are whole, and nothing to cha
 
 test('cuts of one weight get a family each when there is no variable font, and keep the one name when there is', () => {
   const p = startOf('prisma')!.make('p', 'P'), ir = projectToIR(p)
-  expect(Object.fromEntries(cutFamilies({ ...ir, axes: [] }))).toEqual({ Regular: 'P', Stencil: 'P Stencil', Black: 'P', 'Black Stencil': 'P Stencil' })
+  const named = (x: typeof ir) => { const fam = [...cutFamilies(x).values()]; return x.masters.map((m, i) => [m.style, fam[i]]) }, cuts = [['Regular', 'P'], ['Stencil', 'P Stencil'], ['Black', 'P'], ['Black Stencil', 'P Stencil']]
+  expect(named({ ...ir, axes: [] })).toEqual(cuts)
+  // nothing keeps two masters from sharing a display name
+  expect(named({ ...ir, axes: [], masters: ir.masters.map((m) => ({ ...m, name: 'Igual' })) })).toEqual(cuts)
   expect(new Set(cutFamilies(ir).values())).toEqual(new Set(['P']))
   const files = ir.masters.map((m) => ({ name: `web/P-${m.style.replace(/ /g, '')}.woff2`, kind: 'woff2', bytes: 1, url: `/build/${m.style}` }))
   const css = fontsCss({ ...ir, axes: [] }, files, { local: ['Arial'], sizeAdjust: 100, ascentOverride: 90, descentOverride: 20, lineGapOverride: 0, reference: 'Arial' })

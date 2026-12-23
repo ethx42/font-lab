@@ -102,16 +102,17 @@ export const useUndressed = (p: Project): Undressed | 'unknown skin' | 'not revi
     const settle = (list: Undressed) => { if (reviews.size > 8) reviews.clear(); reviews.set(key, list); bump((n) => n + 1) }
     const found = new Map<string, string>(), names = defsOf(p).filter((d) => d.category !== 'space' && d.name !== '.notdef').map((d) => d.name)
     const jobs = p.masters.flatMap((m) => batches(names).map((list) => ({ params: paramsAt(p, m.location), list })))
-    let left = jobs.length, missing = false
+    let left = jobs.length, missing = false, over = false
     if (!left) return settle([])
     const drops = jobs.map(({ params, list }) => dress(p, params, list, () => {
       const f = makeFont('repaso', p, params)
       for (const n of list) { const g = f.dressed(n); if (!g) missing = true; else if (g.undressed) found.set(n, g.undressed) }
       if (--left) return
-      if (missing) return fail(key)
+      // a job already started still answers after its review is gone: it says nothing about the current one
+      if (missing) return over ? undefined : fail(key)
       settle(names.flatMap((name) => (found.has(name) ? [{ name, why: found.get(name)! }] : [])))
     }))
-    return () => drops.forEach((drop) => drop())
+    return () => { over = true; drops.forEach((drop) => drop()) }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!key) return p.skin ? 'unknown skin' : NONE
   return reviews.get(key) ?? (failed === key ? 'not reviewed' : null)

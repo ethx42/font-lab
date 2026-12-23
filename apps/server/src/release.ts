@@ -108,16 +108,17 @@ ${faces}
 `
 }
 
+const placeOf = (location: Record<string, number>) => JSON.stringify(Object.entries(location).sort(([a], [b]) => (a < b ? -1 : 1)))
 /**
  * Without a variable font, masters of one weight (a plain cut and its stencil) would answer to the same name, and only the last would load:
- * the ones after the first go by a family of their own.
+ * the ones after the first go by a family of their own. Told by where they stand (`placeOf`): two masters may share a display name.
  */
 export const cutFamilies = (ir: FontIR): Map<string, string> => {
   const first = new Map<string, string>()
-  return new Map(ir.masters.map(({ name, weightClass, italic, style }) => {
+  return new Map(ir.masters.map(({ location, weightClass, italic, style }) => {
     const key = `${weightClass} ${!!italic}`, plain = first.get(key)
     if (plain === undefined) first.set(key, style)
-    return [name, plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`]
+    return [placeOf(location), plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`]
   }))
 }
 
@@ -127,7 +128,7 @@ const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
   const wght = ir.axes?.find((a) => a.tag === 'wght')
   const statics = ir.masters.flatMap((m) => {
     const f = files.find((x) => x.kind === 'woff2' && x.name === `web/${psSlug(ir.family)}-${psSlug(m.style)}.woff2`)
-    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families.get(m.name) }] : []
+    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families.get(placeOf(m.location)) }] : []
   })
   const face = (src: string, weight: string, style = 'normal', indent = '', family = ir.family) =>
     [`@font-face {`, `  font-family: ${cssStr(family)};`, ...src.split('\n').map((l) => `  ${l}`), `  font-weight: ${weight};`, `  font-style: ${style};`, `  font-display: swap;`, `}`].map((l) => indent + l).join('\n')
@@ -152,7 +153,7 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
   // without an axis only the masters have a file: the weights in between would show a neighbour's
   const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
   /** The family of a cut that shares its weight with another; most need none. */
-  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(at.name)) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
+  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(placeOf(at.location))) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
