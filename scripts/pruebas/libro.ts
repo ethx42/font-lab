@@ -42,20 +42,25 @@ const ITALIC_FIXES: Fixes = [
   ['A B E F H K L M N P R T U V W X Y Z', { paramDeltas: { width: -0.08 } }, 'mayúsculas anchas frente a la cursiva'],
   ['B D E F H I K L M N P R', { lsb: 24, rsb: 20 }, 'serifas de las mayúsculas pegadas'],
   ['H', { lsb: 34 }, 'HH se tocan por arriba al inclinarse'],
-  ['o oslash', { paramDeltas: { width: 0.08 }, lsb: 20, rsb: 20 }, 'redonda estrecha y pegada a las astas'],
-  ['e', { paramDeltas: { width: 0.25 }, lsb: 20, rsb: 20 }, 'mucho más estrecha que la a; en eg se tocaban'],
-  ['c', { paramDeltas: { width: 0.2 }, lsb: 20, rsb: 8 }, 'más estrecha que las demás redondas'],
-  ['s', { paramDeltas: { width: 0.2 }, lsb: 6, rsb: 16 }, 'la más estrecha de todas'],
-  ['g', { paramDeltas: { width: 0.08 }, lsb: 24, rsb: 0 }, 'estrecha y pegada a la letra de delante'],
-  ['a', { paramDeltas: { width: -0.1 }, lsb: 18 }, 'más ancha que las demás redondas'],
-  ['d q', { lsb: 18 }, 'pegadas a la letra de delante'],
-  ['b p thorn', { rsb: 20 }, 'pegadas a la letra siguiente'],
-  ['b h k l', { lsb: -8 }, 'ascendentes sueltas'],
-  ['k', { rsb: -6 }, 'blanco detrás de la pierna'],
-  ['x z', { paramDeltas: { width: 0.12 }, lsb: 6, rsb: 8 }, 'estrechas y apelotonadas entre sí'],
-  ['t', { lsb: 8 }, 'pegada a la letra de delante'],
-  ['v w', { rsb: 12 }, 'pegadas a la letra siguiente'],
-  ['ae oe', { paramDeltas: { width: 0.08 }, lsb: 18, rsb: 12 }, 'siguen a la a, la o y la e'],
+  ['n m u i dotlessi', { paramDeltas: { width: 0.1 }, lsb: -24, rsb: -24 }, 'más bloque y menos aire: entre letras había más blanco que dentro'],
+  ['h l', { paramDeltas: { width: 0.1 }, lsb: -20, rsb: -24 }, 'más bloque y menos aire; ascendentes sueltas'],
+  ['k', { paramDeltas: { width: 0.1 }, lsb: -20, rsb: -18 }, 'más bloque y menos aire; blanco detrás de la pierna'],
+  ['r', { paramDeltas: { width: 0.1 }, lsb: -24, rsb: -6 }, 'más bloque y menos aire'],
+  ['y', { paramDeltas: { width: 0.1 }, lsb: -24, rsb: -8 }, 'más bloque y menos aire'],
+  ['b', { paramDeltas: { width: 0.1 }, lsb: -20, rsb: 8 }, 'más bloque; la panza, pegada a la letra siguiente'],
+  ['p thorn', { paramDeltas: { width: 0.1 }, lsb: -24, rsb: 8 }, 'más bloque; la panza, pegada a la letra siguiente'],
+  ['d', { paramDeltas: { width: 0.1 }, lsb: 6, rsb: -24 }, 'más bloque; la panza, pegada a la letra de delante'],
+  ['q', { paramDeltas: { width: 0.1 }, lsb: 6, rsb: -12 }, 'más bloque; la panza, pegada a la letra de delante'],
+  ['a', { paramDeltas: { width: 0 }, lsb: 6, rsb: -24 }, 'más ancha que las demás redondas'],
+  ['o oslash', { paramDeltas: { width: 0.13 }, lsb: 8, rsb: 8 }, 'redonda estrecha y pegada a las astas'],
+  ['e', { paramDeltas: { width: 0.3 }, lsb: 8, rsb: 8 }, 'mucho más estrecha que la a; en eg se tocaban'],
+  ['c', { paramDeltas: { width: 0.25 }, lsb: 8, rsb: -4 }, 'más estrecha que las demás redondas'],
+  ['s', { paramDeltas: { width: 0.25 }, lsb: 0, rsb: 4 }, 'la más estrecha de todas'],
+  ['g', { paramDeltas: { width: 0.14 }, lsb: 12, rsb: -8 }, 'estrecha y pegada a la letra de delante'],
+  ['x z', { paramDeltas: { width: 0.17 }, lsb: 0, rsb: 2 }, 'estrechas y apelotonadas entre sí'],
+  ['t', { paramDeltas: { width: 0.07 }, lsb: 10, rsb: -24 }, 'pegada a la letra de delante'],
+  ['v w', { paramDeltas: { width: 0.1 }, lsb: -12, rsb: 6 }, 'pegadas a la letra siguiente'],
+  ['ae oe', { paramDeltas: { width: 0.1 }, lsb: 6, rsb: 0 }, 'siguen a la a, la o y la e'],
   ['j', { lsb: -28 }, 'hueco en aj'],
 ]
 /** The cursive k with its leg stepping out: the library's drops beside the stem and clots there. */
@@ -109,7 +114,7 @@ try {
   const i = await t.italic(p.id)
   await soften(i.id)
   await tune(i.id, ITALIC, ITALIC_FIXES)
-  await t.apply(i.id, 'set_kerning', { manual: { ...F_KERN, 'f space': 40, 'r t': 24, 'x y': 16, 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga y su asta puede acercarse; el de la f necesita sitio; la gota de la r tocaba la t' })
+  await t.apply(i.id, 'set_kerning', { manual: { ...F_KERN, 'f space': 40, 'r t': 24, 'x y': 16, 'iacute t': 14, 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga y su asta puede acercarse; el de la f necesita sitio; la gota de la r tocaba la t' })
   for (const [id, half] of [[p.id, 'redonda'], [i.id, 'cursiva']]) {
     await t.sheet(id, `parrafo-${half}`, { text: PARAGRAPH, size: 24, locations: [400] })
     await t.sheet(id, `parrafo-pesos-${half}`, { text: PARAGRAPH, size: 16, locations: [300, 400, 700] })
