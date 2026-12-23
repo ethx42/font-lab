@@ -66,12 +66,12 @@ describe.each(IDS)('%s', (id) => {
   })
 })
 
-test('the skins that keep their structure keep it on every weight and every glyph, so the axis works', () => {
-  for (const { id } of skinList().filter((s) => !s.static)) for (const start of ['neutra', 'egipcia', 'condensada', 'romana', 'didona', 'romana cursiva', 'didona cursiva']) {
-    const [name, italic] = start.split(' '), upright = wear(make(name), id), p = italic ? italicOf(upright) : upright, [first, ...rest] = p.masters.map((m) => buildMaster(p, m))
-    for (const other of rest) for (const [i, g] of other.entries()) if (signature(g.contours) !== signature(first[i].contours)) throw new Error(`${id} ${start} ${g.name}`)
-  }
-}, 20_000)
+// one test for each pair, so a busy machine is timed letter set by letter set
+const VARIABLE = skinList().filter((s) => !s.static).map((s) => s.id), FAMILIES = ['neutra', 'egipcia', 'condensada', 'romana', 'didona', 'romana cursiva', 'didona cursiva']
+test.each(VARIABLE.flatMap((id) => FAMILIES.map((start) => [id, start] as const)))('%s keeps its structure on every weight and every glyph of %s, so the axis works', (id, start) => {
+  const [name, italic] = start.split(' '), upright = wear(make(name), id), p = italic ? italicOf(upright) : upright, [first, ...rest] = p.masters.map((m) => buildMaster(p, m))
+  for (const other of rest) for (const [i, g] of other.entries()) if (signature(g.contours) !== signature(first[i].contours)) throw new Error(`${id} ${start} ${g.name}`)
+})
 
 /** An 8 and a cursive e, each in one stroke of the pen over itself. */
 const LOOPS = {
