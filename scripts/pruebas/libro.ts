@@ -1,5 +1,6 @@
 /** Trial: a book family with its italic. `bun scripts/pruebas/libro.ts [folder]` */
 import { join } from 'node:path'
+import { allDefs } from '@lab/engine'
 import { Resvg } from '@resvg/resvg-js'
 import { openTrial } from './lab'
 
@@ -18,9 +19,9 @@ const ROMAN = {
   bold: { ...TEXT, weight: 126, contrast: 0.6, joinThin: 0.8, spacing: 1.04, width: 1.05, serifLength: 0.3, ball: 0.45 },
 }
 const ITALIC = {
-  light: { width: 0.98, spacing: 0.94 },
-  regular: { width: 0.98, spacing: 0.94 },
-  bold: { width: 1.02, spacing: 0.92 },
+  light: { width: 1, spacing: 1.04 },
+  regular: { width: 1, spacing: 1.04 },
+  bold: { width: 1.04, spacing: 1 },
 }
 const ROMAN_FIXES: Fixes = [
   ['C D G O Q', { paramDeltas: { width: -0.07 } }, 'redondas anchas frente a la minúscula'],
@@ -31,24 +32,39 @@ const ROMAN_FIXES: Fixes = [
   ['c', { rsb: -14 }, 'blanco detrás de la c'],
   ['v w y', { lsb: -8, rsb: -6 }, 'diagonales sueltas entre astas'],
   ['x', { lsb: -8 }, 'diagonales sueltas entre astas'],
+  ['s', { paramDeltas: { width: 0.13 }, lsb: -16, rsb: -8 }, 'estrecha y con más blanco a los lados que la o'],
   ['a', { nudges: [{ stroke: 1, node: 2, dx: 9, dy: 8 }] }, 'el pie acaba en un bulto'],
   ['three', { nudges: [{ stroke: 1, node: 0, dx: 12, dy: 10 }] }, 'muesca donde se juntan los dos arcos'],
   ['ampersand', { nudges: [{ stroke: 0, node: 0, dx: -4, dy: 4 }] }, 'el brazo asoma bajo su serifa'],
 ]
-const F_KERN = { 'f i': 16, 'f j': 16, 'f l': 24, 'f h': 24, 'f k': 24, 'f b': 24, 'f f': 10, 'f iacute': 40, 'f parenright': 60, 'f bracketright': 50, 'f quotedblright': 60, 'f quoteright': 60, 'f question': 40, 'f exclam': 40 }
+const F_KERN = { 'f space': 50, 'f i': 16, 'f j': 16, 'f l': 24, 'f h': 24, 'f k': 24, 'f b': 24, 'f f': 10, 'f iacute': 40, 'f parenright': 60, 'f bracketright': 50, 'f quotedblright': 60, 'f quoteright': 60, 'f question': 40, 'f exclam': 40 }
 const ITALIC_FIXES: Fixes = [
   ['A B E F H K L M N P R T U V W X Y Z', { paramDeltas: { width: -0.08 } }, 'mayúsculas anchas frente a la cursiva'],
   ['B D E F H I K L M N P R', { lsb: 24, rsb: 20 }, 'serifas de las mayúsculas pegadas'],
   ['H', { lsb: 34 }, 'HH se tocan por arriba al inclinarse'],
+  ['o oslash', { paramDeltas: { width: 0.08 }, lsb: 20, rsb: 20 }, 'redonda estrecha y pegada a las astas'],
+  ['e', { paramDeltas: { width: 0.25 }, lsb: 20, rsb: 20 }, 'mucho más estrecha que la a; en eg se tocaban'],
+  ['c', { paramDeltas: { width: 0.2 }, lsb: 20, rsb: 8 }, 'más estrecha que las demás redondas'],
+  ['s', { paramDeltas: { width: 0.2 }, lsb: 6, rsb: 16 }, 'la más estrecha de todas'],
+  ['g', { paramDeltas: { width: 0.08 }, lsb: 24, rsb: 0 }, 'estrecha y pegada a la letra de delante'],
+  ['a', { paramDeltas: { width: -0.1 }, lsb: 18 }, 'más ancha que las demás redondas'],
+  ['d q', { lsb: 18 }, 'pegadas a la letra de delante'],
+  ['b p thorn', { rsb: 20 }, 'pegadas a la letra siguiente'],
   ['b h k l', { lsb: -8 }, 'ascendentes sueltas'],
-  ['i m n p r u y', { lsb: -9 }, 'las astas con gancho van más sueltas que las redondas (ch, an)'],
+  ['k', { rsb: -6 }, 'blanco detrás de la pierna'],
+  ['x z', { paramDeltas: { width: 0.12 }, lsb: 6, rsb: 8 }, 'estrechas y apelotonadas entre sí'],
+  ['t', { lsb: 8 }, 'pegada a la letra de delante'],
+  ['v w', { rsb: 12 }, 'pegadas a la letra siguiente'],
+  ['ae oe', { paramDeltas: { width: 0.08 }, lsb: 18, rsb: 12 }, 'siguen a la a, la o y la e'],
   ['j', { lsb: -28 }, 'hueco en aj'],
-  ['c', { rsb: 5 }, 'la c toca a la siguiente'],
 ]
+/** The cursive k with its leg stepping out: the library's drops beside the stem and clots there. */
+const K_LEG = [{ d: 'M41.3 189.6C124.6 251.2 224.6 421.9 297.6 407.6' }, { d: 'M99.5 237C170.1 256 196.9 199.1 198.5 104.3C199.9 42.7 211.7 11.7 242.9 11.7C269.6 11.7 296.1 33.2 318.6 80.6' }]
 const PARAGRAPH = [
   'El viejo archivero abrió la caja y encontró, entre papeles', 'que nadie había leído, una carta sin fecha. «¿Quién la dejó', 'aquí?», preguntó. Afuera llovía; la ñ, la ü y el año 1847', 'seguían en su sitio.',
   'The keeper of the lighthouse wrote every evening, a few', 'lines at most: the weather, the ships, the quality of light.', '“Fog again,” he noted; “nothing passes but the hours.”',
 ].join('\n')
+const WORDS = 'página gente agregue\nsegunda legítimo eges\nstrategy kerry skirt\nof the · of light · if a\nnanenonc ngnsnrntny'
 const ALPHABET = 'abcdefghijklmnñ\nopqrstuvwxyz ßæœ\náéíóúüç àêõ\nABCDEFGHIJKLM\nNÑOPQRSTUVW\nXYZ&ÆŒ ÁÉÍÓÚÜ\n0123456789 €$%\n¿?¡! “a” «b» (c) [d] —–-*§@'
 
 const t = await openTrial('libro')
@@ -58,6 +74,12 @@ const tune = async (id: string, dna: Record<string, object>, fixes: Fixes) => {
     // an edit replaces the last one: later rows add to it
     const { drawing, retouch, ...had } = (await t.project(id)).glyphEdits[glyph] ?? {}
     await t.apply(id, 'set_glyph_edit', { glyph, edit: { ...had, ...edit, paramDeltas: { ...had.paramDeltas, ...edit.paramDeltas } }, rationale })
+  }
+  // an accented letter takes the knobs of its base but not its sides, and the italic arrives with those of the roman
+  const p = await t.project(id)
+  for (const { name, base } of allDefs(p)) {
+    const { drawing, retouch, ...edit } = p.glyphEdits[base ?? ''] ?? {}
+    if (base && (edit.lsb || edit.rsb || p.glyphEdits[name]) && !p.glyphEdits[name]?.drawing) await t.apply(id, 'set_glyph_edit', { glyph: name, edit: Object.keys(edit).length ? edit : null, rationale: `los mismos lados que ${base}` })
   }
 }
 /** The same words in several projects, side by side: the tool renders one project at a time. */
@@ -75,23 +97,24 @@ const beside = async (file: string, ids: string[], input: object) => {
 /** The cursive hooks end in a drop heavier than their stem; the roman ends in a pen cut. */
 const soften = async (id: string) => {
   for (const [glyph, { drawing }] of Object.entries((await t.project(id)).glyphEdits)) if (drawing?.kind === 'strokes') {
-    const strokes = drawing.strokes.map((s) => ({ ...s, ws: s.ws?.map((w, k, all) => (all.length > 2 && w > 0.9 && s.ends?.[k ? 1 : 0] === 'round' && (!k || k === all.length - 1) ? w * 0.72 : w)) }))
+    const strokes = drawing.strokes.map((s, n) => ({ ...s, ...(glyph === 'k' && n && K_LEG[n - 1]), ws: s.ws?.map((w, k, all) => (all.length > 2 && w > 0.9 && s.ends?.[k ? 1 : 0] === 'round' && (!k || k === all.length - 1) ? w * 0.72 : w)) }))
     if (JSON.stringify(strokes) !== JSON.stringify(drawing.strokes)) await t.apply(id, 'draw_glyph', { glyph, strokes, lsb: drawing.lsb, rsb: drawing.rsb, rationale: 'gotas del grosor de la pluma, como en la redonda' })
   }
 }
 try {
   const p = await t.create('Alcuza Libro', 'romana', BRIEF)
   await tune(p.id, ROMAN, ROMAN_FIXES)
-  await t.apply(p.id, 'set_kerning', { manual: F_KERN, rationale: 'sin ligaduras, la f necesita sitio antes de astas altas y puntos' })
+  await t.apply(p.id, 'set_kerning', { manual: { ...F_KERN, 'r t': 12, 's t': 10 }, rationale: 'sin ligaduras, la f necesita sitio antes de astas altas, puntos y el espacio; rt y st casi se tocan' })
   await t.apply(p.id, 'set_meta', { meta: { version: '1.000', description: 'Romana de texto con cursiva, para lectura larga de 9 a 12 puntos.' } })
   const i = await t.italic(p.id)
   await soften(i.id)
   await tune(i.id, ITALIC, ITALIC_FIXES)
-  await t.apply(i.id, 'set_kerning', { manual: { ...F_KERN, 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga y su asta puede acercarse; el de la f necesita sitio' })
+  await t.apply(i.id, 'set_kerning', { manual: { ...F_KERN, 'f space': 40, 'r t': 24, 'x y': 16, 'i j': -30, 'a j': -16, 'u j': -20, 'n j': -20 }, rationale: 'el gancho de la j cuelga y su asta puede acercarse; el de la f necesita sitio; la gota de la r tocaba la t' })
   for (const [id, half] of [[p.id, 'redonda'], [i.id, 'cursiva']]) {
     await t.sheet(id, `parrafo-${half}`, { text: PARAGRAPH, size: 24, locations: [400] })
     await t.sheet(id, `parrafo-pesos-${half}`, { text: PARAGRAPH, size: 16, locations: [300, 400, 700] })
     await t.sheet(id, `pesos-${half}`, { text: 'Hamburgefonstiv\naegikrsty RQS& 1847', size: 88, locations: [300, 400, 700] })
+    await t.sheet(id, `palabras-${half}`, { text: WORDS, size: 72, locations: [400] })
     await t.sheet(id, `alfabeto-${half}`, { text: ALPHABET, size: 88, locations: [400] })
   }
   await beside('redonda-y-cursiva', [p.id, i.id], { text: 'página lectura\nQuijote & Sancho\nRough January\n¿Quién?, ¡nadie!', size: 72, locations: [400, 700] })
