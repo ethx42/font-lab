@@ -5,7 +5,7 @@ import { quantile } from './stats'
 
 /** Values of one run: metric name → [value, unit, gate]. */
 export type Values = Record<string, [value: number, unit: string, gate?: boolean]>
-export type Info = { late: number; lcpElement?: string }
+export type Info = { late: number; lcpElement?: string; files?: string[] }
 export type Scenario = { id: string; kind: 'load' | 'drag' | 'typing'; run: (d: Driver) => Promise<{ values: Values; info: Info }[]>; names?: string[] }
 
 const share = (xs: number[], over: number) => (100 * xs.filter((x) => x > over).length) / xs.length
@@ -14,7 +14,12 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const loaded = async (d: Driver, go: () => Promise<unknown>, reload: boolean) => {
   const before = reload ? await d.metrics() : { script: 0, task: 0 }
   const usable = Promise.withResolvers<Awaited<ReturnType<Driver['metrics']>>>()
-  const off = d.page.on('Runtime.bindingCalled', ({ name }) => name === '__usable' && void d.metrics().then(usable.resolve, usable.reject))
+  let files: string[] = []
+  const off = d.page.on('Runtime.bindingCalled', ({ name }) => {
+    if (name !== '__usable') return
+    files = d.files()
+    void d.metrics().then(usable.resolve, usable.reject)
+  })
   const timer = setTimeout(() => usable.reject(new Error('The first letters never appeared')), 60_000)
   d.resetCount()
   try {
@@ -30,7 +35,7 @@ const loaded = async (d: Driver, go: () => Promise<unknown>, reload: boolean) =>
       script: [since('script'), 'ms', true], mainThread: [since('task'), 'ms'],
       transferred: [bytes, 'bytes'], requests: [requests, 'requests'],
     }
-    return { values, info: { late: 0, lcpElement: page.lcpElement } }
+    return { values, info: { late: 0, lcpElement: page.lcpElement, files } }
   } finally {
     clearTimeout(timer)
     off()

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import type { Bundle } from './bundle'
+import type { Bundle, Role } from './bundle'
 import { RULE, type Metric } from './stats'
 
 export type Baseline = {
@@ -18,18 +18,21 @@ export type Baseline = {
 const num = (n: number, unit: string) => (unit === 'bytes' || unit === 'requests' ? n.toLocaleString('en-US') : `${+n.toFixed(Math.abs(n) >= 100 ? 0 : 1)}`)
 const table = (head: string[], rows: string[][]) => [`| ${head.join(' | ')} |`, `|${head.map(() => ' --- ').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 
+const ROLES: Role[] = ['entry', 'first-visit', 'lazy']
 const START = '<!-- results:start (written by measure.ts) -->', END = '<!-- results:end -->'
 const results = (b: Baseline) => {
   const e = b.environment
   const status = [
     !b.complete && '**Incomplete: sessions are missing.**',
     e.busy && '**Taken on a busy machine: provisional, do not use it to decide a merge. Take it again on a quiet one.**',
-    b.settings.sessions < 3 && `**${b.settings.sessions} session${b.settings.sessions > 1 ? 's' : ''} instead of 3: the spread and X mean little, and nothing can be decided with them.**`,
+    b.settings.sessions < 3 && `**${b.settings.sessions} session${b.settings.sessions > 1 ? 's' : ''} instead of 3: provisional, the spread and X mean little, and nothing can be decided with them.**`,
     e.handicapMs > 0 && `**Taken with an artificial handicap of ${e.handicapMs} ms.**`,
   ].filter(Boolean)
   const bundle = b.bundle && [
-    '### Bundle (exact bytes)', table(['Total', 'Raw', 'Gzip', 'Brotli'], Object.entries(b.bundle.totals).map(([k, s]) => [k, ...[s.raw, s.gzip, s.brotli].map((n) => num(n, 'bytes'))])),
-    table(['File', 'When', 'Raw', 'Gzip', 'Brotli'], [...b.bundle.files].sort((x, y) => x.when.localeCompare(y.when) || y.raw - x.raw).map((f) => [`\`${f.name}\``, f.when, ...[f.raw, f.gzip, f.brotli].map((n) => num(n, 'bytes'))])),
+    '### Bundle (exact bytes)',
+    `First visit: the entry files plus every built file asked for before the first letters, in ${b.bundle.visits.loads} cold production loads.${b.bundle.visits.sometimes.length ? ` Asked for in fewer than half of them, and not counted: ${b.bundle.visits.sometimes.join(', ')}.` : ''}`,
+    table(['Total', 'Raw', 'Gzip', 'Brotli'], Object.entries(b.bundle.totals).map(([k, s]) => [k, ...[s.raw, s.gzip, s.brotli].map((n) => num(n, 'bytes'))])),
+    table(['File', 'Role', 'Raw', 'Gzip', 'Brotli'], [...b.bundle.files].sort((x, y) => ROLES.indexOf(x.role) - ROLES.indexOf(y.role) || y.raw - x.raw).map((f) => [`\`${f.name}\``, f.role, ...[f.raw, f.gzip, f.brotli].map((n) => num(n, 'bytes'))])),
   ]
   const group = (id: string) => id.split('/').slice(0, 2).join(', ')
   const measured = [...new Set(Object.keys(b.metrics).map(group))].flatMap((title) => [
@@ -65,11 +68,19 @@ export const compare = (before: Baseline, after: Baseline, everything: boolean) 
     ...Object.entries(after.metrics).filter(([id]) => before.metrics[id]).map(([id, m]) => ({ id, unit: m.unit, gate: m.gate, decisive: m.decisive && before.metrics[id].decisive, was: before.metrics[id].median, now: m.median, x: Math.max(m.threshold, before.metrics[id].threshold) })),
   ].map((r) => ({ ...r, verdict: r.now - r.was > r.x ? 'WORSE' : r.was - r.now > r.x ? 'better' : r.decisive ? 'same' : 'same (wide threshold)' }))
   const missing = [...new Set(Object.keys(before.metrics).filter((id) => !after.metrics[id]).map((id) => id.split('/').slice(0, 2).join('/'))), ...(before.bundle && !after.bundle ? ['bundle'] : [])]
+  if (after.bundle && !(before.bundle?.totals.firstVisitAll && after.bundle.totals.firstVisitAll)) warnings.push('the first visit was not measured on both sides, so its weight is NOT judged')
   const shown = rows.filter((r) => everything || r.gate || r.verdict === 'WORSE')
   console.log(table(['Metric', 'Before', 'After', 'Difference', 'X', 'Verdict'], shown.map((r) => [r.id, num(r.was, r.unit), num(r.now, r.unit), `${r.now > r.was ? '+' : ''}${num(r.now - r.was, r.unit)}`, `${num(r.x, r.unit)} ${r.unit}`, `${r.verdict}${r.gate ? '' : ' (informative)'}`])))
-  const names = new Map((before.bundle?.files ?? []).map((f) => [`${f.name} (${f.when})`, f]))
-  const added = after.bundle && before.bundle ? after.bundle.files.map((f) => `${f.name} (${f.when})`).filter((n) => !names.has(n)) : []
-  if (added.length) console.log(`\nNew files: ${added.join(', ')}`)
+  if (before.bundle && after.bundle) {
+    const list = (b: Bundle, role: Role) => b.files.filter((f) => f.role === role)
+    for (const role of ROLES) {
+      const was = list(before.bundle, role), now = list(after.bundle, role), only = (a: typeof was, b: typeof was) => a.filter((f) => !b.some((g) => g.name === f.name)).map((f) => `${f.name} (${num(f.gzip, 'bytes')} gzip)`)
+      const appeared = only(now, was), gone = only(was, now)
+      console.log(`${role === 'entry' ? '\n' : ''}Files, ${role}: ${was.length} before, ${now.length} after.${appeared.length ? ` Appeared: ${appeared.join(', ')}.` : ''}${gone.length ? ` Disappeared: ${gone.join(', ')}.` : ''}`)
+    }
+    const { sometimes } = after.bundle.visits
+    if (sometimes.length) warnings.push(`asked for before the marker in some loads only, so not in the first-visit weight: ${sometimes.join(', ')}`)
+  }
   if (missing.length) console.log(`\nNot measured after: ${missing.join(', ')}`)
   for (const w of warnings) console.log(`\nWARNING: ${w}`)
   const worse = rows.filter((r) => r.gate && r.verdict === 'WORSE')

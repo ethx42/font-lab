@@ -1,15 +1,15 @@
 {
  "complete": true,
- "takenAt": "2026-12-24T17:56:57.032Z",
- "minutes": 7.3,
- "commit": "52b4795",
+ "takenAt": "2026-12-24T18:38:01.114Z",
+ "minutes": 7.2,
+ "commit": "0468ecd",
  "environment": {
   "machine": "Apple silicon",
   "cores": 11,
   "chrome": "159.0.8154.113",
   "bun": "1.3.10",
-  "loadAverages": [30.4],
-  "busy": true,
+  "loadAverages": [3.2],
+  "busy": false,
   "frameMs": [16.67, 16.67],
   "handicapMs": 0
  },
@@ -34,82 +34,82 @@
   ],
   "unsettledRuns": 0,
   "retried": [],
-  "worstScheduleDelayMs": 13.1
+  "worstScheduleDelayMs": 9.7
  },
  "metrics": {
   "preview/load.cold/fcp": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [116, 116]
+    [100, 92]
    ],
-   "median": 116,
-   "p10": 116,
-   "p90": 116,
-   "cv": 0,
-   "sessionMedians": [116],
+   "median": 96,
+   "p10": 92.8,
+   "p90": 99.2,
+   "cv": 0.042,
+   "sessionMedians": [96],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 22.292,
+   "decisive": false
   },
   "preview/load.cold/lcp": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [188, 168]
+    [148, 148]
    ],
-   "median": 178,
-   "p10": 170,
-   "p90": 186,
-   "cv": 0.056,
-   "sessionMedians": [178],
+   "median": 148,
+   "p10": 148,
+   "p90": 148,
+   "cv": 0,
+   "sessionMedians": [148],
    "spread": 0,
-   "threshold": 55.731,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "preview/load.cold/usable": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [292.8, 276]
+    [234, 213]
    ],
-   "median": 284.4,
-   "p10": 277.68,
-   "p90": 291.12,
-   "cv": 0.03,
-   "sessionMedians": [284.4],
+   "median": 223.5,
+   "p10": 215.1,
+   "p90": 231.9,
+   "cv": 0.047,
+   "sessionMedians": [223.5],
    "spread": 0,
-   "threshold": 46.814,
-   "decisive": true
+   "threshold": 58.517,
+   "decisive": false
   },
   "preview/load.cold/script": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [106.905, 108.376]
+    [103.255, 102.513]
    ],
-   "median": 107.641,
-   "p10": 107.052,
-   "p90": 108.229,
-   "cv": 0.007,
-   "sessionMedians": [107.641],
+   "median": 102.884,
+   "p10": 102.587,
+   "p90": 103.181,
+   "cv": 0.004,
+   "sessionMedians": [102.884],
    "spread": 0,
-   "threshold": 4.099,
+   "threshold": 2.068,
    "decisive": true
   },
   "preview/load.cold/mainThread": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [164.825, 176.064]
+    [157.472, 156.43]
    ],
-   "median": 170.445,
-   "p10": 165.949,
-   "p90": 174.94,
-   "cv": 0.033,
-   "sessionMedians": [170.445],
+   "median": 156.951,
+   "p10": 156.534,
+   "p90": 157.368,
+   "cv": 0.003,
+   "sessionMedians": [156.951],
    "spread": 0,
-   "threshold": 31.318,
+   "threshold": 2.904,
    "decisive": true
   },
   "preview/load.cold/transferred": {
@@ -146,76 +146,76 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [36, 32]
+    [48, 80]
    ],
-   "median": 34,
-   "p10": 32.4,
-   "p90": 35.6,
-   "cv": 0.059,
-   "sessionMedians": [34],
+   "median": 64,
+   "p10": 51.2,
+   "p90": 76.8,
+   "cv": 0.25,
+   "sessionMedians": [64],
    "spread": 0,
-   "threshold": 11.146,
+   "threshold": 89.169,
    "decisive": false
   },
   "preview/load.warm/lcp": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [64, 64]
+    [80, 96]
    ],
-   "median": 64,
-   "p10": 64,
-   "p90": 64,
-   "cv": 0,
-   "sessionMedians": [64],
+   "median": 88,
+   "p10": 81.6,
+   "p90": 94.4,
+   "cv": 0.091,
+   "sessionMedians": [88],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 44.585,
+   "decisive": false
   },
   "preview/load.warm/usable": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [178, 162.2]
+    [129.5, 193.5]
    ],
-   "median": 170.1,
-   "p10": 163.78,
-   "p90": 176.42,
-   "cv": 0.046,
-   "sessionMedians": [170.1],
+   "median": 161.5,
+   "p10": 135.9,
+   "p90": 187.1,
+   "cv": 0.198,
+   "sessionMedians": [161.5],
    "spread": 0,
-   "threshold": 44.027,
+   "threshold": 178.339,
    "decisive": false
   },
   "preview/load.warm/script": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [52.085, 49.891]
+    [47.659, 53.716]
    ],
-   "median": 50.988,
-   "p10": 50.11,
-   "p90": 51.866,
-   "cv": 0.022,
-   "sessionMedians": [50.988],
+   "median": 50.688,
+   "p10": 48.265,
+   "p90": 53.11,
+   "cv": 0.06,
+   "sessionMedians": [50.688],
    "spread": 0,
-   "threshold": 6.114,
-   "decisive": true
+   "threshold": 16.878,
+   "decisive": false
   },
   "preview/load.warm/mainThread": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [107.256, 102.593]
+    [86.715, 123.865]
    ],
-   "median": 104.924,
-   "p10": 103.059,
-   "p90": 106.79,
-   "cv": 0.022,
-   "sessionMedians": [104.924],
+   "median": 105.29,
+   "p10": 90.43,
+   "p90": 120.15,
+   "cv": 0.176,
+   "sessionMedians": [105.29],
    "spread": 0,
-   "threshold": 12.994,
-   "decisive": true
+   "threshold": 103.52,
+   "decisive": false
   },
   "preview/load.warm/transferred": {
    "unit": "bytes",
@@ -266,13 +266,13 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.7, 16.7]
+    [16.705, 16.7]
    ],
-   "median": 16.7,
-   "p10": 16.7,
-   "p90": 16.7,
+   "median": 16.703,
+   "p10": 16.701,
+   "p90": 16.705,
    "cv": 0,
-   "sessionMedians": [16.7],
+   "sessionMedians": [16.703],
    "spread": 0,
    "threshold": 0.2,
    "decisive": true
@@ -326,15 +326,15 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [2.9, 2.9]
+    [3.2, 2.9]
    ],
-   "median": 2.9,
-   "p10": 2.9,
-   "p90": 2.9,
-   "cv": 0,
-   "sessionMedians": [2.9],
+   "median": 3.05,
+   "p10": 2.93,
+   "p90": 3.17,
+   "cv": 0.049,
+   "sessionMedians": [3.05],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 0.836,
    "decisive": true
   },
   "preview/drag.point/workP95": {
@@ -371,45 +371,45 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [13.2, 13.2]
+    [13.4, 17.2]
    ],
-   "median": 13.2,
-   "p10": 13.2,
-   "p90": 13.2,
-   "cv": 0,
-   "sessionMedians": [13.2],
+   "median": 15.3,
+   "p10": 13.78,
+   "p90": 16.82,
+   "cv": 0.124,
+   "sessionMedians": [15.3],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 10.589,
+   "decisive": false
   },
   "preview/drag.point/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [18.9, 19.1]
+    [19.3, 19.2]
    ],
-   "median": 19,
-   "p10": 18.92,
-   "p90": 19.08,
-   "cv": 0.005,
-   "sessionMedians": [19],
+   "median": 19.25,
+   "p10": 19.21,
+   "p90": 19.29,
+   "cv": 0.003,
+   "sessionMedians": [19.25],
    "spread": 0,
-   "threshold": 0.557,
+   "threshold": 0.279,
    "decisive": true
   },
   "preview/drag.point/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [23.483, 24.074]
+    [22.995, 24.506]
    ],
-   "median": 23.778,
-   "p10": 23.542,
-   "p90": 24.014,
-   "cv": 0.012,
-   "sessionMedians": [23.778],
+   "median": 23.75,
+   "p10": 23.146,
+   "p90": 24.355,
+   "cv": 0.032,
+   "sessionMedians": [23.75],
    "spread": 0,
-   "threshold": 1.647,
+   "threshold": 4.21,
    "decisive": true
   },
   "preview/drag.point/longFrames": {
@@ -461,13 +461,13 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.7, 16.7]
+    [16.8, 16.8]
    ],
-   "median": 16.7,
-   "p10": 16.7,
-   "p90": 16.7,
+   "median": 16.8,
+   "p10": 16.8,
+   "p90": 16.8,
    "cv": 0,
-   "sessionMedians": [16.7],
+   "sessionMedians": [16.8],
    "spread": 0,
    "threshold": 0.2,
    "decisive": true
@@ -476,28 +476,28 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.4, 33.3]
+    [16.8, 16.8]
    ],
-   "median": 33.35,
-   "p10": 33.31,
-   "p90": 33.39,
-   "cv": 0.001,
-   "sessionMedians": [33.35],
+   "median": 16.8,
+   "p10": 16.8,
+   "p90": 16.8,
+   "cv": 0,
+   "sessionMedians": [16.8],
    "spread": 0,
-   "threshold": 0.279,
+   "threshold": 0.2,
    "decisive": true
   },
   "preview/drag.slider/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [0.552, 0.552]
+    [0, 0]
    ],
-   "median": 0.552,
-   "p10": 0.552,
-   "p90": 0.552,
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
    "cv": 0,
-   "sessionMedians": [0.552],
+   "sessionMedians": [0],
    "spread": 0,
    "threshold": 1,
    "decisive": true
@@ -521,43 +521,43 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [6.45, 6.15]
+    [5.8, 5.9]
    ],
-   "median": 6.3,
-   "p10": 6.18,
-   "p90": 6.42,
-   "cv": 0.024,
-   "sessionMedians": [6.3],
+   "median": 5.85,
+   "p10": 5.81,
+   "p90": 5.89,
+   "cv": 0.009,
+   "sessionMedians": [5.85],
    "spread": 0,
-   "threshold": 0.836,
+   "threshold": 0.279,
    "decisive": true
   },
   "preview/drag.slider/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [20.495, 19.39]
+    [18.4, 18.485]
    ],
-   "median": 19.942,
-   "p10": 19.5,
-   "p90": 20.384,
-   "cv": 0.028,
-   "sessionMedians": [19.942],
+   "median": 18.443,
+   "p10": 18.409,
+   "p90": 18.477,
+   "cv": 0.002,
+   "sessionMedians": [18.443],
    "spread": 0,
-   "threshold": 3.079,
+   "threshold": 0.237,
    "decisive": true
   },
   "preview/drag.slider/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [11.538, 9.89]
+    [10.44, 8.791]
    ],
-   "median": 10.714,
-   "p10": 10.055,
-   "p90": 11.374,
-   "cv": 0.077,
-   "sessionMedians": [10.714],
+   "median": 9.615,
+   "p10": 8.956,
+   "p90": 10.275,
+   "cv": 0.086,
+   "sessionMedians": [9.615],
    "spread": 0,
    "threshold": 4.593,
    "decisive": true
@@ -566,45 +566,45 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.7, 16.45]
+    [16.2, 16.6]
    ],
-   "median": 16.575,
-   "p10": 16.475,
-   "p90": 16.675,
-   "cv": 0.008,
-   "sessionMedians": [16.575],
+   "median": 16.4,
+   "p10": 16.24,
+   "p90": 16.56,
+   "cv": 0.012,
+   "sessionMedians": [16.4],
    "spread": 0,
-   "threshold": 0.697,
+   "threshold": 1.115,
    "decisive": true
   },
   "preview/drag.slider/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [29.9, 29.235]
+    [28.045, 27.34]
    ],
-   "median": 29.568,
-   "p10": 29.302,
-   "p90": 29.834,
-   "cv": 0.011,
-   "sessionMedians": [29.568],
+   "median": 27.693,
+   "p10": 27.411,
+   "p90": 27.975,
+   "cv": 0.013,
+   "sessionMedians": [27.693],
    "spread": 0,
-   "threshold": 1.853,
+   "threshold": 1.965,
    "decisive": true
   },
   "preview/drag.slider/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [75.215, 75.741]
+    [73.263, 74.878]
    ],
-   "median": 75.478,
-   "p10": 75.268,
-   "p90": 75.688,
-   "cv": 0.003,
-   "sessionMedians": [75.478],
+   "median": 74.07,
+   "p10": 73.424,
+   "p90": 74.717,
+   "cv": 0.011,
+   "sessionMedians": [74.07],
    "spread": 0,
-   "threshold": 1.465,
+   "threshold": 4.502,
    "decisive": true
   },
   "preview/drag.slider/longFrames": {
@@ -656,13 +656,13 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.7, 16.705]
+    [16.7, 16.7]
    ],
-   "median": 16.703,
-   "p10": 16.701,
-   "p90": 16.705,
+   "median": 16.7,
+   "p10": 16.7,
+   "p90": 16.7,
    "cv": 0,
-   "sessionMedians": [16.703],
+   "sessionMedians": [16.7],
    "spread": 0,
    "threshold": 0.2,
    "decisive": true
@@ -716,30 +716,30 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [4.2, 4]
+    [5, 4.5]
    ],
-   "median": 4.1,
-   "p10": 4.02,
-   "p90": 4.18,
-   "cv": 0.024,
-   "sessionMedians": [4.1],
+   "median": 4.75,
+   "p10": 4.55,
+   "p90": 4.95,
+   "cv": 0.053,
+   "sessionMedians": [4.75],
    "spread": 0,
-   "threshold": 0.557,
-   "decisive": true
+   "threshold": 1.393,
+   "decisive": false
   },
   "preview/drag.margin/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [6.98, 5.6]
+    [7, 6.19]
    ],
-   "median": 6.29,
-   "p10": 5.738,
-   "p90": 6.842,
-   "cv": 0.11,
-   "sessionMedians": [6.29],
+   "median": 6.595,
+   "p10": 6.271,
+   "p90": 6.919,
+   "cv": 0.061,
+   "sessionMedians": [6.595],
    "spread": 0,
-   "threshold": 3.845,
+   "threshold": 2.257,
    "decisive": false
   },
   "preview/drag.margin/late": {
@@ -761,46 +761,46 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [18.4, 15.4]
+    [15.2, 18.1]
    ],
-   "median": 16.9,
-   "p10": 15.7,
-   "p90": 18.1,
-   "cv": 0.089,
-   "sessionMedians": [16.9],
+   "median": 16.65,
+   "p10": 15.49,
+   "p90": 17.81,
+   "cv": 0.087,
+   "sessionMedians": [16.65],
    "spread": 0,
-   "threshold": 8.36,
+   "threshold": 8.081,
    "decisive": false
   },
   "preview/drag.margin/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [20.995, 18.7]
+    [19.1, 20.5]
    ],
-   "median": 19.847,
-   "p10": 18.929,
-   "p90": 20.766,
-   "cv": 0.058,
-   "sessionMedians": [19.847],
+   "median": 19.8,
+   "p10": 19.24,
+   "p90": 20.36,
+   "cv": 0.035,
+   "sessionMedians": [19.8],
    "spread": 0,
-   "threshold": 6.395,
-   "decisive": false
+   "threshold": 3.901,
+   "decisive": true
   },
   "preview/drag.margin/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [34.493, 33.116]
+    [37.026, 33.115]
    ],
-   "median": 33.804,
-   "p10": 33.254,
-   "p90": 34.355,
-   "cv": 0.02,
-   "sessionMedians": [33.804],
+   "median": 35.071,
+   "p10": 33.506,
+   "p90": 36.635,
+   "cv": 0.056,
+   "sessionMedians": [35.071],
    "spread": 0,
-   "threshold": 3.837,
-   "decisive": true
+   "threshold": 10.899,
+   "decisive": false
   },
   "preview/drag.margin/longFrames": {
    "unit": "count",
@@ -836,91 +836,91 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.3, 25.45]
+    [25.55, 25.25]
    ],
-   "median": 25.375,
-   "p10": 25.315,
-   "p90": 25.435,
-   "cv": 0.003,
-   "sessionMedians": [25.375],
+   "median": 25.4,
+   "p10": 25.28,
+   "p90": 25.52,
+   "cv": 0.006,
+   "sessionMedians": [25.4],
    "spread": 0,
-   "threshold": 0.418,
+   "threshold": 0.836,
    "decisive": true
   },
   "preview/typing.tester/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [33.11, 32.71]
+    [32.81, 32.92]
    ],
-   "median": 32.91,
-   "p10": 32.75,
-   "p90": 33.07,
-   "cv": 0.006,
-   "sessionMedians": [32.91],
+   "median": 32.865,
+   "p10": 32.821,
+   "p90": 32.909,
+   "cv": 0.002,
+   "sessionMedians": [32.865],
    "spread": 0,
-   "threshold": 1.115,
+   "threshold": 0.307,
    "decisive": true
   },
   "preview/typing.tester/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [34.2, 33.5]
+    [33.5, 33.7]
    ],
-   "median": 33.85,
-   "p10": 33.57,
-   "p90": 34.13,
-   "cv": 0.01,
-   "sessionMedians": [33.85],
+   "median": 33.6,
+   "p10": 33.52,
+   "p90": 33.68,
+   "cv": 0.003,
+   "sessionMedians": [33.6],
    "spread": 0,
-   "threshold": 1.951,
+   "threshold": 0.557,
    "decisive": true
   },
   "preview/typing.tester/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [4.672, 4.456]
+    [10.084, 7.634]
    ],
-   "median": 4.564,
-   "p10": 4.478,
-   "p90": 4.65,
-   "cv": 0.024,
-   "sessionMedians": [4.564],
+   "median": 8.859,
+   "p10": 7.879,
+   "p90": 9.839,
+   "cv": 0.138,
+   "sessionMedians": [8.859],
    "spread": 0,
-   "threshold": 0.601,
-   "decisive": true
+   "threshold": 6.827,
+   "decisive": false
   },
   "preview/typing.tester/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [54, 55]
+    [90, 75]
    ],
-   "median": 54.5,
-   "p10": 54.1,
-   "p90": 54.9,
-   "cv": 0.009,
-   "sessionMedians": [54.5],
+   "median": 82.5,
+   "p10": 76.5,
+   "p90": 88.5,
+   "cv": 0.091,
+   "sessionMedians": [82.5],
    "spread": 0,
-   "threshold": 2.787,
-   "decisive": true
+   "threshold": 41.798,
+   "decisive": false
   },
   "preview/typing.tester/eventP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [18.8, 16]
+    [24, 24]
    ],
-   "median": 17.4,
-   "p10": 16.28,
-   "p90": 18.52,
-   "cv": 0.08,
-   "sessionMedians": [17.4],
+   "median": 24,
+   "p10": 24,
+   "p90": 24,
+   "cv": 0,
+   "sessionMedians": [24],
    "spread": 0,
-   "threshold": 7.802,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "preview/typing.tester/longFrames": {
    "unit": "count",
@@ -956,58 +956,58 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.8, 25.3]
+    [25.4, 25.15]
    ],
-   "median": 25.55,
-   "p10": 25.35,
-   "p90": 25.75,
-   "cv": 0.01,
-   "sessionMedians": [25.55],
+   "median": 25.275,
+   "p10": 25.175,
+   "p90": 25.375,
+   "cv": 0.005,
+   "sessionMedians": [25.275],
    "spread": 0,
-   "threshold": 1.393,
+   "threshold": 0.697,
    "decisive": true
   },
   "preview/typing.lettering/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.905, 32.9]
+    [32.805, 33.2]
    ],
-   "median": 32.902,
-   "p10": 32.9,
-   "p90": 32.904,
-   "cv": 0,
-   "sessionMedians": [32.902],
+   "median": 33.003,
+   "p10": 32.845,
+   "p90": 33.16,
+   "cv": 0.006,
+   "sessionMedians": [33.003],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 1.101,
    "decisive": true
   },
   "preview/typing.lettering/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.8, 33.4]
+    [33.9, 33.9]
    ],
-   "median": 33.6,
-   "p10": 33.44,
-   "p90": 33.76,
-   "cv": 0.006,
-   "sessionMedians": [33.6],
+   "median": 33.9,
+   "p10": 33.9,
+   "p90": 33.9,
+   "cv": 0,
+   "sessionMedians": [33.9],
    "spread": 0,
-   "threshold": 1.115,
+   "threshold": 0.2,
    "decisive": true
   },
   "preview/typing.lettering/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [3.094, 3.052]
+    [2.497, 2.548]
    ],
-   "median": 3.073,
-   "p10": 3.057,
-   "p90": 3.09,
-   "cv": 0.007,
-   "sessionMedians": [3.073],
+   "median": 2.522,
+   "p10": 2.502,
+   "p90": 2.543,
+   "cv": 0.01,
+   "sessionMedians": [2.522],
    "spread": 0,
    "threshold": 0.2,
    "decisive": true
@@ -1016,15 +1016,15 @@
    "unit": "count",
    "gate": false,
    "sessions": [
-    [48, 51]
+    [48, 50]
    ],
-   "median": 49.5,
-   "p10": 48.3,
-   "p90": 50.7,
-   "cv": 0.03,
-   "sessionMedians": [49.5],
+   "median": 49,
+   "p10": 48.2,
+   "p90": 49.8,
+   "cv": 0.02,
+   "sessionMedians": [49],
    "spread": 0,
-   "threshold": 8.36,
+   "threshold": 5.573,
    "decisive": true
   },
   "preview/typing.lettering/eventP95": {
@@ -1076,91 +1076,91 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.45, 25.4]
+    [25.65, 25.3]
    ],
-   "median": 25.425,
-   "p10": 25.405,
-   "p90": 25.445,
-   "cv": 0.001,
-   "sessionMedians": [25.425],
+   "median": 25.475,
+   "p10": 25.335,
+   "p90": 25.615,
+   "cv": 0.007,
+   "sessionMedians": [25.475],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 0.975,
    "decisive": true
   },
   "preview/typing.palette/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [33.105, 32.71]
+    [32.91, 32.41]
    ],
-   "median": 32.908,
-   "p10": 32.749,
-   "p90": 33.066,
-   "cv": 0.006,
-   "sessionMedians": [32.908],
+   "median": 32.66,
+   "p10": 32.46,
+   "p90": 32.86,
+   "cv": 0.008,
+   "sessionMedians": [32.66],
    "spread": 0,
-   "threshold": 1.101,
+   "threshold": 1.393,
    "decisive": true
   },
   "preview/typing.palette/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.7, 33.3]
+    [33.6, 34.2]
    ],
-   "median": 33.5,
-   "p10": 33.34,
-   "p90": 33.66,
-   "cv": 0.006,
-   "sessionMedians": [33.5],
+   "median": 33.9,
+   "p10": 33.66,
+   "p90": 34.14,
+   "cv": 0.009,
+   "sessionMedians": [33.9],
    "spread": 0,
-   "threshold": 1.115,
+   "threshold": 1.672,
    "decisive": true
   },
   "preview/typing.palette/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [4.376, 4.117]
+    [9.497, 8.198]
    ],
-   "median": 4.247,
-   "p10": 4.143,
-   "p90": 4.35,
-   "cv": 0.031,
-   "sessionMedians": [4.247],
+   "median": 8.848,
+   "p10": 8.328,
+   "p90": 9.368,
+   "cv": 0.073,
+   "sessionMedians": [8.848],
    "spread": 0,
-   "threshold": 0.724,
-   "decisive": true
+   "threshold": 3.621,
+   "decisive": false
   },
   "preview/typing.palette/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [71, 63]
+    [101, 87]
    ],
-   "median": 67,
-   "p10": 63.8,
-   "p90": 70.2,
-   "cv": 0.06,
-   "sessionMedians": [67],
+   "median": 94,
+   "p10": 88.4,
+   "p90": 99.6,
+   "cv": 0.074,
+   "sessionMedians": [94],
    "spread": 0,
-   "threshold": 22.292,
+   "threshold": 39.012,
    "decisive": false
   },
   "preview/typing.palette/eventP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [24, 16]
+    [24, 24]
    ],
-   "median": 20,
-   "p10": 16.8,
-   "p90": 23.2,
-   "cv": 0.2,
-   "sessionMedians": [20],
+   "median": 24,
+   "p10": 24,
+   "p90": 24,
+   "cv": 0,
+   "sessionMedians": [24],
    "spread": 0,
-   "threshold": 22.292,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "preview/typing.palette/longFrames": {
    "unit": "count",
@@ -1211,6 +1211,21 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
+    [16.7, 16.7]
+   ],
+   "median": 16.7,
+   "p10": 16.7,
+   "p90": 16.7,
+   "cv": 0,
+   "sessionMedians": [16.7],
+   "spread": 0,
+   "threshold": 0.2,
+   "decisive": true
+  },
+  "preview-4x/drag.point/frameMax": {
+   "unit": "ms",
+   "gate": false,
+   "sessions": [
     [16.8, 16.8]
    ],
    "median": 16.8,
@@ -1222,34 +1237,19 @@
    "threshold": 0.2,
    "decisive": true
   },
-  "preview-4x/drag.point/frameMax": {
-   "unit": "ms",
-   "gate": false,
-   "sessions": [
-    [33.4, 16.8]
-   ],
-   "median": 25.1,
-   "p10": 18.46,
-   "p90": 31.74,
-   "cv": 0.331,
-   "sessionMedians": [25.1],
-   "spread": 0,
-   "threshold": 46.257,
-   "decisive": false
-  },
   "preview-4x/drag.point/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [0.556, 0]
+    [0, 0]
    ],
-   "median": 0.278,
-   "p10": 0.056,
-   "p90": 0.5,
-   "cv": 1,
-   "sessionMedians": [0.278],
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "cv": 0,
+   "sessionMedians": [0],
    "spread": 0,
-   "threshold": 1.548,
+   "threshold": 1,
    "decisive": true
   },
   "preview-4x/drag.point/over33": {
@@ -1271,90 +1271,90 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [10.8, 11.6]
+    [8.7, 8.2]
    ],
-   "median": 11.2,
-   "p10": 10.88,
-   "p90": 11.52,
-   "cv": 0.036,
-   "sessionMedians": [11.2],
+   "median": 8.45,
+   "p10": 8.25,
+   "p90": 8.65,
+   "cv": 0.03,
+   "sessionMedians": [8.45],
    "spread": 0,
-   "threshold": 2.229,
+   "threshold": 1.393,
    "decisive": true
   },
   "preview-4x/drag.point/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [39.8, 30.15]
+    [21.9, 14.485]
    ],
-   "median": 34.975,
-   "p10": 31.115,
-   "p90": 38.835,
-   "cv": 0.138,
-   "sessionMedians": [34.975],
+   "median": 18.192,
+   "p10": 15.226,
+   "p90": 21.159,
+   "cv": 0.204,
+   "sessionMedians": [18.192],
    "spread": 0,
-   "threshold": 26.89,
+   "threshold": 20.662,
    "decisive": false
   },
   "preview-4x/drag.point/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [22.099, 17.486]
+    [6.63, 2.747]
    ],
-   "median": 19.793,
-   "p10": 17.948,
-   "p90": 21.638,
-   "cv": 0.117,
-   "sessionMedians": [19.793],
+   "median": 4.689,
+   "p10": 3.136,
+   "p90": 6.242,
+   "cv": 0.414,
+   "sessionMedians": [4.689],
    "spread": 0,
-   "threshold": 12.855,
+   "threshold": 10.819,
    "decisive": false
   },
   "preview-4x/drag.point/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [22.5, 22.2]
+    [19.95, 20.05]
    ],
-   "median": 22.35,
-   "p10": 22.23,
-   "p90": 22.47,
-   "cv": 0.007,
-   "sessionMedians": [22.35],
+   "median": 20,
+   "p10": 19.96,
+   "p90": 20.04,
+   "cv": 0.002,
+   "sessionMedians": [20],
    "spread": 0,
-   "threshold": 0.836,
+   "threshold": 0.279,
    "decisive": true
   },
   "preview-4x/drag.point/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [48.475, 39]
+    [30.24, 24.495]
    ],
-   "median": 43.737,
-   "p10": 39.947,
-   "p90": 47.527,
-   "cv": 0.108,
-   "sessionMedians": [43.737],
+   "median": 27.368,
+   "p10": 25.07,
+   "p90": 29.666,
+   "cv": 0.105,
+   "sessionMedians": [27.368],
    "spread": 0,
-   "threshold": 26.403,
+   "threshold": 16.009,
    "decisive": false
   },
   "preview-4x/drag.point/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [80.686, 76.944]
+    [62.562, 59.872]
    ],
-   "median": 78.815,
-   "p10": 77.319,
-   "p90": 80.312,
-   "cv": 0.024,
-   "sessionMedians": [78.815],
+   "median": 61.217,
+   "p10": 60.141,
+   "p90": 62.293,
+   "cv": 0.022,
+   "sessionMedians": [61.217],
    "spread": 0,
-   "threshold": 10.427,
+   "threshold": 7.497,
    "decisive": true
   },
   "preview-4x/drag.point/longFrames": {
@@ -1406,28 +1406,28 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [83.3, 66.7]
+    [66.7, 66.7]
    ],
-   "median": 75,
-   "p10": 68.36,
-   "p90": 81.64,
-   "cv": 0.111,
-   "sessionMedians": [75],
+   "median": 66.7,
+   "p10": 66.7,
+   "p90": 66.7,
+   "cv": 0,
+   "sessionMedians": [66.7],
    "spread": 0,
-   "threshold": 46.257,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "preview-4x/drag.slider/frameMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [100.1, 83.4]
+    [100, 83.3]
    ],
-   "median": 91.75,
-   "p10": 85.07,
-   "p90": 98.43,
+   "median": 91.65,
+   "p10": 84.97,
+   "p90": 98.33,
    "cv": 0.091,
-   "sessionMedians": [91.75],
+   "sessionMedians": [91.65],
    "spread": 0,
    "threshold": 46.535,
    "decisive": false
@@ -1436,150 +1436,150 @@
    "unit": "%",
    "gate": true,
    "sessions": [
-    [32.967, 34.043]
+    [35.789, 33.333]
    ],
-   "median": 33.505,
-   "p10": 33.075,
-   "p90": 33.935,
-   "cv": 0.016,
-   "sessionMedians": [33.505],
+   "median": 34.561,
+   "p10": 33.579,
+   "p90": 35.544,
+   "cv": 0.036,
+   "sessionMedians": [34.561],
    "spread": 0,
-   "threshold": 2.997,
+   "threshold": 6.844,
    "decisive": true
   },
   "preview-4x/drag.slider/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [29.67, 30.851]
+    [32.632, 33.333]
    ],
-   "median": 30.261,
-   "p10": 29.788,
-   "p90": 30.733,
-   "cv": 0.02,
-   "sessionMedians": [30.261],
+   "median": 32.982,
+   "p10": 32.702,
+   "p90": 33.263,
+   "cv": 0.011,
+   "sessionMedians": [32.982],
    "spread": 0,
-   "threshold": 3.29,
+   "threshold": 1.955,
    "decisive": true
   },
   "preview-4x/drag.slider/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [26.05, 25.4]
+    [24.8, 26.85]
    ],
-   "median": 25.725,
-   "p10": 25.465,
-   "p90": 25.985,
-   "cv": 0.013,
-   "sessionMedians": [25.725],
+   "median": 25.825,
+   "p10": 25.005,
+   "p90": 26.645,
+   "cv": 0.04,
+   "sessionMedians": [25.825],
    "spread": 0,
-   "threshold": 1.811,
-   "decisive": true
+   "threshold": 5.712,
+   "decisive": false
   },
   "preview-4x/drag.slider/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [108.245, 92.22]
+    [92.525, 94.645]
    ],
-   "median": 100.233,
-   "p10": 93.822,
-   "p90": 106.643,
-   "cv": 0.08,
-   "sessionMedians": [100.233],
+   "median": 93.585,
+   "p10": 92.737,
+   "p90": 94.433,
+   "cv": 0.011,
+   "sessionMedians": [93.585],
    "spread": 0,
-   "threshold": 44.654,
-   "decisive": false
+   "threshold": 5.907,
+   "decisive": true
   },
   "preview-4x/drag.slider/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [59.783, 62.366]
+    [59.375, 58.163]
    ],
-   "median": 61.074,
-   "p10": 60.041,
-   "p90": 62.107,
-   "cv": 0.021,
-   "sessionMedians": [61.074],
+   "median": 58.769,
+   "p10": 58.284,
+   "p90": 59.254,
+   "cv": 0.01,
+   "sessionMedians": [58.769],
    "spread": 0,
-   "threshold": 7.198,
+   "threshold": 3.377,
    "decisive": true
   },
   "preview-4x/drag.slider/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [26.5, 26.4]
+    [22.75, 28.6]
    ],
-   "median": 26.45,
-   "p10": 26.41,
-   "p90": 26.49,
-   "cv": 0.002,
-   "sessionMedians": [26.45],
+   "median": 25.675,
+   "p10": 23.335,
+   "p90": 28.015,
+   "cv": 0.114,
+   "sessionMedians": [25.675],
    "spread": 0,
-   "threshold": 0.279,
-   "decisive": true
+   "threshold": 16.301,
+   "decisive": false
   },
   "preview-4x/drag.slider/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [119.68, 102.02]
+    [99.46, 101.22]
    ],
-   "median": 110.85,
-   "p10": 103.786,
-   "p90": 117.914,
-   "cv": 0.08,
-   "sessionMedians": [110.85],
+   "median": 100.34,
+   "p10": 99.636,
+   "p90": 101.044,
+   "cv": 0.009,
+   "sessionMedians": [100.34],
    "spread": 0,
-   "threshold": 49.21,
-   "decisive": false
+   "threshold": 4.904,
+   "decisive": true
   },
   "preview-4x/drag.slider/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [98.422, 98.041]
+    [98.774, 98.825]
    ],
-   "median": 98.232,
-   "p10": 98.079,
-   "p90": 98.384,
-   "cv": 0.002,
-   "sessionMedians": [98.232],
+   "median": 98.8,
+   "p10": 98.779,
+   "p90": 98.82,
+   "cv": 0,
+   "sessionMedians": [98.8],
    "spread": 0,
-   "threshold": 1.062,
+   "threshold": 1,
    "decisive": true
   },
   "preview-4x/drag.slider/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [27, 27]
+    [31, 33]
    ],
-   "median": 27,
-   "p10": 27,
-   "p90": 27,
-   "cv": 0,
-   "sessionMedians": [27],
+   "median": 32,
+   "p10": 31.2,
+   "p90": 32.8,
+   "cv": 0.031,
+   "sessionMedians": [32],
    "spread": 0,
-   "threshold": 1,
+   "threshold": 5.573,
    "decisive": true
   },
   "preview-4x/drag.slider/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [1911, 1954]
+    [2042, 2134]
    ],
-   "median": 1932.5,
-   "p10": 1915.3,
-   "p90": 1949.7,
-   "cv": 0.011,
-   "sessionMedians": [1932.5],
+   "median": 2088,
+   "p10": 2051.2,
+   "p90": 2124.8,
+   "cv": 0.022,
+   "sessionMedians": [2088],
    "spread": 0,
-   "threshold": 119.822,
+   "threshold": 256.362,
    "decisive": true
   },
   "preview-4x/drag.margin/frameMedian": {
@@ -1601,166 +1601,166 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [50.04, 33.4]
+    [33.3, 33.4]
    ],
-   "median": 41.72,
-   "p10": 35.064,
-   "p90": 48.376,
-   "cv": 0.199,
-   "sessionMedians": [41.72],
+   "median": 33.35,
+   "p10": 33.31,
+   "p90": 33.39,
+   "cv": 0.001,
+   "sessionMedians": [33.35],
    "spread": 0,
-   "threshold": 46.368,
-   "decisive": false
+   "threshold": 0.279,
+   "decisive": true
   },
   "preview-4x/drag.margin/frameMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [66.7, 50]
+    [33.4, 50]
    ],
-   "median": 58.35,
-   "p10": 51.67,
-   "p90": 65.03,
-   "cv": 0.143,
-   "sessionMedians": [58.35],
+   "median": 41.7,
+   "p10": 35.06,
+   "p90": 48.34,
+   "cv": 0.199,
+   "sessionMedians": [41.7],
    "spread": 0,
-   "threshold": 46.535,
+   "threshold": 46.257,
    "decisive": false
   },
   "preview-4x/drag.margin/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [44.248, 16.993]
+    [9.697, 14.65]
    ],
-   "median": 30.621,
-   "p10": 19.719,
-   "p90": 41.522,
-   "cv": 0.445,
-   "sessionMedians": [30.621],
+   "median": 12.173,
+   "p10": 10.192,
+   "p90": 14.154,
+   "cv": 0.203,
+   "sessionMedians": [12.173],
    "spread": 0,
-   "threshold": 75.945,
+   "threshold": 13.801,
    "decisive": false
   },
   "preview-4x/drag.margin/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [12.389, 0.654]
+    [0, 0.637]
    ],
-   "median": 6.521,
-   "p10": 1.827,
-   "p90": 11.216,
-   "cv": 0.9,
-   "sessionMedians": [6.521],
+   "median": 0.318,
+   "p10": 0.064,
+   "p90": 0.573,
+   "cv": 1,
+   "sessionMedians": [0.318],
    "spread": 0,
-   "threshold": 32.702,
-   "decisive": false
+   "threshold": 1.775,
+   "decisive": true
   },
   "preview-4x/drag.margin/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [54.25, 48.7]
+    [25.55, 49.4]
    ],
-   "median": 51.475,
-   "p10": 49.255,
-   "p90": 53.695,
-   "cv": 0.054,
-   "sessionMedians": [51.475],
+   "median": 37.475,
+   "p10": 27.935,
+   "p90": 47.015,
+   "cv": 0.318,
+   "sessionMedians": [37.475],
    "spread": 0,
-   "threshold": 15.465,
+   "threshold": 66.459,
    "decisive": false
   },
   "preview-4x/drag.margin/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [192.845, 213.88]
+    [177.95, 270.065]
    ],
-   "median": 203.363,
-   "p10": 194.949,
-   "p90": 211.777,
-   "cv": 0.052,
-   "sessionMedians": [203.363],
+   "median": 224.007,
+   "p10": 187.161,
+   "p90": 260.854,
+   "cv": 0.206,
+   "sessionMedians": [224.007],
    "spread": 0,
-   "threshold": 58.615,
+   "threshold": 256.683,
    "decisive": false
   },
   "preview-4x/drag.margin/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [89.474, 79.085]
+    [60.843, 75.949]
    ],
-   "median": 84.279,
-   "p10": 80.124,
-   "p90": 88.435,
-   "cv": 0.062,
-   "sessionMedians": [84.279],
+   "median": 68.396,
+   "p10": 62.354,
+   "p90": 74.439,
+   "cv": 0.11,
+   "sessionMedians": [68.396],
    "spread": 0,
-   "threshold": 28.949,
+   "threshold": 42.094,
    "decisive": false
   },
   "preview-4x/drag.margin/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [59.4, 53.75]
+    [31.55, 58.1]
    ],
-   "median": 56.575,
-   "p10": 54.315,
-   "p90": 58.835,
-   "cv": 0.05,
-   "sessionMedians": [56.575],
+   "median": 44.825,
+   "p10": 34.205,
+   "p90": 55.445,
+   "cv": 0.296,
+   "sessionMedians": [44.825],
    "spread": 0,
-   "threshold": 15.744,
+   "threshold": 73.983,
    "decisive": false
   },
   "preview-4x/drag.margin/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [203.99, 224.48]
+    [182.05, 278.82]
    ],
-   "median": 214.235,
-   "p10": 206.039,
-   "p90": 222.431,
-   "cv": 0.048,
-   "sessionMedians": [214.235],
+   "median": 230.435,
+   "p10": 191.727,
+   "p90": 269.143,
+   "cv": 0.21,
+   "sessionMedians": [230.435],
    "spread": 0,
-   "threshold": 57.096,
+   "threshold": 269.654,
    "decisive": false
   },
   "preview-4x/drag.margin/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [97.248, 92.496]
+    [86.232, 93.248]
    ],
-   "median": 94.872,
-   "p10": 92.971,
-   "p90": 96.773,
-   "cv": 0.025,
-   "sessionMedians": [94.872],
+   "median": 89.74,
+   "p10": 86.934,
+   "p90": 92.546,
+   "cv": 0.039,
+   "sessionMedians": [89.74],
    "spread": 0,
-   "threshold": 13.242,
-   "decisive": true
+   "threshold": 19.549,
+   "decisive": false
   },
   "preview-4x/drag.margin/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [4, 0]
+    [0, 0]
    ],
-   "median": 2,
-   "p10": 0.4,
-   "p90": 3.6,
-   "cv": 1,
-   "sessionMedians": [2],
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "cv": 0,
+   "sessionMedians": [0],
    "spread": 0,
-   "threshold": 11.146,
-   "decisive": false
+   "threshold": 1,
+   "decisive": true
   },
   "preview-4x/drag.margin/longTasks": {
    "unit": "ms",
@@ -1781,75 +1781,75 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.05, 25.5]
+    [25.25, 25.4]
    ],
-   "median": 25.275,
-   "p10": 25.095,
-   "p90": 25.455,
-   "cv": 0.009,
-   "sessionMedians": [25.275],
+   "median": 25.325,
+   "p10": 25.265,
+   "p90": 25.385,
+   "cv": 0.003,
+   "sessionMedians": [25.325],
    "spread": 0,
-   "threshold": 1.254,
+   "threshold": 0.418,
    "decisive": true
   },
   "preview-4x/typing.tester/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.41, 32.8]
+    [32.815, 32.91]
    ],
-   "median": 32.605,
-   "p10": 32.449,
-   "p90": 32.761,
-   "cv": 0.006,
-   "sessionMedians": [32.605],
+   "median": 32.862,
+   "p10": 32.824,
+   "p90": 32.901,
+   "cv": 0.001,
+   "sessionMedians": [32.862],
    "spread": 0,
-   "threshold": 1.087,
+   "threshold": 0.265,
    "decisive": true
   },
   "preview-4x/typing.tester/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.8, 34.9]
+    [33.8, 33.8]
    ],
-   "median": 34.35,
-   "p10": 33.91,
-   "p90": 34.79,
-   "cv": 0.016,
-   "sessionMedians": [34.35],
+   "median": 33.8,
+   "p10": 33.8,
+   "p90": 33.8,
+   "cv": 0,
+   "sessionMedians": [33.8],
    "spread": 0,
-   "threshold": 3.065,
+   "threshold": 0.2,
    "decisive": true
   },
   "preview-4x/typing.tester/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [17.389, 16.752]
+    [13.001, 14.513]
    ],
-   "median": 17.07,
-   "p10": 16.815,
-   "p90": 17.325,
-   "cv": 0.019,
-   "sessionMedians": [17.07],
+   "median": 13.757,
+   "p10": 13.153,
+   "p90": 14.362,
+   "cv": 0.055,
+   "sessionMedians": [13.757],
    "spread": 0,
-   "threshold": 1.776,
-   "decisive": true
+   "threshold": 4.212,
+   "decisive": false
   },
   "preview-4x/typing.tester/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [118, 109]
+    [87, 98]
    ],
-   "median": 113.5,
-   "p10": 109.9,
-   "p90": 117.1,
-   "cv": 0.04,
-   "sessionMedians": [113.5],
+   "median": 92.5,
+   "p10": 88.1,
+   "p90": 96.9,
+   "cv": 0.059,
+   "sessionMedians": [92.5],
    "spread": 0,
-   "threshold": 25.079,
+   "threshold": 30.652,
    "decisive": false
   },
   "preview-4x/typing.tester/eventP95": {
@@ -1901,75 +1901,75 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.75, 25.2]
+    [25.55, 25.9]
    ],
-   "median": 25.475,
-   "p10": 25.255,
-   "p90": 25.695,
-   "cv": 0.011,
-   "sessionMedians": [25.475],
+   "median": 25.725,
+   "p10": 25.585,
+   "p90": 25.865,
+   "cv": 0.007,
+   "sessionMedians": [25.725],
    "spread": 0,
-   "threshold": 1.533,
+   "threshold": 0.975,
    "decisive": true
   },
   "preview-4x/typing.lettering/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.81, 32.805]
+    [33.1, 33.42]
    ],
-   "median": 32.807,
-   "p10": 32.805,
-   "p90": 32.81,
-   "cv": 0,
-   "sessionMedians": [32.807],
+   "median": 33.26,
+   "p10": 33.132,
+   "p90": 33.388,
+   "cv": 0.005,
+   "sessionMedians": [33.26],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 0.892,
    "decisive": true
   },
   "preview-4x/typing.lettering/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.8, 34.6]
+    [35.8, 34.2]
    ],
-   "median": 34.2,
-   "p10": 33.88,
-   "p90": 34.52,
-   "cv": 0.012,
-   "sessionMedians": [34.2],
+   "median": 35,
+   "p10": 34.36,
+   "p90": 35.64,
+   "cv": 0.023,
+   "sessionMedians": [35],
    "spread": 0,
-   "threshold": 2.229,
+   "threshold": 4.458,
    "decisive": true
   },
   "preview-4x/typing.lettering/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [10.974, 10.695]
+    [10.318, 8.987]
    ],
-   "median": 10.835,
-   "p10": 10.723,
-   "p90": 10.946,
-   "cv": 0.013,
-   "sessionMedians": [10.835],
+   "median": 9.653,
+   "p10": 9.12,
+   "p90": 10.185,
+   "cv": 0.069,
+   "sessionMedians": [9.653],
    "spread": 0,
-   "threshold": 0.778,
-   "decisive": true
+   "threshold": 3.71,
+   "decisive": false
   },
   "preview-4x/typing.lettering/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [69, 57]
+    [60, 66]
    ],
    "median": 63,
-   "p10": 58.2,
-   "p90": 67.8,
-   "cv": 0.095,
+   "p10": 60.6,
+   "p90": 65.4,
+   "cv": 0.048,
    "sessionMedians": [63],
    "spread": 0,
-   "threshold": 33.439,
+   "threshold": 16.719,
    "decisive": false
   },
   "preview-4x/typing.lettering/eventP95": {
@@ -2021,28 +2021,28 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.85, 25.1]
+    [25, 24.9]
    ],
-   "median": 25.475,
-   "p10": 25.175,
-   "p90": 25.775,
-   "cv": 0.015,
-   "sessionMedians": [25.475],
+   "median": 24.95,
+   "p10": 24.91,
+   "p90": 24.99,
+   "cv": 0.002,
+   "sessionMedians": [24.95],
    "spread": 0,
-   "threshold": 2.09,
+   "threshold": 0.279,
    "decisive": true
   },
   "preview-4x/typing.palette/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.805, 32.905]
+    [32.605, 32.705]
    ],
-   "median": 32.855,
-   "p10": 32.815,
-   "p90": 32.895,
+   "median": 32.655,
+   "p10": 32.615,
+   "p90": 32.695,
    "cv": 0.002,
-   "sessionMedians": [32.855],
+   "sessionMedians": [32.655],
    "spread": 0,
    "threshold": 0.279,
    "decisive": true
@@ -2051,46 +2051,46 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [34.5, 36.1]
+    [34.1, 33.6]
    ],
-   "median": 35.3,
-   "p10": 34.66,
-   "p90": 35.94,
-   "cv": 0.023,
-   "sessionMedians": [35.3],
+   "median": 33.85,
+   "p10": 33.65,
+   "p90": 34.05,
+   "cv": 0.007,
+   "sessionMedians": [33.85],
    "spread": 0,
-   "threshold": 4.458,
+   "threshold": 1.393,
    "decisive": true
   },
   "preview-4x/typing.palette/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [14.843, 16.456]
+    [12.488, 12.122]
    ],
-   "median": 15.65,
-   "p10": 15.004,
-   "p90": 16.295,
-   "cv": 0.052,
-   "sessionMedians": [15.65],
+   "median": 12.305,
+   "p10": 12.158,
+   "p90": 12.451,
+   "cv": 0.015,
+   "sessionMedians": [12.305],
    "spread": 0,
-   "threshold": 4.494,
-   "decisive": false
+   "threshold": 1.021,
+   "decisive": true
   },
   "preview-4x/typing.palette/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [105, 113]
+    [96, 99]
    ],
-   "median": 109,
-   "p10": 105.8,
-   "p90": 112.2,
-   "cv": 0.037,
-   "sessionMedians": [109],
+   "median": 97.5,
+   "p10": 96.3,
+   "p90": 98.7,
+   "cv": 0.015,
+   "sessionMedians": [97.5],
    "spread": 0,
-   "threshold": 22.292,
-   "decisive": false
+   "threshold": 8.36,
+   "decisive": true
   },
   "preview-4x/typing.palette/eventP95": {
    "unit": "ms",
@@ -2141,88 +2141,88 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [264, 272]
+    [176, 220]
    ],
-   "median": 268,
-   "p10": 264.8,
-   "p90": 271.2,
-   "cv": 0.015,
-   "sessionMedians": [268],
+   "median": 198,
+   "p10": 180.4,
+   "p90": 215.6,
+   "cv": 0.111,
+   "sessionMedians": [198],
    "spread": 0,
-   "threshold": 22.292,
-   "decisive": true
+   "threshold": 122.608,
+   "decisive": false
   },
   "dev/load.cold/lcp": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [388, 372]
+    [252, 304]
    ],
-   "median": 380,
-   "p10": 373.6,
-   "p90": 386.4,
-   "cv": 0.021,
-   "sessionMedians": [380],
+   "median": 278,
+   "p10": 257.2,
+   "p90": 298.8,
+   "cv": 0.094,
+   "sessionMedians": [278],
    "spread": 0,
-   "threshold": 44.585,
-   "decisive": true
+   "threshold": 144.9,
+   "decisive": false
   },
   "dev/load.cold/usable": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [568.6, 594.5]
+    [409, 495.8]
    ],
-   "median": 581.55,
-   "p10": 571.19,
-   "p90": 591.91,
-   "cv": 0.022,
-   "sessionMedians": [581.55],
+   "median": 452.4,
+   "p10": 417.68,
+   "p90": 487.12,
+   "cv": 0.096,
+   "sessionMedians": [452.4],
    "spread": 0,
-   "threshold": 72.172,
-   "decisive": true
+   "threshold": 241.872,
+   "decisive": false
   },
   "dev/load.cold/script": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [261.079, 259.041]
+    [231.978, 250.973]
    ],
-   "median": 260.06,
-   "p10": 259.245,
-   "p90": 260.875,
-   "cv": 0.004,
-   "sessionMedians": [260.06],
+   "median": 241.476,
+   "p10": 233.877,
+   "p90": 249.074,
+   "cv": 0.039,
+   "sessionMedians": [241.476],
    "spread": 0,
-   "threshold": 5.679,
-   "decisive": true
+   "threshold": 52.93,
+   "decisive": false
   },
   "dev/load.cold/mainThread": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [376.467, 374.938]
+    [318.404, 354.848]
    ],
-   "median": 375.702,
-   "p10": 375.091,
-   "p90": 376.314,
-   "cv": 0.002,
-   "sessionMedians": [375.702],
+   "median": 336.626,
+   "p10": 322.048,
+   "p90": 351.204,
+   "cv": 0.054,
+   "sessionMedians": [336.626],
    "spread": 0,
-   "threshold": 4.261,
-   "decisive": true
+   "threshold": 101.553,
+   "decisive": false
   },
   "dev/load.cold/transferred": {
    "unit": "bytes",
    "gate": false,
    "sessions": [
-    [13788747, 13788747]
+    [13788731, 13788731]
    ],
-   "median": 13788747,
-   "p10": 13788747,
-   "p90": 13788747,
+   "median": 13788731,
+   "p10": 13788731,
+   "p90": 13788731,
    "cv": 0,
-   "sessionMedians": [13788747],
+   "sessionMedians": [13788731],
    "spread": 0,
    "threshold": 0,
    "decisive": true
@@ -2246,76 +2246,76 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [116, 132]
+    [116, 160]
    ],
-   "median": 124,
-   "p10": 117.6,
-   "p90": 130.4,
-   "cv": 0.065,
-   "sessionMedians": [124],
+   "median": 138,
+   "p10": 120.4,
+   "p90": 155.6,
+   "cv": 0.159,
+   "sessionMedians": [138],
    "spread": 0,
-   "threshold": 44.585,
+   "threshold": 122.608,
    "decisive": false
   },
   "dev/load.warm/lcp": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [200, 220]
+    [192, 240]
    ],
-   "median": 210,
-   "p10": 202,
-   "p90": 218,
-   "cv": 0.048,
-   "sessionMedians": [210],
+   "median": 216,
+   "p10": 196.8,
+   "p90": 235.2,
+   "cv": 0.111,
+   "sessionMedians": [216],
    "spread": 0,
-   "threshold": 55.731,
+   "threshold": 133.754,
    "decisive": false
   },
   "dev/load.warm/usable": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [425.1, 424.4]
+    [351.4, 415.1]
    ],
-   "median": 424.75,
-   "p10": 424.47,
-   "p90": 425.03,
-   "cv": 0.001,
-   "sessionMedians": [424.75],
+   "median": 383.25,
+   "p10": 357.77,
+   "p90": 408.73,
+   "cv": 0.083,
+   "sessionMedians": [383.25],
    "spread": 0,
-   "threshold": 1.951,
-   "decisive": true
+   "threshold": 177.503,
+   "decisive": false
   },
   "dev/load.warm/script": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [206.938, 207.347]
+    [194.12, 201.043]
    ],
-   "median": 207.143,
-   "p10": 206.979,
-   "p90": 207.306,
-   "cv": 0.001,
-   "sessionMedians": [207.143],
+   "median": 197.582,
+   "p10": 194.812,
+   "p90": 200.351,
+   "cv": 0.018,
+   "sessionMedians": [197.582],
    "spread": 0,
-   "threshold": 1.14,
+   "threshold": 19.291,
    "decisive": true
   },
   "dev/load.warm/mainThread": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [325.589, 328.54]
+    [297.841, 337.189]
    ],
-   "median": 327.065,
-   "p10": 325.884,
-   "p90": 328.245,
-   "cv": 0.005,
-   "sessionMedians": [327.065],
+   "median": 317.515,
+   "p10": 301.776,
+   "p90": 333.254,
+   "cv": 0.062,
+   "sessionMedians": [317.515],
    "spread": 0,
-   "threshold": 8.223,
-   "decisive": true
+   "threshold": 109.645,
+   "decisive": false
   },
   "dev/load.warm/transferred": {
    "unit": "bytes",
@@ -2366,15 +2366,15 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.7, 16.7]
+    [16.8, 16.7]
    ],
-   "median": 16.7,
-   "p10": 16.7,
-   "p90": 16.7,
-   "cv": 0,
-   "sessionMedians": [16.7],
+   "median": 16.75,
+   "p10": 16.71,
+   "p90": 16.79,
+   "cv": 0.003,
+   "sessionMedians": [16.75],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 0.279,
    "decisive": true
   },
   "dev/drag.point/frameMax": {
@@ -2426,90 +2426,90 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [5.4, 5.75]
+    [5.2, 5.1]
    ],
-   "median": 5.575,
-   "p10": 5.435,
-   "p90": 5.715,
-   "cv": 0.031,
-   "sessionMedians": [5.575],
+   "median": 5.15,
+   "p10": 5.11,
+   "p90": 5.19,
+   "cv": 0.01,
+   "sessionMedians": [5.15],
    "spread": 0,
-   "threshold": 0.975,
+   "threshold": 0.279,
    "decisive": true
   },
   "dev/drag.point/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [22.145, 21.485]
+    [16.89, 16.7]
    ],
-   "median": 21.815,
-   "p10": 21.551,
-   "p90": 22.079,
-   "cv": 0.015,
-   "sessionMedians": [21.815],
+   "median": 16.795,
+   "p10": 16.719,
+   "p90": 16.871,
+   "cv": 0.006,
+   "sessionMedians": [16.795],
    "spread": 0,
-   "threshold": 1.839,
+   "threshold": 0.529,
    "decisive": true
   },
   "dev/drag.point/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [7.143, 6.593]
+    [6.044, 6.044]
    ],
-   "median": 6.868,
-   "p10": 6.648,
-   "p90": 7.088,
-   "cv": 0.04,
-   "sessionMedians": [6.868],
+   "median": 6.044,
+   "p10": 6.044,
+   "p90": 6.044,
+   "cv": 0,
+   "sessionMedians": [6.044],
    "spread": 0,
-   "threshold": 1.531,
+   "threshold": 1,
    "decisive": true
   },
   "dev/drag.point/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [19.45, 19.8]
+    [19.1, 18.4]
    ],
-   "median": 19.625,
-   "p10": 19.485,
-   "p90": 19.765,
-   "cv": 0.009,
-   "sessionMedians": [19.625],
+   "median": 18.75,
+   "p10": 18.47,
+   "p90": 19.03,
+   "cv": 0.019,
+   "sessionMedians": [18.75],
    "spread": 0,
-   "threshold": 0.975,
+   "threshold": 1.951,
    "decisive": true
   },
   "dev/drag.point/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [30.05, 31.36]
+    [25.1, 29.535]
    ],
-   "median": 30.705,
-   "p10": 30.181,
-   "p90": 31.229,
-   "cv": 0.021,
-   "sessionMedians": [30.705],
+   "median": 27.317,
+   "p10": 25.544,
+   "p90": 29.091,
+   "cv": 0.081,
+   "sessionMedians": [27.317],
    "spread": 0,
-   "threshold": 3.65,
-   "decisive": true
+   "threshold": 12.358,
+   "decisive": false
   },
   "dev/drag.point/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [49.094, 50.945]
+    [46.594, 49.216]
    ],
-   "median": 50.019,
-   "p10": 49.279,
-   "p90": 50.76,
-   "cv": 0.018,
-   "sessionMedians": [50.019],
+   "median": 47.905,
+   "p10": 46.856,
+   "p90": 48.954,
+   "cv": 0.027,
+   "sessionMedians": [47.905],
    "spread": 0,
-   "threshold": 5.157,
+   "threshold": 7.307,
    "decisive": true
   },
   "dev/drag.point/longFrames": {
@@ -2561,15 +2561,15 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [16.8, 16.7]
+    [16.8, 16.8]
    ],
-   "median": 16.75,
-   "p10": 16.71,
-   "p90": 16.79,
-   "cv": 0.003,
-   "sessionMedians": [16.75],
+   "median": 16.8,
+   "p10": 16.8,
+   "p90": 16.8,
+   "cv": 0,
+   "sessionMedians": [16.8],
    "spread": 0,
-   "threshold": 0.279,
+   "threshold": 0.2,
    "decisive": true
   },
   "dev/drag.slider/frameMax": {
@@ -2591,15 +2591,15 @@
    "unit": "%",
    "gate": true,
    "sessions": [
-    [3.429, 2.247]
+    [3.429, 1.676]
    ],
-   "median": 2.838,
-   "p10": 2.365,
-   "p90": 3.31,
-   "cv": 0.208,
-   "sessionMedians": [2.838],
+   "median": 2.552,
+   "p10": 1.851,
+   "p90": 3.253,
+   "cv": 0.343,
+   "sessionMedians": [2.552],
    "spread": 0,
-   "threshold": 3.292,
+   "threshold": 4.884,
    "decisive": true
   },
   "dev/drag.slider/over33": {
@@ -2621,90 +2621,90 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [13.1, 12.4]
+    [13.25, 12.7]
    ],
-   "median": 12.75,
-   "p10": 12.47,
-   "p90": 13.03,
-   "cv": 0.027,
-   "sessionMedians": [12.75],
+   "median": 12.975,
+   "p10": 12.755,
+   "p90": 13.195,
+   "cv": 0.021,
+   "sessionMedians": [12.975],
    "spread": 0,
-   "threshold": 1.951,
+   "threshold": 1.533,
    "decisive": true
   },
   "dev/drag.slider/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [64.825, 73.66]
+    [64.95, 57.895]
    ],
-   "median": 69.242,
-   "p10": 65.708,
-   "p90": 72.777,
-   "cv": 0.064,
-   "sessionMedians": [69.242],
+   "median": 61.422,
+   "p10": 58.6,
+   "p90": 64.244,
+   "cv": 0.057,
+   "sessionMedians": [61.422],
    "spread": 0,
-   "threshold": 24.619,
+   "threshold": 19.659,
    "decisive": false
   },
   "dev/drag.slider/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [38.068, 37.43]
+    [36.932, 37.222]
    ],
-   "median": 37.749,
-   "p10": 37.494,
-   "p90": 38.004,
-   "cv": 0.008,
-   "sessionMedians": [37.749],
+   "median": 37.077,
+   "p10": 36.961,
+   "p90": 37.193,
+   "cv": 0.004,
+   "sessionMedians": [37.077],
    "spread": 0,
-   "threshold": 1.778,
+   "threshold": 1,
    "decisive": true
   },
   "dev/drag.slider/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [23, 21.85]
+    [22.05, 21.6]
    ],
-   "median": 22.425,
-   "p10": 21.965,
-   "p90": 22.885,
-   "cv": 0.026,
-   "sessionMedians": [22.425],
+   "median": 21.825,
+   "p10": 21.645,
+   "p90": 22.005,
+   "cv": 0.01,
+   "sessionMedians": [21.825],
    "spread": 0,
-   "threshold": 3.205,
+   "threshold": 1.254,
    "decisive": true
   },
   "dev/drag.slider/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [87.12, 91.48]
+    [72.63, 63.725]
    ],
-   "median": 89.3,
-   "p10": 87.556,
-   "p90": 91.044,
-   "cv": 0.024,
-   "sessionMedians": [89.3],
+   "median": 68.177,
+   "p10": 64.615,
+   "p90": 71.739,
+   "cv": 0.065,
+   "sessionMedians": [68.177],
    "spread": 0,
-   "threshold": 12.149,
-   "decisive": true
+   "threshold": 24.814,
+   "decisive": false
   },
   "dev/drag.slider/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [91.74, 90.695]
+    [89.565, 89.183]
    ],
-   "median": 91.217,
-   "p10": 90.8,
-   "p90": 91.635,
-   "cv": 0.006,
-   "sessionMedians": [91.217],
+   "median": 89.374,
+   "p10": 89.222,
+   "p90": 89.527,
+   "cv": 0.002,
+   "sessionMedians": [89.374],
    "spread": 0,
-   "threshold": 2.912,
+   "threshold": 1.064,
    "decisive": true
   },
   "dev/drag.slider/longFrames": {
@@ -2771,150 +2771,150 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33.4, 50]
+    [33.3, 33.3]
    ],
-   "median": 41.7,
-   "p10": 35.06,
-   "p90": 48.34,
-   "cv": 0.199,
-   "sessionMedians": [41.7],
+   "median": 33.3,
+   "p10": 33.3,
+   "p90": 33.3,
+   "cv": 0,
+   "sessionMedians": [33.3],
    "spread": 0,
-   "threshold": 46.257,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "dev/drag.margin/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [0.559, 2.857]
+    [1.117, 1.124]
    ],
-   "median": 1.708,
-   "p10": 0.789,
-   "p90": 2.627,
-   "cv": 0.673,
-   "sessionMedians": [1.708],
+   "median": 1.12,
+   "p10": 1.118,
+   "p90": 1.123,
+   "cv": 0.003,
+   "sessionMedians": [1.12],
    "spread": 0,
-   "threshold": 6.405,
-   "decisive": false
+   "threshold": 1,
+   "decisive": true
   },
   "dev/drag.margin/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [0, 0.571]
+    [0, 0]
    ],
-   "median": 0.286,
-   "p10": 0.057,
-   "p90": 0.514,
-   "cv": 1,
-   "sessionMedians": [0.286],
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "cv": 0,
+   "sessionMedians": [0],
    "spread": 0,
-   "threshold": 1.592,
+   "threshold": 1,
    "decisive": true
   },
   "dev/drag.margin/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [7.6, 6.7]
+    [7.75, 7.3]
    ],
-   "median": 7.15,
-   "p10": 6.79,
-   "p90": 7.51,
-   "cv": 0.063,
-   "sessionMedians": [7.15],
+   "median": 7.525,
+   "p10": 7.345,
+   "p90": 7.705,
+   "cv": 0.03,
+   "sessionMedians": [7.525],
    "spread": 0,
-   "threshold": 2.508,
-   "decisive": false
+   "threshold": 1.254,
+   "decisive": true
   },
   "dev/drag.margin/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [40.825, 96.5]
+    [41.73, 56.96]
    ],
-   "median": 68.662,
-   "p10": 46.392,
-   "p90": 90.933,
-   "cv": 0.405,
-   "sessionMedians": [68.662],
+   "median": 49.345,
+   "p10": 43.253,
+   "p90": 55.437,
+   "cv": 0.154,
+   "sessionMedians": [49.345],
    "spread": 0,
-   "threshold": 155.141,
+   "threshold": 42.439,
    "decisive": false
   },
   "dev/drag.margin/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [8.889, 15.909]
+    [10, 10.056]
    ],
-   "median": 12.399,
-   "p10": 9.591,
-   "p90": 15.207,
-   "cv": 0.283,
-   "sessionMedians": [12.399],
+   "median": 10.028,
+   "p10": 10.006,
+   "p90": 10.05,
+   "cv": 0.003,
+   "sessionMedians": [10.028],
    "spread": 0,
-   "threshold": 19.562,
-   "decisive": false
+   "threshold": 1,
+   "decisive": true
   },
   "dev/drag.margin/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [17.7, 19.6]
+    [17.75, 17.2]
    ],
-   "median": 18.65,
-   "p10": 17.89,
-   "p90": 19.41,
-   "cv": 0.051,
-   "sessionMedians": [18.65],
+   "median": 17.475,
+   "p10": 17.255,
+   "p90": 17.695,
+   "cv": 0.016,
+   "sessionMedians": [17.475],
    "spread": 0,
-   "threshold": 5.294,
-   "decisive": false
+   "threshold": 1.533,
+   "decisive": true
   },
   "dev/drag.margin/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [51.535, 107.17]
+    [45.175, 54.93]
    ],
-   "median": 79.352,
-   "p10": 57.098,
-   "p90": 101.606,
-   "cv": 0.351,
-   "sessionMedians": [79.352],
+   "median": 50.053,
+   "p10": 46.151,
+   "p90": 53.954,
+   "cv": 0.097,
+   "sessionMedians": [50.053],
    "spread": 0,
-   "threshold": 155.03,
+   "threshold": 27.183,
    "decisive": false
   },
   "dev/drag.margin/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [57.737, 63.165]
+    [55.965, 54.906]
    ],
-   "median": 60.451,
-   "p10": 58.28,
-   "p90": 62.622,
-   "cv": 0.045,
-   "sessionMedians": [60.451],
+   "median": 55.436,
+   "p10": 55.012,
+   "p90": 55.859,
+   "cv": 0.01,
+   "sessionMedians": [55.436],
    "spread": 0,
-   "threshold": 15.125,
-   "decisive": false
+   "threshold": 2.951,
+   "decisive": true
   },
   "dev/drag.margin/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [0, 1]
+    [0, 0]
    ],
-   "median": 0.5,
-   "p10": 0.1,
-   "p90": 0.9,
-   "cv": 1,
-   "sessionMedians": [0.5],
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "cv": 0,
+   "sessionMedians": [0],
    "spread": 0,
-   "threshold": 2.787,
+   "threshold": 1,
    "decisive": true
   },
   "dev/drag.margin/longTasks": {
@@ -2936,105 +2936,105 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.3, 25.55]
+    [25.75, 25.75]
    ],
-   "median": 25.425,
-   "p10": 25.325,
-   "p90": 25.525,
-   "cv": 0.005,
-   "sessionMedians": [25.425],
+   "median": 25.75,
+   "p10": 25.75,
+   "p90": 25.75,
+   "cv": 0,
+   "sessionMedians": [25.75],
    "spread": 0,
-   "threshold": 0.697,
+   "threshold": 0.2,
    "decisive": true
   },
   "dev/typing.tester/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.515, 33.205]
+    [32.81, 32.805]
    ],
-   "median": 32.86,
-   "p10": 32.584,
-   "p90": 33.136,
-   "cv": 0.01,
-   "sessionMedians": [32.86],
+   "median": 32.808,
+   "p10": 32.806,
+   "p90": 32.81,
+   "cv": 0,
+   "sessionMedians": [32.808],
    "spread": 0,
-   "threshold": 1.923,
+   "threshold": 0.2,
    "decisive": true
   },
   "dev/typing.tester/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [34.4, 34.2]
+    [37.7, 50.4]
    ],
-   "median": 34.3,
-   "p10": 34.22,
-   "p90": 34.38,
-   "cv": 0.003,
-   "sessionMedians": [34.3],
+   "median": 44.05,
+   "p10": 38.97,
+   "p90": 49.13,
+   "cv": 0.144,
+   "sessionMedians": [44.05],
    "spread": 0,
-   "threshold": 0.557,
-   "decisive": true
+   "threshold": 35.389,
+   "decisive": false
   },
   "dev/typing.tester/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [10.869, 10.897]
+    [15.233, 12.155]
    ],
-   "median": 10.883,
-   "p10": 10.872,
-   "p90": 10.894,
-   "cv": 0.001,
-   "sessionMedians": [10.883],
+   "median": 13.694,
+   "p10": 12.463,
+   "p90": 14.925,
+   "cv": 0.112,
+   "sessionMedians": [13.694],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 8.577,
+   "decisive": false
   },
   "dev/typing.tester/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [75, 80]
+    [101, 84]
    ],
-   "median": 77.5,
-   "p10": 75.5,
-   "p90": 79.5,
-   "cv": 0.032,
-   "sessionMedians": [77.5],
+   "median": 92.5,
+   "p10": 85.7,
+   "p90": 99.3,
+   "cv": 0.092,
+   "sessionMedians": [92.5],
    "spread": 0,
-   "threshold": 13.933,
-   "decisive": true
+   "threshold": 47.371,
+   "decisive": false
   },
   "dev/typing.tester/eventP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [16, 16]
+    [24, 16]
    ],
-   "median": 16,
-   "p10": 16,
-   "p90": 16,
-   "cv": 0,
-   "sessionMedians": [16],
+   "median": 20,
+   "p10": 16.8,
+   "p90": 23.2,
+   "cv": 0.2,
+   "sessionMedians": [20],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 22.292,
+   "decisive": false
   },
   "dev/typing.tester/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [0, 0]
+    [0, 1]
    ],
-   "median": 0,
-   "p10": 0,
-   "p90": 0,
-   "cv": 0,
-   "sessionMedians": [0],
+   "median": 0.5,
+   "p10": 0.1,
+   "p90": 0.9,
+   "cv": 1,
+   "sessionMedians": [0.5],
    "spread": 0,
-   "threshold": 1,
+   "threshold": 2.787,
    "decisive": true
   },
   "dev/typing.tester/longTasks": {
@@ -3056,28 +3056,28 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.35, 25.4]
+    [24.75, 25.45]
    ],
-   "median": 25.375,
-   "p10": 25.355,
-   "p90": 25.395,
-   "cv": 0.001,
-   "sessionMedians": [25.375],
+   "median": 25.1,
+   "p10": 24.82,
+   "p90": 25.38,
+   "cv": 0.014,
+   "sessionMedians": [25.1],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 1.951,
    "decisive": true
   },
   "dev/typing.lettering/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.51, 32.405]
+    [32.505, 32.61]
    ],
-   "median": 32.458,
-   "p10": 32.416,
-   "p90": 32.5,
+   "median": 32.557,
+   "p10": 32.515,
+   "p90": 32.599,
    "cv": 0.002,
-   "sessionMedians": [32.458],
+   "sessionMedians": [32.557],
    "spread": 0,
    "threshold": 0.293,
    "decisive": true
@@ -3086,45 +3086,45 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [33, 33.3]
+    [33.6, 33.5]
    ],
-   "median": 33.15,
-   "p10": 33.03,
-   "p90": 33.27,
-   "cv": 0.005,
-   "sessionMedians": [33.15],
+   "median": 33.55,
+   "p10": 33.51,
+   "p90": 33.59,
+   "cv": 0.001,
+   "sessionMedians": [33.55],
    "spread": 0,
-   "threshold": 0.836,
+   "threshold": 0.279,
    "decisive": true
   },
   "dev/typing.lettering/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [10.924, 11.174]
+    [10.161, 11.191]
    ],
-   "median": 11.049,
-   "p10": 10.949,
-   "p90": 11.149,
-   "cv": 0.011,
-   "sessionMedians": [11.049],
+   "median": 10.676,
+   "p10": 10.264,
+   "p90": 11.088,
+   "cv": 0.048,
+   "sessionMedians": [10.676],
    "spread": 0,
-   "threshold": 0.695,
-   "decisive": true
+   "threshold": 2.872,
+   "decisive": false
   },
   "dev/typing.lettering/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [61, 67]
+    [51, 72]
    ],
-   "median": 64,
-   "p10": 61.6,
-   "p90": 66.4,
-   "cv": 0.047,
-   "sessionMedians": [64],
+   "median": 61.5,
+   "p10": 53.1,
+   "p90": 69.9,
+   "cv": 0.171,
+   "sessionMedians": [61.5],
    "spread": 0,
-   "threshold": 16.719,
+   "threshold": 58.517,
    "decisive": false
   },
   "dev/typing.lettering/eventP95": {
@@ -3176,90 +3176,90 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [25.3, 25.65]
+    [25.9, 26.1]
    ],
-   "median": 25.475,
-   "p10": 25.335,
-   "p90": 25.615,
-   "cv": 0.007,
-   "sessionMedians": [25.475],
+   "median": 26,
+   "p10": 25.92,
+   "p90": 26.08,
+   "cv": 0.004,
+   "sessionMedians": [26],
    "spread": 0,
-   "threshold": 0.975,
+   "threshold": 0.557,
    "decisive": true
   },
   "dev/typing.palette/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [33.01, 32.405]
+    [38.25, 33.305]
    ],
-   "median": 32.708,
-   "p10": 32.466,
-   "p90": 32.95,
-   "cv": 0.009,
-   "sessionMedians": [32.708],
+   "median": 35.777,
+   "p10": 33.8,
+   "p90": 37.755,
+   "cv": 0.069,
+   "sessionMedians": [35.777],
    "spread": 0,
-   "threshold": 1.686,
-   "decisive": true
+   "threshold": 13.779,
+   "decisive": false
   },
   "dev/typing.palette/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [34, 34]
+    [45.4, 38.2]
    ],
-   "median": 34,
-   "p10": 34,
-   "p90": 34,
-   "cv": 0,
-   "sessionMedians": [34],
+   "median": 41.8,
+   "p10": 38.92,
+   "p90": 44.68,
+   "cv": 0.086,
+   "sessionMedians": [41.8],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 20.063,
+   "decisive": false
   },
   "dev/typing.palette/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [8.253, 8.189]
+    [14.117, 11.89]
    ],
-   "median": 8.221,
-   "p10": 8.196,
-   "p90": 8.247,
-   "cv": 0.004,
-   "sessionMedians": [8.221],
+   "median": 13.004,
+   "p10": 12.113,
+   "p90": 13.895,
+   "cv": 0.086,
+   "sessionMedians": [13.004],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 6.206,
+   "decisive": false
   },
   "dev/typing.palette/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [77, 76]
+    [96, 89]
    ],
-   "median": 76.5,
-   "p10": 76.1,
-   "p90": 76.9,
-   "cv": 0.007,
-   "sessionMedians": [76.5],
+   "median": 92.5,
+   "p10": 89.7,
+   "p90": 95.3,
+   "cv": 0.038,
+   "sessionMedians": [92.5],
    "spread": 0,
-   "threshold": 2.787,
-   "decisive": true
+   "threshold": 19.506,
+   "decisive": false
   },
   "dev/typing.palette/eventP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [16, 16]
+    [34, 32]
    ],
-   "median": 16,
-   "p10": 16,
-   "p90": 16,
-   "cv": 0,
-   "sessionMedians": [16],
+   "median": 33,
+   "p10": 32.2,
+   "p90": 33.8,
+   "cv": 0.03,
+   "sessionMedians": [33],
    "spread": 0,
-   "threshold": 0.2,
+   "threshold": 5.573,
    "decisive": true
   },
   "dev/typing.palette/longFrames": {
@@ -3296,358 +3296,358 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [66.7, 83.3]
+    [33.5, 50]
    ],
-   "median": 75,
-   "p10": 68.36,
-   "p90": 81.64,
-   "cv": 0.111,
-   "sessionMedians": [75],
+   "median": 41.75,
+   "p10": 35.15,
+   "p90": 48.35,
+   "cv": 0.198,
+   "sessionMedians": [41.75],
    "spread": 0,
-   "threshold": 46.257,
+   "threshold": 45.978,
    "decisive": false
   },
   "dev-4x/drag.point/frameP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [333.4, 392.5]
+    [166.7, 190.81]
    ],
-   "median": 362.95,
-   "p10": 339.31,
-   "p90": 386.59,
-   "cv": 0.081,
-   "sessionMedians": [362.95],
+   "median": 178.755,
+   "p10": 169.111,
+   "p90": 188.399,
+   "cv": 0.067,
+   "sessionMedians": [178.755],
    "spread": 0,
-   "threshold": 164.685,
+   "threshold": 67.184,
    "decisive": false
   },
   "dev-4x/drag.point/frameMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [616.7, 600]
+    [450, 533.4]
    ],
-   "median": 608.35,
-   "p10": 601.67,
-   "p90": 615.03,
-   "cv": 0.014,
-   "sessionMedians": [608.35],
+   "median": 491.7,
+   "p10": 458.34,
+   "p90": 525.06,
+   "cv": 0.085,
+   "sessionMedians": [491.7],
    "spread": 0,
-   "threshold": 46.535,
-   "decisive": true
+   "threshold": 232.398,
+   "decisive": false
   },
   "dev-4x/drag.point/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [93.548, 96.429]
+    [84.314, 92.105]
    ],
-   "median": 94.988,
-   "p10": 93.836,
-   "p90": 96.141,
-   "cv": 0.015,
-   "sessionMedians": [94.988],
+   "median": 88.209,
+   "p10": 85.093,
+   "p90": 91.326,
+   "cv": 0.044,
+   "sessionMedians": [88.209],
    "spread": 0,
-   "threshold": 8.026,
-   "decisive": true
+   "threshold": 21.711,
+   "decisive": false
   },
   "dev-4x/drag.point/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [64.516, 92.857]
+    [49.02, 63.158]
    ],
-   "median": 78.687,
-   "p10": 67.35,
-   "p90": 90.023,
-   "cv": 0.18,
-   "sessionMedians": [78.687],
+   "median": 56.089,
+   "p10": 50.433,
+   "p90": 61.744,
+   "cv": 0.126,
+   "sessionMedians": [56.089],
    "spread": 0,
-   "threshold": 78.974,
+   "threshold": 39.397,
    "decisive": false
   },
   "dev-4x/drag.point/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [161.7, 155.05]
+    [71.6, 95.3]
    ],
-   "median": 158.375,
-   "p10": 155.715,
-   "p90": 161.035,
-   "cv": 0.021,
-   "sessionMedians": [158.375],
+   "median": 83.45,
+   "p10": 73.97,
+   "p90": 92.93,
+   "cv": 0.142,
+   "sessionMedians": [83.45],
    "spread": 0,
-   "threshold": 18.531,
-   "decisive": true
+   "threshold": 66.041,
+   "decisive": false
   },
   "dev-4x/drag.point/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [736.905, 697.98]
+    [727.2, 566.445]
    ],
-   "median": 717.442,
-   "p10": 701.872,
-   "p90": 733.013,
-   "cv": 0.027,
-   "sessionMedians": [717.442],
+   "median": 646.822,
+   "p10": 582.521,
+   "p90": 711.124,
+   "cv": 0.124,
+   "sessionMedians": [646.822],
    "spread": 0,
-   "threshold": 108.466,
-   "decisive": true
+   "threshold": 447.951,
+   "decisive": false
   },
   "dev-4x/drag.point/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [100, 96.429]
+    [100, 94.737]
    ],
-   "median": 98.214,
-   "p10": 96.786,
-   "p90": 99.643,
-   "cv": 0.018,
-   "sessionMedians": [98.214],
+   "median": 97.368,
+   "p10": 95.263,
+   "p90": 99.474,
+   "cv": 0.027,
+   "sessionMedians": [97.368],
    "spread": 0,
-   "threshold": 9.952,
+   "threshold": 14.666,
    "decisive": true
   },
   "dev-4x/drag.point/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [156.5, 155.75]
+    [79.3, 100.1]
    ],
-   "median": 156.125,
-   "p10": 155.825,
-   "p90": 156.425,
-   "cv": 0.002,
-   "sessionMedians": [156.125],
+   "median": 89.7,
+   "p10": 81.38,
+   "p90": 98.02,
+   "cv": 0.116,
+   "sessionMedians": [89.7],
    "spread": 0,
-   "threshold": 2.09,
-   "decisive": true
+   "threshold": 57.96,
+   "decisive": false
   },
   "dev-4x/drag.point/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [753.2, 693.155]
+    [758.95, 594.22]
    ],
-   "median": 723.177,
-   "p10": 699.159,
-   "p90": 747.195,
-   "cv": 0.042,
-   "sessionMedians": [723.177],
+   "median": 676.585,
+   "p10": 610.693,
+   "p90": 742.477,
+   "cv": 0.122,
+   "sessionMedians": [676.585],
    "spread": 0,
-   "threshold": 167.318,
+   "threshold": 459.028,
    "decisive": false
   },
   "dev-4x/drag.point/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [94.5, 94.927]
+    [94.22, 94.458]
    ],
-   "median": 94.714,
-   "p10": 94.543,
-   "p90": 94.885,
-   "cv": 0.002,
-   "sessionMedians": [94.714],
+   "median": 94.339,
+   "p10": 94.244,
+   "p90": 94.434,
+   "cv": 0.001,
+   "sessionMedians": [94.339],
    "spread": 0,
-   "threshold": 1.192,
+   "threshold": 1,
    "decisive": true
   },
   "dev-4x/drag.point/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [17, 22]
+    [15, 14]
    ],
-   "median": 19.5,
-   "p10": 17.5,
-   "p90": 21.5,
-   "cv": 0.128,
-   "sessionMedians": [19.5],
+   "median": 14.5,
+   "p10": 14.1,
+   "p90": 14.9,
+   "cv": 0.034,
+   "sessionMedians": [14.5],
    "spread": 0,
-   "threshold": 13.933,
-   "decisive": false
+   "threshold": 2.787,
+   "decisive": true
   },
   "dev-4x/drag.point/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [115, 77]
+    [63, 63]
    ],
-   "median": 96,
-   "p10": 80.8,
-   "p90": 111.2,
-   "cv": 0.198,
-   "sessionMedians": [96],
+   "median": 63,
+   "p10": 63,
+   "p90": 63,
+   "cv": 0,
+   "sessionMedians": [63],
    "spread": 0,
-   "threshold": 105.889,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "dev-4x/drag.slider/frameMedian": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [50, 41.7]
+    [33.4, 33.35]
    ],
-   "median": 45.85,
-   "p10": 42.53,
-   "p90": 49.17,
-   "cv": 0.091,
-   "sessionMedians": [45.85],
+   "median": 33.375,
+   "p10": 33.355,
+   "p90": 33.395,
+   "cv": 0.001,
+   "sessionMedians": [33.375],
    "spread": 0,
-   "threshold": 23.128,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "dev-4x/drag.slider/frameP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [226.64, 424.14]
+    [133.36, 133.3]
    ],
-   "median": 325.39,
-   "p10": 246.39,
-   "p90": 404.39,
-   "cv": 0.303,
-   "sessionMedians": [325.39],
+   "median": 133.33,
+   "p10": 133.306,
+   "p90": 133.354,
+   "cv": 0,
+   "sessionMedians": [133.33],
    "spread": 0,
-   "threshold": 550.343,
-   "decisive": false
+   "threshold": 0.2,
+   "decisive": true
   },
   "dev-4x/drag.slider/frameMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [616.7, 650]
+    [533.3, 549.9]
    ],
-   "median": 633.35,
-   "p10": 620.03,
-   "p90": 646.67,
-   "cv": 0.026,
-   "sessionMedians": [633.35],
+   "median": 541.6,
+   "p10": 534.96,
+   "p90": 548.24,
+   "cv": 0.015,
+   "sessionMedians": [541.6],
    "spread": 0,
-   "threshold": 92.792,
+   "threshold": 46.257,
    "decisive": true
   },
   "dev-4x/drag.slider/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [78.788, 76.667]
+    [81.633, 70]
    ],
-   "median": 77.727,
-   "p10": 76.879,
-   "p90": 78.576,
-   "cv": 0.014,
-   "sessionMedians": [77.727],
+   "median": 75.816,
+   "p10": 71.163,
+   "p90": 80.469,
+   "cv": 0.077,
+   "sessionMedians": [75.816],
    "spread": 0,
-   "threshold": 5.911,
-   "decisive": true
+   "threshold": 32.415,
+   "decisive": false
   },
   "dev-4x/drag.slider/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [54.545, 50]
+    [30.612, 40]
    ],
-   "median": 52.273,
-   "p10": 50.455,
-   "p90": 54.091,
-   "cv": 0.043,
-   "sessionMedians": [52.273],
+   "median": 35.306,
+   "p10": 31.551,
+   "p90": 39.061,
+   "cv": 0.133,
+   "sessionMedians": [35.306],
    "spread": 0,
-   "threshold": 12.666,
+   "threshold": 26.159,
    "decisive": false
   },
   "dev-4x/drag.slider/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [159.9, 204.7]
+    [70.4, 74]
    ],
-   "median": 182.3,
-   "p10": 164.38,
-   "p90": 200.22,
-   "cv": 0.123,
-   "sessionMedians": [182.3],
+   "median": 72.2,
+   "p10": 70.76,
+   "p90": 73.64,
+   "cv": 0.025,
+   "sessionMedians": [72.2],
    "spread": 0,
-   "threshold": 124.837,
-   "decisive": false
+   "threshold": 10.032,
+   "decisive": true
   },
   "dev-4x/drag.slider/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [663.185, 751.3]
+    [568.36, 525.2]
    ],
-   "median": 707.242,
-   "p10": 671.996,
-   "p90": 742.488,
-   "cv": 0.062,
-   "sessionMedians": [707.242],
+   "median": 546.78,
+   "p10": 529.516,
+   "p90": 564.044,
+   "cv": 0.039,
+   "sessionMedians": [546.78],
    "spread": 0,
-   "threshold": 245.537,
+   "threshold": 120.267,
    "decisive": false
   },
   "dev-4x/drag.slider/late": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [88.235, 90.323]
+    [95.918, 96.078]
    ],
-   "median": 89.279,
-   "p10": 88.444,
-   "p90": 90.114,
-   "cv": 0.012,
-   "sessionMedians": [89.279],
+   "median": 95.998,
+   "p10": 95.934,
+   "p90": 96.062,
+   "cv": 0.001,
+   "sessionMedians": [95.998],
    "spread": 0,
-   "threshold": 5.816,
+   "threshold": 1,
    "decisive": true
   },
   "dev-4x/drag.slider/inputMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [187, 278.9]
+    [78.5, 75.7]
    ],
-   "median": 232.95,
-   "p10": 196.19,
-   "p90": 269.71,
-   "cv": 0.197,
-   "sessionMedians": [232.95],
+   "median": 77.1,
+   "p10": 75.98,
+   "p90": 78.22,
+   "cv": 0.018,
+   "sessionMedians": [77.1],
    "spread": 0,
-   "threshold": 256.084,
-   "decisive": false
+   "threshold": 7.802,
+   "decisive": true
   },
   "dev-4x/drag.slider/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [698.035, 820.22]
+    [592.41, 545.855]
    ],
-   "median": 759.128,
-   "p10": 710.254,
-   "p90": 808.002,
-   "cv": 0.08,
-   "sessionMedians": [759.128],
+   "median": 569.132,
+   "p10": 550.51,
+   "p90": 587.754,
+   "cv": 0.041,
+   "sessionMedians": [569.132],
    "spread": 0,
-   "threshold": 340.474,
+   "threshold": 129.728,
    "decisive": false
   },
   "dev-4x/drag.slider/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [95.509, 95.259]
+    [95.121, 95.413]
    ],
-   "median": 95.384,
-   "p10": 95.284,
-   "p90": 95.484,
-   "cv": 0.001,
-   "sessionMedians": [95.384],
+   "median": 95.267,
+   "p10": 95.15,
+   "p90": 95.384,
+   "cv": 0.002,
+   "sessionMedians": [95.267],
    "spread": 0,
    "threshold": 1,
    "decisive": true
@@ -3656,13 +3656,13 @@
    "unit": "count",
    "gate": false,
    "sessions": [
-    [15, 12]
+    [9, 12]
    ],
-   "median": 13.5,
-   "p10": 12.3,
-   "p90": 14.7,
-   "cv": 0.111,
-   "sessionMedians": [13.5],
+   "median": 10.5,
+   "p10": 9.3,
+   "p90": 11.7,
+   "cv": 0.143,
+   "sessionMedians": [10.5],
    "spread": 0,
    "threshold": 8.36,
    "decisive": false
@@ -3671,121 +3671,121 @@
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [1362, 1575]
+    [1025, 1141]
    ],
-   "median": 1468.5,
-   "p10": 1383.3,
-   "p90": 1553.7,
-   "cv": 0.073,
-   "sessionMedians": [1468.5],
+   "median": 1083,
+   "p10": 1036.6,
+   "p90": 1129.4,
+   "cv": 0.054,
+   "sessionMedians": [1083],
    "spread": 0,
-   "threshold": 593.534,
+   "threshold": 323.239,
    "decisive": false
   },
   "dev-4x/drag.margin/frameMedian": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [116.7, 108.3]
+    [100.1, 66.6]
    ],
-   "median": 112.5,
-   "p10": 109.14,
-   "p90": 115.86,
-   "cv": 0.037,
-   "sessionMedians": [112.5],
+   "median": 83.35,
+   "p10": 69.95,
+   "p90": 96.75,
+   "cv": 0.201,
+   "sessionMedians": [83.35],
    "spread": 0,
-   "threshold": 23.407,
+   "threshold": 93.349,
    "decisive": false
   },
   "dev-4x/drag.margin/frameP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [778.31, 949.935]
+    [608.41, 362.485]
    ],
-   "median": 864.122,
-   "p10": 795.472,
-   "p90": 932.773,
-   "cv": 0.099,
-   "sessionMedians": [864.122],
+   "median": 485.447,
+   "p10": 387.077,
+   "p90": 583.817,
+   "cv": 0.253,
+   "sessionMedians": [485.447],
    "spread": 0,
-   "threshold": 478.241,
+   "threshold": 685.281,
    "decisive": false
   },
   "dev-4x/drag.margin/frameMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [1000, 950]
+    [683.2, 583.3]
    ],
-   "median": 975,
-   "p10": 955,
-   "p90": 995,
-   "cv": 0.026,
-   "sessionMedians": [975],
+   "median": 633.25,
+   "p10": 593.29,
+   "p90": 673.21,
+   "cv": 0.079,
+   "sessionMedians": [633.25],
    "spread": 0,
-   "threshold": 139.327,
-   "decisive": true
+   "threshold": 278.376,
+   "decisive": false
   },
   "dev-4x/drag.margin/over16": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [86.667, 92.857]
+    [94.737, 93.333]
    ],
-   "median": 89.762,
-   "p10": 87.286,
-   "p90": 92.238,
-   "cv": 0.034,
-   "sessionMedians": [89.762],
+   "median": 94.035,
+   "p10": 93.474,
+   "p90": 94.596,
+   "cv": 0.007,
+   "sessionMedians": [94.035],
    "spread": 0,
-   "threshold": 17.25,
+   "threshold": 3.911,
    "decisive": true
   },
   "dev-4x/drag.margin/over33": {
    "unit": "%",
    "gate": false,
    "sessions": [
-    [86.667, 92.857]
+    [94.737, 83.333]
    ],
-   "median": 89.762,
-   "p10": 87.286,
-   "p90": 92.238,
-   "cv": 0.034,
-   "sessionMedians": [89.762],
+   "median": 89.035,
+   "p10": 84.474,
+   "p90": 93.596,
+   "cv": 0.064,
+   "sessionMedians": [89.035],
    "spread": 0,
-   "threshold": 17.25,
-   "decisive": true
+   "threshold": 31.776,
+   "decisive": false
   },
   "dev-4x/drag.margin/workMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [1160.6, 1281.25]
+    [746.6, 125.85]
    ],
-   "median": 1220.925,
-   "p10": 1172.665,
-   "p90": 1269.185,
-   "cv": 0.049,
-   "sessionMedians": [1220.925],
+   "median": 436.225,
+   "p10": 187.925,
+   "p90": 684.525,
+   "cv": 0.712,
+   "sessionMedians": [436.225],
    "spread": 0,
-   "threshold": 336.197,
+   "threshold": 1729.749,
    "decisive": false
   },
   "dev-4x/drag.margin/workP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [1731.68, 1709.075]
+    [1696.99, 785.02]
    ],
-   "median": 1720.378,
-   "p10": 1711.336,
-   "p90": 1729.42,
-   "cv": 0.007,
-   "sessionMedians": [1720.378],
+   "median": 1241.005,
+   "p10": 876.217,
+   "p90": 1605.793,
+   "cv": 0.367,
+   "sessionMedians": [1241.005],
    "spread": 0,
-   "threshold": 62.99,
-   "decisive": true
+   "threshold": 2541.247,
+   "decisive": false
   },
   "dev-4x/drag.margin/late": {
    "unit": "%",
@@ -3806,135 +3806,135 @@
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [1142.15, 1302.9]
+    [755.9, 132.05]
    ],
-   "median": 1222.525,
-   "p10": 1158.225,
-   "p90": 1286.825,
-   "cv": 0.066,
-   "sessionMedians": [1222.525],
+   "median": 443.975,
+   "p10": 194.435,
+   "p90": 693.515,
+   "cv": 0.703,
+   "sessionMedians": [443.975],
    "spread": 0,
-   "threshold": 447.937,
+   "threshold": 1738.387,
    "decisive": false
   },
   "dev-4x/drag.margin/inputP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [1720.45, 1700.99]
+    [1684.69, 820.76]
    ],
-   "median": 1710.72,
-   "p10": 1702.936,
-   "p90": 1718.504,
-   "cv": 0.006,
-   "sessionMedians": [1710.72],
+   "median": 1252.725,
+   "p10": 907.153,
+   "p90": 1598.297,
+   "cv": 0.345,
+   "sessionMedians": [1252.725],
    "spread": 0,
-   "threshold": 54.226,
-   "decisive": true
+   "threshold": 2407.381,
+   "decisive": false
   },
   "dev-4x/drag.margin/busy": {
    "unit": "%",
    "gate": true,
    "sessions": [
-    [97.384, 97.003]
+    [96.63, 96.502]
    ],
-   "median": 97.193,
-   "p10": 97.041,
-   "p90": 97.346,
-   "cv": 0.002,
-   "sessionMedians": [97.193],
+   "median": 96.566,
+   "p10": 96.515,
+   "p90": 96.618,
+   "cv": 0.001,
+   "sessionMedians": [96.566],
    "spread": 0,
-   "threshold": 1.064,
+   "threshold": 1,
    "decisive": true
   },
   "dev-4x/drag.margin/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [9, 9]
+    [17, 16]
    ],
-   "median": 9,
-   "p10": 9,
-   "p90": 9,
-   "cv": 0,
-   "sessionMedians": [9],
+   "median": 16.5,
+   "p10": 16.1,
+   "p90": 16.9,
+   "cv": 0.03,
+   "sessionMedians": [16.5],
    "spread": 0,
-   "threshold": 1,
+   "threshold": 2.787,
    "decisive": true
   },
   "dev-4x/drag.margin/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [1008, 565]
+    [573, 403]
    ],
-   "median": 786.5,
-   "p10": 609.3,
-   "p90": 963.7,
-   "cv": 0.282,
-   "sessionMedians": [786.5],
+   "median": 488,
+   "p10": 420,
+   "p90": 556,
+   "cv": 0.174,
+   "sessionMedians": [488],
    "spread": 0,
-   "threshold": 1234.44,
+   "threshold": 473.713,
    "decisive": false
   },
   "dev-4x/typing.tester/keyMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [45.5, 45.7]
+    [39.05, 40.65]
    ],
-   "median": 45.6,
-   "p10": 45.52,
-   "p90": 45.68,
-   "cv": 0.002,
-   "sessionMedians": [45.6],
+   "median": 39.85,
+   "p10": 39.21,
+   "p90": 40.49,
+   "cv": 0.02,
+   "sessionMedians": [39.85],
    "spread": 0,
-   "threshold": 0.557,
+   "threshold": 4.458,
    "decisive": true
   },
   "dev-4x/typing.tester/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [59.12, 64.71]
+    [56.43, 61.33]
    ],
-   "median": 61.915,
-   "p10": 59.679,
-   "p90": 64.151,
-   "cv": 0.045,
-   "sessionMedians": [61.915],
+   "median": 58.88,
+   "p10": 56.92,
+   "p90": 60.84,
+   "cv": 0.042,
+   "sessionMedians": [58.88],
    "spread": 0,
-   "threshold": 15.577,
+   "threshold": 13.654,
    "decisive": false
   },
   "dev-4x/typing.tester/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [70.7, 69.9]
+    [61.1, 70]
    ],
-   "median": 70.3,
-   "p10": 69.98,
-   "p90": 70.62,
-   "cv": 0.006,
-   "sessionMedians": [70.3],
+   "median": 65.55,
+   "p10": 61.99,
+   "p90": 69.11,
+   "cv": 0.068,
+   "sessionMedians": [65.55],
    "spread": 0,
-   "threshold": 2.229,
-   "decisive": true
+   "threshold": 24.8,
+   "decisive": false
   },
   "dev-4x/typing.tester/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [46.02, 48.653]
+    [41.296, 43.653]
    ],
-   "median": 47.336,
-   "p10": 46.283,
-   "p90": 48.389,
+   "median": 42.474,
+   "p10": 41.532,
+   "p90": 43.417,
    "cv": 0.028,
-   "sessionMedians": [47.336],
+   "sessionMedians": [42.474],
    "spread": 0,
-   "threshold": 7.336,
+   "threshold": 6.567,
    "decisive": true
   },
   "dev-4x/typing.tester/slowEvents": {
@@ -3971,90 +3971,90 @@
    "unit": "count",
    "gate": false,
    "sessions": [
-    [40, 47]
+    [27, 32]
    ],
-   "median": 43.5,
-   "p10": 40.7,
-   "p90": 46.3,
-   "cv": 0.08,
-   "sessionMedians": [43.5],
+   "median": 29.5,
+   "p10": 27.5,
+   "p90": 31.5,
+   "cv": 0.085,
+   "sessionMedians": [29.5],
    "spread": 0,
-   "threshold": 19.506,
+   "threshold": 13.933,
    "decisive": false
   },
   "dev-4x/typing.tester/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [103, 464]
+    [50, 364]
    ],
-   "median": 283.5,
-   "p10": 139.1,
-   "p90": 427.9,
-   "cv": 0.637,
-   "sessionMedians": [283.5],
+   "median": 207,
+   "p10": 81.4,
+   "p90": 332.6,
+   "cv": 0.758,
+   "sessionMedians": [207],
    "spread": 0,
-   "threshold": 1005.943,
+   "threshold": 874.976,
    "decisive": false
   },
   "dev-4x/typing.lettering/keyMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [49.15, 51.25]
+    [47.8, 47.1]
    ],
-   "median": 50.2,
-   "p10": 49.36,
-   "p90": 51.04,
-   "cv": 0.021,
-   "sessionMedians": [50.2],
+   "median": 47.45,
+   "p10": 47.17,
+   "p90": 47.73,
+   "cv": 0.007,
+   "sessionMedians": [47.45],
    "spread": 0,
-   "threshold": 5.852,
+   "threshold": 1.951,
    "decisive": true
   },
   "dev-4x/typing.lettering/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [59.815, 59.945]
+    [58.63, 58.07]
    ],
-   "median": 59.88,
-   "p10": 59.828,
-   "p90": 59.932,
-   "cv": 0.001,
-   "sessionMedians": [59.88],
+   "median": 58.35,
+   "p10": 58.126,
+   "p90": 58.574,
+   "cv": 0.005,
+   "sessionMedians": [58.35],
    "spread": 0,
-   "threshold": 0.362,
+   "threshold": 1.56,
    "decisive": true
   },
   "dev-4x/typing.lettering/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [139.6, 151.9]
+    [138.1, 137.4]
    ],
-   "median": 145.75,
-   "p10": 140.83,
-   "p90": 150.67,
-   "cv": 0.042,
-   "sessionMedians": [145.75],
+   "median": 137.75,
+   "p10": 137.47,
+   "p90": 138.03,
+   "cv": 0.003,
+   "sessionMedians": [137.75],
    "spread": 0,
-   "threshold": 34.275,
-   "decisive": false
+   "threshold": 1.951,
+   "decisive": true
   },
   "dev-4x/typing.lettering/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [45.996, 47.104]
+    [44.964, 44.239]
    ],
-   "median": 46.55,
-   "p10": 46.107,
-   "p90": 46.993,
-   "cv": 0.012,
-   "sessionMedians": [46.55],
+   "median": 44.601,
+   "p10": 44.311,
+   "p90": 44.892,
+   "cv": 0.008,
+   "sessionMedians": [44.601],
    "spread": 0,
-   "threshold": 3.088,
+   "threshold": 2.021,
    "decisive": true
   },
   "dev-4x/typing.lettering/slowEvents": {
@@ -4091,151 +4091,151 @@
    "unit": "count",
    "gate": false,
    "sessions": [
-    [67, 75]
+    [65, 61]
    ],
-   "median": 71,
-   "p10": 67.8,
-   "p90": 74.2,
-   "cv": 0.056,
-   "sessionMedians": [71],
+   "median": 63,
+   "p10": 61.4,
+   "p90": 64.6,
+   "cv": 0.032,
+   "sessionMedians": [63],
    "spread": 0,
-   "threshold": 22.292,
-   "decisive": false
+   "threshold": 11.146,
+   "decisive": true
   },
   "dev-4x/typing.lettering/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [458, 531]
+    [352, 351]
    ],
-   "median": 494.5,
-   "p10": 465.3,
-   "p90": 523.7,
-   "cv": 0.074,
-   "sessionMedians": [494.5],
+   "median": 351.5,
+   "p10": 351.1,
+   "p90": 351.9,
+   "cv": 0.001,
+   "sessionMedians": [351.5],
    "spread": 0,
-   "threshold": 203.418,
-   "decisive": false
+   "threshold": 2.787,
+   "decisive": true
   },
   "dev-4x/typing.palette/keyMedian": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [28.2, 28.7]
+    [28, 27.85]
    ],
-   "median": 28.45,
-   "p10": 28.25,
-   "p90": 28.65,
-   "cv": 0.009,
-   "sessionMedians": [28.45],
+   "median": 27.925,
+   "p10": 27.865,
+   "p90": 27.985,
+   "cv": 0.003,
+   "sessionMedians": [27.925],
    "spread": 0,
-   "threshold": 1.393,
+   "threshold": 0.418,
    "decisive": true
   },
   "dev-4x/typing.palette/keyP95": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [111.44, 120.405]
+    [115.425, 107.44]
    ],
-   "median": 115.922,
-   "p10": 112.336,
-   "p90": 119.508,
-   "cv": 0.039,
-   "sessionMedians": [115.922],
+   "median": 111.433,
+   "p10": 108.238,
+   "p90": 114.627,
+   "cv": 0.036,
+   "sessionMedians": [111.433],
    "spread": 0,
-   "threshold": 24.981,
-   "decisive": false
+   "threshold": 22.251,
+   "decisive": true
   },
   "dev-4x/typing.palette/keyMax": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [140.4, 144.9]
+    [147.2, 132.6]
    ],
-   "median": 142.65,
-   "p10": 140.85,
-   "p90": 144.45,
-   "cv": 0.016,
-   "sessionMedians": [142.65],
+   "median": 139.9,
+   "p10": 134.06,
+   "p90": 145.74,
+   "cv": 0.052,
+   "sessionMedians": [139.9],
    "spread": 0,
-   "threshold": 12.539,
-   "decisive": true
+   "threshold": 40.684,
+   "decisive": false
   },
   "dev-4x/typing.palette/mainPerKey": {
    "unit": "ms",
    "gate": true,
    "sessions": [
-    [32.697, 35.019]
+    [34.993, 30.482]
    ],
-   "median": 33.858,
-   "p10": 32.929,
-   "p90": 34.786,
-   "cv": 0.034,
-   "sessionMedians": [33.858],
+   "median": 32.738,
+   "p10": 30.933,
+   "p90": 34.542,
+   "cv": 0.069,
+   "sessionMedians": [32.738],
    "spread": 0,
-   "threshold": 6.469,
-   "decisive": true
+   "threshold": 12.571,
+   "decisive": false
   },
   "dev-4x/typing.palette/slowEvents": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [133, 135]
+    [135, 130]
    ],
-   "median": 134,
-   "p10": 133.2,
-   "p90": 134.8,
-   "cv": 0.007,
-   "sessionMedians": [134],
+   "median": 132.5,
+   "p10": 130.5,
+   "p90": 134.5,
+   "cv": 0.019,
+   "sessionMedians": [132.5],
    "spread": 0,
-   "threshold": 5.573,
+   "threshold": 13.933,
    "decisive": true
   },
   "dev-4x/typing.palette/eventP95": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [72, 72]
+    [80, 64]
    ],
    "median": 72,
-   "p10": 72,
-   "p90": 72,
-   "cv": 0,
+   "p10": 65.6,
+   "p90": 78.4,
+   "cv": 0.111,
    "sessionMedians": [72],
    "spread": 0,
-   "threshold": 0.2,
-   "decisive": true
+   "threshold": 44.585,
+   "decisive": false
   },
   "dev-4x/typing.palette/longFrames": {
    "unit": "count",
    "gate": false,
    "sessions": [
-    [21, 19]
+    [19, 19]
    ],
-   "median": 20,
-   "p10": 19.2,
-   "p90": 20.8,
-   "cv": 0.05,
-   "sessionMedians": [20],
+   "median": 19,
+   "p10": 19,
+   "p90": 19,
+   "cv": 0,
+   "sessionMedians": [19],
    "spread": 0,
-   "threshold": 5.573,
-   "decisive": false
+   "threshold": 1,
+   "decisive": true
   },
   "dev-4x/typing.palette/longTasks": {
    "unit": "ms",
    "gate": false,
    "sessions": [
-    [550, 573]
+    [734, 381]
    ],
-   "median": 561.5,
-   "p10": 552.3,
-   "p90": 570.7,
-   "cv": 0.02,
-   "sessionMedians": [561.5],
+   "median": 557.5,
+   "p10": 416.3,
+   "p90": 698.7,
+   "cv": 0.317,
+   "sessionMedians": [557.5],
    "spread": 0,
-   "threshold": 64.091,
-   "decisive": true
+   "threshold": 983.651,
+   "decisive": false
   }
  },
  "bundle": {
@@ -4243,7 +4243,7 @@
    {
     "file": "assets/Release-CKXjhLpd.js",
     "name": "assets/Release.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 18291,
     "gzip": 6862,
     "brotli": 6222
@@ -4251,7 +4251,7 @@
    {
     "file": "assets/complete.worker-OjQdiAmt.js",
     "name": "assets/complete.worker.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 507875,
     "gzip": 175686,
     "brotli": 149578
@@ -4259,7 +4259,7 @@
    {
     "file": "assets/criadero.worker-4M9VePcN.js",
     "name": "assets/criadero.worker.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 587684,
     "gzip": 206259,
     "brotli": 175136
@@ -4267,7 +4267,7 @@
    {
     "file": "assets/fitness.worker-BPQO0a1I.js",
     "name": "assets/fitness.worker.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 556598,
     "gzip": 194132,
     "brotli": 164827
@@ -4275,7 +4275,7 @@
    {
     "file": "assets/font.worker-pfLqeoE2.js",
     "name": "assets/font.worker.js",
-    "when": "lazy",
+    "role": "first-visit",
     "raw": 476721,
     "gzip": 163623,
     "brotli": 139045
@@ -4283,7 +4283,7 @@
    {
     "file": "assets/index-DKuoQaXF.js",
     "name": "assets/index.js",
-    "when": "eager",
+    "role": "entry",
     "raw": 1209317,
     "gzip": 415717,
     "brotli": 346347
@@ -4291,7 +4291,7 @@
    {
     "file": "assets/index-DmucAKnC.css",
     "name": "assets/index.css",
-    "when": "eager",
+    "role": "entry",
     "raw": 53820,
     "gzip": 11577,
     "brotli": 10436
@@ -4299,7 +4299,7 @@
    {
     "file": "assets/judge.worker-Bu1r06F9.js",
     "name": "assets/judge.worker.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 524795,
     "gzip": 181165,
     "brotli": 154460
@@ -4307,7 +4307,7 @@
    {
     "file": "assets/lettering.worker-Vt97x-3T.js",
     "name": "assets/lettering.worker.js",
-    "when": "lazy",
+    "role": "lazy",
     "raw": 591287,
     "gzip": 207981,
     "brotli": 176353
@@ -4315,13 +4315,28 @@
    {
     "file": "index.html",
     "name": "index.html",
-    "when": "eager",
+    "role": "entry",
     "raw": 728,
     "gzip": 463,
     "brotli": 327
    }
   ],
   "totals": {
+   "firstVisitJs": {
+    "raw": 1686038,
+    "gzip": 579340,
+    "brotli": 485392
+   },
+   "firstVisitCss": {
+    "raw": 53820,
+    "gzip": 11577,
+    "brotli": 10436
+   },
+   "firstVisitAll": {
+    "raw": 1740586,
+    "gzip": 591380,
+    "brotli": 496155
+   },
    "eagerJs": {
     "raw": 1209317,
     "gzip": 415717,
@@ -4342,6 +4357,10 @@
     "gzip": 1551425,
     "brotli": 1311968
    }
+  },
+  "visits": {
+   "loads": 2,
+   "sometimes": []
   }
  }
 }

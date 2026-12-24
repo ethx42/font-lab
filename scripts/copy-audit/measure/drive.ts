@@ -23,10 +23,11 @@ const phase = (i: number, span: number) => ((i * 0.618034) % 1) * span
 
 export const createDriver = async (page: Page, origin: string) => {
   const inflight = new Set<string>()
-  let lastTraffic = 0, bytes = 0, requests = 0, unsettled = 0
+  let lastTraffic = 0, bytes = 0, requests = 0, unsettled = 0, files = new Set<string>()
   const traffic = () => { lastTraffic = performance.now() }
   await Promise.all([page.send('Network.enable'), page.send('Performance.enable'), page.send('Emulation.setFocusEmulationEnabled', { enabled: true })])
   page.on('Network.requestWillBeSent', ({ requestId, type, request }) => {
+    if (request.url.startsWith(`${origin}/`)) files.add(new URL(request.url).pathname.slice(1) || 'index.html')
     // the event stream never ends, and the end of a worker's file is told to the worker, not to the page
     if (type === 'EventSource' || !request.url.startsWith('http') || /\.worker[-.]/.test(request.url)) return
     inflight.add(requestId); requests++; traffic()
@@ -108,7 +109,9 @@ export const createDriver = async (page: Page, origin: string) => {
   return {
     page, metrics, quiet, discard, open, url, spot, dragAlong, typeAlong,
     counted: () => ({ bytes, requests }),
-    resetCount: () => { bytes = 0; requests = 0 },
+    /** Paths asked for since the last reset, workers' files included. */
+    files: () => [...files],
+    resetCount: () => { bytes = 0; requests = 0; files = new Set() },
     unsettled: () => unsettled,
   }
 }

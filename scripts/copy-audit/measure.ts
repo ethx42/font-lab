@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launchChrome } from './lib/cdp'
 import { startLab } from './lib/lab'
-import { measureBundle } from './measure/bundle'
+import { measureBundle, withVisits, type Bundle } from './measure/bundle'
 import { createDriver, PROJECT } from './measure/drive'
 import { recorder } from './measure/recorder'
 import { compare, writeReport, type Baseline } from './measure/report'
@@ -48,6 +48,8 @@ if (args.serve) {
 // a laptop that dozes off in the middle spoils the session
 if (process.platform === 'darwin') Bun.spawn(['caffeinate', '-dims', '-w', String(process.pid)], { stdout: 'ignore', stderr: 'ignore' }).unref()
 
+let built: Bundle | undefined
+const visits: string[][] = []
 const samples = new Map<string, { unit: string; gate: boolean; sessions: number[][] }>()
 const keep = (session: number, prefix: string, values: Values) => {
   for (const [name, [value, unit, gate = false]] of Object.entries(values)) {
@@ -67,13 +69,15 @@ const result: Baseline = {
 const save = () => {
   result.minutes = +((performance.now() - started) / 60_000).toFixed(1)
   result.metrics = Object.fromEntries([...samples].map(([id, m]) => [id, summarise(m.unit, m.gate, m.sessions.filter(Boolean))]))
+  if (built) result.bundle = withVisits(built, visits)
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'baseline.json'), `${JSON.stringify(result, null, 1).replace(/\[\s+(-?[\d.]+(?:,\s+-?[\d.]+)*)\s+\]/g, (_, list: string) => `[${list.replace(/\s+/g, ' ')}]`)}\n`)
   writeReport(join(out, 'baseline.md'), result)
 }
 
 const wanted = SCENARIOS.filter((s) => !only || s.kind === only)
-const measureMode = async (session: number, mode: 'preview' | 'dev') => {
+/** `visit`: only what a cold load asks for, when no load of the production build is measured anyway. */
+const measureMode = async (session: number, mode: 'preview' | 'dev', visit = false) => {
   const lab = await startLab({ ...ports, web: mode })
   const { page, close } = await launchChrome().catch(async (error) => { await lab.stop(); throw error })
   try {
@@ -85,6 +89,10 @@ const measureMode = async (session: number, mode: 'preview' | 'dev') => {
     const d = await createDriver(page, lab.web)
     // discarded: a new browser is busy with itself, and the dev server transforms every module on its first load
     for (let i = 0; i < 2; i++) await SCENARIOS[0].run(d)
+    if (visit) {
+      for (let i = 0; i < 3; i++) visits.push((await SCENARIOS[0].run(d))[0].info.files ?? [])
+      return
+    }
     const frame = +(await page.evaluate<number>('window.__idle()')).toFixed(2)
     if (Math.abs(frame - 1000 / 60) > 0.5) throw new Error(`An idle frame takes ${frame} ms: this suite needs a 60 Hz clock`)
     result.environment.frameMs.push(frame)
@@ -98,6 +106,7 @@ const measureMode = async (session: number, mode: 'preview' | 'dev') => {
       })
       if ((await projectFile()) !== untouched) throw new Error(`${label}: an edit reached the server, so the next run would not start from the same letters`)
       taken.forEach(({ values, info }, i) => {
+        if (mode === 'preview' && scenario.kind === 'load' && i === 0) visits.push(info.files ?? [])
         keep(session, `${mode}${cpu}/${scenario.names?.[i] ?? scenario.id}`, values)
         result.notes.worstScheduleDelayMs = Math.max(result.notes.worstScheduleDelayMs, +info.late.toFixed(1))
         if (info.lcpElement && !result.notes.lcpElements.includes(info.lcpElement)) result.notes.lcpElements.push(info.lcpElement)
@@ -118,7 +127,10 @@ const measureMode = async (session: number, mode: 'preview' | 'dev') => {
   }
 }
 
-if (!only || only === 'bundle') result.bundle = measureBundle()
+if (!only || only === 'bundle') {
+  built = measureBundle()
+  if (only || args.mode === 'dev') await measureMode(0, 'preview', true)
+}
 if (only !== 'bundle')
   for (let session = 0; session < sessions; session++) {
     const busyness = +loadavg()[0].toFixed(1)

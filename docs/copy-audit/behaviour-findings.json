@@ -1,0 +1,1173 @@
+{
+ "findings": [
+  {
+   "id": "B001",
+   "title": "Drawing remarks are merged across masters by their Spanish sentence, so two different remarks can collapse into one and translation changes the result.",
+   "area": "engine",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "Translating the sentences changes which remarks survive; one is already lost today.",
+   "evidence": [
+    "packages/engine/src/drawing-lint.ts:181",
+    "packages/engine/src/drawing-lint.ts:184",
+    "packages/engine/src/drawing-lint.ts:139",
+    "packages/engine/src/drawing-lint.ts:147"
+   ],
+   "codeCheck": "confirmed in code: line 181 compares k.detail === l.detail; line 184 keys remarks without a contour on id + first word, and both flat-end overshoot sentences start with «El».",
+   "seenBy": "i18n/findings.md (code); translator reviewer (executed lintContours/lintGlyph: a short I loses its cap-height remark); inventory logicReaders. Not seen in the running product.",
+   "whatToDo": "Merge by {id, kind: flat|curve|stem, edge: baseline|xHeight|capHeight} and build the text afterwards from the code. Add a test with a letter that misses two lines, passing in both languages."
+  },
+  {
+   "id": "B002",
+   "title": "The review groups checks by weight by looking for « (WeightName)» at the end of the check title.",
+   "area": "dashboard: Release review",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "Any wording or word order without « (Bold)» at the end silently stops the grouping.",
+   "evidence": [
+    "apps/web/src/components/Review.tsx:37",
+    "apps/web/src/components/Review.tsx:39",
+    "apps/web/src/components/Review.tsx:98",
+    "packages/engine/src/checks.ts:86",
+    "packages/engine/src/checks.ts:189",
+    "packages/engine/src/checks.ts:246",
+    "packages/engine/src/checks.ts:261"
+   ],
+   "codeCheck": "confirmed in code: c.title.endsWith(` (${w})`) builds the stem; the title is also part of the React key (line 98). checks.ts:261 already says «en {name}» without brackets and is not grouped.",
+   "seenBy": "translator reviewer (verdicts and extra:title-parsed-by-weight); inventory logicReaders. Code only.",
+   "whatToDo": "Give each check a master field and group by id + data; Review.tsx stops reading c.title; keys use id + master."
+  },
+  {
+   "id": "B003",
+   "title": "The release error for the other half of a family is made by replacing the words «Release bloqueado:» in an error sentence.",
+   "area": "server: release",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "Editing or translating the sentence removes the explanation with no failing test.",
+   "evidence": [
+    "apps/server/src/release.ts:205",
+    "apps/server/src/release.ts:54",
+    "apps/server/src/release.ts:55",
+    "apps/server/src/release.ts:56"
+   ],
+   "codeCheck": "confirmed in code: releaseProblem(mate.project)?.replace('Release bloqueado:', …).",
+   "seenBy": "translator reviewer; inventory logicReaders. Code only.",
+   "whatToDo": "Return {code, data, half} from releaseProblem and compose the sentence per language; no string method runs on a sentence."
+  },
+  {
+   "id": "B004",
+   "title": "The Spanish parameter group names are also the identifiers that gather the parameters and name the saved locks.",
+   "area": "engine, dashboard: parameters panel, Criadero, Variaciones",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "A translated or renamed group name empties a panel group or loses a saved lock without an error.",
+   "evidence": [
+    "packages/engine/src/params.ts:78",
+    "apps/web/src/components/Inspector.tsx:13",
+    "apps/web/src/components/Inspector.tsx:62",
+    "apps/web/src/components/Inspector.tsx:63",
+    "packages/engine/src/breed-font.ts:20",
+    "packages/engine/src/breed-font.ts:24",
+    "apps/web/src/lib/criadero-fuente.ts:120",
+    "apps/web/src/components/CommandPalette.tsx:100"
+   ],
+   "codeCheck": "confirmed in code: GROUPS literals are repeated in Inspector.tsx and breed-font.ts, locks are `group:${group}`, and the palette compares the group «Glifos» by its label (CommandPalette.tsx:100).",
+   "seenBy": "translator reviewer (extra:group-ids); inventory logicReaders. Code only.",
+   "whatToDo": "Introduce neutral group ids first, in a change that alters no text, with a table from old lock ids to new; rename and translate afterwards (proposals P028 to P032 and P117 cannot be done as copy)."
+  },
+  {
+   "id": "B005",
+   "title": "The engine composes people's sentences with Spanish grammar functions (article by gender, y/e, «de el» to «del», hand plurals), one of which is already wrong.",
+   "area": "engine",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "The engine returns finished Spanish sentences with Spanish grammar built in, so there is nothing to translate from.",
+   "evidence": [
+    "packages/engine/src/judge.ts:224",
+    "packages/engine/src/judge.ts:225",
+    "packages/engine/src/judge.ts:226",
+    "packages/engine/src/judge.ts:267",
+    "packages/engine/src/judge.ts:319",
+    "packages/engine/src/accepted.ts:37",
+    "packages/engine/src/accepted.ts:39",
+    "packages/engine/src/checks.ts:112"
+   ],
+   "codeCheck": "confirmed in code: nameOf/sentence/and are as described; and() tests /^«?i/ only, so «rn» y «hi» comes out where Spanish needs «e»; checks.ts:112 prints «cambia(n)».",
+   "seenBy": "translator reviewer (extra:engine-grammar); i18n/findings.md (who owns the sentences). Code only.",
+   "whatToDo": "Engine and lettering return {code, data}; a say(t, note) layer above them composes whole sentences per language (lists through Intl.ListFormat, plurals per language). Also stop lowercasing labels and splicing them after verbs (lib/actions.ts:48, lib/criadero-fuente.ts, modes/Criadero.tsx:90)."
+  },
+  {
+   "id": "B006",
+   "title": "Sentences are saved as data: undo labels, history messages, proposal titles, snapshot names and the description of a font born from a piece.",
+   "area": "dashboard, server, engine: saved data",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "Text written into projects, history and files keeps the language it was written in; the catalog design has to decide this before it exists.",
+   "evidence": [
+    "apps/web/src/lib/judge.ts:197",
+    "apps/web/src/lib/judge.ts:199",
+    "apps/web/src/lib/store.ts:263",
+    "apps/web/src/lib/store.ts:312",
+    "apps/server/src/store.ts:114",
+    "apps/server/src/store.ts:185",
+    "apps/server/src/tools.ts:370",
+    "packages/lettering/src/species/project.ts:16"
+   ],
+   "codeCheck": "confirmed in code: «Lo quiero así: {check title}», «Instantánea HH:MM», «Cursiva de «…»» and a Spanish description are saved, beside English «Restore rev N».",
+   "seenBy": "extraction.md (persisted rows); i18n/findings.md (saved sentences, English written by the browser); translator reviewer. Code only.",
+   "whatToDo": "i18n/findings.md: show old entries as written; new entries keep an English message plus an optional {code, data}. Translator reviewer: save the operation and its data, never a sentence, so the undo button and cards are not in English. A snapshot name saves data, not words."
+  },
+  {
+   "id": "B007",
+   "title": "A lettering piece has no browser copy and no leave warning: reload after a failed save, read-only mode or going offline loses the edits, while two texts promise they are safe.",
+   "area": "lettering",
+   "kind": "lost-work",
+   "severity": "high",
+   "severityWhy": "Unsaved work disappears with no question and no copy.",
+   "evidence": [
+    "apps/web/src/lib/persistence.ts:422",
+    "apps/web/src/lib/lettering.ts:147",
+    "apps/web/src/lib/lettering.ts:272",
+    "apps/web/src/components/Chrome.tsx:52",
+    "apps/web/src/lib/copies.ts:56"
+   ],
+   "codeCheck": "confirmed in code: beforeunload reads only the typeface store; leavePiece returns true when read-only; copies.ts keeps typefaces only; the offline banner says «los cambios se guardan en este navegador».",
+   "seenBy": "destructive-actions reviewer (seen in a throwaway lab with saves answering 500; read-only path read in code).",
+   "whatToDo": "Give pieces the same browser copy and beforeunload prompt as typefaces; then the existing texts become true.",
+   "copyMeanwhile": "Banner and save error must say that changes to a piece live only in this window."
+  },
+  {
+   "id": "B008",
+   "title": "«Usar la del servidor» on a piece conflict discards the edits and empties undo, while on a typeface it can be undone.",
+   "area": "lettering",
+   "kind": "lost-work",
+   "severity": "high",
+   "severityWhy": "Same button, opposite consequence: on a piece the unsaved work cannot be recovered.",
+   "evidence": [
+    "apps/web/src/lib/lettering.ts:280",
+    "apps/web/src/lib/persistence.ts:329",
+    "apps/web/src/components/Chrome.tsx:28"
+   ],
+   "codeCheck": "confirmed in code: lettering.ts:280 sets past: [] and future: [].",
+   "seenBy": "destructive-actions reviewer (seen running); first-time-user reviewer (code).",
+   "whatToDo": "Push the choice as an undo step as the typeface store does, and say beside each button what it replaces, with a toast offering Undo.",
+   "copyMeanwhile": "Under the piece conflict: taking the server's version discards your changes and cannot be undone."
+  },
+  {
+   "id": "B009",
+   "title": "Accepting a lettering proposal does not save first, empties undo and overwrites any newer revision with the whole piece as it was when proposed.",
+   "area": "lettering",
+   "kind": "lost-work",
+   "severity": "high",
+   "severityWhy": "Accepting a proposal destroys unsaved work and newer saves without saying so.",
+   "evidence": [
+    "apps/web/src/lib/lettering.ts:299",
+    "apps/web/src/lib/lettering.ts:301",
+    "apps/server/src/lettering/store.ts:157"
+   ],
+   "codeCheck": "confirmed in code: accept is called with no prior save and then reloads; the store writes prop.composition whole, with no baseRev check.",
+   "seenBy": "destructive-actions reviewer (seen running).",
+   "whatToDo": "Save first, keep undo, and warn when the piece moved on since the proposal's base revision.",
+   "copyMeanwhile": "Say that accepting replaces the piece and any unsaved change."
+  },
+  {
+   "id": "B010",
+   "title": "Generating a release deletes the previous files before building the new ones, so a failed build leaves none.",
+   "area": "server: release",
+   "kind": "lost-work",
+   "severity": "high",
+   "severityWhy": "The last good export is destroyed by a failed one.",
+   "evidence": [
+    "apps/server/src/release.ts:207",
+    "apps/server/src/release.ts:208",
+    "apps/server/src/release.ts:209"
+   ],
+   "codeCheck": "confirmed in code: rm(outDir) runs before drawing and compiling.",
+   "seenBy": "destructive-actions reviewer (seen running: a features error left the folder empty).",
+   "whatToDo": "Build into a new folder and swap it in only on success; then the error can say the previous files are still there.",
+   "copyMeanwhile": "Say that generating replaces the previous files, which are removed first."
+  },
+  {
+   "id": "B011",
+   "title": "«Eliminar para siempre» swallows a failed removal and leaves the browser snapshots, which a new typeface with the same id inherits.",
+   "area": "server and dashboard: trash",
+   "kind": "text-promises-more-than-code",
+   "severity": "high",
+   "severityWhy": "The dialog promises the data is erased and cannot be undone; neither is necessarily so.",
+   "evidence": [
+    "apps/server/src/trash.ts:97",
+    "apps/server/src/trash.ts:98",
+    "apps/web/src/lib/copies.ts:64",
+    "apps/web/src/components/Trash.tsx:149",
+    "apps/web/src/components/Trash.tsx:164"
+   ],
+   "codeCheck": "confirmed in code: rm(...).catch(() => {}) (a later erase retries the leftovers, but nothing reports it); no client code drops snap/<id>/ on erase.",
+   "seenBy": "destructive-actions reviewer (seen running: locked file left a .borrando folder; a recreated typeface showed the old snapshot).",
+   "whatToDo": "Report a failed removal and drop snap/<project>/ in the browser when an entry is erased; recompute the count in the dialog after a partial failure.",
+   "copyMeanwhile": "Do not promise «se borra del disco»; say what stays in this browser."
+  },
+  {
+   "id": "B012",
+   "title": "The id of a deleted typeface can be taken by a new one, so restore returns under another id, pieces point at the newcomer and «uses» reports nobody.",
+   "area": "server: project ids and trash",
+   "kind": "other",
+   "severity": "high",
+   "severityWhy": "Pieces can silently draw with another family's letters, and the erase warning disappears.",
+   "evidence": [
+    "apps/server/src/store.ts:70",
+    "apps/server/src/store.ts:72",
+    "apps/server/src/trash.ts:88",
+    "apps/server/src/app.ts:159",
+    "apps/web/src/components/Trash.tsx:30"
+   ],
+   "codeCheck": "confirmed in code: freeId looks only at the projects folder; app.ts:159 answers [] when a live project has the id; the restore toast says only «está de vuelta».",
+   "seenBy": "destructive-actions reviewer (seen running).",
+   "whatToDo": "Never hand out an id a trash entry holds (or relink pieces on restore).",
+   "copyMeanwhile": "If the id changed, the restore toast must say it came back as a second typeface with the same name."
+  },
+  {
+   "id": "B013",
+   "title": "A proposal that restores an old revision is shown as «Sin cambios respecto al estado actual» and its preview shows the current design.",
+   "area": "dashboard: proposals",
+   "kind": "text-promises-more-than-code",
+   "severity": "high",
+   "severityWhy": "The largest change an agent can propose is shown as no change.",
+   "evidence": [
+    "apps/web/src/lib/proposals.ts:98",
+    "apps/web/src/lib/proposals.ts:101",
+    "apps/web/src/components/AgentPanel.tsx:70",
+    "apps/web/src/components/AgentPanel.tsx:71",
+    "apps/web/src/lib/proposals.ts:50"
+   ],
+   "codeCheck": "confirmed in code: applyPatch ignores patch.restore yet touched is true, so before equals after and changes is [] instead of null.",
+   "seenBy": "destructive-actions reviewer (seen running: accepting replaced the whole typeface).",
+   "whatToDo": "Load the target revision, show its differences and preview it.",
+   "copyMeanwhile": "Until then show the sentence «Restaura una revisión anterior…» and disable «Ver en lienzo»."
+  },
+  {
+   "id": "B014",
+   "title": "Rejecting a proposal is one click with no undo and cannot be reopened.",
+   "area": "dashboard and server: proposals",
+   "kind": "lost-work",
+   "severity": "high",
+   "severityWhy": "A click is irreversible and nothing says so.",
+   "evidence": [
+    "apps/server/src/store.ts:238",
+    "apps/web/src/components/AgentPanel.tsx:81"
+   ],
+   "codeCheck": "confirmed in code: only an open proposal can be resolved.",
+   "seenBy": "destructive-actions reviewer (seen running).",
+   "whatToDo": "Let a rejected proposal be reopened (a dialog on each rejection would be out of proportion).",
+   "copyMeanwhile": "Say at the button or in a toast that rejecting is final."
+  },
+  {
+   "id": "B015",
+   "title": "When the delete reply is lost, the dialog says «No se pudo eliminar» although the typeface is already in the trash.",
+   "area": "dashboard: trash",
+   "kind": "text-promises-more-than-code",
+   "severity": "high",
+   "severityWhy": "Text on screen is wrong exactly when the person has to decide whether work is safe.",
+   "evidence": [
+    "apps/web/src/components/Trash.tsx:45",
+    "apps/web/src/components/Trash.tsx:53",
+    "apps/web/src/components/Trash.tsx:106"
+   ],
+   "codeCheck": "confirmed in code: every non-404 error, a network failure included, is reported as not deleted.",
+   "seenBy": "destructive-actions reviewer (seen running; also a raw «Failed to fetch» as the reason).",
+   "whatToDo": "On a network error read the project list and the trash and say which happened; keep «No se pudo eliminar» for a refusal."
+  },
+  {
+   "id": "B016",
+   "title": "The spacing canvas traps the keyboard: Tab and Shift+Tab cycle its targets and never leave.",
+   "area": "dashboard: Ritmo",
+   "kind": "accessibility",
+   "severity": "high",
+   "severityWhy": "Keyboard trap (WCAG 2.1.2).",
+   "evidence": [
+    "apps/web/src/modes/Rhythm.tsx:96",
+    "apps/web/src/modes/Rhythm.tsx:97",
+    "apps/web/src/modes/Rhythm.tsx:147"
+   ],
+   "codeCheck": "confirmed in code: Tab is prevented whenever there are targets; no Escape branch was seen.",
+   "seenBy": "accessibility reviewer (seen running: 40 Tab presses).",
+   "whatToDo": "Escape leaves the canvas and Tab then follows the page; say so in its description."
+  },
+  {
+   "id": "B017",
+   "title": "Margin bands and kerning handles have no role or name, and the line that reports the target and its value is not announced.",
+   "area": "dashboard: Ritmo",
+   "kind": "accessibility",
+   "severity": "high",
+   "severityWhy": "Spacing cannot be done without sight.",
+   "evidence": [
+    "apps/web/src/modes/Rhythm.tsx:164",
+    "apps/web/src/modes/Rhythm.tsx:173",
+    "apps/web/src/modes/Rhythm.tsx:184",
+    "apps/web/src/components/Inspector.tsx:233"
+   ],
+   "codeCheck": "confirmed in code: bare SVG rects and groups, a plain <p>; the automatic-kerning buttons «Sí»/«No» sit in an unnamed group.",
+   "seenBy": "interface-map F24 (browser and code); accessibility reviewer (seen running); P094.",
+   "whatToDo": "Make targets named controls with a value, announce changes in a live region, and name the Sí/No group."
+  },
+  {
+   "id": "B018",
+   "title": "«Adelgazamiento en uniones» works backwards: 1 means no thinning, and raising it thickens joins.",
+   "area": "engine: parameters",
+   "kind": "label-opposite-to-effect",
+   "severity": "high",
+   "severityWhy": "Words are reversed against the effect on a shape control.",
+   "evidence": [
+    "packages/engine/src/params.ts:89",
+    "packages/engine/src/glyphs/control.ts:15"
+   ],
+   "codeCheck": "confirmed in code: the hint does not state the direction; control.ts multiplies the stroke by joinThin.",
+   "seenBy": "interface-map F07 (code); type-designer-es reviewer; P045.",
+   "whatToDo": "Keep the saved value. Either invert only what is shown (P045 risk: agents and people then see different numbers) or rename/hint so the direction is stated.",
+   "copyMeanwhile": "The hint must say that 1 is no thinning."
+  },
+  {
+   "id": "B019",
+   "title": "In Osario the keys web, branch, taper, engrave and hook drive hollowness, horns, needles, barbs and horn curve but keep the generic labels.",
+   "area": "lettering: Osario; parameters panel",
+   "kind": "label-opposite-to-effect",
+   "severity": "high",
+   "severityWhy": "Five knob labels describe things that typeface does not have.",
+   "evidence": [
+    "packages/lettering/src/osario/library.ts:105",
+    "packages/lettering/src/osario/draw.ts:127",
+    "packages/lettering/src/osario/draw.ts:147",
+    "packages/lettering/src/osario/draw.ts:181",
+    "packages/lettering/src/osario/draw.ts:186",
+    "packages/engine/src/params.ts:104"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "type-designer-en reviewer (code).",
+   "whatToDo": "Let a library register labels and hints for the keys it reuses (the Bone skin already has correct ones); keys untouched."
+  },
+  {
+   "id": "B020",
+   "title": "Tester «Tamaño» does nothing in Cascada and Párrafos and stops at 64 px in Espaciado; «Interlínea» does nothing in Espaciado and is floored at 1.3 in Párrafos, whose caption prints the typed value.",
+   "area": "dashboard: Tester",
+   "kind": "control-without-effect",
+   "severity": "high",
+   "severityWhy": "Sliders and number fields stay active and do nothing, or a caption prints a value that is not drawn.",
+   "evidence": [
+    "apps/web/src/modes/Tester.tsx:67",
+    "apps/web/src/modes/Tester.tsx:89",
+    "apps/web/src/modes/Tester.tsx:91",
+    "apps/web/src/modes/Tester.tsx:92",
+    "apps/web/src/modes/Tester.tsx:178",
+    "apps/web/src/modes/Tester.tsx:184",
+    "apps/web/src/modes/Tester.tsx:192",
+    "apps/web/src/modes/Tester.tsx:295",
+    "apps/web/src/modes/Tester.tsx:296"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "interface-map F04 and flags (measured in the browser); P107.",
+   "whatToDo": "P107: disable with a reason (smallest change) or make them work."
+  },
+  {
+   "id": "B021",
+   "title": "Proposals live in two places: the agents panel says «Sin propuestas pendientes» beside a pending lettering proposal, and the Criadero sends people to «Propuestas», which a typeface does not have.",
+   "area": "dashboard: proposals",
+   "kind": "text-promises-more-than-code",
+   "severity": "high",
+   "severityWhy": "Proposals pending a decision are hidden behind a panel that says there are none.",
+   "evidence": [
+    "apps/web/src/components/AgentPanel.tsx:214",
+    "apps/web/src/components/LetteringInspector.tsx:54",
+    "apps/web/src/lib/criadero.ts:265",
+    "apps/web/src/modes/Criadero.tsx:277",
+    "apps/web/src/App.tsx:92"
+   ],
+   "codeCheck": "confirmed in code: the canvas flag for a typeface proposal also has «Aceptar» and no «Rechazar».",
+   "seenBy": "interface-map F02 and flags (disagreement seen in the browser); P123, P158, P159, P162.",
+   "whatToDo": "One place (or a count that includes both) with one name; add «Rechazar» to the flag.",
+   "copyMeanwhile": "Name the panel that really holds the proposal («Agentes» for a typeface)."
+  },
+  {
+   "id": "B022",
+   "title": "The seed button is a die and a number: it opens the Criadero, or redraws the whole piece if a letter is chosen, while the key R redraws only that letter.",
+   "area": "lettering: piece bar",
+   "kind": "label-opposite-to-effect",
+   "severity": "high",
+   "severityWhy": "The same control does two different things depending on a hidden state, and has no name.",
+   "evidence": [
+    "apps/web/src/modes/Lettering.tsx:155",
+    "apps/web/src/modes/Lettering.tsx:158",
+    "apps/web/src/modes/Lettering.tsx:336",
+    "apps/web/src/modes/Lettering.tsx:338"
+   ],
+   "codeCheck": "confirmed in code: no aria-label, so the name is the number.",
+   "seenBy": "interface-map F08 (browser and code); accessibility reviewer; P145.",
+   "whatToDo": "P145: always redraw and leave the Criadero to its own button (the reviewer's own suggestion); name the button.",
+   "copyMeanwhile": "Tooltip already states both; give it an accessible name."
+  },
+  {
+   "id": "B023",
+   "title": "Server and worker error strings are shown to people as they come (English validator output, paths of the document), and agents receive Spanish ones.",
+   "area": "server and dashboard: errors",
+   "kind": "other",
+   "severity": "high",
+   "severityWhy": "People get the other audience's language, and internal wording, in toasts and banners.",
+   "evidence": [
+    "apps/web/src/lib/actions.ts:106",
+    "apps/web/src/lib/actions.ts:118",
+    "apps/web/src/lib/lettering.ts:106",
+    "apps/web/src/lib/criadero.ts:267",
+    "apps/web/src/lib/judge.worker.ts:27",
+    "apps/web/src/lib/complete.worker.ts:10",
+    "apps/web/src/lib/fitness.worker.ts:10",
+    "apps/web/src/lib/font.worker.ts:15",
+    "apps/web/src/lib/criadero.worker.ts:64",
+    "apps/web/src/lib/lettering.worker.ts:35",
+    "apps/server/src/store.ts:241"
+   ],
+   "codeCheck": "confirmed in code: e.message is interpolated at each line.",
+   "seenBy": "translator reviewer (extra:raw-english-to-people); first-time-user reviewer (route verified, not each message); i18n/findings.md; browser walk saw «Failed to fetch» in toasts and the top bar.",
+   "whatToDo": "Give every HttpError and worker error a code; the dashboard says a sentence per code and prints message only as a detail marked lang=\"en\"; agents keep English."
+  },
+  {
+   "id": "B024",
+   "title": "Dragging the weight slider misses one frame on the production build (late 10.7 %, workP95 19.9 ms; 61 % at 4x CPU); the margin drag also misses at 4x.",
+   "area": "dashboard: weight slider drag",
+   "kind": "performance",
+   "severity": "high",
+   "severityWhy": "The budget «dragging stays within one frame» is already missed before any change.",
+   "evidence": [
+    "docs/copy-audit/baseline/baseline.md:205",
+    "docs/copy-audit/baseline/baseline.md:206",
+    "docs/copy-audit/baseline/baseline.md:298",
+    "docs/copy-audit/baseline/baseline.md:299",
+    "docs/copy-audit/baseline/baseline.md:316",
+    "docs/copy-audit/baseline/baseline.md:317"
+   ],
+   "codeCheck": "not checkable from code: it is a measurement, marked provisional (busy machine, one session), in baseline.md under «preview, drag.slider», «preview-4x, drag.slider» and «preview-4x, drag.margin». That file was still being edited during this pass, so go by the headings if the lines move.",
+   "seenBy": "baseline.md (measured in the running product).",
+   "whatToDo": "Measure again on a quiet machine; then profile the slider path. The i18n work must not worsen late/workP95."
+  },
+  {
+   "id": "B025",
+   "title": "Several actions drop work silently: an agent save of the open piece empties undo; breeding from an earlier generation drops later ones; a new litter clears the chosen parents; a second sketch replaces the first; «Limpiar» erases the agent log; all undo steps end on reload or on changing typeface.",
+   "area": "dashboard and lettering: undo and history of work",
+   "kind": "lost-work",
+   "severity": "medium",
+   "severityWhy": "Work vanishes without a word, in cases where the typeface store would tell or ask.",
+   "evidence": [
+    "apps/web/src/lib/lettering.ts:199",
+    "apps/web/src/lib/criadero.ts:190",
+    "apps/web/src/lib/criadero.ts:200",
+    "apps/web/src/lib/sketch.ts:45",
+    "apps/web/src/components/AgentPanel.tsx:227"
+   ],
+   "codeCheck": "confirmed in code: the five cited lines. not checkable from code: loss of undo on reload was not traced.",
+   "seenBy": "destructive-actions reviewer (undo on reload seen running; the rest read in code).",
+   "whatToDo": "Toast with Undo for breed and sketch; say who saved the piece and offer to undo; keep undo per typeface or say «hasta que recargues» where «Se puede deshacer» is promised."
+  },
+  {
+   "id": "B026",
+   "title": "Deleting a typeface drops its undo steps and pinned comparison even if Deshacer follows, while the dialog says it can be recovered whenever you like.",
+   "area": "dashboard: trash",
+   "kind": "lost-work",
+   "severity": "medium",
+   "severityWhy": "Delete and Undo do not give back everything.",
+   "evidence": [
+    "apps/web/src/components/Trash.tsx:43",
+    "apps/web/src/components/Trash.tsx:46",
+    "apps/web/src/lib/copies.ts:64",
+    "apps/web/src/components/Trash.tsx:119"
+   ],
+   "codeCheck": "confirmed in code: forget() and dropReferences() run at delete time; restore does not rebuild them.",
+   "seenBy": "destructive-actions reviewer (seen running); first-time-user reviewer judged the text complete (read from the inventory only).",
+   "whatToDo": "Keep undo and the pin across delete and restore, or say they are lost.",
+   "copyMeanwhile": "«…puedes restaurarla mientras no la elimines para siempre. Los pasos de Deshacer de esta sesión se pierden.»"
+  },
+  {
+   "id": "B027",
+   "title": "Only 20 snapshots are kept and the oldest is dropped silently, recovered «Sin guardar» work included; offline work with no matching typeface is only offered in a short toast.",
+   "area": "dashboard: snapshots",
+   "kind": "lost-work",
+   "severity": "medium",
+   "severityWhy": "Recovered work can disappear later, unannounced.",
+   "evidence": [
+    "apps/web/src/lib/copies.ts:45",
+    "apps/web/src/lib/store.ts:313",
+    "apps/web/src/lib/persistence.ts:90",
+    "apps/web/src/lib/persistence.ts:159",
+    "apps/web/src/lib/store.ts:307"
+   ],
+   "codeCheck": "confirmed in code: toasts last 4.5 s, or 9 s with an action.",
+   "seenBy": "destructive-actions reviewer (code only).",
+   "whatToDo": "Never drop a «Sin guardar» snapshot by the limit; use a banner that stays until the person chooses for the offline case."
+  },
+  {
+   "id": "B028",
+   "title": "The dashboard gives up on an export at 180 s while the server may work for 600 s.",
+   "area": "dashboard and server: release",
+   "kind": "text-promises-more-than-code",
+   "severity": "medium",
+   "severityWhy": "The page says it is over while the server still works and blocks.",
+   "evidence": [
+    "apps/web/src/lib/api.ts:171",
+    "apps/server/src/ir.ts:10"
+   ],
+   "codeCheck": "confirmed in code: timeout 180000 against release: 600_000.",
+   "seenBy": "destructive-actions reviewer (saw exports that never finished, cause unknown).",
+   "whatToDo": "Same limit on both sides and a way to stop; repeat on an idle machine to see whether the hang is its own defect."
+  },
+  {
+   "id": "B029",
+   "title": "«Modificado respecto a la última versión guardada» and «Guardado» compare with the value when the typeface was opened, not with the last save.",
+   "area": "dashboard: parameters panel",
+   "kind": "text-promises-more-than-code",
+   "severity": "medium",
+   "severityWhy": "The words name a reference the code does not use.",
+   "evidence": [
+    "apps/web/src/components/ParamRow.tsx:51",
+    "apps/web/src/components/ParamRow.tsx:83",
+    "apps/web/src/lib/persistence.ts:56",
+    "apps/web/src/lib/store.ts:290"
+   ],
+   "codeCheck": "confirmed in code: baseline is set only by «Abrir proyecto».",
+   "seenBy": "destructive-actions reviewer (seen running); P056, P058.",
+   "whatToDo": "Update the baseline on save, or name it as the value at opening.",
+   "copyMeanwhile": "«Modificado desde que la abriste»."
+  },
+  {
+   "id": "B030",
+   "title": "The «changed» marker and the hint are not properly tied to their slider: the marker is either read before every changed slider's name or not at all, and the hint is not its description.",
+   "area": "dashboard: parameter rows",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "A screen reader gets a long prefix, or nothing; the reports disagree on which.",
+   "evidence": [
+    "apps/web/src/components/ParamRow.tsx:50",
+    "apps/web/src/components/ParamRow.tsx:51",
+    "apps/web/src/components/ParamRow.tsx:102"
+   ],
+   "codeCheck": "confirmed in code: the titled dot sits inside the <label> and the hint has no aria-describedby. not checkable from code: which name a browser exposes.",
+   "seenBy": "interface-map F23 and P058 (seen in the piece inspector: marker in the name); accessibility reviewer (Chrome tree: not in the name, the change is simply not heard).",
+   "whatToDo": "Take the marker out of the label and expose «changed» and the hint as the slider's description."
+  },
+  {
+   "id": "B031",
+   "title": "Save state, compile result or error, undo/redo and the end of a slow render are not announced.",
+   "area": "dashboard: status bar, top bar, piece bar",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "Saving, compiling and undoing give no audible result.",
+   "evidence": [
+    "apps/web/src/components/Chrome.tsx:60",
+    "apps/web/src/components/TopBar.tsx:189",
+    "apps/web/src/components/TopBar.tsx:190",
+    "apps/web/src/modes/Lettering.tsx:175"
+   ],
+   "codeCheck": "confirmed in code: only the «Compilando» element is live and it is created with its text.",
+   "seenBy": "accessibility reviewer (seen running); P009, P018, P156.",
+   "whatToDo": "One permanent role=status region per area, with the subject in every state."
+  },
+  {
+   "id": "B032",
+   "title": "The Criadero comparison, the command palette and the shortcut sheet do not take or keep focus; after Tab leaves the palette field, Escape no longer closes it; the sheet has no close button.",
+   "area": "dashboard: dialogs",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "Dialogs and overlays let focus walk behind them.",
+   "evidence": [
+    "apps/web/src/modes/Criadero.tsx:88",
+    "apps/web/src/components/CommandPalette.tsx:120",
+    "apps/web/src/components/CommandPalette.tsx:135",
+    "apps/web/src/App.tsx:39",
+    "apps/web/src/components/Chrome.tsx:161"
+   ],
+   "codeCheck": "confirmed in code: role=dialog on plain divs; Escape is handled on the palette input only and global keys stop while it is open.",
+   "seenBy": "accessibility reviewer (seen running); P019, P124; interface-map flag on dialog.help.",
+   "whatToDo": "Use a modal dialog that takes and returns focus, with a close button."
+  },
+  {
+   "id": "B033",
+   "title": "The project menu is announced as a menu but takes no focus, ignores arrows and Escape; focus falls to the page after dialogs from it and other actions; the glyph list is hundreds of Tab stops with no arrows or skip link, and Enter only selects.",
+   "area": "dashboard: project menu, focus handling, glyph list",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "Keyboard users lose their place or cannot operate the menu.",
+   "evidence": [
+    "apps/web/src/components/TopBar.tsx:26",
+    "apps/web/src/components/TopBar.tsx:39",
+    "apps/web/src/components/GlyphRail.tsx:50"
+   ],
+   "codeCheck": "confirmed in code: the menu closes on an outside mouse press only, and a cell opens on double click. not checkable from code: focus loss and the number of Tab stops.",
+   "seenBy": "accessibility reviewer (seen running); interface-map F28, flag menu.project; P022.",
+   "whatToDo": "Menu pattern with focus, arrows and Escape; return focus to the opener; arrow keys inside the list and a skip link."
+  },
+  {
+   "id": "B034",
+   "title": "Disabled buttons explain why only in a tooltip that keyboard users cannot reach, busy primary buttons replace their name with an unnamed skeleton, and the palette list has no name.",
+   "area": "dashboard: buttons",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "Disabled and busy buttons say nothing to a screen reader.",
+   "evidence": [
+    "apps/web/src/modes/Criadero.tsx:275",
+    "apps/web/src/modes/Lettering.tsx:75",
+    "apps/web/src/components/Starts.tsx:81",
+    "apps/web/src/components/Italic.tsx:100",
+    "apps/web/src/components/FitnessPanel.tsx:58",
+    "apps/web/src/components/CommandPalette.tsx:130"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "accessibility reviewer; browser-walk/unnamed-controls.json (seen running).",
+   "whatToDo": "Keep unavailable buttons focusable with a description; keep a name while busy; name the list."
+  },
+  {
+   "id": "B035",
+   "title": "Single-key shortcuts cannot be turned off (a digit while drawing leaves the editor), toasts with Deshacer vanish in 9 s, secondary text is below 4.5:1, and drawing tools need a pointer.",
+   "area": "dashboard: global",
+   "kind": "accessibility",
+   "severity": "medium",
+   "severityWhy": "Fails WCAG 2.1.4, 2.2.1 and contrast minimums.",
+   "evidence": [
+    "apps/web/src/App.tsx:48",
+    "apps/web/src/App.tsx:50",
+    "apps/web/src/lib/store.ts:307",
+    "apps/web/src/styles.css:28",
+    "apps/web/src/styles.css:57"
+   ],
+   "codeCheck": "confirmed in code: shortcuts and toast timing. not checkable from code: contrast ratios and pointer-only tools.",
+   "seenBy": "accessibility reviewer (Lighthouse, seven modes, dark theme); other-editor-user reviewer (P021); interface-map F25.",
+   "whatToDo": "Ignore bare digits while the canvas has focus or add a modifier; allow turning single keys off; pause toasts on focus; raise --text-3; offer keyboard placement or say tools need a pointer."
+  },
+  {
+   "id": "B036",
+   "title": "Compiling now and copying the Tester link exist only in the palette, and R, B and digits do different things per mode.",
+   "area": "dashboard: palette and shortcuts",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Actions exist only where nobody looks, or keys change meaning by mode.",
+   "evidence": [
+    "apps/web/src/components/CommandPalette.tsx:70",
+    "apps/web/src/components/CommandPalette.tsx:71",
+    "apps/web/src/App.tsx:50",
+    "apps/web/src/modes/Variations.tsx:88",
+    "apps/web/src/modes/Variations.tsx:90"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "interface-map F25 and flags command.share/compile (code); P021 (one option: accept as modal).",
+   "whatToDo": "Give share and compile a visible control; decide whether modal keys stay."
+  },
+  {
+   "id": "B037",
+   "title": "When nothing matches in the command palette, the only entry, and so the default, is «Pedir a un agente».",
+   "area": "dashboard: command palette",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "An unmatched search plus Enter launches a paid agent run.",
+   "evidence": [
+    "apps/web/src/components/CommandPalette.tsx:101",
+    "apps/web/src/components/CommandPalette.tsx:105",
+    "apps/web/src/components/CommandPalette.tsx:134"
+   ],
+   "codeCheck": "confirmed in code: for queries over 3 characters in a writable lab the agent entry is appended and selection starts at 0.",
+   "seenBy": "other-editor-user reviewer, strongest objection (code).",
+   "whatToDo": "Do not preselect the agent entry, or ask before launching."
+  },
+  {
+   "id": "B038",
+   "title": "Licence, vendor ID, author and the «Para qué es» switch that changes the review sit in the last, closed group of another panel; the review names it but offers no way there.",
+   "area": "dashboard: Release review and parameters panel",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Release asks for data that no line of the review can open.",
+   "evidence": [
+    "apps/web/src/components/Review.tsx:18",
+    "apps/web/src/components/Inspector.tsx:276",
+    "apps/web/src/components/Inspector.tsx:263"
+   ],
+   "codeCheck": "confirmed in code (the group is closed and no control opens it); not confirmed: each line's detail does name «Familia y metadatos», so the way there is told in words.",
+   "seenBy": "interface-map F13, F06 and flags group.meta (browser); P051, P054, P130; other-editor-user reviewer.",
+   "whatToDo": "Make each review line open and focus its field."
+  },
+  {
+   "id": "B039",
+   "title": "The whole parameter panel stays open in Tester, Release and Criadero while kerning, overall spacing and metadata are folded below it; automatic spacing (solve_spacing) has no control; kerned pairs are nowhere listed.",
+   "area": "dashboard: layout",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Controls needed for a task are far below the fold or absent, and irrelevant ones stay open.",
+   "evidence": [
+    "apps/web/src/components/Inspector.tsx:230",
+    "apps/web/src/components/Inspector.tsx:241",
+    "packages/engine/src/params.ts:111",
+    "apps/server/src/specs.ts:244"
+   ],
+   "codeCheck": "confirmed in code: Kerning defaultOpen={false}; no web code calls solve_spacing; «Borrar N pares manuales» deletes pairs that are not listed.",
+   "seenBy": "interface-map F03, F19 and flags (browser); P071, P095, P122.",
+   "whatToDo": "Open the group of the task in each mode or move spacing/kerning into its mode; list manual pairs. A spacing button is a new feature (P095)."
+  },
+  {
+   "id": "B040",
+   "title": "The dashboard shows «rev N» but has no way to list or restore a revision; only agents can.",
+   "area": "dashboard: history",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Revisions are counted on screen and cannot be opened.",
+   "evidence": [
+    "apps/web/src/lib/api.ts:158",
+    "apps/web/src/lib/api.ts:159"
+   ],
+   "codeCheck": "confirmed in code: api.history and api.restore are defined and no component calls them.",
+   "seenBy": "interface-map F12 (browser and code).",
+   "whatToDo": "A history view, or stop presenting «rev» as something the person can use. New feature, not copy."
+  },
+  {
+   "id": "B041",
+   "title": "Pieces cannot be deleted, renamed or duplicated from the dashboard although dialogs speak of «sus piezas»; creating one is hidden as an option of a select.",
+   "area": "lettering: piece bar",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Pieces can only accumulate, and nothing says so.",
+   "evidence": [
+    "apps/web/src/modes/Lettering.tsx:118",
+    "apps/web/src/modes/Lettering.tsx:120"
+   ],
+   "codeCheck": "confirmed in code: the only extra option is the new-piece one; no delete or rename call exists.",
+   "seenBy": "interface-map F20 and flag panel.lt.bar.piece; destructive-actions reviewer.",
+   "whatToDo": "Delete with the same trash, or a sentence saying it is not possible yet."
+  },
+  {
+   "id": "B042",
+   "title": "Pressed group names mean «may vary» in Variaciones and «stays fixed» in the Criadero, and fixing one letter also freezes weight, terminals, serifs and heights.",
+   "area": "dashboard: Variaciones and Criadero",
+   "kind": "label-opposite-to-effect",
+   "severity": "medium",
+   "severityWhy": "The same five pressed buttons mean opposite things, and one lock freezes much more than it says.",
+   "evidence": [
+    "apps/web/src/modes/Variations.tsx:108",
+    "apps/web/src/modes/Criadero.tsx:245",
+    "apps/web/src/lib/criadero-fuente.ts:82",
+    "apps/web/src/lib/criadero-fuente.ts:95"
+   ],
+   "codeCheck": "confirmed in code: the freeze is told in the tooltip.",
+   "seenBy": "interface-map F11 and flags (browser and code); P117, P118; first-time-user reviewer.",
+   "whatToDo": "Spell out «Puede variar» and «Dejar fijo»; say the letter lock's cost before it is pressed."
+  },
+  {
+   "id": "B043",
+   "title": "«Todos» adds the same difference to every master rather than the same value; the strip under the letter changes what is shown but not the master edited; a kerning pair applies to all masters without saying so.",
+   "area": "dashboard: master picker, letter strip, Ritmo",
+   "kind": "label-opposite-to-effect",
+   "severity": "medium",
+   "severityWhy": "Which master is changed is unclear while editing.",
+   "evidence": [
+    "apps/web/src/components/Inspector.tsx:324",
+    "apps/web/src/modes/glyph/Strip.tsx:13",
+    "apps/web/src/modes/Rhythm.tsx:186",
+    "apps/web/src/modes/Rhythm.tsx:188"
+   ],
+   "codeCheck": "confirmed in code: the strip only sets the location; the margin line does say «todos los masters», the pair line does not.",
+   "seenBy": "interface-map flags panel.dna.target and mode.glyph.strip; P060, P090; other-editor-user reviewer.",
+   "whatToDo": "Say «in every master» in the note and in Ritmo; P090 option: the strip moves both (risk: some look at Bold while editing Regular on purpose)."
+  },
+  {
+   "id": "B044",
+   "title": "«Intensidad» (Mono), «Grano» (Mono, Grabado) and «Alcance» (field at 0) do nothing but stay active; «Completar alfabeto…» opens on a finished alphabet.",
+   "area": "lettering inspector and Glyph overview",
+   "kind": "control-without-effect",
+   "severity": "medium",
+   "severityWhy": "Several controls stay active, or an action opens, where nothing can happen.",
+   "evidence": [
+    "apps/web/src/components/LetteringInspector.tsx:150",
+    "apps/web/src/components/LetteringInspector.tsx:151",
+    "packages/lettering/src/schema.ts:103",
+    "apps/web/src/modes/GlyphsGrid.tsx:58"
+   ],
+   "codeCheck": "confirmed in code: the rows show for every finish and the button is never disabled. not checkable from code: the effect of «Alcance» at field 0 was not traced.",
+   "seenBy": "interface-map flags (Completar seen in the browser); P098, P151.",
+   "whatToDo": "Disable with a reason or hide, as other finishes do."
+  },
+  {
+   "id": "B045",
+   "title": "A piece name with spaces or accents (capitals are lowercased on input) leaves «Crear» disabled with no message.",
+   "area": "lettering: new piece",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "A button is disabled with no word why.",
+   "evidence": [
+    "apps/web/src/modes/Lettering.tsx:73",
+    "apps/web/src/modes/Lettering.tsx:75"
+   ],
+   "codeCheck": "confirmed in code (spaces, accents); not confirmed: the input is lowercased, so capitals cannot disable it.",
+   "seenBy": "interface-map flag panel.lt.empty.name; P141; accessibility reviewer.",
+   "whatToDo": "P141: accept any name and derive the id (ids in saved projects do not change), or say the rule.",
+   "copyMeanwhile": "State the allowed characters under the field."
+  },
+  {
+   "id": "B046",
+   "title": "The «Faltantes» tooltip says «nunca con fuente de reserva», but with the compiled font the system font fills missing characters.",
+   "area": "dashboard: Tester",
+   "kind": "text-promises-more-than-code",
+   "severity": "medium",
+   "severityWhy": "The interface claims no fallback font while showing one.",
+   "evidence": [
+    "apps/web/src/modes/Tester.tsx:299",
+    "apps/web/src/modes/Tester.tsx:267"
+   ],
+   "codeCheck": "confirmed in code: line 267 itself says the undrawn characters use the system font.",
+   "seenBy": "interface-map flag mode.tester.missing; P108.",
+   "whatToDo": "Make the box/hide choice apply to the compiled font, or limit the promise to the engine.",
+   "copyMeanwhile": "Say that with «Fuente real» missing characters use the system font."
+  },
+  {
+   "id": "B047",
+   "title": "Proposal diffs print lsb/rsb, «brief.{key}», «features», raw meta keys and «undefined → experimental»; some option values have no label and show as code.",
+   "area": "dashboard: proposal cards and parameters panel",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "A diff shows internal keys, raw values and «undefined».",
+   "evidence": [
+    "apps/web/src/lib/proposals.ts:123",
+    "apps/web/src/lib/proposals.ts:171",
+    "apps/web/src/lib/proposals.ts:177",
+    "apps/web/src/components/Inspector.tsx:23",
+    "apps/web/src/components/Inspector.tsx:81"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "interface-map F16; extraction.md (knob values shown raw); translator reviewer; browser walk rendered «undefined → experimental» on a card.",
+   "whatToDo": "Label every key and option value through the catalog; show «sin definir» for an unset value."
+  },
+  {
+   "id": "B048",
+   "title": "Variations are biased by Spanish and English regular expressions over the designer's brief; other languages and synonyms get no bias and no notice.",
+   "area": "server: generate_variations",
+   "kind": "logic-reads-text",
+   "severity": "medium",
+   "severityWhy": "Behaviour of a tool depends on the language somebody writes in.",
+   "evidence": [
+    "apps/server/src/tools.ts:88",
+    "apps/server/src/tools.ts:108"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "translator reviewer (extra:brief-bias-by-words); inventory logicReaders.",
+   "whatToDo": "Bias from ids (intent, use cases), or say that the brief could not be read. It does not block the catalogs: it reads the designer's words, not ours."
+  },
+  {
+   "id": "B049",
+   "title": "Some values are both identifier and visible word: intents and starting-point uses in Spanish, commission status, style names Regular/Italic, default licence, vendor and author strings compared by the code.",
+   "area": "engine, server, dashboard: identifiers shown as text",
+   "kind": "logic-reads-text",
+   "severity": "medium",
+   "severityWhy": "Translating any of these labels would change stored data or comparisons.",
+   "evidence": [
+    "apps/server/src/app.ts:120",
+    "apps/web/src/components/Starts.tsx:73",
+    "apps/web/src/components/Encargos.tsx:17",
+    "apps/web/src/components/Review.tsx:23",
+    "apps/web/src/components/Review.tsx:24",
+    "packages/engine/src/project.ts:396",
+    "apps/server/src/release.ts:220",
+    "pipeline/fontlab/compile.py:36",
+    "packages/engine/src/checks.ts:231",
+    "packages/engine/src/checks.ts:325",
+    "apps/web/src/lib/persistence.ts:342",
+    "apps/web/src/lib/proposals.ts:26"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "inventory logicReaders; translator reviewer; agent-surface.md (Spanish values agents send or read).",
+   "whatToDo": "Keep the ids as they are on disk and in tool contracts, and give each a label from the catalog. Style names stay English in the font and on screen. Never translate these in place."
+  },
+  {
+   "id": "B050",
+   "title": "Dates, hours, the page language and the exported specimen are fixed to «es».",
+   "area": "dashboard, server: dates and page language",
+   "kind": "locale-hard-coded",
+   "severity": "medium",
+   "severityWhy": "An English interface would still print Spanish dates and hours, one of them inside saved data.",
+   "evidence": [
+    "apps/server/src/release.ts:163",
+    "apps/web/index.html:2",
+    "apps/web/src/components/AgentPanel.tsx:28",
+    "apps/web/src/components/Trash.tsx:135",
+    "apps/web/src/lib/judge.ts:201",
+    "apps/web/src/lib/limits.ts:7",
+    "apps/web/src/lib/persistence.ts:64",
+    "apps/web/src/lib/store.ts:312",
+    "apps/web/src/modes/Release.tsx:32",
+    "apps/web/src/lib/copies.ts:76"
+   ],
+   "codeCheck": "confirmed in code: copies.ts uses «sv» as a trick for an ISO date in a file name and should stay.",
+   "seenBy": "extraction-summary.json localeFixes; translator reviewer.",
+   "whatToDo": "One formatter per kind taking the interface language; <html lang> follows it; the specimen takes the typeface's languages with lang on each sample; raw tool output marked lang=\"en\"."
+  },
+  {
+   "id": "B051",
+   "title": "Numbers, percentages, units and lists are formatted by hand (toFixed, typed «%», joined with « y »): the same limit reads 1,35 in one place and 1.35 in a toast.",
+   "area": "dashboard, engine: numbers and units",
+   "kind": "locale-hard-coded",
+   "severity": "medium",
+   "severityWhy": "Decimal points in Spanish and two spellings of the same limit.",
+   "evidence": [
+    "apps/web/src/lib/limits.ts:7",
+    "apps/web/src/lib/store.ts:260",
+    "apps/web/src/lib/store.ts:263",
+    "apps/web/src/modes/Tester.tsx:91",
+    "packages/engine/src/checks.ts:246",
+    "packages/engine/src/drawing-lint.ts:110"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "extraction.md (limits of localeFixes); translator reviewer (format:* extras).",
+   "whatToDo": "Intl.NumberFormat and Intl.ListFormat for people; agents and files keep plain numbers; seeds, ids and versions are never grouped."
+  },
+  {
+   "id": "B052",
+   "title": "New typefaces and the Tester sample language default to «es» whatever the person speaks.",
+   "area": "engine and dashboard: defaults",
+   "kind": "locale-hard-coded",
+   "severity": "medium",
+   "severityWhy": "Every new typeface is born Spanish, which decides coverage checks and sample texts.",
+   "evidence": [
+    "packages/engine/src/project.ts:91",
+    "packages/engine/src/styles/deco/presets.ts:93",
+    "packages/engine/src/styles/fractura/presets.ts:45",
+    "packages/engine/src/styles/organic/presets.ts:69",
+    "apps/web/src/lib/store.ts:203"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "extraction-summary.json localeFixes; translator reviewer.",
+   "whatToDo": "Default from the interface language at creation; saved projects unchanged. Owner decision."
+  },
+  {
+   "id": "B053",
+   "title": "Relative times can read «hace 60 min» or «hace 24 h», and «Hay cambios de las {hour}» receives a date after twelve hours («de las 24 dic»).",
+   "area": "dashboard: relative and absolute times",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "The hour sentence breaks and gives impossible values.",
+   "evidence": [
+    "apps/web/src/components/AgentPanel.tsx:28",
+    "apps/web/src/lib/persistence.ts:64",
+    "apps/web/src/lib/persistence.ts:90"
+   ],
+   "codeCheck": "confirmed in code: Math.round before the unit threshold; the date is added to the hour string.",
+   "seenBy": "translator reviewer (code).",
+   "whatToDo": "Intl.RelativeTimeFormat with floor, and a sentence that takes date and time separately."
+  },
+  {
+   "id": "B054",
+   "title": "solve_spacing with unknown masters answers «Internal server error»; a list that is only partly unknown is silently narrowed.",
+   "area": "MCP tools: solve_spacing",
+   "kind": "agent-tool-contract",
+   "severity": "medium",
+   "severityWhy": "A wrong argument gets no usable answer.",
+   "evidence": [
+    "packages/engine/src/spacing/solve.ts:272",
+    "packages/engine/src/spacing/solve.ts:273",
+    "apps/server/src/app.ts:83"
+   ],
+   "codeCheck": "confirmed in code: a plain Error becomes a 500.",
+   "seenBy": "agent-surface.md (seen through the tools).",
+   "whatToDo": "Throw badRequest listing the master ids, as draw_glyph does, and refuse any unknown id."
+  },
+  {
+   "id": "B055",
+   "title": "set_kerning accepts glyph names that do not exist and set_features accepts include() although its description forbids it; only a later check or the release compiler refuses.",
+   "area": "MCP tools: set_kerning, set_features",
+   "kind": "agent-tool-contract",
+   "severity": "medium",
+   "severityWhy": "Invalid input becomes a proposal the designer has to deal with.",
+   "evidence": [
+    "apps/server/src/tools.ts:250",
+    "apps/server/src/specs.ts:71",
+    "apps/server/src/specs.ts:263",
+    "apps/server/src/tools.ts:306",
+    "pipeline/fontlab/compile.py:244"
+   ],
+   "codeCheck": "confirmed in code: FeaCode is only a length-limited string.",
+   "seenBy": "agent-surface.md (seen through the tools).",
+   "whatToDo": "Validate pair names against glyphs and classes and refuse include() at the tool, naming what is wrong."
+  },
+  {
+   "id": "B056",
+   "title": "A non-JSON body answers «projectId is required»; render_lettering's schema does not require name or proposalId; list_commissions ignores an unknown project; a bad family name answers validator output; «not found» names no listing tool; «unknown letters» lists none; restore and compose_lettering report an unknown project confusingly.",
+   "area": "MCP and HTTP tools: errors and schemas",
+   "kind": "agent-tool-contract",
+   "severity": "low",
+   "severityWhy": "Errors and schemas send agents the wrong way.",
+   "evidence": [
+    "apps/server/src/app.ts:21",
+    "apps/server/src/app.ts:238",
+    "apps/server/src/lettering/specs.ts:61",
+    "apps/server/src/lettering/tools.ts:79",
+    "apps/server/src/lettering/tools.ts:52",
+    "apps/server/src/app.ts:95",
+    "apps/server/src/lettering/encargos.ts:15",
+    "apps/server/src/store.ts:179"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "agent-surface.md (seen through the tools).",
+   "whatToDo": "Say the fix in each error, name the listing tool and valid values, and express «one of name or proposalId» in the description or schema."
+  },
+  {
+   "id": "B057",
+   "title": "Tool results carry only text and images: the data of a tool (proposal rationales, render URLs) is dropped.",
+   "area": "MCP server",
+   "kind": "agent-tool-contract",
+   "severity": "low",
+   "severityWhy": "Data the server returns never reaches an MCP agent.",
+   "evidence": [
+    "apps/mcp/src/index.ts:60"
+   ],
+   "codeCheck": "confirmed in code: content holds text and images only.",
+   "seenBy": "agent-surface.md (protocol notes).",
+   "whatToDo": "Put what the agent needs in the text, or return structuredContent."
+  },
+  {
+   "id": "B058",
+   "title": "The glyph column, the grid and the review count different sets (305/305, 307, 290/351), and «dibujados» includes automatic letters while the completion dialog means drawn by hand.",
+   "area": "dashboard: glyph counts",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "Counts of the same thing differ between places.",
+   "evidence": [
+    "apps/web/src/components/GlyphRail.tsx:131",
+    "apps/web/src/modes/GlyphsGrid.tsx:56",
+    "packages/engine/src/checks.ts:74",
+    "apps/web/src/components/Complete.tsx:140"
+   ],
+   "codeCheck": "confirmed in code: each uses its own set.",
+   "seenBy": "interface-map F27 (browser); first-time-user reviewer.",
+   "whatToDo": "One definition per count, named in the label.",
+   "copyMeanwhile": "«305 de 305 listas» in the column, «a mano» in the dialog."
+  },
+  {
+   "id": "B059",
+   "title": "The same notice count filters the list, opens Release or opens the agents panel; which library a typeface uses is never shown although it decides which parameters exist.",
+   "area": "dashboard: notices and libraries",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "A count that leads to three places, and a notice that names no library.",
+   "evidence": [
+    "apps/web/src/components/Judge.tsx:100",
+    "apps/web/src/components/Judge.tsx:101",
+    "apps/web/src/components/Inspector.tsx:63",
+    "packages/engine/src/params.ts:139"
+   ],
+   "codeCheck": "confirmed in code: no component prints the library name.",
+   "seenBy": "interface-map flag rail.notices and F26; P070, P100.",
+   "whatToDo": "P100: always filter the list. Showing the library is a product decision (P070)."
+  },
+  {
+   "id": "B060",
+   "title": "Duplicated controls: weight reachable five ways, delete twice in the project menu, margins edited in three places, pieces' «Acabado» in two, «Criadero» and the seed button doing the same, «Variaciones» and «Criadero» overlapping.",
+   "area": "dashboard: duplicated controls",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "The same action sits in two to five places.",
+   "evidence": [
+    "apps/web/src/components/TopBar.tsx:49",
+    "apps/web/src/components/TopBar.tsx:60",
+    "apps/web/src/modes/Tester.tsx:297",
+    "apps/web/src/modes/Lettering.tsx:147",
+    "apps/web/src/modes/Lettering.tsx:155"
+   ],
+   "codeCheck": "confirmed in code for the cited lines.",
+   "seenBy": "interface-map flags of kind duplicate, F11.",
+   "whatToDo": "Decide in the information-architecture pass; most are shortcuts and can stay under one name."
+  },
+  {
+   "id": "B061",
+   "title": "Hard-to-find controls: the single-axis slider has no visible label, the trash entry is absent while empty, the reset button shows only on hover or focus, per-letter knobs hide in a select, the grade buttons' question is screen-reader only, comparing is only in the Tester.",
+   "area": "dashboard: hidden controls",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "Controls are easy to miss.",
+   "evidence": [
+    "apps/web/src/components/TopBar.tsx:126",
+    "apps/web/src/components/TopBar.tsx:63",
+    "apps/web/src/components/ParamRow.tsx:74",
+    "apps/web/src/components/Inspector.tsx:186"
+   ],
+   "codeCheck": "confirmed in code for the cited lines.",
+   "seenBy": "interface-map flags of kind hidden-or-hard-to-find.",
+   "whatToDo": "Decide in the information-architecture pass."
+  },
+  {
+   "id": "B062",
+   "title": "The status bar announces 1–7 modes over six tabs, «todos los ajustes» leaves drawing, retouch and note, and «Peso» in the Tester drives the first axis whatever it is.",
+   "area": "dashboard: small mismatches",
+   "kind": "text-promises-more-than-code",
+   "severity": "low",
+   "severityWhy": "Small statements that do not match the screen.",
+   "evidence": [
+    "apps/web/src/components/Chrome.tsx:74",
+    "apps/web/src/components/Inspector.tsx:216",
+    "apps/web/src/modes/Tester.tsx:297"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "interface-map F28 and flags.",
+   "whatToDo": "Name the composition switch for key 7, say what is kept, and label the slider with the axis name."
+  },
+  {
+   "id": "B063",
+   "title": "«Corte fino» and «Esténcil» are added into one gap before drawing, and the serif-length hint says «Proporción del asta» although reach depends on stem and x-height and is drawn at 0.",
+   "area": "engine: parameters",
+   "kind": "control-without-effect",
+   "severity": "low",
+   "severityWhy": "Two sliders look identical, and one hint misdescribes its maths.",
+   "evidence": [
+    "packages/engine/src/styles/deco/kit.ts:160",
+    "packages/engine/src/params.ts:94",
+    "packages/engine/src/glyphs/shapes.ts:233",
+    "packages/engine/src/glyphs/serif.ts:32"
+   ],
+   "codeCheck": "confirmed in code: the two cut params are summed into one gap; serif reach depends on stem and x-height and keeps 0.3 of its scale at length 0.",
+   "seenBy": "type-designer-en reviewer (code); type-designer-es reviewer (hint).",
+   "whatToDo": "Merge the sliders or say the difference (only Esténcil is a variation axis); correct the hint before translation."
+  },
+  {
+   "id": "B064",
+   "title": "The sample interface in the Tester adds unnamed or unmarked buttons and navigation, most modes have no heading, letters on the piece stage cannot take focus, and sample words lead many button names.",
+   "area": "dashboard: structure",
+   "kind": "accessibility",
+   "severity": "low",
+   "severityWhy": "Assistive technology meets unmarked sample controls and foreign text.",
+   "evidence": [
+    "apps/web/src/modes/Tester.tsx:17",
+    "apps/web/src/modes/Lettering.tsx:301"
+   ],
+   "codeCheck": "confirmed in code: the letters on the stage take only pointer events. not checkable from code: unnamed sample controls, headings and button names need the accessibility tree.",
+   "seenBy": "interface-map flag mode.tester.section.ui; accessibility reviewer (seen running).",
+   "whatToDo": "Mark the sample as such (inert or aria-hidden), add one heading per mode, start button names with the action."
+  },
+  {
+   "id": "B065",
+   "title": "The number under a kerning pair was reported to be only the manual part.",
+   "area": "dashboard: Ritmo",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "Reported by an audit reviewer and not borne out; recorded so nobody acts on it.",
+   "evidence": [
+    "apps/web/src/lib/engine.ts:299",
+    "apps/web/src/lib/engine.ts:305",
+    "apps/web/src/modes/Rhythm.tsx:186"
+   ],
+   "codeCheck": "not confirmed: engine.ts:299-305 returns automatic plus class plus manual kerning, so the number is the total; no fix is needed.",
+   "seenBy": "other-editor-user reviewer (code).",
+   "whatToDo": "Nothing."
+  },
+  {
+   "id": "B066",
+   "title": "Tracking is entered in per mille in the Tester and in parts of the em in a piece.",
+   "area": "dashboard: Tester and lettering",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "One property, two units, so a value cannot be carried from one place to the other.",
+   "evidence": [
+    "apps/web/src/modes/Tester.tsx:298",
+    "apps/web/src/components/LetteringInspector.tsx:110"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "interface-map F16 area; P109.",
+   "whatToDo": "Use one unit on screen for both; saved values stay as they are."
+  }
+ ]
+}
