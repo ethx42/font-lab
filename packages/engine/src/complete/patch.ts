@@ -37,12 +37,14 @@ export const fillEdits = (p: Project, masters: Master[], fills: Fills = {}): Pro
   const out = Object.fromEntries(Object.entries(p.glyphEdits).map(([n, e]) => [n, hold(n, e)]))
   for (const [name, { drawing, paramDeltas }] of Object.entries(fills)) {
     const cur = p.glyphEdits[name]
+    // a correction made since the completion was worked out wins
+    const deltas = paramDeltas && !Object.keys(cur?.paramDeltas ?? {}).some((k) => k in paramDeltas) ? { ...cur?.paramDeltas, ...paramDeltas } : undefined
     if (cur?.drawing && !isEmptyDrawing(p, name)) continue
     const { drawing: _d, retouch: _r, nudges: _n, paramDeltas: _p, ...mine } = cur ?? {}
     if (drawing) out[name] = { ...mine, drawing: drawing.kind === 'outline' ? { ...drawing, masters: Object.fromEntries(Object.entries(drawing.masters).map(([id, l]) => [id, stamp(id, l)])) } : drawing }
-    else if (cur?.drawing || (paramDeltas && !cur?.paramDeltas)) {
+    else if (cur?.drawing || deltas) {
       const { drawing: _empty, ...rest } = cur ?? {}
-      out[name] = { ...rest, ...(paramDeltas && !cur?.paramDeltas && { paramDeltas }) }
+      out[name] = { ...rest, ...(deltas && { paramDeltas: deltas }) }
     }
   }
   return out
