@@ -2,7 +2,8 @@ import type { Contour, Side } from '@lab/engine'
 import { type Kit, bar, corner, crescent, drop, flipX, flipY, quarterTurn, shoulder, spur, stem, turn, RISE, rise } from './kit'
 
 /** Sides as the eye reads them; `open` is a side that ends in tips. */
-export type Letter = { ink: Contour[]; left: Side; right: Side }
+/** `span`: the sides it is spaced by, when a mark reaches past them. */
+export type Letter = { ink: Contour[]; left: Side; right: Side; span?: [number, number] }
 type Make = (k: Kit) => Letter
 const of = (left: Side, right: Side, ...ink: Contour[]): Letter => ({ ink, left, right })
 

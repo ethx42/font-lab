@@ -151,6 +151,6 @@ export const accented = (ch: string, base: string, marks: string[], from: Make):
   const below = base === 't' || base === 'T' ? (base === 't' ? k.r * 0.69 + k.S * 0.6 : k.r + k.T / 2) : x, tail = 'AEaeuUIi'.includes(base) ? (base === 'I' || base === 'i' ? x : b.xMax - k.r * (base === 'u' || base === 'U' ? 0.2 : 0.6)) : x
   const spiked = base !== 'l' && b.yMax > top + 10
   const high = base === 'l' ? k.r * 0.75 : 0
-  return { ...l, ink: [...l.ink, ...marks.flatMap((m) => (ch === 'ģ' ? MARKS.turned(k, x, top + gap) : m === '\u0326' || (m === '\u0327' && !'CcSsTtŢţ'.includes(base)) ? MARKS['\u0326'](k, below, 0) : m === '\u0327' ? MARKS[m](k, below, 0) : m === '\u0328' ? MARKS[m](k, tail, 0) : MARKS[m as MarkId](k, x + (spiked && '\u0308\u0303\u030a\u030b\u0304\u0306'.includes(m) ? k.S * 0.25 : 0), top + gap + high + (spiked && '\u0308\u0303'.includes(m) ? k.r * 0.16 : 0))))] }
+  return { ...l, span: [b.xMin, b.xMax], ink: [...l.ink, ...marks.flatMap((m) => (ch === 'ģ' ? MARKS.turned(k, x, top + gap) : m === '\u0326' || (m === '\u0327' && !'CcSsTtŢţ'.includes(base)) ? MARKS['\u0326'](k, below, 0) : m === '\u0327' ? MARKS[m](k, below, 0) : m === '\u0328' ? MARKS[m](k, tail, 0) : MARKS[m as MarkId](m === '\u0308' && base === 'i' ? { ...k, S: k.S * 0.66 } : k, x + (spiked && '\u0308\u0303\u030a\u030b\u0304\u0306'.includes(m) ? k.S * 0.25 : 0), top + gap + high + (spiked && '\u0308\u0303'.includes(m) ? k.r * 0.16 : 0))))] }
 }
 export const plainOf = (base: string) => PLAIN[base] ?? base

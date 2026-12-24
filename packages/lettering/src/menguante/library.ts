@@ -1,5 +1,5 @@
 /** Menguante as a glyph library of the engine: importing this module signs it in. */
-import { type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, TARGET_CODEPOINTS, newProject, registerLibrary } from '@lab/engine'
+import { type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, TARGET_CODEPOINTS, newProject, registerLibrary, bounds } from '@lab/engine'
 import { type Kit, kitOf } from './kit'
 import { FIGURES, type Letter, LOWER, UPPER } from './letters'
 import { LETTERS, SIGNS, accented, plainOf } from './more'
@@ -11,8 +11,8 @@ const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08,
 const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.56)
 
 const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
-  const k = kitOf(c), { ink, left, right } = make(k), side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
-  return { strokes: [], contours: ink, left, right, ...(figure ? { advance: Math.round(CELL(k) * (0.9 + 0.1 * c.p.spacing)), center: true } : { lsb: side(left), rsb: side(right) }) }
+  const k = kitOf(c), { ink, left, right, span } = make(k), b = bounds(ink)!, [x0, x1] = span ?? [b.xMin, b.xMax], side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
+  return { strokes: [], contours: ink, left, right, ...(figure ? { advance: Math.round(CELL(k) * (0.9 + 0.1 * c.p.spacing)), center: true } : { lsb: Math.round(side(left) + b.xMin - x0), rsb: Math.round(side(right) + x1 - b.xMax) }) }
 }
 
 /** Every character of Latin Core, by the letter, the sign or the base and marks that draw it. */
@@ -22,7 +22,7 @@ const makeOf = (ch: string): { make: (k: Kit) => Letter; base?: string } | null 
   const [base, ...marks] = [...ch.normalize('NFD')]
   if (!marks.length) return null
   const from = makeOf('\u0307' === marks[0] && base === 'i' ? 'i' : /[\u0328]/.test(marks[0]) ? base : plainOf(base))
-  return from && { make: accented(ch, base, marks, from.make), base }
+  return from && { make: accented(ch, base, marks, from.make), base: marks[0] === '\u0328' ? base : plainOf(base) }
 }
 const glyphs = (() => {
   let defs: GlyphDef[] | null = null

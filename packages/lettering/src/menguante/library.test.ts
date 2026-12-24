@@ -41,3 +41,7 @@ test('long spikes end at one height in every weight, and no sign brings its own 
   for (const n of ['t', 'y']) expect(new Set(drawn.map((m) => Math.round(n === 't' ? m.get(n)!.yMax : m.get(n)!.yMin))).size).toBe(1)
   expect(defsOf(p).filter((d) => ['plus', 'at', 'section'].includes(d.name) && d.kl)).toEqual([])
 })
+
+test('an accented letter takes the room of the letter alone', () => {
+  for (const m of drawn) for (const [a, b] of [['iacute', 'dotlessi'], ['ntilde', 'n'], ['adieresis', 'a']]) expect(Math.abs(m.get(a)!.advance - m.get(b)!.advance)).toBeLessThanOrEqual(1)
+})
