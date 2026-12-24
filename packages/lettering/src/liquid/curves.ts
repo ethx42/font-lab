@@ -58,7 +58,8 @@ const CORNER = Math.cos((50 * Math.PI) / 180)
 /** A closed traced outline as few curves: within `tol` units of every sample, smooth except where the drawing has a tip. */
 export const fitContour = (poly: Pt[], tol = 1.2): Contour => {
   // samples closer than this say nothing a font unit can hold
-  const S = poly.reduce<Pt[]>((kept, p) => (kept.length && len(sub(p, kept[kept.length - 1])) < 1.5 ? kept : [...kept, p]), [])
+  const S: Pt[] = []
+  for (const p of poly) if (!S.length || !(len(sub(p, S[S.length - 1])) < 1.5)) S.push(p)
   while (S.length > 1 && len(sub(S[0], S[S.length - 1])) < 1.5) S.pop()
   const n = S.length
   if (n < 3) return []
@@ -75,7 +76,7 @@ export const fitContour = (poly: Pt[], tol = 1.2): Contour => {
   const corner = turn.map((t, i) => t < CORNER && turn[(i + n - 1) % n] >= t && turn[(i + 1) % n] > t)
   // cut at the tips and at the extremes, where a type designer puts points
   const cuts = new Set(corner.flatMap((c, i) => (c ? [i] : [])))
-  const far = (i: number) => [...cuts].every((c) => len(sub(S[c], S[i])) > REACH * 2)
+  const far = (i: number) => { for (const c of cuts) if (!(len(sub(S[c], S[i])) > REACH * 2)) return false; return true }
   for (let i = 0; i < n; i++) {
     const a = S[(i + n - 1) % n], b = S[(i + 1) % n], p = S[i]
     if (((p.x - a.x) * (b.x - p.x) <= 0 && Math.abs(b.y - a.y) > Math.abs(b.x - a.x)) || ((p.y - a.y) * (b.y - p.y) <= 0 && Math.abs(b.x - a.x) > Math.abs(b.y - a.y))) if (far(i)) cuts.add(i)

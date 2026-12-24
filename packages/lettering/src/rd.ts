@@ -105,47 +105,56 @@ const distanceIn = (mask: Uint8Array, gw: number, gh: number) => {
   return D
 }
 
+/** Where each crossed edge leads, plus one (0 = nowhere). Kept between calls and left clean: a letter is traced several times. */
+let leads = new Int32Array(0)
+/** Edges of the largest field whose table is worth keeping (4 MB). */
+const KEPT = 1 << 20
 /** Marching squares on the v field at `level`, contours in canvas px (cells outside the active set read 0). */
 export const contours = (V: Float32Array, gw: number, gh: number, c: number, level: number): Pt[][] => {
   // edge id: horizontal edge (i,j)-(i+1,j) → 2k, vertical (i,j)-(i,j+1) → 2k+1; segments chained by shared edge ids
-  const next = new Map<number, number>()
-  const pos = new Map<number, Pt>()
-  const point = (e: number) => {
-    let p = pos.get(e)
-    if (p) return e
-    const k = e >> 1, i = k % gw, j = (k / gw) | 0
-    const [i2, j2] = e & 1 ? [i, j + 1] : [i + 1, j]
-    const a = V[k], b = V[j2 * gw + i2]
-    const t = clamp((level - a) / (b - a), 0, 1)
-    p = { x: (i + 0.5 + (i2 - i) * t) * c, y: (j + 0.5 + (j2 - j) * t) * c }
-    pos.set(e, p)
-    return e
+  const size = 2 * gw * gh, next = leads.length >= size ? leads : new Int32Array(size)
+  if (size <= KEPT) leads = next
+  const starts: number[] = [], link = (a: number, b: number) => void ((next[a] = b + 1), starts.push(a))
+  const point = (e: number): Pt => {
+    const k = e >> 1, i = k % gw, j = (k / gw) | 0, i2 = e & 1 ? i : i + 1, j2 = e & 1 ? j + 1 : j
+    const a = V[k], b = V[j2 * gw + i2], t = clamp((level - a) / (b - a), 0, 1)
+    return { x: (i + 0.5 + (i2 - i) * t) * c, y: (j + 0.5 + (j2 - j) * t) * c }
   }
-  for (let j = 0; j < gh - 1; j++)
-    for (let i = 0; i < gw - 1; i++) {
-      const k = j * gw + i
-      const v0 = V[k], v1 = V[k + 1], v2 = V[k + gw + 1], v3 = V[k + gw]
-      const idx = (v0 > level ? 1 : 0) | (v1 > level ? 2 : 0) | (v2 > level ? 4 : 0) | (v3 > level ? 8 : 0)
+  for (let j = 0; j < gh - 1; j++) {
+    // the right side of a cell is the left one of the next
+    let west = (V[j * gw] > level ? 1 : 0) | (V[(j + 1) * gw] > level ? 8 : 0)
+    for (let i = 0, k = j * gw; i < gw - 1; i++, k++) {
+      const east = (V[k + 1] > level ? 2 : 0) | (V[k + gw + 1] > level ? 4 : 0), idx = west | east
+      west = (east >> 1 & 1) | ((east & 4) << 1)
       if (idx === 0 || idx === 15) continue
       const top = 2 * k, right = 2 * (k + 1) + 1, bottom = 2 * (k + gw), left = 2 * k + 1
       // inside on the left of each segment (a consistent winding for the nonzero fill)
-      const segs: [number, number][] =
-        idx === 1 ? [[left, top]] : idx === 2 ? [[top, right]] : idx === 3 ? [[left, right]] : idx === 4 ? [[right, bottom]]
-        : idx === 5 ? ((v0 + v1 + v2 + v3) / 4 > level ? [[left, bottom], [right, top]] : [[left, top], [right, bottom]])
-        : idx === 6 ? [[top, bottom]] : idx === 7 ? [[left, bottom]] : idx === 8 ? [[bottom, left]] : idx === 9 ? [[bottom, top]]
-        : idx === 10 ? ((v0 + v1 + v2 + v3) / 4 > level ? [[top, left], [bottom, right]] : [[top, right], [bottom, left]])
-        : idx === 11 ? [[bottom, right]] : idx === 12 ? [[right, left]] : idx === 13 ? [[right, top]] : [[top, left]]
-      for (const [a, b] of segs) next.set(point(a), point(b))
+      if (idx === 5 || idx === 10) {
+        const full = (V[k] + V[k + 1] + V[k + gw + 1] + V[k + gw]) / 4 > level
+        if (idx === 5) full ? (link(left, bottom), link(right, top)) : (link(left, top), link(right, bottom))
+        else full ? (link(top, left), link(bottom, right)) : (link(top, right), link(bottom, left))
+      } else if (idx === 1) link(left, top)
+      else if (idx === 2) link(top, right)
+      else if (idx === 3) link(left, right)
+      else if (idx === 4) link(right, bottom)
+      else if (idx === 6) link(top, bottom)
+      else if (idx === 7) link(left, bottom)
+      else if (idx === 8) link(bottom, left)
+      else if (idx === 9) link(bottom, top)
+      else if (idx === 11) link(bottom, right)
+      else if (idx === 12) link(right, left)
+      else if (idx === 13) link(right, top)
+      else link(top, left)
     }
+  }
   const out: Pt[][] = []
-  for (const start of next.keys()) {
-    if (!next.has(start)) continue
+  for (const start of starts) {
+    if (!next[start]) continue
     const loop: Pt[] = []
-    let e = start
-    while (next.has(e)) {
-      loop.push(pos.get(e)!)
-      const n = next.get(e)!
-      next.delete(e)
+    for (let e = start; next[e]; ) {
+      loop.push(point(e))
+      const n = next[e] - 1
+      next[e] = 0
       e = n
     }
     if (loop.length >= 3) out.push(loop)

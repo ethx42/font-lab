@@ -2,7 +2,7 @@ import { skewX } from './geometry'
 import { type Drawing, type DrawnStroke, type StrokeEnd, frameOf, signature } from './drawing'
 import { kernGroups } from './kerning'
 import { type Params } from './params'
-import { type GlyphEdit, type Project, buildMaster, defaultMaster, defsOf, masterParams } from './project'
+import { type GlyphEdit, type Project, bare, buildMaster, defaultMaster, defsOf, masterParams } from './project'
 
 /** A node of a pen stroke, in x-heights from the baseline: where it goes, how it gets there (none = straight) and its weight. */
 type Node = [x: number, y: number, ws?: number, ...handles: number[]]
@@ -122,7 +122,7 @@ const derive = (p: Project, id: string): { project: Project; plan: ItalicPlan } 
   const pairs = Object.keys(p.kerning.manual).filter((k) => !fits(k))
   const project: Project = { ...next, glyphEdits: { ...own, ...forms }, kerning: { ...p.kerning, manual: Object.fromEntries(Object.entries(p.kerning.manual).filter(([k]) => fits(k))) } }
   const names = Object.keys(own), moved = names.filter((n) => !forms[n] && !own[n].drawing && own[n].retouch?.moves.length)
-  const now = new Map(moved.length ? buildMaster(project, defaultMaster(project), new Set(moved)).map((g) => [g.name, signature(g.contours)]) : [])
+  const now = new Map(moved.length ? buildMaster(bare(project), defaultMaster(project), new Set(moved)).map((g) => [g.name, signature(g.contours)]) : [])
   const [retouched, asleep] = [true, false].map((fine) => moved.filter((n) => (now.get(n) === own[n].retouch!.sig) === fine))
   return { project, plan: { drawn: names.filter((n) => own[n].drawing), recast: names.filter((n) => forms[n] && adjusted(own[n])), retouched, asleep, pairs } }
 }

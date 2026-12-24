@@ -37,8 +37,9 @@ const pump = () => {
   }
 }
 
-/** Queues the build of `text` in `font`; the returned function drops the request (a job not yet started is discarded). */
-const request = (font: FontView, text: string, key: string, done: () => void) => {
+/** Queues the build of `text` in `font`; the returned function drops the request (a job not yet started is discarded). `late`: one
+ * already started still tells when it is done. */
+export const request = (font: FontView, text: string, key: string, done: () => void, late = false) => {
   let job = jobs.get(key)
   if (!job) {
     job = { key, project: font.project, params: font.params, text, subs: new Set(), started: false }
@@ -49,6 +50,7 @@ const request = (font: FontView, text: string, key: string, done: () => void) =>
   j.subs.add(done)
   pump()
   return () => {
+    if (late && j.started) return
     j.subs.delete(done)
     if (j.started || j.subs.size) return
     jobs.delete(key)

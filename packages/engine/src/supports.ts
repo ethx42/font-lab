@@ -1,7 +1,7 @@
 import type { Glyph } from './build'
 import type { Contour } from './geometry'
 import { glyphToIR, type FontIR, type IRSupport } from './ir'
-import { type Project, buildMaster, buildWithParams, kernFor, paramsAt, projectToIR } from './project'
+import { type Project, buildMaster, buildWithParams, isStatic, kernFor, paramsAt, projectToIR } from './project'
 
 /**
  * The engine draws every weight afresh; a variable font only blends its sources in a straight line. Where both part ways
@@ -135,7 +135,7 @@ const NONE: Supports = { list: [], strayed: [], known: true }
 
 /** The supports a variable font needs to give back what the engine draws. `only`: the letters to look at, without the kerning. */
 export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.map((m) => buildMaster(p, m, only))): Supports => {
-  if (!p.axes.length || p.masters.length < 2) return NONE
+  if (!p.axes.length || p.masters.length < 2 || isStatic(p)) return NONE
   const axes = probesOf(p, segmentsOf(masters)), places = product(axes)
   if (axes.length > 2 || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
   const drawn = new Map(places.map((l) => {

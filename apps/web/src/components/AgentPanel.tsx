@@ -1,11 +1,12 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import type { Project } from '@lab/engine'
+import { isSkin, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD } from '../lib/hooks'
 import { DrawnLetters } from './DrawnLetters'
+import { costs, sampleOf } from '../lib/skin'
 import * as Ic from './Icons'
 
 const ROLES = [
@@ -31,13 +32,14 @@ const DiffRow = ({ c }: { c: Change }) => {
   if (c.kind === 'kern')
     return <div className="diff-row"><span className="k">Kerning {c.pair.replace(' ', ' · ')}</span><span className="v tnum"><s>{c.from}</s> → <b>{c.to}</b></span></div>
   if (c.kind === 'glyph') return <div className="diff-row"><span className="k">Glifo {c.glyph}</span><span className="v"><b>{c.summary}</b></span></div>
+  if (c.kind === 'skin') return <div className="diff-row"><span className="k">{c.label}</span><span className="v tnum"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
   return <div className="diff-row"><span className="k">{c.key}</span><span className="v"><s>{fmtVal(c.from)}</s> → <b>{fmtVal(c.to)}</b></span></div>
 }
 
-/** Letters whose shape a proposal brings: drawn, or let into an empty canvas from the knobs. */
+/** Letters whose shape a proposal brings: drawn, let into an empty canvas from the knobs, or a few to see a skin on. */
 const lettersOf = (changes: Change[], before: Project, after: Project) => {
   const had = new Set(before.blank?.kept)
-  return [...new Set([...changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : [])), ...(after.blank?.kept.filter((n) => !had.has(n)) ?? [])])]
+  return [...new Set([...changes.flatMap((c) => (c.kind === 'glyph' && c.drawn ? [c.glyph] : [])), ...(after.blank?.kept.filter((n) => !had.has(n)) ?? []), ...(changes.some((c) => c.kind === 'skin') ? sampleOf(after) : [])])]
 }
 
 const Card = memo(function Card({ pr }: { pr: Proposal }) {
@@ -60,6 +62,7 @@ const Card = memo(function Card({ pr }: { pr: Proposal }) {
       <div className="prop-title">{pr.title}</div>
       {pr.rationale && <div className="prop-why">{pr.rationale}</div>}
       {next && changes && <DrawnLetters id={pr.id} before={project} after={next} names={lettersOf(changes, project, next)} />}
+      {next?.skin && isSkin(next.skin.id) && next.skin.id !== project.skin?.id && costs(project, next.skin.id).map((x) => <div className="prop-why" key={x}>{x}</div>)}
       {pending && (
         <div className="diff">
           {changes === null && <span className="muted">Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.</span>}
@@ -138,7 +141,8 @@ export const AgentPanel = () => {
         if (st?.roles?.length) setRoles(st.roles)
       })
   }, [server, open])
-  useEffect(() => logEnd.current?.scrollIntoView({ block: 'nearest' }), [log.length])
+  // in braces: scrolling in recent Chrome returns a promise, which React would call as a cleanup
+  useEffect(() => { logEnd.current?.scrollIntoView({ block: 'nearest' }) }, [log.length])
 
   if (!open)
     return (

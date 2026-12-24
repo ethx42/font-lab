@@ -4,7 +4,7 @@ import { type Contour, clamp, rad } from '../geometry'
 import type { GlyphDef } from '../glyphs/types'
 import { type ParamSpec, type Params, PARAM_SPECS, libraryReads, paramApplies, resolve } from '../params'
 import { type Grid, gridFor, rasterize } from '../perception/raster'
-import { type Master, type NumericParam, type Project, buildMaster, defaultMaster, glyphDefs, masterParams } from '../project'
+import { type Master, type NumericParam, type Project, bare, buildMaster, defaultMaster, glyphDefs, masterParams } from '../project'
 import { type Letters, type Measures, leanOf, measure, straighten } from './measure'
 import { type Ink, inkOf, median } from './scan'
 
@@ -44,7 +44,7 @@ const DOUBT = 20
 export const drawnNames = (p: Project): string[] => glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && p.glyphEdits[d.name]?.drawing && !isEmptyDrawing(p, d.name)).map((d) => d.name)
 /** Drawn letters of a master as they are seen. */
 export const seenLetters = (p: Project, m: Master, names: string[]): Letters =>
-  Object.fromEntries(buildMaster(p, m, new Set(names)).filter((g) => g.contours.length).map((g) => [g.name, { contours: g.contours, advance: g.advance }]))
+  Object.fromEntries(buildMaster(bare(p), m, new Set(names)).filter((g) => g.contours.length).map((g) => [g.name, { contours: g.contours, advance: g.advance }]))
 
 /** The library's own version of a letter, upright, whatever the project draws over it. */
 export const libraryLetter = (def: GlyphDef, q: Params) => buildGlyph(def, resolve({ ...q, slant: 0 }))

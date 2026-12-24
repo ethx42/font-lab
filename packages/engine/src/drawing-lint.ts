@@ -3,7 +3,7 @@ import { pathContours } from './drawing'
 import { type Contour, type Pt, type Seg, bounds, contourArea, contoursToSvgPath, cubicAt, deg, flatten, len, mapContour, segAt, skewX, sub } from './geometry'
 import type { GlyphCategory } from './glyphs/types'
 import type { Params } from './params'
-import { type Project, buildMaster, masterParams } from './project'
+import { type Project, bare, buildMaster, masterParams } from './project'
 
 export type LintId = 'cross' | 'area' | 'metrics' | 'kink' | 'extrema' | 'axis' | 'stem' | 'overshoot'
 /** What a type designer would mark on a proof. `detail` is written for the designer. */
@@ -166,8 +166,8 @@ export const lintContours = (cs: Contour[], q: Metrics, category: GlyphCategory,
 
 const REFS = ['n', 'o', 'H', 'O']
 /** Remarks on a drawn glyph across its masters: what the drawing brought. `built` spares building the font again. */
-export const lintGlyph = (p: Project, name: string, built?: { master: { id: string }; glyphs: Glyph[] }[]): DrawingLint[] => {
-  const { drawing, ...rest } = p.glyphEdits[name] ?? {}, found = new Map<string, DrawingLint>(), points = drawing?.kind !== 'strokes'
+export const lintGlyph = (dressed: Project, name: string, built?: { master: { id: string }; glyphs: Glyph[] }[]): DrawingLint[] => {
+  const p = bare(dressed), { drawing, ...rest } = p.glyphEdits[name] ?? {}, found = new Map<string, DrawingLint>(), points = drawing?.kind !== 'strokes'
   const knobs: Project = { ...p, blank: undefined, glyphEdits: { ...p.glyphEdits, [name]: { ...rest, retouch: undefined } } }
   // an alternate is compared with its letter, a ligature with its parts (which moved sideways)
   const kin = new Set(p.extra?.some((o) => o.name === name) ? name.split('.')[0].split('_') : [name]), joined = kin.size > 1

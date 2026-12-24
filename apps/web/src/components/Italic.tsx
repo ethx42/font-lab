@@ -2,9 +2,10 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { italicOf, italicPlan } from '@lab/engine'
 import { create } from 'zustand'
 import { api } from '../lib/api'
-import { fontAt } from '../lib/engine'
+import { useFontAt } from '../lib/hooks'
 import { switchProject } from '../lib/lettering'
 import { pairState, titleOf, type PairState } from '../lib/pair'
+import { skinLabel } from '../lib/skin'
 import { settle, syncProjects } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import { FontDefs, TextLine } from './EngineText'
@@ -24,10 +25,7 @@ export const goToPair = (pair: PairState) => {
 
 const Preview = () => {
   const project = useDeferredValue(useStore((s) => s.project))
-  const fonts = useMemo(() => {
-    const at = Object.fromEntries(project.axes.map((a) => [a.tag, a.default]))
-    return [fontAt('it-0', project, at), fontAt('it-1', italicOf(project), at)]
-  }, [project])
+  const [italic, at] = useMemo(() => [italicOf(project), Object.fromEntries(project.axes.map((a) => [a.tag, a.default]))], [project]), fonts = [useFontAt('it-0', project, at), useFontAt('it-1', italic, at)]
   return <div className="italic-look">{fonts.map((f) => <div key={f.id}><FontDefs font={f} text="Hamburgo fina y clave" offThread /><TextLine font={f} text="Hamburgo fina y clave" size={46} missing="hide" offThread /></div>)}</div>
 }
 
@@ -51,7 +49,7 @@ const Carried = () => {
 }
 
 const Dialog = ({ pair }: { pair: Exclude<PairState, { kind: 'mate' }> }) => {
-  const id = useStore((s) => s.project.id), family = useStore((s) => s.project.meta.family)
+  const id = useStore((s) => s.project.id), family = useStore((s) => s.project.meta.family), skin = useStore((s) => s.project.skin)
   const online = useStore((s) => s.server === 'online' && !s.readOnly)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [other, setOther] = useState('')
   const half = pair.kind === 'create' ? 'cursiva' : 'redonda'
@@ -82,7 +80,7 @@ const Dialog = ({ pair }: { pair: Exclude<PairState, { kind: 'mate' }> }) => {
           {pair.kind === 'create' ? <>
             <Preview />
             <Carried />
-            <p>Nace como otra tipografía, unida a «{family}»: podrás retocarla por su cuenta y las dos saldrán juntas en el release. La redonda no cambia.</p>
+            <p>Nace como otra tipografía, unida a «{family}»: podrás retocarla por su cuenta y las dos saldrán juntas en el release. {skin && `Lleva la misma piel, ${skinLabel(skin.id)}, y podrás cambiársela. `}La redonda no cambia.</p>
           </> : <p>Una cursiva se publica junto a su redonda, con el mismo nombre de familia. Unirlas no cambia el dibujo de ninguna.</p>}
           {pair.trashed && <div className="uses"><p>Su {half} está en la papelera. {pair.kind === 'create' && 'Si creas otra, la de la papelera quedará suelta.'}</p><button type="button" className="btn sm" disabled={!online || busy} onClick={() => void run(close, () => restore(pair.trashed!, false))}>Recuperarla</button></div>}
           {pair.options.length > 0 ? (

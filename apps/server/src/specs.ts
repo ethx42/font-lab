@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 export { z }
-import { DRAWING_LIMITS as L, ENDS, FRAME_LIMITS as F, INTENTS, isLibrary, MAX_AXES, NUMERIC_PARAMS, OWN_NAME, PARAM_SPECS, type Range } from '@lab/engine'
+import { DRAWING_LIMITS as L, ENDS, FRAME_LIMITS as F, INTENTS, isLibrary, isSkin, MAX_AXES, NUMERIC_PARAMS, OWN_NAME, PARAM_SPECS, type Range } from '@lab/engine'
 
 /** A number between the engine's own limits, which the editor checks too. */
 const within = ([lo, hi]: Range) => z.number().min(lo).max(hi)
@@ -80,6 +80,9 @@ export const MetaPatch = z.object({
   description: z.string(),
 }).partial()
 
+const SkinKnobs = z.record(z.string().max(40), z.number()).refine((k) => Object.keys(k).length <= 40, 'at most 40 knobs')
+const SkinSchema = z.object({ id: z.string().refine(isSkin, 'unknown skin'), seed: z.int().min(0).max(2 ** 32 - 1), knobs: SkinKnobs })
+
 export const ProposalPatchSchema = z.object({
   masters: z.array(z.object({ id: z.string(), params: ParamsPatch })).optional(),
   glyphEdits: z.record(z.string(), GlyphEditSchema.extend({ drawing: DrawingSchema.nullable().optional(), retouch: RetouchSchema.nullable().optional() }).nullable()).optional(),
@@ -90,6 +93,7 @@ export const ProposalPatchSchema = z.object({
   meta: MetaPatch.optional(),
   brief: BriefPatch.optional(),
   features: z.object({ extra: FeaCode }).partial().optional(),
+  skin: SkinSchema.partial({ seed: true, knobs: true }).extend({ retune: z.literal(true).optional() }).nullable().optional().describe('null takes the skin off; over the same skin, the seed and knobs left out stay as they are'),
   restore: z.int().min(0).optional(),
 })
 
@@ -104,6 +108,7 @@ export const ProjectSchema = z.looseObject({
   id: z.string(),
   rev: z.number(),
   library: z.string().refine(isLibrary, 'unknown glyph library').optional(),
+  skin: SkinSchema.optional(),
   meta: z.looseObject({ family: Family }),
   axes: z.array(z.looseObject({ tag: z.string(), name: z.string(), min: AxisValue, default: AxisValue, max: AxisValue })).max(MAX_AXES),
   masters: z.array(z.looseObject({ id: z.string(), name: z.string(), location: Loc, params: z.record(z.string(), z.unknown()) })).min(1).max(2 ** MAX_AXES),
@@ -158,6 +163,21 @@ export const TOOL_SPECS = {
   propose_params: {
     description: 'Change the design DNA of one master (partial params, within PARAM_SPECS ranges). Discrete params (terminal, serif) apply to every master. Look at render_specimen first.',
     input: z.object({ master: z.string().describe('Master id, e.g. "light" | "regular" | "bold"'), params: ParamsPatch, ...why }),
+    mutating: true,
+  },
+  list_skins: {
+    description: 'Skins: finishes that dress every letter of the project, whatever its skeleton (knobs, own skeletons, outlines). Id, what each does, its knobs with range and default, and whether it is static (one font per master, no variable axis), and a caution where it draws poorly on this typeface. Also the one the project wears.',
+    input: z.object({}),
+    mutating: false,
+  },
+  set_skin: {
+    description: 'Put a skin on the project, retune the one it wears, or take it off (id null). The letters underneath are not touched. Same id: seed and knobs you leave out stay as they are. See list_skins; render the proposal to judge it.',
+    input: z.object({
+      id: z.string().max(40).nullable().describe('Skin id from list_skins; null = no skin'),
+      seed: z.int().min(0).max(2 ** 32 - 1).optional().describe('Another seed = another draw of what the skin leaves to chance'),
+      knobs: SkinKnobs.optional().describe('Only the knobs to move; values are clamped to their range'),
+      ...why,
+    }),
     mutating: true,
   },
   generate_variations: {

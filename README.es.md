@@ -115,8 +115,8 @@ El diagrama Mermaid está en el [README en inglés](README.md#architecture).
 
 | Rol | Misión | Herramientas propias | Compuerta del diseñador |
 |---|---|---|---|
-| Director de arte (`art-director`) | Brief → ADN de la familia, juzgado en n o H O a e | `set_brief`, `propose_params`, `generate_variations` | aprueba ADN y glifos de control |
-| Explorador (`explorer`) | Variantes alrededor de la dirección actual | `generate_variations`, `propose_params` | elige o cruza |
+| Director de arte (`art-director`) | Brief → ADN de la familia, juzgado en n o H O a e | `set_brief`, `propose_params`, `generate_variations`, `set_skin` | aprueba ADN y glifos de control |
+| Explorador (`explorer`) | Variantes alrededor de la dirección actual | `generate_variations`, `propose_params`, `set_skin` | elige o cruza |
 | Dibujante (`drafter`) | Correcciones ópticas por glifo, y dibujos cuando las perillas no dan la forma | `get_outline`, `set_glyph_edit`, `draw_glyph`, `add_glyph`, `complete_alphabet`, `run_checks` | correcciones finales, cada dibujo |
 | Espaciador/Kerner (`spacer`) | Márgenes y kerning manual moderado | `set_glyph_edit`, `set_kerning`, `run_checks` | firma los pares |
 | Ingeniero (`engineer`) | Metadatos, features OpenType, release | `set_meta`, `set_features`, `build_release` | — |

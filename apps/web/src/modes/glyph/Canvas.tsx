@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent } from 'react'
 import { type Pt, add, flatten, len, mul, sub } from '@lab/engine'
 import { closeGesture, useStore } from '../../lib/store'
-import { useFont, useGestureEnd, useViewProject } from '../../lib/hooks'
-import { applyDeltas, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
+import { useBareFont, useGestureEnd, useViewProject } from '../../lib/hooks'
+import { applyDeltas, bareOf, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
 import { type Path, type Stops, corners, ellipse, keyOf, move, nearestOn, onAxis, pathsToSvg, penNodes, pull, read, rectangle, snap, stopsOf, wholePath } from '../../lib/draw'
 import { gradeOf, pathsOf, penAt, type Where } from '../../lib/letter'
 import { addNode, addPaths, change, current, endDraft, isSmoothSel, moveBone, onMaster, penKind, select, setMargin, setSmooth, setThickness, stand, strokesFull, takeUp, letter, useDraw, setTool } from '../../lib/drawing'
 import { addSketch, keepSketch, pictureIn, setSketch, useSketch } from '../../lib/sketch'
 import { Bones, DraftLine, Lines, Points, Widths } from './Points'
 import { SketchFrame, SketchImage } from './SketchLayer'
+import { Worn } from './Worn'
 import { useKeys } from './useKeys'
 import type { Viewport } from './useViewport'
 
@@ -35,8 +36,8 @@ const round = (p: Pt): Pt => ({ x: Math.round(p.x), y: Math.round(p.y) })
 
 export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; space: boolean; setSpace: (on: boolean) => void; filled: boolean; bones: boolean }) => {
   const name = useStore((s) => s.glyph), project = useStore((s) => s.project), loc = useStore((s) => s.location)
-  const viewP = useViewProject(), previewing = viewP !== project, font = useFont('cur')
-  const { tool, sel, loose, draft, guides, fresh, touching, bone, knobs, weights } = useDraw()
+  const viewP = useViewProject(), previewing = viewP !== project, font = useBareFont('cur')
+  const { tool, sel, loose, draft, guides, fresh, touching, bone, knobs, weights, skin } = useDraw()
   const sketch = useSketch((s) => s.sketch)
   const def = glyphDef(name, viewP), edit = viewP.glyphEdits[name], grade = gradeOf(edit)
   const editable = !previewing && !!def && def.category !== 'space' && name !== '.notdef'
@@ -45,11 +46,12 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
   const guide = useMemo(() => (def && (!inked || (knobs && grade !== 'perillas')) ? font.guide(name) : null), [def, inked, knobs, grade, font, name])
   // a point pulled past the edge moved the margins: the guide stays under the points that did not move
   const guideAt = useMemo(() => (guide && grade === 'retoque' ? (stageOf(viewP, font.params, name)?.dx ?? 0) - (stageOf(knobsProject(viewP, name), font.params, name)?.dx ?? 0) : 0), [guide, grade, viewP, font.params, name])
+  const worn = !!viewP.skin && skin && inked
   const showBones = bones && grade === 'perillas' && !touching && !def?.base && !fresh && inked
   const skeleton = useMemo(() => (showBones ? skeletonOf(viewP, font.params, name) : []), [showBones, viewP, font.params, name])
-  const others = useMemo(() => (weights && inked ? viewP.masters.filter((m) => !Object.entries(m.location).every(([k, v]) => loc[k] === v)).map((m) => fontAt(`gh-${m.id}`, viewP, m.location).glyph(name)?.d) : []), [weights, inked, viewP, loc, name])
+  const others = useMemo(() => (weights && inked ? viewP.masters.filter((m) => !Object.entries(m.location).every(([k, v]) => loc[k] === v)).map((m) => fontAt(`gh-${m.id}`, bareOf(viewP), m.location).glyph(name)?.d) : []), [weights, inked, viewP, loc, name])
   const params = useMemo(() => applyDeltas(font.params, edit?.paramDeltas), [font.params, edit])
-  const real = useMemo(() => (previewing ? fontAt('real', project, loc).glyph(name) : null), [previewing, project, loc, name])
+  const real = useMemo(() => (previewing ? fontAt('real', bareOf(project), loc).glyph(name) : null), [previewing, project, loc, name])
   const { asc, desc, xh, cap } = font.metrics, over = Math.round((params.overshoot ?? 0.012) * xh)
   const adv = g && (inked || grade === 'contorno') ? g.advance : guide?.advance ?? g?.advance ?? 600
 
@@ -299,7 +301,8 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
             {others.map((d, i) => d && <path key={i} className="other" d={d} />)}
             {guide && <path className={`guide${inked ? ' behind' : ''}`} d={guide.d} transform={`translate(${guideAt} 0)`} />}
             {real && <path className="ghost" d={real.d} />}
-            {g && <path className={`outline${isFilled ? ' filled' : ''}`} d={g.d} />}
+            {g && worn && <Worn name={name} bare={g} filled={isFilled} />}
+            {g && !(worn && isFilled) && <path className={`outline${isFilled ? ' filled' : ''}${worn ? ' under' : ''}`} d={g.d} />}
             {!isFilled && editable && (
               <>
                 {showBones && <Bones skeleton={skeleton} nudges={edit?.nudges} bone={bone} s={s} />}
