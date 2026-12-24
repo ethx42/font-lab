@@ -17,7 +17,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 | Small caps | Small caps | high | [Google Fonts Knowledge][gf-smallcaps] | 2 / 1 ("small capitals") |
 | OpenType feature | OpenType feature (Feature) | high | [OpenType table formats][ot-ch2] | 2 / 0 |
 | Outline / contour / path | Outline (whole); Contour (one curve) | high | [OpenType TrueType fundamentals][ot-tt] | 4 / 1 ("path", Glyphs) |
-| Point / node; handle | **Point**; Handle | medium-high | [OpenType TrueType fundamentals][ot-tt] | 3 / 2 ("node", Glyphs and FontLab) |
+| Point / node; handle | **Point**; Skeleton point; Handle | medium-high | [OpenType TrueType fundamentals][ot-tt] | 3 / 2 ("node", Glyphs and FontLab) |
 | Extreme point | **Extreme point** (extremes) | medium-high | [RoboFont glyph editor][rf-ge] | 1 / 2 (contested: "extremum", "extrema") |
 | Anchor | Anchor | high | [Glyphs handbook][gl] | 2 / 1 ("anchor point") |
 | Component | Component; Composite glyph | high | [Glyphs handbook][gl] | 3 / 0 |
@@ -29,6 +29,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 | Group «Remates» | **Terminals & serifs** | high | [Monotype terms][mono] | 2 keep them apart / 1 merges them (Google) |
 | Bowl / counter / aperture | Bowl; Counter; Aperture | high | [Google Fonts Knowledge][gf-counter] | 2 / 0 |
 | Overshoot | Overshoot | high | [Google Fonts Knowledge][gf-overshoot] | 4 / 0 |
+| Knob «Compensación de curvas» | **Curve thickness** | medium | no primary source found | 0 / 0 |
 | Vertical measures | x-height; Cap height; Ascender; Descender; Baseline | high | [Google Fonts Knowledge][gf-xheight] | 2 / 0 |
 | Width / proportion | Width; Proportions (group) | high | [OpenType Width axis][ot-wdth] | 2 / 1 (other sense: advance, Monotype) |
 | Slant / italic angle / oblique | **Slant** (knob); Oblique (style); Italic angle (metadata) | high | [OpenType Slant axis][ot-slnt] | 2 / 2 ("slanting", "Italic Angle") |
@@ -87,7 +88,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 
 ## How to read this
 
-- **Marks.** `verified`: the words were read on the linked page on 2026-12-24. `recalled`: general knowledge, not checked. Unmarked sentences are reasoning, or observations about the product. Names listed under "Alternatives seen" without a mark were found by a text search of the pages read for this file; the ones that were not found carry `recalled`. This file has 291 claims marked `verified` and 13 marked `recalled`.
+- **Marks.** `verified`: the words were read on the linked page on 2026-12-24. `recalled`: general knowledge, not checked. Unmarked sentences are reasoning, or observations about the product. Names listed under "Alternatives seen" without a mark were found by a text search of the pages read for this file; the ones that were not found carry `recalled`. This file has 294 claims marked `verified` and 13 marked `recalled`.
 - **Evidence.** The number of independent houses, among the pages cited in the entry, that use the recommended term, and the number that use a rival. Pages from one house count once: OpenType with Apple's TrueType manual; UFO with designspace; the FontForge manual with *Design with FontForge*; Monotype with Fonts.com; all Google Fonts pages; all pages about one editor; Metaflop with Metafont, which it drives; the three University of Coimbra pages (Adea, CDV Lab, the ICCC paper). A house that uses both words counts on both sides. This is a small sample chosen by hand, not a survey.
 - **Read through a reader service, not directly:** Fonts.com on MyFonts, *Creating Your Type's DNA*, Metapolator, Fonts.com on display type, the CDV Lab, Material Creator and Capture One pages, and the Photoshop and Illustrator help. The Photoshop page is a regional edition whose body is in English. For Illustrator only the title and the help contents list were visible.
 - **Google Fonts Knowledge** was read in its public source files, which the links open. The same text is published on the Google Fonts site.
@@ -263,7 +264,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 
 ### Point / node, on-curve and off-curve, handle
 - **Concept:** what the designer drags in the glyph editor.
-- **Recommended:** **Point** for any point; **Handle** for the off-curve control; "on-curve point" only where the difference matters.
+- **Recommended:** **Point** for any point of an outline; **Skeleton point** for the ones on a skeleton, which are another object and move the whole stroke; **Handle** for the off-curve control; "on-curve point" only where the difference matters.
 - **Definition:** Points fix the outline. Handles stick out from a point and set how the curve bends.
 - **What it is not:** a point size; an anchor.
 - **Alternatives seen:** **node** (Glyphs, FontLab: on-curve only); "BCP" (RoboFont glossary, for Bézier control point); "control point", "anchor point" (illustration software).
@@ -273,7 +274,9 @@ What an English-speaking type designer calls each concept in Font Lab, and which
   - [OpenType, TrueType fundamentals][ot-tt]: points "that are on the curve and those that are off the curve". `verified`
   - [UFO, GLIF][ufo-glif]: point types include `offcurve`; `smooth` applies only when "the point is on-curve". `verified`
   - [RoboFont, drawing glyphs][rf-draw]: "move points and fix handles". `verified`
+  - Skeleton: [Metapolator][mp]: a stroke "defined by points along a skeleton path". `verified`
   - Rival: [FontLab 9, layers][f9-layers]: "node and handles". `verified`
+  - Rival, for a skeleton: [FontLab 9, Designing with skeletons][f9-skel]: "relatively few skeleton nodes". `verified`
 - **Confidence:** high for "handle", medium-high for "point" over "node": both are normal, and mixing them is the real error.
 
 ### Extreme point
@@ -412,13 +415,25 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 - **Definition:** How far round and pointed letters go past the flat ones, so that they look the same height.
 - **What it is not:** an error of alignment; the alignment zone that contains it.
 - **Alternatives seen:** "undershoot" for the part below the baseline (FontForge). The usual practice of calling both overshoot is simpler.
-- **Forbidden synonyms:** "optical compensation" as the name (good as the hint), "overflow", "overhang".
+- **Forbidden synonyms:** "optical compensation" as the name or the hint (the next entry corrects curves too), "overflow", "overhang".
 - **Sources:**
   - [Google Fonts Knowledge, Overshoot][gf-overshoot]: "extends above or below the vertical dimensions of flatter glyphs". `verified`
   - [Monotype terms][mono]: "The amount to which a round or pointed letter extends beyond comparable letters". `verified`
   - [FontForge glossary][ff-gloss]: the O "tends to 'overshoot' the cap-height (or x-height)". `verified`
   - [Metaflop Modulator][mf]: an "overshoot" slider under "Optical corrections". `verified`
 - **Confidence:** high.
+
+### Curve thickness
+- **Concept:** the knob «Compensación de curvas»: curves are drawn 1 to 1.2 times as thick as straight strokes.
+- **Recommended:** **Curve thickness**, with the hint "Curves need to be slightly thicker than stems to look equal". For Overshoot, the hint "How far round letters go past the flat ones".
+- **Definition:** How much thicker curved strokes are than straight ones.
+- **What it is not:** overshoot, which is about height; contrast.
+- **Alternatives seen:** "optical corrections" (Metaflop) is the name of a whole group that includes overshoot, so it cannot name one of its members.
+- **Forbidden synonyms:** "Curve compensation", "Optical compensation", "Round compensation".
+- **Sources:**
+  - No primary source found for this parameter's name; reason for the recommendation: it follows the pattern of Stem thickness and says what a higher number does.
+  - [Metaflop Modulator][mf]: "overshoot" sits in the group "Optical corrections". `verified`
+- **Confidence:** medium.
 
 ### x-height, cap height, ascender, descender, baseline
 - **Concept:** the vertical knobs of the group «Proporciones».
@@ -500,7 +515,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 
 ### Sidebearing (left, right)
 - **Concept:** the space on each side of a glyph, edited in the mode «Ritmo».
-- **Recommended:** **Sidebearing**, one word: **Left sidebearing**, **Right sidebearing**; short **LSB**, **RSB** with a tooltip.
+- **Recommended:** **Sidebearing**, one word: **Left sidebearing**, **Right sidebearing**; short **LSB**, **RSB** with a tooltip. That is the value. The amount added to one letter on top of the parameters (F21) is the **Left / Right sidebearing adjustment**, shown with its sign ("+5").
 - **Definition:** The space between the drawing and the edge of its advance width, on each side. It can be negative.
 - **What it is not:** kerning, which concerns one pair.
 - **Alternatives seen:** **side bearing**, two words (OpenType, Apple, FontForge); **margin** (RoboFont), friendly but shared with page layout and CSS.
@@ -735,7 +750,7 @@ What an English-speaking type designer calls each concept in Font Lab, and which
 
 ### Library (a set of parametric letter skeletons: sans, deco…)
 - **Concept:** the set of skeletons a typeface is drawn from.
-- **Recommended:** do not show the concept; name the choice itself (Sans, Deco, Blackletter). If a noun is needed, **Skeleton set**.
+- **Recommended:** do not show the concept; name the choice itself (Sans, Deco, Blackletter). If a noun is needed, **Skeleton set**. The refusal «No aplica a esta biblioteca» (F26) becomes "This parameter has no effect on this typeface's letters".
 - **Definition:** The basic structure your letters are built on.
 - **What it is not:** a collection of fonts or assets.
 - **Alternatives seen:** Prototypo folds this idea into "template". "Construction" is already a knob.
@@ -903,7 +918,7 @@ Numbers such as F01 are the findings of `interface-map.md`.
   - [Microsoft Style Guide, control][ms-control]: "don't use control to refer to a UI element". `verified`
   - Rival: [Microsoft Style Guide, parameter][ms-parameter]: "Don't use to mean characteristic, element, limit, or boundary." `verified`
   - Rival sense: [Fontra, designspace panel][fr-ds]: "Move the knobs to navigate around the font's designspace". `verified`
-- **Confidence:** high. Agents' documentation may keep "knob"; the interface should not.
+- **Confidence:** high. The tools already say `propose_params`, so the interface and the contracts agree. The agents' documentation says "knobs" and should be brought into line later.
 
 ### Grades of hand drawing
 - **Concept:** how much of a letter is the designer's own: «Perillas», «Retoque», «Trazo», «Contorno».
@@ -937,7 +952,7 @@ Numbers such as F01 are the findings of `interface-map.md`.
 
 ### Intended use, and the brief (purpose)
 - **Concept:** the switch reading / display / experimental, which changes how strict the checks are; and the free text for agents. Both are «Para qué es» today (F06).
-- **Recommended:** switch **Intended use**: **Text**, **Display**, **Experimental**. Free text: **Brief**, with the prompt "What is this typeface for?".
+- **Recommended:** switch **Intended use**: **Text**, **Display**, **Experimental**. The gallery sorts its templates by the same three values, so its headings use the same words: **For text**, **For display**, **Experimental**. Free text: **Brief**, with the prompt "What is this typeface for?".
 - **Definition:** Intended use tells the lab how strictly to check legibility and coverage. The brief tells the agents, in your words, what you are after.
 - **What it is not:** a classification (sans, serif); an optical size axis.
 - **Alternatives seen:** **body** (Google) is the counterpart of display when speaking of optical sizes; "headline type" (Fonts.com) is a synonym of display. "Use case" (Design with FontForge) belongs in prose.
@@ -1003,7 +1018,7 @@ Numbers such as F01 are the findings of `interface-map.md`.
   - [GIMP manual, Revert][gimp-revert]: "just like it did the last time it was saved". `verified`
   - [Photoshop help, undo and history][ps-hist]: "Revert to the last saved version". `verified`
   - [Apple, past versions of documents][apple-rev]: "choose Last Opened, Last Saved, or Previous Save", under Revert To. `verified`
-  - Reset: [Fontra, designspace panel][fr-ds]: "Click to restore all axes to their default location". `verified`
+  - Reset: [Fontra, designspace panel][fr-ds]: "Reset font axes: Click to restore all axes to their default location". `verified`
   - Reset: [Figma, changes to instances][fig-over]: "Figma resets the property to match the main component." `verified`
   - Reset: [Glyphs handbook][gl]: "resets all colors to their default values". `verified`
 - **Confidence:** high.
@@ -1098,7 +1113,7 @@ Numbers such as F01 are the findings of `interface-map.md`.
 - **Forbidden synonyms:** "Weights" for masters: a family can have masters that differ on another axis.
 - **Sources:**
   - [OpenType, Weight axis][ot-wght]: the axis "has long been used in conjunction with face names such as" Regular, Light or Bold. `verified`
-  - [Glyphs, variable fonts][gl-var]: keeps the two apart: "stem thickness as value for the weight axis". `verified`
+  - [Glyphs, variable fonts][gl-var]: names two things, one of which often supplies the number for the other: "stem thickness as value for the weight axis". `verified`
   - Rival: [Google Fonts Knowledge, Weight][gf-weight]: "the overall thickness of a typeface's stroke in any given font". `verified`
 - **Confidence:** high.
 
