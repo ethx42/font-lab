@@ -1,9 +1,10 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk } from './copies'
-import { catchUp, forget, openAnother, openProject, saveNow, settle, syncProjects } from './persistence'
+import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
 import { useStore } from './store'
 
 const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
@@ -131,4 +132,23 @@ test('with no typeface left the gallery opens; the first to appear is opened', a
   await syncProjects()
   expect(useStore.getState().project.id).toBe('una-2')
   useStore.setState({ startsOpen: false })
+})
+
+test('a skin saved on the other half reaches the list without a reload', async () => {
+  const real = globalThis.EventSource, heard = new Map<string, (m: { data: string }) => void>()
+  globalThis.EventSource = class { addEventListener(name: string, f: never) { heard.set(name, f) } close() {} } as never
+  await open('a')
+  useStore.setState({ projects: [{ id: 'a', family: 'X' }, { id: 'b', family: 'X' }] })
+  const stop = startEvents()
+  try {
+    await later(5, null)
+    const said = (fixed: boolean) => { heard.get('project:updated')!({ data: JSON.stringify({ id: 'b', rev: 2, fixed }) }); return useStore.getState().projects[1].fixed }
+    expect([said(true), said(false)]).toEqual([true, false])
+  } finally { stop(); globalThis.EventSource = real }
+})
+
+test('no effect hands React what a scroll returns: in recent browsers it is a promise, called as a cleanup', async () => {
+  const wrong: string[] = []
+  for (const f of new Bun.Glob('**/*.tsx').scanSync(join(import.meta.dir, '..'))) if (/use(Layout)?Effect\(\(\) => (?!\{|void )[^\n]*\.scroll\w*\(/.test(await Bun.file(join(import.meta.dir, '..', f)).text())) wrong.push(f)
+  expect(wrong).toEqual([])
 })

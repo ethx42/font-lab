@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { PARAM_SPECS, draws, mergeEdit, patchLetters, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, draws, isSkin, mergeEdit, patchLetters, skinDef, type Brief, type GlyphEditPatch, type LettersPatch, type Params, type Project } from '@lab/engine'
 import { badRequest } from './errors'
 import { checkProject, hasGlyph } from './gate'
 
@@ -67,6 +67,8 @@ export const applyPatch = (p: Project, patch: ProposalPatch): Project => {
   const manual = { ...p.kerning.manual }
   for (const [pair, v] of Object.entries(patch.kerning?.manual ?? {})) v ? (manual[pair] = Math.round(v)) : delete manual[pair]
   const { auto = p.kerning.auto, strength = p.kerning.strength } = patch.kerning ?? {}
+  if (patch.skin && !isSkin(patch.skin.id)) throw badRequest(`unknown skin "${patch.skin.id}"`)
+  if (patch.skin?.retune && p.skin?.id !== patch.skin.id) throw badRequest(`la propuesta ajusta la piel «${skinDef(patch.skin.id).label}», que ya no está puesta`)
   const next: Project = {
     ...patchLetters(p, patch, masters),
     kerning: { auto, strength, manual },

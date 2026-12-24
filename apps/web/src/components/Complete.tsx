@@ -4,7 +4,8 @@ import type { GlyphCategory, Project } from '@lab/engine'
 import { completed, drawnNames, FIRST, lackingFirst, movesKnobs, type Completion } from '../lib/complete'
 import type { CompleteReply } from '../lib/complete.worker'
 import { setTool, undoable } from '../lib/drawing'
-import { fontAt, glyphDef, glyphSet, type FontView } from '../lib/engine'
+import { glyphDef, glyphSet, type FontView } from '../lib/engine'
+import { useFontAt } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { CATEGORY_LABEL, CATEGORY_ORDER, useReveal } from './GlyphRail'
 import { FontDefs, TextLine } from './EngineText'
@@ -69,9 +70,9 @@ const Tile = memo(function Tile({ font, name, how, why, ready, on, onToggle }: T
 
 const Review = ({ project, completion, onClose }: { project: Project; completion: Completion; onClose: () => void }) => {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set()), location = useStore((s) => s.location), masters = project.masters
-  const whole = useMemo(() => completed(project, completion), [project, completion]), font = useMemo(() => fontAt('completar', whole, location), [whole, location])
+  const whole = useMemo(() => completed(project, completion), [project, completion]), font = useFontAt('completar', whole, location)
   const picked = useMemo(() => completion.letters.filter((l) => !off.has(l.name)).map((l) => l.name), [completion, off]), later = useDeferredValue(picked)
-  const chosen = useMemo(() => fontAt('completar-elegidas', completed(project, completion, later), location), [project, completion, later, location])
+  const some = useMemo(() => completed(project, completion, later), [project, completion, later]), chosen = useFontAt('completar-elegidas', some, location)
   const mine = useMemo(() => drawnNames(project), [project])
   const groups = useMemo(() => CATEGORY_ORDER.map((cat) => ({ cat, letters: completion.letters.filter((l) => glyphDef(l.name, project)?.category === cat) })).filter((g) => g.letters.length), [completion, project])
   const order = useMemo(() => [...mine, ...groups.flatMap((g) => g.letters.map((l) => l.name))], [mine, groups]), real = useReveal(font, order)

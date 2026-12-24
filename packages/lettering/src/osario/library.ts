@@ -1,5 +1,5 @@
 /** Osario as a glyph library of the engine: importing this module signs it in. */
-import { CHARSETS, type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, type Place, type Pt, type Stroke, bounds, composite, mapContour, newProject, registerLibrary } from '@lab/engine'
+import { CHARSETS, type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, type Place, type Placed, type Pt, type Stroke, TooComplex, bounds, composite, mapContour, newProject, registerLibrary } from '@lab/engine'
 import { type Bone, bone } from './draw'
 
 type Raw = (c: Ctx) => Drawn
@@ -76,7 +76,11 @@ const boneOf = (d: Drawn, c: Ctx, name: string) => {
 }
 /** Spaced from the body: horns and needles reach over the neighbours. */
 const dress = (name: string, from: Raw): Raw => (c) => {
-  const d = from(c), { contours, body } = boneOf(d, c, name), ink = bounds(contours)
+  const d = from(c)
+  let made: Bone
+  // one impossible letter must not take the font with it: it stays a skeleton, and the checks say so
+  try { made = boneOf(d, c, name) } catch (e) { if (!(e instanceof TooComplex)) throw e; return { ...d, undressed: e.message } as Placed }
+  const { contours, body } = made, ink = bounds(contours)
   if (!ink) return d
   const air = (side: Drawn['left']) => AIR[side] * c.p.spacing
   return { strokes: [], contours, left: 'none', right: 'none', lsb: Math.round(ink.xMin - body.xMin + air(d.left)), rsb: Math.round(body.xMax - ink.xMax + air(d.right)) }

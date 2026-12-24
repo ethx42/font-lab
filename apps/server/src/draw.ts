@@ -1,5 +1,5 @@
 import {
-  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
@@ -8,6 +8,7 @@ import { applyPatch, type ProposalPatch } from './patch'
 import { renderPng } from './ir'
 import { guides, svgPng } from './render'
 import type { ToolInput } from './specs'
+import { applyDeltas, type Params } from '@lab/engine'
 
 export const defOf = (p: Project, name: string): GlyphDef => {
   const def = allDefs(p).find((d) => d.name === name)
@@ -33,8 +34,8 @@ const contoursIn = (d: string, where: string): Contour[] => {
 // ---- reading -----------------------------------------------------------------------------
 
 /** An engine stroke as one the designer could have drawn: its centre line and the pen multiplier of each node. */
-const asDrawn = (s: Stroke, p: Project, m: Master): DrawnStroke => {
-  const q = paramsOf(p, m), pen = resolve(q).pen, lean = skewX(q.slant), n = s.nodes.length
+const asDrawn = (s: Stroke, q: Params): DrawnStroke => {
+  const pen = resolve(q).pen, lean = skewX(q.slant), n = s.nodes.length
   const at = (v: Pt) => { const k = lean(v); return `${round(k.x)} ${round(k.y)}` }
   const d = s.segs.map((g, i) => (g.kind === 'L' ? `L${at(s.nodes[(i + 1) % n].p)}` : `C${at(g.c1)} ${at(g.c2)} ${at(s.nodes[(i + 1) % n].p)}`)).join('')
   const ws = s.nodes.map((node, i) => {
@@ -69,10 +70,12 @@ const outlineSvg = (p: Project, m: Master, def: GlyphDef, cs: Contour[], adv: nu
 const ROOM = 9000
 export const readOutline = async (p: Project, { glyph, master }: ToolInput<'get_outline'>) => {
   const def = defOf(p, glyph), m = masterOf(p, master), edit = p.glyphEdits[glyph], dr = isEmptyDrawing(p, glyph) ? undefined : edit?.drawing
-  const inFont = !!buildMaster(p, m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
+  const inFont = !!buildMaster(bare(p), m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
   const kind = dr ? (dr.kind === 'outline' ? 'outline' : 'skeleton') : edit?.retouch?.moves.length ? 'retouch' : 'knobs'
   const drawnBase = def.base && p.glyphEdits[def.base]?.drawing ? def.base : undefined
-  const strokes = dr ? (dr.kind === 'strokes' ? dr.strokes : []) : projectDef(guides(p), def, q.mix).draw(resolve(q)).strokes.map((s) => asDrawn(s, p, m))
+  // as the font builds it: an edit of its own, whatever it holds, takes the place of its base's
+  const own = applyDeltas(q, (edit ?? p.glyphEdits[def.base ?? ''])?.paramDeltas)
+  const strokes = dr ? (dr.kind === 'strokes' ? dr.strokes : []) : projectDef(guides(p), def, q.mix).draw(resolve(own)).strokes.map((s) => asDrawn(s, own))
   const points = cs.map((c, ci) => contourPoints(c).map((v, i) => { const { seg, role } = pointRole(c, i); return { id: `${ci}:${i}`, x: round(v.x), y: round(v.y), role: role ? 'handle' : isSmooth(c, seg) ? 'smooth' : 'corner' } }))
   const others = p.masters.filter((x) => x.id !== m.id), fits = !master && others.reduce((n, x) => n + o.masters[x.id].d.length, 0) + layer.d.length < ROOM
   const metrics = { xHeight: Math.round(q.xHeight), capHeight: Math.round(q.capHeight), ascender: Math.round(q.ascender), descender: Math.round(q.descender), stem: Math.round(q.weight), slant: q.slant }
@@ -110,8 +113,9 @@ const sound = (p: Project, name: string, drawing: Drawing) => {
   if (why) throw badRequest(`"${name}": ${why}`)
 }
 
-const strokesFrom = (p: Project, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
-  const m = masterOf(p, input.master), q = paramsOf(p, m), side = sideBearing(resolve(q), 'stem', def.category)
+const strokesFrom = (p: Project, name: string, def: Pick<GlyphDef, 'category'>, input: DrawInput): Shape => {
+  // the letter keeps its own deltas under the skeleton: it is drawn with them, so it does not move to follow them
+  const m = masterOf(p, input.master), q = applyDeltas(paramsOf(p, m), p.glyphEdits[name]?.paramDeltas), side = sideBearing(resolve(q), 'stem', def.category)
   const limp: string[] = []
   const strokes = input.strokes!.map((s, i): DrawnStroke => {
     const [sub, ...more] = (() => { try { return parsePath(s.d) } catch (e) { throw badRequest(`stroke ${i}: ${problem(e)}`) } })()
@@ -159,7 +163,7 @@ export const shapeFrom = (p: Project, name: string, def: Pick<GlyphDef, 'categor
   if (!input.masters === !input.strokes) throw badRequest('send either "masters" (an outline) or "strokes" (a skeleton)')
   if (def.category === 'space' || name === '.notdef') throw badRequest(`"${name}" is not a letter to draw`)
   if (!input.strokes) return outlineFrom(p, name, input)
-  const shape = strokesFrom(p, def, input)
+  const shape = strokesFrom(p, name, def, input)
   sound(p, name, shape.drawing)
   return shape
 }
@@ -237,7 +241,7 @@ const completionSheet = (p: Project, next: Project, c: Completion) => {
     out.push(`<text x="16" y="${y}" font-size="13" fill="#888">${m.name.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}</text>`)
     y -= 18
     for (const names of sets) {
-      const glyphs = new Map(buildMaster(next, m, new Set(names)).map((g) => [g.name, g]))
+      const glyphs = new Map(buildMaster(bare(next), m, new Set(names)).map((g) => [g.name, g]))
       x = 16
       y += LINE
       for (const n of names) {

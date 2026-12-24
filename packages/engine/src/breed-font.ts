@@ -7,7 +7,7 @@ import type { Glyph } from './build'
 import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkMetrics, checkSpacing } from './checks'
 import { mapContour } from './geometry'
 import { type ParamSpec, type Params, PARAM_SPECS, paramApplies } from './params'
-import { type GlyphEdit, type NumericParam, type Project, buildMaster, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
+import { type GlyphEdit, type NumericParam, type Project, bare, buildMaster, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
 import { counters, ncc, perceptFont, rasterize, silhouette } from './perception'
 
 type Shift = Partial<Record<NumericParam, number>>
@@ -202,7 +202,7 @@ const examine = (p: Project, names: Set<string>) => {
   let failed = ''
   const built: BuiltMaster[] = p.masters.map((master) => {
     try {
-      return { master, glyphs: buildMaster(p, master, names), kern: [] }
+      return { master, glyphs: buildMaster(bare(p), master, names), kern: [] }
     } catch (e) {
       // a kit that cannot draw these params is a broken font, not a broken litter
       failed = `build ${e instanceof Error ? e.message : e}`
@@ -280,7 +280,7 @@ export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean
   const exam = memo(200, (k) => { const [shift, options, held] = JSON.parse(k); return examine(fontProject(p, { shift, options, held }), alnum) })
 
   const controls = new Set([...CONTROL, 'd', 'p'])
-  const drawn = (params: Params, only: Set<string>) => buildWithParams(p, params, only), plain = once(() => lookOf(drawn(root, controls)))
+  const drawn = (params: Params, only: Set<string>) => buildWithParams(bare(p), params, only), plain = once(() => lookOf(drawn(root, controls)))
   /** How far a param moves for a difference to start to show in this font; 0 when nothing in it reads the param. */
   const stepOf = memo(99, (k) => {
     const s = numeric.find((x) => x.key === k)!, key = k as NumericParam, d = 0.05 * (s.max! - s.min!), cap = widest(s) / REACH.mas

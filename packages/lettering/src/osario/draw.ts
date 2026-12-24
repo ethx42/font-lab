@@ -2,14 +2,16 @@
  * Osario: a letter as a column of bone. The engine's skeleton gives the centerlines; each one becomes a pierced beam (cells
  * between septa), the septa throw curved horns outwards, and the free ends run out into long straight needles.
  */
-import { type Contour, type Ctx, type Drawn, type Pt, bounds, flatten } from '@lab/engine'
-import { type Grid, type Layer, type Spine, carve, join, patchFor, stamp, stampPoly, trace } from '../liquid/field'
+import { type Contour, type Ctx, type Drawn, type Pt, TooComplex, bounds, flatten } from '@lab/engine'
+import { type Grid, type Layer, type Spine, carve, join, patchFor, stamp, stampPoly, stepFor, trace } from '../liquid/field'
 import { fitContour } from '../liquid/curves'
 import { polyArea } from '../geom'
 import { hash, mulberry32 } from '../rng'
 
 const CELL = 3.5
 const HAIR = 3.4
+/** What a letter may cost: units of centre line, curves in it, cells visited while stamping, points traced. Ordinary ones stay ten times below. */
+const LIMITS = { length: 60_000, curves: 3000, stamped: 4e8, traced: 40_000 }
 /** What is always left between a cell and the edge of the beam, so no letter comes apart. */
 const WALL = 11
 
@@ -74,10 +76,14 @@ export type Bone = { contours: Contour[]; /** the letter without its horns and n
 
 const flip = (s: Spine): Spine => ({ ...s, pts: s.pts.map((p) => ({ x: p.x, y: -p.y })) })
 
-/** Dress the strokes and dots of a letter. `name` seeds what varies, so a glyph is always the same one. */
-export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, name: string): Bone => {
+/** Dress the strokes and dots of a letter. `name` seeds what varies, so a glyph is always the same one. `cell`: grid step, coarser is faster; `avoid`: dots dressed apart, which horns and needles stop at. */
+export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Pick<Ctx, 'V'> & { p: Pick<Ctx['p'], 'chaos' | 'branch' | 'web' | 'hook' | 'engrave' | 'taper'> }, name: string, { cell = CELL, avoid = [] }: { cell?: number; avoid?: Contour[] } = {}): Bone => {
   const rng = mulberry32(hash(`${name}:${Math.round(p.chaos * 100)}`)), jit = (k: number) => 1 + (rng() - 0.5) * 2 * k * (0.35 + p.chaos)
+  // measured on the handles, before anything is sampled
+  const hull = drawn.strokes.reduce((n, s) => s.segs.reduce((m, g, i) => { const a = s.nodes[i].p, b = s.nodes[(i + 1) % s.nodes.length].p; return m + (g.kind === 'L' ? dist(a, b) : dist(a, g.c1) + dist(g.c1, g.c2) + dist(g.c2, b)) }, n), 0)
+  if (!(V > 0 && V < 1e5) || !(hull <= LIMITS.length) || drawn.strokes.reduce((n, s) => n + s.segs.length, 0) > LIMITS.curves) throw new TooComplex('un esqueleto demasiado largo para el hueso')
   const lines = drawn.strokes.map((s) => lineOf(s, V)).filter((l) => l.len > 1)
+  const dots = avoid.map((c): Line => { const b = bounds([c])!; return { pts: [{ x: (b.xMin + b.xMax) / 2, y: (b.yMin + b.yMax) / 2 }], at: [0], len: 0, half: (b.yMax - b.yMin) / 2, closed: false } })
   const body: Spine[] = [], cells: Spine[] = [], horns: Spine[] = [], needles: Spine[] = [], ties: Spine[] = [], polys: Pt[][] = []
 
   // a dot is a knuckle: one cell and a crown of short thorns
@@ -96,7 +102,7 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
   const ys = lines.flatMap((l) => l.pts.map((q) => q.y)), top = Math.max(...ys), foot = Math.min(...ys)
 
   lines.forEach((l, me) => {
-    const others = lines.filter((_, i) => i !== me), B = l.half * 1.18
+    const others = [...lines.filter((_, i) => i !== me), ...dots], B = l.half * 1.18
     const free = (q: Pt) => !l.closed && others.every((o) => near(q, o) > o.half * 1.1)
     const ends = [{ ...spot(l, 0), out: -1 }, { ...spot(l, l.len), out: 1 }]
     // accents and other short strokes: a single blade
@@ -175,7 +181,7 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
       const wanted = B * (1.4 + 10 * p.taper * (0.4 + 0.8 * rng())) * (l.closed ? 0.6 : Math.abs(dir.y) > 0.7 ? 1 : 0.55)
       const reach = aims ? Math.min(wanted, mouth * 0.2) : wanted
       const clash = [0.4, 0.7, 1].some((u) => others.some((o) => near(add(q, dir, reach * u), o) < o.half * 1.4))
-      const s = horn(add(q, dir, -B * 0.3), turn(dir, (rng() - 0.5) * 0.12), clash ? B : reach, B * 0.6, (rng() - 0.5) * 0.12, 16)
+      const s = horn(add(q, dir, -B * 0.3), turn(dir, (rng() - 0.5) * 0.12), clash ? B * (dots.length ? 0.55 : 1) : reach, B * 0.6, (rng() - 0.5) * 0.12, 16)
       s.r = s.r.map((_, i) => Math.max(HAIR, B * (0.26 * (1 - i / 16) ** 4 + 0.26 * (1 - i / 16))))
       needles.push(s, ...(clash ? [] : barbs(s, rng, p.engrave)))
       // the shoulders of a needle: a pair of horns sweeping back
@@ -193,7 +199,10 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
   const ext = [...all, ...down.map((pts) => ({ pts, r: pts.map(() => 0) }))], pad = 30
   const x0 = Math.min(...ext.flatMap((s) => s.pts.map((q, i) => q.x - s.r[i]))) - pad, y0 = Math.min(...ext.flatMap((s) => s.pts.map((q, i) => q.y - s.r[i]))) - pad
   const x1 = Math.max(...ext.flatMap((s) => s.pts.map((q, i) => q.x + s.r[i]))) + pad, y1 = Math.max(...ext.flatMap((s) => s.pts.map((q, i) => q.y + s.r[i]))) + pad
-  const g: Grid = { x0, y0, c: CELL, w: Math.ceil((x1 - x0) / CELL), h: Math.ceil((y1 - y0) / CELL) }, whole: Spine[] = [{ pts: [{ x: x0, y: y0 }, { x: x1, y: y1 }], r: [0, 0] }]
+  const c = stepFor(x1 - x0, y1 - y0, cell), g: Grid = { x0, y0, c, w: Math.ceil((x1 - x0) / c), h: Math.ceil((y1 - y0) / c) }, area = g.w * g.h
+  const visits = [...all, ...cells].reduce((n, s) => s.pts.reduce((m, q, i) => { const to = s.pts[i + 1] ?? q, e = 2 * (s.r[i] + 48); return m + Math.min(area, ((Math.abs(q.x - to.x) + e) / c) * ((Math.abs(q.y - to.y) + e) / c)) }, n), area * down.reduce((n, q) => n + q.length, 0))
+  if (!(visits <= LIMITS.stamped)) throw new TooComplex('una letra demasiado grande para el hueso')
+  const whole: Spine[] = [{ pts: [{ x: x0, y: y0 }, { x: x1, y: y1 }], r: [0, 0] }]
   const layer = (spines: Spine[], margin = 40): Layer => {
     const L = patchFor(g, whole, 0)!
     for (const s of spines) stamp(g, L, flip(s), margin)
@@ -211,7 +220,9 @@ export const bone = (drawn: Pick<Drawn, 'strokes' | 'contours'>, { p, V }: Ctx, 
     carve(ink, holes)
   }
   if (ties.length) join(ink, layer(ties), (a, b) => 1.6 * Math.min(a, b, 12))
-  const loops = trace(g, ink, 0.4, 160), sign = Math.sign(loops.reduce((m, c) => (Math.abs(polyArea(c)) > Math.abs(m) ? polyArea(c) : m), 0))
+  const loops = trace(g, ink, 0.4, 160)
+  if (loops.reduce((n, l) => n + l.length, 0) > LIMITS.traced) throw new TooComplex('un contorno demasiado largo para trazarlo')
+  const sign = Math.sign(loops.reduce((m, c) => (Math.abs(polyArea(c)) > Math.abs(m) ? polyArea(c) : m), 0))
   // a speck of ink on its own is a broken tip
   const contours = loops.filter((c) => polyArea(c) * sign < 0 || Math.abs(polyArea(c)) > 700).map((c) => fitContour(c.map((q) => ({ x: q.x, y: -q.y })))).filter((c) => c.length > 1)
   return { contours, body: box }

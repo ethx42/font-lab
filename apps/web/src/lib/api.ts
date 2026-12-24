@@ -98,7 +98,7 @@ const pick = <T>(body: unknown, ...keys: string[]): T => {
 
 /** An upright family and its italic share the token. */
 export type Pair = { id: string; half: 'upright' | 'italic' }
-export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean }
+export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean; /** its skin leaves it without a variable font */ fixed?: boolean }
 
 export type QaIssue = { id: string; status: string; title: string; file?: string; messages: string[] }
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
@@ -119,6 +119,7 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   rev: typeof x.rev === 'number' ? x.rev : undefined,
   ...(x.pair ? { pair: x.pair as Pair } : {}),
   ...(x.italic === true && { italic: true }),
+  ...(x.fixed === true && { fixed: true }),
 })
 
 /** A piece of another project that uses a typeface's letters. */

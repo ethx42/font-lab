@@ -1,5 +1,5 @@
 import { Resvg } from '@resvg/resvg-js'
-import { allDefs, buildWithParams, contoursToSvgPath, defsOf, glyphCodepoints, isEmptyDrawing, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
+import { allDefs, bare, buildWithParams, contoursToSvgPath, defsOf, glyphCodepoints, isEmptyDrawing, kernFor, paramsAt, type Glyph, type KernPair, type Params, type Project } from '@lab/engine'
 import { findArial } from './config'
 import type { Location } from './preview'
 
@@ -28,8 +28,8 @@ const kernLookup = (p: Project, pairs: KernPair[]) => {
 }
 
 const drawnDefs = (p: Project) => defsOf(p).filter((d) => !isEmptyDrawing(p, d.name))
-/** The typeface with every letter the knobs can draw: what stands in, as a faint guide, for the ones it does not have. */
-export const guides = (p: Project): Project => ({ ...p, blank: undefined, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => !isEmptyDrawing(p, n))) })
+/** The typeface with every letter the knobs can draw, undressed: what stands in, as a faint guide, for the ones it does not have. */
+export const guides = (p: Project): Project => ({ ...bare(p), blank: undefined, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => !isEmptyDrawing(p, n))) })
 
 /** A character, or the name of a glyph that has none. */
 type Token = { char: string } | { name: string }
@@ -74,11 +74,11 @@ const layoutLine = (line: Token[], byChar: Map<string, Glyph>, stand: Map<string
 /** Render text through the engine (no compile step) to SVG; one block per row (instance or param set). */
 export const renderSvg = (p: Project, opts: RenderOpts) => {
   const text = (opts.text || defaultText(p)).split('\n').slice(0, 12)
-  // automatic kerning is measured on the whole font; without it only the letters of the text are drawn
+  // automatic kerning is measured on the whole font (a dressed one, on its bare letters, which `kernFor` builds): otherwise only the letters of the text are drawn
   const lines = text.map(tokenizer(p)), keys = new Set(lines.flat().map((t) => ('name' in t ? `/${t.name}` : t.char)))
   const keysOf = (d: { name: string; unicode: number | null; alts?: number[] }) => [`/${d.name}`, ...glyphCodepoints(d).map((u) => String.fromCodePoint(u))]
   const wanted = allDefs(p).filter((d) => keysOf(d).some((k) => keys.has(k))).map((d) => d.name), have = new Set(drawnDefs(p).map((d) => d.name))
-  const only = p.kerning.auto ? undefined : new Set(['.notdef', ...wanted]), lacking = new Set(wanted.filter((n) => !have.has(n)))
+  const only = p.kerning.auto && !p.skin ? undefined : new Set(['.notdef', ...wanted]), lacking = new Set(wanted.filter((n) => !have.has(n)))
   const byKey = (gs: Glyph[]) => new Map(gs.flatMap((g) => keysOf(g).map((k) => [k, g] as const)))
   const rows = opts.rows.map((row) => {
     const params = row.params ?? paramsAt(p, row.location ?? {})

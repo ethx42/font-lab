@@ -2,7 +2,7 @@ import type { Glyph } from '../build'
 import { type BuiltMaster, buildForChecks } from '../checks'
 import { withPnum } from '../glyphs'
 import type { Side as SideKind } from '../glyphs/types'
-import { type GlyphEdit, type Project, defaultMaster, defsOf, masterParams } from '../project'
+import { bare, type GlyphEdit, type Project, defaultMaster, defsOf, masterParams } from '../project'
 import { resolve } from '../params'
 import { type ControlSides, SPACING_CALIBRATION, type SpacingCalibration, calibratedTarget } from './calibration'
 import { type Band, OUTLIER_Z, type PerceptFont, UNRELIABLE_NOISE, type ViewingId, type WhiteMeter, fontForMaster, gridFor, measureBody, rasterize, robustZ, whiteMeter } from '../perception'
@@ -276,7 +276,7 @@ export const solveSpacing = (p: Project, opts: SpacingOpts = {}) => {
   const calibration = opts.calibration === undefined ? (SPACING_CALIBRATION[p.library ?? 'sans'] ?? null) : opts.calibration
   const defs = defsOf(p)
   const view = (b: BuiltMaster): BuiltMaster => (opts.figures === 'proportional' ? { ...b, glyphs: withPnum(b.glyphs, defs) } : b)
-  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...p, masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, view(b)), { ...opts, calibration, body }))
+  const build = (edits: Record<string, GlyphEdit>) => buildForChecks({ ...bare(p), masters, glyphEdits: { ...p.glyphEdits, ...edits } }).map((b) => ctxOf(b.master.id, fontForMaster(p, view(b)), { ...opts, calibration, body }))
   const all = build({})
   // masters whose controls show no reliable white don't vote (they still have to clear every pair)
   const voting = all.map((c, i) => (votes(c) ? i : -1)).filter((i) => i >= 0)

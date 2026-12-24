@@ -18,12 +18,12 @@ export const ROLES = {
   'art-director': {
     label: 'Director de arte',
     mission: 'Translate the brief into the family DNA. Read the brief (set it if the goal provides one), study the current renders, then propose master params that express the brief, judged on the control glyphs (n o H O a e). Propose per master; keep weight progression light → bold coherent.',
-    tools: [...READ, 'set_brief', 'propose_params', 'generate_variations'],
+    tools: [...READ, 'set_brief', 'propose_params', 'generate_variations', 'list_skins', 'set_skin'],
   },
   explorer: {
     label: 'Explorador',
     mission: 'Explore the design space around the current direction. Generate variations, compare them visually against the current master and the brief, and propose the one or two strongest directions (adopt via propose_params, explaining what the contact sheet showed).',
-    tools: [...READ, 'generate_variations', 'propose_params'],
+    tools: [...READ, 'generate_variations', 'propose_params', 'list_skins', 'set_skin'],
   },
   drafter: {
     label: 'Dibujante',
@@ -48,7 +48,7 @@ export const ROLES = {
 } satisfies Record<string, { label: string; mission: string; tools: ToolName[] }>
 
 export type Role = keyof typeof ROLES
-const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'set_kerning'])
+const SHAPE_TOOLS = new Set<string>(['propose_params', 'set_skin', 'set_glyph_edit', 'draw_glyph', 'add_glyph', 'complete_alphabet', 'set_kerning'])
 const LOOK_TOOLS = new Set<string>(['render_specimen', 'generate_variations', 'get_outline'])
 const MAX_TURNS = 40
 const MAX_TEXT = 20_000
