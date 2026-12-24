@@ -144,6 +144,9 @@ export const api = {
   deleteProject: (id: string) => req<TrashEntry>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE', json: {} }),
   projectUses: async (id: string) => (await req<{ usedBy: Use[] }>(`/api/projects/${encodeURIComponent(id)}/uses`)).usedBy,
   trash: () => req<TrashEntry[]>('/api/trash'),
+  trashUses: async (entry: string) => (await req<{ usedBy: Use[] }>(`/api/trash/${encodeURIComponent(entry)}/uses`)).usedBy,
+  /** Out of the trash and off the disk: nothing brings it back. */
+  erase: (entry: string) => req<TrashEntry>(`/api/trash/${encodeURIComponent(entry)}`, { method: 'DELETE', json: {} }),
   untrash: (entry: string) => req<Project>(`/api/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST', json: {} }),
   /** Returns the new rev. 409 → ApiError with the server copy in body (when provided). */
   putProject: async (project: Project, message: string) => {

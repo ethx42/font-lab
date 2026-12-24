@@ -143,6 +143,8 @@ export const createStore = (root: string, bus?: Bus) => {
       leaving.delete(id)
     }
   })
+  /** One at a time with the restores: an entry either comes back or goes. */
+  const erase = (entry: string) => withLock(' create', () => trash.erase(entry))
   /** Bring a project back, with a free id when its own is taken. */
   const recover = (entry: string) => withLock(' create', async () => {
     const back = await trash.take(entry, freeId)
@@ -249,7 +251,7 @@ export const createStore = (root: string, bus?: Bus) => {
     return { proposal: resolved, project }
   }))
 
-  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, createItalic, link, companion, trashed: trash.list }
+  return { root, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, erase, createItalic, link, companion, trashed: trash.list }
 }
 
 export type Store = ReturnType<typeof createStore>

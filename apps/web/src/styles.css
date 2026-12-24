@@ -387,6 +387,7 @@ select.field { padding-right: 4px; }
 .join .field { flex: 1; min-width: 160px; }
 .trash-body { padding: var(--s4); display: grid; gap: var(--s3); line-height: 1.5; overflow: auto; }
 .trash-body p, .trash-body ul { margin: 0; }
+.trash-body .seg { justify-self: start; }
 .trash-body .uses { padding: var(--s3); border-radius: 6px; border-left: 3px solid var(--yellow); background: var(--active); }
 .uses ul { margin-top: var(--s2); padding-left: var(--s4); }
 .trash-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
@@ -555,15 +556,22 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .help { width: 560px; padding: var(--s4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s5); }
 .help h4 { grid-column: 1 / -1; margin: var(--s2) 0 0; font-size: 12px; color: var(--text-2); }
 .help .hk { display: flex; justify-content: space-between; gap: var(--s2); align-items: center; }
-.menu { position: absolute; z-index: 40; min-width: 220px; padding: 4px; border-radius: 8px; background: var(--raised); box-shadow: var(--shadow); }
+.menu { position: absolute; z-index: 40; min-width: 220px; max-width: min(420px, 90vw); padding: 4px; border-radius: 8px; background: var(--raised); box-shadow: var(--shadow); }
 .menu button { width: 100%; display: flex; align-items: center; gap: var(--s2); height: 28px; padding: 0 var(--s2); border: 0; border-radius: 4px; background: transparent; text-align: left; }
-.menu button:hover, .menu button[aria-current='true'] { background: var(--active); }
-.menu .grow { flex: 1; }
-.menu-row { display: flex; position: relative; }
-.menu-row .quiet { position: absolute; right: 2px; top: 2px; width: 24px; height: 24px; padding: 0; justify-content: center; color: var(--text-3); background: var(--raised); opacity: 0; }
-.menu-row:hover .quiet, .menu-row .quiet:focus-visible { opacity: 1; }
-.menu-row:hover .code, .menu-row:focus-within .code { visibility: hidden; }
-.menu-row .quiet:hover { color: var(--red); background: var(--raised); }
+.menu button:hover, .menu-row:hover, .menu-row:focus-within { background: var(--active); }
+.menu .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the id gives way before the name does */
+.menu .code { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the whole row lights up, its bin included: what is lit is what a click acts on. The open one wears a tick, never the same light */
+.menu-row { display: flex; align-items: center; border-radius: 4px; }
+.menu-row > button:first-child { flex: 1; min-width: 0; background: none; }
+.menu-row .tick { flex: none; width: 16px; height: 16px; color: var(--cyan); }
+.menu-row .half { flex: none; width: auto; height: 22px; padding: 0 6px; color: var(--text-3); }
+.menu-row .half:hover, .menu-row .half:focus-visible { color: var(--text); background: var(--raised); }
+.menu-row .half[aria-current='true'] { color: var(--cyan); }
+.menu-row .quiet { flex: none; width: 28px; padding: 0; justify-content: center; color: var(--text-3); opacity: 0; }
+.menu-row:hover .quiet, .menu-row:focus-within .quiet { opacity: 1; }
+.menu-row .quiet:hover, .menu-row .quiet:focus-visible { color: var(--red); background: none; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .ctx .p { margin: 0 0 18px; font-size: 16px; line-height: 1.5; color: var(--c-mut); max-width: 44ch; }
 .ctx-card .p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--c-mut); }

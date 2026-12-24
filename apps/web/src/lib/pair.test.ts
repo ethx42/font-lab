@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { fracturaProject, italicOf } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 import type { ProjectSummary } from './api'
-import { mateOf, pairState, titleOf } from './pair'
+import { familiesOf, mateOf, pairState, titleOf } from './pair'
 
 const roman = STARTS.find((s) => s.id === 'romana')!.make('romana', 'Romana'), italic = italicOf(roman)
 const up: ProjectSummary = { id: 'romana', family: 'Romana' }, it: ProjectSummary = { id: 'romana-italica', family: 'Romana', italic: true }
@@ -12,6 +12,15 @@ test('each half finds the other, and the action opens it', () => {
   expect([mateOf(tied, 'romana')?.id, mateOf(tied, 'romana-italica')?.id, mateOf([up, it], 'romana')]).toEqual(['romana-italica', 'romana', null])
   expect([pairState(roman, tied)?.label, pairState(italic, tied)?.label]).toEqual(['Abrir cursiva', 'Abrir redonda'])
   expect(tied.map(titleOf)).toEqual(['Romana', 'Romana cursiva'])
+})
+
+test('the menu gives a family one line, the upright first; halves without each other keep their own', () => {
+  const other: ProjectSummary = { id: 'otra', family: 'Otra' }, ids = (ps: ProjectSummary[]) => familiesOf(ps).map((f) => f.map((p) => p.id).join('+'))
+  expect(ids([tied[1], other, tied[0]])).toEqual(['romana+romana-italica', 'otra'])
+  expect(ids([other, tied[1]])).toEqual(['otra', 'romana-italica'])
+  expect(ids([up, it])).toEqual(['romana', 'romana-italica'])
+  // a folder copied by hand carries the same token: nobody drops off the list
+  expect(ids([...tied, { ...tied[1], id: 'copia' }])).toEqual(['romana+romana-italica', 'copia'])
 })
 
 test('alone, an upright can have an italic and an italic looks for its upright', () => {

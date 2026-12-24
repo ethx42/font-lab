@@ -7,7 +7,8 @@ import { forget, keep, openAnother, settle, syncProjects } from '../lib/persiste
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
 
-type Family = { id: string; family: string }
+/** `both`: asked from the line of a family with its two halves. */
+type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
@@ -67,23 +68,39 @@ export const Sheet = ({ title, wide, onClose, children }: { title: string; wide?
 }
 
 const SHOWN = 5
-const Uses = ({ uses }: { uses: Use[] }) => (
+const Uses = ({ uses, forGood }: { uses: Use[]; forGood?: boolean }) => (
   <div className="uses" role="alert">
-    <p>{uses.length === 1 ? 'Una pieza de otro proyecto usa sus letras y se quedará sin ellas' : `${uses.length} piezas de otros proyectos usan sus letras y se quedarán sin ellas`} mientras esté en la papelera:</p>
+    <p>{uses.length === 1 ? 'Una pieza de otro proyecto usa sus letras y se quedará sin ellas' : `${uses.length} piezas de otros proyectos usan sus letras y se quedarán sin ellas`}{forGood ? ' para siempre' : ' mientras esté en la papelera'}:</p>
     <ul>{uses.slice(0, SHOWN).map((u) => <li key={`${u.project}/${u.name}`}>«{u.name}» <span className="muted">en {u.family}</span></li>)}{uses.length > SHOWN && <li className="muted">y {uses.length - SHOWN} más</li>}</ul>
   </div>
 )
 
+/** Not a project id: those start with a letter or a digit. */
+const BOTH = '*'
+
 const Ask = ({ family }: { family: Family }) => {
   const [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const last = useStore((s) => s.projects.every((p) => p.id === family.id))
-  const mate = useStore((s) => mateOf(s.projects, family.id))
-  useEffect(() => void api.projectUses(family.id).then(setUses, () => setUses('unknown')), [family.id])
+  const projects = useStore((s) => s.projects), [picked, setPicked] = useState(family.both ? BOTH : family.id), [done, setDone] = useState<string[]>([])
+  // as it was when asked: with one half gone the question is still about the same family
+  const [halves] = useState(() => { const mate = mateOf(projects, family.id), own = projects.find((p) => p.id === family.id); return mate && own ? (own.pair!.half === 'italic' ? [mate, own] : [own, mate]) : null })
+  // the open one goes last: what opens in its place is never the half that goes next
+  const here = useStore((s) => s.project.id), going: Family[] = halves ? halves.filter((h) => !done.includes(h.id) && (picked === BOTH || h.id === picked)).map((h) => ({ id: h.id, family: titleOf(h) })).sort((a, b) => +(a.id === here) - +(b.id === here)) : [family]
+  const ids = going.map((g) => g.id).join(' '), last = projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${halves![0].family}, redonda y cursiva` : going[0]?.family ?? family.family
+  useEffect(() => {
+    let on = true
+    const all = ids.split(' ')
+    setUses(null)
+    void Promise.all(all.map(api.projectUses)).then((found) => on && setUses(found.flat().filter((u) => !all.includes(u.project))), () => on && setUses('unknown'))
+    return () => { on = false }
+  }, [ids])
   const run = async (close: () => void) => {
     setBusy(true)
     setError('')
     try {
-      await remove(family)
+      for (const g of going) {
+        if (!(await remove(g))) break
+        setDone((ids) => [...ids, g.id])
+      }
       close()
     } catch (e) {
       setError(failure('No se pudo eliminar', e))
@@ -94,16 +111,21 @@ const Ask = ({ family }: { family: Family }) => {
     <Sheet title="Eliminar tipografía" onClose={() => useTrash.setState({ asking: null })}>
       {(close) => <>
         <div className="trash-body">
-          <p><b>«{family.family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.</p>
+          {halves && (
+            <div className="seg" role="group" aria-label="Qué eliminar">
+              {[{ id: BOTH, label: 'Las dos' }, { id: halves[0].id, label: 'Solo la redonda' }, { id: halves[1].id, label: 'Solo la cursiva' }].map((o) => <button key={o.id} type="button" aria-pressed={picked === o.id} disabled={busy || done.length > 0} onClick={() => setPicked(o.id)}>{o.label}</button>)}
+            </div>
+          )}
+          <p><b>«{named}»</b> {going.length > 1 ? 'pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas' : 'pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla'} cuando quieras.</p>
           {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} />}
-          {mate && <p className="muted">Su {mate.pair!.half === 'italic' ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
+          {halves && going.length === 1 && <p className="muted">Su {going[0].id === halves[0].id ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
           {last && <p className="muted">Es la única que tienes: después podrás empezar otra.</p>}
           {error && <p role="alert" className="fit-error">{error}</p>}
         </div>
         <div className="starts-foot">
           <span className="grow" />
           <button type="button" className="btn" autoFocus onClick={close}>Cancelar</button>
-          <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run(close)}>Eliminar «{family.family}»</button>
+          <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run(close)}>Eliminar «{named}»</button>
         </div>
       </>}
     </Sheet>
@@ -112,20 +134,68 @@ const Ask = ({ family }: { family: Family }) => {
 
 const day = (at: string) => new Date(at).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-const Bin = () => {
-  const entries = useTrash((s) => s.entries), [busy, setBusy] = useState<string | null>(null)
+/** The last question before a typeface is gone: which ones, and what goes with them. */
+const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => {
+  const one = gone.length === 1 ? gone[0] : null, [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), open = useRef(true)
+  useEffect(() => { open.current = true; return () => { open.current = false } }, [])
+  // one id may have been deleted twice: its pieces are told once
+  useEffect(() => void Promise.all([...new Map(gone.map((e) => [e.id, e.entry])).values()].map(api.trashUses)).then((all) => setUses(all.flat()), () => setUses('unknown')), [gone])
+  const run = async () => {
+    setBusy(true)
+    setError('')
+    const failed: string[] = []
+    for (const e of gone) {
+      try {
+        await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) throw x })
+        useTrash.setState((s) => ({ entries: s.entries.filter((x) => x.entry !== e.entry) }))
+      } catch (x) {
+        failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x))
+      }
+    }
+    await loadTrash()
+    if (!open.current) return void (failed.length && toast({ text: failed.join(' '), tone: 'error' }))
+    if (!failed.length) return onDone()
+    setError(failed.join(' '))
+    setBusy(false)
+  }
   return (
-    <Sheet title="Papelera" onClose={() => useTrash.setState({ open: false })}>
-      {() => (
-        <div className="trash-body">
-          {entries.length ? <ul className="trash-list">{entries.map((e) => (
-            <li key={e.entry}>
-              <span className="grow">{titleOf(e)} <span className="muted code">{e.id}</span></span>
-              <span className="muted">{day(e.deletedAt)}</span>
-              <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
-            </li>
-          ))}</ul> : <p className="muted">No hay nada en la papelera.</p>}
-        </div>
+    <>
+      <div className="trash-body">
+        {one ? <p><b>«{titleOf(one)}»</b> se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.</p> : <>
+          <p>Estas {gone.length} tipografías se borran del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.</p>
+          <ul className="trash-list">{gone.map((e) => <li key={e.entry}><b className="grow">{titleOf(e)}</b><span className="muted">{day(e.deletedAt)}</span></li>)}</ul>
+        </>}
+        {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} forGood />}
+        {error && <p role="alert" className="fit-error">{error}</p>}
+      </div>
+      <div className="starts-foot">
+        <span className="grow" />
+        <button type="button" className="btn" autoFocus disabled={busy} onClick={onDone}>Cancelar</button>
+        <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run()}>{one ? `Eliminar «${titleOf(one)}» para siempre` : `Eliminar las ${gone.length} para siempre`}</button>
+      </div>
+    </>
+  )
+}
+
+const Bin = () => {
+  const entries = useTrash((s) => s.entries), [busy, setBusy] = useState<string | null>(null), [gone, setGone] = useState<TrashEntry[] | null>(null)
+  const title = !gone ? 'Papelera' : gone.length === 1 ? 'Eliminar para siempre' : 'Vaciar papelera'
+  return (
+    <Sheet title={title} wide={!gone} onClose={() => useTrash.setState({ open: false })}>
+      {() => gone ? <Erase gone={gone} onDone={() => setGone(null)} /> : (
+        <>
+          <div className="trash-body">
+            {entries.length ? <ul className="trash-list">{entries.map((e) => (
+              <li key={e.entry}>
+                <span className="grow" title={titleOf(e)}>{titleOf(e)} <span className="muted code">{e.id}</span></span>
+                <span className="muted">{day(e.deletedAt)}</span>
+                <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
+                <button type="button" className="btn sm ghost" disabled={busy !== null} aria-label={`Eliminar «${titleOf(e)}» para siempre…`} onClick={() => setGone([e])}>Eliminar para siempre…</button>
+              </li>
+            ))}</ul> : <p className="muted">No hay nada en la papelera.</p>}
+          </div>
+          {entries.length > 1 && <div className="starts-foot"><span className="grow" /><button type="button" className="btn" disabled={busy !== null} onClick={() => setGone(entries)}>Vaciar papelera…</button></div>}
+        </>
       )}
     </Sheet>
   )

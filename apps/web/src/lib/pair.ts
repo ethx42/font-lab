@@ -10,6 +10,14 @@ export const mateOf = (projects: ProjectSummary[], id: string): ProjectSummary |
   return (own && projects.find((p) => p.id !== id && p.pair?.id === own.id && p.pair.half !== own.half)) || null
 }
 
+/** One line per family, where its first half stands: the upright before its italic, and each alone when the other is not here. */
+export const familiesOf = (projects: ProjectSummary[]): ProjectSummary[][] =>
+  projects.flatMap((p, i) => {
+    const mate = mateOf(projects, p.id)
+    if (!mate || mateOf(projects, mate.id) !== p) return [[p]]
+    return projects.indexOf(mate) < i ? [] : [p.pair!.half === 'italic' ? [mate, p] : [p, mate]]
+  })
+
 export type PairState =
   | { kind: 'mate'; mate: ProjectSummary; label: string }
   /** an upright that can have an italic; an italic whose upright is not here */

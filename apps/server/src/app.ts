@@ -146,11 +146,20 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     return c.json(gone)
   })
   /** Pieces of other projects that use its letters: they stay without them if it goes. */
-  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf(c.req.param('id')) }))
+  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf((await store.get(c.req.param('id'))).id) }))
   app.get('/api/trash', async (c) => {
     if (readOnly) throw readOnlyError()
     return c.json(await store.trashed())
   })
+  /** Pieces that would never get its letters back. None when another project has its id now: they draw with that one. */
+  app.get('/api/trash/:entry/uses', async (c) => {
+    if (readOnly) throw readOnlyError()
+    const entry = c.req.param('entry'), gone = (await store.trashed()).find((e) => e.entry === entry)
+    if (!gone) throw notFound(`trash entry "${entry}"`)
+    return c.json({ usedBy: (await store.list()).some((p) => p.id === gone.id) ? [] : await letteringOf(lab).usersOf(gone.id) })
+  })
+  /** Erases one deleted project from the disk. For the designer, like the bin itself. */
+  app.delete('/api/trash/:entry', async (c) => c.json(await store.erase(c.req.param('entry'))))
   app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))

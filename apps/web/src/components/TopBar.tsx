@@ -7,7 +7,7 @@ import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
-import { titleOf } from '../lib/pair'
+import { familiesOf, titleOf } from '../lib/pair'
 import { askDelete, loadTrash, openTrash, useTrash } from './Trash'
 
 const fmtBytes = (b?: number) => (b === undefined ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`)
@@ -38,13 +38,15 @@ const ProjectMenu = () => {
       {open && (
         <div className="menu" role="menu" style={{ top: 32, left: 0 }}>
           {server !== 'online' && <div className="muted" style={{ padding: '6px 8px' }}>Sin servidor: sólo el proyecto local.</div>}
-          {projects.map((p) => (
+          {familiesOf(projects).map(([p, italic]) => (
             <div key={p.id} role="none" className="menu-row">
               <button role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
-                <span className="grow">{titleOf(p)}</span>
-                <span className="muted code">{p.id}</span>
+                <span className="tick">{(p.id === id || italic?.id === id) && <Ic.Check />}</span>
+                <span className="grow" title={titleOf(p)}>{titleOf(p)}</span>
+                {!italic && <span className="muted code">{p.id}</span>}
               </button>
-              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete({ id: p.id, family: titleOf(p) }))}><Ic.Trash /></button>}
+              {italic && [p, italic].map((h) => <button key={h.id} role="menuitem" className="half" aria-current={h.id === id} aria-label={`Abrir «${p.family}», ${h === p ? 'redonda' : 'cursiva'}`} title={h.id} onClick={() => (setOpen(false), void switchProject(h.id))}>{h === p ? 'Redonda' : 'Cursiva'}</button>)}
+              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete({ id: p.id, family: titleOf(p), ...(italic && { both: true }) }))}><Ic.Trash /></button>}
             </div>
           ))}
           {pair?.kind === 'mate' && <><hr /><button role="menuitem" onClick={() => (setOpen(false), goToPair(pair))}><Ic.Slant /> {pair.label}</button></>}
