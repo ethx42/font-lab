@@ -6,6 +6,8 @@ export type OuterLibrary = {
   glyphs: () => GlyphDef[]
   /** the only params it reads */
   reads: (keyof Params)[]
+  /** its italic is the same drawing, slanted */
+  leans?: true
   /** why the font Criadero does not breed it */
   noBreed?: string
 }

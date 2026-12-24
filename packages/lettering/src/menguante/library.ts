@@ -1,7 +1,8 @@
 /** Menguante as a glyph library of the engine: importing this module signs it in. */
-import { type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, newProject, registerLibrary } from '@lab/engine'
+import { type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, TARGET_CODEPOINTS, newProject, registerLibrary } from '@lab/engine'
 import { type Kit, kitOf } from './kit'
 import { FIGURES, type Letter, LOWER, UPPER } from './letters'
+import { LETTERS, SIGNS, accented, plainOf } from './more'
 
 const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
@@ -14,25 +15,44 @@ const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ct
   return { strokes: [], contours: ink, left, right, ...(figure ? { advance: Math.round(CELL(k) * (0.9 + 0.1 * c.p.spacing)), center: true } : { lsb: side(left), rsb: side(right) }) }
 }
 
+/** Every character of Latin Core, by the letter, the sign or the base and marks that draw it. */
+const makeOf = (ch: string): { make: (k: Kit) => Letter; base?: string } | null => {
+  const g = own.get([...own.values()].find((x) => x.unicode === ch.codePointAt(0))?.name ?? ''), plain = MADE.get(g?.name ?? '') ?? LETTERS[ch] ?? SIGNS[ch]
+  if (plain) return { make: plain }
+  const [base, ...marks] = [...ch.normalize('NFD')]
+  if (!marks.length) return null
+  const from = makeOf('\u0307' === marks[0] && base === 'i' ? 'i' : /[\u0328]/.test(marks[0]) ? base : plainOf(base))
+  return from && { make: accented(ch, base, marks, from.make), base }
+}
 const glyphs = (() => {
   let defs: GlyphDef[] | null = null
-  return () => (defs ??= [...own.values()].flatMap((g): GlyphDef[] => {
-    if (g.name === '.notdef') return [g]
-    if (g.category === 'space') return [{ ...g, draw: (c): Drawn => ({ strokes: [], left: 'none', right: 'none', advance: Math.round(kitOf(c).r * 1.15 * c.p.spacing) }) }]
-    const make = MADE.get(g.name)
-    return make && !g.feature ? [{ name: g.name, unicode: g.unicode, category: g.category, kl: g.name, kr: g.name, draw: draw(make, g.name in FIGURES, g.category === 'upper' ? 1.2 : 1) }] : []
-  }))
+  return () => {
+    if (defs) return defs
+    const byCode = new Map([...own.values()].filter((g) => g.unicode !== null && !g.feature).map((g) => [g.unicode!, g]))
+    const codes = [...new Set([...byCode.keys(), ...TARGET_CODEPOINTS['latin-core']])]
+    const nameOf = (u: number) => byCode.get(u)?.name ?? `uni${u.toString(16).toUpperCase().padStart(4, '0')}`
+    return (defs = [own.get('.notdef')!, ...codes.flatMap((u): GlyphDef[] => {
+      const g = byCode.get(u), ch = String.fromCodePoint(u), name = nameOf(u)
+      if (g?.category === 'space') return [{ ...g, draw: (c): Drawn => ({ strokes: [], left: 'none', right: 'none', advance: Math.round(kitOf(c).r * 1.15 * c.p.spacing) }) }]
+      const m = makeOf(ch)
+      if (!m) return []
+      const upper = /\p{Lu}/u.test(ch), base = m.base && nameOf(m.base.codePointAt(0)!), figure = name in FIGURES, kern = base ?? name
+      const own2 = draw(m.make, figure, upper ? 1.2 : 1)
+      return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), kl: kern, kr: 'ďľťĽ'.includes(ch) ? name : kern, draw: own2 }]
+    })])
+  }
 })()
 
 registerLibrary('menguante', {
   glyphs,
   reads: ['xHeight', 'weight', 'spacing', 'slant'],
+  leans: true,
   noBreed: 'El Criadero aún no cría Menguante: mueve su peso y su altura de x.',
 })
 
 const WEIGHTS: [name: string, wght: number][] = [['Thin', 100], ['ExtraLight', 200], ['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold', 600], ['Bold', 700], ['ExtraBold', 800], ['Black', 900]]
 
-/** Regular is the weight of the reference. It grows letter by letter: what is not drawn yet stays out of the font. */
+/** Regular is the weight of the reference. */
 export const newMenguante = (id: string, family: string): Project => {
   const base = newProject(id, family), [, regular] = base.masters
   const master = (mid: string, name: string, wght: number, weight: number) => ({ id: mid, name, location: { wght }, params: { ...regular.params, xHeight: 400, capHeight: 800, ascender: 860, descender: -400, weight, contrast: 0 } })
@@ -43,6 +63,5 @@ export const newMenguante = (id: string, family: string): Project => {
     axes: [{ tag: 'wght', name: 'Weight', min: 100, default: 400, max: 900 }],
     masters: [master('thin', 'Thin', 100, 44), master('regular', 'Regular', 400, 132), master('black', 'Black', 900, 190)],
     instances: WEIGHTS.map(([name, wght]) => ({ name, location: { wght }, weightClass: wght })),
-    blank: { kept: glyphs().map((g) => g.name) },
   }
 }

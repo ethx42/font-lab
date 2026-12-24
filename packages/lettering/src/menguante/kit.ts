@@ -141,3 +141,9 @@ export const shoulder = (kit: Kit, x: number, y0: number, y1: number, cx: number
   const { t } = kit, R = cx - x, wb = R - w
   return shape(quarter(pt(cx, y1), pt(x, y1 - R), 'x'), pt(x, y0), pt(x + w, y0), quarter(pt(x + w, y1 - t - Math.max(wb, R * 0.8)), pt(cx, y1 - t), 'y'))
 }
+export const poly = (...ps: [number, number][]): Contour => shape(...ps.map(([x, y]) => pt(x, y)))
+/** A claw: thin where it starts, `w` thick at its head, both sides cut by the circle. */
+export const wedge = (kit: Kit, x: number, y: number, wide: number, tall: number, w: number): Contour => {
+  const { t } = kit, top = y + tall, head = Math.min(w, wide * 0.8)
+  return shape(quarter(pt(x, y), pt(x + wide, top), 'x', 0.3), quarter(pt(x + wide - head, top), pt(x, y + t), 'y', 0.3))
+}

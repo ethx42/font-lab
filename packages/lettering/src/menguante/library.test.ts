@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test'
-import { bounds, buildWithParams, contourArea, defsOf, paramsAt, signature } from '@lab/engine'
+import { bounds, buildWithParams, contourArea, defsOf, owedChars, paramsAt, signature, italicOf } from '@lab/engine'
 import { newMenguante } from './library'
 
 const p = newMenguante('m', 'M'), at = (wght: number) => new Map(buildWithParams(p, paramsAt(p, { wght })).map((g) => [g.name, g]))
 const drawn = [100, 250, 400, 650, 900].map(at)
 
-test('it draws the letters and the figures, and nothing it does not have', () => {
+test('it draws every character of Latin Core', () => {
   const has = new Set(defsOf(p).map((d) => d.unicode))
   for (const ch of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ') expect([ch, has.has(ch.codePointAt(0)!)]).toEqual([ch, true])
-  expect(has.has('ñ'.codePointAt(0)!)).toBe(false)
+  expect(owedChars(p)).toEqual([])
 })
 
 test('every weight keeps the same points, with solid contours all turning the same way', () => {
   for (const [name, g] of drawn[2]) for (const m of drawn) {
     expect([name, signature(m.get(name)!.contours)]).toEqual([name, signature(g.contours)])
-    for (const c of m.get(name)!.contours) if (name !== '.notdef') expect(contourArea(c), name).toBeGreaterThan(100)
+    for (const c of m.get(name)!.contours) if (name !== '.notdef') expect(contourArea(c), name).toBeGreaterThan(20)
   }
 })
 
@@ -27,4 +27,12 @@ test('Regular keeps the measures of the reference, in x-heights', () => {
 
 test('figures share one cell at every weight', () => {
   for (const m of drawn) expect(new Set(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].map((f) => m.get(f)!.advance)).size).toBe(1)
+})
+
+test('its italic is the same drawing, slanted, with every character', () => {
+  const p = newMenguante('m', 'M'), it = italicOf(p, 'm-it')
+  const it2 = 'project' in it ? (it as { project: typeof p }).project : (it as typeof p)
+  expect(owedChars(it2)).toEqual([])
+  expect(it2.masters.every((m) => m.params.slant! > 0)).toBe(true)
+  expect(it2.masters.map((m) => m.params.weight)).toEqual(p.masters.map((m) => m.params.weight))
 })
