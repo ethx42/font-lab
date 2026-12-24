@@ -2,7 +2,8 @@ import { type Drawing, type Frame, MAX_PATH, type Retouch, contourPoints, drawin
 import { glyphCodepoints } from './glyphs/types'
 import { OWN_NAME } from './own-glyphs'
 import { PARAM_SPECS, type Params } from './params'
-import { DOTLESS, type GlyphEdit, type Project, buildMaster, glyphDefs, masterParams } from './project'
+import { type Skin, isSkin, skinDef } from './skin'
+import { DOTLESS, type GlyphEdit, type Project, bare, buildMaster, glyphDefs, masterParams } from './project'
 
 /** Lowest and highest a value may be. */
 export type Range = readonly [number, number]
@@ -76,6 +77,7 @@ const drawnProblem = (dr: Drawing, masters: string[]): string | null => {
       : off(`the advance on "${id}"`, l.adv, L.advance) ?? (l.slant === undefined ? null : off(`the slant on "${id}"`, l.slant, L.slant)) ?? (l.spacing === undefined ? null : off(`the spacing on "${id}"`, l.spacing, L.spacing))
   })
 }
+const SEED: Range = [0, 2 ** 32 - 1]
 const retouchProblem = ({ sig, moves }: Retouch) =>
   sig.length > L.signature ? 'too many points to retouch' : moves.length > L.moves ? `more than ${L.moves} moved points` : first(moves, ([, , dx, dy]) => off('a moved point', dx, L.coord) ?? off('a moved point', dy, L.coord))
 
@@ -83,7 +85,7 @@ const retouchProblem = ({ sig, moves }: Retouch) =>
 const dotlessProblem = (p: Project, name: string): string | null => {
   const only = new Set([name, ...Object.keys(DOTLESS).filter((n) => DOTLESS[n] === name && !p.glyphEdits[n]?.drawing)])
   if (only.size < 2) return null
-  const built = p.masters.map((m) => new Map(buildMaster(p, m, only).map((g) => [g.name, signature(g.contours)]))), odd = [...built[0].keys()].filter((n) => built.some((b) => b.get(n) !== built[0].get(n)))
+  const built = p.masters.map((m) => new Map(buildMaster(bare(p), m, only).map((g) => [g.name, signature(g.contours)]))), odd = [...built[0].keys()].filter((n) => built.some((b) => b.get(n) !== built[0].get(n)))
   return odd.length && !odd.includes(name) ? `"${odd[0]}", which takes its drawing, comes out with a different structure on some master` : null
 }
 
@@ -98,6 +100,12 @@ export const letterProblem = (p: Project, name: string): string | null => {
     ?? (e.drawing ? dotlessProblem(p, name) : null)
 }
 
+/** Why the project cannot wear this skin. A knob it does not have is let through: nobody reads it. */
+export const skinProblem = ({ id, seed, knobs }: Skin): string | null =>
+  !isSkin(id) ? `skin ${shown(id)} is not in this lab`
+  : !(Number.isInteger(seed) && fits(seed, SEED)) ? `the seed of the skin is ${shown(seed)}, not a whole number from 0 to ${SEED[1]}`
+  : first(Object.entries(knobs), ([k, v]) => { const own = skinDef(id).knobs, s = Object.hasOwn(own, k) && own[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
+
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {
   const masters = first(p.masters, (m) => {
@@ -105,6 +113,8 @@ export const projectProblem = (p: Project): string | null => {
     return adrift ? `master "${m.id}" has no place on the axis ${adrift.tag}` : paramsProblem(p, masterParams(m), `master "${m.id}"`)
   })
   if (masters) return masters
+  const worn = p.skin && skinProblem(p.skin)
+  if (worn) return worn
   const names = Object.keys(p.glyphEdits), chars = names.reduce((n, name) => { const dr = p.glyphEdits[name].drawing; return n + (dr ? pathsOf(dr).reduce((k, d) => k + d.length, 0) : 0) }, 0)
   if (chars > L.chars) return `the drawings add up to more than ${L.chars} characters of path data`
   const letters = first(names, (name) => { const why = letterProblem(p, name); return why && `glyph "${name}": ${why}` })

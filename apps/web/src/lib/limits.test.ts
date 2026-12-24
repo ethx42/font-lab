@@ -96,6 +96,12 @@ test('an own glyph cannot take a character that another letter holds as its seco
   const { alts, name } = [...glyphSet(p).defs.values()].find((d) => d.alts?.length)!
   expect(glyphProblem(p, 'otra', String.fromCodePoint(alts![0]))).toContain(`«${name}»`)
 })
+test('a skin this lab does not have, or with a knob past its end', () => {
+  const wear = (id: string, knobs = {}) => st().edit('Piel', (p) => ({ ...p, skin: { id, seed: 1, knobs } }))
+  expect([wear('nadie'), wear('eco', { anillos: 900 }), wear('eco', { anillos: 3 })]).toEqual([false, false, true])
+  expect(said()).toContain('Esa piel no está')
+  expect(ok()).toBeNull()
+})
 test('a family name the server would not take', () => {
   expect(st().edit('Familia', (p) => ({ ...p, meta: { ...p.meta, family: "L'Alba" } }))).toBe(false)
   expect(st().edit('Familia', (p) => ({ ...p, meta: { ...p.meta, family: 'Ñandú 2' } }))).toBe(true)

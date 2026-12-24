@@ -8,7 +8,7 @@ import { memo, once } from './cache'
 import { mapContour } from './geometry'
 import { examine, strokes, verdict } from './judge'
 import { type ParamSpec, type Params, PARAM_SPECS, paramApplies } from './params'
-import { type GlyphEdit, type NumericParam, type Project, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
+import { type GlyphEdit, type NumericParam, type Project, bare, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
 import { rasterize } from './perception'
 
 type Shift = Partial<Record<NumericParam, number>>
@@ -156,7 +156,7 @@ export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean
   const exam = memo(200, (k) => { const [shift, options, held] = JSON.parse(k), x = examine(fontProject(p, { shift, options, held }), alnum); return { ...x, look: once(() => lookOf(x.regular.glyphs)) } })
 
   const controls = new Set([...CONTROL, 'd', 'p'])
-  const drawn = (params: Params, only: Set<string>) => buildWithParams(p, params, only), plain = once(() => lookOf(drawn(root, controls)))
+  const drawn = (params: Params, only: Set<string>) => buildWithParams(bare(p), params, only), plain = once(() => lookOf(drawn(root, controls)))
   /** How far a param moves for a difference to start to show in this font; 0 when nothing in it reads the param. */
   const stepOf = memo(99, (k) => {
     const s = numeric.find((x) => x.key === k)!, key = k as NumericParam, d = 0.05 * (s.max! - s.min!), cap = widest(s) / REACH.mas

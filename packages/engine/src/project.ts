@@ -1,4 +1,5 @@
 import { type Library, outerLibrary } from './libraries'
+import { type Home, type Skin, isSkin, skinDef, withSkin } from './skin'
 import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
 import { add, bounds, type Pt } from './geometry'
 import { type Params, PARAM_SPECS, DEFAULT_PARAMS, resolve } from './params'
@@ -78,6 +79,8 @@ export type Project = {
   blank?: { kept: string[] }
   /** notices the designer wants as they are, each with how bad it was when they said so (see `accepted.ts`) */
   accepted?: Record<string, number>
+  /** a finish that dresses every letter, whatever draws it */
+  skin?: Skin
   updatedAt: string
 }
 
@@ -234,7 +237,7 @@ const knobsAt = (p: Project, location: Record<string, number>): Params => {
   return out
 }
 
-const applyDeltas = (p: Params, d?: GlyphEdit['paramDeltas']): Params => {
+export const applyDeltas = (p: Params, d?: GlyphEdit['paramDeltas']): Params => {
   if (!d) return p
   const out = { ...p }
   for (const [k, v] of Object.entries(d)) out[k as NumericParam] = (out[k as NumericParam] as number) + (v ?? 0)
@@ -280,24 +283,57 @@ const dotless = (dr: GlyphDef, on: (m: Master) => GlyphDef, p: Project): GlyphDe
   return { ...dr, draw: (x) => { const y = dr.draw(x); return { ...y, strokes: y.strokes.filter((_, i) => body[i]), contours: y.contours?.filter((_, i) => body[n + i]) } } }
 }
 
-/** The def as this project draws it: the library's, nudged, retouched or redrawn by the designer; accents follow their base. */
-export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef => {
+/** The project without its skin: what is edited, measured, kerned and kept as geometry. */
+export const bare = (p: Project): Project => {
+  if (!p.skin) return p
+  const { skin: _, ...rest } = p
+  return rest
+}
+/** Whether its weights cannot interpolate, because the skin draws each one its own way: the release has one font per master. */
+export const isStatic = (p: Project) => !!p.skin && isSkin(p.skin.id) && !!skinDef(p.skin.id).static
+
+/** The library's def, nudged, retouched or redrawn by the designer; accents follow their base. `live` keeps skeletons as strokes for the skin. */
+const bareDef = (p: Project, def: GlyphDef, mix: Mix, live = false): GlyphDef => {
   const own = p.glyphEdits[def.name], e = own ?? p.glyphEdits[def.base ?? '']
   const knobs = withNudges(def, e?.nudges), from = drawnFrom(p, def.name)
   const redrawn = (d: GlyphDef, name: string) => {
     const as = (x: Mix) => withDrawing(d, p.glyphEdits[name].drawing, x, defaultMaster(p).id)
     return name === d.name ? as(mix) : dotless(as(mix), (m) => as({ [m.id]: 1 }), p)
   }
-  if (from) return withRetouch(redrawn(knobs, from), own?.retouch)
+  if (from) return withRetouch(redrawn(knobs, from), own?.retouch, live)
   const base = def.base ? p.glyphEdits[def.base] : undefined, baseFrom = def.base ? drawnFrom(p, def.base) : null
   // a stylistic alternate or a swash is another design: the letter redrawn leaves it alone
   const alternate = !p.blank && /\.(ss\d\d|swsh)$/.test(def.name)
   const plain = !alternate && (base?.retouch || baseFrom) ? glyphDefs(p.charset, p.library).find((d) => d.name === def.base) : undefined
-  if (!plain) return withRetouch(knobs, own?.retouch)
-  const stem = withNudges(plain, base?.nudges), over = withRetouch(baseFrom ? redrawn(stem, baseFrom) : stem, base?.retouch)
+  if (!plain) return withRetouch(knobs, own?.retouch, live)
+  const stem = withNudges(plain, base?.nudges), over = withRetouch(baseFrom ? redrawn(stem, baseFrom) : stem, base?.retouch, live)
   // a proportional figure is its base's drawing with its own sides
   const sides = (c: Parameters<GlyphDef['draw']>[0]) => { const d = over.draw(c), k = def.draw(c); return { strokes: d.strokes, contours: d.contours, left: k.left, right: k.right, lsb: k.lsb, rsb: k.rsb } }
-  return withRetouch(def.feature ? { ...def, draw: sides } : overBase(knobs, withNudges(plain, e?.nudges), over), own?.retouch)
+  return withRetouch(def.feature ? { ...def, draw: sides } : overBase(knobs, withNudges(plain, e?.nudges), over, live), own?.retouch, live)
+}
+
+const deltasOf = (p: Project, name: string, base?: string) => (p.glyphEdits[name] ?? p.glyphEdits[base ?? ''])?.paramDeltas
+
+/** Whether a skin that grows from skeletons has one to grow from in this letter; without it, it dresses the outline, retouches included. */
+export const hasSkeleton = (p: Project, name: string) => {
+  const def = defsOf(p).find((d) => d.name === name), m = defaultMaster(p)
+  return !!def && bareDef(bare(p), def, { [m.id]: 1 }, true).draw(resolve(masterParams(m))).strokes.length > 0
+}
+/** Letters whose point retouches do not show under this skin: it grows from their skeleton. */
+export const hiddenRetouches = (p: Project, id: string) =>
+  skinDef(id).on === 'strokes' ? Object.entries(p.glyphEdits).filter(([n, e]) => e.retouch?.moves.length && hasSkeleton(p, n)).map(([n]) => n) : []
+/** Whether this skin would take the variable font away. */
+export const splitsWeights = (p: Project, id: string) => !!skinDef(id).static && p.masters.length > 1 && p.axes.length > 0
+
+/** The def as this project draws it: the designer's letter and, last, the skin. */
+export const projectDef = (p: Project, def: GlyphDef, mix: Mix = {}): GlyphDef => {
+  if (!p.skin || def.category === 'space' || def.name === '.notdef') return bareDef(p, def, mix)
+  const live = skinDef(p.skin.id).on === 'strokes', dm = defaultMaster(p)
+  let home: Home | undefined
+  return withSkin(bareDef(p, def, mix, live), p.skin, () => {
+    const ctx = home?.ctx ?? resolve(applyDeltas(masterParams(dm), deltasOf(p, def.name, def.base)))
+    return (home ??= { drawn: bareDef(p, def, { [dm.id]: 1 }, live).draw(ctx), ctx })
+  }, () => bareDef(p, def, mix))
 }
 
 /** Build every glyph of the project for one set of master params. */
@@ -324,7 +360,9 @@ export const sortPairs = (ks: KernPair[]) => [...ks].sort((a, b) => pairRank(a) 
 export const kernFor = (p: Project, glyphs: Glyph[], params: Params): KernPair[] => {
   const defs = defsOf(p)
   const groups = kernGroups(defs)
-  const auto = p.kerning.auto ? autoKern(glyphs, defs, params, p.kerning.strength) : []
+  // ornaments do not kern: the pairs are those of the letters under the skin
+  const own = p.masters.find((m) => m.params === params), body = p.skin && p.kerning.auto ? buildWithParams(bare(p), own ? paramsOf(p, own) : params) : glyphs
+  const auto = p.kerning.auto ? autoKern(body, defs, params, p.kerning.strength) : []
   const map = new Map(auto.map((k) => [`${k.left} ${k.right}`, k]))
   const classOf = new Map(Object.entries(groups).flatMap(([cls, gs]) => gs.map((g) => [`${cls.slice(0, 2)}:${g}`, `@${cls}`] as const)))
   const names = new Set(defs.map((d) => d.name))
@@ -357,9 +395,9 @@ const glyphOrder = (glyphs: Glyph[]) => {
 /** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
 export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
 
-/** Full production IR: every master, kerning per master over a shared pair set. */
-export const projectToIR = (p: Project): FontIR => {
-  const built = p.masters.map((m) => ({ m, glyphs: buildMaster(p, m) }))
+/** Full production IR: every master, kerning per master over a shared pair set. `drawn`: the masters, when somebody already drew them. */
+export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
+  const built = p.masters.map((m, i) => ({ m, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
   const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
@@ -385,7 +423,7 @@ export const projectToIR = (p: Project): FontIR => {
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
     features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params), has) : '', p.library === 'fractura' ? fracturaFea(has) : '', p.library === 'organic' ? organicFea(has) : '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
-    axes: p.axes,
+    axes: isStatic(p) ? [] : p.axes,
     instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {
       const idx = built.findIndex((b) => b.m.id === m.id)

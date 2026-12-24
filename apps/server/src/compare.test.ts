@@ -47,6 +47,12 @@ test('a proposal that changes nothing to see says so, and one that breaks a chec
   expect(body.data.checks.added.map((c: { id: string }) => c.id)).toContain('metrics.ascender')
 }, SLOW)
 
+test('a proposal that only puts a skin on says that the skin is not judged', async () => {
+  const { body } = await tool('run_checks', { proposalId: await propose({ skin: { id: 'facetas', seed: 1, knobs: {} } }) })
+  expect(body.data.worse).toEqual([])
+  expect(body.text).toContain('The skin is not judged')
+}, SLOW)
+
 test('without a proposal it is the list it was, and what the designer accepted is marked', async () => {
   const before = (await tool('run_checks', {})).body.data
   expect(Array.isArray(before)).toBe(true)

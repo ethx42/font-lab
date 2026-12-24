@@ -1,6 +1,6 @@
 /**
  * The judge: what a change makes better and what it makes worse, letter by letter. It compares two states of one font and never gives
- * a mark; what was already wrong before the change is not reported. `verdict` answers for the Criadero (may this child live?) and
+ * a mark; what was already wrong before the change is not reported. A skin is set aside: what is read is the letter that wears it. `verdict` answers for the Criadero (may this child live?) and
  * `judge` for people and agents (what did this change do?), from the same exam and the same limits.
  */
 import type { Glyph } from './build'
@@ -8,7 +8,7 @@ import { memo, once } from './cache'
 import { type BuiltMaster, type Check, checkCompatibility, checkGeometry, checkMetrics, checkSpacing } from './checks'
 import { mapContour } from './geometry'
 import { DOCUMENTED_PAIRS, type PerceptFont, counters, heaviestMaster, letterKey, ncc, outlineHash, perceptFont, rasterize, silhouette } from './perception'
-import { DOTLESS, type Master, type Project, buildMaster, defaultMaster, defsOf, glyphDefs } from './project'
+import { DOTLESS, type Master, type Project, bare, buildMaster, defaultMaster, defsOf, glyphDefs } from './project'
 
 /** Thickness of the first stroke met from the left, low in the letter, and of the first met from above, at its middle (units). */
 export const strokes = (g: Glyph): [number, number] => {
@@ -59,7 +59,7 @@ type Holes = { v: number; area: number; inked: number }
 const meanOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1)
 
 /** One font measured on the letters and figures of every master. */
-export const examine = (p: Project, names: Set<string>, draw = (master: Master) => buildMaster(p, master, names)) => {
+export const examine = (p: Project, names: Set<string>, draw = (master: Master) => buildMaster(bare(p), master, names)) => {
   let failed = ''
   const built: BuiltMaster[] = p.masters.map((master) => {
     try {
@@ -212,7 +212,8 @@ const drawFrom = (p: Project, names: Set<string>, like: Reading) => {
 }
 /** One state of a font, measured as far as it was asked. Keep it to compare the next change against the same state. `like`: another
  * state of the same font, whose unchanged letters are not drawn again. */
-export const readFont = (p: Project, like?: Reading): Reading => {
+export const readFont = (dressed: Project, like?: Reading): Reading => {
+  const p = bare(dressed)
   // the file has to hold for what the designer touched too, letter or not
   const letters = alnumOf(p), names = new Set([...letters, ...Object.keys(p.glyphEdits)]), exam = examine(p, names, like && drawFrom(p, names, like)), at = memo(20, (id) => { const b = exam.built.find((x) => x.master.id === id); return b ? view(p, { ...b, glyphs: b.glyphs.filter((g) => letters.has(g.name)) }) : null })
   const regular = defaultMaster(p), heavy = heaviestMaster(p)

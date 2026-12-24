@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
 import { useJob, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
 import { leftOut } from '../lib/leftout'
+import { filesOf } from '../lib/skin'
 import * as Ic from '../components/Icons'
 import { goToPair, usePair } from '../components/Italic'
 import { Review } from '../components/Review'
@@ -123,7 +124,7 @@ export default function Release() {
   }, [online])
   const otsFail = qa.result?.ots.filter((o) => !o.pass) ?? []
   const fails = (qa.result?.fontbakery ?? []).reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0) + (g.counts?.ERROR ?? 0), 0)
-  const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined
+  const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined, project = useStore((s) => s.project), fixed = filesOf(project, mate)
   const stale = (job: { rev?: number; status: string; result?: { companion?: { id: string; rev: number } } }) =>
     job.status === 'done' && (job.rev !== rev || dirty || job.result?.companion?.id !== mate?.id || job.result?.companion?.rev !== mate?.rev)
   return (
@@ -169,7 +170,8 @@ export default function Release() {
               <button className="btn primary" disabled={!online || rel.status === 'running'} onClick={() => void runRelease()}><Ic.Download /> {rel.status === 'done' ? 'Regenerar' : 'Generar release'}</button>
             </div>
             <div className="card-b">
-              {rel.status === 'idle' && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
+              {fixed && <p className="muted" style={{ margin: rel.result ? '0 0 8px' : 0 }}>{fixed}</p>}
+              {rel.status === 'idle' && !fixed && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
               {rel.status === 'running' && <Skeleton rows={5} />}
               {rel.status === 'error' && <p style={{ color: 'var(--red)', margin: 0 }}>{rel.error}</p>}
               {rel.result && rel.status !== 'running' && (

@@ -17,6 +17,9 @@ export type IRMaster = {
   kerning?: [string, string, number][]
 }
 
+/** One more source of the variable font, for the letters and pairs that need it. The static fonts and the designer never see it. */
+export type IRSupport = { location: Record<string, number>; glyphs: Record<string, IRGlyph>; kerning: [string, string, number][] }
+
 export type FontIR = {
   family: string
   version: string
@@ -32,6 +35,7 @@ export type FontIR = {
   glyphOrder: string[]
   cmap: Record<string, string>
   masters: IRMaster[]
+  supports?: IRSupport[]
   axes?: { tag: string; name: string; min: number; default: number; max: number }[]
   instances?: { name: string; location: Record<string, number> }[]
   kernClasses?: Record<string, string[]>

@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react'
-import { canAccept, type Check, type Finding, type Project } from '@lab/engine'
+import { bare, canAccept, type Check, type Finding, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { fontAt, glyphDef } from '../lib/engine'
 import { type Answer, pinReference, retry, sayReference, sort, speaksOf, unpinReference, useFindings, useJudge, useJudged, useMarked, wantIt, watchIt } from '../lib/judge'
@@ -18,8 +18,8 @@ export const Letters = memo(function Letters({ f, project, scope, here, size = 3
   // of many at once, the pair this letter is in, or the clearest
   const letters = f.each ? (f.each.find((x) => !!hereCh && x.letters.includes(hereCh)) ?? f.each[0]).letters : f.letters
   if (!letters?.length || !m) return null
-  // kerned as the judge sees it: by hand only
-  const font = fontAt(`${scope}-${f.id.replace(/\W/g, '_')}-${m.id}`, { ...project, kerning: { ...project.kerning, auto: false } }, m.location)
+  // as the judge sees them: without the skin, and kerned by hand only
+  const font = fontAt(`${scope}-${f.id.replace(/\W/g, '_')}-${m.id}`, { ...bare(project), kerning: { ...project.kerning, auto: false } }, m.location)
   return (
     <span className="pair">
       <span className="pair-big">

@@ -277,6 +277,32 @@ const impl: Impl = {
 
   set_meta: (ctx, { meta, title, rationale }) => commit(ctx, title ?? `Meta: ${describeChange(meta)}`, rationale, { meta }),
 
+  list_skins: async ({ lab, projectId }) => {
+    const p = await lab.store.get(projectId), data = { worn: p.skin ?? null, skins: engine.skinList().map((s) => ({ ...s, caution: engine.skinDef(s.id).caution?.(p) })) }
+    return { text: compact(data), data }
+  },
+
+  set_skin: async (ctx, { id, seed, knobs = {}, title, rationale }) => {
+    const p = await ctx.lab.store.get(ctx.projectId), def = engine.skinList().find((s) => s.id === id)
+    if (id === null && !p.skin) throw badRequest('the project wears no skin: there is nothing to take off')
+    if (id === null) return commit(ctx, title ?? 'Quitar la piel', rationale, { skin: null })
+    if (!def) throw badRequest(`unknown skin "${id}" (have: ${engine.skinList().map((s) => s.id).join(', ')})`)
+    const strange = Object.keys(knobs).filter((k) => !Object.hasOwn(def.knobs, k))
+    if (strange.length) throw badRequest(`"${id}" has no knob ${strange.join(', ')} (have: ${Object.keys(def.knobs).join(', ')})`)
+    const retune = p.skin?.id === id, asked = Object.keys(knobs), full = engine.fullSkin({ id, seed: 0, knobs }).knobs
+    if (retune && seed === undefined && !asked.length) throw badRequest(`the project already wears "${id}": pass a seed or knobs to retune it`)
+    const skin = { id, ...(seed !== undefined && { seed }), knobs: Object.fromEntries(asked.map((k) => [k, full[k]])), ...(retune && { retune }) }
+    const res = await commit(ctx, title ?? `Piel: ${def.label}${retune ? ` (${describeChange({ ...(seed !== undefined && { seed }), ...knobs })})` : ''}`, rationale, { skin })
+    const hidden = engine.hiddenRetouches(p, id)
+    const notes = [
+      ...asked.filter((k) => knobs[k] !== full[k]).map((k) => `${k} was ${knobs[k]}: it stays at ${full[k]} (${def.knobs[k].min} to ${def.knobs[k].max}, step ${def.knobs[k].step}).`),
+      engine.skinDef(id).caution?.(p) ?? '',
+      engine.splitsWeights(p, id) ? `"${id}" is static: the release makes one font per master (${p.masters.map((m) => m.name).join(', ')}) and no variable font.` : '',
+      hidden.length ? `"${id}" grows from the skeleton: the point retouches of ${hidden.join(', ')} do not show under it.` : '',
+    ].filter(Boolean)
+    return notes.length ? { ...res, text: [res.text, ...notes].join('\n') } : res
+  },
+
   set_features: (ctx, { extra, title, rationale }) => commit(ctx, title ?? 'OpenType features', rationale, { features: { extra } }),
 
   render_specimen: async ({ lab, projectId }, input) => {
@@ -296,8 +322,9 @@ const impl: Impl = {
       const checks = { added: added.filter((c) => !wanted.includes(c)).map((c) => (c.glyphs ? { ...c, glyphs: engine.openLetters(p, c)! } : c)), settled }, kept = findings.filter((f) => engine.isAccepted(p, f))
       const worse = findings.filter((f) => f.change === 'worse' && !kept.includes(f)), better = findings.filter((f) => f.change === 'better')
       const list = (title: string, xs: string[]) => (xs.length ? [`${title}:`, ...xs.map((x) => `- ${x}`)] : []), say = (c: engine.Check) => `[${c.severity}] ${c.title}: ${c.glyphs?.length ? c.glyphs.join(' ') : c.detail}`
+      const skinned = JSON.stringify(p.skin) !== JSON.stringify(after.skin) ? ['The skin is not judged: letters are compared without it. Look at it with render_specimen.'] : []
       const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', [...kept.map((f) => f.text), ...wanted.map(say)]), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say))]
-      return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.'])].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, acceptedChecks: wanted, checks } }
+      return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.']), ...skinned].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, acceptedChecks: wanted, checks } }
     } catch (e) {
       return { text: `Lab checks could not run, so nothing is known about this ${after ? 'proposal' : 'font'}: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
     }

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
-import type { StrokeEnd } from '@lab/engine'
+import { isSkin, skinDef, type StrokeEnd } from '@lab/engine'
 import { useStore } from '../../lib/store'
-import { MOD, useFont } from '../../lib/hooks'
+import { MOD, useBareFont, useViewProject } from '../../lib/hooks'
 import { glyphDef, glyphSet } from '../../lib/engine'
 import { isEnd, nodesIn, segsIn } from '../../lib/draw'
 import { gradeOf, pathsOf } from '../../lib/letter'
@@ -12,7 +12,7 @@ import * as Ic from '../../components/Icons'
 const ICON: Record<Tool, () => React.JSX.Element> = { mover: Ic.Cursor, pluma: Ic.Pen, trazo: Ic.Stroke, rect: Ic.Rect, elipse: Ic.Ellipse, boceto: Ic.Image }
 
 export const Toolbar = () => {
-  const tool = useDraw((s) => s.tool), sketch = useSketch((s) => s.sketch), font = useFont('cur'), name = useStore((s) => s.glyph), file = useRef<HTMLInputElement>(null)
+  const tool = useDraw((s) => s.tool), sketch = useSketch((s) => s.sketch), font = useBareFont('cur'), name = useStore((s) => s.glyph), file = useRef<HTMLInputElement>(null)
   const adv = (font.glyph(name) ?? font.guide(name))?.advance ?? 600
   return (
     <div className="float tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical">
@@ -44,7 +44,7 @@ const Thickness = ({ value }: { value: number }) => {
 /** One line over the canvas: what the tool does, or what can be done with the points in hand. */
 export const ContextBar = () => {
   const { tool, sel, draft, fresh, loose } = useDraw(), sketch = useSketch((s) => s.sketch)
-  const name = useStore((s) => s.glyph), project = useStore((s) => s.project), font = useFont('cur')
+  const name = useStore((s) => s.glyph), project = useStore((s) => s.project), font = useBareFont('cur')
   const grade = gradeOf(project.glyphEdits[name]), here = font.has(name), def = glyphDef(name, project)
   const paths = useMemo(() => (fresh || !sel.size ? [] : pathsOf(font.project, font.params, name)), [fresh, sel, font, name])
   const nodes = nodesIn(paths, sel), segs = segsIn(paths, sel), smooth = nodes.length > 0 && isSmoothSel(paths), corner = nodes.every(([pi, n]) => !isSmoothSel(paths, [[pi, n]])), kinds = new Set(segs.map(([pi, si]) => paths[pi].segs[si].kind))
@@ -101,7 +101,7 @@ export const ContextBar = () => {
 }
 
 export const Hud = ({ s, zoom, fit, filled, setFilled, bones, setBones }: { s: number; zoom: (f: number) => void; fit: () => void; filled: boolean; setFilled: (on: boolean) => void; bones: boolean; setBones: (on: boolean) => void }) => {
-  const knobs = useDraw((x) => x.knobs), weights = useDraw((x) => x.weights), touching = useDraw((x) => x.touching)
+  const knobs = useDraw((x) => x.knobs), weights = useDraw((x) => x.weights), skin = useDraw((x) => x.skin), wears = useViewProject().skin, touching = useDraw((x) => x.touching)
   const name = useStore((x) => x.glyph), edit = useStore((x) => x.project.glyphEdits[x.glyph]), many = useStore((x) => x.project.masters.length > 1), solid = useStore((x) => !!glyphDef(x.glyph, x.project)?.base || !glyphSet(x.project).has.has(x.glyph)), grade = gradeOf(edit), moved = edit?.nudges?.length ?? 0
   return (
     <div className="float hud">
@@ -115,6 +115,7 @@ export const Hud = ({ s, zoom, fit, filled, setFilled, bones, setBones }: { s: n
         ? <button className="btn sm ghost" aria-pressed={bones && !solid} disabled={solid} onClick={() => setBones(!bones)} title="El esqueleto de las perillas: sus nodos también se arrastran">Esqueleto</button>
         : <button className="btn sm ghost" aria-pressed={knobs} onClick={() => useDraw.setState({ knobs: !knobs })} title="Ver detrás la letra que darían las perillas">Guía</button>}
       {many && <button className="btn sm ghost" aria-pressed={weights} onClick={() => useDraw.setState({ weights: !weights })} title="Ver detrás los otros pesos maestros">Otros pesos</button>}
+      {wears && isSkin(wears.id) && <button className="btn sm ghost" aria-pressed={skin} onClick={() => useDraw.setState({ skin: !skin })} title={`Ver la letra con la piel ${skinDef(wears.id).label}, como sale en la fuente. Lo que se edita es siempre la letra sin piel`}>Piel</button>}
       {!!moved && grade === 'perillas' && (
         <>
           <span className="sep" />

@@ -1,4 +1,5 @@
 import { outerLibrary } from './libraries'
+import { skinDef } from './skin'
 import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
 import { type GlyphDef, glyphCodepoints } from './glyphs/types'
@@ -6,7 +7,8 @@ import { kernGroups, type KernPair } from './kerning'
 import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
 import { OWN_NAME } from './own-glyphs'
-import { type Master, type Project, allDefs, buildMaster, defaultMaster, defsOf, glyphDefs, kernFor } from './project'
+import { type Strayed, supportsOf } from './supports'
+import { type Master, type Project, allDefs, bare, buildMaster, defaultMaster, defsOf, glyphDefs, isStatic, kernFor } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -92,7 +94,7 @@ export const checkMetrics = (p: Project, built: BuiltMaster[]): Check[] => {
   const yMin = (gs: Glyph[]) => Math.min(dm.params.descender, ...inked(gs).map((g) => g.yMin))
   const winAsc = Math.round(yMax(def.glyphs)), winDesc = Math.round(-yMin(def.glyphs))
   const clipped = [...new Set(built.flatMap((b) => inked(b.glyphs).filter((g) => g.yMax > winAsc + 0.5 || g.yMin < -winDesc - 0.5).map((g) => g.name)))]
-  if (clipped.length)
+  if (clipped.length && !isStatic(p))
     out.push({ id: 'metrics.clip', severity: 'warn', title: 'Riesgo de recorte en la variable', detail: `Glifos de otros masters exceden win/hhea del master por defecto (${winAsc}/${-winDesc}): ${list(clipped)}`, glyphs: clipped, fix: 'Baja acentos/ascendentes en el master extremo o sube el ascendente.' })
   const lh = (winAsc + winDesc) / 1000
   const tall = inked(def.glyphs).filter((g) => g.yMax > dm.params.ascender + 0.5 || g.yMin < dm.params.descender - 0.5).map((g) => g.name)
@@ -117,6 +119,27 @@ export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
   if (bad.length)
     out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.' })
   return out
+}
+
+/** Whether the variable font gives back what the engine draws between masters, once it has its supports. */
+export const checkPath = (p: Project, built: BuiltMaster[]): Check[] => {
+  if (p.axes.length === 0 || p.masters.length < 2) return []
+  // masters that do not blend have their own check
+  if (checkCompatibility(built).length) return []
+  // the drawings at hand serve when they are the whole font; of a part of it, only those letters are looked at
+  const names = built[0].glyphs.map((g) => g.name).join(' '), whole = built.length === p.masters.length && defsOf(p).map((d) => d.name).join(' ') === names && built.every((b, i) => b.master === p.masters[i] && b.glyphs.length === built[0].glyphs.length)
+  const { strayed, known } = whole ? supportsOf(p, undefined, built.map((b) => b.glyphs)) : supportsOf(p, new Set(names.split(' ')))
+  if (!known) return [{ id: 'compat.path', severity: 'warn', title: 'La variable no se ha comparado con la pantalla', detail: `Con ${p.axes.length} ejes${p.axes.length > 2 ? '' : ' y sin un master en cada esquina'} no se comprueba si los pesos intermedios salen como aquí, y pueden apartarse mucho.`, fix: 'Compara a mano los pesos intermedios en el archivo exportado.' }]
+  if (!strayed.length) return []
+  const letters = [...new Set(strayed.filter((s) => s.kind === 'glyph').map((s) => s.name))], pairs = strayed.filter((s) => s.kind === 'kern').map((s) => s.name.replaceAll(/@K[LR]_/g, ''))
+  const what = [letters.length ? `${letters.length} ${letters.length === 1 ? 'letra' : 'letras'}` : '', pairs.length ? `${pairs.length} ${pairs.length === 1 ? 'par' : 'pares'} de kerning` : ''].filter(Boolean).join(' y ')
+  const worst = strayed.reduce((a, b) => (b.by > a.by ? b : a)), where = p.axes.map((a) => `${a.name} ${worst.at[a.tag]}`).join(', ')
+  const why = (w: Strayed['why']) => strayed.some((s) => s.why === w)
+  return [{
+    id: 'compat.path', severity: 'warn', title: `Entre masters, ${what} no ${strayed.length === 1 ? 'sale' : 'salen'} en la variable como en pantalla`,
+    detail: `${list([...letters, ...pairs])}. Lo que más se aparta: ${worst.name}, ${Number.isFinite(worst.by) ? `${Math.round(worst.by)} unidades` : 'cambia de estructura'} en ${where}.${why('room') ? ' Corregir todo haría el archivo demasiado grande.' : ''} Los estilos estáticos no cambian.`,
+    ...(letters.length && { glyphs: letters }), fix: 'Míralo en los pesos intermedios del archivo exportado; un master más en esa zona lo fija.',
+  }]
 }
 
 const finite = (c: Contour) => c.every((s) => [s.p0, s.p1, ...(s.kind === 'C' ? [s.c1, s.c2] : [])].every((q) => Number.isFinite(q.x) && Number.isFinite(q.y)))
@@ -281,20 +304,34 @@ export const buildForChecks = (p: Project): BuiltMaster[] =>
     return { master: m, glyphs, kern: kernFor(p, glyphs, m.params) }
   })
 
+/** What a skin changes in the file, said once: its weights are not incompatible by mistake. */
+const checkSkin = (p: Project, built: BuiltMaster[]): Check[] => {
+  const left = new Map(built.flatMap((b) => b.glyphs.flatMap((g) => (g.undressed ? [[g.name, g.undressed] as const] : [])))), names = [...left.keys()]
+  const bald: Check[] = names.length ? [{ id: 'skin.undressed', severity: 'warn', title: `Letras sin piel: ${names.length}`, detail: `${list(names)}: ${[...new Set(left.values())].join('; ')}. Salen como están dibujadas.`, glyphs: names, fix: 'Simplifica su dibujo o baja las perillas de la piel.' }] : []
+  const fixed: Check[] = isStatic(p) && p.masters.length > 1
+    ? [{ id: 'skin.static', severity: 'info', title: `Piel ${skinDef(p.skin!.id).label}: una fuente por peso`, detail: `Dibuja cada peso a su manera, así que la fuente sale en ${p.masters.map((m) => m.name).join(', ')}, sin eje variable. Los pesos intermedios se ven aquí pero no salen en los archivos.` }]
+    : []
+  return [...bald, ...fixed]
+}
+
 const ORDER: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
 
 /** Instant lab QA (no Python): coverage, metrics, compatibility, geometry, drawings, spacing, kerning, legibility. An experimental typeface owes nobody a full set nor easy reading; its file is checked the same. */
-export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] =>
-  [
+export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p)): Check[] => {
+  // under a skin, reading and drawing are judged on the letter that wears it
+  const body = p.skin ? buildForChecks(bare(p)) : built
+  return [
+    ...checkSkin(p, built),
     ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
-    ...checkCompatibility(built),
+    ...(isStatic(p) ? [] : [...checkCompatibility(built), ...checkPath(p, built)]),
     ...checkGeometry(built),
-    ...checkDrawings(p, built),
+    ...checkDrawings(p, body),
     ...checkSpacing(built),
     ...checkKerning(p, built, defs),
-    ...(p.brief.intent === 'experimental' ? [] : checkLegibility(p, built)),
+    ...(p.brief.intent === 'experimental' ? [] : checkLegibility(p, body)),
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
+}
 
 /** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {

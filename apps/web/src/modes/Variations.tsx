@@ -1,7 +1,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { outerLibrary, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
-import { fontAt } from '../lib/engine'
+import { useFontAt } from '../lib/hooks'
 import { COUNT, GROUPS, SHAPE, breed, changes, dv, knobsOf, lerpProject, mutate, type Group } from '../lib/variations'
 import { fmtVal } from '../lib/proposals'
 import { FontDefs, TextLine } from '../components/EngineText'
@@ -15,7 +15,7 @@ const SAMPLE = 'Hamburgefonstiv'
 
 const Cell = memo(function Cell({ id, p, base, text, size, n, onClick, current, caption }: { id: string; p: Project; base: Project; text: string; size: number; n?: number; onClick: () => void; current?: boolean; caption?: string }) {
   const loc = useStore((s) => s.location)
-  const font = useMemo(() => fontAt(id, p, loc), [id, p, loc])
+  const font = useFontAt(id, p, loc)
   const top = current || caption ? [] : changes(base, p).slice(0, 4)
   return (
     <button className={`vcell${current ? ' current' : ''}`} aria-pressed={!!n} onClick={onClick}>

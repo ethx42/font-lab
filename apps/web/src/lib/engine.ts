@@ -1,7 +1,7 @@
 import '@lab/lettering/src/libraries'
 import {
   GLYPHS, PARAM_SPECS, NUMERIC_PARAMS, resolve, buildGlyph, projectDef, allDefs, isIn, kernFor, paramsAt, contoursToSvgPath,
-  sideBearing, contoursOf, bounds, skewX, glyphCodepoints,
+  sideBearing, contoursOf, bounds, skewX, glyphCodepoints, bare, defaultMaster, fullSkin, isSkin, isStatic,
   type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke, type Box, type Drawn,
 } from '@lab/engine'
 
@@ -38,6 +38,12 @@ const once = <K extends object, V>(f: (k: K) => V) => {
     return v
   }
 }
+
+/** The project without its skin, one object per project: what the editor draws on, and what kerns. The same project when it wears none. */
+export const bareOf = once(bare)
+/** Which skin, and what its decisions lean on: one that keeps its structure takes them on the default weight. */
+const skinKey = once((p: Project) => (p.skin ? JSON.stringify([fullSkin(p.skin), isStatic(p) ? 0 : paramsKey(defaultMaster(p).params)]) : ''))
+const dresses = (p: Project, def: GlyphDef) => !!p.skin && def.category !== 'space' && def.name !== '.notdef'
 
 /** What an edit changes in the drawing, as a short key (its note does not count). */
 export const editKey = once(({ note: _, ...e }: GlyphEdit) => { const s = JSON.stringify(e); return s === '{}' ? '' : s.length > 80 ? digest(s) : s })
@@ -127,7 +133,7 @@ const glyphKey = (p: Project, pkey: string, def: GlyphDef) => {
   const es = sources(def).map((n) => (n ? p.glyphEdits[n] : undefined)), own = p.extra?.find((o) => o.name === def.name)
   // only an outline reads the masters' mix: the rest of the font keeps its keys when the first one is drawn
   const params = es.some((e) => e?.drawing?.kind === 'outline') ? pkey : knobsKey(pkey)
-  return `${p.library ?? 'sans'}#${params}#${def.name}${own ? `:${own.unicode}:${own.category}` : ''}#${es.map((e) => (e ? editKey(e) : '')).join('#')}`
+  return `${p.library ?? 'sans'}#${params}#${def.name}${own ? `:${own.unicode}:${own.category}` : ''}#${es.map((e) => (e ? editKey(e) : '')).join('#')}${dresses(p, def) ? `#${skinKey(p)}` : ''}`
 }
 
 export const buildOne = (p: Project, params: Params, pkey: string, name: string): RGlyph | null => {
@@ -157,9 +163,15 @@ const buildFresh = (p: Project, params: Params, pkey: string, def: GlyphDef): RG
   return out
 }
 
-/** The project with `name` as the knobs draw it: no drawing or retouch of its own, nor of the letters it takes from. */
-export const knobsProject = (p: Project, name: string): Project => {
-  const def = glyphDef(name, p), touched = def ? sources(def).filter((n): n is string => !!n && !!(p.glyphEdits[n]?.drawing || p.glyphEdits[n]?.retouch)) : []
+/** The project with only what these letters are built from: what travels to a worker. */
+export const only = (p: Project, names: string[]): Project => {
+  const from = new Set(names.flatMap((n) => { const def = glyphDef(n, p); return def ? sources(def) : [] }))
+  return { ...p, kerning: { auto: false, strength: 1, manual: {} }, glyphEdits: Object.fromEntries(Object.entries(p.glyphEdits).filter(([n]) => from.has(n))) }
+}
+
+/** The project with `name` as the knobs draw it: no drawing or retouch of its own, nor of the letters it takes from, nor a skin. */
+export const knobsProject = (dressed: Project, name: string): Project => {
+  const p = bareOf(dressed), def = glyphDef(name, p), touched = def ? sources(def).filter((n): n is string => !!n && !!(p.glyphEdits[n]?.drawing || p.glyphEdits[n]?.retouch)) : []
   if (!touched.length) return p.blank ? { ...p, blank: undefined } : p
   const plain = touched.map((n) => { const { drawing: _, retouch: __, ...e } = p.glyphEdits[n]; return [n, e] as const })
   return { ...p, blank: undefined, glyphEdits: { ...p.glyphEdits, ...Object.fromEntries(plain) } }
@@ -170,8 +182,12 @@ export type FontView = {
   project: Project
   params: Params
   pkey: string
-  /** null also when the font does not have it (an empty canvas) */
+  /** null also when the font does not have it (an empty canvas). Under a skin it may be a stand-in for a moment: see `dresser` */
   glyph: (name: string) => RGlyph | null
+  /** whether `glyph(name)` is the letter as it goes out; asks for it when it is not */
+  ready: (name: string) => boolean
+  /** the letter as it goes out if it is already built, asking nobody */
+  dressed: (name: string) => RGlyph | null
   /** the glyph as the knobs draw it, in the font or not: the guide to draw over */
   guide: (name: string) => RGlyph | null
   has: (name: string) => boolean
@@ -234,8 +250,21 @@ export const autoKernValue = (t: KernTable, l: string, r: string) => {
   return m.get(`${l} ${r}`) ?? (kr ? m.get(`@KR_${kr} ${r}`) : undefined) ?? (kl ? m.get(`${l} @KL_${kl}`) : undefined) ?? (kr && kl ? m.get(`@KR_${kr} @KL_${kl}`) : undefined) ?? 0
 }
 
-export const makeFont = (id: string, p: Project, params: Params): FontView => {
+/** Dressing a letter takes up to a frame: on the main thread someone else does it (lib/dress). `ask` queues it and returns what it
+ * looked like last, if it ever did; the bare letter stands in otherwise. `done`: that is all there will be. `saw`: a
+ * dressed letter was shown. Workers and tests, which set none, dress in place. */
+export const dresser: { ask?: (font: FontView, name: string, key: string) => { g?: RGlyph; done: boolean }; saw?: (font: FontView, name: string, g: RGlyph) => void } = {}
+/** A glyph already built under this key. */
+export const keptGlyph = (key: string) => glyphCache.get(key)
+
+export const makeFont = (id: string, given: Project, params: Params): FontView => {
+  const p = given.skin && !isSkin(given.skin.id) ? bareOf(given) : given, body = bareOf(p)
   const pkey = paramsKey(params)
+  /** The key of a letter that has to be dressed elsewhere and is not here yet. */
+  const lacks = (n: string) => {
+    const def = p.skin && dresser.ask && has.has(n) ? glyphDef(n, p) : undefined, key = def && dresses(p, def) ? glyphKey(p, pkey, def) : ''
+    return key && !glyphCache.has(key) ? key : ''
+  }
   const { cmap, names, has } = glyphSet(p)
   let table: KernTable | null = null
   const memo = new Map<string, RGlyph | null>()
@@ -249,20 +278,30 @@ export const makeFont = (id: string, p: Project, params: Params): FontView => {
     names,
     glyph: (n) => {
       let g = memo.get(n)
-      if (g === undefined) memo.set(n, (g = has.has(n) ? buildOne(p, params, pkey, n) : null))
+      if (g !== undefined) return g
+      const key = lacks(n)
+      if (key) return dresser.ask!(view, n, key).g ?? buildOne(body, params, pkey, n)
+      memo.set(n, (g = has.has(n) ? buildOne(p, params, pkey, n) : null))
+      if (p.skin && g) dresser.saw?.(view, n, g)
       return g
     },
+    ready: (n) => {
+      const key = memo.has(n) ? '' : lacks(n)
+      return !key || dresser.ask!(view, n, key).done
+    },
+    dressed: (n) => { const def = glyphDef(n, p); return (def && glyphCache.get(glyphKey(p, pkey, def))) ?? null },
     guide: (n) => buildOne(knobsProject(p, n), params, pkey, n),
     has: (n) => has.has(n),
     built: (n) => {
       const def = glyphDef(n, p)
-      return memo.has(n) || !has.has(n) || !def || glyphCache.has(glyphKey(p, pkey, def))
+      return memo.has(n) || !has.has(n) || !def || glyphCache.has(glyphKey(p, pkey, def)) || (!!p.skin && !!dresser.ask && glyphCache.has(glyphKey(body, pkey, def)))
     },
     kern: (l, r) => {
       const k = `${l} ${r}`
       let v = kmemo.get(k)
       if (v === undefined) {
-        table ??= kernTable(p, params, pkey, view)
+        // ornaments do not kern: one table serves the letters under any skin
+        table ??= kernTable(body, params, pkey, body === p ? view : makeFont(id, body, params))
         const kr = table.kr.get(l), kl = table.kl.get(r)
         // like kernFor: a manual class pair shifts its class value, a manual glyph pair adds on top of that
         const classDelta = kr && kl ? p.kerning.manual[`@KR_${kr} @KL_${kl}`] ?? 0 : 0
@@ -284,7 +323,7 @@ export const fontAt = (id: string, p: Project, location: Record<string, number>)
 export type Warm = { glyphs: [string, Omit<RGlyph, 'contours'> | null][]; kern: [string, [string, number][], [string, string][], [string, string][]] | null }
 
 /** Identity of everything a warm job builds. */
-export const warmKey = (font: FontView, text: string) => `${kernKey(font.project, font.pkey)}#${text}`
+export const warmKey = ({ project: p, pkey }: FontView, text: string) => `${kernKey(bareOf(p), pkey)}#${skinKey(p)}#${text}`
 
 /** Worker side: builds the text's glyphs and, with auto kerning, the font's kerning table. */
 export const warmData = (p: Project, params: Params, text: string): Warm => {
@@ -297,8 +336,8 @@ export const warmData = (p: Project, params: Params, text: string): Warm => {
     const { contours, ...rest } = g
     return [[glyphKey(p, f.pkey, def), { ...rest, ink: contours.length > 0 }]]
   })
-  const t = p.kerning.auto ? kernTable(p, params, f.pkey, f) : null
-  return { glyphs, kern: t && [kernKey(p, f.pkey), [...t.map], [...t.kr], [...t.kl]] }
+  const body = bareOf(p), t = p.kerning.auto ? kernTable(body, params, f.pkey, body === p ? f : makeFont('warm', body, params)) : null
+  return { glyphs, kern: t && [kernKey(body, f.pkey), [...t.map], [...t.kr], [...t.kl]] }
 }
 
 /** Main side: the worker's glyphs and table join the caches, so the view then renders synchronously from them. */
@@ -320,7 +359,7 @@ export const adoptWarm = (p: Project, params: Params, w: Warm) => {
 /** True when rendering `text` with this view only reads the caches. */
 export const isWarm = (font: FontView, text: string) => {
   const { project: p, pkey } = font
-  if (p.kerning.auto && !kernCache.has(kernKey(p, pkey)) && !(dragState.active && lastKern.has(`${font.id}|${kernFamily(p)}`))) return false
+  if (p.kerning.auto && !kernCache.has(kernKey(bareOf(p), pkey)) && !(dragState.active && lastKern.has(`${font.id}|${kernFamily(p)}`))) return false
   return glyphNamesIn(font, text).every((n) => {
     const def = glyphDef(n, p)
     return !def || glyphCache.has(glyphKey(p, pkey, def))
@@ -410,8 +449,8 @@ export const drawnChars = (font: FontView) => [...font.cmap.entries()].filter(([
 /** The glyph before it is shifted to its margin and slanted: what it draws, its ink box and that shift. */
 export type Stage = { d: Drawn; c: Ctx; box: Box; dx: number; left: number; right: number }
 /** Mirrors buildGlyph's x-shift, so what the editor shows can be taken back to where it is stored. `left` and `right` are the margins. */
-export const stageOf = (p: Project, params: Params, name: string): Stage | null => {
-  const def = glyphDef(name, p)
+export const stageOf = (dressed: Project, params: Params, name: string): Stage | null => {
+  const p = bareOf(dressed), def = glyphDef(name, p)
   if (!def) return null
   const e = outlineEdit(p, def), own = p.glyphEdits[def.name], c = resolve(applyDeltas(params, e?.paramDeltas))
   const d = projectDef(p, def, params.mix).draw(c), box = bounds(contoursOf(d, c))

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { allDefs, asleep, canAccept, CHARSETS, defsOf, isEmptyDrawing, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
+import { allDefs, asleep, canAccept, CHARSETS, defsOf, isEmptyDrawing, isSkin, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { glyphDef } from '../lib/engine'
+import { skinLabel } from '../lib/skin'
 import { retry, useChecks, useFindings, useJudge, wantIt, watchIt, watchKeys } from '../lib/judge'
 import { Against, Failed, goToLetter, Letters, Triangle, wantHint } from './Judge'
 
@@ -9,7 +10,7 @@ type Level = 'error' | 'warn' | 'info' | 'ok'
 type Item = { key: string; level: Level; title: string; detail?: string; fix?: string; letters?: string[]; about?: Finding | Check }
 
 /** What the file needs besides its letters, and what is already in order. */
-const readiness = (p: Project): Item[] => {
+const readiness = (p: Project, found: Check[] | null): Item[] => {
   const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
   const defs = defsOf(p), wanted = CHARSETS[p.charset as keyof typeof CHARSETS], owed = p.blank ? 0 : owedChars(p).length
   const total = outerLibrary(p.library) ? defs.length + owed : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
@@ -22,6 +23,9 @@ const readiness = (p: Project): Item[] => {
     say('licencia', license !== 'All rights reserved' && !!licenseUrl, `Licencia: ${license}${licenseUrl ? '' : ' (falta URL)'}`, `Elige licencia y pon su URL ${inPanel}`),
     say('vendor', /^[A-Z0-9]{4}$/.test(vendor) && vendor !== 'NONE', `Vendor ID: ${vendor}`, `Cuatro letras que te identifican como autor, ${inPanel}`),
     say('version', /^\d+\.\d{3}$/.test(version), `Versión: ${version}`, `Con el formato 1.000, ${inPanel}`),
+    ...(p.skin && !isSkin(p.skin.id) ? [say('piel', false, `La piel «${p.skin.id}» no está en este laboratorio`, 'No se dibuja, ni aquí ni en los archivos. Quítala o elige otra.')] : []),
+    // the letters it leaves bare have a check of their own
+    ...(p.skin && isSkin(p.skin.id) && found && !found.some((c) => c.id === 'skin.undressed') ? [say('piel', true, `Piel ${skinLabel(p.skin.id)}: viste todas las letras`, '')] : []),
     say('autor', !!designer, `Diseño: ${designer || 'sin autor'}`, `Firma la fuente ${inPanel}`),
   ]
 }
@@ -94,7 +98,7 @@ export const Review = () => {
     const ofCheck = (c: Check): Item => ({ key: c.id + c.title, level: c.severity, title: c.title, detail: c.detail, fix: c.fix, letters: quiet.includes(c) ? c.glyphs : openLetters(project, c) ?? [], about: c })
     const ofFinding = (f: Finding): Item => ({ key: f.id, level: f.kind === 'broken' && f.change === 'worse' ? 'error' : f.change === 'worse' ? 'warn' : 'ok', title: f.text, about: f })
     // the check says which characters are missing: its line replaces the bare count
-    const ready = readiness(project).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
+    const ready = readiness(project, checks?.status === 'ready' ? checks.value : null).filter((x) => x.key !== 'glifos' || x.level !== 'warn' || !found.some((c) => c.id.startsWith('coverage.')))
     // what breaks the file is in the checks too, with its remedy: said once
     const changes = work ? worse.filter((f) => f.kind !== 'broken' || checks?.status !== 'ready').map(ofFinding) : [], all = [...changes, ...found.filter((c) => !quiet.includes(c)).map(ofCheck), ...ready, ...(work ? better.map(ofFinding) : [])]
     const live = new Set(work ? [...kept, ...worse].flatMap((f) => [f, ...(f.each ?? [])]).map((f) => f.id) : [])

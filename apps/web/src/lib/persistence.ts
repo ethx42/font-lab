@@ -371,7 +371,7 @@ export const startEvents = () =>
       const pid = String(data.projectId ?? data.id ?? '')
       if (type.startsWith('lettering:')) return onLetteringEvent(type, data)
       if (type === 'project:updated' && s.projects.some((p) => p.id === data.id)) {
-        S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev) } : p)) })
+        S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
       }
       if (type.startsWith('project:')) return void syncProjects()

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react'
 import { create } from 'zustand'
-import { accept, isAccepted, unaccept, unacceptKeys, type Check, type Finding, type Project } from '@lab/engine'
+import { accept, bare, isAccepted, unaccept, unacceptKeys, type Check, type Finding, type Project } from '@lab/engine'
 import { disk } from './copies'
 import { lettersKey, shapeKey } from './engine'
 import type { JudgeJob, JudgeReply } from './judge.worker'
@@ -55,8 +55,8 @@ const desk = () => {
 /** What is in hand does not wait behind a panel of proposals. */
 const inHand = desk(), rest = desk()
 
-/** Everything the judge looks at, and nothing else: a new name or note asks nothing again. */
-const stateOf = (project: Project) => ({ key: `${project.id}|${lettersKey(project)}|${project.brief.intent === 'experimental'}`, project })
+/** Everything the judge looks at, and nothing else: a new name, note or skin asks nothing again. */
+const stateOf = (dressed: Project) => { const project = bare(dressed); return { key: `${project.id}|${lettersKey(project)}|${project.brief.intent === 'experimental'}`, project } }
 
 const useAnswer = <T,>(ask: typeof rest, key: string | null, job: () => JudgeJob): Answer<T> | null => {
   const [, bump] = useReducer((x: number) => x + 1, 0)

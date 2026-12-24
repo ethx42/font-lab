@@ -4,7 +4,7 @@ import {
 } from '@lab/engine'
 import { type Path, mapPath, pathToSvg, read, reversed } from './draw'
 import { clampTo } from './limits'
-import { applyDeltas, buildOne, glyphDef, glyphSet, knobsProject, paramsKey, stageOf, type Stage } from './engine'
+import { applyDeltas, bareOf, buildOne, glyphDef, glyphSet, knobsProject, paramsKey, stageOf, type Stage } from './engine'
 
 /** How free a letter is: each grade keeps fewer decisions for the knobs. */
 export type Grade = 'perillas' | 'retoque' | 'trazo' | 'contorno'
@@ -107,7 +107,8 @@ const editStrokes = (p: Project, params: Params, name: string, dr: Strokes, op: 
 
 // ---- retouch -----------------------------------------------------------------------------
 
-export const built = (p: Project, params: Params, name: string) => buildOne(p, params, paramsKey(params), name)
+/** The letter under the skin: what the hand edits. */
+export const built = (p: Project, params: Params, name: string) => buildOne(bareOf(p), params, paramsKey(params), name)
 
 /** Points moved over the knobs' outline, kept as offsets before margin and slant: they hold on every weight. */
 const editRetouch = (p: Project, params: Params, name: string, op: Op, master: string): GlyphEdit => {

@@ -160,6 +160,20 @@ describe('tools', () => {
     expect([same.text.startsWith('Applied'), (await get()).rev]).toEqual([true, last.rev + 1])
     await put({ ...(await get()), glyphEdits: p.glyphEdits })
   })
+  test('a skin draws nothing: in auto mode it applies, and a restore with one still waits when letters change under it', async () => {
+    const p = await get(), auto = async (name: string, input: object) => { const { rev } = await get(), r = await tool(name, input, 'demo', 'auto'); return [r.text.split(' ')[0], (await get()).rev - rev] }
+    const drawing = outlineOf(p, 'z'), skin = { id: 'hueso', seed: 2, knobs: {} }
+    const worn = await put({ ...p, skin }), both = await put({ ...(await get()), skin, glyphEdits: { ...p.glyphEdits, z: { drawing } } })
+    await put({ ...(await get()), skin: undefined, glyphEdits: p.glyphEdits })
+    expect(await auto('restore', { rev: both.rev })).toEqual(['Proposal', 0])
+    expect(await auto('restore', { rev: worn.rev })).toEqual(['Applied', 1])
+    expect(await auto('set_skin', { id: 'eco' })).toEqual(['Applied', 1])
+    const q = await get()
+    expect([q.skin!.id, q.glyphEdits]).toEqual(['eco', p.glyphEdits])
+    // a drawing is read and proposed bare, whatever it wears
+    expect(outlineOf(q, 'n')).toEqual(outlineOf(p, 'n'))
+    expect(await auto('set_skin', { id: null })).toEqual(['Applied', 1])
+  })
   test('one master is enough when the structure is known; otherwise it says what to do', async () => {
     const o = (await tool('get_outline', { glyph: 'o', master: 'regular' })).data.masters.regular
     const r = await tool('draw_glyph', { glyph: 'o', masters: { regular: { d: o.d, adv: o.adv + 20 } } })
@@ -361,4 +375,27 @@ describe('feature code', () => {
     const p = await lab.store.save({ ...made, glyphEdits: { n: { drawing: same(made, 'M50 0V500H140V0Z') } } }, { author: 'designer', message: 'n' })
     expect((await lab.releaser.release(p)).files.length).toBeGreaterThan(0)
   }, 120_000)
+})
+
+test('a skeleton for a letter with deltas of its own comes out where it was drawn, and get_outline reads it with them', async () => {
+  const p = STARTS.find((s) => s.id === 'romana')!.make('esqueleto', 'E'), middles = (q: Project) => drawn(q, 'H').contours.map((c) => { const xs = c.map((s) => s.p0.x); return [Math.min(...xs), Math.max(...xs)] })
+  await lab.store.create('E', 'esqueleto', () => p)
+  // the bar is the one stroke of a book H; the stems are outlines
+  const { data } = await tool('get_outline', { glyph: 'H' }, 'esqueleto'), ends = data.strokes[0].d.match(/-?[\d.]+/g)!.map(Number), [bar] = middles(p)
+  expect(Math.abs(ends[2] - ends[0])).toBeCloseTo(bar[1] - bar[0], 0)
+  const { data: made } = await tool('draw_glyph', { glyph: 'H', strokes: [{ d: 'M90 0L90 652' }, { d: 'M590 0L590 652' }] }, 'esqueleto')
+  const [l, r] = middles(applyPatch(p, (await proposals('esqueleto')).find((x) => x.id === made.proposalId)!.patch)).map(([a, b]) => (a + b) / 2)
+  expect(r - l).toBeCloseTo(500, 0)
+})
+
+test('get_outline reads a skeleton as the font builds it: its own slant in the coordinates, and only its own deltas', async () => {
+  const p = await lab.store.create('Lectura', 'lectura'), box = (q: Project) => { const xs = drawn(q, 'H').contours.flat().map((s) => s.p0.x); return Math.max(...xs) - Math.min(...xs) }
+  const now = await lab.store.save({ ...p, glyphEdits: { H: { paramDeltas: { slant: 10 } }, n: { paramDeltas: { width: 0.2 } }, ntilde: { lsb: 4 } } }, { author: 'designer', message: 'x' })
+  const read = async (glyph: string) => (await tool('get_outline', { glyph }, 'lectura')).data.strokes as { d: string }[]
+  const { data } = await tool('draw_glyph', { glyph: 'H', strokes: await read('H') }, 'lectura'), back = applyPatch(now, (await proposals('lectura')).find((x) => x.id === data.proposalId)!.patch)
+  expect(Math.abs(box(back) - box(now))).toBeLessThan(3)
+  // the accent has an edit of its own, so the width of its base is not its own
+  const tilde = await read('ntilde')
+  await lab.store.save({ ...now, glyphEdits: { ntilde: { lsb: 4 } } }, { author: 'designer', message: 'x' })
+  expect(tilde).toEqual(await read('ntilde'))
 })
