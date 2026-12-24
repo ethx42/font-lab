@@ -1,4 +1,4 @@
-import { mkdir, readdir, rename } from 'node:fs/promises'
+import { mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
@@ -14,6 +14,8 @@ export const pairAt = async (dir: string): Promise<Pair | null> => {
 }
 export type TrashEntry = { entry: string; id: string; family: string; rev: number; deletedAt: string; pair?: Pair }
 
+/** On its way out: no longer an entry. */
+const GOING = '.borrando'
 const ENTRY = /^([a-z0-9][a-z0-9_-]{0,63})--(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z$/
 /** No colons in the time: Windows does not take them in a name. */
 const entryName = (id: string, at: Date) => `${id}--${at.toISOString().replace(/[-:.]/g, '')}`
@@ -88,5 +90,13 @@ export const trashOf = (root: string) => {
     await move(from, join(root, id))
     return { ...e, id }
   }
-  return { list, put, take }
+  /** For good. Out of the list in one step, so what cannot be erased whole is still there to restore; what an earlier try left behind goes too. */
+  const erase = async (entry: string) => {
+    const e = await describe(entry)
+    if (!e) throw notFound(`trash entry "${entry}"`)
+    await move(join(bin, entry), join(bin, `${entry}${GOING}`))
+    for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
+    return e
+  }
+  return { list, put, take, erase }
 }

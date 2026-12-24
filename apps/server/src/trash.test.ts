@@ -130,8 +130,23 @@ test('the agents at work on it stop; those of other projects go on', async () =>
   mute.stop(true)
 })
 
+test('erasing takes one entry off the disk for good, and what an earlier try left behind; the others stay', async () => {
+  const drop = async (family: string) => { const { id } = await lab.store.create(family, 'borrar'); return (await call('DELETE', `/api/projects/${id}`)).body.entry as string }
+  const a = await drop('Borrar una'), b = await drop('Borrar otra'), left = `${a.replace('--2', '--1')}.borrando`
+  await mkdir(at('_papelera', left))
+  await mkdir(at('_papelera', 'apuntes.borrando'))
+  const names = async () => (await call('GET', '/api/trash')).body.map((e: { entry: string }) => e.entry)
+  expect((await call('DELETE', `/api/trash/${a}`, {})).body.entry).toBe(a)
+  expect([existsSync(at('_papelera', a)), existsSync(at('_papelera', `${a}.borrando`)), existsSync(at('_papelera', left)), existsSync(at('_papelera', 'apuntes.borrando'))]).toEqual([false, false, false, true])
+  expect([(await names()).includes(a), (await names()).includes(b)]).toEqual([false, true])
+  expect([(await call('DELETE', `/api/trash/${a}`, {})).status, (await call('POST', `/api/trash/${a}/restore`, {})).status]).toEqual([404, 404])
+  // asked at once, it either comes back or goes
+  const [gone, back] = await Promise.all([call('DELETE', `/api/trash/${b}`, {}), call('POST', `/api/trash/${b}/restore`, {})])
+  expect([gone.status, back.status].sort()).toEqual([200, 404])
+})
+
 test('only names the bin wrote are accepted', async () => {
-  for (const path of ['/api/trash/..%2Funa/restore', '/api/trash/..%2F..%2Fetc--20260101T000000000Z/restore', '/api/trash/%2e%2e--20260101T000000000Z/restore', '/api/trash/una/restore', '/api/trash/una--20260101T000000000Z/restore', '/api/trash/..%5Cuna--20260101T000000000Z/restore']) expect([path, (await call('POST', path, {})).status]).toEqual([path, 404])
+  for (const path of ['/api/trash/..%2Funa/restore', '/api/trash/..%2F..%2Fetc--20260101T000000000Z/restore', '/api/trash/%2e%2e--20260101T000000000Z/restore', '/api/trash/una/restore', '/api/trash/una--20260101T000000000Z/restore', '/api/trash/..%5Cuna--20260101T000000000Z/restore']) expect([path, (await call('POST', path, {})).status, (await call('DELETE', path.replace('/restore', ''), {})).status]).toEqual([path, 404, 404])
   for (const id of ['..%2Funa', '%2e%2e', '_papelera', '_encargos', '..%5Cuna']) expect([id, (await call('DELETE', `/api/projects/${id}`)).status]).toEqual([id, 404])
   expect(existsSync(at('una', 'project.json'))).toBe(true)
 })
@@ -145,11 +160,17 @@ test('uses lists the pieces of other projects set in its letters', async () => {
   expect((await call('GET', '/api/projects/letras/uses')).body).toEqual({ usedBy: [{ project: 'cartel', family: 'Cartel', name: 'titulo', text: 'nano' }] })
   expect((await call('GET', '/api/projects/cartel/uses')).body).toEqual({ usedBy: [] })
   expect((await call('GET', '/api/projects/nadie/uses')).status).toBe(404)
+  // in the bin it still knows them, until another project takes the id
+  const { entry } = (await call('DELETE', '/api/projects/letras')).body, uses = async () => (await call('GET', `/api/trash/${entry}/uses`)).body.usedBy.map((u: { name: string }) => u.name)
+  expect(await uses()).toEqual(['titulo'])
+  await lab.store.create('Otras letras', 'letras')
+  expect(await uses()).toEqual([])
+  expect((await call('GET', '/api/trash/letras/uses')).status).toBe(404)
 })
 
 test('the read-only demo neither deletes, restores nor shows the bin; no tool reaches it', async () => {
   const demo = createApp(lab, { readOnly: true })
-  expect([(await call('DELETE', '/api/projects/una', undefined, demo)).status, (await call('GET', '/api/trash', undefined, demo)).status, (await call('POST', '/api/trash/x/restore', {}, demo)).status]).toEqual([403, 403, 403])
+  expect([(await call('DELETE', '/api/projects/una', undefined, demo)).status, (await call('GET', '/api/trash', undefined, demo)).status, (await call('POST', '/api/trash/x/restore', {}, demo)).status, (await call('DELETE', '/api/trash/x', {}, demo)).status, (await call('GET', '/api/trash/x/uses', undefined, demo)).status]).toEqual([403, 403, 403, 403, 403])
   expect(Object.keys({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter((n) => /delete|trash|remove|papelera/.test(n))).toEqual([])
 })
 

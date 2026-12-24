@@ -67,9 +67,9 @@ export const Sheet = ({ title, wide, onClose, children }: { title: string; wide?
 }
 
 const SHOWN = 5
-const Uses = ({ uses }: { uses: Use[] }) => (
+const Uses = ({ uses, forGood }: { uses: Use[]; forGood?: boolean }) => (
   <div className="uses" role="alert">
-    <p>{uses.length === 1 ? 'Una pieza de otro proyecto usa sus letras y se quedará sin ellas' : `${uses.length} piezas de otros proyectos usan sus letras y se quedarán sin ellas`} mientras esté en la papelera:</p>
+    <p>{uses.length === 1 ? 'Una pieza de otro proyecto usa sus letras y se quedará sin ellas' : `${uses.length} piezas de otros proyectos usan sus letras y se quedarán sin ellas`}{forGood ? ' para siempre' : ' mientras esté en la papelera'}:</p>
     <ul>{uses.slice(0, SHOWN).map((u) => <li key={`${u.project}/${u.name}`}>«{u.name}» <span className="muted">en {u.family}</span></li>)}{uses.length > SHOWN && <li className="muted">y {uses.length - SHOWN} más</li>}</ul>
   </div>
 )
@@ -112,20 +112,59 @@ const Ask = ({ family }: { family: Family }) => {
 
 const day = (at: string) => new Date(at).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-const Bin = () => {
-  const entries = useTrash((s) => s.entries), [busy, setBusy] = useState<string | null>(null)
+/** The last question before a typeface is gone: which ones, and what goes with them. */
+const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => {
+  const one = gone.length === 1 ? gone[0] : null, [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
+  // one id may have been deleted twice: its pieces are told once
+  useEffect(() => void Promise.all([...new Map(gone.map((e) => [e.id, e.entry])).values()].map(api.trashUses)).then((all) => setUses(all.flat()), () => setUses('unknown')), [gone])
+  const run = async () => {
+    setBusy(true)
+    setError('')
+    const failed: string[] = []
+    for (const e of gone) await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x)) })
+    await loadTrash()
+    if (!failed.length) return onDone()
+    setError(failed.join(' '))
+    setBusy(false)
+  }
   return (
-    <Sheet title="Papelera" onClose={() => useTrash.setState({ open: false })}>
-      {() => (
-        <div className="trash-body">
-          {entries.length ? <ul className="trash-list">{entries.map((e) => (
-            <li key={e.entry}>
-              <span className="grow">{titleOf(e)} <span className="muted code">{e.id}</span></span>
-              <span className="muted">{day(e.deletedAt)}</span>
-              <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
-            </li>
-          ))}</ul> : <p className="muted">No hay nada en la papelera.</p>}
-        </div>
+    <>
+      <div className="trash-body">
+        {one ? <p><b>«{titleOf(one)}»</b> se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.</p> : <>
+          <p>Estas {gone.length} tipografías se borran del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.</p>
+          <ul className="trash-list">{gone.map((e) => <li key={e.entry}><b className="grow">{titleOf(e)}</b><span className="muted">{day(e.deletedAt)}</span></li>)}</ul>
+        </>}
+        {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} forGood />}
+        {error && <p role="alert" className="fit-error">{error}</p>}
+      </div>
+      <div className="starts-foot">
+        <span className="grow" />
+        <button type="button" className="btn" autoFocus disabled={busy} onClick={onDone}>Cancelar</button>
+        <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run()}>{one ? `Eliminar «${titleOf(one)}» para siempre` : `Eliminar las ${gone.length} para siempre`}</button>
+      </div>
+    </>
+  )
+}
+
+const Bin = () => {
+  const entries = useTrash((s) => s.entries), [busy, setBusy] = useState<string | null>(null), [gone, setGone] = useState<TrashEntry[] | null>(null)
+  const title = !gone ? 'Papelera' : gone.length === 1 ? 'Eliminar para siempre' : 'Vaciar papelera'
+  return (
+    <Sheet title={title} wide={!gone} onClose={() => useTrash.setState({ open: false })}>
+      {() => gone ? <Erase gone={gone} onDone={() => setGone(null)} /> : (
+        <>
+          <div className="trash-body">
+            {entries.length ? <ul className="trash-list">{entries.map((e) => (
+              <li key={e.entry}>
+                <span className="grow" title={titleOf(e)}>{titleOf(e)} <span className="muted code">{e.id}</span></span>
+                <span className="muted">{day(e.deletedAt)}</span>
+                <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
+                <button type="button" className="btn sm ghost" disabled={busy !== null} aria-label={`Eliminar «${titleOf(e)}» para siempre…`} onClick={() => setGone([e])}>Eliminar para siempre…</button>
+              </li>
+            ))}</ul> : <p className="muted">No hay nada en la papelera.</p>}
+          </div>
+          {entries.length > 1 && <div className="starts-foot"><span className="grow" /><button type="button" className="btn" disabled={busy !== null} onClick={() => setGone(entries)}>Vaciar papelera…</button></div>}
+        </>
       )}
     </Sheet>
   )

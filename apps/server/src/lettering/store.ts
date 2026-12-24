@@ -166,7 +166,6 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
 
   /** Pieces of other projects set with letters of `id`. */
   const usersOf = async (id: string) => {
-    await store.get(id)
     const others = (await store.list()).filter((p) => p.id !== id)
     return (await Promise.all(others.map(async (p) => {
       const names = (await list(p.id)).map((c) => c.name), pieces = await Promise.all(names.map((n) => find(p.id, n).catch(() => null)))
