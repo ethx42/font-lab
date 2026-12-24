@@ -147,3 +147,14 @@ export const wedge = (kit: Kit, x: number, y: number, wide: number, tall: number
   const { t } = kit, top = y + tall, head = Math.min(w, wide * 0.8)
   return shape(quarter(pt(x, y), pt(x + wide, top), 'x', 0.3), quarter(pt(x + wide - head, top), pt(x, y + t), 'y', 0.3))
 }
+/** One wave about (x, y): thin at its tips, `v` heavy in its belly. */
+export const wave = (x: number, y: number, half: number, rise: number, v: number): Contour => {
+  const p = (a: number, b: number) => pt(x + a * half, y + b), d = rise * 0.4
+  return shape([p(-1, -d), p(-0.45, rise + v), p(0.45, v - rise), p(1, d)], [p(1, d), p(0.45, -rise - v), p(-0.45, rise - v), p(-1, -d)])
+}
+/** A quarter of a ring from its top at (x, y1) round to its side at (x + R, y1 - R). */
+export const quadrant = (x: number, y1: number, R: number, w: number): Contour =>
+  shape(quarter(pt(x, y1), pt(x + R, y1 - R), 'x'), quarter(pt(x + R - w, y1 - R), pt(x, y1 - w), 'y'))
+/** From a side at (x, y), `w` thick, curving down into a tip at (tx, ty). */
+export const tailTo = (kit: Kit, x: number, y: number, tx: number, ty: number, w: number): Contour =>
+  shape(quarter(pt(x, y), pt(tx, ty), 'y'), quarter(pt(tx, ty + kit.t), pt(x - w, y), 'x'))
