@@ -23,7 +23,7 @@ export type Kit = {
   G: number
 }
 
-const ROUND = 0.5523
+export const ROUND = 0.5523
 /** The weight of the reference: a third of the x-height. */
 const HOME = 0.33
 
@@ -141,6 +141,9 @@ export const shoulder = (kit: Kit, x: number, y0: number, y1: number, cx: number
   const { t } = kit, R = cx - x, wb = R - w
   return shape(quarter(pt(cx, y1), pt(x, y1 - R), 'x'), pt(x, y0), pt(x + w, y0), quarter(pt(x + w, y1 - t - Math.max(wb, R * 0.8)), pt(cx, y1 - t), 'y'))
 }
+/** A solid bowl: round on the left of `x`, square on its right up to `x1`. */
+export const bowl = (x: number, y1: number, R: number, x1: number): Contour =>
+  shape(quarter(pt(x, y1), pt(x - R, y1 - R), 'x'), quarter(pt(x - R, y1 - R), pt(x, y1 - 2 * R), 'y'), pt(x1, y1 - 2 * R), pt(x1, y1))
 export const poly = (...ps: [number, number][]): Contour => shape(...ps.map(([x, y]) => pt(x, y)))
 /** A claw: thin where it starts, `w` thick at its head, both sides cut by the circle. */
 export const wedge = (kit: Kit, x: number, y: number, wide: number, tall: number, w: number): Contour => {

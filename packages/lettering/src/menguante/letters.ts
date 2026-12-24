@@ -1,5 +1,5 @@
 import type { Contour, Side } from '@lab/engine'
-import { type Kit, bar, corner, crescent, drop, flipX, flipY, quarterTurn, shoulder, spur, stem, turn, RISE, rise } from './kit'
+import { type Kit, bar, corner, crescent, drop, flipX, flipY, quarterTurn, shoulder, spur, stem, turn, RISE, rise, ROUND } from './kit'
 
 /** Sides as the eye reads them; `open` is a side that ends in tips. */
 /** `span`: the sides it is spaced by, when a mark reaches past them. */
@@ -63,6 +63,8 @@ const tall = (k: Kit, cx: number) => drop(k, cx, 0, k.H, { R: CAP(k), back: k.T 
 /** The upper half of an S: its blob lies across the middle, so two of them share one spine. */
 const half = (k: Kit, R = SPAN(k)) => { const ra = Math.min(k.T * 0.56, k.r * 0.48); return drop(k, R, k.xh - ra, k.H, { R, ra, back: k.T * 0.92 }) }
 const SPAN = (k: Kit) => Math.max(k.r, k.T * 0.92 + k.r * 0.38)
+/** What squares the round foot of a half: its cut is the very circle of that foot, so no white is left between them. */
+const heel = (k: Kit) => corner({ ...k, k: ROUND }, 0, 0, 1, 1, SPAN(k), Math.min(SPAN(k), (k.xh + Math.min(k.T * 0.56, k.r * 0.48)) / 2 - 2))
 const cap = (k: Kit, x: number, bottom: Parameters<typeof stem>[4], top: Parameters<typeof stem>[5], y0 = 0, y1 = k.H) => stem(k, x, y0, y1, bottom, top, k.T)
 /** An arm: the spur of the stem and the far corner, with the circle between them. */
 const arm = (k: Kit, x: number, y: number, sy: 1 | -1, reach = HOOK(k)) => [spur(k, x, y, 1, sy), corner(k, x + reach, y, -1, sy)]
@@ -92,8 +94,14 @@ export const UPPER: Record<string, Make> = {
   U: (k) => { const x = k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), spur(k, x, 0, -1, 1), cap(k, x, 'left', 'flat')) },
   V: (k) => { const x = k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), corner(k, x, 0, -1, -1), cap(k, x, 'left', 'flat')) },
   W: (k) => { const x = k.T + k.G, z = x + k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), corner(k, x, 0, -1, -1), cap(k, x, 'flat', 'cup', 0, k.xh * 1.5), corner(k, z, 0, -1, -1), cap(k, z, 'left', 'flat')) },
-  X: (k) => { const R = k.r * 1.65, x = R * 2 - k.T, right = crescent(k, x, 0, k.H, R, k.T * 0.62); return of('open', 'open', flipX(right, x / 2), right) },
-  Y: (k) => { const x = k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left', k.xh), spur(k, k.T, k.xh, 1, 1), cap(k, x, 'left', 'cup')) },
+  // the cup of the Y and the same cup turned, joined at the waist
+  X: (k) => {
+    const x = k.T + k.G, m = x / 2, a = k.G / 2 + 6, w = k.r * 0.42, y = k.xh + w
+    const cup = [cap(k, 0, 'flat', 'left', y), cap(k, x, 'flat', 'cup', y), spur(k, k.T, y, 1, 1, a), spur(k, x, y, -1, 1, a), corner(k, m + 6, y, -1, -1, m + 6, w), corner(k, m + k.T - 6, y, 1, -1, m + 6, w)]
+    return of('round', 'round', ...cup, ...cup.map((c) => turn(c, m + k.T / 2, k.xh)), cap(k, m, 'flat', 'flat', k.xh - w - k.t, y + k.t))
+  },
+  // a cup on a central stem: the skeleton of the lowercase y belongs to the 4 here
+  Y: (k) => { const x = k.T + k.G, m = x / 2, a = k.G / 2 + 6; return of('round', 'round', cap(k, 0, 'flat', 'left', k.xh), cap(k, x, 'flat', 'cup', k.xh), spur(k, k.T, k.xh, 1, 1, a), spur(k, x, k.xh, -1, 1, a), cap(k, m, 'left', 'flat', 0, k.xh + k.t), spur(k, m, k.xh, -1, -1, m + 6), spur(k, m + k.T, k.xh, 1, -1, m + 6)) },
   Z: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1), cap(k, k.r, 'flat', 'cup'), corner(k, k.r * 2 + k.T, 0, -1, 1)),
 }
 
@@ -102,9 +110,9 @@ const six = (k: Kit) => [drop(k, k.r, 0, k.H, { back: k.T * 0.96 }), b(k, k.r + 
 export const FIGURES: Record<string, Make> = {
   zero: (k) => { const R = Math.max(k.r * 1.1, k.T * 0.96 + k.r * 0.32), l = crescent(k, R, 0, k.H, R, k.T * 0.96, R - k.T * 0.96); return of('round', 'round', l, flipX(l, R)) },
   one: (k) => { const x = k.r; return of('open', 'open', cap(k, x, 'flat', 'flat'), spur(k, x, k.H, -1, -1), spur(k, x, 0, -1, 1, k.r / 2), spur(k, x + k.T, 0, 1, 1, k.r / 2)) },
-  two: (k) => of('round', 'open', flipX(half(k), SPAN(k)), flipY(half(k), k.xh), corner(k, 0, 0, 1, 1), corner(k, SPAN(k) * 2, 0, -1, 1)),
+  two: (k) => of('round', 'open', flipX(half(k), SPAN(k)), flipY(half(k), k.xh), heel(k), corner(k, SPAN(k) * 2, 0, -1, 1)),
   three: (k) => { const R = SPAN(k) * 1.2; return of('open', 'round', flipX(half(k, R), R), turn(half(k, R), R, k.xh)) },
-  four: (k) => { const x = k.S + k.r * 0.55, y = k.r * 0.75; return of('stem', 'open', stem(k, 0, y, k.H, 'flat', 'left'), bar(k, 0, x + k.S + k.r * 0.05, y, 'point'), stem(k, x, 0, k.H, 'left', 'cup')) },
+  four: (k) => { const x = k.S + k.r * 0.55, y = k.r * 0.75; return of('stem', 'open', stem(k, 0, y, k.H, 'flat', 'left'), bar(k, 0, x + k.S - 2, y, 'point'), stem(k, x, 0, k.H, 'left', 'cup')) },
   five: (k) => of('stem', 'round', cap(k, 0, 'flat', 'flat', k.xh), corner(k, k.T + k.r, k.H, -1, -1), turn(half(k), SPAN(k), k.xh)),
   six: (k) => of('round', 'round', ...six(k)),
   seven: (k) => { const x = HOOK(k); return of('open', 'stem', corner(k, 0, k.H, 1, -1), spur(k, x, k.H, -1, -1), cap(k, x, 'left', 'flat')) },

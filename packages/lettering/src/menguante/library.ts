@@ -8,7 +8,7 @@ const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
 /** Sidebearings in circles: straight sides ask for air, tips almost touch, as in the reference. */
 const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08, diag: 0.1, none: 0 }
-const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.56)
+const CELL = (k: Kit) => Math.round(k.r * 2.28 + k.T * 1.15)
 
 const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
   const k = kitOf(c), { ink, left, right, span } = make(k), b = bounds(ink)!, [x0, x1] = span ?? [b.xMin, b.xMax], side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
@@ -29,7 +29,7 @@ const glyphs = (() => {
   return () => {
     if (defs) return defs
     const byCode = new Map([...own.values()].filter((g) => g.unicode !== null && !g.feature).map((g) => [g.unicode!, g]))
-    const codes = [...new Set([...byCode.keys(), ...TARGET_CODEPOINTS['latin-core']])]
+    const codes = [...new Set([...byCode.keys(), ...TARGET_CODEPOINTS['latin-core'], ...[...'≈≠≤≥'].map((ch) => ch.codePointAt(0)!)])]
     const nameOf = (u: number) => byCode.get(u)?.name ?? `uni${u.toString(16).toUpperCase().padStart(4, '0')}`
     return (defs = [own.get('.notdef')!, ...codes.flatMap((u): GlyphDef[] => {
       const g = byCode.get(u), ch = String.fromCodePoint(u), name = nameOf(u)
@@ -42,7 +42,9 @@ const glyphs = (() => {
       const sides = letter ? { kl: kern, kr: 'ďľťĽ'.includes(ch) ? name : kern } : { ...(g?.kl && { kl: g.kl }), ...(g?.kr && { kr: g.kr }) }
       const own2 = draw(m.make, figure, upper ? 1.2 : 1)
       return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), ...sides, draw: own2 }]
-    })])
+    }),
+    // proportional figures, reached by the pnum feature; the tabular ones stay the default
+    ...Object.entries(FIGURES).map(([base, make]): GlyphDef => ({ name: `${base}.pnum`, unicode: null, category: 'figure', base, feature: 'pnum', kl: `${base}.pnum`, kr: `${base}.pnum`, draw: draw(make, false, 1.1) }))])
   }
 })()
 

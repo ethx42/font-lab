@@ -45,3 +45,27 @@ test('long spikes end at one height in every weight, and no sign brings its own 
 test('an accented letter takes the room of the letter alone', () => {
   for (const m of drawn) for (const [a, b] of [['iacute', 'dotlessi'], ['ntilde', 'n'], ['adieresis', 'a']]) expect(Math.abs(m.get(a)!.advance - m.get(b)!.advance)).toBeLessThanOrEqual(1)
 })
+
+const nComma = defsOf(p).find((d) => d.unicode === 0x146)!.name, comma0 = (m: (typeof drawn)[number]) => m.get(nComma)
+test('dots, commas and spikes stay apart in every weight', () => {
+  for (const m of drawn) {
+    const [low, high] = m.get('colon')!.contours.map((c) => bounds([c])!)
+    expect(high.yMin - low.yMax).toBeGreaterThan(60)
+    const comma = bounds([comma0(m)!.contours.at(-1)!])!, spike = bounds([m.get('n')!.contours.at(-1)!])!
+    expect(spike.xMin - m.get('n')!.xMin - (comma.xMax - comma0(m)!.xMin)).toBeGreaterThan(35)
+  }
+})
+
+test('the 2 has a solid heel: its square foot overlaps the round one', () => {
+  for (const m of drawn) {
+    const [, , heel] = m.get('two')!.contours, b = bounds([heel])!
+    const mid = (c: typeof heel) => Math.max(...c.filter((s) => s.kind === 'C').map((s) => { const q = s as { p0: { x: number; y: number }; c1: { x: number; y: number }; c2: { x: number; y: number }; p1: { x: number; y: number } }; return Math.min((q.p0.x + 3 * q.c1.x + 3 * q.c2.x + q.p1.x) / 8 - b.xMin, (q.p0.y + 3 * q.c1.y + 3 * q.c2.y + q.p1.y) / 8 - b.yMin) }))
+    expect(mid(heel)).toBeGreaterThan(Math.min(b.xMax - b.xMin, b.yMax - b.yMin) * 0.293)
+  }
+})
+
+test('figures come tabular and proportional, and the signs of comparison are drawn', () => {
+  const names = new Set(defsOf(p).map((d) => d.name)), codes = new Set(defsOf(p).map((d) => d.unicode))
+  for (const f of ['zero', 'one', 'nine']) expect(names.has(`${f}.pnum`)).toBe(true)
+  for (const ch of '≈≠≤≥') expect(codes.has(ch.codePointAt(0)!)).toBe(true)
+})
