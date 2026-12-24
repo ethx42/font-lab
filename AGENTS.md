@@ -69,6 +69,7 @@ One-off compositions (logotypes, titles such as "nasqa") stored per project in `
 - OTS PASS on every TTF and WOFF2, and Font Bakery `universal` with 0 FAIL (`run_qa`, which takes minutes). Review WARNs; they don't block.
 - Vertical metrics follow Google Fonts practice (typo = hhea ≈ 1.2 em, line gap 0, `USE_TYPO_METRICS`, family-wide usWin).
 - Interpolation stays compatible: masters share topology, so prefer param and delta changes that keep it.
+- The variable font gives back what the engine draws: where blending the masters strays, the release adds supports, sources for single letters at the weights they need (`packages/engine/src/supports.ts`). They are never stored, static fonts do not read them, and `compat.path` lists what stays out. `bun scripts/fidelity.ts [start or project]` measures the compiled file.
 - Kerning is class-based and moderate; coverage at least Latin Core with Spanish. An empty canvas releases only what is drawn (typing the missing case gives the one there is) and lists the rest. `brief.intent: "experimental"` leaves out the legibility and coverage checks, never the ones about the file.
 - Report QA results as they are. Never call a release ready while it has a FAIL.
 

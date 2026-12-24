@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, frameOf, isStatic, italicOf, masterParams, lintGlyph, outlineOf, projectToIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
+import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, frameOf, isStatic, italicOf, masterParams, lintGlyph, outlineOf, projectToIR, releaseIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
 import '../libraries'
 import { startOf } from '../starts'
 import { pointInPoly } from '../geom'
@@ -99,6 +99,7 @@ test.each(IDS)('%s respects a stroke that crosses itself: counters open, no hole
 test('a static skin releases one font per master, without an axis and without nagging', () => {
   const p = wear(make('neutra'), 'cortes'), ir = projectToIR(p)
   expect([isStatic(p), ir.axes, ir.masters.length]).toEqual([true, [], p.masters.length])
+  expect(releaseIR(p).supports).toBeUndefined()
   expect(projectToIR(wear(make('neutra'), 'facetas')).axes!.length).toBe(1)
   const found = runChecks(p)
   expect(found.filter((c) => c.severity === 'error')).toEqual([])
