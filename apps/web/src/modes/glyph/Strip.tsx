@@ -1,6 +1,7 @@
 import { memo, useDeferredValue } from 'react'
 import { useStore } from '../../lib/store'
 import { useFont } from '../../lib/hooks'
+import { useDressed } from '../../lib/dress'
 import { fontAt, type RGlyph } from '../../lib/engine'
 import { FontDefs, GlyphShape, TextLine } from '../../components/EngineText'
 import { useWarmFirst } from '../../lib/warm'
@@ -21,6 +22,7 @@ export const Strip = () => {
   const tok = name.length === 1 ? name : `/${name} `, ctx = `nn${tok}nn HH${tok}HH oo${tok}oo`
   // the first render waits for a worker to build the context line (part of espina's load in this mode); then it follows edits live
   const ready = useWarmFirst(font, ctx)
+  useDressed()
   return (
     <div className="masters-strip">
       {p.masters.map((m) => {

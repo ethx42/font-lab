@@ -1,5 +1,5 @@
 import {
-  allDefs, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
+  allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
   parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
@@ -70,7 +70,7 @@ const outlineSvg = (p: Project, m: Master, def: GlyphDef, cs: Contour[], adv: nu
 const ROOM = 9000
 export const readOutline = async (p: Project, { glyph, master }: ToolInput<'get_outline'>) => {
   const def = defOf(p, glyph), m = masterOf(p, master), edit = p.glyphEdits[glyph], dr = isEmptyDrawing(p, glyph) ? undefined : edit?.drawing
-  const inFont = !!buildMaster(p, m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
+  const inFont = !!buildMaster(bare(p), m, new Set([glyph]))[0], o = outlineOf(guides(p), glyph), layer = o.masters[m.id], cs = contoursIn(layer.d, glyph), q = paramsOf(p, m)
   const kind = dr ? (dr.kind === 'outline' ? 'outline' : 'skeleton') : edit?.retouch?.moves.length ? 'retouch' : 'knobs'
   const drawnBase = def.base && p.glyphEdits[def.base]?.drawing ? def.base : undefined
   // as the font builds it: an edit of its own, whatever it holds, takes the place of its base's
@@ -241,7 +241,7 @@ const completionSheet = (p: Project, next: Project, c: Completion) => {
     out.push(`<text x="16" y="${y}" font-size="13" fill="#888">${m.name.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}</text>`)
     y -= 18
     for (const names of sets) {
-      const glyphs = new Map(buildMaster(next, m, new Set(names)).map((g) => [g.name, g]))
+      const glyphs = new Map(buildMaster(bare(next), m, new Set(names)).map((g) => [g.name, g]))
       x = 16
       y += LINE
       for (const n of names) {

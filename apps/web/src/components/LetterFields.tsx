@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../lib/store'
-import { useFont } from '../lib/hooks'
+import { useBareFont } from '../lib/hooks'
 import { move, read } from '../lib/draw'
 import { built, gradeOf, pathsOf } from '../lib/letter'
 import { change, current, letter, onMaster, setMargin, stand, useDraw } from '../lib/drawing'
@@ -34,7 +34,7 @@ export const SelectionFields = () => {
   return mode === 'glyph' && sel.size ? <Coordinates sel={sel} loose={loose} /> : null
 }
 const Coordinates = ({ sel, loose }: { sel: ReadonlySet<string>; loose: ReadonlySet<string> }) => {
-  const name = useStore((s) => s.glyph), font = useFont('cur')
+  const name = useStore((s) => s.glyph), font = useBareFont('cur')
   const pts = useMemo(() => pathsOf(font.project, font.params, name).flatMap((p, pi) => read(p).pts.filter((_, i) => sel.has(`${pi}:${i}`))), [font, name, sel])
   if (!pts.length) return null
   const x = Math.min(...pts.map((p) => p.x)), y = Math.min(...pts.map((p) => p.y))
@@ -55,7 +55,7 @@ const Coordinates = ({ sel, loose }: { sel: ReadonlySet<string>; loose: Readonly
 
 /** Width and margins as they are, for a letter that no longer takes them from the knobs. */
 export const DrawnMargins = ({ name }: { name: string }) => {
-  const font = useFont('cur'), g = font.glyph(name), grade = useStore((s) => gradeOf(s.project.glyphEdits[name])), all = useStore((s) => s.target === 'all')
+  const font = useBareFont('cur'), g = font.glyph(name), grade = useStore((s) => gradeOf(s.project.glyphEdits[name])), all = useStore((s) => s.target === 'all')
   if (!g) return null
   const to = (side: 'left' | 'right' | 'advance', v: number) => {
     const { p, where } = letter(), { params } = onMaster() ? stand() : where, now = built(p, params, name)

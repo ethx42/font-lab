@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { casePartners, isEmptyDrawing, isItalic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
 import { findArial } from './config'
 import { HttpError } from './errors'
 import { drawIR } from './ir'
@@ -108,17 +108,31 @@ ${faces}
 `
 }
 
+const placeOf = (location: Record<string, number>) => JSON.stringify(Object.entries(location).sort(([a], [b]) => (a < b ? -1 : 1)))
+/**
+ * Without a variable font, masters of one weight (a plain cut and its stencil) would answer to the same name, and only the last would load:
+ * the ones after the first go by a family of their own. Told by where they stand (`placeOf`): two masters may share a display name.
+ */
+export const cutFamilies = (ir: FontIR): Map<string, string> => {
+  const first = new Map<string, string>()
+  return new Map(ir.masters.map(({ location, weightClass, italic, style }) => {
+    const key = `${weightClass} ${!!italic}`, plain = first.get(key)
+    if (plain === undefined) first.set(key, style)
+    return [placeOf(location), plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`]
+  }))
+}
+
 const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
-  const fam = cssStr(ir.family)
+  const families = cutFamilies(ir)
   const variable = files.find((f) => f.kind === 'variable-woff2')
   const wght = ir.axes?.find((a) => a.tag === 'wght')
   const statics = ir.masters.flatMap((m) => {
     const f = files.find((x) => x.kind === 'woff2' && x.name === `web/${psSlug(ir.family)}-${psSlug(m.style)}.woff2`)
-    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal' }] : []
+    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families.get(placeOf(m.location)) }] : []
   })
-  const face = (src: string, weight: string, style = 'normal', indent = '') =>
-    [`@font-face {`, `  font-family: ${fam};`, ...src.split('\n').map((l) => `  ${l}`), `  font-weight: ${weight};`, `  font-style: ${style};`, `  font-display: swap;`, `}`].map((l) => indent + l).join('\n')
-  const staticFaces = (indent = '') => statics.map((s) => face(`src: url("${rel(s.f)}") format("woff2");`, String(s.weight), s.style, indent)).join('\n')
+  const face = (src: string, weight: string, style = 'normal', indent = '', family = ir.family) =>
+    [`@font-face {`, `  font-family: ${cssStr(family)};`, ...src.split('\n').map((l) => `  ${l}`), `  font-weight: ${weight};`, `  font-style: ${style};`, `  font-display: swap;`, `}`].map((l) => indent + l).join('\n')
+  const staticFaces = (indent = '') => statics.map((s) => face(`src: url("${rel(s.f)}") format("woff2");`, String(s.weight), s.style, indent, s.family)).join('\n')
   return variable && wght
     ? [
         `/* Variable: one file for every weight ${wght.min}–${wght.max} */`,
@@ -128,7 +142,7 @@ const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
     : `/* Static styles */\n${staticFaces()}`
 }
 
-export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
+export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr = ir) => {
   const fam = cssStr(ir.family)
   const stack = `${fam}, ${cssStr(`${ir.family} Fallback`)}, sans-serif`
   const wght = ir.axes?.find((a) => a.tag === 'wght')
@@ -136,7 +150,11 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project) => {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
   // a canvas in progress shows its own letters, never a sample half in the fallback font
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
-  const rows = (q: Project, style = '') => q.instances.map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
+  // without an axis only the masters have a file: the weights in between would show a neighbour's
+  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
+  /** The family of a cut that shares its weight with another; most need none. */
+  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(placeOf(at.location))) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
+  const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
   const weights = wght ? [...new Set(p.instances.map((i) => Math.round(Number(i.weightClass))).filter(Number.isFinite))].sort((a, b) => a - b) : []
@@ -194,7 +212,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
       return { ir, raw: files, files: files.map(({ name, bytes, kind }): ReleaseFile => ({ name, bytes, kind, url: fileUrl(p.id, name) })) }
     }
     // the family is the upright's: its name, version and license
-    const ir = await irOf(lead), leaning = italic && (await irOf({ ...italic, meta: lead.meta }))
+    // a family is variable whole or not at all: a skin that breaks the axis of one half leaves both with one font per weight
+    const fixed = isStatic(lead) || (!!italic && isStatic(italic)), still = (x: FontIR): FontIR => (fixed ? { ...x, axes: [] } : x)
+    const ir = still(await irOf(lead)), leaning = italic && still(await irOf({ ...italic, meta: lead.meta }))
     const main = await make(ir, leaning), second = leaning && (await make(leaning, ir))
     const files = [...main.files, ...(second?.files ?? [])], raw = [...main.raw, ...(second?.raw ?? [])]
     const regular = main.raw.find((f) => f.kind === 'ttf' && /-(Regular|Italic)\.ttf$/.test(f.name)) ?? main.raw.find((f) => f.kind === 'ttf')
@@ -204,7 +224,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const css = fontsCss(ir, main.files, fallback, second)
     const extra = [
       { name: 'fonts.css', data: css, kind: 'css' },
-      { name: 'specimen.html', data: specimenHtml(lead, ir, italic), kind: 'html' },
+      { name: 'specimen.html', data: specimenHtml(lead, ir, italic, leaning), kind: 'html' },
     ]
     for (const e of extra) {
       await Bun.write(join(outDir, e.name), e.data)

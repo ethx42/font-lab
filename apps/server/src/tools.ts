@@ -271,6 +271,32 @@ const impl: Impl = {
 
   set_meta: (ctx, { meta, title, rationale }) => commit(ctx, title ?? `Meta: ${describeChange(meta)}`, rationale, { meta }),
 
+  list_skins: async ({ lab, projectId }) => {
+    const p = await lab.store.get(projectId), data = { worn: p.skin ?? null, skins: engine.skinList().map((s) => ({ ...s, caution: engine.skinDef(s.id).caution?.(p) })) }
+    return { text: compact(data), data }
+  },
+
+  set_skin: async (ctx, { id, seed, knobs = {}, title, rationale }) => {
+    const p = await ctx.lab.store.get(ctx.projectId), def = engine.skinList().find((s) => s.id === id)
+    if (id === null && !p.skin) throw badRequest('the project wears no skin: there is nothing to take off')
+    if (id === null) return commit(ctx, title ?? 'Quitar la piel', rationale, { skin: null })
+    if (!def) throw badRequest(`unknown skin "${id}" (have: ${engine.skinList().map((s) => s.id).join(', ')})`)
+    const strange = Object.keys(knobs).filter((k) => !Object.hasOwn(def.knobs, k))
+    if (strange.length) throw badRequest(`"${id}" has no knob ${strange.join(', ')} (have: ${Object.keys(def.knobs).join(', ')})`)
+    const retune = p.skin?.id === id, asked = Object.keys(knobs), full = engine.fullSkin({ id, seed: 0, knobs }).knobs
+    if (retune && seed === undefined && !asked.length) throw badRequest(`the project already wears "${id}": pass a seed or knobs to retune it`)
+    const skin = { id, ...(seed !== undefined && { seed }), knobs: Object.fromEntries(asked.map((k) => [k, full[k]])), ...(retune && { retune }) }
+    const res = await commit(ctx, title ?? `Piel: ${def.label}${retune ? ` (${describeChange({ ...(seed !== undefined && { seed }), ...knobs })})` : ''}`, rationale, { skin })
+    const hidden = engine.hiddenRetouches(p, id)
+    const notes = [
+      ...asked.filter((k) => knobs[k] !== full[k]).map((k) => `${k} was ${knobs[k]}: it stays at ${full[k]} (${def.knobs[k].min} to ${def.knobs[k].max}, step ${def.knobs[k].step}).`),
+      engine.skinDef(id).caution?.(p) ?? '',
+      engine.splitsWeights(p, id) ? `"${id}" is static: the release makes one font per master (${p.masters.map((m) => m.name).join(', ')}) and no variable font.` : '',
+      hidden.length ? `"${id}" grows from the skeleton: the point retouches of ${hidden.join(', ')} do not show under it.` : '',
+    ].filter(Boolean)
+    return notes.length ? { ...res, text: [res.text, ...notes].join('\n') } : res
+  },
+
   set_features: (ctx, { extra, title, rationale }) => commit(ctx, title ?? 'OpenType features', rationale, { features: { extra } }),
 
   render_specimen: async ({ lab, projectId }, input) => {

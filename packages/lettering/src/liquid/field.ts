@@ -14,6 +14,10 @@ export type Grid = { x0: number; y0: number; c: number; w: number; h: number }
 export type Layer = { i0: number; j0: number; w: number; h: number; d: Float32Array; r: Float32Array }
 
 export const BIG = 1e6
+/** Cells a letter may sample; the largest ordinary one, bone with every knob at its top, takes 300,000. */
+export const MAX_CELLS = 1_000_000
+/** The grid step that keeps w × h units within the budget: the one asked for, unless the shape is huge. */
+export const stepFor = (w: number, h: number, c: number, cells = MAX_CELLS) => Math.max(c, Math.sqrt((w * h) / cells), Math.max(w, h) / cells)
 
 const blank = (i0: number, j0: number, w: number, h: number): Layer => ({ i0, j0, w, h, d: new Float32Array(w * h).fill(BIG), r: new Float32Array(w * h) })
 
@@ -47,12 +51,12 @@ export const stamp = (g: Grid, L: Layer, s: Spine, margin: number) => {
     const rr = ra - rb, a2 = l2 - rr * rr
     // one disc swallows the other: the pair is just the bigger disc
     const ball = a2 <= 1e-6
-    const il2 = 1 / Math.max(l2, 1e-9)
+    const il2 = 1 / Math.max(l2, 1e-9), rs = Math.sign(rr) * rr * rr, ia2 = Math.sqrt(a2)
     const e = Math.max(ra, rb) + margin
     const i0 = Math.max(L.i0, Math.floor((Math.min(a.x, b.x) - e - g.x0) / c)), i1 = Math.min(L.i0 + L.w - 1, Math.ceil((Math.max(a.x, b.x) + e - g.x0) / c))
     const j0 = Math.max(L.j0, Math.floor((Math.min(a.y, b.y) - e - g.y0) / c)), j1 = Math.min(L.j0 + L.h - 1, Math.ceil((Math.max(a.y, b.y) + e - g.y0) / c))
     for (let j = j0; j <= j1; j++) {
-      const py = g.y0 + (j + 0.5) * c - a.y
+      const py = g.y0 + (j + 0.5) * c - a.y, row = (j - L.j0) * L.w - L.i0
       for (let i = i0; i <= i1; i++) {
         const px = g.x0 + (i + 0.5) * c - a.x
         let d: number, u: number
@@ -64,12 +68,13 @@ export const stamp = (g: Grid, L: Layer, s: Spine, margin: number) => {
           const y = px * bx + py * by, z = y - l2
           const cr = px * by - py * bx
           const x2 = cr * cr * l2
-          const kk = Math.sign(rr) * rr * rr * x2
-          if (Math.sign(z) * a2 * z * z * l2 > kk) (d = Math.sqrt(x2 + z * z * l2) * il2 - rb), (u = 1)
-          else if (Math.sign(y) * a2 * y * y * l2 < kk) (d = Math.sqrt(x2 + y * y * l2) * il2 - ra), (u = 0)
-          else (d = (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - ra), (u = clamp((y - (Math.abs(cr) * rr) / Math.sqrt(a2)) * il2, 0, 1))
+          const kk = rs * x2
+          // signs spelled out: Math.sign was a quarter of the time of a letter
+          if ((z > 0 ? a2 : z < 0 ? -a2 : 0) * z * z * l2 > kk) (d = Math.sqrt(x2 + z * z * l2) * il2 - rb), (u = 1)
+          else if ((y > 0 ? a2 : y < 0 ? -a2 : 0) * y * y * l2 < kk) (d = Math.sqrt(x2 + y * y * l2) * il2 - ra), (u = 0)
+          else (d = (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - ra), (u = clamp((y - (Math.abs(cr) * rr) / ia2) * il2, 0, 1))
         }
-        const q = (j - L.j0) * L.w + (i - L.i0)
+        const q = row + i
         if (d < L.d[q]) (L.d[q] = d), (L.r[q] = ra + (rb - ra) * u)
       }
     }

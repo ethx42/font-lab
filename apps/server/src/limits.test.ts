@@ -56,6 +56,9 @@ describe('a project is refused with the master, the param and its range', () => 
     ['side', on(p, { lsb: -1e9 }), /lsb/],
     ['kerning', { ...p, kerning: { ...p.kerning, manual: { 'n o': 1e9 } } }, /n o/],
     ['kerning strength', { ...p, kerning: { ...p.kerning, strength: -1 } }, /strength/],
+    ['a skin nobody has', { ...p, skin: { id: 'nadie', seed: 1, knobs: {} } }, /skin/],
+    ['the seed of a skin', { ...p, skin: { id: 'eco', seed: 1.5, knobs: {} } }, /seed/],
+    ['a knob of a skin', { ...p, skin: { id: 'eco', seed: 1, knobs: { anillos: 4000 } } }, /knob anillos of the skin is 4000, out of range \(0 to 4\)/],
     ['axis', { ...p, axes: [{ ...p.axes[0], max: 1e300 }] }, /max/],
     ['a master with no place', { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, location: {} })) }, /master "light" has no place on the axis wght/],
   ]
@@ -95,6 +98,24 @@ test('proposals, history and the bin go through the same door', async () => {
   await Bun.write(binned, JSON.stringify(bold(await Bun.file(binned).json(), { weight: 1e9 })))
   const out = await call('POST', `/api/trash/${entry}/restore`, {})
   expect([out.status, out.body.error, (await call('GET', '/api/trash')).body.length]).toEqual([400, expect.stringContaining('weight is 1000000000'), 1])
+})
+
+test('a skin goes with its project: history, the bin, and back through the door', async () => {
+  const p = await lab.store.create('Vestida', 'vestida'), skin = { id: 'cortes', seed: 7, knobs: { hueco: 20 } }
+  expect((await call('PUT', '/api/projects/vestida', { project: { ...p, skin } })).status).toBe(200)
+  const { skin: _, ...off } = await lab.store.get('vestida')
+  await call('PUT', '/api/projects/vestida', { project: off })
+  expect('skin' in (await lab.store.get('vestida'))).toBe(false)
+  await call('POST', '/api/projects/vestida/restore', { rev: 1 })
+  expect((await lab.store.get('vestida')).skin).toEqual(skin)
+  const again = await call('DELETE', '/api/projects/vestida')
+  await call('POST', `/api/trash/${again.body.entry}/restore`, {})
+  expect((await lab.store.get('vestida')).skin).toEqual(skin)
+
+  const { entry } = (await call('DELETE', '/api/projects/vestida')).body, binned = join(root, '_papelera', entry, 'project.json')
+  await Bun.write(binned, JSON.stringify({ ...(await Bun.file(binned).json()), skin: { ...skin, id: 'nadie' } }))
+  const out = await call('POST', `/api/trash/${entry}/restore`, {})
+  expect([out.status, out.body.error]).toEqual([400, expect.stringContaining('skin')])
 })
 
 test('a place on the axis that is not a number is refused', async () => {

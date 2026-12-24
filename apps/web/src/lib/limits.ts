@@ -1,4 +1,4 @@
-import { DRAWING_LIMITS as L, NUMERIC_PARAMS, PARAM_LIMITS, PARAM_SPECS, contourPoints, letterProblem, masterParams, paramsProblem, pathContours, projectProblem, type Params, type Project, type Range } from '@lab/engine'
+import { DRAWING_LIMITS as L, NUMERIC_PARAMS, PARAM_LIMITS, PARAM_SPECS, contourPoints, letterProblem, masterParams, paramsProblem, pathContours, projectProblem, skinProblem, type Params, type Project, type Range } from '@lab/engine'
 
 export const clampTo = ([lo, hi]: Range, v: number) => Math.min(hi, Math.max(lo, v))
 export const KERN: Range = [-5000, 5000]
@@ -48,6 +48,7 @@ export const refusal = (was: Project, p: Project): string | null => {
   }
   const wrong = (q: Project) => q.masters.some((m) => paramsProblem(q, masterParams(m), m.id))
   if (p.masters !== was.masters && wrong(p) && !wrong(was)) return mastersReason(p)
+  if (p.skin && p.skin !== was.skin && skinProblem(p.skin)) return 'Esa piel no está en este laboratorio, o alguna de sus perillas se sale de su rango.'
   if (p.meta.family !== was.meta.family && !FAMILY.test(p.meta.family)) return 'El nombre de la familia lleva letras, cifras, espacios y - _ . (hasta 64).'
   if (p.kerning.manual !== was.kerning.manual && Object.values(p.kerning.manual).some((v) => far(v, KERN))) return `El kerning llega hasta ±${n(KERN[1])}.`
   if (p.extra !== was.extra && p.extra) {
