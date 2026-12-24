@@ -1,5 +1,5 @@
 import type { Contour, Side } from '@lab/engine'
-import { type Kit, bar, corner, crescent, drop, flipX, flipY, quarterTurn, shoulder, spur, stem, turn } from './kit'
+import { type Kit, bar, corner, crescent, drop, flipX, flipY, quarterTurn, shoulder, spur, stem, turn, RISE, rise } from './kit'
 
 /** Sides as the eye reads them; `open` is a side that ends in tips. */
 export type Letter = { ink: Contour[]; left: Side; right: Side }
@@ -18,6 +18,9 @@ const SLIT = (k: Kit) => k.r * 0.21
 /** The same white between two tall halves: a heavy back leaves the blob less room, so they stand further apart. */
 const GAP = (k: Kit, R: number, back: number) => Math.max(SLIT(k), back + k.ra - R + SLIT(k))
 const CAP = (k: Kit) => k.r * 1.25
+
+/** What a stem gives back so that its spike ends where the one of the reference does. */
+const RISE_AT = (k: Kit, side: 1 | -1 = 1) => side * (rise(k, k.S) - RISE(k))
 
 /** The lowercase of the reference, part by part. */
 export const LOWER: Record<string, Make> = {
@@ -43,7 +46,7 @@ export const LOWER: Record<string, Make> = {
   q: (k) => { const x = k.r + AXIS(k); return of('round', 'stem', c(k, k.r), stem(k, x, -k.xh, k.xh, 'cup', 'right'), spur(k, x, k.xh, -1, -1)) },
   r: (k) => of('stem', 'open', stem(k, 0, 0, k.xh, 'flat', 'left'), corner(k, k.S + k.r * 0.98, k.xh, -1, -1)),
   s: (k) => { const x = k.r - 6; return of('open', 'open', stem(k, x, 0, k.xh, 'flat', 'cup'), spur(k, x, 0, -1, 1), spur(k, x + k.S, k.xh, 1, -1)) },
-  t: (k) => { const x = k.r * 0.69; return of('open', 'open', stem(k, x, 0, k.H + k.S, 'left', 'left'), bar(k, 0, x * 2 + k.S, k.xh, 'cup')) },
+  t: (k) => { const x = k.r * 0.69; return of('open', 'open', stem(k, x, RISE_AT(k), k.H + k.r * 0.66 + RISE_AT(k, -1), 'left', 'left'), bar(k, 0, x * 2 + k.S, k.xh, 'cup')) },
   u: (k) => { const x = k.S + k.G; return of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), spur(k, x, 0, -1, 1), stem(k, x, 0, k.xh, 'left')) },
   v: (k) => { const x = k.S + k.r * 0.83; return of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), corner(k, x, 0, -1, -1), stem(k, x, 0, k.xh, 'left')) },
   w: (k) => {
@@ -51,7 +54,7 @@ export const LOWER: Record<string, Make> = {
     return of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), corner(k, x, 0, -1, -1), stem(k, x, 0, k.xh, 'flat', 'cup'), corner(k, z, 0, -1, -1), stem(k, z, 0, k.xh, 'left'))
   },
   x: (k) => { const x = k.r - 6; return of('open', 'open', stem(k, x, 0, k.xh, 'left'), spur(k, x, k.xh, -1, -1), spur(k, x + k.S, 0, 1, 1)) },
-  y: (k) => of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), spur(k, k.S, 0, 1, 1), stem(k, k.S + k.r * 0.91, -k.xh, k.xh, 'left', 'cup')),
+  y: (k) => of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), spur(k, k.S, 0, 1, 1), stem(k, k.S + k.r * 0.91, -k.xh + RISE_AT(k), k.xh, 'left', 'cup')),
   z: (k) => of('open', 'open', corner(k, 0, k.xh, 1, -1), stem(k, k.r, 0, k.xh, 'flat', 'cup'), corner(k, k.r * 2 + k.S, 0, -1, 1)),
 }
 

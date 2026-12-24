@@ -158,3 +158,9 @@ export const quadrant = (x: number, y1: number, R: number, w: number): Contour =
 /** From a side at (x, y), `w` thick, curving down into a tip at (tx, ty). */
 export const tailTo = (kit: Kit, x: number, y: number, tx: number, ty: number, w: number): Contour =>
   shape(quarter(pt(x, y), pt(tx, ty), 'y'), quarter(pt(tx, ty + kit.t), pt(x - w, y), 'x'))
+/** How far a spike cut from a stem of width `w` reaches past its short side. */
+export const rise = (kit: Kit, w: number) => kit.r - until(quarter(pt(kit.t, kit.r), pt(kit.r, kit.t), 'y', kit.k), w)[3].y
+/** The same at the weight of the reference: long spikes end at one height in the whole family. */
+export const RISE = (kit: Kit) => kit.r * 0.9194
+export const dot = (x: number, y: number, R: number): Contour =>
+  shape(quarter(pt(x - R, y), pt(x, y + R), 'y'), quarter(pt(x, y + R), pt(x + R, y), 'x'), quarter(pt(x + R, y), pt(x, y - R), 'y'), quarter(pt(x, y - R), pt(x - R, y), 'x'))

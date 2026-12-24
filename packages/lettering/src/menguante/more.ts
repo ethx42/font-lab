@@ -1,6 +1,6 @@
 /** The rest of Latin Core: marks, punctuation and symbols, cut from the same circle as the letters. */
 import { type Contour, bounds, mapContour, pt } from '@lab/engine'
-import { type Kit, bar, corner, crescent, drop, flipX, flipY, poly, quarterTurn, shoulder, quadrant, spur, stem, tailTo, turn, wave, wedge } from './kit'
+import { type Kit, bar, corner, crescent, dot, drop, flipX, flipY, poly, quarterTurn, shoulder, quadrant, spur, stem, tailTo, turn, wave, wedge } from './kit'
 import { FIGURES, type Letter, LOWER, UPPER } from './letters'
 
 type Make = (k: Kit) => Letter
@@ -16,7 +16,7 @@ const row = (gap: number, ...parts: Contour[][]) => { let x = 0; return parts.fl
 const DOT = (k: Kit) => k.S * 0.5 + k.r * 0.09
 const THIN = (k: Kit) => k.S * 0.62 + 6
 const ringOf = (k: Kit, x: number, y: number, R: number, w: number) => { const c = crescent(k, x, y - R, y + R, R, w, R - w); return [c, flipX(c, x)] }
-const disc = (k: Kit, x: number, y: number, R = DOT(k)) => { const c = crescent({ ...k, t: R }, x, y - R, y + R, R, R, 0.01); return [c, flipX(c, x)] }
+const disc = (k: Kit, x: number, y: number, R = DOT(k)) => [dot(x, y, R)]
 /** The comma is the bowl of the b, small. */
 const tear = (k: Kit, x: number, top: number, R = DOT(k) * 1.35) => turn(drop({ ...k, r: R, ra: R * 0.56, t: 3 }, x, top - 2 * R, top), x, top - R)
 /** Two spandrels back to back: a point with hollow sides. */
@@ -32,14 +32,14 @@ export const MARKS: Record<MarkId, (k: Kit, x: number, y: number) => Contour[]> 
   '\u030c': (k, x, y) => MARKS['\u0302'](k, x, y).map((c) => flipY(c, y + Q(k) * 0.72)),
   '\u0303': (k, x, y) => [wave(x, y + Q(k) * 0.62, Q(k) * 1.3, Q(k) * 0.8, THIN(k) * 0.42 + 8)],
   '\u0304': (k, x, y) => [bar(k, x - Q(k) * 1.15, x + Q(k) * 1.15, y + Q(k) * 0.3, 'cup', THIN(k) * 0.75)],
-  '\u0306': (k, x, y) => { const R = Q(k) * 1.1; return at([flipY(quarterTurn(crescent(k, 0, -R, R, R, Math.min(THIN(k) * 0.8, R * 0.7)), 0, 0), 0)], x, y + R) },
+  '\u0306': (k, x, y) => { const R = Q(k) * 1.1; return at([flipY(quarterTurn(crescent(k, 0, -R, R, R, THIN(k) * 0.52), 0, 0), 0)], x, y + R) },
   '\u0307': (k, x, y) => disc(k, x, y + DOT(k) * 0.85, DOT(k) * 0.85),
   '\u0308': (k, x, y) => { const d = DOT(k) * 0.72, g = d + k.r * 0.11; return [...disc(k, x - g, y + d + 8, d), ...disc(k, x + g, y + d + 8, d)] },
   '\u030a': (k, x, y) => { const R = Q(k) * 0.85; return ringOf(k, x, y + R, R, Math.min(THIN(k) * 0.55, R * 0.62)) },
-  '\u030b': (k, x, y) => [-0.62, 0.62].flatMap((d) => [wedge(k, x + Q(k) * (d - 0.5), y, Q(k), Q(k) * 1.5, THIN(k) * 0.75)]),
+  '\u030b': (k, x, y) => [-0.62, 0.62].flatMap((d) => [wedge(k, x + Q(k) * (d - 0.5), y, Q(k), Q(k) * 1.5, THIN(k) * 0.62)]),
   '\u0326': (k, x) => [tear(k, x, -Q(k) * 0.35, DOT(k) * 0.95)],
-  '\u0327': (k, x) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, 6, R, Math.min(THIN(k) * 0.8, R * 0.7)), x)] },
-  '\u0328': (k, x) => { const R = Q(k) * 0.85; return [crescent(k, x, -2 * R, 6, R, Math.min(THIN(k) * 0.8, R * 0.7))] },
+  '\u0327': (k, x) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, 6, R, THIN(k) * 0.52), x)] },
+  '\u0328': (k, x) => { const R = Q(k) * 0.85; return [crescent(k, x, -2 * R, 6, R, THIN(k) * 0.52)] },
   turned: (k, x, y) => { const R = DOT(k) * 0.95; return [turn(tear(k, x, y + 2 * R, R), x, y + R)] },
 }
 
@@ -124,7 +124,7 @@ export const SIGNS: Record<string, Make> = {
   '#': (k) => { const x = k.r * 0.45, z = x + THIN(k) + k.r * 0.6; return both('round', stem(k, x, 0, k.H, 'cup', 'cup', THIN(k)), stem(k, z, 0, k.H, 'cup', 'cup', THIN(k)), flat(k, 0, z + THIN(k) + x, k.H * 0.66, THIN(k) * 0.85), flat(k, 0, z + THIN(k) + x, k.H * 0.34, THIN(k) * 0.85)) },
   $: (k) => { const s = UPPER.S(k); return { ...s, ink: [...s.ink, ...nub(k, middle(s.ink) - THIN(k) / 2)] } }, '&': (k) => { const g = mirrored(FIGURES.three)(k).ink, x = box(g).xMax + k.r * 0.12; return of('round', 'open', ...g, stem(k, x, 0, k.xh * 1.5, 'cup', 'left'), bar(k, x - k.r * 0.4, x + k.S + k.r * 0.4, k.xh - THIN(k) / 2, 'cup', THIN(k))) },
   '%': per(1), '‰': per(2), '@': (k) => { const R = k.r * 2.05, w = heavy(k), y = k.xh, g = small(k, LOWER.a, 0.85), b = box(g), dx = R - k.r * 0.12 - (b.xMin + b.xMax) / 2, dy = y - (b.yMin + b.yMax) / 2; return both('round', crescent({ ...k, t: w }, R, y - R, y + R, R, w, R - w), quadrant(R, y + R, R, w), tailTo(k, R * 2, y, b.xMax + dx - 12, dy, w), ...at(g, dx, dy)) }, '©': (k) => badge(k, UPPER.C, 0.5), '®': (k) => { const g = badge(k, UPPER.R, 0.5).ink; return both('round', ...at(g, 0, k.H * 0.38, 0.62)) },
-  '™': (k) => both('open', ...at(row(k.r * 0.2, small(k, UPPER.T, 0.48), small(k, UPPER.M, 0.48)), 0, k.H * 0.52)), ª: ord('a'), º: ord('o'), '°': (k) => { const R = k.r * 0.6; return both('round', ...ringOf(k, R, k.H - R, R, Math.min(THIN(k) * 0.7, R * 0.6))) },
+  '™': (k) => both('open', ...at(row(k.r * 0.2, small(k, UPPER.T, 0.48), small(k, UPPER.M, 0.48)), 0, k.H * 0.52)), ª: ord('a'), º: ord('o'), '°': (k) => { const R = k.r * 0.6; return both('round', ...ringOf(k, R, k.H - R, R, THIN(k) * 0.58)) },
   '§': (k) => { const s = small(k, UPPER.S, 0.62); return both('round', ...at(s, 0, k.H * 0.4), ...at(s, 0, k.H * 0.4 - k.xh * 0.62)) }, '¶': (k) => { const x = k.r * 1.1; return of('round', 'stem', ...disc(k, x, k.H - k.r, k.r), stem(k, x, -k.r * 0.5, k.H, 'cup', 'flat', THIN(k)), stem(k, x + THIN(k) + k.r * 0.3, -k.r * 0.5, k.H, 'cup', 'flat', THIN(k)), flat(k, x, x + THIN(k) * 2 + k.r * 0.3, k.H - THIN(k) * 0.4, THIN(k) * 0.8)) },
   '£': (k) => { const x = k.r * 0.45; return both('open', ...at(UPPER.L(k).ink.slice(1), x), stem(k, x, 0, k.H, 'flat', 'cup', k.T), spur(k, x + k.T, k.H, 1, -1), corner(k, x, 0, -1, 1, x + 4), flat(k, 0, x + k.T + k.r * 0.7, k.xh)) },
   '¥': (k) => { const x = k.T * 2 + k.G; return plus(k, UPPER.Y, () => [flat(k, k.G * 0.4, x + k.r * 0.3, k.r * 1.45, THIN(k) * 0.7), flat(k, k.G * 0.4, x + k.r * 0.3, k.r * 0.75, THIN(k) * 0.7)]) }, '€': (k) => plus(k, UPPER.C, () => [1.15, 0.85].map((y) => flat(k, -k.r * 0.35, k.r * 1.4, k.xh * y + (y > 1 ? 1 : -1) * THIN(k) * 0.12, THIN(k) * 0.62))),

@@ -8,7 +8,7 @@ const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
 /** Sidebearings in circles: straight sides ask for air, tips almost touch, as in the reference. */
 const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08, diag: 0.1, none: 0 }
-const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.5)
+const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.56)
 
 const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
   const k = kitOf(c), { ink, left, right } = make(k), side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
@@ -37,8 +37,11 @@ const glyphs = (() => {
       const m = makeOf(ch)
       if (!m) return []
       const upper = /\p{Lu}/u.test(ch), base = m.base && nameOf(m.base.codePointAt(0)!), figure = name in FIGURES, kern = base ?? name
+      const letter = /\p{L}/u.test(ch) && !'ªºƒ'.includes(ch)
+      // signs share the kerning classes of the engine; the ones it does not kern stay out
+      const sides = letter ? { kl: kern, kr: 'ďľťĽ'.includes(ch) ? name : kern } : { ...(g?.kl && { kl: g.kl }), ...(g?.kr && { kr: g.kr }) }
       const own2 = draw(m.make, figure, upper ? 1.2 : 1)
-      return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), kl: kern, kr: 'ďľťĽ'.includes(ch) ? name : kern, draw: own2 }]
+      return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), ...sides, draw: own2 }]
     })])
   }
 })()

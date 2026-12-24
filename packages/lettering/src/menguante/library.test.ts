@@ -36,3 +36,8 @@ test('its italic is the same drawing, slanted, with every character', () => {
   expect(it2.masters.every((m) => m.params.slant! > 0)).toBe(true)
   expect(it2.masters.map((m) => m.params.weight)).toEqual(p.masters.map((m) => m.params.weight))
 })
+
+test('long spikes end at one height in every weight, and no sign brings its own kerning class', () => {
+  for (const n of ['t', 'y']) expect(new Set(drawn.map((m) => Math.round(n === 't' ? m.get(n)!.yMax : m.get(n)!.yMin))).size).toBe(1)
+  expect(defsOf(p).filter((d) => ['plus', 'at', 'section'].includes(d.name) && d.kl)).toEqual([])
+})
