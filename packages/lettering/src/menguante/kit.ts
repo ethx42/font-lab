@@ -1,0 +1,141 @@
+/**
+ * Menguante's grammar, measured on the reference: one circle, half an x-height in radius (`r`), cuts everything.
+ * Letters are overlapping solids (the release merges them), so every weight keeps the same points.
+ */
+import { type Contour, type Ctx, type Pt, type Seg, clamp, contourArea, cubicAt, lerp, mapContour, pt, reverseContour } from '@lab/engine'
+
+export type Kit = {
+  /** the circle: half an x-height */
+  r: number
+  xh: number
+  /** capitals and ascenders: two x-heights */
+  H: number
+  /** stem, and that of the capitals */
+  S: number
+  T: number
+  /** thickness left at the tip of a spike, so it prints */
+  t: number
+  /** how square the cuts are: rounder shoulders would outweigh a thin stem */
+  k: number
+  /** radius of the blob of a bowl */
+  ra: number
+  /** white between two stems joined by a spur */
+  G: number
+}
+
+const ROUND = 0.5523
+/** The weight of the reference: a third of the x-height. */
+const HOME = 0.33
+
+export const kitOf = (c: Ctx): Kit => {
+  const r = c.xh / 2, S = Math.min(c.V, r * 0.95), at = S / c.xh
+  const light = clamp((HOME - at) / 0.22, 0, 1), dark = clamp((at - HOME) / 0.14, 0, 1)
+  return {
+    r, xh: c.xh, H: c.xh * 2, S, T: Math.min(S * 1.08, r * 0.98), t: 4,
+    k: lerp(ROUND, 0.84, light) - 0.05 * dark,
+    ra: r * (0.5 - 0.22 * light),
+    G: r * 0.97,
+  }
+}
+
+type Cubic = [Pt, Pt, Pt, Pt]
+const C = ([p0, c1, c2, p1]: Cubic): Seg => ({ kind: 'C', p0, c1, c2, p1 })
+const back = ([a, b, c, d]: Cubic): Cubic => [d, c, b, a]
+
+/** Closes a run of curves and points with straight lines, always counter-clockwise. */
+const shape = (...run: (Pt | Cubic)[]): Contour => {
+  const ends = run.map((e) => (Array.isArray(e) ? [e[0], e[3]] : [e, e]))
+  const out = run.flatMap((e, i): Seg[] => {
+    const next = ends[(i + 1) % run.length][0], end = ends[i][1], join: Seg[] = Math.hypot(next.x - end.x, next.y - end.y) > 1e-6 ? [{ kind: 'L', p0: end, p1: next }] : []
+    return Array.isArray(e) ? [C(e), ...join] : join
+  })
+  return contourArea(out) < 0 ? reverseContour(out) : out
+}
+/** A quarter turn from `a` to `b`, leaving `a` along x (or along y). */
+const quarter = (a: Pt, b: Pt, along: 'x' | 'y', k = ROUND): Cubic =>
+  along === 'x' ? [a, pt(lerp(a.x, b.x, k), a.y), pt(b.x, lerp(b.y, a.y, k)), b] : [a, pt(a.x, lerp(a.y, b.y, k)), pt(lerp(b.x, a.x, k), b.y), b]
+
+/** First part of a curve, up to where it reaches `x` (x grows along it). */
+const until = (q: Cubic, x: number): Cubic => {
+  let lo = 0, hi = 1
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (cubicAt(...q, m).x < x) lo = m; else hi = m }
+  const mix = (a: Pt, b: Pt) => pt(lerp(a.x, b.x, lo), lerp(a.y, b.y, lo)), [a, b, c, d] = q
+  const ab = mix(a, b), bc = mix(b, c), cd = mix(c, d), abc = mix(ab, bc), bcd = mix(bc, cd)
+  return [a, ab, abc, mix(abc, bcd)]
+}
+
+const place = (c: Contour, f: (p: Pt) => Pt) => { const m = mapContour(c, f); return contourArea(m) < 0 ? reverseContour(m) : m }
+export const flipX = (c: Contour, x: number) => place(c, (p) => pt(2 * x - p.x, p.y))
+export const flipY = (c: Contour, y: number) => place(c, (p) => pt(p.x, 2 * y - p.y))
+export const turn = (c: Contour, x: number, y: number) => place(c, (p) => pt(2 * x - p.x, 2 * y - p.y))
+/** A quarter turn clockwise about a point. */
+export const quarterTurn = (c: Contour, x: number, y: number) => place(c, (p) => pt(x + (p.y - y), y - (p.x - x)))
+
+/** How a stem ends: straight, hollowed by the circle, or cut by it into a spike on its left or its right. */
+export type End = 'flat' | 'cup' | 'left' | 'right'
+
+/** The top end of a stem of width `w` whose short side stands at 0, from left to right. */
+const topEnd = (kit: Kit, w: number, end: End): (Pt | Cubic)[] => {
+  const { r, t, k } = kit
+  if (end === 'flat') return [pt(0, 0), pt(w, 0)]
+  if (end === 'cup') {
+    const a = Math.asin(Math.min(1, w / 2 / r)), h = (4 / 3) * Math.tan(a / 2) * r
+    return [[pt(0, 0), pt(h * Math.cos(a), -h * Math.sin(a)), pt(w - h * Math.cos(a), -h * Math.sin(a)), pt(w, 0)]]
+  }
+  const cut = until(quarter(pt(t, r), pt(r, t), 'y', k), w), low = cut[3].y
+  const spike = cut.map((p) => pt(p.x, p.y - low)) as Cubic
+  const tip = pt(0, r - low)
+  return end === 'left' ? [tip, spike] : [back(spike.map((p) => pt(w - p.x, p.y)) as Cubic), pt(w, r - low)]
+}
+/** A stem from `y0` to `y1`, told by its short sides: spikes reach past them. */
+export const stem = (kit: Kit, x: number, y0: number, y1: number, bottom: End = 'flat', top: End = 'flat', w = kit.S): Contour => {
+  const move = (e: Pt | Cubic, f: (p: Pt) => Pt) => (Array.isArray(e) ? (e.map(f) as Cubic) : f(e))
+  const up = topEnd(kit, w, top).map((e) => move(e, (p) => pt(x + p.x, y1 + p.y)))
+  const down = topEnd(kit, w, bottom).map((e) => move(e, (p) => pt(x + p.x, y0 - p.y))).reverse().map((e) => (Array.isArray(e) ? back(e) : e))
+  return shape(...up, ...down)
+}
+/** A horizontal bar; its right end is straight, hollowed, or a point along its top edge. */
+export const bar = (kit: Kit, x0: number, x1: number, y: number, end: 'flat' | 'cup' | 'point' = 'flat', h = kit.S): Contour =>
+  place(stem(kit, 0, x0, x1, 'flat', end === 'point' ? 'right' : end, h), (p) => pt(p.y, y + p.x))
+
+/** The spandrel the circle leaves in a corner: its square corner at (x, y), its two tips `size` away towards sx and sy. */
+export const corner = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r, tall = size): Contour => {
+  const { t, k } = kit, f = (p: Pt) => pt(x + sx * p.x, y + sy * p.y)
+  const cut = quarter(pt(size, t), pt(t, tall), 'x', k).map(f) as Cubic
+  return shape(f(pt(0, 0)), f(pt(size, 0)), cut, f(pt(0, tall)))
+}
+/** The same spandrel growing out of a stem, whose side stands at `x`. */
+export const spur = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r) => corner(kit, x - sx * 6, y, sx, sy, size)
+
+/**
+ * Half a yin-yang: round on the left, a blob at the foot, thinning into a tip at the top. Taller than its circle, its back runs straight.
+ * `back`: thickness of that straight back (by default the circle decides, as in the reference).
+ */
+export const drop = (kit: Kit, cx: number, y0: number, y1: number, opts: { R?: number; ra?: number; back?: number } = {}): Contour => {
+  const { r, t } = kit, R = opts.R ?? r, ra = opts.ra ?? kit.ra, neck = y0 + 2 * ra, tip = y1 - t
+  const free = (tip - neck) / 2, wb = opts.back === undefined ? free : R - opts.back, ry = Math.min(free, wb)
+  const left = cx - R
+  return shape(
+    quarter(pt(cx, y1), pt(left, y1 - R), 'x'),
+    quarter(pt(left, y0 + R), pt(cx, y0), 'y'),
+    quarter(pt(cx, y0), pt(cx + ra, y0 + ra), 'x'),
+    quarter(pt(cx + ra, y0 + ra), pt(cx, neck), 'y'),
+    quarter(pt(cx, neck), pt(cx - wb, neck + ry), 'x'),
+    quarter(pt(cx - wb, tip - ry), pt(cx, tip), 'y'),
+  )
+}
+/** A crescent: round on the left, thinning into a tip at the head and another at the foot. */
+export const crescent = (kit: Kit, cx: number, y0: number, y1: number, R: number, thick: number): Contour => {
+  const { t } = kit, left = cx - R, wb = R - thick, ry = Math.min((y1 - y0) / 2 - t, Math.max(wb, R * 0.75))
+  return shape(
+    quarter(pt(cx, y1), pt(left, y1 - R), 'x'),
+    quarter(pt(left, y0 + R), pt(cx, y0), 'y'),
+    quarter(pt(cx, y0 + t), pt(cx - wb, y0 + t + ry), 'x'),
+    quarter(pt(cx - wb, y1 - t - ry), pt(cx, y1 - t), 'y'),
+  )
+}
+/** A stem whose head bends to the right into a tip at `cx`. */
+export const shoulder = (kit: Kit, x: number, y0: number, y1: number, cx: number, w = kit.T): Contour => {
+  const { t } = kit, R = cx - x, wb = R - w
+  return shape(quarter(pt(cx, y1), pt(x, y1 - R), 'x'), pt(x, y0), pt(x + w, y0), quarter(pt(x + w, y1 - t - Math.max(wb, R * 0.8)), pt(cx, y1 - t), 'y'))
+}

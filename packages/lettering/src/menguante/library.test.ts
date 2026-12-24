@@ -1,0 +1,30 @@
+import { expect, test } from 'bun:test'
+import { bounds, buildWithParams, contourArea, defsOf, paramsAt, signature } from '@lab/engine'
+import { newMenguante } from './library'
+
+const p = newMenguante('m', 'M'), at = (wght: number) => new Map(buildWithParams(p, paramsAt(p, { wght })).map((g) => [g.name, g]))
+const drawn = [100, 250, 400, 650, 900].map(at)
+
+test('it draws the letters and the figures, and nothing it does not have', () => {
+  const has = new Set(defsOf(p).map((d) => d.unicode))
+  for (const ch of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ') expect([ch, has.has(ch.codePointAt(0)!)]).toEqual([ch, true])
+  expect(has.has('ñ'.codePointAt(0)!)).toBe(false)
+})
+
+test('every weight keeps the same points, with solid contours all turning the same way', () => {
+  for (const [name, g] of drawn[2]) for (const m of drawn) {
+    expect([name, signature(m.get(name)!.contours)]).toEqual([name, signature(g.contours)])
+    for (const c of m.get(name)!.contours) if (name !== '.notdef') expect(contourArea(c), name).toBeGreaterThan(100)
+  }
+})
+
+test('Regular keeps the measures of the reference, in x-heights', () => {
+  const g = drawn[2], n = bounds([g.get('n')!.contours[0]])!, b = g.get('b')!, o = g.get('o')!
+  expect((n.xMax - n.xMin) / 400).toBeCloseTo(0.33, 2)
+  expect(b.yMax / 400).toBeCloseTo(2, 2)
+  expect((o.xMax - o.xMin) / 400).toBeCloseTo(84 / 77.25, 1)
+})
+
+test('figures share one cell at every weight', () => {
+  for (const m of drawn) expect(new Set(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].map((f) => m.get(f)!.advance)).size).toBe(1)
+})
