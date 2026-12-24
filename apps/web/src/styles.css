@@ -387,6 +387,7 @@ select.field { padding-right: 4px; }
 .join .field { flex: 1; min-width: 160px; }
 .trash-body { padding: var(--s4); display: grid; gap: var(--s3); line-height: 1.5; overflow: auto; }
 .trash-body p, .trash-body ul { margin: 0; }
+.trash-body .seg { justify-self: start; }
 .trash-body .uses { padding: var(--s3); border-radius: 6px; border-left: 3px solid var(--yellow); background: var(--active); }
 .uses ul { margin-top: var(--s2); padding-left: var(--s4); }
 .trash-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
@@ -564,6 +565,9 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .menu-row { display: flex; align-items: center; border-radius: 4px; }
 .menu-row > button:first-child { flex: 1; min-width: 0; background: none; }
 .menu-row .tick { flex: none; width: 16px; height: 16px; color: var(--cyan); }
+.menu-row .half { flex: none; width: auto; height: 22px; padding: 0 6px; color: var(--text-3); }
+.menu-row .half:hover, .menu-row .half:focus-visible { color: var(--text); background: var(--raised); }
+.menu-row .half[aria-current='true'] { color: var(--cyan); }
 .menu-row .quiet { flex: none; width: 28px; padding: 0; justify-content: center; color: var(--text-3); opacity: 0; }
 .menu-row:hover .quiet, .menu-row:focus-within .quiet { opacity: 1; }
 .menu-row .quiet:hover, .menu-row .quiet:focus-visible { color: var(--red); background: none; }

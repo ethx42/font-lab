@@ -7,7 +7,8 @@ import { forget, keep, openAnother, settle, syncProjects } from '../lib/persiste
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
 
-type Family = { id: string; family: string }
+/** `both`: asked from the line of a family with its two halves. */
+type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
@@ -76,14 +77,23 @@ const Uses = ({ uses, forGood }: { uses: Use[]; forGood?: boolean }) => (
 
 const Ask = ({ family }: { family: Family }) => {
   const [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const last = useStore((s) => s.projects.every((p) => p.id === family.id))
-  const mate = useStore((s) => mateOf(s.projects, family.id))
-  useEffect(() => void api.projectUses(family.id).then(setUses, () => setUses('unknown')), [family.id])
+  const projects = useStore((s) => s.projects), mate = mateOf(projects, family.id), own = projects.find((p) => p.id === family.id)
+  const halves = mate && own ? (own.pair!.half === 'italic' ? [mate, own] : [own, mate]) : null, [picked, setPicked] = useState(family.both ? 'both' : family.id)
+  // the open one goes last: what opens in its place is never the half that goes next
+  const here = useStore((s) => s.project.id), going: Family[] = halves ? halves.filter((h) => picked === 'both' || h.id === picked).map((h) => ({ id: h.id, family: titleOf(h) })).sort((a, b) => +(a.id === here) - +(b.id === here)) : [family]
+  const ids = going.map((g) => g.id).join(' '), last = projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${mate!.family}, redonda y cursiva` : going[0]?.family ?? family.family
+  useEffect(() => {
+    let on = true
+    const all = ids.split(' ')
+    setUses(null)
+    void Promise.all(all.map(api.projectUses)).then((found) => on && setUses(found.flat().filter((u) => !all.includes(u.project))), () => on && setUses('unknown'))
+    return () => { on = false }
+  }, [ids])
   const run = async (close: () => void) => {
     setBusy(true)
     setError('')
     try {
-      await remove(family)
+      for (const g of going) if (!(await remove(g))) break
       close()
     } catch (e) {
       setError(failure('No se pudo eliminar', e))
@@ -94,16 +104,21 @@ const Ask = ({ family }: { family: Family }) => {
     <Sheet title="Eliminar tipografía" onClose={() => useTrash.setState({ asking: null })}>
       {(close) => <>
         <div className="trash-body">
-          <p><b>«{family.family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.</p>
+          {halves && (
+            <div className="seg" role="group" aria-label="Qué eliminar">
+              {[{ id: 'both', label: 'Las dos' }, { id: halves[0].id, label: 'Solo la redonda' }, { id: halves[1].id, label: 'Solo la cursiva' }].map((o) => <button key={o.id} type="button" aria-pressed={picked === o.id} disabled={busy} onClick={() => setPicked(o.id)}>{o.label}</button>)}
+            </div>
+          )}
+          <p><b>«{named}»</b> {going.length > 1 ? 'pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas' : 'pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla'} cuando quieras.</p>
           {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} />}
-          {mate && <p className="muted">Su {mate.pair!.half === 'italic' ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
+          {halves && going.length === 1 && <p className="muted">Su {going[0].id === halves[0].id ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
           {last && <p className="muted">Es la única que tienes: después podrás empezar otra.</p>}
           {error && <p role="alert" className="fit-error">{error}</p>}
         </div>
         <div className="starts-foot">
           <span className="grow" />
           <button type="button" className="btn" autoFocus onClick={close}>Cancelar</button>
-          <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run(close)}>Eliminar «{family.family}»</button>
+          <button type="button" className="btn danger" disabled={busy || uses === null} onClick={() => void run(close)}>Eliminar «{named}»</button>
         </div>
       </>}
     </Sheet>
