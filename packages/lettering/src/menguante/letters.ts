@@ -105,7 +105,9 @@ export const UPPER: Record<string, Make> = {
   Z: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1), cap(k, k.r, 'flat', 'cup'), corner(k, k.r * 2 + k.T, 0, -1, 1)),
 }
 
-const six = (k: Kit) => [drop(k, k.r, 0, k.H, { back: k.T * 0.96 }), b(k, k.r + GAP(k, k.r, k.T * 0.96))]
+/** The straight back of the 6: never so thick that the hook of its head is lost. */
+const BACK = (k: Kit) => Math.min(k.T * 0.96, k.r * 0.8)
+const six = (k: Kit) => [drop(k, k.r, 0, k.H, { back: BACK(k) }), b(k, k.r + GAP(k, k.r, BACK(k)))]
 /** Lining figures, as tall as the capitals. */
 export const FIGURES: Record<string, Make> = {
   zero: (k) => { const R = Math.max(k.r * 1.1, k.T * 0.96 + k.r * 0.32), l = crescent(k, R, 0, k.H, R, k.T * 0.96, R - k.T * 0.96); return of('round', 'round', l, flipX(l, R)) },
@@ -117,5 +119,5 @@ export const FIGURES: Record<string, Make> = {
   six: (k) => of('round', 'round', ...six(k)),
   seven: (k) => { const x = HOOK(k); return of('open', 'stem', corner(k, 0, k.H, 1, -1), spur(k, x, k.H, -1, -1), cap(k, x, 'left', 'flat')) },
   eight: (k) => of('round', 'round', c(k, k.r, k.xh), b(k, k.r + SLIT(k), k.xh), c(k, k.r), b(k, k.r + SLIT(k))),
-  nine: (k) => of('round', 'round', ...six(k).map((s) => turn(s, k.r + GAP(k, k.r, k.T * 0.96) / 2, k.xh))),
+  nine: (k) => of('round', 'round', ...six(k).map((s) => turn(s, k.r + GAP(k, k.r, BACK(k)) / 2, k.xh))),
 }
