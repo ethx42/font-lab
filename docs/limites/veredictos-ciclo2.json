@@ -1,0 +1,1162 @@
+{
+"bodonimoda": {
+"a": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same drawing in both; well formed, serif foot fits n"
+},
+"b": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; stem, serif and bowl fit"
+},
+"c": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; blunt sheared terminals but weight and width fit"
+},
+"d": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; fits n and o"
+},
+"e": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; hairline bar fits, blunt lower terminal"
+},
+"f": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; hook and serifs fit"
+},
+"g": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; single-storey, tail slightly angular"
+},
+"h": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; true sibling of n"
+},
+"i": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; dot slightly squarish"
+},
+"j": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; large hole on its left breaks the rhythm"
+},
+"k": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 thin arm matches the hairlines; v2 arm heavier"
+},
+"l": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"m": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct, repeats n"
+},
+"p": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"q": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"r": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; arm ends in a small nib, still fine"
+},
+"s": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; heavy lumpy spine and sans terminals, no serifs"
+},
+"t": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; blunt square top, reads darker and more sans"
+},
+"u": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"v": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 has thick/thin contrast like n; v2 thin stroke too heavy"
+},
+"w": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 keeps contrast; v2 four heavy strokes make a dark spot"
+},
+"x": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 hairline diagonal fits; v2 loses contrast"
+},
+"y": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 hairline and tail fit; v2 diagonal and tail heavy"
+},
+"z": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; hairline bars without serifs, a bit bare"
+},
+"A": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 hairline left leg as in H bar; v2 both legs heavy, low contrast"
+},
+"B": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; bowls lumpy with kinks at their extremes"
+},
+"C": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; narrow, with blunt sans terminals and no serif"
+},
+"D": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"E": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; hairline arms with small serifs fit"
+},
+"F": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; fits"
+},
+"G": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; blunt sans terminal, no spur or serif"
+},
+"I": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"J": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; blunt hook but fits"
+},
+"K": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 hairline arm fits; v2 arm too heavy for this contrast"
+},
+"L": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; correct"
+},
+"M": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 alternates thin and thick correctly; v2 all strokes heavy, dark"
+},
+"N": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 thin left stem is right; v2 three heavy strokes, dark"
+},
+"P": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; bowl comes to a kinked point on the right"
+},
+"Q": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; tail is a plain slab cut, foreign to the O"
+},
+"R": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; pointed kinked bowl, plain leg"
+},
+"S": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; lumpy angular spine and sans terminals"
+},
+"T": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; narrow but serifs and weight fit"
+},
+"U": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; two heavy stems, no thin side, dark"
+},
+"V": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 contrast fits; v2 thin side too heavy"
+},
+"W": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 contrast fits; v2 heavy all over"
+},
+"X": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 hairline diagonal fits; v2 low contrast"
+},
+"Y": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 contrast fits despite a small step at the join; v2 arm heavy"
+},
+"Z": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; hairline bars with small serifs fit"
+}
+},
+"newrocker": {
+"a": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 is a round sans; v2 is shredded and looks damaged, but has the blackletter cut and still reads as a"
+},
+"b": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 angular bowl and cut head fit"
+},
+"c": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; faceted like o"
+},
+"d": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 faceted bowl and pointed foot fit"
+},
+"e": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; faceted, small splinter at the terminal"
+},
+"f": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 in family but hook is stepped and jagged"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 bowl fits, tail joins with a visible step"
+},
+"h": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 fits but right leg has a nick and a spur"
+},
+"i": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; stem fits, round dot is from a sans"
+},
+"j": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 cut head but broken tail joint and round dot"
+},
+"k": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 cut stem and foot, leg a bit lumpy"
+},
+"l": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; stem of n, correct"
+},
+"m": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 in family, last leg nicked and unlike n"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 faceted bowl and serif foot fit"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 faceted bowl and pointed foot fit"
+},
+"r": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; cut head and arm fit n"
+},
+"s": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 angular but with ragged counters"
+},
+"t": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 cut head fits, foot jagged"
+},
+"u": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 in family, with a step on the left stem"
+},
+"v": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 cut heads, ragged right side and foot"
+},
+"w": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 cut heads, ragged foot at the right"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 flared cut ends fit"
+},
+"y": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 heads fit but the tail is snapped off the stem"
+},
+"z": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 flared bar ends fit"
+},
+"A": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 spurred feet fit H, apex a bit blunt"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 bowls gnawed and clogged, looks damaged, but in family and still reads as B"
+},
+"C": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; faceted like O"
+},
+"D": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; flared stem and spurred side fit"
+},
+"E": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; stem of H, but plain sans bars"
+},
+"F": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; stem of H, but plain sans bars"
+},
+"G": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; faceted like O"
+},
+"I": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; stem of H"
+},
+"J": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 plain sans but reads as J; v2 hook is a tangle of splinters, hardly a J"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 flared spurred ends fit"
+},
+"L": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; stem of H with a plain sans bar"
+},
+"M": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 feet fit, tops chopped without spurs"
+},
+"N": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 partly flared, top left and foot chopped"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 stem fits, bowl gnawed on the right"
+},
+"Q": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; body of O fits, tail is a stuck-on broken slab"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 stem and leg fit, bowl gnawed"
+},
+"S": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 closer in style but the spine looks bitten"
+},
+"T": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "same in both; stem of H under a plain slab bar"
+},
+"U": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 round sans; v2 spurred stems fit, nicks where the curve starts"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 spurred heads fit H"
+},
+"W": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 spurred heads, inner strokes and feet plain and stepped"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 flared spurred ends fit"
+},
+"Y": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 spurred heads and flared foot fit, small nick at the join"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 plain sans; v2 spurs fit but stick out above and below the line"
+}
+},
+"oi": {
+"a": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 clogged blob that does not read as a; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"b": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 has the right mass but reads as D; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"c": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 closed blob with a chewed edge; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"d": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right mass, ascender hardly rises; v2 thin slanted sans, foreign to the block neighbours"
+},
+"e": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 closed blob with no eye; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"f": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 heavy with slab foot, hook runs over the o; v2 thin slanted sans, foreign to the block neighbours"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right mass, tail too long to the left; v2 thin slanted sans, foreign to the block neighbours"
+},
+"h": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 legs fused at the base, reads as D; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"i": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 stem fits, dot huge and floating far above; v2 thin slanted sans, foreign to the block neighbours"
+},
+"j": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 oversized square hook and a floating dot, still a heavy j; v2 thin slanted sans, foreign to the block neighbours"
+},
+"k": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 block weight and slab ends fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"l": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 block stem fits; v2 thin slanted sans, foreign to the block neighbours"
+},
+"m": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 legs fused at the base, but still reads as m in the right weight; v2 thin slanted sans, foreign to the block neighbours"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight, slab and slit counter fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight, slab and slit counter fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"r": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 slab stem fits, arm is a sharp wedge; v2 thin slanted sans, foreign to the block neighbours"
+},
+"s": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 cracked and broken, but reads as s in the right weight; v2 thin slanted sans, foreign to the block neighbours"
+},
+"t": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, foot overgrown and sharp; v2 thin slanted sans, foreign to the block neighbours"
+},
+"u": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 closed at the top, reads as a; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"v": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"w": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, stepped joins and odd middle; v2 thin slanted sans, foreign to the block neighbours"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slab ends fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"y": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, tail looks cut off from the body; v2 thin slanted sans, foreign to the block neighbours"
+},
+"z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, slanted with stepped bar ends; v2 thin slanted sans, foreign to the block neighbours"
+},
+"A": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slab feet fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 solid block with no counters or waist, reads as D; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"C": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; heavy like O, plain wedge opening"
+},
+"D": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right mass and still a D, counter closed and a step at the top; v2 thin slanted sans, foreign to the block neighbours"
+},
+"E": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, bar ends ragged and touching the O; v2 thin slanted sans, foreign to the block neighbours"
+},
+"F": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, bar ends ragged and touching the O; v2 thin slanted sans, foreign to the block neighbours"
+},
+"G": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 closed, reads as O; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"I": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 block stem of H; v2 thin slanted sans, foreign to the block neighbours"
+},
+"J": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, small stepped hook; v2 thin slanted sans, foreign to the block neighbours"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"L": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"M": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"N": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 solid black rectangle, unreadable; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right mass, counter closed and a step at the top; v2 thin slanted sans, foreign to the block neighbours"
+},
+"Q": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same in both; body of O with a short tail"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right mass, counter closed and a step at the top; v2 thin slanted sans, foreign to the block neighbours"
+},
+"S": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 cracked and broken, but reads as S in the right weight; v2 thin slanted sans, foreign to the block neighbours"
+},
+"T": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit, slightly slanted; v2 thin slanted sans, foreign to the block neighbours"
+},
+"U": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "v1 closed at the top, solid blob; v2 thin slanted sans, foreign to the block neighbours, but legible"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"W": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slab ends fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"Y": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 weight and slabs fit; v2 thin slanted sans, foreign to the block neighbours"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right weight, slanted with ragged bar ends; v2 thin slanted sans, foreign to the block neighbours"
+}
+},
+"monoton": {
+"a": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 lines tangle where bowl meets stem; v2 single thin line, an ordinary light sans"
+},
+"b": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 parallel lines follow stem and bowl; v2 single thin line, an ordinary light sans"
+},
+"c": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 concentric lines like o; v2 single thin line, an ordinary light sans"
+},
+"d": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 parallel lines follow stem and bowl; v2 single thin line, an ordinary light sans"
+},
+"e": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 bar lines cross the bowl in a grid; v2 single thin line, an ordinary light sans"
+},
+"f": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 hook and bar lines cross over each other; v2 single thin line, an ordinary light sans"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right pattern, lines crowd at stem and tail; v2 single thin line, an ordinary light sans"
+},
+"h": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 lines follow stem and arch cleanly; v2 single thin line, an ordinary light sans"
+},
+"i": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 striped stem fits, solid black dot does not; v2 single thin line, an ordinary light sans"
+},
+"j": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 striped stem fits, solid black dot does not; v2 single thin line, an ordinary light sans"
+},
+"k": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and diagonals fit; v2 single thin line, an ordinary light sans"
+},
+"l": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem fits; v2 single thin line, an ordinary light sans"
+},
+"m": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 arches overlap in a mesh at the middle; v2 single thin line, an ordinary light sans"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 lines follow stem and bowl; v2 single thin line, an ordinary light sans"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 lines follow stem and bowl; v2 single thin line, an ordinary light sans"
+},
+"r": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and arm fit; v2 single thin line, an ordinary light sans"
+},
+"s": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 concentric lines fit; v2 single thin line, an ordinary light sans"
+},
+"t": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem, bar and foot fit; v2 single thin line, an ordinary light sans"
+},
+"u": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped curve and stem fit; v2 single thin line, an ordinary light sans"
+},
+"v": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals fit N; v2 single thin line, an ordinary light sans"
+},
+"w": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals fit N; v2 single thin line, an ordinary light sans"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals overlap neatly; v2 single thin line, an ordinary light sans"
+},
+"y": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 tail lines tangle at the join; v2 single thin line, an ordinary light sans"
+},
+"z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 lines break and tangle at the corners; v2 single thin line, an ordinary light sans"
+},
+"A": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals and bar fit H; v2 single thin line, an ordinary light sans"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "v1 lines tangle at the waist and stick out past the stem, looks damaged; v2 single thin line, an ordinary light sans"
+},
+"C": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 concentric lines like O; v2 single thin line, an ordinary light sans"
+},
+"D": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right pattern, bowl lines stick out over the stem; v2 single thin line, an ordinary light sans"
+},
+"E": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and bars fit H; v2 single thin line, an ordinary light sans"
+},
+"F": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and bars fit H; v2 single thin line, an ordinary light sans"
+},
+"G": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 bar lines cross the curve in a grid; v2 single thin line, an ordinary light sans"
+},
+"I": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem of H; v2 single thin line, an ordinary light sans"
+},
+"J": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 hook ends bunch up unevenly; v2 single thin line, an ordinary light sans"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and diagonals fit; v2 single thin line, an ordinary light sans"
+},
+"L": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stem and bar fit; v2 single thin line, an ordinary light sans"
+},
+"M": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stems and diagonals fit, dense; v2 single thin line, an ordinary light sans"
+},
+"N": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped stems and diagonal fit; v2 single thin line, an ordinary light sans"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 right pattern, bowl lines stick out over the stem; v2 single thin line, an ordinary light sans"
+},
+"Q": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 concentric body fits, visible seam on the right side; v2 single thin line, an ordinary light sans"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 bowl lines stick out over the stem, messy leg join; v2 single thin line, an ordinary light sans"
+},
+"S": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 concentric lines fit; v2 single thin line, an ordinary light sans"
+},
+"T": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped bar and stem fit; v2 single thin line, an ordinary light sans"
+},
+"U": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped curve and stems fit; v2 single thin line, an ordinary light sans"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals fit; v2 single thin line, an ordinary light sans"
+},
+"W": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals fit; v2 single thin line, an ordinary light sans"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "v1 striped diagonals overlap neatly; v2 single thin line, an ordinary light sans"
+},
+"Y": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 visible break between arms and stem; v2 single thin line, an ordinary light sans"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "v1 lines break and tangle at the corners; v2 single thin line, an ordinary light sans"
+}
+}
+}

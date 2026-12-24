@@ -25,6 +25,8 @@ export type Measures = Partial<{
   HWidth: number
   OWidth: number
   serifs: boolean
+  /** the serifs join their stem in a curve, as in a book roman; a slab or a didone meets it dry */
+  curvedFeet: boolean
   roundEnds: boolean
   /** gap of the c or the e over their height */
   aperture: number
@@ -85,7 +87,9 @@ const roundOf = (k: Ink): Round | null => {
 const footOf = (k: Ink) => {
   const h = k.box.yMax - k.box.yMin, spans = (y: number) => row(k, k.box.yMin + y), at = (y: number) => { const s = spans(y)[0]; return s ? wide(s) : 0 }
   const mid = at(h * 0.32), foot = Math.max(at(h * 0.015), at(h * 0.03)), half = steps(h * 0.02, h * 0.26, 25).find((y) => at(y) < mid + (foot - mid) / 2) ?? h
-  return { slab: foot > mid * 1.25 && half < h * 0.22 && at(half + h * 0.05) < mid + (foot - mid) * 0.3, round: spans(h * 0.004).length === spans(h * 0.32).length && at(h * 0.004) < mid * 0.72 && at(mid * 0.25) > mid * 0.8 }
+  // height over which the foot narrows to the stem, in stems: 0.26 and up in romans, under 0.03 in slabs and didones
+  const under = (t: number) => steps(h * 0.015, h * 0.3, 120).find((y) => at(y) < mid + (foot - mid) * t) ?? 0
+  return { curved: under(0.1) - under(0.8) > mid * 0.12, slab: foot > mid * 1.25 && half < h * 0.22 && at(half + h * 0.05) < mid + (foot - mid) * 0.3, round: spans(h * 0.004).length === spans(h * 0.32).length && at(h * 0.004) < mid * 0.72 && at(mid * 0.25) > mid * 0.8 }
 }
 
 const def = (n: number | undefined) => n !== undefined && Number.isFinite(n)
@@ -101,6 +105,8 @@ export const measure = (seen: Letters, lean = leanOf(seen)): Measures => {
   const stem = straight ? (cup ? stemOf(straight, 0.6, 0.85) : straight === k.p ? stemOf(straight, 0.08, 0.24) : stemOf(straight, 0.18, 0.42)) : tall ? (tall === k.h || tall === k.l ? stemOf(tall, 0.15, 0.4) : stemOf(tall, 0.78, 0.93)) : o?.side, capStem = H ? stemOf(H, 0.18, 0.4) : O?.side
   const bar = k.H && (() => { const s = column(k.H!, (k.H!.box.xMin + k.H!.box.xMax) / 2); return s.length === 1 ? wide(s[0]) : undefined })()
   const thin = o?.thin ?? O?.thin ?? bar, foot = straight ?? tall ?? H
+  // a stem whose foot is its own: in u b d E L a bowl or an arm leaves it there
+  const free = first('n', 'm', 'r', 'p', 'i', 'h', 'l', 'k', 'H', 'I', 'F', 'T')
   const over = k.o && xHeight && straight ? (k.o.box.yMax - xHeight) / xHeight : k.O && capHeight && H ? (k.O.box.yMax - capHeight) / capHeight : undefined
   const open = first('c', 'e'), gap = open && (() => { const s = column(open, open.box.xMax - (open.box.xMax - open.box.xMin) * 0.12); return s.length >= 2 ? (s[1][0] - s[0][1]) / (open.box.yMax - open.box.yMin) : undefined })()
   const side = (n: string) => (ls[n] && k[n] ? (k[n]!.box.xMin + ls[n].advance - k[n]!.box.xMax) / 2 : undefined), across = (n: string) => (k[n] ? k[n]!.box.xMax - k[n]!.box.xMin : undefined)
@@ -109,7 +115,7 @@ export const measure = (seen: Letters, lean = leanOf(seen)): Measures => {
     contrast: thin && (stem || capStem) ? clamp(1 - thin / (stem ?? capStem)!, 0, 1) : undefined,
     stress: (o ?? O)?.stress, squareness: (o ?? O)?.squareness, overshoot: over, slant: lean,
     nWidth: across('n'), oWidth: across('o'), HWidth: across('H'), OWidth: across('O'),
-    serifs: foot && footOf(foot).slab, roundEnds: foot && footOf(foot).round, aperture: gap, stemSide: side('n') ?? side('H'), roundSide: side('o') ?? side('O'),
+    serifs: foot && footOf(foot).slab, curvedFeet: free && footOf(free).slab && footOf(free).curved, roundEnds: foot && footOf(foot).round, aperture: gap, stemSide: side('n') ?? side('H'), roundSide: side('o') ?? side('O'),
   }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => typeof v === 'boolean' || def(v))) as Measures
 }

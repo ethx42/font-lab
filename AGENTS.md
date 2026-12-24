@@ -36,7 +36,7 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 3. Look at the image it returns (the letter in context on every master) and read what the proof marks: kinks, missing extremes, crooked handles, crossings, stems and overshoot. Correct and propose again; say which proposal replaces which.
 4. `add_glyph` adds alternates (`a.ss01`), ligatures (`f_i`), small caps (`a.sc`) or a new character. The name turns the OpenType feature on.
 
-5. `complete_alphabet` finishes an alphabet once n o H O are drawn: knobs read from them, letters built from their parts, the rest from those knobs. One proposal per group, to accept in any order; it never touches a drawn letter. Look at the sheet and correct the weakest letters one by one.
+5. `complete_alphabet` finishes an alphabet once n o H O are drawn: knobs read from them, letters built from their parts, the rest from those knobs or, when no knob can imitate the drawn stroke (threads, bites, spurs), dressed with the drawn stem, bar and bowl (`borrow: false` turns that off). One proposal per group, to accept in any order; it never touches a drawn letter. Look at the sheet and correct the weakest letters one by one.
 
 A letter the font does not have yet (empty canvas) shows as a faint grey guide in the renders, and the text lists it.
 

@@ -19,7 +19,7 @@ const draw = <T, K extends keyof DrawJobs = keyof DrawJobs>(job: K, payload: Dra
 export const drawIR = (project: Project, location?: Record<string, number>, limit?: number, signal?: AbortSignal) =>
   location ? draw<FontIR>('preview', { project, location }, limit, signal) : draw<FontIR>('ir', { project }, limit)
 /** The letters nobody has drawn, in the hand of the ones there are. */
-export const complete = (project: Project, limit?: number) => draw<Completion>('complete', { project }, limit)
+export const complete = (project: Project, limit?: number, borrow?: boolean) => draw<Completion>('complete', { project, borrow }, limit)
 /** The lab checks and the spacing solver kern whole families, so they are drawn away from the server too. */
 export const checksOf = (project: Project) => draw<Check[]>('checks', { project })
 export const spacingOf = (project: Project, opts: SpacingOpts) => draw<SpacingSolution>('spacing', { project, opts })

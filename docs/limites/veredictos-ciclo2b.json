@@ -1,0 +1,1162 @@
+{
+"bodonimoda": {
+"a": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "sheared terminal, same weight and serif as n"
+},
+"b": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem and bowl match; bowl slightly square"
+},
+"c": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "sheared terminals, weight right"
+},
+"d": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem and bowl match n and o"
+},
+"e": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "thin bar, weight right"
+},
+"f": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "flag terminal, serif and crossbar match"
+},
+"g": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "flat shallow tail, square bowl"
+},
+"h": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "n with ascender"
+},
+"i": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "dot a little small and square"
+},
+"j": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "large gap on the left, short hook"
+},
+"k": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline arm keeps the contrast; 2 thickens it"
+},
+"l": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem and serifs match"
+},
+"m": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "same arches as n"
+},
+"p": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem and foot serif match"
+},
+"q": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "mirrors p"
+},
+"r": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "weak thin flag, leaves a hole before o"
+},
+"s": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "heavy even stroke and blunt sans terminals, from another font"
+},
+"t": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "blunt square top, but weight and bar are right"
+},
+"u": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "rotated n, serifs right"
+},
+"v": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline is right in 1; 2 loses contrast and darkens"
+},
+"w": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairlines in 1; 2 is a dark spot, weight of another font"
+},
+"x": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline keeps contrast; 2 heavier but acceptable"
+},
+"y": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline and tail right in 1; 2 heavy thin stroke"
+},
+"z": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "narrow, bars lack serifs but contrast is right"
+},
+"A": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "thin left leg matches the H bar; 2 has less contrast"
+},
+"B": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "bowls come to a point on the right"
+},
+"C": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "narrow, blunt heavy terminals, though they echo c and e"
+},
+"D": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "round and stem match H and O"
+},
+"E": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "hairline arms with small nib serifs"
+},
+"F": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "as E, consistent"
+},
+"G": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "narrow, blunt upper terminal, though it echoes C"
+},
+"I": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem and serifs of H"
+},
+"J": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "short hook but weight right"
+},
+"K": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline arm in 1; heavier in 2"
+},
+"L": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "hairline foot, nib serif"
+},
+"M": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "thin/thick alternation in 1; 2 all heavy, a dark spot in the line"
+},
+"N": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "right stem too heavy in both; 2 has three heavy strokes, a dark spot"
+},
+"P": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "bowl comes to a point on the right"
+},
+"Q": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "tail is a crude straight slab crossing the bowl"
+},
+"R": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "pointed bowl, stiff leg"
+},
+"S": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "blunt sans terminals and stiff even spine, from another font"
+},
+"T": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "narrow but hairline bar and nibs match"
+},
+"U": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "two heavy stems as in H, dense but same serifs"
+},
+"V": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline in 1; 2 loses contrast"
+},
+"W": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairlines in 1; 2 dark and even"
+},
+"X": {
+"l1": "duda",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "hairline in 1; 2 loses contrast"
+},
+"Y": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "step at the junction in both; 2 also loses contrast"
+},
+"Z": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "hairline bars, thick diagonal"
+}
+},
+"newrocker": {
+"a": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 jagged and damaged at terminal and foot; 2 round sans"
+},
+"b": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "angular bowl and spur in 1; 2 round sans"
+},
+"c": {
+"l1": "pasa",
+"l2": "duda",
+"mejor": "l1",
+"motivo": "1 has splintered terminals; 2 clean and angular"
+},
+"d": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared stem and pointed foot in 1; 2 round sans"
+},
+"e": {
+"l1": "pasa",
+"l2": "duda",
+"mejor": "l1",
+"motivo": "1 has a splintered lower terminal; 2 angular and cleaner"
+},
+"f": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 broken at the neck but blackletter; 2 plain sans"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 stepped tail but angular; 2 round sans"
+},
+"h": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 has a step in the right leg; 2 plain sans"
+},
+"i": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "stem right, round dot foreign to the diamond logic"
+},
+"j": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 broken tail, round dot; 2 plain sans"
+},
+"k": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "spurs and flared leg in 1; 2 plain sans"
+},
+"l": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem of n with its spur"
+},
+"m": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 has a step in the last leg; 2 round sans"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "angular bowl and spur in 1; 2 round sans"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "angular bowl, pointed foot in 1; 2 round sans"
+},
+"r": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "stem of n and cut flag"
+},
+"s": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 splintered at both ends; 2 round sans"
+},
+"t": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 has a step at the base; 2 plain sans"
+},
+"u": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 has a step on the left stem; 2 plain sans"
+},
+"v": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 lumpy right stroke; 2 plain sans"
+},
+"w": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 lumpy right side and foot; 2 plain sans"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared ends in 1; 2 plain sans"
+},
+"y": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 has a broken, detached-looking tail; 2 plain sans"
+},
+"z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 straight but with spurs; 2 plain sans"
+},
+"A": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 flared feet, plain top; 2 plain sans"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 jagged bowls read as damaged; 2 round sans"
+},
+"C": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "angular in both; 1 has thorned terminals, 2 blunt"
+},
+"D": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "flared stem and angular bowl, small nick on top"
+},
+"E": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "good stem, blunt sans arms"
+},
+"F": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "good stem, blunt sans arms"
+},
+"G": {
+"l1": "pasa",
+"l2": "duda",
+"mejor": "l1",
+"motivo": "1 has splintered terminal and bar; 2 clean and angular"
+},
+"I": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "flared stem of H"
+},
+"J": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 has a mangled foot; 2 plain sans"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared stem and leg in 1; 2 plain sans"
+},
+"L": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "good stem, blunt sans foot"
+},
+"M": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 flared feet, blunt top; 2 plain sans"
+},
+"N": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 partly flared, blunt corners; 2 plain sans"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 jagged bowl, good stem; 2 round sans"
+},
+"Q": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "good O, clumsy cut tail"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 jagged bowl, good stem and leg; 2 round sans"
+},
+"S": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 splintered along the spine; 2 round sans"
+},
+"T": {
+"l1": "duda",
+"l2": "duda",
+"mejor": "=",
+"motivo": "good stem, blunt sans bar"
+},
+"U": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 has steps where stems meet the base; 2 plain sans"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared tops in 1; 2 plain sans"
+},
+"W": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared tops in 1; 2 plain sans"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared ends in 1; 2 plain sans"
+},
+"Y": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "flared arms and foot in 1; 2 plain sans"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 thorned but uneven bars; 2 plain sans"
+}
+},
+"oi": {
+"a": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 misshapen, reads as 2 or e; 2 light italic sans but legible"
+},
+"b": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, step on top, reads near D; 2 light italic sans"
+},
+"c": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 blob with no opening, hard to read as c; 2 light italic sans but legible"
+},
+"d": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, ragged joins; 2 light italic sans"
+},
+"e": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 damaged but still reads as e with family mass; 2 light italic sans"
+},
+"f": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 huge flag runs over the o; 2 light italic sans"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, oversized tail; 2 light italic sans"
+},
+"h": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass but almost closed below; 2 light italic sans"
+},
+"i": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right stem, dot floats too far up; 2 light italic sans"
+},
+"j": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "1 oversized flat tail and distant dot; 2 light italic sans"
+},
+"k": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy slab block in 1; 2 light italic sans"
+},
+"l": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "stem of n in 1; 2 light italic sans"
+},
+"m": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, ragged slits; 2 light italic sans"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "mass and slit counter in 1; 2 light italic sans"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "mass and slit counter in 1; 2 light italic sans"
+},
+"r": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right stem, thin pointed flag; 2 light italic sans"
+},
+"s": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 broken into pieces and mass lost; 2 light italic sans but legible"
+},
+"t": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 oversized tail, deformed; 2 light italic sans"
+},
+"u": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "1 closed on top, hard to read, but keeps mass and slit; 2 light italic sans"
+},
+"v": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 heavy but ragged edges; 2 light italic sans"
+},
+"w": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 heavy but ragged edges; 2 light italic sans"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy with flared ends in 1; 2 light italic sans"
+},
+"y": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 tail looks snapped off; 2 light italic sans"
+},
+"z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 heavy, ragged joins; 2 light italic sans"
+},
+"A": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy, flared feet, tiny counter in 1; 2 light italic sans"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "=",
+"motivo": "1 no counters, close to D, only a slight waist; 2 light italic sans"
+},
+"C": {
+"l1": "duda",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 clogged with bitten edge; 2 right mass, plain wedge opening"
+},
+"D": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 no counter and stepped, but silhouette reads D; 2 light italic sans"
+},
+"E": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, ragged slanted arms; 2 light italic sans"
+},
+"F": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 right mass, ragged slanted arms; 2 light italic sans"
+},
+"G": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 solid blob, unreadable; 2 light italic sans but legible"
+},
+"I": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "stem of H in 1; 2 light italic sans"
+},
+"J": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy and legible in 1; 2 light italic sans"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy slab block in 1; 2 light italic sans"
+},
+"L": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "stem of H, heavy foot in 1; 2 light italic sans"
+},
+"M": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy and legible in 1; 2 light italic sans"
+},
+"N": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 solid block, unreadable; 2 light italic sans but legible"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 no counter, stepped top, but silhouette reads P; 2 light italic sans"
+},
+"Q": {
+"l1": "pasa",
+"l2": "pasa",
+"mejor": "=",
+"motivo": "O of the family with a small tail"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 no counter, stepped top, but silhouette reads R; 2 light italic sans"
+},
+"S": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 broken into pieces and mass lost; 2 light italic sans but legible"
+},
+"T": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy stem and bar in 1; 2 light italic sans"
+},
+"U": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l1",
+"motivo": "1 solid block without opening; 2 light italic sans but legible"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy with flared tops in 1; 2 light italic sans"
+},
+"W": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy with flared tops in 1; 2 light italic sans"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy with flared ends in 1; 2 light italic sans"
+},
+"Y": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "heavy with flared ends in 1; 2 light italic sans"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 heavy, ragged joins; 2 light italic sans"
+}
+},
+"monoton": {
+"a": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 lines tangle where bowl meets stem"
+},
+"b": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and bowl"
+},
+"c": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 concentric lines, clean cuts"
+},
+"d": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and bowl"
+},
+"e": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 lines cross into a grid at the bar"
+},
+"f": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bar and hook lines collide"
+},
+"g": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 lines crowd at stem and tail"
+},
+"h": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and arch"
+},
+"i": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stripes right, solid black dot foreign"
+},
+"j": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stripes right, solid black dot foreign"
+},
+"k": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline, clean enough joins"
+},
+"l": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stem stripes match"
+},
+"m": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 arches cross into a mesh in the middle"
+},
+"p": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and bowl"
+},
+"q": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and bowl"
+},
+"r": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline stem and flag"
+},
+"s": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 parallel lines, slightly pinched spine"
+},
+"t": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bar lines break against the stem"
+},
+"u": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline, tight join at the right stem"
+},
+"v": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 parallel lines, tidy vertex"
+},
+"w": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 lines clog at the vertices"
+},
+"x": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 woven crossing reads well"
+},
+"y": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 tail breaks away from the diagonal"
+},
+"z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 diagonal and bars collide at the corners"
+},
+"A": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline, close to the system"
+},
+"B": {
+"l1": "falla",
+"l2": "falla",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bowls tangle at the waist, looks damaged"
+},
+"C": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 concentric lines, clean cuts"
+},
+"D": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bowl lines overshoot the stem at top and bottom"
+},
+"E": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stem and arm stripes match H"
+},
+"F": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stem and arm stripes match H"
+},
+"G": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bar crosses the bowl as a grid"
+},
+"I": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stem stripes of H"
+},
+"J": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 hook lines tangle at the terminal"
+},
+"K": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline, clean enough joins"
+},
+"L": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 stem and foot stripes match"
+},
+"M": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 lines clog at the vertex and stick out at the top"
+},
+"N": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 multiline, clean enough joins"
+},
+"P": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bowl lines overshoot the stem at the top"
+},
+"Q": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 visible cut in the ring, heavy tail"
+},
+"R": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 leg breaks from the bowl, lines overshoot the stem"
+},
+"S": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 parallel lines follow the spine"
+},
+"T": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 bar and stem stripes match"
+},
+"U": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 concentric base, clean"
+},
+"V": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 parallel lines, tidy vertex"
+},
+"W": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 parallel lines, slightly dense vertices"
+},
+"X": {
+"l1": "falla",
+"l2": "pasa",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 woven crossing reads well"
+},
+"Y": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 gap where arms meet the stem"
+},
+"Z": {
+"l1": "falla",
+"l2": "duda",
+"mejor": "l2",
+"motivo": "1 single hairline sans, no stripes; 2 diagonal and bars collide at the corners"
+}
+}
+}

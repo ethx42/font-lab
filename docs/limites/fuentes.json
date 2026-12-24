@@ -1,0 +1,134 @@
+{
+ "origen": "google/fonts ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+ "reparto": "orden por SHA-256 de (commit + id); los 3 primeros de cada promesa se trabajan, los otros 2 se reservan",
+ "repuestos": [
+  "librefranklin",
+  "literata",
+  "oswald",
+  "kumarone",
+  "gajrajone",
+  "climatecrisis",
+  "megrim"
+ ],
+ "fuentes": [
+  {
+   "id": "sourcesans3",
+   "nombre": "Source Sans 3",
+   "promesa": "formal",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sourcesans3/SourceSans3[wght].ttf",
+   "ejes": {
+    "wght": 400
+   },
+   "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9",
+   "licencia": "OFL 1.1",
+   "por_que": "Sans humanista de interfaz: lo más cercano a lo que el motor ya hace. Sirve de suelo."
+  },
+  {
+   "id": "ebgaramond",
+   "nombre": "EB Garamond",
+   "promesa": "formal",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ebgaramond/EBGaramond[wght].ttf",
+   "ejes": {
+    "wght": 400
+   },
+   "sha256": "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027",
+   "licencia": "OFL 1.1",
+   "por_que": "Romana antigua: serifas con curva, eje inclinado, x muy baja (400)."
+  },
+  {
+   "id": "bodonimoda",
+   "nombre": "Bodoni Moda",
+   "promesa": "formal",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bodonimoda/BodoniModa[opsz,wght].ttf",
+   "ejes": {
+    "wght": 400,
+    "opsz": 11
+   },
+   "sha256": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf",
+   "licencia": "OFL 1.1",
+   "por_que": "Didona: contraste extremo, serifa de hilo, remates en bola."
+  },
+  {
+   "id": "jost",
+   "nombre": "Jost",
+   "promesa": "formal",
+   "grupo": "reserva",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/jost/Jost[wght].ttf",
+   "ejes": {
+    "wght": 400
+   },
+   "sha256": "6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076",
+   "licencia": "OFL 1.1",
+   "por_que": "Geométrica: esqueletos distintos (a de un piso) y anchos muy desiguales."
+  },
+  {
+   "id": "zillaslab",
+   "nombre": "Zilla Slab",
+   "promesa": "formal",
+   "grupo": "reserva",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zillaslab/ZillaSlab-Regular.ttf",
+   "ejes": {},
+   "sha256": "41a4626844da9216b031308d4423045c765fe4231d99862d85d7d74509d37703",
+   "licencia": "OFL 1.1",
+   "por_que": "Egipcia: serifa gruesa, donde el motor tiene perillas propias."
+  },
+  {
+   "id": "oi",
+   "nombre": "Oi",
+   "promesa": "experimental",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/oi/Oi-Regular.ttf",
+   "ejes": {},
+   "sha256": "a406eece17ef2416ffefd6f57e4d5272ab2fa226c001ccf6aee7838231175203",
+   "licencia": "OFL 1.1",
+   "por_que": "Regla de masa: la tinta casi cierra la letra y los costados se muerden."
+  },
+  {
+   "id": "newrocker",
+   "nombre": "New Rocker",
+   "promesa": "experimental",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/newrocker/NewRocker-Regular.ttf",
+   "ejes": {},
+   "sha256": "28a499ce5b8bcf0652f8b2e25135183eaddf0c3c8c3e251259b075c71d1ef14c",
+   "licencia": "OFL 1.1",
+   "por_que": "Regla de pluma quebrada: espolones y diamantes en cada extremo."
+  },
+  {
+   "id": "monoton",
+   "nombre": "Monoton",
+   "promesa": "experimental",
+   "grupo": "trabajo",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/monoton/Monoton-Regular.ttf",
+   "ejes": {},
+   "sha256": "951c4cea65ffede784a7c9672feec5d329a7e1e12216c42d53ecf36c90d04dea",
+   "licencia": "OFL 1.1",
+   "por_que": "Regla de línea múltiple: cada trazo son cuatro hilos paralelos."
+  },
+  {
+   "id": "plaster",
+   "nombre": "Plaster",
+   "promesa": "experimental",
+   "grupo": "reserva",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/plaster/Plaster-Regular.ttf",
+   "ejes": {},
+   "sha256": "f8b2d7d1d56abd4f20ae962b9f0559e9072a0926b5963d9eed040929ca07dc2d",
+   "licencia": "OFL 1.1",
+   "por_que": "Regla de plantilla: bloques macizos separados por un corte."
+  },
+  {
+   "id": "jersey10",
+   "nombre": "Jersey 10",
+   "promesa": "experimental",
+   "grupo": "reserva",
+   "archivo": "https://github.com/google/fonts/blob/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/jersey10/Jersey10-Regular.ttf",
+   "ejes": {},
+   "sha256": "db9cbd091617048a145d249daa2b815fe7083be6ab66ac26626e21a4e01c3e82",
+   "licencia": "OFL 1.1",
+   "por_que": "Regla de retícula: solo cuadros, sin curvas ni diagonales."
+  }
+ ]
+}
