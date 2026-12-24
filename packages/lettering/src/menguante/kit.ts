@@ -33,7 +33,7 @@ export const kitOf = (c: Ctx): Kit => {
   return {
     r, xh: c.xh, H: c.xh * 2, S, T: Math.min(S * 1.08, r * 0.98), t: 4,
     k: lerp(ROUND, 0.84, light) - 0.05 * dark,
-    ra: r * (0.5 - 0.22 * light),
+    ra: r * (0.5 - 0.28 * light),
     G: r * 0.97,
   }
 }
@@ -113,11 +113,13 @@ export const spur = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, siz
  */
 export const drop = (kit: Kit, cx: number, y0: number, y1: number, opts: { R?: number; ra?: number; back?: number } = {}): Contour => {
   const { r, t } = kit, R = opts.R ?? r, ra = opts.ra ?? kit.ra, neck = y0 + 2 * ra, tip = y1 - t
-  const free = (tip - neck) / 2, wb = opts.back === undefined ? free : R - opts.back, ry = Math.min(free, wb)
+  const free = (tip - neck) / 2, wb = opts.back === undefined ? free : R - opts.back, ry = opts.back === undefined ? free : Math.min(free - 2, wb)
+  // a straight stretch never quite closes: every weight keeps its points
+  const h = (y1 - y0) / 2, Ry = Math.abs(h - R) < 1e-6 ? R : Math.min(R, h - 2)
   const left = cx - R
   return shape(
-    quarter(pt(cx, y1), pt(left, y1 - R), 'x'),
-    quarter(pt(left, y0 + R), pt(cx, y0), 'y'),
+    quarter(pt(cx, y1), pt(left, y1 - Ry), 'x'),
+    quarter(pt(left, y0 + Ry), pt(cx, y0), 'y'),
     quarter(pt(cx, y0), pt(cx + ra, y0 + ra), 'x'),
     quarter(pt(cx + ra, y0 + ra), pt(cx, neck), 'y'),
     quarter(pt(cx, neck), pt(cx - wb, neck + ry), 'x'),
@@ -125,8 +127,8 @@ export const drop = (kit: Kit, cx: number, y0: number, y1: number, opts: { R?: n
   )
 }
 /** A crescent: round on the left, thinning into a tip at the head and another at the foot. */
-export const crescent = (kit: Kit, cx: number, y0: number, y1: number, R: number, thick: number): Contour => {
-  const { t } = kit, left = cx - R, wb = R - thick, ry = Math.min((y1 - y0) / 2 - t, Math.max(wb, R * 0.75))
+export const crescent = (kit: Kit, cx: number, y0: number, y1: number, R: number, thick: number, bend = Math.max(R - thick, R * 0.75)): Contour => {
+  const { t } = kit, left = cx - R, wb = R - thick, ry = Math.min((y1 - y0) / 2 - t, bend)
   return shape(
     quarter(pt(cx, y1), pt(left, y1 - R), 'x'),
     quarter(pt(left, y0 + R), pt(cx, y0), 'y'),

@@ -7,10 +7,10 @@ const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
 /** Sidebearings in circles: straight sides ask for air, tips almost touch, as in the reference. */
 const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08, diag: 0.1, none: 0 }
-const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.3)
+const CELL = (k: Kit) => Math.round(k.r * 2 + k.T * 1.5)
 
-const draw = (make: (k: Kit) => Letter, figure: boolean) => (c: Ctx): Drawn => {
-  const k = kitOf(c), { ink, left, right } = make(k), side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing)
+const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
+  const k = kitOf(c), { ink, left, right } = make(k), side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
   return { strokes: [], contours: ink, left, right, ...(figure ? { advance: Math.round(CELL(k) * (0.9 + 0.1 * c.p.spacing)), center: true } : { lsb: side(left), rsb: side(right) }) }
 }
 
@@ -20,7 +20,7 @@ const glyphs = (() => {
     if (g.name === '.notdef') return [g]
     if (g.category === 'space') return [{ ...g, draw: (c): Drawn => ({ strokes: [], left: 'none', right: 'none', advance: Math.round(kitOf(c).r * 1.15 * c.p.spacing) }) }]
     const make = MADE.get(g.name)
-    return make && !g.feature ? [{ name: g.name, unicode: g.unicode, category: g.category, kl: g.name, kr: g.name, draw: draw(make, g.name in FIGURES) }] : []
+    return make && !g.feature ? [{ name: g.name, unicode: g.unicode, category: g.category, kl: g.name, kr: g.name, draw: draw(make, g.name in FIGURES, g.category === 'upper' ? 1.2 : 1) }] : []
   }))
 })()
 
@@ -41,7 +41,7 @@ export const newMenguante = (id: string, family: string): Project => {
     library: 'menguante',
     brief: { ...base.brief, intent: 'titular', purpose: 'Display modular: astas góticas cortadas por un solo círculo y cuerpos en forma de media luna.', useCases: ['display', 'logo', 'poster'], personality: ['afilada', 'lunar', 'sistemática'], constraints: 'Todo corte sale del mismo círculo, de radio media altura de x.' },
     axes: [{ tag: 'wght', name: 'Weight', min: 100, default: 400, max: 900 }],
-    masters: [master('thin', 'Thin', 100, 44), master('regular', 'Regular', 400, 132), master('black', 'Black', 900, 180)],
+    masters: [master('thin', 'Thin', 100, 44), master('regular', 'Regular', 400, 132), master('black', 'Black', 900, 190)],
     instances: WEIGHTS.map(([name, wght]) => ({ name, location: { wght }, weightClass: wght })),
     blank: { kept: glyphs().map((g) => g.name) },
   }
