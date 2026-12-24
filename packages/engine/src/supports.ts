@@ -41,7 +41,7 @@ export const probesOf = (p: Project, segments = 0) =>
   p.axes.map((a) => {
     const own = uniq(p.masters.map((m) => m.location[a.tag])), lo = own[0], hi = own[own.length - 1], step = (hi - lo) / (DENSITY[p.axes.length - 1] ?? 1)
     const named = p.instances.map((i) => i.location[a.tag]).filter((v) => v > lo && v < hi)
-    const fill = (xs: number[]) => xs.flatMap((x, i) => { const gap = i ? x - xs[i - 1] : 0, n = Math.max(1, Math.ceil(gap / step - 1e-9)); return Array.from({ length: n }, (_, k) => x - (gap * (n - 1 - k)) / n) })
+    const fill = (xs: number[]) => xs.flatMap((x, i) => { const gap = i ? x - xs[i - 1] : 0, n = gap ? Math.max(1, Math.ceil(gap / step - 1e-9)) : 1; return Array.from({ length: n }, (_, k) => x - (gap * (n - 1 - k)) / n) })
     return { tag: a.tag, own, named: new Set(named), at: segments > HEAVY ? uniq([...halved(own), ...named]) : uniq(fill(uniq([...own, ...named]))) }
   })
 /** Segments of all the masters together: what makes a face heavy. */
@@ -136,8 +136,11 @@ const NONE: Supports = { list: [], strayed: [], known: true }
 /** The supports a variable font needs to give back what the engine draws. `only`: the letters to look at, without the kerning. */
 export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.map((m) => buildMaster(p, m, only))): Supports => {
   if (!p.axes.length || p.masters.length < 2 || isStatic(p)) return NONE
-  const axes = probesOf(p, segmentsOf(masters)), places = product(axes)
-  if (axes.length > 2 || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
+  if (p.axes.length > DENSITY.length) return { ...NONE, known: false }
+  const axes = probesOf(p, segmentsOf(masters))
+  // a master on every corner, told before drawing anything
+  if (axes.reduce((n, a) => n * a.own.length, 1) > p.masters.length || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
+  const places = product(axes)
   const drawn = new Map(places.map((l) => {
     const own = p.masters.findIndex((m) => axes.every((a) => m.location[a.tag] === l[a.tag]))
     const params = own < 0 ? paramsAt(p, l) : p.masters[own].params, glyphs = own < 0 ? buildWithParams(p, params, only) : masters[own]

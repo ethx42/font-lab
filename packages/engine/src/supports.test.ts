@@ -51,6 +51,19 @@ describe('compat.path', () => {
     q.masters.push({ ...q.masters[1], id: 'narrow', name: 'Narrow', location: { wght: 400, wdth: 75 }, params: { ...q.masters[1].params, width: 0.8 } })
     expect(path(q)?.severity).toBe('warn')
   })
+  test('an axis where nothing moves does not get in the way', () => {
+    const flat: Project = { ...p, axes: [...p.axes, { tag: 'wdth', name: 'Width', min: 75, default: 100, max: 100 }], masters: p.masters.map((m) => ({ ...m, location: { ...m.location, wdth: 100 } })), instances: p.instances.map((i) => ({ ...i, location: { ...i.location, wdth: 100 } })) }
+    const found = supportsOf(flat, new Set(['j']))
+    expect([found.known, found.strayed, found.list.length > 0]).toEqual([true, [], true])
+    expect(found.list.every((s) => s.location.wdth === 100)).toBe(true)
+  })
+  test('four axes are turned down before any place is drawn', () => {
+    const tags = ['wght', 'wdth', 'opsz', 'GRAD'], at = (n: number) => Object.fromEntries(tags.map((t) => [t, n]))
+    const many: Project = { ...p, axes: tags.map((t) => ({ tag: t, name: t, min: 0, default: 0, max: 1000 })), masters: Array.from({ length: 16 }, (_, i) => ({ ...p.masters[1], id: `m${i}`, location: at(i * 60) })), instances: Array.from({ length: 64 }, (_, i) => ({ name: `i${i}`, weightClass: 400, location: at(i * 14) })) }
+    const t0 = performance.now()
+    expect(supportsOf(many, undefined, many.masters.map(() => []))).toEqual({ list: [], strayed: [], known: false })
+    expect(performance.now() - t0).toBeLessThan(500)
+  })
   test('leaves masters that do not blend to their own check', () => {
     const q = { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, terminal: 'round' as const } })) }
     expect(runChecks(q).map((c) => c.id)).toContain('compat.discrete')

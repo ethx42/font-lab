@@ -5,7 +5,7 @@
  * `--between` reads halfway between the places the supports were chosen on.
  */
 import '@lab/lettering/src/libraries'
-import { type Contour, FAITHFUL, buildMaster, buildWithParams, defsOf, flatten, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, segmentsOf, releaseIR, type Glyph, type Project, type Pt } from '@lab/engine'
+import { type Contour, FAITHFUL, buildMaster, buildWithParams, defsOf, flatten, isStatic, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, segmentsOf, releaseIR, type Glyph, type Project, type Pt } from '@lab/engine'
 import { STARTS } from '@lab/lettering/src/starts'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -82,7 +82,9 @@ export const placesOf = (p: Project, between = false): Loc[] => {
 export const fidelityOf = async (p: Project, path: string, places = placesOf(p)): Promise<Fidelity> => {
   const drawn = places.map((at) => { const params = paramsAt(p, at), glyphs = buildWithParams(p, params); return { at, glyphs, kern: kernFor(p, glyphs, params) } })
   const defs = defsOf(p), groups = kernGroups(defs)
-  const pairs = [...new Set(drawn.flatMap((d) => d.kern.map((k) => `${k.left} ${k.right}`)))].map((k) => k.split(' ').map((n) => (n.startsWith('@') ? groups[n.slice(1)][0] : n)))
+  const keys = new Set(drawn.flatMap((d) => d.kern.map((k) => `${k.left} ${k.right}`))), members = (n: string) => (n.startsWith('@') ? groups[n.slice(1)] : [n])
+  // two classes speak through two of their letters that no exception covers
+  const pairs = [...keys].flatMap((k) => { const [l, r] = k.split(' '); for (const a of members(l)) for (const b of members(r)) if (k === `${a} ${b}` || !keys.has(`${a} ${b}`)) return [[a, b]]; return [] })
   const proc = Bun.spawn(['uv', 'run', '--quiet', 'python', '-m', 'fontlab.measure'], { cwd: PIPELINE_DIR, stdin: new Blob([JSON.stringify({ path, at: places, text: pairs })]), stdout: 'pipe', stderr: 'inherit' })
   const lines = (await new Response(proc.stdout).text()).trim().split('\n')
   if ((await proc.exited) || lines.length !== places.length) throw new Error(`could not measure ${path}`)
@@ -109,7 +111,7 @@ if (import.meta.main) {
     const file = join(PROJECTS_DIR, id, 'project.json')
     const p: Project = STARTS.find((s) => s.id === id)?.make('x', id) ?? (existsSync(file) ? await Bun.file(file).json() : null)
     if (!p) throw new Error(`no starting point or project "${id}"`)
-    if (!p.axes.length) { console.log(`${id}: no axis, no variable font`); continue }
+    if (!p.axes.length || p.masters.length < 2 || isStatic(p)) { console.log(`${id}: no axis, no variable font`); continue }
     const t0 = performance.now(), ir = before ? projectToIR(p) : releaseIR(p), t1 = performance.now()
     const { files } = await worker.request<{ files: { path: string; kind: string; bytes: number }[] }>('build_release', { ir, outDir: join(dir, id) })
     const t2 = performance.now(), woff2 = files.find((f) => f.kind === 'variable-woff2')!, ttf = files.find((f) => f.kind === 'variable-ttf')!
