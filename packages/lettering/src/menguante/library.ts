@@ -8,7 +8,7 @@ const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
 /** Sidebearings in circles: straight sides ask for air, tips almost touch, as in the reference. */
 const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08, diag: 0.1, none: 0 }
-const CELL = (k: Kit) => Math.round(k.r * 2.28 + k.T * 1.15)
+const CELL = (k: Kit) => Math.round(k.r * 2.16 + k.T * 1.48)
 
 const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
   const k = kitOf(c), { ink, left, right, span } = make(k), b = bounds(ink)!, [x0, x1] = span ?? [b.xMin, b.xMax], side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)

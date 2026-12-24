@@ -101,8 +101,8 @@ const dagger = (n: number): Make => (k) => both('open', stem(k, k.r * 0.6, 0, k.
 const delta: Make = (k) => { const w = k.r * 2.7, t = THIN(k) * 1.2, a = w / 2; return both('diag', poly([0, 0], [t * 0.6, 0], [a + t * 0.2, k.H], [a - t * 0.5, k.H]), poly([w, 0], [w - t * 1.7, 0], [a - t * 0.5, k.H], [a + t * 0.4, k.H]), flat(k, t * 0.2, w - t * 0.4, t * 0.3, t * 0.6)) }
 
 export const SIGNS: Record<string, Make> = {
-  '.': (k) => both('round', ...disc(k, 0, DOT(k))), ',': (k) => both('round', tear(k, 0, DOT(k) * 1.7)), ':': (k) => both('round', ...disc(k, 0, DOT(k)), ...disc(k, 0, UPPER_DOT(k))),
-  ';': (k) => both('round', tear(k, 0, DOT(k) * 1.7), ...disc(k, 0, UPPER_DOT(k))), '…': (k) => both('round', ...[0, 1, 2].flatMap((i) => disc(k, i * (DOT(k) * 2 + k.r * 0.4), DOT(k)))),
+  '.': (k) => both('round', ...disc(k, 0, DOT(k))), ',': (k) => both('round', tear(k, 0, DOT(k) * 1.7)), ':': (k) => both('stem', ...disc(k, 0, DOT(k)), ...disc(k, 0, UPPER_DOT(k))),
+  ';': (k) => both('stem', tear(k, 0, DOT(k) * 1.7), ...disc(k, 0, UPPER_DOT(k))), '…': (k) => both('round', ...[0, 1, 2].flatMap((i) => disc(k, i * (DOT(k) * 2 + k.r * 0.4), DOT(k)))),
   '·': (k) => both('round', ...disc(k, 0, k.xh * 0.5)), '•': (k) => both('round', ...disc(k, 0, k.xh * 0.75, k.r * 0.75)),
   '!': (k) => { const y = DOT(k) * 2 + k.r * 0.32, low = box([stem(k, 0, 0, k.H, 'left', 'cup')]).yMin; return both('stem', stem(k, 0, y - low, k.H, 'left', 'cup'), ...disc(k, k.S / 2, DOT(k))) }, '¡': (k) => inverted(SIGNS['!'])(k),
   '?': (k) => { const g = flipX(UPPER.S(k).ink[0], 0), b = box([g]), x = b.xMin + k.r * 0.55; return both('round', g, ...disc(k, x, DOT(k))) }, '¿': (k) => inverted(SIGNS['?'])(k),

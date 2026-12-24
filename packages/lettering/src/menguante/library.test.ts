@@ -56,6 +56,10 @@ test('dots, commas and spikes stay apart in every weight', () => {
   }
 })
 
+test('a time is set without touching: the colon and the 4 keep white between them', () => {
+  for (const m of drawn) expect(m.get('colon')!.rsb + m.get('four')!.lsb).toBeGreaterThan(70)
+})
+
 test('the 2 has a solid heel: its square foot overlaps the round one', () => {
   for (const m of drawn) {
     const [, , heel] = m.get('two')!.contours, b = bounds([heel])!
