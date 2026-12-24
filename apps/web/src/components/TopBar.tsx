@@ -41,7 +41,8 @@ const ProjectMenu = () => {
           {projects.map((p) => (
             <div key={p.id} role="none" className="menu-row">
               <button role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
-                <span className="grow">{titleOf(p)}</span>
+                <span className="tick">{p.id === id && <Ic.Check />}</span>
+                <span className="grow" title={titleOf(p)}>{titleOf(p)}</span>
                 <span className="muted code">{p.id}</span>
               </button>
               {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete({ id: p.id, family: titleOf(p) }))}><Ic.Trash /></button>}
