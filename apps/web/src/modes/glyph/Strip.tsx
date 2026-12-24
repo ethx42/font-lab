@@ -4,6 +4,7 @@ import { useFont } from '../../lib/hooks'
 import { useDressed } from '../../lib/dress'
 import { fontAt, type RGlyph } from '../../lib/engine'
 import { FontDefs, GlyphShape, TextLine } from '../../components/EngineText'
+import { LetterNote } from '../../components/Judge'
 import { useWarmFirst } from '../../lib/warm'
 import type { Project } from '@lab/engine'
 
@@ -37,6 +38,7 @@ export const Strip = () => {
           </>
         ) : <span className="skel" aria-busy="true" style={{ display: 'inline-block', width: '50%', height: 28 }} />}
       </div>
+      <LetterNote />
     </div>
   )
 }

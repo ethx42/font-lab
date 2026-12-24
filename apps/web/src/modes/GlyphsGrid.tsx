@@ -7,13 +7,16 @@ import { GlyphShape } from '../components/EngineText'
 import { groupGlyphs, CATEGORY_LABEL, CellSkel, Mark, describe, useReveal } from '../components/GlyphRail'
 import { undoable } from '../lib/drawing'
 import { openAddGlyph } from '../components/AddGlyph'
+import { Notice } from '../components/Judge'
+import { useMarked } from '../lib/judge'
 import { FirstLetters, openComplete } from '../components/Complete'
 
-type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit }
-const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit }: CellProps) {
+type CellProps = { g: RGlyph | null; name: string; title: string; asc: number; desc: number; ghost: boolean; current: boolean; edit?: GlyphEdit; notice?: string }
+const Cell = memo(function Cell({ g, name, title, asc, desc, ghost, current, edit, notice }: CellProps) {
   return (
-    <button aria-current={current} data-ghost={ghost} title={title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })} onKeyDown={(e) => e.key === 'Enter' && useStore.setState({ glyph: name, mode: 'glyph' })}>
+    <button aria-current={current} data-ghost={ghost} title={notice ? `${title}\n${notice}` : title} onClick={() => useStore.setState({ glyph: name })} onDoubleClick={() => useStore.setState({ glyph: name, mode: 'glyph' })} onKeyDown={(e) => e.key === 'Enter' && useStore.setState({ glyph: name, mode: 'glyph' })}>
       <Mark edit={edit} />
+      <Notice says={notice} />
       {hasInk(g) ? <GlyphShape g={g} asc={asc} desc={desc} pad={60} /> : <svg className="empty" viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6" fill="none" stroke="currentColor" strokeWidth="0.3" strokeDasharray="0.6 0.6" /></svg>}
       <div className="meta">
         <span>{name}</span>
@@ -42,7 +45,7 @@ export const GlyphsGrid = () => {
   const names = useMemo(() => groups.flatMap((g) => g.names), [groups])
   const inkable = names.filter((n) => glyphDef(n, font.project)?.category !== 'space'), total = inkable.length, { blank, extra } = font.project, own = extra?.some((o) => o.name === glyph), kept = blank?.kept.includes(glyph)
   const missing = (list: string[]) => list.filter((n) => !font.has(n) && !extra?.some((o) => o.name === n)), left = blank ? missing(inkable) : [], done = inkable.filter(font.has).length
-  const real = useReveal(font, names)
+  const real = useReveal(font, names), marked = useMarked()
   let i = 0
   const sel = font.glyph(glyph)
   return (
@@ -79,7 +82,7 @@ export const GlyphsGrid = () => {
               {blank && missing(g.names).length > 0 && <button className="btn sm ghost" onClick={() => keep(missing(g.names))} title="Las que faltan de este grupo se quedan como en la guía">Conservar las que faltan</button>}
             </h3>
             <div className="ggrid" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
-              {g.names.map((n) => (real(i++, n) ? <Cell key={n} g={font.glyph(n) ?? font.guide(n)} name={n} title={describe(n, font.project, font.has(n))} asc={font.metrics.asc} desc={font.metrics.desc} ghost={!font.has(n)} current={n === glyph} edit={font.project.glyphEdits[n]} /> : <CellSkel key={n} />))}
+              {g.names.map((n) => (real(i++, n) ? <Cell key={n} g={font.glyph(n) ?? font.guide(n)} name={n} title={describe(n, font.project, font.has(n))} asc={font.metrics.asc} desc={font.metrics.desc} ghost={!font.has(n)} current={n === glyph} edit={font.project.glyphEdits[n]} notice={marked.get(n)} /> : <CellSkel key={n} />))}
             </div>
             {showMetrics && (
               <div className="muted tnum" style={{ marginTop: 6, fontSize: 11, display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>

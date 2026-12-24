@@ -60,11 +60,11 @@ export const silhouette = (font: PerceptFont, text: string, size: number, viewin
 
 /**
  * Normalized cross-correlation of two silhouettes with their advance boxes centred, best over a horizontal
- * shift of ±4 % of the em. The frame is the union of both canvases; paper counts as 0.
+ * shift of ±`reach` of the em (4 %). The frame is the union of both canvases; paper counts as 0.
  */
-export const ncc = (A: Silhouette, B: Silhouette) => {
+export const ncc = (A: Silhouette, B: Silhouette, reach = 0.04) => {
   const h = A.h
-  const maxShift = Math.max(1, Math.round(0.04 * 1000 * A.pxPerUnit))
+  const maxShift = Math.max(1, Math.round(reach * 1000 * A.pxPerUnit))
   const base = Math.round(A.center - B.center)
   let best = -Infinity, bestShift = 0
   for (let s = -maxShift; s <= maxShift; s++) {
@@ -146,7 +146,7 @@ export const shapeDistance = (a: Shape, b: Shape) => {
 }
 
 /** Same letter, whatever the case or diacritic: not a confusion. */
-const letterKey = (ch: string) => ch.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export const letterKey = (ch: string) => ch.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /**
  * One representative character per distinct drawing: aliases of one glyph and glyphs with identical outlines

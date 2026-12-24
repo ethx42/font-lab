@@ -4,7 +4,7 @@ import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDraw
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { checkProject } from './gate'
-import { checksOf, complete, renderPng, spacingOf } from './ir'
+import { checksOf, comparisonOf, complete, renderPng, spacingOf } from './ir'
 import type { Lab } from './lab'
 import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
 import { parseLocation, type Location } from './preview'
@@ -34,17 +34,20 @@ const SpecimenInput = TOOL_SPECS.render_specimen.input.extend({
 /** A hypothetical param set standing on master `id`: drawn letters take that master's outline. */
 const paramsOn = (p: Project, id: string | undefined, params: Partial<Params>): Params => { const m = masterOf(p, id); return paramsOf(p, { ...m, params: { ...m.params, ...params } }) }
 
+/** The project as a proposal would leave it. */
+const withProposal = async (lab: Lab, p: Project, id: string) => {
+  const projectId = p.id, prop = await lab.store.proposalById(id)
+  if (prop.projectId !== projectId) throw badRequest(`proposal ${id} belongs to ${prop.projectId}`)
+  return prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
+}
+
 /** Engine render of the project (optionally with a proposal applied or a hypothetical param set), and the characters it does not have. */
 export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) => {
   const parsed = SpecimenInput.safeParse(opts)
   if (!parsed.success) throw badRequest(`invalid specimen options: ${z.prettifyError(parsed.error)}`)
   const o = parsed.data as SpecimenOpts
   let p = await lab.store.get(projectId)
-  if (o.proposalId) {
-    const prop = await lab.store.proposalById(o.proposalId)
-    if (prop.projectId !== projectId) throw badRequest(`proposal ${o.proposalId} belongs to ${prop.projectId}`)
-    p = prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
-  }
+  if (o.proposalId) p = await withProposal(lab, p, o.proposalId)
   const axis = p.axes[0]
   const rows: RenderRow[] = o.params
     ? [{ label: `${o.master ?? defaultMaster(p).id} + ${Object.keys(o.params).join(', ')}`, params: paramsOn(p, o.master, clampParams(o.params)) }]
@@ -55,6 +58,9 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
   return { png: await renderPng(p, { text, size: o.size ?? (rows.length > 1 ? 80 : 96), rows, maxWidth: o.maxWidth }), missing: missingIn(p, text) }
 }
 
+/** Whether there is anything for the judge to compare. */
+const changesShapes = (patch: ProposalPatch) => patch.restore !== undefined || !!(patch.masters?.length || patch.glyphEdits || patch.kerning?.manual)
+
 /** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws, adds or takes away letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
   const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : null
@@ -63,7 +69,7 @@ const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: Pro
   }
   const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
   return {
-    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}.`,
+    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}${changesShapes(patch) ? `, and see what it makes worse and better with run_checks {"proposalId": "${prop.id}"}` : ''}.`,
     data: { proposalId: prop.id },
   }
 }
@@ -305,13 +311,22 @@ const impl: Impl = {
     return { text: `Specimen${input.proposalId ? ` with proposal ${input.proposalId}` : ''} attached.${lacking}`, data: { missing: seen.missing }, images: [png(seen.png)] }
   },
 
-  run_checks: async ({ lab, projectId }) => {
-    const p = await lab.store.get(projectId)
+  run_checks: async ({ lab, projectId }, { proposalId }) => {
+    const p = await lab.store.get(projectId), after = proposalId ? await withProposal(lab, p, proposalId) : null
     try {
-      const result = await checksOf(p)
-      return { text: compact(result), data: result }
+      if (!after) {
+        const found = await checksOf(p), result = found.map((c) => (c.severity !== 'info' && engine.openLetters(p, c) === null ? { ...c, accepted: true } : c))
+        return { text: compact(result), data: result }
+      }
+      const { findings, checks: { added, settled } } = await comparisonOf(p, after), wanted = added.filter((c) => engine.openLetters(p, c) === null)
+      const checks = { added: added.filter((c) => !wanted.includes(c)).map((c) => (c.glyphs ? { ...c, glyphs: engine.openLetters(p, c)! } : c)), settled }, kept = findings.filter((f) => engine.isAccepted(p, f))
+      const worse = findings.filter((f) => f.change === 'worse' && !kept.includes(f)), better = findings.filter((f) => f.change === 'better')
+      const list = (title: string, xs: string[]) => (xs.length ? [`${title}:`, ...xs.map((x) => `- ${x}`)] : []), say = (c: engine.Check) => `[${c.severity}] ${c.title}: ${c.glyphs?.length ? c.glyphs.join(' ') : c.detail}`
+      const skinned = JSON.stringify(p.skin) !== JSON.stringify(after.skin) ? ['The skin is not judged: letters are compared without it. Look at it with render_specimen.'] : []
+      const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', [...kept.map((f) => f.text), ...wanted.map(say)]), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say))]
+      return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.']), ...skinned].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, acceptedChecks: wanted, checks } }
     } catch (e) {
-      return { text: `Lab checks could not run: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
+      return { text: `Lab checks could not run, so nothing is known about this ${after ? 'proposal' : 'font'}: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
     }
   },
 

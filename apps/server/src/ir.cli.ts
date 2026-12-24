@@ -1,7 +1,7 @@
 // Draws off the server, in a process of its own: a family takes seconds, and a runaway drawing can only be stopped by ending its
 // process (in Bun a Worker that is looping goes on after `terminate`). Same protocol as the Python worker: one JSON per line.
 import '@lab/lettering/src/libraries'
-import { completeFrom, previewIR, projectToIR, releaseIR, runChecks, solveSpacing, type Project, type SpacingOpts } from '@lab/engine'
+import { checksChange, completeFrom, judge, previewIR, projectToIR, readFont, releaseIR, runChecks, solveSpacing, type Project, type SpacingOpts } from '@lab/engine'
 import { type RenderOpts, drawPng } from './render'
 
 export type DrawJobs = {
@@ -11,6 +11,7 @@ export type DrawJobs = {
   complete: { project: Project }
   png: { project: Project; opts: RenderOpts }
   checks: { project: Project }
+  compare: { before: Project; after: Project }
   spacing: { project: Project; opts: SpacingOpts }
 }
 const jobs: { [K in keyof DrawJobs]: (p: DrawJobs[K]) => unknown } = {
@@ -19,6 +20,7 @@ const jobs: { [K in keyof DrawJobs]: (p: DrawJobs[K]) => unknown } = {
   preview: ({ project, location }) => previewIR(project, location),
   complete: ({ project }) => completeFrom(project),
   checks: ({ project }) => runChecks(project),
+  compare: ({ before, after }) => { const from = readFont(before); return { findings: judge(from, readFont(after, from)), checks: checksChange(runChecks(before), runChecks(after)) } },
   spacing: ({ project, opts }) => solveSpacing(project, opts),
   png: async ({ project, opts }) => Buffer.from(await drawPng(project, opts)).toString('base64'),
 }

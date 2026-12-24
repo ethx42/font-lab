@@ -219,7 +219,8 @@ export const createStore = (root: string, bus?: Bus) => {
   const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, check?: (from: Project, to: Project) => void) => {
     const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
     return update(id, (p) => {
-      const next = back ?? applyPatch(p, patch)
+      // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
+      const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
       check?.(p, next)
       return next
     }, meta)

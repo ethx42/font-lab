@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, frameOf, isStatic, italicOf, masterParams, lintGlyph, outlineOf, projectToIR, releaseIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
+import { type Project, allDefs, bare, buildMaster, contourArea, contourPoints, defaultMaster, flatten, frameOf, isStatic, italicOf, judge, readFont, masterParams, lintGlyph, outlineOf, projectToIR, releaseIR, retouchBase, runChecks, signature, skinBudget, skinCache, skinList } from '@lab/engine'
 import '../libraries'
 import { startOf } from '../starts'
 import { pointInPoly } from '../geom'
@@ -106,6 +106,14 @@ test('a static skin releases one font per master, without an axis and without na
   expect(found.some((c) => c.id.startsWith('compat'))).toBe(false)
   expect(found.some((c) => c.id === 'skin.static')).toBe(true)
 }, 20_000)
+
+test('the judge compares the letter that wears the skin: putting one on is no change, and a change under one is seen', () => {
+  const p = make('neutra'), dark = (q: Project): Project => ({ ...q, glyphEdits: { u: { paramDeltas: { weight: 40 } } } }), was = readFont(p)
+  expect(judge(was, readFont(wear(p, 'cortes')))).toEqual([])
+  const under = judge(readFont(wear(p, 'cortes')), readFont(dark(wear(p, 'cortes'))))
+  expect(under.map((f) => f.id)).toContain('colour:u')
+  expect(under).toEqual(judge(was, readFont(dark(p))))
+})
 
 test('seed and knobs matter, unknown skins are refused, knobs out of range are held', () => {
   const p = make('neutra'), at = (...a: Parameters<typeof wear>) => letters(wear(...a), 'n').get('n')!.contours

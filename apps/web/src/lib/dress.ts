@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import { defsOf, isSkin, paramsAt, type Params, type Project } from '@lab/engine'
+import type { Params, Project } from '@lab/engine'
 import { type FontView, type RGlyph, dresser, keptGlyph, makeFont, only, shapeKey, warmKey } from './engine'
 import { useStore } from './store'
 import { request } from './warm'
@@ -90,30 +89,3 @@ dresser.ask = ({ id, project, params, pkey }: FontView, name, key) => {
 
 // a letter another view had dressed is this one's last look too
 dresser.saw = ({ id, project }, name, g) => keep(lookKey(id, project, name), ++count, '', g)
-
-export type Undressed = { name: string; why: string }[]
-const NONE: Undressed = []
-const reviews = new Map<string, Undressed>()
-/** Letters the skin gives up on at some master, which come out as drawn. `null` while the workers go through the font; a reason when that cannot be told. */
-export const useUndressed = (p: Project): Undressed | 'unknown skin' | 'not reviewed' | null => {
-  const key = p.skin && isSkin(p.skin.id) ? shapeKey(p) : '', [, bump] = useState(0), [failed, fail] = useState('')
-  useEffect(() => {
-    if (!key || reviews.has(key)) return
-    const settle = (list: Undressed) => { if (reviews.size > 8) reviews.clear(); reviews.set(key, list); bump((n) => n + 1) }
-    const found = new Map<string, string>(), names = defsOf(p).filter((d) => d.category !== 'space' && d.name !== '.notdef').map((d) => d.name)
-    const jobs = p.masters.flatMap((m) => batches(names).map((list) => ({ params: paramsAt(p, m.location), list })))
-    let left = jobs.length, missing = false, over = false
-    if (!left) return settle([])
-    const drops = jobs.map(({ params, list }) => dress(p, params, list, () => {
-      const f = makeFont('repaso', p, params)
-      for (const n of list) { const g = f.dressed(n); if (!g) missing = true; else if (g.undressed) found.set(n, g.undressed) }
-      if (--left) return
-      // a job already started still answers after its review is gone: it says nothing about the current one
-      if (missing) return over ? undefined : fail(key)
-      settle(names.flatMap((name) => (found.has(name) ? [{ name, why: found.get(name)! }] : [])))
-    }))
-    return () => { over = true; drops.forEach((drop) => drop()) }
-  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!key) return p.skin ? 'unknown skin' : NONE
-  return reviews.get(key) ?? (failed === key ? 'not reviewed' : null)
-}

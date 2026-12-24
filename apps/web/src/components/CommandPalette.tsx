@@ -11,6 +11,7 @@ import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
 import { saveLettering, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
+import { pinReference } from '../lib/judge'
 import { canReroll, openSkins, reroll, takeOff } from '../lib/skin'
 import { GlyphIcon } from './EngineText'
 import { skinList } from '@lab/engine'
@@ -61,6 +62,7 @@ export const CommandPalette = () => {
       { id: 'redo', group: 'Edición', label: 'Rehacer', sub: hist.future[0]?.label, keys: `⇧${MOD}Z`, run: hist.redo },
       { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveLettering() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
+      { id: 'pin', group: 'Edición', label: 'Fijar ahora: comparar los avisos desde aquí', sub: 'qué empeora y qué mejora a partir de este momento', run: () => void pinReference() },
       { id: 'theme', group: 'Vista', label: s.theme === 'dark' ? 'Tema claro' : 'Tema oscuro', run: () => set({ theme: s.theme === 'dark' ? 'light' : 'dark' }) },
       { id: 'left', group: 'Vista', label: s.leftOpen ? 'Ocultar panel de glifos' : 'Mostrar panel de glifos', keys: `${MOD}B`, run: () => set({ leftOpen: !s.leftOpen }) },
       { id: 'agent', group: 'Vista', label: s.agentOpen ? 'Ocultar agentes' : 'Mostrar agentes y propuestas', keys: `${MOD}J`, run: () => set({ agentOpen: !s.agentOpen }) },

@@ -119,6 +119,7 @@ export const ProjectSchema = z.looseObject({
   kerning: z.looseObject({ auto: z.boolean(), strength: Strength, manual: z.record(z.string(), Kern) }),
   extra: Extra.optional(),
   blank: Kept.optional(),
+  accepted: z.record(z.string().max(200), z.number()).optional(),
 })
 
 const Location = z.union([z.number(), z.record(z.string(), z.number())]).describe('Design location: a wght value (e.g. 550) or {"wght": 550}')
@@ -276,8 +277,8 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   run_checks: {
-    description: 'Run the lab checks (outline, spacing and kerning heuristics) from the engine.',
-    input: z.object({}),
+    description: 'Run the lab checks (outline, spacing and kerning heuristics) from the engine. With a proposalId: what that proposal makes worse and better against the font as it is now, in the words the designer sees on its card (letters and runs that look more or less alike, counters that close, letters darker or lighter than the line, weights that meet), and the checks it adds or settles. Run it on every proposal that changes shapes or margins; it compares shapes, not readers, so say "more alike", never "less legible". Notices the designer marked "Lo quiero así" are listed apart: leave them alone.',
+    input: z.object({ proposalId: z.string().max(200).optional().describe('Compare the font as it is now with this open proposal applied') }),
     mutating: false,
   },
   build_release: {

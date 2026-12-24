@@ -12,6 +12,9 @@ const REPO = resolve(import.meta.dir, '..')
 const ROOTS = ['packages', 'apps/server', 'apps/mcp', 'apps/web']
 // the long ones start first so none is left running alone; a stale entry only costs time
 const SLOW = [
+  // not long, but it draws a whole family against a limit of 30 s: 11 to 35 s on the Windows runner, by who ran beside it. Here its
+  // neighbours are single processes; further on, server tests bring drawing processes of their own
+  'apps/server/src/off-thread.test.ts',
   'packages/engine/src/params.test.ts',
   'packages/engine/src/styles/organic/organic.test.ts',
   'packages/lettering/src/liquid/liquid.test.ts',
