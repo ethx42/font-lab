@@ -75,13 +75,17 @@ const Uses = ({ uses, forGood }: { uses: Use[]; forGood?: boolean }) => (
   </div>
 )
 
+/** Not a project id: those start with a letter or a digit. */
+const BOTH = '*'
+
 const Ask = ({ family }: { family: Family }) => {
   const [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const projects = useStore((s) => s.projects), mate = mateOf(projects, family.id), own = projects.find((p) => p.id === family.id)
-  const halves = mate && own ? (own.pair!.half === 'italic' ? [mate, own] : [own, mate]) : null, [picked, setPicked] = useState(family.both ? 'both' : family.id)
+  const projects = useStore((s) => s.projects), [picked, setPicked] = useState(family.both ? BOTH : family.id), [done, setDone] = useState<string[]>([])
+  // as it was when asked: with one half gone the question is still about the same family
+  const [halves] = useState(() => { const mate = mateOf(projects, family.id), own = projects.find((p) => p.id === family.id); return mate && own ? (own.pair!.half === 'italic' ? [mate, own] : [own, mate]) : null })
   // the open one goes last: what opens in its place is never the half that goes next
-  const here = useStore((s) => s.project.id), going: Family[] = halves ? halves.filter((h) => picked === 'both' || h.id === picked).map((h) => ({ id: h.id, family: titleOf(h) })).sort((a, b) => +(a.id === here) - +(b.id === here)) : [family]
-  const ids = going.map((g) => g.id).join(' '), last = projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${mate!.family}, redonda y cursiva` : going[0]?.family ?? family.family
+  const here = useStore((s) => s.project.id), going: Family[] = halves ? halves.filter((h) => !done.includes(h.id) && (picked === BOTH || h.id === picked)).map((h) => ({ id: h.id, family: titleOf(h) })).sort((a, b) => +(a.id === here) - +(b.id === here)) : [family]
+  const ids = going.map((g) => g.id).join(' '), last = projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${halves![0].family}, redonda y cursiva` : going[0]?.family ?? family.family
   useEffect(() => {
     let on = true
     const all = ids.split(' ')
@@ -93,7 +97,10 @@ const Ask = ({ family }: { family: Family }) => {
     setBusy(true)
     setError('')
     try {
-      for (const g of going) if (!(await remove(g))) break
+      for (const g of going) {
+        if (!(await remove(g))) break
+        setDone((ids) => [...ids, g.id])
+      }
       close()
     } catch (e) {
       setError(failure('No se pudo eliminar', e))
@@ -106,7 +113,7 @@ const Ask = ({ family }: { family: Family }) => {
         <div className="trash-body">
           {halves && (
             <div className="seg" role="group" aria-label="Qué eliminar">
-              {[{ id: 'both', label: 'Las dos' }, { id: halves[0].id, label: 'Solo la redonda' }, { id: halves[1].id, label: 'Solo la cursiva' }].map((o) => <button key={o.id} type="button" aria-pressed={picked === o.id} disabled={busy} onClick={() => setPicked(o.id)}>{o.label}</button>)}
+              {[{ id: BOTH, label: 'Las dos' }, { id: halves[0].id, label: 'Solo la redonda' }, { id: halves[1].id, label: 'Solo la cursiva' }].map((o) => <button key={o.id} type="button" aria-pressed={picked === o.id} disabled={busy || done.length > 0} onClick={() => setPicked(o.id)}>{o.label}</button>)}
             </div>
           )}
           <p><b>«{named}»</b> {going.length > 1 ? 'pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas' : 'pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla'} cuando quieras.</p>
@@ -129,15 +136,24 @@ const day = (at: string) => new Date(at).toLocaleString('es', { day: 'numeric', 
 
 /** The last question before a typeface is gone: which ones, and what goes with them. */
 const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => {
-  const one = gone.length === 1 ? gone[0] : null, [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const one = gone.length === 1 ? gone[0] : null, [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), open = useRef(true)
+  useEffect(() => { open.current = true; return () => { open.current = false } }, [])
   // one id may have been deleted twice: its pieces are told once
   useEffect(() => void Promise.all([...new Map(gone.map((e) => [e.id, e.entry])).values()].map(api.trashUses)).then((all) => setUses(all.flat()), () => setUses('unknown')), [gone])
   const run = async () => {
     setBusy(true)
     setError('')
     const failed: string[] = []
-    for (const e of gone) await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x)) })
+    for (const e of gone) {
+      try {
+        await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) throw x })
+        useTrash.setState((s) => ({ entries: s.entries.filter((x) => x.entry !== e.entry) }))
+      } catch (x) {
+        failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x))
+      }
+    }
     await loadTrash()
+    if (!open.current) return void (failed.length && toast({ text: failed.join(' '), tone: 'error' }))
     if (!failed.length) return onDone()
     setError(failed.join(' '))
     setBusy(false)
