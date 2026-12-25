@@ -175,7 +175,7 @@ Run `bun test packages/engine/src/drawing-lint.test.ts`. Today the first two fai
 
 **The defect (B002).** `byWeight`, a private function in `apps/web/src/components/Review.tsx`, finds the master by looking for « (Bold)» at the end of a check's title: `c.title.endsWith(...)`. A sentence that names the weight elsewhere would stop being joined, in silence.
 
-**Scope.** Seven checks carry the id of their master, their titles stop naming it, and the name is added where the title is shown. What people read stays the same. Agents read the same titles; in `run_checks` without a proposal, where the answer is the list of checks as JSON, each of the seven also gains a field `master` with the id. Not in scope: `legibility.counter`, which says the weight in the middle of its sentence and is not joined today.
+**Scope.** Seven checks carry the id of their master, their titles stop naming it, and the name is added where the title is shown. What people read stays the same. Agents read the same titles; in `run_checks` without a proposal, where the answer is the list of checks as JSON, each of the seven also gains a field `master` with the id. Not in scope: `legibility.counter`, which names the master at its end, without brackets and is not joined today.
 
 **Files.** `packages/engine/src/checks.ts` and its test; `apps/web/src/components/Review.tsx`; `apps/web/src/lib/review.ts` and `apps/web/src/lib/review.test.ts` (new here); `apps/server/src/tools.ts`; `lib/rules.ts`; `decisions/engine.json` and `decisions/web.json`; the two generated files.
 
