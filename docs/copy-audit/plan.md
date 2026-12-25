@@ -487,7 +487,7 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 - `compare-walks.ts`, new, in the same folder: takes two folders written by `walk.ts --out` and prints the texts that only one of them shows, by state.
 - In `.github/workflows/ci.yml`: both checks, and `bun run --cwd apps/web build`. CI does not build the dashboard today.
 - The tolerance: `measure.ts --compare` accepts 0.3 kB of growth on the first visit and prints it. Today it accepts 0 bytes.
-- The performance baseline with its three sessions, taken on a quiet machine: `bun scripts/copy-audit/measure.ts`, about 70 minutes.
+- The baseline again, quiet, on the machine and day PR 12 is measured: `bun scripts/copy-audit/measure.ts`, about 70 minutes.
 
 The gate takes the place of the extractor in the standard checks.
 
@@ -900,7 +900,7 @@ The others are in the plan above: B001 to B003 in PR 1 to PR 3, B067 in PR 4, B0
 
 - **The per-language build on the real dashboard.** Its cost was measured on a test page. PR 12 is the first real proof.
 - **Dragging and typing** with any catalog.
-- **A solid performance baseline.** The present one has one session of three.
+- **A performance baseline from a settled start.** The present one has three sessions, but the first began at a load average of 9.8 on 11 cores (2.6 for the other two).
 - **People.** The reviewers and the readers of the findability test are agents. No designer has read the final names.
 - **The final wordings on screen.** They were judged as text, not in their place, and never for overflow.
 - **Systems.** Chrome on one Mac. Not Safari, Firefox, Windows, Linux, a 120 Hz screen or a real network.

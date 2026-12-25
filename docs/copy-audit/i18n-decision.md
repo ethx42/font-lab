@@ -102,27 +102,27 @@ A second cost is time. The first `Intl.NumberFormat` of a page takes about 5 ms,
 
 ## The baseline
 
-What later pull requests are compared with. Source: `baseline/baseline.md`, commit 0468ecd, production build unless said otherwise.
+What later pull requests are compared with. Source: `baseline/baseline.md`, commit f4335bb, production build unless said otherwise.
 
 | Measure | Today | Threshold for "worse" |
 | --- | --- | --- |
 | Scripts of the entry | 415,717 bytes | exact |
 | Everything a first visit downloads | 591,380 bytes | exact |
-| First letters on screen, cold load | 224 ms | 58.5 ms (wide) |
-| Script time until then | 103 ms | 2.1 ms |
-| First letters, dev server, cold | 452 ms | 242 ms (wide) |
-| Dragging a point: work per frame, 95th percentile | 4 ms; no late frames | 0.6 ms |
-| Dragging the weight slider: the same | 18.4 ms; 9.6 % of frames late | 0.2 ms; 4.6 points |
-| Dragging a margin: the same | 6.6 ms; no late frames | 2.3 ms (wide); 1 point |
-| Typing in the Tester: key to screen, median and 95th percentile | 25.4 and 32.9 ms | 0.8 and 0.3 ms |
-| Typing in a lettering piece | 25.3 and 33 ms | 0.7 and 1.1 ms |
-| Typing in the command palette | 25.5 and 32.7 ms | 1 and 1.4 ms |
+| First letters on screen, cold load | 207 ms | 8.8 ms |
+| Script time until then | 95.4 ms | 4.2 ms |
+| First letters, dev server, cold | 423 ms | 13.7 ms |
+| Dragging a point: work per frame, 95th percentile | 5.5 ms; no late frames | 1.5 ms (wide); 1 point |
+| Dragging the weight slider: the same | 17.9 ms; 7.7 % of frames late | 2.6 ms; 5.4 points (wide) |
+| Dragging a margin: the same | 6.9 ms; no late frames | 2.2 ms (wide); 1 point |
+| Typing in the Tester: key to screen, median and 95th percentile | 25.4 and 32.9 ms | 1 and 0.6 ms |
+| Typing in a lettering piece | 25.2 and 32.6 ms | 0.3 and 0.4 ms |
+| Typing in the command palette | 25.4 and 33 ms | 0.3 and 0.8 ms |
 
-**This baseline is provisional.** It has one session instead of three, two runs of each scenario, and was taken on a machine with a load average of 3.2. The file itself says that nothing can be decided with it. The bytes are exact; the times are not. "Wide" means that the threshold is over a fifth of the value, so "the same" proves little.
+**Its one limit.** The run has three sessions. The load average at the start of the first was 9.8 on 11 cores, and 2.6 for the other two, so the first session started on a machine that was still settling. The baseline is to be retaken on the machine and on the day the first pull request that it judges is measured. The bytes are exact. "Wide" means that the threshold is over a fifth of the value, so "the same" proves little.
 
 The weight slider already misses a frame, before any of this work. That is defect B024 of `behaviour-findings.md`; internationalisation must not make it worse and does not have to fix it.
 
-Retake it on a quiet machine, plugged in, with no other lab, build or agent at work. It takes about 70 minutes and replaces the files:
+To retake it, use a quiet machine, plugged in, with no other lab, build or agent at work. It takes about 70 minutes and replaces the files:
 
 ```sh
 bun scripts/copy-audit/measure.ts
