@@ -37,12 +37,12 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3220,
+  "rows": 3224,
   "seen": 2753,
   "unseenBy": {
    "agent-only-path": 151,
    "needs-data": 95,
-   "log-only": 65,
+   "log-only": 69,
    "not-reached": 64,
    "needs-external-failure": 39,
    "needs-provider-key": 25,
@@ -4164,7 +4164,25 @@
   {
    "key": "server:history.ts:c8d5afff",
    "text": "[font-lab] history index: {0}",
-   "at": "apps/server/src/history.ts:25",
+   "at": "apps/server/src/history.ts:30",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
+   "key": "server:history.ts:c8d5afff",
+   "text": "[font-lab] history index: {0}",
+   "at": "apps/server/src/history.ts:30",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
+   "key": "server:history.ts:c8d5afff",
+   "text": "[font-lab] history index: {0}",
+   "at": "apps/server/src/history.ts:30",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -4173,7 +4191,25 @@
   {
    "key": "server:history.ts:908fd235",
    "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:67",
+   "at": "apps/server/src/history.ts:74",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
+   "key": "server:history.ts:908fd235",
+   "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
+   "at": "apps/server/src/history.ts:74",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
+   "key": "server:history.ts:908fd235",
+   "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
+   "at": "apps/server/src/history.ts:74",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",

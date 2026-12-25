@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { absent, disk, readJson, writeJson, writeWhole } from './disk'
+import { absent, disk, isFolder, readJson, writeJson, writeWhole } from './disk'
 
 export type HistoryEntry = {
   rev: number
@@ -12,12 +12,17 @@ export type HistoryEntry = {
 }
 type Alone = <T>(fn: () => Promise<T>) => Promise<T>
 
-const isEntry = (e: any): e is HistoryEntry => Number.isInteger(e?.rev) && [e.author, e.message, e.at].every((x) => typeof x === 'string')
+/**
+ * A whole number of revision is all a line needs to be listed, as it is written: `author`, `message` and `at` are what
+ * whoever saved sent, and PUT takes them as they come.
+ */
+const isEntry = (e: any): e is HistoryEntry => Number.isInteger(e?.rev)
+/** undefined for a line that does not parse, which no JSON says. */
 const parse = (line: string): unknown => {
   try {
     return JSON.parse(line)
   } catch {
-    return null
+    return undefined
   }
 }
 const indexOf = (folder: string) => join(folder, 'index.jsonl')
@@ -38,12 +43,13 @@ export const saveWithHistory = async (folder: string, entry: HistoryEntry, body:
 
 const look = async (folder: string, upTo: number) => {
   const [text, files] = await Promise.all([Bun.file(indexOf(folder)).text().catch((e) => (absent(e) ? '' : null)), readdir(folder).catch(() => [] as string[])])
-  const lines = (text ?? '').split('\n').filter((l) => l.trim()).map(parse), good = lines.filter(isEntry)
+  const lines = (text ?? '').split('\n').filter((l) => l.trim()).map((line) => ({ line, said: parse(line) }))
+  const kept = lines.filter((l) => l.said !== undefined)
   // a save cut short leaves its number to the next one: the last line is the one that counts
-  const all = new Map(good.map((e) => [e.rev, e]))
+  const all = new Map(kept.map((l) => l.said).filter(isEntry).map((e) => [e.rev, e]))
   const missing = files.flatMap((f) => /^(\d+)\.json$/.exec(f)?.[1] ?? []).map(Number).filter((rev) => rev <= upTo && !all.has(rev))
   // a list that is there and cannot be opened just now is not written over
-  return { all, missing, torn: good.length < lines.length, open: text !== null }
+  return { all, kept, missing, torn: kept.length < lines.length, open: text !== null }
 }
 
 /** Said once each, and not every time somebody looks. */
@@ -51,7 +57,8 @@ const said = new Set<string>()
 
 /**
  * Every save up to `upTo`, the newest first. That is the revision of the document: a save that got as far as its first step and no further was never made.
- * A line that is not there, or cannot be read, is taken from its save, and the list is written again so that it is paid for once.
+ * A line that is not there, or does not parse, is taken from its save, and the list is written again so that it is paid for once.
+ * No line that parses is ever taken out of it.
  * `alone` is the lock of whoever saves here: only what must be made good waits for it.
  * `readOnly`: the list is as whole, and nothing is written.
  */
@@ -60,15 +67,18 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
   const seen = await look(folder, upTo)
   if (!seen.missing.length && !seen.torn) return made(seen)
   return alone(async () => {
-    const now = await look(folder, upTo), before = now.all.size
+    const now = await look(folder, upTo), found: HistoryEntry[] = []
     for (const rev of now.missing) {
       const path = join(folder, `${rev}.json`), e: unknown = await readJson(path).catch(() => null)
-      if (isEntry(e) && e.rev === rev) now.all.set(rev, { rev, author: e.author, message: e.message, at: e.at, ...(e.proposal && { proposal: e.proposal }) })
+      if (isEntry(e) && e.rev === rev) found.push({ rev, author: e.author, message: e.message, at: e.at, ...(e.proposal && { proposal: e.proposal }) })
       else if (!said.has(path)) said.add(path), console.warn(`[font-lab] history: ${path} cannot be read, and neither can its line: that revision is not in the list`)
     }
-    if (!readOnly && now.open && (now.torn || now.all.size > before)) {
-      const lines = [...now.all.values()].sort((a, b) => a.rev - b.rev).map((e) => JSON.stringify(e) + '\n')
-      await writeWhole(indexOf(folder), lines.join('')).catch(unlisted)
+    for (const e of found) now.all.set(e.rev, e)
+    if (!readOnly && now.open && (now.torn || found.length)) {
+      // the lines as they were written, those with no number first, and two of a revision in their order
+      const place = (e: unknown) => (isEntry(e) ? e.rev : -Number.MAX_VALUE)
+      const lines = [...now.kept, ...found.map((e) => ({ line: JSON.stringify(e), said: e }))].sort((a, b) => place(a.said) - place(b.said))
+      await writeWhole(indexOf(folder), lines.map((l) => l.line + '\n').join('')).catch(unlisted)
     }
     return made(now)
   })
@@ -79,4 +89,11 @@ const own = (id?: string) => id?.split('~')[1]
 export const appliedIn = (saves: HistoryEntry[], proposal: string) => saves.find((e) => e.proposal && own(e.proposal) === own(proposal))?.rev
 
 /** One save, or undefined when there is none. A damaged file is not looked into here: whoever asked for it gets the error, or what the file says. */
-export const readSave = async (folder: string, rev: number) => (Number.isInteger(rev) ? readJson(join(folder, `${rev}.json`)) : undefined)
+export const readSave = async (folder: string, rev: number) => {
+  if (!Number.isInteger(rev)) return undefined
+  const path = join(folder, `${rev}.json`)
+  // a folder of that name is no save
+  return readJson(path).catch(async (e) => {
+    if (!(await isFolder(path))) throw e
+  })
+}
