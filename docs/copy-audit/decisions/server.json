@@ -72,11 +72,11 @@
     "audience": "both"
   },
   "server:agent.ts:2735653b": {
-    "id": "",
+    "id": "server.prompt.drafter.mission",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "a list bullet around a line of data: layout of the prompt, not a message"
+    "note": "a list bullet around a line of data: layout of the prompt, not a message Carries the id of the text it is printed in."
   },
   "server:agent.ts:28ff0329": {
     "id": "server.prompt.spacer.mission",
@@ -405,11 +405,11 @@
     "note": "also what a body that is not JSON gets today (B056)"
   },
   "server:app.ts:8e6022a8": {
-    "id": "",
+    "id": "server.log.request",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code"
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:app.ts:971c419d": {
     "id": "server.error.notFound",
@@ -1102,11 +1102,11 @@
     "note": "part of one message. L308: the sentence is in worker.ts; the name of the internal process (this row) leaves the message and stays only as an id in the log. {n}: limit in seconds"
   },
   "server:ir.ts:fd7b034e": {
-    "id": "",
+    "id": "server.error.invalidInput",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "name of a field used when a row of the image has no label: data that says where the bad value is ({path} of server.error.invalidInput), never translated"
+    "note": "name of a field used when a row of the image has no label: data that says where the bad value is ({path} of server.error.invalidInput), never translated An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:lab.ts:1aa787fe": {
     "id": "server.error.timeout",
@@ -1167,11 +1167,11 @@
     "note": ""
   },
   "server:lettering/raster.ts:d36e6569": {
-    "id": "",
+    "id": "server.log.rasterizerExited",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code"
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:lettering/raster.ts:dcd0f030": {
     "id": "lettering.render.failed.error",
@@ -1412,11 +1412,11 @@
     "note": "L769"
   },
   "server:lettering/store.ts:3dfa0782": {
-    "id": "",
+    "id": "server.log.commissions",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code"
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:lettering/store.ts:5aaf0d22": {
     "id": "server.error.notFound",
@@ -1734,11 +1734,11 @@
     "note": "sample text of the specimen: today both languages run together in one paragraph; print each one in its own paragraph with its lang (L752)"
   },
   "server:release.ts:906a5bf7": {
-    "id": "",
+    "id": "export.css.header",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "CSS code, not a text"
+    "note": "CSS code, not a text Carries the id of the text it is printed in."
   },
   "server:release.ts:9223b212": {
     "id": "export.blocked.companion.error",

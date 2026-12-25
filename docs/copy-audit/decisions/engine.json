@@ -3773,32 +3773,32 @@
     "note": "part of one message. Save code `engine.spacing.side.moved` with {side, char, delta, perMaster}; render at display. The engine returns the code and the data, no sentence (B005, B006). L777, with left and right as whole branches (the glossary forbids side + noun) and with plurals. {side}: cell (tabular figure, its advance width stays), left, other (right); it replaces lsb, rsb and the bar. {delta} = today’s {sgn} and {delta}, signed; it replaces the typed “+”. {measures} = today’s {perMaster}: one `engine.spacing.measure.*` per master, joined by the list format; on the card it is better a table. The same text goes to the agent in the solve_spacing result; agent-facing: English only under the current rule."
   },
   "engine:spacing/solve.ts:5bab61eb": {
-    "id": "",
+    "id": "engine.spacing.measure.cell",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash."
+    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash. Carries the id of the text it is printed in."
   },
   "engine:spacing/solve.ts:5bab61eb~1": {
-    "id": "",
+    "id": "engine.spacing.measure.cell",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash."
+    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash. Carries the id of the text it is printed in."
   },
   "engine:spacing/solve.ts:5bab61eb~2": {
-    "id": "",
+    "id": "engine.spacing.measure.side",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash."
+    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash. Carries the id of the text it is printed in."
   },
   "engine:spacing/solve.ts:5bab61eb~3": {
-    "id": "",
+    "id": "engine.spacing.measure.side",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash."
+    "note": "Not a text: stands for a missing measurement. Every proposed side is measured again on the same masters, so it should never appear; in the data a missing value is null and the table shows a dash. Carries the id of the text it is printed in."
   },
   "engine:spacing/solve.ts:5fc736fa": {
     "id": "engine.spacing.side.moved",
@@ -4529,81 +4529,81 @@
     "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
   },
   "engine:styles/organic/anchoring.ts:0a4cf909": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:0d5f275e": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:0eebaac6": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:22f8a618": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:667fc5ca": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:667fc5ca~1": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:78554ccb": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:9bffe263": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:a1f615a3": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:a64a79cf": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/anchoring.ts:d1ba88fb": {
-    "id": "",
+    "id": "engine.dev.anchoring",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (anchoring of the webs), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/index.ts:039e8c1f": {
     "id": "engine.feature.branchingLigatures.name",
@@ -4620,81 +4620,81 @@
     "note": "L735, L800. Only the name inside featureNames is a text; the rest is code. The font carries both: name \"Symmetry\"; name 3 1 0xC0A \"Simetr\\00eda\"; English first, as fallback. An accent is escaped (\\00ed). Read in the OpenType menus of other programs."
   },
   "engine:styles/organic/organicity.ts:0d78ca9a": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:2074789c": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:2ada9eb0": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:2f35d699": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:31cb0ea7": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:4c7b0af6": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:7652fa94": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:8d6ba348": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:91ac0a58": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:b7dfb03f": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/organicity.ts:f8b3fcb9": {
-    "id": "",
+    "id": "engine.dev.organicity",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs."
+    "note": "Output of a developer check (limits of the organic letters), read only by the tests and scripts/espina.ts: no person or agent of the lab sees it. Stays in English in the code, outside the catalogs. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:styles/organic/presets.ts:05747b5b": {
     "id": "starts.espina.family",
@@ -4872,17 +4872,17 @@
     "note": "Keyword of the character of the typeface; feminine in Spanish (tipografía). The style of music. Starting brief: saved in English (ruling 12), from then on the designer’s own text. tools.ts:88 reads the brief by word to bias the variations; the plan makes it read ids (L786)."
   },
   "engine:supports.ts:27a5a05c": {
-    "id": "",
+    "id": "engine.check.compat.path.reason",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much)."
+    "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much). An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "engine:supports.ts:f3881b3a": {
-    "id": "",
+    "id": "engine.check.compat.path.reason",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much)."
+    "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much). An id of its own only so that the row can be named: it has no message in the catalogs."
   }
 }

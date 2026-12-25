@@ -126,11 +126,11 @@
     "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
   },
   "pipeline:pipeline/fontlab/compile.py:a10a591a": {
-    "id": "",
+    "id": "pipeline.log.overlapsKept",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Line of the log of the compiler (stderr). "
+    "note": "Line of the log of the compiler (stderr).  An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "pipeline:pipeline/fontlab/compile.py:a36ef8ab": {
     "id": "engine.style.light.name",
@@ -168,17 +168,17 @@
     "note": "The worker returns code `pipeline.variable.noDefaultMaster.error`, no data. Today an assertion, which arrives as “AssertionError: …”. On the agent side: agent-facing: English only under the current rule."
   },
   "pipeline:pipeline/fontlab/worker.py:3afe6767": {
-    "id": "",
+    "id": "pipeline.log.unknownCommand",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Protocol between the server and its own worker: only a fault in the code can cause it. Stays in English in the log; people and agents read the general error of the server."
+    "note": "Protocol between the server and its own worker: only a fault in the code can cause it. Stays in English in the log; people and agents read the general error of the server. An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "pipeline:pipeline/fontlab/worker.py:a505269e": {
-    "id": "",
+    "id": "pipeline.log.exception",
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a message: the wrapper of any exception of Python. It goes to the log and to the detail; people and agents read the general error of the server."
+    "note": "Not a message: the wrapper of any exception of Python. It goes to the log and to the detail; people and agents read the general error of the server. An id of its own only so that the row can be named: it has no message in the catalogs."
   }
 }
