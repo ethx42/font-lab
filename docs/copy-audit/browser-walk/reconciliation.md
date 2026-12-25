@@ -311,9 +311,9 @@ None.
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
 | [{name}] output ended | apps/server/src/worker.ts:66 |
 | [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
-| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
-| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
-| font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
+| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
+| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
+| font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
 | fixated text at the nominal distance | packages/engine/src/perception/raster.ts:188 |
 | twice the nominal distance (slides, signage) | packages/engine/src/perception/raster.ts:189 |
 | parafoveal preview of the next word, as in Bouma (1971) | packages/engine/src/perception/raster.ts:190 |

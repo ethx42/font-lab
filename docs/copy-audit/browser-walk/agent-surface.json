@@ -840,12 +840,6 @@
     "state": "compose_lettering:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "create_project",
-    "state": "create_project:offline"
-  },
-  {
     "text": "Input validation error: Invalid arguments for tool create_project: family: Invalid input: expected string, received undefined, start: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "create_project",
@@ -856,6 +850,12 @@
     "channel": "mcp:error",
     "where": "create_project",
     "state": "create_project:read-only"
+  },
+  {
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "create_project",
+    "state": "create_project:offline"
   },
   {
     "text": "family: ✖ letters, digits, spaces and - _ . only",
@@ -996,7 +996,7 @@
     "state": "get_outline:unknown-project"
   },
   {
-    "text": "[project demo] Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
+    "text": "[project demo] The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
     "channel": "mcp:error",
     "where": "get_project",
     "state": "get_project:offline"
@@ -1032,7 +1032,7 @@
     "state": "list_lettering:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
     "channel": "mcp:error",
     "where": "list_projects",
     "state": "list_projects:offline"
@@ -1056,16 +1056,16 @@
     "state": "list_skins:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "list_starts",
-    "state": "list_starts:offline"
-  },
-  {
     "text": "Input validation error: Invalid arguments for tool list_starts: draw: Too big: expected array to have <=4 items",
     "channel": "mcp:error",
     "where": "list_starts",
     "state": "list_starts:too-many"
+  },
+  {
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "list_starts",
+    "state": "list_starts:offline"
   },
   {
     "text": "Unknown starting point: nope. Available: lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
@@ -1380,16 +1380,16 @@
     "state": "use_project:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "use_project",
-    "state": "use_project:offline"
-  },
-  {
     "text": "Input validation error: Invalid arguments for tool use_project: project: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "use_project",
     "state": "use_project:missing-field"
+  },
+  {
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "use_project",
+    "state": "use_project:offline"
   },
   {
     "text": "project \"no-such-project\" not found",
@@ -1441,6 +1441,12 @@
   },
   {
     "text": "- Server: <api>.",
+    "channel": "mcp:instructions",
+    "where": "initialize.instructions",
+    "state": "initialize"
+  },
+  {
+    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: look at what it left (list_proposals, list_history, list_projects) before you make it again.",
     "channel": "mcp:instructions",
     "where": "initialize.instructions",
     "state": "initialize"
