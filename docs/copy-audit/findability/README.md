@@ -14,7 +14,8 @@ Given a task and only the labels of the interface, where does someone go? The te
 | `prompt-<tree>.md` | The whole brief of a test-taker, one for each tree |
 | `tasks.json` | **Answer key.** Each task with the items that accomplish it, the most direct ones and the reason |
 | `keys/<tree>.json` | **Answer key.** What each code in brackets stands for |
-| `results.json`, `results.md` | Written by the scorer |
+| `results.json`, `results.md` | Written by the scorer, for the trees in this folder |
+| `results-first-run.json`, `results-first-run.md` | Nine runs on the final names before the settling and copy passes. The before tree and the tasks have not changed since; the after trees have |
 
 ## Method
 
@@ -33,6 +34,7 @@ Do not build between taking the test and scoring it, and do not change the tasks
 - A name that only assistive technology hears today is in the tree, because that is the name the control has. What has no name at all says «sin nombre»; a nameless container also says where it is. The final tree gives a name to several of these, and some will not show on screen. The report marks with ‡ the tasks whose direct target has no name on screen today, and totals without them.
 - A dialog stands under the control that opens it.
 - The Parameters column and the glyph list stand once, although every mode of the typeface shows them.
+- A control that takes another name in one library or with one finish has both on its line, after « / » (the ornament of Osario, the intensity of Flat color). The headings of the palette and the verdicts of the fitness dialog are left out of every tree: the map of today does not record them.
 - Shortcuts are left out: today their only label is the key. So are the sentences that instruct. Commands of the palette are in, as valid targets that are never the most direct one, except where no other control exists.
 - Metadata and the proposals of a piece are one line with the panel they join. The comparison point of the notices stands in the two places that show effects of the changes. The button that adjusts a parameter for one letter is in the row of every parameter, and stands once.
 - The Proposals panel is in the final trees although the audit records it for the plan (P158). If it is not built, those tasks must be taken again.

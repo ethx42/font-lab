@@ -634,8 +634,8 @@
     "items": [
       "topbar.compile"
     ],
-    "label": "Font compiled / Font out of date / Compiling the font… / Couldn't compile the font / Font not compiled / Live preview only",
-    "path": "(top bar, no name) › Font compiled / Font out of date / Compiling the font… / Couldn't compile the font / Font not compiled / Live preview only",
+    "label": "Font compiled / Font out of date / Compiling the font… / Couldn’t compile the font / Font not compiled / Live preview only",
+    "path": "(top bar, no name) › Font compiled / Font out of date / Compiling the font… / Couldn’t compile the font / Font not compiled / Live preview only",
     "area": "G62",
     "onScreen": true
   },
@@ -1633,8 +1633,8 @@
     "items": [
       "mode.glyph.readout"
     ],
-    "label": "advance width 574 · 67 / 67",
-    "path": "Glyph editor › advance width 574 · 67 / 67",
+    "label": "advance width 574 · 67 | 67",
+    "path": "Glyph editor › advance width 574 · 67 | 67",
     "area": "J95",
     "onScreen": true
   },
@@ -2164,8 +2164,8 @@
     "items": [
       "side.rhythm"
     ],
-    "label": "(side panel, no name)",
-    "path": "Spacing & kerning › (side panel, no name)",
+    "label": "Spacing options",
+    "path": "Spacing & kerning › Spacing options",
     "area": "P54",
     "onScreen": false
   },
@@ -2174,7 +2174,7 @@
       "group.ritmo.knob.spacing"
     ],
     "label": "Overall spacing",
-    "path": "Spacing & kerning › (side panel, no name) › Overall spacing",
+    "path": "Spacing & kerning › Spacing options › Overall spacing",
     "area": "P54",
     "onScreen": true
   },
@@ -2183,7 +2183,7 @@
       "group.kerning"
     ],
     "label": "Kerning",
-    "path": "Spacing & kerning › (side panel, no name) › Kerning",
+    "path": "Spacing & kerning › Spacing options › Kerning",
     "area": "P54",
     "onScreen": true
   },
@@ -2192,7 +2192,7 @@
       "group.kerning.auto"
     ],
     "label": "Automatic kerning: On / Off",
-    "path": "Spacing & kerning › (side panel, no name) › Kerning › Automatic kerning: On / Off",
+    "path": "Spacing & kerning › Spacing options › Kerning › Automatic kerning: On / Off",
     "area": "P54",
     "onScreen": true
   },
@@ -2201,7 +2201,7 @@
       "group.kerning.strength"
     ],
     "label": "Strength of automatic kerning",
-    "path": "Spacing & kerning › (side panel, no name) › Kerning › Strength of automatic kerning",
+    "path": "Spacing & kerning › Spacing options › Kerning › Strength of automatic kerning",
     "area": "P54",
     "onScreen": true
   },
@@ -2210,7 +2210,7 @@
       "group.kerning.clear"
     ],
     "label": "Remove 3 manual pairs",
-    "path": "Spacing & kerning › (side panel, no name) › Kerning › Remove 3 manual pairs",
+    "path": "Spacing & kerning › Spacing options › Kerning › Remove 3 manual pairs",
     "area": "P54",
     "onScreen": true
   },
@@ -2219,7 +2219,7 @@
       "new.rhythm.pairs"
     ],
     "label": "Kerning pairs",
-    "path": "Spacing & kerning › (side panel, no name) › Kerning pairs",
+    "path": "Spacing & kerning › Spacing options › Kerning pairs",
     "area": "P54",
     "onScreen": true
   },
@@ -3091,8 +3091,8 @@
     "items": [
       "group.color.knob.taper"
     ],
-    "label": "Whip length",
-    "path": "Parameters › Ornament › Whip length",
+    "label": "Whip length / Needles",
+    "path": "Parameters › Ornament › Whip length / Needles",
     "area": "F14",
     "onScreen": true
   },
@@ -3100,8 +3100,8 @@
     "items": [
       "group.color.knob.engrave"
     ],
-    "label": "Engraved lines",
-    "path": "Parameters › Ornament › Engraved lines",
+    "label": "Engraved lines / Barbs",
+    "path": "Parameters › Ornament › Engraved lines / Barbs",
     "area": "F14",
     "onScreen": true
   },
@@ -3109,8 +3109,8 @@
     "items": [
       "group.remates.knob.branch"
     ],
-    "label": "Branch length",
-    "path": "Parameters › Ornament › Branch length",
+    "label": "Branch length / Horns",
+    "path": "Parameters › Ornament › Branch length / Horns",
     "area": "F14",
     "onScreen": true
   },
@@ -3118,8 +3118,8 @@
     "items": [
       "group.remates.knob.web"
     ],
-    "label": "Web density",
-    "path": "Parameters › Ornament › Web density",
+    "label": "Web density / Hollowness",
+    "path": "Parameters › Ornament › Web density / Hollowness",
     "area": "F14",
     "onScreen": true
   },
@@ -3145,8 +3145,8 @@
     "items": [
       "group.remates.knob.hook"
     ],
-    "label": "Hook curl",
-    "path": "Parameters › Ornament › Hook curl",
+    "label": "Hook curl / Horn curve",
+    "path": "Parameters › Ornament › Hook curl / Horn curve",
     "area": "F14",
     "onScreen": true
   },
@@ -3968,8 +3968,8 @@
     "items": [
       "panel.lt.bar.heavy"
     ],
-    "label": "Final image ready / Drawing the final image… / Couldn't draw the final image",
-    "path": "Lettering › (bar over the canvas, no name) › Final image ready / Drawing the final image… / Couldn't draw the final image",
+    "label": "Final image ready / Drawing the final image… / Couldn’t draw the final image",
+    "path": "Lettering › (bar over the canvas, no name) › Final image ready / Drawing the final image… / Couldn’t draw the final image",
     "area": "U31",
     "onScreen": true
   },
@@ -4085,8 +4085,8 @@
     "items": [
       "panel.lt.rail.form"
     ],
-    "label": "Forms of “n”: Skeleton 1 / Sprout 1 / Form 1 / Base",
-    "path": "Lettering › Letters of the piece › Forms of “n”: Skeleton 1 / Sprout 1 / Form 1 / Base",
+    "label": "Forms of “n” (letter 1): Skeleton 1 / Sprout 1 / Form 1 / Base",
+    "path": "Lettering › Letters of the piece › Forms of “n” (letter 1): Skeleton 1 / Sprout 1 / Form 1 / Base",
     "area": "U31",
     "onScreen": true
   },
@@ -4589,8 +4589,8 @@
     "items": [
       "group.lt.acabado.intensity"
     ],
-    "label": "Line density / Finish contrast / Shine / Black reflections",
-    "path": "Lettering › Piece › Finish › Line density / Finish contrast / Shine / Black reflections",
+    "label": "Line density / Finish contrast / Shine / Black reflections / Intensity",
+    "path": "Lettering › Piece › Finish › Line density / Finish contrast / Shine / Black reflections / Intensity",
     "area": "U31",
     "onScreen": true
   },

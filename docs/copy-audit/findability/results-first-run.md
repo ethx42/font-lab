@@ -1,3 +1,5 @@
+Taken on the final names as they stood before the settling and copy passes; the trees and keys beside this file are newer.
+
 # Findability: results
 
 Agents standing in for people. This is a stress test of the labels, **not user research**: it says which names mislead a reader of words, not what designers do. Written by `scripts/copy-audit/findability.ts`; the method and its limits are in [README.md](README.md).

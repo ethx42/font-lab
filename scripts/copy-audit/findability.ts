@@ -14,6 +14,7 @@ type Lang = 'es' | 'en'
 type Label = { today: string | null; en: string | null; es: string | null }
 type MapItem = { id: string; kind: string; label: string; parent: string | null; visibleLabel?: boolean }
 type Place = { item: string; status?: string; label: Label; accessibleName?: { en: string | null; es: string | null }; moved?: boolean; renamed?: boolean }
+type OtherName = { name: string; en: string; es: string }
 type Node = { id: string; parent: string | null; label: string; onScreen: boolean }
 type Entry = { items: string[]; label: string; path: string; area: string; onScreen: boolean }
 type Key = Record<string, Entry>
@@ -64,13 +65,18 @@ const SAME_AS: Record<string, string> = {
   'group.meta': 'new.panel.fontinfo', 'group.lt.propuestas': 'new.panel.proposals',
   ...Object.fromEntries(['view', 'reject', 'accept'].map((k) => [`group.lt.propuestas.${k}`, `panel.agents.card.${k}`])),
 }
+/** Names of `otherNames` that a control of the tree takes in one library or with one finish: they stand on its line, after its own. */
+const ALSO: Record<string, string> = {
+  'group.lt.acabado.intensity': 'piece.finish.flat.intensity', 'group.color.knob.taper': 'osario.knob.taper', 'group.color.knob.engrave': 'osario.knob.engrave',
+  'group.remates.knob.branch': 'osario.knob.branch', 'group.remates.knob.web': 'osario.knob.web', 'group.remates.knob.hook': 'osario.knob.hook',
+}
 
 // ---- what a line says ----
 
 const NO_NAME = { es: 'sin nombre', en: 'no name' }
 const NAMELESS: Record<string, Record<Lang, string>> = {
   topbar: { es: 'barra superior', en: 'top bar' }, statusbar: { es: 'barra al pie', en: 'bar at the foot' }, banner: { es: 'aviso bajo la barra superior', en: 'notice under the top bar' },
-  'panel.lt.bar': { es: 'barra sobre el lienzo', en: 'bar over the canvas' }, [SIDE]: { es: 'panel lateral', en: 'side panel' },
+  'panel.lt.bar': { es: 'barra sobre el lienzo', en: 'bar over the canvas' },
 }
 /** One example for each value that varies, the same in every tree; what would name the answer of a task stays generic. */
 const VALUES: Record<string, string | [es: string, en: string]> = {
@@ -114,14 +120,16 @@ const say = (id: string, lang: Lang, raw: string | null, final?: { options: bool
 const nodesToday = (items: MapItem[], lang: Lang, places: Place[] = []): Node[] => items.filter((i) => !LEFT_OUT(i.id)).map((i) => ({
   id: i.id, parent: OPENED_BY[i.id] ?? i.parent, label: say(i.id, lang, places.find((p) => p.item === i.id)?.label.today ?? i.label), onScreen: i.visibleLabel !== false && !/^\[[^\]]{2,}\]$/.test(i.label),
 }))
-const nodesFinal = (items: MapItem[], places: Place[], added: Place[], lang: Lang): Node[] => {
+const nodesFinal = (items: MapItem[], places: Place[], added: Place[], others: OtherName[], lang: Lang): Node[] => {
+  const other = (name: string) => { const o = others.find((x) => x.name === name); if (!o) throw new Error(`names.json has no ${name}`); return o }
   const byId = new Map(items.map((i) => [i.id, i])), moves = groupBy(MOVES, ([id]) => id)
-  const all: Place[] = [...places.filter((p) => !LEFT_OUT(p.item) && !SAME_AS[p.item] && p.status !== 'removed' && p.status !== 'merged'), ...added, { item: SIDE, label: { today: null, en: null, es: null } }]
+  const all: Place[] = [...places.filter((p) => !LEFT_OUT(p.item) && !SAME_AS[p.item] && p.status !== 'removed' && p.status !== 'merged'), ...added, { item: SIDE, label: { today: null, ...other('spacing.sidePanel') } }]
   return all.flatMap((p) => {
     const old = byId.get(p.item), hidden = old?.visibleLabel === false, own = p.label[lang]
     // a field called by what is typed in it has only an accessible name today; both trees give that name
     const raw = p.item === 'panel.lt.bar.text' ? p.accessibleName?.[lang] ?? own : own
-    const node = { id: p.item, label: say(p.item, lang, raw, { options: / \/ /.test(p.label.today ?? '') }), onScreen: !hidden && raw !== null }
+    const label = [say(p.item, lang, raw, { options: / \/ /.test(p.label.today ?? '') }), ...(ALSO[p.item] ? [other(ALSO[p.item])[lang]] : [])].join(' / ')
+    const node = { id: p.item, label, onScreen: !hidden && raw !== null && p.item !== SIDE }
     const to = moves.get(p.item)
     const parent = OPENED_BY[p.item] ?? old?.parent ?? null
     return (to ? to.map(([, at]) => at) : [parent]).map((at) => ({ ...node, parent: at && (SAME_AS[at] ?? at) }))
@@ -207,10 +215,10 @@ The codes of the example are not real. When the file is written, reply only «do
 
 const build = async (mapPath: string | undefined, as: string | undefined) => {
   const items = (await read<{ items: MapItem[] }>(mapPath ? resolve(mapPath) : join(DOCS, 'interface-map.json'))).items
-  const { places, newControls } = await read<{ places: Place[]; newControls: Place[] }>(join(DOCS, 'names.json'))
+  const { places, newControls, otherNames } = await read<{ places: Place[]; newControls: Place[]; otherNames: OtherName[] }>(join(DOCS, 'names.json'))
   if (mapPath && !/^actual-(es|en)$/.test(as ?? '')) throw new Error('--map needs --as actual-es or --as actual-en')
   const trees: [string, Node[]][] = mapPath ? [[as!, nodesToday(items, langOf(as!))]]
-    : [['before-es', nodesToday(items, 'es', places)], ['after-es', nodesFinal(items, places, newControls, 'es')], ['after-en', nodesFinal(items, places, newControls, 'en')]]
+    : [['before-es', nodesToday(items, 'es', places)], ['after-es', nodesFinal(items, places, newControls, otherNames, 'es')], ['after-en', nodesFinal(items, places, newControls, otherNames, 'en')]]
   const tasks = (await read<{ tasks: Task[] }>(join(OUT, 'tasks.json'))).tasks
   mkdirSync(join(OUT, 'keys'), { recursive: true })
   for (const [tree, nodes] of trees) {

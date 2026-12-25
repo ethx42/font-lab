@@ -1633,8 +1633,8 @@
     "items": [
       "mode.glyph.readout"
     ],
-    "label": "ancho de avance 574 · 67 / 67",
-    "path": "Editor de glifo › ancho de avance 574 · 67 / 67",
+    "label": "ancho de avance 574 · 67 | 67",
+    "path": "Editor de glifo › ancho de avance 574 · 67 | 67",
     "area": "V49",
     "onScreen": true
   },
@@ -2164,8 +2164,8 @@
     "items": [
       "side.rhythm"
     ],
-    "label": "(panel lateral, sin nombre)",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre)",
+    "label": "Opciones de espaciado",
+    "path": "Espaciado y kerning › Opciones de espaciado",
     "area": "Z57",
     "onScreen": false
   },
@@ -2174,7 +2174,7 @@
       "group.ritmo.knob.spacing"
     ],
     "label": "Espaciado general",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Espaciado general",
+    "path": "Espaciado y kerning › Opciones de espaciado › Espaciado general",
     "area": "Z57",
     "onScreen": true
   },
@@ -2183,7 +2183,7 @@
       "group.kerning"
     ],
     "label": "Kerning",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Kerning",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning",
     "area": "Z57",
     "onScreen": true
   },
@@ -2192,7 +2192,7 @@
       "group.kerning.auto"
     ],
     "label": "Kerning automático: Sí / No",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Kerning › Kerning automático: Sí / No",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Kerning automático: Sí / No",
     "area": "Z57",
     "onScreen": true
   },
@@ -2201,7 +2201,7 @@
       "group.kerning.strength"
     ],
     "label": "Fuerza del kerning automático",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Kerning › Fuerza del kerning automático",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Fuerza del kerning automático",
     "area": "Z57",
     "onScreen": true
   },
@@ -2210,7 +2210,7 @@
       "group.kerning.clear"
     ],
     "label": "Quitar 3 pares manuales",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Kerning › Quitar 3 pares manuales",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Quitar 3 pares manuales",
     "area": "Z57",
     "onScreen": true
   },
@@ -2219,7 +2219,7 @@
       "new.rhythm.pairs"
     ],
     "label": "Pares de kerning",
-    "path": "Espaciado y kerning › (panel lateral, sin nombre) › Pares de kerning",
+    "path": "Espaciado y kerning › Opciones de espaciado › Pares de kerning",
     "area": "Z57",
     "onScreen": true
   },
@@ -3091,8 +3091,8 @@
     "items": [
       "group.color.knob.taper"
     ],
-    "label": "Largo de los látigos",
-    "path": "Parámetros › Ornamento › Largo de los látigos",
+    "label": "Largo de los látigos / Agujas",
+    "path": "Parámetros › Ornamento › Largo de los látigos / Agujas",
     "area": "A13",
     "onScreen": true
   },
@@ -3100,8 +3100,8 @@
     "items": [
       "group.color.knob.engrave"
     ],
-    "label": "Líneas grabadas",
-    "path": "Parámetros › Ornamento › Líneas grabadas",
+    "label": "Líneas grabadas / Barbas",
+    "path": "Parámetros › Ornamento › Líneas grabadas / Barbas",
     "area": "A13",
     "onScreen": true
   },
@@ -3109,8 +3109,8 @@
     "items": [
       "group.remates.knob.branch"
     ],
-    "label": "Largo de las ramas",
-    "path": "Parámetros › Ornamento › Largo de las ramas",
+    "label": "Largo de las ramas / Cuernos",
+    "path": "Parámetros › Ornamento › Largo de las ramas / Cuernos",
     "area": "A13",
     "onScreen": true
   },
@@ -3118,8 +3118,8 @@
     "items": [
       "group.remates.knob.web"
     ],
-    "label": "Densidad de la telaraña",
-    "path": "Parámetros › Ornamento › Densidad de la telaraña",
+    "label": "Densidad de la telaraña / Calado",
+    "path": "Parámetros › Ornamento › Densidad de la telaraña / Calado",
     "area": "A13",
     "onScreen": true
   },
@@ -3145,8 +3145,8 @@
     "items": [
       "group.remates.knob.hook"
     ],
-    "label": "Curva del gancho",
-    "path": "Parámetros › Ornamento › Curva del gancho",
+    "label": "Curva del gancho / Curva del cuerno",
+    "path": "Parámetros › Ornamento › Curva del gancho / Curva del cuerno",
     "area": "A13",
     "onScreen": true
   },
@@ -4085,8 +4085,8 @@
     "items": [
       "panel.lt.rail.form"
     ],
-    "label": "Formas de «n»: Esqueleto 1 / Brote 1 / Forma 1 / Base",
-    "path": "Lettering › Letras de la pieza › Formas de «n»: Esqueleto 1 / Brote 1 / Forma 1 / Base",
+    "label": "Formas de «n» (letra 1): Esqueleto 1 / Brote 1 / Forma 1 / Base",
+    "path": "Lettering › Letras de la pieza › Formas de «n» (letra 1): Esqueleto 1 / Brote 1 / Forma 1 / Base",
     "area": "L28",
     "onScreen": true
   },
@@ -4445,8 +4445,8 @@
     "items": [
       "group.lt.liquida.presets"
     ],
-    "label": "Partir de: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
-    "path": "Lettering › Pieza › Letras líquidas › Partir de: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
+    "label": "Valores de partida: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
+    "path": "Lettering › Pieza › Letras líquidas › Valores de partida: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
     "area": "L28",
     "onScreen": true
   },
@@ -4589,8 +4589,8 @@
     "items": [
       "group.lt.acabado.intensity"
     ],
-    "label": "Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros",
-    "path": "Lettering › Pieza › Acabado › Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros",
+    "label": "Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros / Intensidad",
+    "path": "Lettering › Pieza › Acabado › Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros / Intensidad",
     "area": "L28",
     "onScreen": true
   },
