@@ -254,8 +254,8 @@ const adoptSaved = async (name: string, rev: number, author = '') => {
   const saved = await api.lettering.get(projectId, name).catch(() => null)
   if (!saved || !idle()) return
   const theirs = { ...saved, rev: saved.rev ?? rev }
-  // theirs in the place of the piece would drop the steps there are to redo: the designer chooses
-  if (L.getState().future.length) return L.setState({ conflict: theirs })
+  // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
+  L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
   const step = L.getState().past.at(-1)
   // only this change: not a later edit, nor a piece of the same name in another typeface
@@ -359,10 +359,10 @@ export const saveLettering = async (attempt = 1) => {
       // a save that timed out here can still have landed: the server already holds exactly these changes
       if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1))
       // never saved: theirs is another piece, so there is nothing to choose between
-      if (remote && !s.saved && !s.serverRev) {
-        // without a fresh list no name is known to be free: this is then a failed save
+      if (remote && !s.saved && !s.serverRev && !sent.rev) {
+        // without a fresh list no name is known to be free, and no more names are tried than a save is sent: both are a failed save
         const listed = await api.lettering.list(s.projectId).catch((err) => ((failure = err), null))
-        if (listed) return (logApi('warn', 'name taken: saved under another', line), saveRenamed(s.projectId, sent.name, listed, attempt))
+        if (listed && attempt <= SAVE_RETRY.max) return (logApi('warn', 'name taken: saved under another', line), saveRenamed(s.projectId, sent.name, listed, attempt + 1))
       } else {
         logApi('error', 'save conflict', line)
         const conflict = remote ?? L.getState().conflict
@@ -455,6 +455,7 @@ const answered = async (left: LeftPiece, older: boolean) => {
   const { projectId, comp } = L.getState(), name = left.comp.name
   // a look for copies on its way may still hold this one
   search++
+  held()
   L.setState((s) => ({ left: s.left.filter((x) => !sameCopy(x, left)) }))
   // the copy of what is on the table is not an old one
   const inUse = (c: LeftPiece) => c.window === windowId && projectId === left.project && comp?.name === name && L.getState().dirty
@@ -465,16 +466,27 @@ const lookAgain = async () => {
   const { projectId } = L.getState()
   if (projectId) await findLeft(projectId)
 }
+/** An answer to an offer is taken unless one, or an Accept, was just taken: a second click lands on what took its place, which nobody has read. */
+const takeAnswer = () => {
+  if (Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return false
+  held()
+  return true
+}
+/** The hold counts from now: when the click is taken, and again when what it changes shows, however long that took. */
+const held = () => void (ACCEPT_HOLD.at = Date.now())
+
 /** Only the copy that was offered goes: the next one of the piece, different work nobody has seen, is offered then. */
 export const discardLeft = async (left: LeftPiece) => {
+  if (!takeAnswer()) return
   await answered(left, false)
   await lookAgain()
+  held()
 }
 
 /** Puts a copy on the table: over the saved piece, or whole when the server does not have it. */
 export const recoverLeft = async (left: LeftPiece) => {
   const { projectId } = L.getState()
-  if (!projectId || !(await leavePiece())) return
+  if (!projectId || !takeAnswer() || !(await leavePiece())) return
   if (left.project !== projectId && !online()) return
   const { list } = L.getState(), names = list.map((x) => x.name), own = left.project === projectId
   // never saved, so a saved piece of its name is another one: it does not go over it
@@ -499,6 +511,7 @@ export const recoverLeft = async (left: LeftPiece) => {
   } else {
     // nothing more can be kept: the copy stays, and a look on its way does not bring the offer back
     search++
+    held()
     L.setState((s) => ({ left: s.left.filter((x) => !sameCopy(x, left)) }))
   }
   resave()
@@ -559,7 +572,7 @@ export const startLetteringAutosave = () => {
 export const outdated = (p: LetteringProposal, s: Pick<LState, 'serverRev' | 'dirty'>) => s.dirty || s.serverRev !== p.baseRev
 
 const NOT_SAVED = 'La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.'
-/** After an Accept that did something, every Accept is ignored for `ms`: the second half of a double click lands on what took its place. */
+/** After an Accept that did something, or an answer to an offer, the next of either is ignored for `ms`: the second half of a double click lands on what took its place. */
 export const ACCEPT_HOLD = { ms: 1000, at: 0 }
 
 /** Where the note that goes with a proposal's Accept is: none if nothing is replaced, the strip over the canvas while it is in preview, else under the proposal. */
