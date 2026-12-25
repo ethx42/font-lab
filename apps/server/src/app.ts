@@ -10,11 +10,12 @@ import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './er
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
+import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { checkComposition, letteringOf } from './lettering/store'
 import { checkProject } from './gate'
 import { parseLocation } from './preview'
 import { renderPng } from './ir'
-import { BriefPatch, Family, ProposalPatchSchema } from './specs'
+import { BriefPatch, Family, ProposalPatchSchema, TOOL_SPECS, effectOf, type ToolSpec } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
@@ -33,7 +34,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'get_outline', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_skins', 'list_lettering', 'list_commissions', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])

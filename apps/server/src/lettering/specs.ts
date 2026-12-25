@@ -73,6 +73,7 @@ export const LETTERING_TOOL_SPECS = {
       width: z.int().min(200).max(4000).optional().describe('Raster width (default: canvas width)'),
     }),
     mutating: false,
+    builds: true,
   },
 } as const
 

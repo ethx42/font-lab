@@ -10,7 +10,7 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
-import { BriefPatch, DRAWING_ADVICE, TOOL_SPECS, z, type ToolResult, type ToolSpec } from '../../server/src/specs'
+import { BriefPatch, DRAWING_ADVICE, TOOL_SPECS, effectOf, hintsOf, z, type ToolResult, type ToolSpec } from '../../server/src/specs'
 
 const REPO = resolve(import.meta.dir, '../../..')
 const dotenv = await readDotenv(join(REPO, '.env'))
@@ -79,7 +79,7 @@ const build = () => {
 
   server.registerTool(
     'list_projects',
-    { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: { readOnlyHint: true, openWorldHint: false } },
+    { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
     async () => {
       const r = await api<Summary[]>('/api/projects')
       if (!r.ok) return text(r.error, true)
@@ -92,7 +92,7 @@ const build = () => {
     {
       description: 'Make a project the active one for the rest of this session (tools without "project" target it). Does not edit any file.',
       inputSchema: z.object({ project: z.string().min(1).describe('Project id from list_projects') }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: hintsOf('reads'),
     },
     async ({ project }: { project: string }) => {
       const r = await api<{ id: string; rev: number; library?: string; meta: { family: string }; masters: { id: string }[]; axes: { tag: string; min: number; max: number }[] }>(`/api/projects/${encodeURIComponent(project)}`)
@@ -111,7 +111,7 @@ const build = () => {
     {
       description: 'List the starting points for a new typeface (id, use, library, axes), from text faces to experimental ones. Pass up to four ids in "draw" to see them set in your text before choosing. Creates nothing.',
       inputSchema: z.object({ draw: z.array(z.string()).max(4).default([]), text: z.string().max(60).optional().describe('Text to draw, e.g. the name the typeface is for') }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: hintsOf('reads'),
     },
     async ({ draw, text: sample }: { draw: string[]; text?: string }) => {
       const r = await api<Start[]>('/api/starts')
@@ -130,7 +130,7 @@ const build = () => {
     {
       description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.',
       inputSchema: z.object({ family: z.string().min(1).describe('Family name'), start: z.string().describe('Starting point id from list_starts'), brief: BriefPatch.optional().describe('What it is for, in the designer\'s words') }),
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      annotations: hintsOf('adds'),
     },
     async (input: { family: string; start: string; brief?: unknown }) => {
       const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, author: AUTHOR }) })
@@ -147,7 +147,7 @@ const build = () => {
         description: spec.mutating ? `${spec.description} (${spec.gated ? 'always a proposal for the designer' : MODE === 'auto' ? 'applies immediately' : 'creates a proposal for the designer'})` : spec.description,
         // loose: an older client may still send `projectId`
         inputSchema: spec.input.extend({ project: z.string().optional().describe('Project id (default: the active project; see list_projects / use_project)') }).loose(),
-        annotations: { readOnlyHint: !spec.mutating, openWorldHint: false },
+        annotations: hintsOf(effectOf(spec, MODE)),
       },
       async (args: Record<string, unknown>) => {
         const { project, projectId, ...input } = args

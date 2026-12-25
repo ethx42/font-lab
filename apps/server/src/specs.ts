@@ -137,8 +137,18 @@ export const DRAWING_ADVICE = [
   'Look at the image of every proposal beside n o H O, on every master, read what the proof marks, and propose a corrected one until it holds. Say which proposal replaces which.',
 ]
 
-/** `gated`: it draws, so it only ever proposes, whatever the mode. */
-export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean }
+/**
+ * `mutating`: it changes the design, as a proposal or, in auto mode, at once. `gated`: it draws, so it only ever proposes, whatever the mode.
+ * `builds`: it leaves the design alone and writes files in the project's build folder, over the ones it left there before.
+ */
+export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean; builds?: boolean }
+
+/** What a call leaves on the disk: nothing; something beside what there was (a proposal, a typeface); or something in the place of what there was (a revision in auto mode, the files of a build). */
+export type Effect = 'reads' | 'adds' | 'replaces'
+export const effectOf = ({ mutating, gated, builds }: Pick<ToolSpec, 'mutating' | 'gated' | 'builds'>, mode: 'propose' | 'auto' = 'propose'): Effect =>
+  builds ? 'replaces' : !mutating ? 'reads' : mode === 'auto' && !gated ? 'replaces' : 'adds'
+/** The same, as the hints a harness reads to decide whether to ask before a call. */
+export const hintsOf = (effect: Effect) => ({ readOnlyHint: effect === 'reads', ...(effect !== 'reads' && { destructiveHint: effect === 'replaces' }), openWorldHint: false })
 
 const drawn = {
   masters: z.record(MasterId, z.object({ d: PathData.min(1), adv: within(L.advance).describe('Advance width') })).optional()
@@ -285,11 +295,13 @@ export const TOOL_SPECS = {
     description: 'Compile the release: static TTF + WOFF2 per master, variable TTF/WOFF2, latin subsets, fonts.css (@font-face + metric-matched fallback) and specimen.html. An empty canvas releases only what is drawn and lists what is missing. An upright and its italic (two linked projects) go out together as one family.',
     input: z.object({}),
     mutating: false,
+    builds: true,
   },
   run_qa: {
     description: 'OpenType Sanitizer (browsers) + Font Bakery universal on the release binaries (builds first if there is no release of the current revision). Slow (minutes).',
     input: z.object({}),
     mutating: false,
+    builds: true,
   },
   list_history: {
     description: 'Revision history (newest first): rev, author, message, time.',
