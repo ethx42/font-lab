@@ -4,9 +4,12 @@ import { HttpError } from './errors'
 import { createLab } from './lab'
 
 const lab = createLab()
-// a refusal of the lab (a trash it cannot read) is said and the server starts all the same: the typefaces can wait
-if (!READONLY && !(await lab.store.list()).length)
-  await lab.store.create('Lab Sans', 'demo').catch((e) => {
+const firstTypeface = async () => {
+  if (!(await lab.store.list()).length) await lab.store.create('Lab Sans', 'demo')
+}
+// a refusal of the lab (a folder it cannot read) is said and the server starts all the same: the typefaces can wait
+if (!READONLY)
+  await firstTypeface().catch((e) => {
     if (!(e instanceof HttpError)) throw e
     console.error(`[font-lab] no first typeface: ${e.message}`)
   })

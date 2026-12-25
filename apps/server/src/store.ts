@@ -5,6 +5,7 @@ import type { Bus } from './events'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
+import { namesIn } from './names'
 import { pairAt, trashOf, type Half, type Pair } from './trash'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
@@ -15,6 +16,9 @@ const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
 const json = (path: string, data: unknown) => Bun.write(path, JSON.stringify(data, null, 2))
+
+/** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
+const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
 
 export const createStore = (root: string, bus?: Bus) => {
   const locks = new Map<string, Promise<unknown>>()
@@ -51,7 +55,7 @@ export const createStore = (root: string, bus?: Bus) => {
   }
 
   const list = async () => {
-    const ids = await readdir(root).catch(() => [] as string[])
+    const ids = await namesIn(root, UNLISTED)
     const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
     const found = projects.filter((p): p is Project => !!p)
     const pairs = await Promise.all(found.map((p) => pairOf(p.id)))
@@ -70,8 +74,11 @@ export const createStore = (root: string, bus?: Bus) => {
 
   /** An id nobody has, in the lab or in the bin: a typeface comes back under its own, and the pieces set in its letters wait for it. */
   const freeId = async (base: string, back = false) => {
-    const here = new Set(await readdir(root).catch(() => [] as string[])), held = await trash.ids()
-    if (!here.has(base) && (back || !held.has(base))) return base
+    const here = new Set(await namesIn(root, UNLISTED))
+    // its own id is a restore's to take, whatever else the bin holds: nothing has to be known about it
+    if (back && !here.has(base)) return base
+    const held = await trash.ids()
+    if (!here.has(base) && !held.has(base)) return base
     // the folders are finite, so one is free; the base gives up more room only for a number of four figures or more
     for (let n = 2; ; n++) {
       const tail = `-${n}`, x = `${base.slice(0, Math.min(60, 64 - tail.length))}${tail}`
