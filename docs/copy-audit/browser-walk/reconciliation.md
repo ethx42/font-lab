@@ -78,11 +78,11 @@ None.
 
 ## Inventory rows a person can meet
 
-3228 rows: 2758 seen, 470 not seen, 0 of them without a reason.
+3229 rows: 2758 seen, 471 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 152 |
+| agent-only-path | 153 |
 | needs-data | 99 |
 | not-reached | 64 |
 | log-only | 63 |
@@ -99,7 +99,7 @@ None.
 | web | 1885 | 1778 | 107 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 384 | 303 | 81 | 0 |
-| server | 231 | 137 | 94 | 0 |
+| server | 232 | 137 | 95 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -150,9 +150,9 @@ None.
 | In-app agent | 24 | 8 | 16 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
+| Tool answers | 23 | 19 | 4 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Projects and history | 22 | 17 | 5 | 0 |
-| Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
 | Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
@@ -198,7 +198,7 @@ None.
 
 ### Rows not seen, by reason
 
-#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (69)
+#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
 | Text | Source |
 | --- | --- |
@@ -210,8 +210,8 @@ None.
 | Request body too large | apps/server/src/lettering/routes.ts:36 |
 | proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/routes.ts:58 |
 | composition.name does not match the URL | apps/server/src/lettering/routes.ts:83 |
-| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:87 |
-| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:102 |
+| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:89 |
+| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:104 |
 | invalid location {JSON} | apps/server/src/preview.ts:12 |
 | invalid location {s} | apps/server/src/preview.ts:19 |
 | invalid location {JSON} | apps/server/src/preview.ts:25 |
@@ -219,8 +219,9 @@ None.
 | repeated names | apps/server/src/specs.ts:56 |
 | at most 40 knobs | apps/server/src/specs.ts:83 |
 | unknown glyph library | apps/server/src/specs.ts:110 |
-| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:40 |
-| invalid specimen options: {z} | apps/server/src/tools.ts:47 |
+| proposal {id} is for the lettering piece "{name}": look at it with render_lettering {"proposalId": "{id}"} | apps/server/src/tools.ts:42 |
+| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:44 |
+| invalid specimen options: {z} | apps/server/src/tools.ts:51 |
 | path over {MAX_PATH} characters | packages/engine/src/drawing.ts:40 |
 | a path starts with M | packages/engine/src/drawing.ts:45 |
 | path coordinates must be finite and within ±20000 | packages/engine/src/drawing.ts:53 |
@@ -466,7 +467,7 @@ None.
 | Empieza en {label} | apps/server/src/app.ts:122 |
 | Edit | apps/server/src/app.ts:128 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
-| Brief: {describeChange} | apps/server/src/tools.ts:181 |
+| Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
 |  (balanced white needs {sgn} u; cut back where {limitPair} would come too close) | packages/engine/src/spacing/solve.ts:426 |
 |  Still too close after the cut-back: {clashes}. | packages/engine/src/spacing/solve.ts:434 |
@@ -1073,7 +1074,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:158 |
+| proposal already {status} | apps/server/src/lettering/store.ts:165 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
