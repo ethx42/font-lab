@@ -37,7 +37,7 @@ export const lettering: State[] = [
     },
   },
   {
-    id: 'lettering-sources', lab: 'samples', description: 'A piece from every source: its inspector with every group open, starting points, both ends of each knob, a letter in hand with its forms, the caption', how: 'pieces composed through the API', timeout: 600_000,
+    id: 'lettering-sources', lab: 'samples', description: 'A piece from every source: its inspector with every group open, starting points, both ends of each knob, a letter in hand with its forms, the caption', how: 'pieces composed through the API', timeout: 1_500_000,
     run: async (w) => {
       const { id } = await w.project('Walk Sources')
       await piece(w, id, 'walk-source', { text: 'walk' }); await enter(w, id, 'walk-source'); await drawn(w)

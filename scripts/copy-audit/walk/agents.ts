@@ -152,7 +152,7 @@ export const agents: State[] = [
   {
     id: 'review', lab: 'samples', description: 'Review of each sample and of fonts with something wrong: empty, experimental, for text, bad metadata, letters missing, extremes', how: 'Release on each project, every row unfolded', timeout: 600_000,
     run: async (w) => {
-      const look = (id: string) => w.step(id, async () => { await w.open({ p: id, m: 'release' }); await w.settle(1500); await w.page.waitFor(`document.querySelector('.review')?.getAttribute('aria-busy') !== 'true' && !document.querySelector('.review .skel')`, { timeout: 90_000 }); await unfold(w); for (const more of ['.review .chips .btn.ghost']) await w.tryClick(more); await w.snap(id) })
+      const look = (id: string) => w.step(id, async () => { await w.open({ p: id, m: 'release' }); await w.settle(1500); await w.page.waitFor(`document.querySelector('.review') && document.querySelector('.review').getAttribute('aria-busy') !== 'true' && !document.querySelector('.review .skel')`, { timeout: 90_000 }); await unfold(w); for (const more of ['.review .chips .btn.ghost']) await w.tryClick(more); await w.snap(id) })
       for (const p of (await w.api<any[]>('GET', '/api/projects')).filter((x) => !/^walk/.test(x.id))) await look(p.id)
       const make = async (name: string, start: string, change: (p: any) => any) => { const { id } = await w.project(name, start); await w.put(id, change).catch((e) => w.step(`fixture ${name}`, () => Promise.reject(e))); await look(id) }
       await make('Walk R Empty', 'lienzo', (p) => p)

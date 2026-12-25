@@ -7,7 +7,7 @@ The second proof of the copy audit: a script opens the dashboard in Chrome, goes
 ```
 bun install
 (cd pipeline && uv sync)                      # release and QA states need it
-bun scripts/copy-audit/walk.ts                # every state, about half an hour
+bun scripts/copy-audit/walk.ts                # every state, about an hour
 bun scripts/copy-audit/walk.ts --only judge,release-*
 bun scripts/copy-audit/walk.ts --list
 bun scripts/copy-audit/reconcile.ts           # writes reconciliation.json and .md
@@ -37,6 +37,35 @@ Channels: `text` and `element-text` (a sentence whose element mixes words and va
 4. The rows of the other language must not be in the inventory of that run: a text left behind then shows as unexplained.
 5. `unseen.json` goes by inventory key. If the keys change, its reasons have to be carried over.
 
+## Messages the inventory does not hold
+
+The extractor skips a template with no letters of its own (rule `no-letters`): only values and punctuation. The words come from other rows, so no word is lost, but the order, the punctuation and the spacing are a message too, and a language needs to be able to change them. These reach a person (read in the source; the walk saw most of them composed):
+
+| Where | Template | What a person reads |
+|---|---|---|
+| `apps/web/src/components/Inspector.tsx:153` | `{glyph}: {k} {sign}{n}` | undo step; `k` is the inner name, so it reads «n: lsb +5» in every language |
+| `apps/web/src/components/Inspector.tsx:286` | `{label}: {v}` | undo step of a metadata field |
+| `apps/web/src/components/LetteringInspector.tsx:135`, `:159` | `{title}: {label}`, `{label}: {option}` | undo step of a lettering piece |
+| `apps/web/src/lib/store.ts:263` | `{label} → {value} ({who})` | undo step of a knob; `who` is the row `web:lib/store.ts:ed8b9e35` |
+| `apps/web/src/lib/drawing.ts:100`, `:126`, `:153`, `:222`, `:308` | `{letter}: {action}` | undo step of a drawing |
+| `apps/web/src/modes/Rhythm.tsx:88` | `{letter}: {side} {sign}{n}` | undo step of a sidebearing |
+| `apps/web/src/lib/store.ts:228`, `apps/web/src/lib/drawing.ts:119` | `{what}: {why}` | toast of a refused change |
+| `apps/web/src/components/Trash.tsx:19` | `{what}: {why}` | failure in the trash |
+| `apps/web/src/lib/persistence.ts:390`, `:391` | `→ {tool}`, `✕ {tool}: {text}` | steps of an agent, with the tool's inner name |
+| `apps/web/src/lib/drawing.ts:75`, `apps/web/src/modes/glyph/Tools.tsx:32`, `apps/web/src/lib/proposals.ts:107` | `{n} {one or many}` | plurals of two forms |
+| `apps/web/src/lib/proposals.ts:141` | `{name}: {label}` | row of a proposal's changes |
+| `apps/web/src/components/Review.tsx:39`, `:41` | `{stem} ({places})`, `{detail} {at}: {detail}`, `{at}: {detail}` | findings of the review joined in one card |
+| `apps/web/src/components/Judge.tsx:99` | `{reference}.` | end of the sentence that says what is compared |
+| `apps/web/src/components/GlyphRail.tsx:50`, `apps/web/src/modes/GlyphsGrid.tsx:17` | `{title}`, new line, `{notice}` | tooltip of a letter |
+| `apps/web/src/modes/Criadero.tsx:130`, `:235` | `{caption} {n}`, `{reason} ×{count}` | name of a child; why children were turned down |
+| `apps/web/src/components/TopBar.tsx:130` | `{name} {v}` | spoken value of an axis |
+| `packages/engine/src/checks.ts:135` | `{n} {letter or letters}` | plural inside a check |
+| `packages/engine/src/checks.ts:35`, `:136`, `:188`, `:205`, `:261`, `:276`, `:287`, `:310` | lists such as `{name}: {notice} (+{n})` | detail of a check |
+| `packages/engine/src/judge.ts:226`, `:312`, `:350` | `{a} {y or e} {b}`, `: {names}…`, places joined | pieces of the judge's sentences |
+| `packages/engine/src/spacing/solve.ts:416` | `{sign}{n} %` | percentage with a space before the sign |
+| `packages/engine/src/breed-font.ts:254`, `packages/lettering/src/breed-organic.ts:190`, `packages/lettering/src/breed-liquid.ts:171` | `{knob} {value}`, `{knob} {from}→{to}` | what a child changes; the liquid one shows the knob's inner name |
+| `packages/engine/src/problems.ts:61`, `apps/server/src/gate.ts:17`, `apps/server/src/draw.ts:30`, `:113` | `{who}: {why}` | why the server refuses a change |
+
 ## Limits
 
 - `inventory` and `composition` are strong matches. `fragments` means rows and data one after the other: short rows can add up to a sentence by chance. Those texts are listed under `fromFragments` in `reconciliation.json`.
@@ -48,4 +77,5 @@ Channels: `text` and `element-text` (a sentence whose element mixes words and va
 - `edges.ts` calls the dashboard's own modules in the page (store, drawing, actions) for messages no control brings up on purpose. Those texts are proven to render, not to be reachable by hand.
 - A state whose step fails is tried once more in a fresh lab; its records are those of both tries.
 - The release and export states start in a lab of their own. After any file of a release is downloaded from the lab, the next release never answers: `GET /files/<id>/build/<file>`, then `POST /api/projects/<id>/release` for another font, hangs every time. Once that is fixed, `fresh` in the list of states can go.
+- A picture can show a panel still loading. Its state counts only if the texts of that panel are in `rendered.json`: look for both.
 - Clock times become `<time>`, machine paths `<path>`, the address of the lab `<host>`.
