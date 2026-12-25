@@ -6,6 +6,7 @@ import { DEFAULT_PARAMS, newProject, type Project } from '@lab/engine'
 import { LIQUID_START, STARTS, fromPiece, newComposition } from '@lab/lettering'
 import { createApp } from './app'
 import type { HttpError } from './errors'
+import { PIPELINE_DIR } from './config'
 import { checkProject } from './gate'
 import { drawIR, renderPng } from './ir'
 import { createLab } from './lab'
@@ -149,6 +150,51 @@ describe('a drawing that does not end', () => {
     one.abort()
     expect((await asked[1]).ttf.length).toBeGreaterThan(1000)
     await asked[0]
+  })
+  /**
+   * A process that answers until it is told to `mute` (it closes its output and goes on living, which is what the lab sees when it loses the pipe of a process)
+   * or to `quit` (it closes its output and, a moment later, ends with code 9). In Python, because Bun 1.3.10 does not let a script close its own output;
+   * and not the python of .venv, which on Windows is a launcher that keeps the output open.
+   */
+  const talker = () => {
+    const venv = join(PIPELINE_DIR, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+    const python = Bun.spawnSync([venv, '-c', 'import sys; print(sys._base_executable)']).stdout.toString().trim()
+    const talk = ['import json, os, sys, time', 'for line in sys.stdin:', '    job = json.loads(line)', "    if job['cmd'] == 'mute': os.close(1)", "    elif job['cmd'] == 'quit': os.close(1); time.sleep(0.05); os._exit(9)", "    else: os.write(1, (json.dumps({'id': job['id'], 'ok': True, 'result': job['cmd']}) + '\\n').encode())"].join('\n')
+    return createWorker('mudo', { cmd: [python, '-u', '-c', talk] })
+  }
+  test('a process that stops talking without ending is replaced, and nobody waits for the limit', async () => {
+    const w = talker(), t0 = performance.now()
+    expect(await w.request('a')).toBe('a')
+    const lost = await w.request('mute', {}, 20_000).catch((e: Error) => e.message)
+    expect([lost, performance.now() - t0 < 10_000]).toEqual([expect.stringContaining('mudo'), true])
+    expect(await w.request('b')).toBe('b')
+    w.stop()
+  }, 40_000)
+  test('what was queued behind a lost job is served without another request', async () => {
+    const w = talker()
+    const lost = w.request('mute', {}, 20_000).catch((e: Error) => e.message)
+    const next = w.request('b')
+    expect(await lost).toContain('mudo')
+    expect(await Promise.race([next, Bun.sleep(10_000).then(() => 'still in the queue')])).toBe('b')
+    w.stop()
+    await next.catch(() => {})
+  }, 40_000)
+  test('a process that closes its output as it ends still says its code', async () => {
+    const w = talker()
+    expect(await w.request('quit', {}, 20_000).catch((e: Error) => e.message)).toBe('mudo worker exited with code 9')
+    w.stop()
+  }, 40_000)
+  test('an output that breaks counts as one that ends', async () => {
+    const was = Bun.spawn, killed: string[] = []
+    Bun.spawn = (() => ({ stdin: { write: () => {}, flush: () => {} }, stdout: new ReadableStream({ start: (c) => void setTimeout(() => c.error(new Error('broken pipe')), 20) }), exited: new Promise(() => {}), kill: () => killed.push('killed') })) as never
+    try {
+      const w = createWorker('roto', { cmd: ['x'] }), t0 = performance.now()
+      const lost = await w.request('a', {}, 5000).catch((e: Error) => e.message)
+      expect([lost, performance.now() - t0 < 2000, killed]).toEqual([expect.stringContaining('roto'), true, ['killed']])
+      w.stop()
+    } finally {
+      Bun.spawn = was
+    }
   })
   test('previews, specimens and releases recover', async () => {
     const rows = [{ params: DEFAULT_PARAMS }]

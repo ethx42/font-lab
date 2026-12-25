@@ -18,7 +18,7 @@ export type LetteringProposal = {
   title: string
   rationale: string
   composition: Composition
-  /** rev of the composition when proposed (0 = new) */
+  /** rev of the composition it was made from (0 = new) */
   baseRev: number
   status: 'open' | 'accepted' | 'rejected'
   createdAt: string
@@ -99,11 +99,11 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   }
 
   /** Last-writer-wins update of the latest composition (accept / auto mode). */
-  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) =>
+  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) =>
     store.using(id, () => withLock(`${id}/${name}`, async () => {
       const cur = await find(id, name)
       const c = checkComposition({ ...fn(cur), name })
-      return write(id, next(c, (cur?.rev ?? 0) + 1), meta)
+      return write(id, next(c, (cur?.rev ?? 0) + 1), typeof meta === 'function' ? meta(c) : meta)
     }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
@@ -136,8 +136,9 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; composition: Composition }) => {
-    const cur = await find(id, input.composition.name)
-    const p: LetteringProposal = { ...input, id: `${id}~L${crypto.randomUUID().slice(0, 8)}`, projectId: id, name: input.composition.name, baseRev: cur?.rev ?? 0, status: 'open', createdAt: new Date().toISOString() }
+    await check(id, input.composition.name)
+    // the revision it was made from, never the one saved by now: accepting compares against it
+    const p: LetteringProposal = { ...input, id: `${id}~L${crypto.randomUUID().slice(0, 8)}`, projectId: id, name: input.composition.name, baseRev: input.composition.rev ?? 0, status: 'open', createdAt: new Date().toISOString() }
     await mutate(id, (all) => all.push(p))
     bus?.emit('lettering:proposal', p)
     return p

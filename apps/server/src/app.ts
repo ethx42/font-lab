@@ -269,8 +269,10 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const rel = decodeURIComponent(new URL(c.req.url).pathname.split('/build/').slice(1).join('/build/'))
     const full = resolve(base, rel)
     const file = Bun.file(full)
-    if (!full.startsWith(base + sep) || !(await file.exists())) throw notFound('file')
-    return new Response(file, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
+    // whole and not as a stream: with one, Bun 1.3.10 stops listening to the processes that draw, and the next release never answers
+    const bytes = full.startsWith(base + sep) && (await file.exists()) ? await file.bytes().catch((e) => { if (e.code !== 'ENOENT') throw e }) : undefined
+    if (!bytes) throw notFound('file')
+    return new Response(bytes, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })
 
   return app
