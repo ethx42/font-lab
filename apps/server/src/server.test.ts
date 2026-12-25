@@ -361,6 +361,21 @@ describe('python worker', () => {
     }
   })
 
+  test('a release file replaced by a longer one while it is asked for comes whole', async () => {
+    const path = join(root, 'demo', 'build', 'static', 'grows.ttf'), was = Bun.file
+    await Bun.write(path, 'short.')
+    Bun.file = ((p: string) => {
+      const f = was(p), there = f.exists.bind(f)
+      return Object.assign(f, String(p).endsWith('grows.ttf') && { exists: async () => { const ok = await there(); await Bun.write(path, `${'long'.repeat(100)}.`); return ok } })
+    }) as never
+    try {
+      expect((await (await req('/files/demo/build/static/grows.ttf')).text()).endsWith('.')).toBe(true)
+    } finally {
+      Bun.file = was
+      await rm(path)
+    }
+  })
+
   test('a release file that goes between being found and being read is a 404', async () => {
     const was = Bun.file
     // says it is there when it is not: the read that follows fails as it does for a file that has just gone
