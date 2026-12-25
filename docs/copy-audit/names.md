@@ -2,7 +2,7 @@
 
 The final name and place of every item of the interface: what to write, in both languages, and where it goes. It follows from `glossary.md`, `proposals.md` and `review-log.md`; `names.json` has the same, plus the accessible names, the short forms and the forbidden words. The items are those of `interface-map.json`.
 
-543 items: 305 renamed, 44 moved (28 of them renamed too), 218 kept, 2 merged into another, 2 removed. 12 more are new.
+543 items: 305 renamed, 44 moved (28 of them renamed too), 218 kept, 2 merged into another, 2 removed. 12 more are new, and 16 names were missing from the map.
 
 - **R** renamed: the Spanish on screen today changes. **M** moved: it goes to another container; an item inside a group that is renamed stays where it was, and one inside a group that moves goes with it. **–** merged or removed. No mark: kept, and its English is new, since the interface has only Spanish today. Shortcuts are not renamed: the keys stay and the row gives the name of what they do.
 - Renaming counts words, not punctuation: «Tonos: 2 / 3» and «Tonos: 2, 3» are the same name, but the final text is always the one in the Spanish column.
@@ -34,7 +34,7 @@ The final name and place of every item of the interface: what to write, in both 
 | **R** | `topbar.axis.marks` | Master {X} · {n} | Master {master} · {value} | Máster {master} · {value} | [top bar, no visible name] › {Weight (wght)} › Master {X} · {n} | the same | On the track, at the value each master has. |
 |  | `topbar.axis.instance` | Instancia | Instance | Instancia | [top bar, no visible name] › {Weight (wght)} › Instancia | the same | Beside the axis: it names the position. A position without a name reads Unnamed / Sin nombre (ruling 5). [hint: Instances are set by the starting point / Las instancias vienen del punto de partida] |
 | **R** | `topbar.axis.value` | Valor {tag} | {axis}, value | {axis}, valor | [top bar, no visible name] › {Weight (wght)} › Valor {tag} | the same | Beside the slider, for whoever knows the number. |
-| **R** | `topbar.compile` | Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local | Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only | Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo | [top bar, no visible name] › Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local | the same | In view in every mode, because every mode shows the letters (P018). |
+| **R** | `topbar.compile` | Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local | Font compiled; Font out of date; Compiling the font…; Couldn’t compile the font; Font not compiled; Live preview only | Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo | [top bar, no visible name] › Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local | the same | In view in every mode, because every mode shows the letters (P018). |
 |  | `topbar.readonly` | Solo lectura | Read-only | Solo lectura | [top bar, no visible name] › Solo lectura | the same | Beside the state of the font: it limits every mode. |
 |  | `topbar.palette` | Comandos, glifos, modos… | Commands, glyphs, modes… | Comandos, glifos, modos… | [top bar, no visible name] › Comandos, glifos, modos… | the same | A search for the whole program goes in the bar that never changes (P025). |
 |  | `topbar.undo` | Deshacer | Undo | Deshacer | [top bar, no visible name] › Deshacer | the same | Where every editor has it. |
@@ -56,7 +56,7 @@ The final name and place of every item of the interface: what to write, in both 
 | **R** | `banner.back` | Volver a lo último guardado | Revert to saved | Volver a lo guardado | [save and connection banner, no visible name] › Volver a lo último guardado | the same | Only here, where there is something saved to go back to; its hint says that it discards changes and can be undone. |
 |  | `banner.undoletters` | Deshacer solo «{x}» | Undo only “{glyph}” | Deshacer solo «{glyph}» | [save and connection banner, no visible name] › Deshacer solo «{x}» | the same | In the notice that names the letter. |
 |  | `toasts` | [toasts, no visible name] | (no name) | (no name) | [toasts, no visible name] | the same | At the foot of the area where one works; announced, without a name. |
-|  | `flag.proposal` | Vista previa de la propuesta: {título} | Preview of the proposal: {title} | Vista previa de la propuesta: {title} | Vista previa de la propuesta: {título} | the same | Over the canvas it changes (P161). [line: For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface. / Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía.] |
+|  | `flag.proposal` | Vista previa de la propuesta: {título} | Preview of the proposal: {title} | Vista previa de la propuesta: {title} | Vista previa de la propuesta: {título} | the same | Over the canvas it changes (P161). [line: For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface. / Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía.] |
 | **R** | `flag.proposal.exit` | Salir (esc) | Close preview | Cerrar la vista previa | Vista previa de la propuesta: {título} › Salir (esc) | the same | In the notice of the preview (P162). |
 |  | `flag.proposal.accept` | Aceptar | Accept | Aceptar | Vista previa de la propuesta: {título} › Aceptar | the same | In the notice, for whoever decides while looking; Reject stays in the card until it can be undone (P162). |
 
@@ -254,7 +254,7 @@ The final name and place of every item of the interface: what to write, in both 
 | **R** | `mode.glyph.grade.retoque` | Retoque | Retouched | Retocada | Glifo › Cuánto decides tú de esta letra › Retoque | the same | One of the four steps of how the letter is made, in their order. |
 | **R** | `mode.glyph.grade.trazo` | Trazo | Custom skeleton | Esqueleto propio | Glifo › Cuánto decides tú de esta letra › Trazo | the same | One of the four steps of how the letter is made, in their order. |
 | **R** | `mode.glyph.grade.contorno` | Contorno | Custom outline | Contorno propio | Glifo › Cuánto decides tú de esta letra › Contorno | the same | One of the four steps of how the letter is made, in their order. |
-| **R** | `mode.glyph.readout` | avance 574 · 67 \| 67 | advance width {advance} · {left} ; {right} | ancho de avance {advance} · {left} ; {right} | Glifo › avance 574 · 67 \| 67 | the same | Over the letter it measures. |
+| **R** | `mode.glyph.readout` | avance 574 · 67 \| 67 | advance width {advance} · {left} \| {right} | ancho de avance {advance} · {left} \| {right} | Glifo › avance 574 · 67 \| 67 | the same | Over the letter it measures. |
 |  | `mode.glyph.prev` | [ | [ | [ | Glifo › [ | the same | At the side of the letter; the key is printed on the button (P089). |
 |  | `mode.glyph.next` | ] | ] | ] | Glifo › ] | the same | At the side of the letter (P089). |
 | **R** | `mode.glyph.base` | Toma su cuerpo de {a} | Base glyph: {glyph} | Glifo base: {glyph} | Glifo › Toma su cuerpo de {a} | the same | Over the canvas of the letter that depends on it. |
@@ -400,20 +400,20 @@ The final name and place of every item of the interface: what to write, in both 
 |  | `panel.lt.bar.criadero` | Criadero | Breeding | Criadero | Composición › [bar of the piece, no visible name] › Criadero | the same | In the bar of the piece it breeds; ruling 10. [subtitle: variants from the ones you pick / variantes a partir de las que eliges] |
 |  | `panel.lt.bar.convert` | Convertir en tipografía… | Convert to typeface… | Convertir en tipografía… | Composición › [bar of the piece, no visible name] › Convertir en tipografía… | the same | Last of the bar: it leaves with the piece to the other workspace (P155). |
 | – | `panel.lt.bar.time` | {461} ms | (removed) | (removed) | Composición › [bar of the piece, no visible name] › {461} ms | (removed) | It speaks of the program, not of the piece (P156). |
-| **R** | `panel.lt.bar.heavy` | Plata / Plata (navegador) / Plata: error | Final image ready; Drawing the final image…; Couldn't draw the final image | Imagen final lista; Dibujando la imagen final…; No se pudo dibujar la imagen final | Composición › [bar of the piece, no visible name] › Plata / Plata (navegador) / Plata: error | the same | Beside the export that uses that image (P156). |
+| **R** | `panel.lt.bar.heavy` | Plata / Plata (navegador) / Plata: error | Final image ready; Drawing the final image…; Couldn’t draw the final image | Imagen final lista; Dibujando la imagen final…; No se pudo dibujar la imagen final | Composición › [bar of the piece, no visible name] › Plata / Plata (navegador) / Plata: error | the same | Beside the export that uses that image (P156). |
 | **R** | `panel.lt.bar.export` | SVG / PNG / PDF | Export SVG; Export PNG; Export PDF | Exportar SVG; Exportar PNG; Exportar PDF | Composición › [bar of the piece, no visible name] › SVG / PNG / PDF | the same | At the end of the bar, as in any editor of images. |
 | **R** | `panel.lt.conflict` | El servidor tiene la rev {N} de “{nombre}”, que no incluye tus últimos cambios. | “{piece}” changed in another place | «{piece}» cambió en otro sitio | Composición › El servidor tiene la rev {N} de “{nombre}”, que no incluye tus últimos cambios. | the same | Over the piece whose work is at risk. |
 | **R** | `panel.lt.conflict.theirs` | Usar la del servidor | Use theirs | Usar lo suyo | Composición › El servidor tiene la rev {N} de “{nombre}”, que no incluye tus últimos cambios. › Usar la del servidor | the same | In the notice that asks the question. |
 | **R** | `panel.lt.conflict.mine` | Mantener la mía | Keep mine | Conservar lo mío | Composición › El servidor tiene la rev {N} de “{nombre}”, que no incluye tus últimos cambios. › Mantener la mía | the same | In the notice that asks the question. |
 |  | `panel.lt.nobrood` | Volver al lienzo | Back to the canvas | Volver al lienzo | Composición › Volver al lienzo | the same | On the empty screen, as its way out. |
 | **R** | `panel.lt.missing` | Sin dibujo todavía: {x} · No aparecen en la pieza ni al exportarla. | Not drawn yet: {characters}. They are not in the piece or in its exports. | Sin dibujar todavía: {characters}. No salen en la pieza ni al exportarla. | Composición › Sin dibujo todavía: {x} · No aparecen en la pieza ni al exportarla. | the same | Over the piece that lacks them. |
-| **R** | `flag.ltproposal` | Propuesta de lettering de {autor}: {título} | Preview of the proposal by {author}: {title} | Vista previa de la propuesta de {author}: {title} | Composición › Propuesta de lettering de {autor}: {título} | the same | Over the piece it changes (P161). [line: For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface. / Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía.] |
+| **R** | `flag.ltproposal` | Propuesta de lettering de {autor}: {título} | Preview of the proposal by {author}: {title} | Vista previa de la propuesta de {author}: {title} | Composición › Propuesta de lettering de {autor}: {título} | the same | Over the piece it changes (P161). [line: For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface. / Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía.] |
 | **R** | `flag.ltproposal.exit` | Salir | Close preview | Cerrar la vista previa | Composición › Propuesta de lettering de {autor}: {título} › Salir | the same | In the notice of the preview (P162). |
 |  | `flag.ltproposal.reject` | Rechazar | Reject | Rechazar | Composición › Propuesta de lettering de {autor}: {título} › Rechazar | the same | In the notice, as today; it leaves with the rule of P162 if rejecting is still final. |
 |  | `flag.ltproposal.accept` | Aceptar | Accept | Aceptar | Composición › Propuesta de lettering de {autor}: {título} › Aceptar | the same | In the notice, for whoever decides while looking. |
 |  | `panel.lt.rail` | Letras de la pieza | Letters of the piece | Letras de la pieza | Composición › Letras de la pieza | the same | At the left, in the place of the glyph list (P010, P157). |
 | **R** | `panel.lt.rail.letter` | {n} · letra {1} | {char} | {char} | Composición › Letras de la pieza › {n} · letra {1} | the same | In the order of the word. |
-| **R** | `panel.lt.rail.form` | Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa} | Forms of “{char}”: Skeleton {number}, Sprout {number}; Form {number}; Base | Formas de «{char}»: Esqueleto {number}, Brote {number}; Forma {number}; Base | Composición › Letras de la pieza › Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa} | the same | Under the letters, for the one chosen (P152). |
+| **R** | `panel.lt.rail.form` | Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa} | Forms of “{char}” (letter {position}): Skeleton {number}, Sprout {number}; Form {number}; Base | Formas de «{char}» (letra {position}): Esqueleto {number}, Brote {number}; Forma {number}; Base | Composición › Letras de la pieza › Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa} | the same | Under the letters, for the one chosen (P152). |
 | **R** | `panel.lt.rail.orders` | Encargos: {letra} | Letters to draw | Letras por dibujar | Composición › Letras de la pieza › Encargos: {letra} | the same | Under the letters: what the word asks for and nobody has drawn (P153). |
 | **R** | `panel.lt.stage` | [stage of the piece, no visible name] | Piece “{piece}” | Pieza «{piece}» | Composición › [stage of the piece, no visible name] | the same | The center of the workspace (P157). |
 | **R** | `panel.lt.stage.letter` | [letter on the stage, no visible name] | {char}, letter {position} | {char}, letra {position} | Composición › [stage of the piece, no visible name] › [letter on the stage, no visible name] | the same | On the piece: one drags what one sees. |
@@ -626,7 +626,7 @@ The final name and place of every item of the interface: what to write, in both 
 |  | `shortcut.left` | ⌘B | Glyph list | Lista de glifos | [keyboard shortcuts, no panel of their own] › ⌘B | the same | The key of the left column in code editors; free in font editors. |
 |  | `shortcut.agents` | ⌘J | Agents | Agentes | [keyboard shortcuts, no panel of their own] › ⌘J | the same | Harmless clash with other editors, accepted as it is. |
 |  | `shortcut.escape` | Esc | Close; Close preview; Leave the tool | Cerrar; Cerrar la vista previa; Dejar la herramienta | [keyboard shortcuts, no panel of their own] › Esc | the same | The key for leaving, in every program. |
-|  | `shortcut.modes` | 1 – 7 | Go to mode {number} | Ir al modo {number} | [keyboard shortcuts, no panel of their own] › 1 – 7 | the same | The keys follow the order of the tabs; they must not act while a tool is in use (P021). |
+|  | `shortcut.modes` | 1 – 7 | Go to a mode | Ir a un modo | [keyboard shortcuts, no panel of their own] › 1 – 7 | the same | The keys follow the order of the tabs; they must not act while a tool is in use (P021). |
 |  | `shortcut.search` | / | Search glyphs | Buscar glifo | [keyboard shortcuts, no panel of their own] › / | the same | Same key as in FontLab; the browser takes ⌘F. |
 |  | `shortcut.step` | [ ] | Previous glyph; Next glyph | Glifo anterior; Glifo siguiente | [keyboard shortcuts, no panel of their own] › [ ] | the same | Close to the keys of FontLab, and printed on the buttons. |
 |  | `shortcut.help` | ? | Keyboard shortcuts | Atajos de teclado | [keyboard shortcuts, no panel of their own] › ? | the same | The usual key for help; it needs a button too (P019). |
@@ -657,6 +657,29 @@ The decisions ask for them and the map does not have them.
 | New piece | Nueva pieza | Lettering, beside the list of pieces | A command is not one of the pieces of a list (P140). |
 | Breed variants (seed {seed}) | Criar variantes (semilla {seed}) | Bar of the piece | The second effect that the seed button had; one button, one effect (P144). |
 | Go to “{field}” | Ir a «{field}» | Export, in each notice about font info | The notice says what is missing; this takes one to its field (P130). |
+
+## Other names
+
+Items that the interface map does not list one by one and that need a name. The headings of the parameter groups in Explore, Breeding and the checks use the names of the groups of Parameters.
+
+| Name | English | Spanish | Place | Why |
+|---|---|---|---|---|
+| `palette.group.modes` | Modes | Modos | Command palette, heading of a group | The names of the modes stand under it. |
+| `palette.group.edit` | Edit | Edición | Command palette, heading of a group | Commands on the drawing and the history. |
+| `palette.group.view` | View | Vista | Command palette, heading of a group | What is shown, never what is saved. |
+| `palette.group.share` | Share | Compartir | Command palette, heading of a group | The link to the view. |
+| `palette.group.export` | Export | Exportar | Command palette, heading of a group | «Producción» today: the same word as the mode those commands belong to. |
+| `palette.group.parameters` | Parameters | Parámetros | Command palette, heading of a group | The name of the panel. |
+| `palette.group.instances` | Instances | Instancias | Command palette, heading of a group | The term of the glossary. |
+| `palette.group.skin` | Skin | Piel | Command palette, heading of a group | The term of the glossary. |
+| `palette.group.typefaces` | Typefaces | Tipografías | Command palette, heading of a group | Projects are typefaces for a person. |
+| `palette.group.glyphs` | Glyphs | Glifos | Command palette, heading of a group | The name of the mode. |
+| `palette.group.agent` | Agent | Agente | Command palette, heading of a group | One command: ask an agent. |
+| `fitness.verdict` | Yes; Yes, with letters to draw; Not yet | Sí; Sí, con letras por dibujar; Todavía no | Lettering › Can it be a typeface?, verdict | It answers whether the piece can become a typeface. |
+| `fitness.status` | OK; Worth a look; Blocks conversion; Checked in Export | En orden; Conviene revisar; Impide convertirla; Se comprueba en Exportar | Lettering › Can it be a typeface?, state of each check | The words of the design checks, and one of its own for what stops the conversion. |
+| `piece.finish.flat.intensity` | Intensity | Intensidad | Lettering › Finish, with Flat color | The other finishes name what the control does; with Flat color it does nothing and the plan hides it (P151). |
+| `spacing.sidePanel` | Spacing options | Opciones de espaciado | Spacing & kerning, accessible name of the side panel | The findability test found it without a name. It holds Overall spacing, Kerning and Kerning pairs; the word panel is left out, as in every region. |
+| `mix` | share of each master | parte de cada máster | Errors about a parameter called mix | A key of the data that no control shows, so a person reads what it means and agents get the key. |
 
 ## Labels that repeat, and why
 
@@ -889,7 +912,7 @@ The definitions, the forbidden words and the sources are in `glossary.md`. "Toda
 4. Sentence case in labels, buttons, headings and menus, in both languages: Spacing & kerning, Espaciado y kerning. Trash is the only English noun kept with a capital inside a sentence. No capitals after a colon in Spanish, except in a name.
 5. American spelling in English (color, gray, center, license, behavior). Neutral Spanish: tú, no «vosotros», no «ordenador»; «solo» without an accent.
 6. Each language is written for its reader and not translated word by word. The pair must do the same job, not share the same grammar.
-7. “ ” in English, « » in Spanish; inside another quotation, ‘ ’ in English and “ ” in Spanish. No straight quotes in what a person reads. The marks are part of the message and never of the placeholder.
+7. “ ” in English, « » in Spanish; inside another quotation, ‘ ’ in English and “ ” in Spanish. No straight quotes in what a person reads. The marks are part of the message and never of the placeholder. The one exception is a list of names inside a sentence: the list format puts the marks of the language around each name, because the message cannot.
 8. A letter, a glyph, a family, a piece, a file or a view named inside a sentence goes in quotation marks: “{glyph}” / «{glyph}», “{family}” / «{family}». Alone in its own field, cell or heading of the kind Glyph {glyph}, it has none.
 9. The accessible name starts with the words in view and adds the object: Accept “{title}”. No role words (button, slider, panel, tab), no key, no state: role, shortcut and state have attributes of their own. The rest of the tooltip is the description. Containers that say nothing (top bar, status bar) have no name.
 10. Every count is an ICU plural (one, other), with the noun inside each branch and # for the number. Never “(s)” and never a number stuck to a noun outside the message.
@@ -903,7 +926,7 @@ The definitions, the forbidden words and the sources are in `glossary.md`. "Toda
 18. An error says what happened, whether something was saved, and what to do next, without codes. The code goes in the detail.
 19. Never translated: glyph names (a.ss01), ids and keys, sample texts, brand and product names (Font Lab, OTS, Font Bakery, Prisma, Órbita, Sigilo, Espina, Osario), names of masters, instances and styles written in the font (Regular, Bold Italic), names that people write, code, commands and CSS.
 20. Ids in saved projects do not change: parameters, groups (they are the ids of saved locks), skins, finishes, species, libraries, roles, `_papelera`. Only what is read changes.
-21. The names of the registered axes are translated in the interface (Weight / Peso) and stay in English in the font. The tag goes in the hint, never in the label.
+21. The names of the registered axes are translated in the interface (Weight / Peso) and stay in English in the font. The tag goes in the hint, never in the label. The axes of the lab (Stencil, Height, Roof, Growth) follow the same rule: translated in the interface, English in the font. An axis that a person names is shown as they wrote it, in every language.
 22. Text only for agents, and whatever the lab writes into files, briefs and proposals, is in English in every interface language (ruling 12). It uses the English terms of this list.
 23. A text in the other language carries its lang. The interface declares its own.
 24. The command palette also finds the forbidden and foreign words people bring («remate», «itálica», «métricas», "metrics"), but never shows them as names.

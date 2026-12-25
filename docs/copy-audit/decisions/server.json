@@ -103,9 +103,9 @@
   "server:agent.ts:4d029ea7": {
     "id": "agent.provider.badAnswer.error",
     "decision": "change",
-    "en": "{provider} did not answer properly ({status}).",
-    "es": "{provider} no respondió bien ({status}).",
-    "note": "L754. The provider’s own text goes below as a detail with lang=\"en\". {provider}: brand name (Anthropic, OpenAI…); {status}: HTTP status number, printed as it is"
+    "en": "{provider} did not answer properly.",
+    "es": "{provider} no respondió bien.",
+    "note": "L754. The HTTP status number and the provider’s own text go below as a detail, with lang=\"en\": an error carries no codes. {provider}: brand name (Anthropic, OpenAI…)"
   },
   "server:agent.ts:50875f8f": {
     "id": "server.tool.result.imagesOmitted",
@@ -117,9 +117,9 @@
   "server:agent.ts:5f6dfb60": {
     "id": "agent.provider.badAnswer.error",
     "decision": "change",
-    "en": "{provider} did not answer properly ({status}).",
-    "es": "{provider} no respondió bien ({status}).",
-    "note": "L754. The provider’s own text goes below as a detail with lang=\"en\". {provider}: brand name (Anthropic, OpenAI…); {status}: HTTP status number, printed as it is"
+    "en": "{provider} did not answer properly.",
+    "es": "{provider} no respondió bien.",
+    "note": "L754. The HTTP status number and the provider’s own text go below as a detail, with lang=\"en\": an error carries no codes. {provider}: brand name (Anthropic, OpenAI…)"
   },
   "server:agent.ts:65a3d1ce": {
     "id": "agent.run.turnLimit.error",
@@ -154,7 +154,7 @@
     "decision": "change",
     "en": "Applying changes without asking is turned off in this lab. Choose “Propose”, or start the server with FONTLAB_ALLOW_AUTO=1 to allow it.",
     "es": "En este laboratorio no se pueden aplicar cambios sin preguntar. Elige «Proponer» o, para permitirlo, arranca el servidor con FONTLAB_ALLOW_AUTO=1.",
-    "note": "“Propose” is the label of agent.applyMode.propose; for the API the mode is propose"
+    "note": "“Propose” is the label of agent.applyMode.propose.label; for the API the mode is propose"
   },
   "server:agent.ts:84bf5676": {
     "id": "server.tool.result.error",
@@ -1715,9 +1715,9 @@
   "server:release.ts:4bc952ba": {
     "id": "export.specimen.summary",
     "decision": "change",
-    "en": "Version {version} · {designer} · {count, plural, one {# glyph} other {# glyphs}}",
-    "es": "Versión {version} · {designer} · {count, plural, one {# glifo} other {# glifos}}",
-    "note": "part of one message. L752: the revision leaves. The number counts characters (the cmap), so either count the glyphs or say characters. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {version}: as it is, today {esc}; {designer}: name of the designer, or Font Lab when there is none (today {esc2}); {count}: today {length}"
+    "en": "Version {version} · {designer} · {count, plural, one {# character} other {# characters}}",
+    "es": "Versión {version} · {designer} · {count, plural, one {# carácter} other {# caracteres}}",
+    "note": "part of one message. L752: the revision leaves. The code counts the characters of the font (its cmap), not the glyphs, so the text says characters. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {version}: as it is, today {esc}; {designer}: name of the designer, or Font Lab when there is none (today {esc2}); {count}: today {length}"
   },
   "server:release.ts:75acc575": {
     "id": "export.blocked.lettersMissing.error",
@@ -1848,9 +1848,9 @@
   "server:release.ts:eb9e67eb": {
     "id": "export.specimen.summary",
     "decision": "change",
-    "en": "Version {version} · {designer} · {count, plural, one {# glyph} other {# glyphs}}",
-    "es": "Versión {version} · {designer} · {count, plural, one {# glifo} other {# glifos}}",
-    "note": "part of one message. L752: the revision leaves. The number counts characters (the cmap), so either count the glyphs or say characters. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {version}: as it is, today {esc}; {designer}: name of the designer, or Font Lab when there is none (today {esc2}); {count}: today {length}"
+    "en": "Version {version} · {designer} · {count, plural, one {# character} other {# characters}}",
+    "es": "Versión {version} · {designer} · {count, plural, one {# carácter} other {# caracteres}}",
+    "note": "part of one message. L752: the revision leaves. The code counts the characters of the font (its cmap), not the glyphs, so the text says characters. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {version}: as it is, today {esc}; {designer}: name of the designer, or Font Lab when there is none (today {esc2}); {count}: today {length}"
   },
   "server:release.ts:f2655713": {
     "id": "export.specimen.waterfall.title",

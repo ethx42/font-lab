@@ -1308,7 +1308,7 @@
     "decision": "change",
     "en": "other characters built from parts",
     "es": "otros caracteres hechos con partes",
-    "note": "Engine returns the group id (signos). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code complete.group.signs, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
+    "note": "Engine returns the group id (signos). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code engine.draw.complete.group.signs.label, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
   "engine:complete/patch.ts:1d925887": {
@@ -1316,7 +1316,7 @@
     "decision": "keep",
     "en": "figures built from parts",
     "es": "cifras hechas con partes",
-    "note": "Engine returns the group id (cifras). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code complete.group.figures, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
+    "note": "Engine returns the group id (cifras). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code engine.draw.complete.group.figures.label, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
   "engine:complete/patch.ts:54e1308c": {
@@ -1324,7 +1324,7 @@
     "decision": "change",
     "en": "the parameters and the letters they draw",
     "es": "los parámetros y las letras que dibujan",
-    "note": "Engine returns the group id (perillas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code complete.group.parameters, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
+    "note": "Engine returns the group id (perillas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code engine.draw.complete.group.parameters.label, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
   "engine:complete/patch.ts:607c655a": {
@@ -1332,7 +1332,7 @@
     "decision": "keep",
     "en": "capitals built from parts",
     "es": "mayúsculas hechas con partes",
-    "note": "Engine returns the group id (mayusculas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code complete.group.uppercase, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
+    "note": "Engine returns the group id (mayusculas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code engine.draw.complete.group.uppercase.label, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
   "engine:complete/patch.ts:79eeede7": {
@@ -1340,7 +1340,7 @@
     "decision": "keep",
     "en": "lowercase letters built from parts",
     "es": "minúsculas hechas con partes",
-    "note": "Engine returns the group id (minusculas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code complete.group.lowercase, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
+    "note": "Engine returns the group id (minusculas). Goes after the title of a proposal and a colon, and in the answer of complete_alphabet: lower case. Persisted: the title is saved; save code engine.draw.complete.group.lowercase.label, render at display (B006). Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
   "engine:complete/recipes.ts:069066b0": {

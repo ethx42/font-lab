@@ -12,6 +12,8 @@ Seven reviewers, working apart, gave 2867 verdicts on 1531 targets; 1727 of them
 | withdrawn | 2 | 0 | 0 | 2 |
 | recorded for the plan | 18 | 0 | 199 | 217 |
 
+The files in `decisions/` carry the final wording, text by text. Where a sentence of this log joined several messages, it is split there. The entries marked **Settled** were corrected when the decisions were made one whole: their wording was not true to the code, two entries disagreed, or the name in `names.md` won. [decisions/settled.md](decisions/settled.md) has the list.
+
 Every entry is decided: 23 by the orchestrator, in twelve rulings, and the rest by the clerk. The final wording is also in `glossary.md` (terms), `proposals.md` (the 178 changes) and `names.md` (every item of the interface).
 
 ## The twelve rulings
@@ -427,12 +429,13 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the promise is true for a typeface only. The plan must keep a browser copy of pieces too. Until then the notice must say so, and port numbers and commands leave it. That pieces have no copy was tried by the reviewer; the code read here shows a guard on closing for typefaces alone.
 - **Decision: recorded for the plan**. Basis: persistence.ts:424 opened; DES and 1ST.
 
-#### L345 · `web:components/Chrome.tsx:07a27532` · Volver a lo último guardado → Revert to saved / Undo only “{glyph}” / Volver a lo guardado / Deshacer solo «{glyph}»
+#### L345 · `web:components/Chrome.tsx:07a27532` · Volver a lo último guardado → Revert to saved / Discards the changes that are not saved; you can undo it until you reload / {count, plural, one {Undo only “{glyph}”} other {Undo only those # letters}} / Volver a lo guardado / Descarta los cambios sin guardar; se puede deshacer hasta que recargues / {count, plural, one {Deshacer solo «{glyph}»} other {Deshacer solo esas # letras}}
 
 - First-time user, medium: Going back after a refused save (4 buttons). «Volver a lo último guardado» throws away everything since then; its comfort («Se puede deshacer») is only in a tooltip. «Deshacer solo «a»» is very good.
 - Hint: Discards the changes that are not saved; you can undo it / Descarta los cambios sin guardar; se puede deshacer
 - **Answer.** Conceded: "back to the last saved" is a loss and must read as one.
 - **Decision: amended**. Basis: 1ST; term revert-to-saved.
+- **Settled.** Undo ends on reload (B025), and the hint says so. Messages: `app.revertToSaved.action`, `app.revertToSaved.hint`, `app.revertLetters.action`.
 
 #### L353 · `modebar.compose` · Componer con esta fuente → New piece with this typeface / Nueva pieza con esta tipografía
 
@@ -463,11 +466,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: several equal «Cerrar» cannot be told apart, so each one says which message it closes.
 - **Decision: amended**. Basis: A11 in the browser.
 
-#### L366 · `web:components/TopBar.tsx:5e50202e` · Abrir «{family}», {0} → Upright, “{family}” / Italic, “{family}” / Redonda, «{family}» / Cursiva, «{family}»
+#### L366 · `web:components/TopBar.tsx:5e50202e` · Abrir «{family}», {0} → {half, select, italic {Italic, “{family}”} other {Upright, “{family}”}} / {half, select, italic {Cursiva, «{family}»} other {Redonda, «{family}»}}
 
 - Accessibility, medium: The visible label is only «Redonda» or «Cursiva»; the name writes it in lower case after the family, which passes, but the row before it opens the same thing with the family name alone.
 - **Answer.** It passes, as the reviewer says, but the visible word opens the name so that saying it works.
 - **Decision: amended**. Basis: WCAG 2.5.3.
+- **Settled.** The words in view come first and the family goes in quotation marks; names.md had the family first and now says this. Messages: `projects.menu.half.accessibleName`.
 
 #### L367 · `web:components/TopBar.tsx:ef187497` · Detener → Stop the axis animation / Detener la animación del eje
 
@@ -1190,11 +1194,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: internal names leave; the condition is said with the name of the control.
 - **Decision: amended**. Basis: 1ST; P043.
 
-#### L339 · `web:lib/limits.ts:3ca2797e` · tendría {n} {what} y el máximo es {n2} → The lab can't draw the letters with these values. Undo the last parameter you moved. / El laboratorio no puede dibujar las letras con esos valores. Deshaz el último parámetro que moviste.
+#### L339 · `web:lib/limits.ts:3ca2797e` · tendría {n} {what} y el máximo es {n2} → The lab can’t draw the letters with these values. Undo the last parameter you moved. / {what, select, strokes {“{glyph}” would have {count, plural, one {# stroke} other {# strokes}}; the maximum is {max, number}.} contours {“{glyph}” would have {count, plural, one {# contour} other {# contours}}; the maximum is {max, number}.} points {“{glyph}” would have {count, plural, one {# point} other {# points}}; the maximum is {max, number}.} other {The path of “{glyph}” would have {count, plural, one {# character} other {# characters}}; the maximum is {max, number}.}} / El laboratorio no puede dibujar las letras con esos valores. Deshaz el último parámetro que moviste. / {what, select, strokes {«{glyph}» tendría {count, plural, one {# trazo} other {# trazos}}; el máximo es {max, number}.} contours {«{glyph}» tendría {count, plural, one {# contorno} other {# contornos}}; el máximo es {max, number}.} points {«{glyph}» tendría {count, plural, one {# nodo} other {# nodos}}; el máximo es {max, number}.} other {El trazado de «{glyph}» tendría {count, plural, one {# carácter} many {# de caracteres} other {# caracteres}}; el máximo es {max, number}.}}
 
 - First-time user, medium: Changes beyond the limits (11 texts; the verdict is for the pattern). «{label} quedaría en 210 en Bold, y va de 20 a 200» is clear. «no se puede dibujar con esas perillas» does not say which control. «tendría un avance de…» no.
 - **Answer.** Conceded: when the lab does not know which value fails, the last one moved is the best advice.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** The sentence was for a parameter. The row cited is a drawing over a limit, and says which. Messages: `parameters.refused.unknown.reason`, `glyphEditor.refused.tooMany.reason`.
 
 #### L365 · `web:components/ParamRow.tsx:6626f1c3` · {label} valor → {parameter}, exact value / {parameter}, valor exacto
 
@@ -1211,6 +1216,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Accessibility, medium: Same with the value an agent proposes, which is what one has to judge.
 - **Answer.** Conceded: the value an agent proposes is exactly what has to be judged. The plan must add it to the slider's description.
 - **Decision: recorded for the plan**. Basis: A11.
+- **Settled.** «Propuesto», the value, and not «Propuesta», the noun of the low-severity entry. Messages: `parameters.value.proposed.hint`.
 
 #### L389 · `group.piel` · Piel → Neutral; Facets; Variant 2: Aperture 0.36 / Neutra; Facetas; Variante 2: Apertura 0,36
 
@@ -1251,11 +1257,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L474 · `web:components/Inspector.tsx:7f416106` · {hint} Afecta a toda la familia. → {hint} / Affects the whole family. / {hint} / Afecta a toda la familia.
+#### L474 · `web:components/Inspector.tsx:7f416106` · {hint} Afecta a toda la familia. → Applies to the whole typeface, in every master. / Se aplica a toda la tipografía, en todos los másteres.
 
 - Translator, medium: Two sentences: keep two keys and let the layout place them.
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The paired italic does not change, so “the whole family” was false. Messages: `parameters.param.allMasters.hint`.
 
 #### L475 · `web:components/Inspector.tsx:5999d717` · Volver a {fmtNum} (guardado) → {parameter}: back to {value}, as when you opened it / {parameter}: volver a {value}, como al abrirla
 
@@ -1281,11 +1288,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L479 · `web:components/Inspector.tsx:88c25739` · {glyph}: restablecer {k} / {glyph}: quitar Δ {label} / {glyph}: añadir Δ {k} → {parameter} of “{glyph}”: back to {value}, as when you opened it / “{glyph}”: adjustment of {parameter} removed / “{glyph}”: adjustment of {parameter} added / {parameter} de «{glyph}»: volver a {value}, como al abrirla / «{glyph}»: ajuste de {parameter} quitado / «{glyph}»: ajuste de {parameter} añadido
+#### L479 · `web:components/Inspector.tsx:88c25739` · {glyph}: restablecer {k} / {glyph}: quitar Δ {label} / {glyph}: añadir Δ {k} → {side, select, left {“{glyph}”: adjustment of the left sidebearing removed} other {“{glyph}”: adjustment of the right sidebearing removed}} / “{glyph}”: adjustment of {parameter} removed / “{glyph}”: adjustment of {parameter} added / {side, select, left {«{glyph}»: ajuste del espacio lateral izquierdo quitado} other {«{glyph}»: ajuste del espacio lateral derecho quitado}} / «{glyph}»: ajuste de {parameter} quitado / «{glyph}»: ajuste de {parameter} añadido
 
 - Translator, medium: Three saved labels with a knob in them; two of them print the raw key ({k}: “xHeight”) and one the label. Three separate messages, with the parameter’s id saved.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The row cited removes the adjustment of a sidebearing; it does not go back to the value on opening. Messages: `parameters.glyph.sidebearingAdjustmentRemoved.history`, `parameters.glyph.adjustmentRemoved.history`, `parameters.glyph.adjustmentAdded.history`.
 
 #### L480 · `web:components/Inspector.tsx:07d3a126` · {label} Δ → Adjustment of {parameter} / Ajuste de {parameter}
 
@@ -1335,17 +1343,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L488 · `web:components/Inspector.tsx:f5eed802` · Fuerza de kerning {v} → Kerning strength {value} / Fuerza de kerning {value}
+#### L488 · `web:components/Inspector.tsx:f5eed802` · Fuerza de kerning {v} → Strength of automatic kerning: {value} / Fuerza del kerning automático: {value}
 
 - Translator, medium: toFixed(2): decimal point in Spanish, saved.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The name of the control in names.md: Strength of automatic kerning. Messages: `spacing.kerning.strengthChanged.history`.
 
-#### L489 · `web:components/Inspector.tsx:987fead4` · Para qué es: {INTENT} → Intended use: {intent, select, text {Text} display {Display} other {Experimental}} / Uso previsto: {intent, select, text {Texto} display {Titulares} other {Experimental}}
+#### L489 · `web:components/Inspector.tsx:987fead4` · Para qué es: {INTENT} → Intended use: {intent, select, texto {Text} titular {Display} other {Experimental}} / Uso previsto: {intent, select, texto {Texto} titular {Titulares} other {Experimental}}
 
 - Translator, medium: Saves the translated name of an option.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The keys are the ids that projects save: texto, titular, experimental (B049). Messages: `fontInfo.intendedUseChanged.history`.
 
 #### L490 · `web:components/Inspector.tsx:e252c1a9` · Los cambios se aplican como / el mismo delta / en todos los masters (valores mostrados: {name}). → Changes are added &lt;b&gt;equally&lt;/b&gt; to every master. The values shown are those of {master}. / Los cambios se suman &lt;b&gt;por igual&lt;/b&gt; en todos los másteres. Los valores que ves son los de {master}.
 
@@ -1353,11 +1363,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L491 · `web:components/Inspector.tsx:f131b59f` · Editando el master / en {where} → {hasPlace, select, yes {You are editing the &lt;b&gt;{master}&lt;/b&gt; master, at {place}.} other {You are editing the &lt;b&gt;{master}&lt;/b&gt; master.}} / {hasPlace, select, yes {Editas el máster &lt;b&gt;{master}&lt;/b&gt;, en {place}.} other {Editas el máster &lt;b&gt;{master}&lt;/b&gt;.}}
+#### L491 · `web:components/Inspector.tsx:f131b59f` · Editando el master / en {where} → {hasPosition, select, yes {Your changes apply to &lt;b&gt;{master}&lt;/b&gt;, at {position}.} other {Your changes apply to &lt;b&gt;{master}&lt;/b&gt;.}} / {hasPosition, select, yes {Tus cambios se aplican a &lt;b&gt;{master}&lt;/b&gt;, en {position}.} other {Tus cambios se aplican a &lt;b&gt;{master}&lt;/b&gt;.}}
 
 - Translator, medium: English puts the name before “master”: impossible with today’s pieces («Editando el master» + name + «en …»).
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** Superseded by the consistency pass: the note says what your changes apply to. Messages: `parameters.masterPicker.one.note`.
 
 #### L492 · `web:components/Inspector.tsx:fff0d7c4` · Ves {where}{0}; editas el master / ({name}) / interpolado / . → {atMaster, select, yes {You are looking at {place} ({shown}) but editing the &lt;b&gt;{master}&lt;/b&gt; master.} other {You are looking at {place}, calculated between masters, but editing the &lt;b&gt;{master}&lt;/b&gt; master.}} / {atMaster, select, yes {Ves {place} ({shown}), pero editas el máster &lt;b&gt;{master}&lt;/b&gt;.} other {Ves {place}, una posición calculada entre másteres, pero editas el máster &lt;b&gt;{master}&lt;/b&gt;.}}
 
@@ -1639,11 +1650,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 
 ### Labels, messages and behavior
 
-#### L322 · `engine:drawing-lint.ts:e6fa611d` · El contorno {contour} se cruza a sí mismo en {n0},{n02}. → This curve has no point at its highest place. Add one there. Show me / A esta curva le falta un nodo en lo más alto. Añádelo ahí. Ver dónde
+#### L322 · `engine:drawing-lint.ts:e6fa611d` · El contorno {contour} se cruza a sí mismo en {n0},{n02}. → {side, select, top {This curve has no point at its highest place (x {x, number}, y {y, number}). Add one there.} bottom {This curve has no point at its lowest place (x {x, number}, y {y, number}). Add one there.} left {This curve has no point at its leftmost place (x {x, number}, y {y, number}). Add one there.} other {This curve has no point at its rightmost place (x {x, number}, y {y, number}). Add one there.}} / Contour {contour} crosses itself at x {x, number}, y {y, number}. / {side, select, top {A esta curva le falta un nodo en lo más alto (x {x, number}, y {y, number}). Añádelo ahí.} bottom {A esta curva le falta un nodo en lo más bajo (x {x, number}, y {y, number}). Añádelo ahí.} left {A esta curva le falta un nodo en su extremo izquierdo (x {x, number}, y {y, number}). Añádelo ahí.} other {A esta curva le falta un nodo en su extremo derecho (x {x, number}, y {y, number}). Añádelo ahí.}} / El contorno {contour} se cruza a sí mismo en x {x, number}, y {y, number}.
 
 - First-time user, medium: Remarks on the drawing (22 texts; the verdict is for the pattern). «Falta un punto en el extremo horizontal de la curva, en 120,430». I do not know where 120,430 is, nor why it matters. The remarks do not say whether I may ignore them.
 - **Answer.** Conceded: coordinates are of use only to whoever measures. They go to the detail and a button takes one there.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** The sentence was for a missing extreme point. The row cited is a contour that crosses itself. Messages: `engine.draw.notice.extrema`, `engine.draw.notice.cross`.
 
 #### L323 · `web:lib/drawing.ts:c294cc39` · Dibujas en {name}, el peso maestro más cercano. Los intermedios salen solos. → You are drawing the {master} master. Check the other masters afterwards. / Estás dibujando el máster {master}. Después revisa los demás másteres.
 
@@ -1676,13 +1688,14 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the action enters the name of the cell.
 - **Decision: amended**. Basis: A11.
 
-#### L375 · `web:components/LetterFields.tsx:8ae7be30` · Cambian en todos los pesos → Same in every master / Only in this master / Igual en todos los másteres / Solo en este máster
+#### L375 · `web:components/LetterFields.tsx:8ae7be30` · Cambian en todos los pesos → Adds the same amount in every master / Only in this master / Suma lo mismo en todos los másteres / Solo en este máster
 
 - Also: `web:components/LetterFields.tsx:49af7415`
 - Accessibility, medium: Same; and beside the row above, «valen» and «cambian» are easy to confuse by ear.
 - Accessibility, medium (on `web:components/LetterFields.tsx:49af7415`): Same.
 - **Answer.** Conceded: whether a value belongs to one weight or to all changes the result and must be seen, once, beside the group. The masters are named as masters.
 - **Decision: amended**. Basis: A11; P059.
+- **Settled.** Each master gets the same amount added; the values are not the same. Messages: `parameters.glyph.metrics.all.note`, `parameters.glyph.metrics.one.note`.
 
 #### L385 · `web:modes/glyph/Tools.tsx:edbbdbb5` · Cuánto aprieta la pluma aquí: 1 es el grosor de las perillas. También se arrastra en el lienzo → 1 = the thickness the parameters give / 1 = el grosor que dan los parámetros
 
@@ -1716,11 +1729,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded. Until a key places a point, the description of the four tools must say so.
 - **Decision: recorded for the plan**. Basis: A11.
 
-#### L418 · `web:lib/drawing.ts:23ffd485` · «{name}» queda sin dibujar. → “{glyph}” has no drawing now: you removed its last contour. Undo / «{glyph}» se queda sin dibujo: quitaste su último contorno. Deshacer
+#### L418 · `web:lib/drawing.ts:23ffd485` · «{name}» queda sin dibujar. → “{glyph}” has no drawing now: you removed its last contour. / “{glyph}” has no drawing now: you removed its last stroke. / «{glyph}» se queda sin dibujo: quitaste su último contorno. / «{glyph}» se queda sin dibujo: quitaste su último trazo.
 
 - Destructive actions, medium: The toast «{name}» queda sin dibujar. comes after the last stroke or contour was deleted. It states the result, not the loss, unlike its sisters.
 - **Answer.** Conceded: the message must say the loss, like the others of its kind.
 - **Decision: amended**. Basis: DES.
+- **Settled.** Two rows: a stroke and a contour. Messages: `glyphEditor.empty.lastContour.toast`, `glyphEditor.empty.lastStroke.toast`.
 
 #### L419 · `web:modes/glyph/Tools.tsx:be78bcf6` · Quitar → Remove the background image. This can't be undone. / Quitar la imagen de fondo. No se puede deshacer.
 
@@ -1770,11 +1784,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L569 · `web:lib/drawing.ts:7305ab78` · {name}: conservar / {name}: mover nodo / grosor ×{v} / margen izquierdo (and 4 more) → {glyph}: keep / {glyph}: move a point / Thickness × {value} / {glyph}: left sidebearing / {glyph}: right sidebearing / {glyph}: advance width / {glyph}: conservar / {glyph}: mover un nodo / Grosor × {value} / {glyph}: espacio lateral izquierdo / {glyph}: espacio lateral derecho / {glyph}: ancho de avance
+#### L569 · `web:lib/drawing.ts:7305ab78` · {name}: conservar / {name}: mover nodo / grosor ×{v} / margen izquierdo (and 4 more) → {glyph}: keep the placeholder / {glyph}: move a skeleton point / {glyph}: thickness ×{factor} / {glyph}: left sidebearing / {glyph}: right sidebearing / {glyph}: advance width / {glyph}: conservar la provisional / {glyph}: mover un nodo del esqueleto / {glyph}: grosor ×{factor} / {glyph}: espacio lateral izquierdo / {glyph}: espacio lateral derecho / {glyph}: ancho de avance
 
 - Translator, high: Undo labels built as glyph + «: » + a verb or a noun, and saved. The same margin is «margen izquierdo» here and «margen izq.» in Ritmo, so one history shows both.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; a word is spliced in that another language would inflect; the choice moves inside the message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The point moved is one of the skeleton, and the message says so. Messages: `glyphEditor.edit.keepPlaceholder`, `glyphEditor.edit.moveSkeletonPoint`, `glyphEditor.edit.thickness`, `glyphEditor.edit.leftSidebearing`, `glyphEditor.edit.rightSidebearing`, `glyphEditor.edit.advanceWidth`.
 
 #### L570 · `web:lib/drawing.ts:72b18e58` · «{name}» tiene contorno propio, igual a como se veía{0}. / con sus trazos → {from, select, strokes {“{glyph}” now has a custom outline, the same as its strokes gave.} other {“{glyph}” now has a custom outline, just as it looked.}} / {from, select, strokes {«{glyph}» tiene ahora contorno propio, igual al que daban sus trazos.} other {«{glyph}» tiene ahora contorno propio, igual a como se veía.}}
 
@@ -1865,6 +1880,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium: Today `Ver la letra con la piel {label}, como sale en la `: a translatable name or a sentence from elsewhere enters the slot, and nothing says its gender or case.
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** This wording stands over that of the low-severity entries: it says that you always edit the letter without the skin. Messages: `glyphEditor.view.skin.description`.
 
 #### L720 · `engine:drawing-lint.ts:e6fa611d` · El contorno {contour} se cruza a sí mismo en {n0},{n02}. / El contorno {contour} no encierra nada. → Contour {contour} crosses itself at x {x, number}, y {y, number}. / Contour {contour} encloses nothing. / El contorno {contour} se cruza a sí mismo en x {x, number}, y {y, number}. / El contorno {contour} no encierra nada.
 
@@ -1878,11 +1894,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L722 · `engine:drawing-lint.ts:e38a7848` · {0} casi {1} hacia {n0},{n02}: se desvía {Math}. / Recta / Manejador / horizontal (and 1 more) → {what, select, line {{axis, select, horizontal {Almost horizontal line near x {x, number}, y {y, number}: off by {offset, number}.} other {Almost vertical line near x {x, number}, y {y, number}: off by {offset, number}.}}} other {{axis, select, horizontal {Almost horizontal handle near x {x, number}, y {y, number}: off by {offset, number}.} other {Almost vertical handle near x {x, number}, y {y, number}: off by {offset, number}.}}}} / {what, select, line {{axis, select, horizontal {Línea casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number}.} other {Línea casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number}.}}} other {{axis, select, horizontal {Manejador casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number}.} other {Manejador casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number}.}}}}
+#### L722 · `engine:drawing-lint.ts:e38a7848` · {0} casi {1} hacia {n0},{n02}: se desvía {Math}. / Recta / Manejador / horizontal (and 1 more) → {what, select, line {{axis, select, horizontal {Almost horizontal line near x {x, number}, y {y, number}: off by {offset, number} units.} other {Almost vertical line near x {x, number}, y {y, number}: off by {offset, number} units.}}} other {{axis, select, horizontal {Almost horizontal handle near x {x, number}, y {y, number}: off by {offset, number} units.} other {Almost vertical handle near x {x, number}, y {y, number}: off by {offset, number} units.}}}} / {what, select, line {{axis, select, horizontal {Recta casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.} other {Recta casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.}}} other {{axis, select, horizontal {Manejador casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.} other {Manejador casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.}}}}
 
 - Translator, high: «Recta casi horizontal», «Manejador casi horizontal»: French and German must agree the adjective with each noun, so the four sentences are written out.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** «Recta», the term for a straight segment, and the unit is named. Messages: `engine.draw.notice.axis`.
 
 #### L723 · `engine:drawing-lint.ts:58e847bc` · {what} de {join}; en la {letter} mide {n0}. / y → {kind, select, stem {Stem of {values, list}; in “{letter}” it is {reference, number}.} other {Side of {values, list}; in “{letter}” it is {reference, number}.}} / {kind, select, stem {Asta de {values, list}; en «{letter}» mide {reference, number}.} other {Lado de {values, list}; en «{letter}» mide {reference, number}.}}
 
@@ -1890,11 +1907,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L724 · `engine:drawing-lint.ts:6b8bd963` · El extremo recto queda en {n0}; {name} está en {n02}. / La curva llega a {n0}; la {names} llega a {n02}. → {edge, select, baseline {The flat end is at {value, number}; the baseline is at {target, number}.} xHeight {The flat end is at {value, number}; x-height is at {target, number}.} other {The flat end is at {value, number}; cap height is at {target, number}.}} / {edge, select, baseline {The curve reaches {value, number}; the one in “o” reaches {target, number}.} other {The curve reaches {value, number}; the one in “O” reaches {target, number}.}} / {edge, select, baseline {El extremo recto queda en {value, number}; la línea base está en {target, number}.} xHeight {El extremo recto queda en {value, number}; la altura de x está en {target, number}.} other {El extremo recto queda en {value, number}; la altura de mayúsculas está en {target, number}.}} / {edge, select, baseline {La curva llega a {value, number}; la de «o» llega a {target, number}.} other {La curva llega a {value, number}; la de «O» llega a {target, number}.}}
+#### L724 · `engine:drawing-lint.ts:6b8bd963` · El extremo recto queda en {n0}; {name} está en {n02}. / La curva llega a {n0}; la {names} llega a {n02}. → {edge, select, baseline {The flat end is at {value, number}; the baseline is at {target, number}.} xHeight {The flat end is at {value, number}; x-height is at {target, number}.} ascender {The flat end is at {value, number}; the ascender is at {target, number}.} other {The flat end is at {value, number}; cap height is at {target, number}.}} / The curve reaches {value, number}; the one in “{letter}” reaches {target, number}. / {edge, select, baseline {El extremo recto queda en {value, number}; la línea base está en {target, number}.} xHeight {El extremo recto queda en {value, number}; la altura de x está en {target, number}.} ascender {El extremo recto queda en {value, number}; las ascendentes llegan a {target, number}.} other {El extremo recto queda en {value, number}; la altura de mayúsculas está en {target, number}.}} / La curva llega a {value, number}; la de «{letter}» llega a {target, number}.
 
 - Translator, high: A bug today, and worse after translation: remarks without a contour are merged by the first word of their text. Both flat ends start with «El», so of two remarks on one letter only one survives. Run: lintContours on an I that misses both lines returns two remarks, lintGlyph returns one, and the cap-height one is lost. In English “The flat end” and “The curve” share “The”, so curves would vanish too. The merge key must be id + kind + edge.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The ascender was missing, and the letter compared is o or O by its case, not by the edge. Messages: `engine.draw.notice.overshoot.flat`, `engine.draw.notice.overshoot.curve`.
 
 #### L725 · `engine:drawing-lint.ts:e0183b0b` · El dibujo va de {n0} a {n02} y la línea de {n03} a {n04}: puede recortarse. → The drawing runs from {bottom, number} to {top, number} and the line from {lineBottom, number} to {lineTop, number}: it may be clipped. / El dibujo va de {bottom, number} a {top, number} y la línea de {lineBottom, number} a {lineTop, number}: puede recortarse.
 
@@ -1902,11 +1920,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L750 · `server:tools.ts:03db43d5` · Brief: {describeChange} / DNA {master}: {describeChange} / Dibujo de {glyph} / Glifo propio {name} (and 7 more) → {op, select, brief {Brief} parameters {Parameters, {master}} drawing {Drawing of “{glyph}”} added {Added glyph “{glyph}”} kerning {Kerning} meta {Font info} other {Skin: {skin}}} / {op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}}
+#### L750 · `server:tools.ts:03db43d5` · Brief: {describeChange} / DNA {master}: {describeChange} / Dibujo de {glyph} / Glifo propio {name} (and 7 more) → {op, select, brief {Brief} parameters {Parameters, {master}} drawing {Drawing of “{glyph}”} added {Added glyph “{glyph}”} kerning {Kerning} meta {Font info} other {Skin: {skin}}} / Complete the alphabet: {group} / Remove the skin / OpenType features / {action, select, clear {Remove the adjustments of “{glyph}”} other {Adjustments of “{glyph}”}} / {op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}} / Completar el alfabeto: {group} / Quitar la piel / Funciones OpenType / {action, select, clear {Quitar los ajustes de «{glyph}»} other {Ajustes de «{glyph}»}}
 
 - Translator, high: Titles of saved proposals in two languages: “DNA bold: stem 96→104”, «Dibujo de a», «Piel: Hueso (seed 4)», “Kerning: 12 pairs auto true”. They become the history message when accepted. Save { op, target, changes: [{ key, from, to }] }: the card already draws the diff, so the title need not repeat it.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** Four saved titles were missing. Messages: `proposals.title.change`, `proposals.title.alphabetCompleted`, `proposals.title.skinRemoved`, `proposals.title.openTypeFeatures`, `proposals.title.glyphAdjusted`.
 
 #### L770 · `server:tools.ts:5b965c9c` · Nothing to complete: every letter asked for is drawn or already in the font. / Dry run, nothing proposed. It would be {length} proposals: {groups}. / {label} ({length}) / {length} proposals, to accept or reject one by one in any order: {proposals}. (and 2 more) → {count, plural, one {# proposal} other {# proposals}}, to accept or reject one by one in any order: {proposals, list}.
 
@@ -2064,17 +2083,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a number called kerning must be the kerning. The plan must show the total and say which part is by hand.
 - **Decision: recorded for the plan**. Basis: ED.
 
-#### L643 · `web:modes/Rhythm.tsx:d1b6b9b1` · Par {pair}: kerning manual {valueOf} (total {Math}). Se suma al automático por clases. → Pair {left} · {right}: manual kerning {value}, added to the automatic value ({total} in all). / Par {left} · {right}: kerning manual {value}, que se suma al automático (en total, {total}).
+#### L643 · `web:modes/Rhythm.tsx:d1b6b9b1` · Par {pair}: kerning manual {valueOf} (total {Math}). Se suma al automático por clases. → Pair {first} · {second}: manual kerning {value}, added to the automatic value ({total} in all). Affects every master. / Par {first} · {second}: kerning manual {value}, que se suma al automático (en total, {total}). Afecta a todos los másteres.
 
 - Translator, medium: Today `Par {pair}: kerning manual {valueOf} (total {Math}`: the number, date or unit is formatted by hand.
 - **Answer.** Conceded: the number, date or unit is written by hand; the locale prints it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The sides of a kerning pair are first and second, never left and right. Messages: `spacing.readout.pair`.
 
-#### L644 · `web:modes/Rhythm.tsx:2f9cc4cf` · {name}: {0} Δ {valueOf} sobre el espaciado paramétrico. Afecta a todos los masters. / margen izquierdo / margen derecho → {side, select, left {{glyph}: {delta} on the left sidebearing, on top of what the parameters give. Affects every master.} other {{glyph}: {delta} on the right sidebearing, on top of what the parameters give. Affects every master.}} / {side, select, left {{glyph}: {delta} en el espacio lateral izquierdo, sobre el que dan los parámetros. Afecta a todos los másteres.} other {{glyph}: {delta} en el espacio lateral derecho, sobre el que dan los parámetros. Afecta a todos los másteres.}}
+#### L644 · `web:modes/Rhythm.tsx:2f9cc4cf` · {name}: {0} Δ {valueOf} sobre el espaciado paramétrico. Afecta a todos los masters. / margen izquierdo / margen derecho → {side, select, left {“{glyph}”: {delta} on the left sidebearing, on top of what the parameters give. Affects every master.} other {“{glyph}”: {delta} on the right sidebearing, on top of what the parameters give. Affects every master.}} / {side, select, left {«{glyph}»: {delta} en el espacio lateral izquierdo, sobre el que dan los parámetros. Afecta a todos los másteres.} other {«{glyph}»: {delta} en el espacio lateral derecho, sobre el que dan los parámetros. Afecta a todos los másteres.}}
 
 - Translator, high: Side as a spliced noun; in German the adjective declines (linke/linken).
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The glyph in quotation marks. Messages: `spacing.readout.sidebearing`.
 
 #### L775 · `engine:spacing/solve.ts:db382060` · {limitPair} (other side) → (no wording: behavior or note)
 
@@ -2088,18 +2109,21 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium: A saved proposal title, in English, shown on the card of a Spanish interface: today’s live example of what the owner’s rule produces. {shape} is one more word from a table (TITLES).
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; a word is spliced in that another language would inflect; the choice moves inside the message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** This title stands over the example of L793. Messages: `engine.spacing.group.title`.
 
-#### L777 · `engine:spacing/solve.ts:fa5c37e3` · {char} sits in a fixed cell: its ink moves {sgn} u (lsb {sgn}, rsb {sgn2}; the advance stays) / (balanced white needs {sgn} u; cut back where {limitPair} would come too close) / . White left / right vs the control pair, raw → after: {perMaster}. / {master} {Math} / {Math2} u vs {Math3} u, {pct} / {pct2} → {0} / {1} (and 6 more) → {mode, select, cell {{char}: the drawing moves {delta, number} units inside its fixed cell.} other {{char}, {side} sidebearing: {delta, number} units. White measured: {measures}.}} / {mode, select, cell {{char}: el dibujo se mueve {delta, number} unidades dentro de su casilla fija.} other {{char}, espacio lateral {side}: {delta, number} unidades. Blanco medido: {measures}.}}
+#### L777 · `engine:spacing/solve.ts:fa5c37e3` · {char} sits in a fixed cell: its ink moves {sgn} u (lsb {sgn}, rsb {sgn2}; the advance stays) / (balanced white needs {sgn} u; cut back where {limitPair} would come too close) / . White left / right vs the control pair, raw → after: {perMaster}. / {master} {Math} / {Math2} u vs {Math3} u, {pct} / {pct2} → {0} / {1} (and 6 more) → {side, select, cell {“{char}”: the drawing moves {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}} inside its fixed cell. White measured: {measures}.} left {“{char}”, left sidebearing: {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}}. White measured: {measures}.} other {“{char}”, right sidebearing: {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}}. White measured: {measures}.}} / Balancing the white would take {needed, plural, one {{needed, number, ::sign-always} unit} other {{needed, number, ::sign-always} units}}. It moves less so that the pair “{pair}” does not end up too close, even with automatic kerning. / Still too close after the change: {pairs, list, quoted}. / This side follows the other one, which the pair “{pair}” limits. / {side, select, cell {«{char}»: el dibujo se mueve {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}} dentro de su casilla fija. Blanco medido: {measures}.} left {«{char}», espacio lateral izquierdo: {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}}. Blanco medido: {measures}.} other {«{char}», espacio lateral derecho: {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}}. Blanco medido: {measures}.}} / Equilibrar el blanco pediría {needed, plural, one {{needed, number, ::sign-always} unidad} other {{needed, number, ::sign-always} unidades}}. Se mueve menos para que el par «{pair}» no quede demasiado junto, incluso con el kerning automático. / Siguen demasiado juntos tras el cambio: {pairs, list, quoted}. / Este lado sigue al otro, al que limita el par «{pair}».
 
 - Translator, high: Twenty fragments build one saved rationale full of notation (“|a lsb +4 u … -6 % → 1 %, z 2.3, residual”). It is unreadable for a person in either language, and untranslatable. Save the measurements as a table { char, side, delta, perMaster: [{ master, white, target, dev, after }] }; the card shows one sentence and the table; the agent gets the notation. {side} must be a select, not a word.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** Left and right are whole branches, and the two facts it dropped are messages of their own: the move that was cut back and the pairs still too close. Messages: `engine.spacing.side.moved`, `engine.spacing.side.cutBack`, `engine.spacing.side.clashes`, `engine.spacing.side.follows`.
 
 #### L778 · `engine:spacing/solve.ts:316edd9e` · White equilibrium (perceived white at {ppem} ppem, reading distance{0}): each side moved toward {1}, one delta for all masters. / , letter body without ornament / the white its kind gets in professionally spaced fonts (calibration {id}: {follow} sides like their own control n o / H O{0}; other sides the band's control pai / and (and 5 more) → {calibrated, select, yes {Each side moves toward the white its kind of letter has in professionally spaced fonts. One adjustment for all masters.} other {Each side moves toward the white of the control letters. One adjustment for all masters.}} / {calibrated, select, yes {Cada lado se acerca al blanco que tienen las letras de su forma (rectas, redondas, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}
 
 - Translator, high: Saved English paragraph with nested options (reading distance, calibration id, offsets joined with “ and ”). Save { calibration, ppem, offsets }. «Las letras compuestas siguen a su base: {glyphs, list}.» / “Composites follow their base: {glyphs, list}.” is a key of its own.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** This wording stands over the example of L794. Messages: `engine.spacing.rationale`.
 
 #### L779 · `engine:spacing/solve.ts:9172bc3f` · Control spread (the dead band, below which nothing moves): {ctxs}. / {id} ±{Math} u / Not voting (controls blind or noisier than {0} %): {skipped}. → Differences too small to correct: {spreads, list}. / Not counted, too unreliable: {masters, list}. / Diferencias demasiado pequeñas para corregirlas: {spreads, list}. / No cuentan, por poco fiables: {masters, list}.
 
@@ -2207,18 +2231,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the same message is written in several places; it becomes one key for each role. Where it overlaps with entry L417, the sentence decided there prevails and this one gives the structure.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L624 · `web:modes/GlyphsGrid.tsx:846f19e0` · {length} glifos en el juego de caracteres → {count, plural, one {# glyph} other {# glyphs}} in the character set / {count, plural, one {# glifo} other {# glifos}} en el juego de caracteres
+#### L624 · `web:modes/GlyphsGrid.tsx:846f19e0` · {length} glifos en el juego de caracteres → {count, plural, one {# glyph} other {# glyphs}} / {count, plural, one {# glifo} other {# glifos}}
 
 - Translator, medium: Today `{length} glifos en el juego de caracteres`: the plural is decided in code for two forms only.
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The count alone, as in names.md; the character set is named beside it. Messages: `glyphs.count.status`.
 
-#### L625 · `web:modes/GlyphsGrid.tsx:fae6a6ed` · avance {Math} · izq {Math2} · der {Math3} / avance {Math} · {Math2} | {Math3} → Advance width {advance} · left sidebearing {left}, right {right} / Ancho de avance {advance} · espacio lateral izquierdo {left}, derecho {right}
+#### L625 · `web:modes/GlyphsGrid.tsx:fae6a6ed` · avance {Math} · izq {Math2} · der {Math3} / avance {Math} · {Math2} | {Math3} → &lt;b&gt;{glyph}&lt;/b&gt; · advance width {advance} · left {left} · right {right} / &lt;b&gt;{glyph}&lt;/b&gt; · ancho de avance {advance} · izq. {left} · der. {right}
 
 - Translator, medium: «avance 580 · izq 40 · der 38» and «avance 580 · 40 | 38»: two notations of one reading; «izq», «der» without a full stop here and with it elsewhere. On screen: short labels with their own keys (Izq. / Der., L / R).
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the number, date or unit is written by hand; the locale prints it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
-
+- **Settled.** The short readout of names.md, with the glyph. Messages: `glyphs.readout`.
 
 ## Tester
 
@@ -2315,11 +2340,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 
 ### Labels, messages and behavior
 
-#### L384 · `web:modes/Tester.tsx:e4844457` · Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva) → Show characters without a drawing / Mostrar los caracteres sin dibujar
+#### L384 · `web:modes/Tester.tsx:e4844457` · Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva) → Show characters without a drawing / In the live preview, on: a dashed box stands in for them; off: they are skipped. With the compiled font, the system font fills in. / Mostrar los caracteres sin dibujar / En la vista en vivo, si lo activas, en su lugar sale una caja punteada; si no, se omiten. Con la fuente compilada, los pone la fuente del sistema.
 
 - Accessibility, medium: The box is «Faltantes»; what ticking does is only here, on the wrapper.
 - **Answer.** Conceded: the box is named by what ticking it does.
 - **Decision: amended**. Basis: A11.
+- **Settled.** The row cited is the description, which says what replaces them. Messages: `tester.undrawn.label`, `tester.undrawn.description`.
 
 #### L645 · `web:modes/Tester.tsx:9e77b8d1` · {px} px · {lineHeight} → {px} px · line height {leading, number} / {px} px · interlínea {leading, number}
 
@@ -2469,7 +2495,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** The text no longer depends on a place that does not exist yet under that name. While the button is disabled its reason must be in view.
 - **Decision: replaced**. Basis: DES; F02.
 
-#### L124 · `P124` · Cría #{n} junto a su padre → Variant {number} beside its parent; Variant {number} beside the current typeface / Variante {number} junto a su padre; Variante {number} junto a la tipografía actual
+#### L124 · `P124` · Cría #{n} junto a su padre → {beside, select, typeface {Variant {number} beside the current typeface} piece {Variant {number} beside the current piece} other {Variant {number} beside its parent}} / {beside, select, typeface {Variante {number} junto a la tipografía actual} piece {Variante {number} junto a la pieza actual} other {Variante {number} junto a su padre}}
 
 - Translator, medium: «#{n}» and “beside its parent”: with the current typeface as parent the sentence is false (Criadero.tsx:88).
 - Accessibility, medium: Announced as modal, but focus stays behind it. And the visible title «#2 junto a actual» must be the same text.
@@ -2479,7 +2505,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Accessibility, high (on `dialog.criadero.compare`): Declared modal, but focus stays on the page behind and Tab reaches «Color» of the bar underneath: for a reader that hides what is outside a modal, the page goes empty.
 - **Answer.** With the current design as parent today's sentence is false, so there are two messages. The visible title and the name must be the same text, without «#».
 - **Decision: amended**. Basis: TR and A11.
-
+- **Settled.** A third case was missing: the first generation of a piece stands beside the piece, not beside a typeface. Messages: `breeding.compare.title`.
 
 ### Labels, messages and behavior
 
@@ -2497,11 +2523,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a typeface is not a piece, and the place is named only once it exists (P123).
 - **Decision: amended**. Basis: 1ST; P121, P123.
 
-#### L348 · `web:modes/Criadero.tsx:cdc6f9a2` · Las dos → New set from your picks / Another set at random / Create a proposal / Nueva camada con tus elegidas / Otra camada al azar / Crear una propuesta
+#### L348 · `web:modes/Criadero.tsx:cdc6f9a2` · Las dos → New set from your picks &lt;kbd&gt;↵&lt;/kbd&gt; / Another set at random, from the same parents / Create a proposal / Side by side / Nueva camada con tus elegidas &lt;kbd&gt;↵&lt;/kbd&gt; / Otra camada al azar, de los mismos padres / Crear una propuesta / Las dos juntas
 
 - First-time user, medium: Choosing a variant (7 buttons). «Aplicar» is clear. «Nueva camada» and «Nueva tirada» side by side: both give me new ones, and only one uses what I picked.
 - **Answer.** Conceded: only one of the two uses the choice, and the labels must show it.
 - **Decision: amended**. Basis: 1ST; P114, P115.
+- **Settled.** The row cited is the view with both variants; the wording was for the buttons of the breeding. Messages: `breeding.breed.action`, `breeding.shuffle.name`, `breeding.propose.action`, `breeding.compare.sideBySide.label`.
 
 #### L350 · `web:modes/Criadero.tsx:f7411fea` · Clic elige · ⇧clic añade un segundo padre · doble clic cría de esta · espacio la amplía junto a su padre → Pick the ones you like and create a new set. Keys: 1 to 9 pick, ⇧ adds a parent, ↵ creates. / Elige las que te gusten y crea una camada nueva. Teclas: del 1 al 9 eligen, ⇧ añade un padre, ↵ crea.
 
@@ -2523,7 +2550,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a verb without its object.
 - **Decision: amended**. Basis: A11.
 
-#### L381 · `web:modes/Criadero.tsx:08210e9f` · Generación 0: la pieza actual y sus crías → Generation {n}, from generation {m}; New set / Generación {n}, a partir de la {m}; Nueva camada
+#### L381 · `web:modes/Criadero.tsx:08210e9f` · Generación 0: la pieza actual y sus crías → {space, select, piece {Generation 0: the current piece and its variants} other {Generation 0: the current typeface and its variants}} / Generation {number}, from generation {previous} / {space, select, piece {Generación 0: la pieza actual y sus variantes} other {Generación 0: la tipografía actual y sus variantes}} / Generación {number}, a partir de la {previous}
 
 - Also: `web:modes/Criadero.tsx:65bba754`, `panel.criadero`
 - Accessibility, medium: The button is «G0»; it is read «ge cero» and only the tooltip explains it.
@@ -2532,12 +2559,14 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium (on `web:modes/Criadero.tsx:65bba754`): «de G1 #3 × #4».
 - **Answer.** Conceded: «G0» is code said aloud. The short form may stay on screen with this name. That opening the panel leaves focus behind is for the plan. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: A11.
+- **Settled.** In Lettering the first generation is a piece. Messages: `breeding.generation.first.hint`, `breeding.generation.hint`.
 
-#### L382 · `web:modes/Criadero.tsx:8f180c32` · Cambia la pieza por la elegida en un solo paso: «Deshacer» en el aviso, o ⌘Z, la devuelve con esta camada → Changes your typeface to the variant you picked. You can undo it. / Cambia tu tipografía por la variante elegida. Se puede deshacer.
+#### L382 · `web:modes/Criadero.tsx:8f180c32` · Cambia la pieza por la elegida en un solo paso: «Deshacer» en el aviso, o ⌘Z, la devuelve con esta camada → {space, select, piece {Changes your piece to the variant you picked. You can undo it.} other {Changes your typeface to the variant you picked. You can undo it.}} / {space, select, piece {Cambia tu pieza por la variante elegida. Se puede deshacer.} other {Cambia tu tipografía por la variante elegida. Se puede deshacer.}}
 
 - Accessibility, medium: Said of a typeface it speaks of «la pieza», and tells to look for «Deshacer» in a message that lasts nine seconds.
 - **Answer.** Conceded: the sentence speaks of a piece while a typeface is open, and sends to a message that disappears.
 - **Decision: amended**. Basis: A11; P121.
+- **Settled.** The view serves a typeface and a piece. Messages: `breeding.apply.button.hint`.
 
 #### L424 · `web:modes/Criadero.tsx:b7934c93, web:modes/Criadero.tsx:0d011e18` · Nueva camada / Otra camada de los mismos padres (R) → Create a new set from here? The generations after this one will be discarded. / ¿Crear una camada nueva desde aquí? Se descartarán las generaciones posteriores.
 
@@ -2695,11 +2724,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L679 · `engine:breed-font.ts:1f5b1abe` · G{generation} {picks} ({LEVEL_NAME}) / #{0} / G{generation} {picks} ({LEVEL_LABEL}) / G{generation} {picks} (σ {sigma}) → G{generation} {picks} ({level}) / G{generation} {picks} ({level})
+#### L679 · `engine:breed-font.ts:1f5b1abe` · G{generation} {picks} ({LEVEL_NAME}) / #{0} / G{generation} {picks} ({LEVEL_LABEL}) / G{generation} {picks} (σ {sigma}) → generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level}) / generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})
 
 - Translator, medium: The step of a lineage, written in four breeders. {level} is a translated word (Menos, Media, Más) or «σ 0.4», saved inside a rationale. Save { generation, picks, level | sigma } and format when shown.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** People read this line, so the steps are said in words, the same as in the undo label. G, # and × stay only on the short button. Messages: `breeding.proposal.lineage.step`.
 
 #### L680 · `engine:breed-font.ts:c0b2cee4` · Criadero: generación {generation}, cría #{0} → Breeding: generation {generation}, variant {number} / Criadero: generación {generation}, variante {number}
 
@@ -2828,34 +2858,38 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 
 ### Labels, messages and behavior
 
-#### L318 · `web:components/Judge.tsx:b8f028de` · No se pudo comparar: no sabemos si algo empeoró. → From now on, changes are compared with how it is now. This doesn't save anything. / Desde ahora los cambios se comparan con cómo está en este momento. Esto no guarda nada.
+#### L318 · `web:components/Judge.tsx:b8f028de` · No se pudo comparar: no sabemos si algo empeoró. → From now on, changes are compared with how it is now, also when you open it again. This doesn’t save anything. / Couldn’t compare: we don’t know if anything got worse. / Desde ahora los cambios se comparan con cómo está en este momento, también cuando vuelvas a abrirla. Esto no guarda nada. / No se pudo comparar: no sabemos si algo empeoró.
 
 - First-time user, medium: Point of comparison for the notices (7 texts; the verdict is for the pattern). «Fijado: los avisos comparan desde ahora» / «Suelto». «Fijado» sounds like saved. «dura lo que esta ventana» is a nice phrase but not an action.
 - **Answer.** Conceded: «Fijado» sounds like saved.
 - **Decision: amended**. Basis: 1ST; P128.
+- **Settled.** The wording was for the button that sets the comparison. The row cited is the failed comparison and keeps its text. Messages: `review.reference.pin.hint`, `review.effects.failed.status`.
 
-#### L319 · `engine:accepted.ts:ba75c50e` · {sentence}, con otro gris que las demás. → “{glyph}” looks darker than the rest. / Some letters look darker than others. / «{glyph}» se ve más oscura que las demás. / Unas letras se ven más oscuras que otras.
+#### L319 · `engine:accepted.ts:ba75c50e` · {sentence}, con otro gris que las demás. → {count, plural, one {“{glyph}” looks darker or lighter than the rest.} other {# lowercase letters look darker or lighter than the rest.}} / Some letters look darker than others. / {count, plural, one {«{glyph}» se ve más oscura o más clara que las demás.} other {# minúsculas se ven más oscuras o más claras que las demás.}} / Unas letras se ven más oscuras que otras.
 
 - First-time user, high: The «grey» of the text (14 texts; the verdict is for the pattern). «El gris del texto, desigual», «con otro gris que las demás», «color desigual». Nothing on my screen is grey or has colour. I would look for a colour setting. The sentence that says «queda más oscura que las demás» is the clear one.
 - Translator, medium: Built from `{sentence}, con otro gris que las demás.` + `{n} minúsculas, con otro gris que las demás.`: the plural is decided in code for two forms only; the agreement depends on a noun that sits in another row.
 - **Answer.** Conceded for the headline. «Gris» is the trade's word for the texture of text and stays in the detail, explained. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: 1ST; EN on typographic color.
+- **Settled.** A notice kept this way does not record the direction, so “darker” alone could be false. Messages: `engine.judge.wanted.tone`, `engine.judge.wanted.uneven`.
 
-#### L320 · `engine:accepted.ts:6042a5c9` · {and}, casi con el mismo grosor. → The drawings of “{glyph}” in {masters} are built differently, so the styles in between can't be made. Open “{glyph}” and undo the last change. / Los dibujos de «{glyph}» en {masters} están hechos de forma distinta y no se pueden crear los estilos intermedios. Abre «{glyph}» y deshaz el último cambio.
+#### L320 · `engine:accepted.ts:6042a5c9` · {and}, casi con el mismo grosor. → {count, plural, one {{pair, list} are almost the same thickness.} other {# pairs of masters are almost the same thickness.}} / {count, plural, one {“{glyph}” is built differently from one master to another, so the styles in between can’t be made} other {# letters are built differently from one master to another, so the styles in between can’t be made}} / {count, plural, one {{pair, list}, casi con el mismo grosor.} other {# parejas de másteres, casi con el mismo grosor.}} / {count, plural, one {«{glyph}» está hecha de forma distinta en cada máster y no se pueden crear los estilos intermedios} other {# letras están hechas de forma distinta en cada máster y no se pueden crear los estilos intermedios}}
 
 - Also: `engine:checks.ts:46d551da`
 - First-time user, high: Weights that stop combining (8 texts; the verdict is for the pattern). «Los pesos dejan de interpolar»: two unknown words, and it is serious. «casi con el mismo grosor» is clear.
 - First-time user, high (on `engine:checks.ts:46d551da`): Versions that do not fit together (9 texts; the verdict is for the pattern). «{discrete} cambia(n) la topología», «Masters incompatibles para interpolar», «Distinto número de contornos/segmentos». Every noun is unknown.
 - **Answer.** Conceded: it blocks the export and nobody outside the trade would understand it. The names of the masters stay as on screen.
 - **Decision: amended**. Basis: 1ST; TR on style names.
+- **Settled.** The sentence was for masters built differently. The row cited is about two masters of almost the same thickness. Messages: `engine.judge.wanted.step`, `engine.check.compat.structure.title`.
 
-#### L321 · `engine:judge.ts:4ea62af8` · alturas imposibles → Lowercase letters are as tall as the capitals. Lower x-height. / Letters such as b and d are lower than the capitals. Raise Ascender. / Las minúsculas son tan altas como las mayúsculas. Baja «Altura de x». / Letras como la b y la d quedan más bajas que las mayúsculas. Sube «Ascendentes».
+#### L321 · `engine:judge.ts:4ea62af8` · alturas imposibles → {count, plural, one {# with heights in the wrong order} other {# with heights in the wrong order}} / {change, select, worse {Lowercase letters are as tall as the capitals. Lower x-height.} other {Lowercase letters are lower than the capitals again.}} / {change, select, worse {Letters such as b and d are lower than the capitals. Raise Ascender.} other {Letters such as b and d are no longer lower than the capitals.}} / Lowercase letters are as tall as the capitals ({masters, list}) / Letters such as b and d are lower than the capitals ({masters, list}) / {count, plural, one {# con alturas en un orden imposible} other {# con alturas en un orden imposible}} / {change, select, worse {Las minúsculas son tan altas como las mayúsculas. Baja «Altura de x».} other {Las minúsculas vuelven a ser más bajas que las mayúsculas.}} / {change, select, worse {Letras como la b y la d quedan más bajas que las mayúsculas. Sube «Ascendentes».} other {Letras como la b y la d ya no quedan más bajas que las mayúsculas.}} / Las minúsculas son tan altas como las mayúsculas ({masters, list}) / Letras como la b y la d quedan más bajas que las mayúsculas ({masters, list})
 
 - Also: `engine:checks.ts:c417b9f7`
 - First-time user, medium: Heights that no longer fit (7 texts; the verdict is for the pattern). «La altura de x alcanza a las mayúsculas», «Las descendentes suben de la línea». I can guess half. No sentence says which control to move.
 - First-time user, medium (on `engine:checks.ts:c417b9f7`): Heights in the wrong order (7 texts; the verdict is for the pattern). «ascender 700 &lt; capHeight 710», «Descendente no negativo». Code in English and maths signs. The advice under it is good.
 - **Answer.** Conceded: code names and signs leave; the sentence says which control to move.
 - **Decision: amended**. Basis: 1ST; P061.
+- **Settled.** The control to move is named where there is one; a variant left out has none. Messages: `engine.judge.leftOut.heights`, `engine.judge.heights.xHeight.message`, `engine.judge.heights.ascender.message`, `engine.check.metrics.xheight.title`, `engine.check.metrics.ascender.title`.
 
 #### L328 · `engine:checks.ts:46c9db4a` · Por dibujar: {length} letras o cifras básicas → {n} characters are missing. You can export, but they won't be in the font. See which / Faltan {n} caracteres. Puedes exportar, pero no estarán en la fuente. Ver cuáles
 
@@ -2869,17 +2903,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the consequence goes first; the names of the font's tables, to the detail.
 - **Decision: amended**. Basis: 1ST.
 
-#### L330 · `engine:checks.ts:e10cfb9a` · La variable no se ha comparado con la pantalla → In the exported font, “{glyph}” will look slightly different at the styles between masters. The masters are exact. / En la fuente exportada, «{glyph}» se verá algo distinta en los estilos intermedios. Los másteres salen exactos.
+#### L330 · `engine:checks.ts:e10cfb9a` · La variable no se ha comparado con la pantalla → {has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, some letters ({letters}) and kerning pairs ({pairs}) come out differently in the variable font}} / The variable font has not been compared with the screen / {has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, hay letras ({letters}) y pares de kerning ({pairs}) que no salen en la fuente variable como en pantalla}} / La fuente variable no se ha comparado con la pantalla
 
 - First-time user, high: Exported file different from the screen (18 texts; the verdict is for the pattern). «La variable no se ha comparado con la pantalla», «Entre masters, 3 letras no salen en la variable como en pantalla». This matters a lot: what I export is not what I see. The title hides it.
 - **Answer.** Conceded: what matters is where the file differs and where it does not.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** The sentence was for a difference that was found. The row cited says that nothing has been compared. Messages: `engine.check.compat.path.title`, `engine.check.compat.path.unknown.title`.
 
-#### L331 · `engine:checks.ts:d6a999d8` · Coordenadas no numéricas (NaN/∞) → The drawing of “{glyph}” is damaged. Open it and undo the last change. / “{glyph}” is empty: it won't be in the font. / El dibujo de «{glyph}» está dañado. Ábrelo y deshaz el último cambio. / «{glyph}» está vacía: no saldrá en la fuente.
+#### L331 · `engine:checks.ts:d6a999d8` · Coordenadas no numéricas (NaN/∞) → {count, plural, one {The drawing of “{glyph}” is damaged} other {The drawings of # letters are damaged}} / {state, select, blank {{count, plural, one {“{glyph}” is empty: it won’t be in the font} other {# letters are empty: they won’t be in the font}}} other {{count, plural, one {“{glyph}” is empty: you can’t export until you draw it or remove its drawing} other {# letters are empty: you can’t export until you draw them or remove their drawings}}}} / {count, plural, one {El dibujo de «{glyph}» está dañado} other {Los dibujos de # letras están dañados}} / {state, select, blank {{count, plural, one {«{glyph}» está vacía: no saldrá en la fuente} other {# letras están vacías: no saldrán en la fuente}}} other {{count, plural, one {«{glyph}» está vacía: no puedes exportar hasta que la dibujes o quites su dibujo} other {# letras están vacías: no puedes exportar hasta que las dibujes o quites sus dibujos}}}}
 
 - First-time user, medium: Damaged or empty drawings (15 texts; the verdict is for the pattern). «Coordenadas no numéricas (NaN/∞)», «Un delta o nudge produce geometría inválida; revierte…», «Contornos de área cero». «Sin ningún contorno: a. No saldrán en la fuente» is close to clear.
 - **Answer.** Conceded: NaN and "geometry" tell nothing to do.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** Two checks, two messages. Messages: `engine.check.geometry.nan.title`, `engine.check.drawing.empty.title`.
 
 #### L332 · `engine:checks.ts:b6eef289` · Márgenes laterales negativos → “{glyph}” reaches into the next letter (negative sidebearing). That is normal in f and j; elsewhere, check that they don't touch. / «{glyph}» se mete en el espacio de la letra vecina (espacio lateral negativo). En la f y la j es normal; en las demás, mira que no se toquen.
 
@@ -2887,11 +2923,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded, with the term for whoever looks it up.
 - **Decision: amended**. Basis: 1ST; P082.
 
-#### L333 · `engine:checks.ts:f4e05941` · Kerning manual con glifos o clases inexistentes → Some pairs need a very large correction. The space around one of the letters is usually wrong: check {glyphs}. / Algunos pares necesitan una corrección muy grande. Suele fallar el espacio alrededor de una de las letras: revisa {glyphs}.
+#### L333 · `engine:checks.ts:f4e05941` · Kerning manual con glifos o clases inexistentes → Kerning over {limit, number, percent} of the advance width ({masters, list}) / The space around one of the two letters is usually wrong: correct its sidebearings first, or reduce the pair. / Manual kerning uses glyphs or kerning classes that do not exist / Kerning de más del {limit, number, percent} del ancho de avance ({masters, list}) / Suele fallar el espacio alrededor de una de las dos letras: corrige primero sus espacios laterales, o reduce el par. / Hay kerning manual con glifos o clases de kerning que no existen
 
 - First-time user, medium: Kerning checks (14 texts; the verdict is for the pattern). «Kerning &gt; 40% del avance», «Lados kerneados contra un asta de su caja (H/n)», «Riesgo de overflow en GPOS». I have not touched any of it and I am told it is wrong.
 - **Answer.** Conceded: the likely cause serves better than the percentage.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** The sentence was for pairs that are too large. The row cited is about glyphs or kerning classes that do not exist. Messages: `engine.check.kerning.max.title`, `engine.check.kerning.max.fix`, `engine.check.kerning.unknown.title`.
 
 #### L334 · `engine:checks.ts:3711d8a8` · Apertura cerrada ({name}) → c, e, a and s close up at small sizes. Raise Aperture. / c, e, a y s se cierran en tamaños pequeños. Sube «Apertura».
 
@@ -2911,19 +2948,21 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the limits are internal; what one needs is which letters stay out and what will come out.
 - **Decision: amended**. Basis: 1ST.
 
-#### L340 · `server:release.ts:e8be64ef` · Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) → You can't export yet: {n} letters are missing ({list}). Draw them or use Complete the alphabet. / A master of the upright is slanted: set its Slant to 0. / Todavía no puedes exportar: faltan {n} letras ({list}). Dibújalas o usa «Completar el alfabeto». / Un máster de la redonda está inclinado: pon su «Inclinación» a 0.
+#### L340 · `server:release.ts:e8be64ef` · Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) → {count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}} / You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0. / {count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}} / Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0.
 
 - First-time user, high: Export blocked (12 texts; the verdict is for the pattern). «Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.» I came to download my font. «release», «redonda», «master» and an internal «ital_axis» stand between me and it.
 - **Answer.** Conceded: «Release bloqueado» leaves with the noun, and the cause names what to do.
 - **Decision: amended**. Basis: 1ST; P005, P178.
+- **Settled.** “You can’t export yet” / «Todavía no puedes exportar» opens every reason that blocks the export (L736 to L738). Messages: `export.blocked.lettersMissing.error`, `export.blocked.uprightSlanted.error`.
 
-#### L341 · `web:modes/Release.tsx:da88ee63` · A esta cursiva le falta su redonda. Publícalas juntas y el fallo desaparece. → No license yet. You can export without it. Go to “License” / No designer yet: your name won't be in the file. Go to “Designer” / Falta la licencia. Puedes exportar sin ella. Ir a «Licencia» / Falta la autoría: tu nombre no estará en el archivo. Ir a «Autoría»
+#### L341 · `web:modes/Release.tsx:da88ee63` · A esta cursiva le falta su redonda. Publícalas juntas y el fallo desaparece. → {hasUrl, select, yes {License: {license}} other {License: {license}. Its URL is missing.}} / {hasDesigner, select, yes {Designer: {designer}} other {Designer: missing}} / {field, select, name {Name it in “{panel}”.} license {Choose a license and add its URL in “{panel}”. You can export without it.} vendor {Enter your Vendor ID, four characters, in “{panel}”.} version {Write the version as 1.000 in “{panel}”.} other {Add the designer in “{panel}”. You can export without it, but your name won’t be in the file.}} / This italic was exported without its upright. Pair them and export them together, and this problem goes away. / {hasUrl, select, yes {Licencia: {license}} other {Licencia: {license}. Falta su URL.}} / {hasDesigner, select, yes {Autoría: {designer}} other {Autoría: falta}} / {field, select, name {Ponle nombre en «{panel}».} license {Elige una licencia y pon su URL en «{panel}». Puedes exportar sin ella.} vendor {Pon tu código de la fundición (Vendor ID), cuatro caracteres, en «{panel}».} version {Escribe la versión con el formato 1.000 en «{panel}».} other {Pon la autoría en «{panel}». Puedes exportar sin ella, pero tu nombre no estará en el archivo.}} / Esta cursiva se exportó sin su redonda. Emparéjalas y expórtalas juntas, y el problema desaparece.
 
 - Also: `web:components/Review.tsx:ffb4822d`
 - First-time user, medium: What to do after a failed file check (11 texts; the verdict is for the pattern). Good intent: each says where to go. But «Familia y metadatos» is a closed group in another panel, «space y nbspace (mismo avance)», «pide al Espaciador una pasada de kerning» need the whole vocabulary.
 - First-time user, medium (on `web:components/Review.tsx:ffb4822d`): List of facts before exporting (23 texts; the verdict is for the pattern). «Vendor ID: NONE», «Diseño: sin autor», «Licencia: All rights reserved (falta URL)» are listed as pending beside real faults. May I export without them? Nothing says so.
 - **Answer.** Conceded: one thing to do per line, with a link to the field, and a clear word on whether one can export without it.
 - **Decision: amended**. Basis: 1ST; P130, P127.
+- **Settled.** The sentences were for the license and the designer. The first row cited is about an italic exported alone. Messages: `engine.check.license.title`, `engine.check.designer.title`, `engine.check.fontInfo.fix`, `export.fileChecks.fix.italicAlone`.
 
 #### L346 · `web:modes/Release.tsx:1abc12f5` · Pedir arreglo al agente → Export fonts / Check the files / Copy the CSS for a website / Ask an agent to fix it / Exportar fuentes / Comprobar los archivos / Copiar el CSS para una web / Pedir a un agente que lo arregle
 
@@ -2931,11 +2970,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: every button says what one gets.
 - **Decision: amended**. Basis: 1ST; P126, P132.
 
-#### L352 · `web:modes/Release.tsx:43d9e92d` · OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes. → Files to install (TTF), files for websites (WOFF2) and a specimen. / Checks that the files work in browsers and in font programs. / Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. / Comprueba que los archivos funcionan en navegadores y programas.
+#### L352 · `web:modes/Release.tsx:43d9e92d` · OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes. → Files to install (TTF), files for websites (WOFF2) and a specimen. Each export deletes the previous files before making the new ones. / Checks that the files work in browsers and in font programs, with OTS and Font Bakery. If the current design is not exported yet, it exports it first, and that replaces the previous files. / Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. Cada exportación borra los archivos anteriores antes de crear los nuevos. / Comprueba que los archivos funcionan en navegadores y programas, con OTS y Font Bakery. Si el diseño actual aún no está exportado, lo exporta antes, y eso reemplaza los archivos anteriores.
 
 - First-time user, high: The two cards I need to get my font say «OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release» and «Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen» (mode.release.png). I cannot tell which file to install on my computer.
 - **Answer.** Conceded: the use first, the format after.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** Two rows; each says also what is replaced or deleted. Messages: `export.fonts.description`, `export.fileChecks.description`.
 
 #### L362 · `web:components/Judge.tsx:7fb4a166` · Con aviso: {says} → {glyph}, with a notice / {glyph}, con aviso
 
@@ -2944,11 +2984,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Right: the letter goes first in the name and the notices follow as its description. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: A11.
 
-#### L363 · `web:components/Judge.tsx:65753d8a` · Comparando con la fuente de ahora → Comparing with how it was… / Comparando con cómo estaba…
+#### L363 · `web:components/Judge.tsx:65753d8a` · Comparando con la fuente de ahora → Comparing with the typeface as it is now… / Comparando con la tipografía como está ahora…
 
 - Accessibility, medium: It names a busy generic box, not a live region, so the wait is silent.
 - **Answer.** Conceded: a wait that is not announced is a silent one. The text goes into a status region.
 - **Decision: recorded for the plan**. Basis: A11.
+- **Settled.** For a proposal the comparison is with the typeface as it is now, not as it was. Messages: `review.effects.comparing.status`.
 
 #### L374 · `web:components/Judge.tsx:a503bb18` · No se pudo comparar con cómo estaba: no sabemos si algo empeoró. Clic para reintentar → Couldn't compare. Try again / No se pudo comparar. Reintentar
 
@@ -2973,6 +3014,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Destructive actions, medium: A slow export tells half the truth: «El servidor no respondió en 180 s». By code, the page gives up at 180 s while the server keeps working for up to 600 s; meanwhile other exports wait behind it, deleting the typeface is refused, and the previous files are already gone. The text suggests that it is over and nothing happened.
 - **Answer.** Conceded: the page gives up at 180 s and the server goes on for up to 600. The plan must ask the server for the state.
 - **Decision: recorded for the plan**. Basis: api.ts:171 and ir.ts:10 opened.
+- **Settled.** This message has no row in the inventory: today the code says nothing of it. The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md.
 
 #### L498 · `web:components/Judge.tsx:5b4fc4b5` · Deja de avisar{0}. Queda en Release, por si cambias de idea; vuelve solo si empeora / de {length} casos a la vez, no solo de esta letra → {count, plural, =1 {Stops this notice.} other {Stops the notice for all # cases, not only this letter.}} It stays listed in Export in case you change your mind, and comes back if things get worse. / {count, plural, =1 {Deja de avisar.} other {Deja de avisar de los # casos, no solo de esta letra.}} Queda anotado en Exportar por si cambias de idea, y el aviso vuelve si la cosa empeora.
 
@@ -2998,11 +3040,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L502 · `web:components/Judge.tsx:7a3d10d8` · {n} con aviso. {0} / Ver todas las letras / Ver solo esas → {only, select, yes {{count, plural, one {# letter with a notice. Show all letters.} other {# letters with a notice. Show all letters.}}} other {{count, plural, one {# letter with a notice. Show only that one.} other {# letters with a notice. Show only those.}}}} / {only, select, yes {{count, plural, one {# letra con aviso. Ver todas las letras.} other {# letras con aviso. Ver todas las letras.}}} other {{count, plural, one {# letra con aviso. Ver solo esa.} other {# letras con aviso. Ver solo esas.}}}}
+#### L502 · `web:components/Judge.tsx:7a3d10d8` · {n} con aviso. {0} / Ver todas las letras / Ver solo esas → Show only letters with notices, {count} / Mostrar solo las letras con aviso, {count}
 
 - Translator, medium: «1 con aviso. Ver solo esas». And a toggle with aria-pressed must keep one name: use «Solo letras con aviso ({count})».
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** A button with a pressed state keeps one name, as P100 says. Messages: `glyphs.notices.filter.name`.
 
 #### L516 · `web:components/Review.tsx:ffb4822d` · en «Familia y metadatos», en el inspector. / Ponle nombre {inPanel} / Elige licencia y pon su URL {inPanel} / Cuatro letras que te identifican como autor, {inPanel} (and 2 more) → {field, select, name {Name it in “{panel}”.} license {Choose a license and add its URL in “{panel}”.} vendor {Enter your Vendor ID, four characters, in “{panel}”.} version {Write the version as 1.000 in “{panel}”.} other {Add the designer in “{panel}”.}} / {field, select, name {Ponle nombre en «{panel}».} license {Elige una licencia y pon su URL en «{panel}».} vendor {Pon tu código de la fundición (Vendor ID), cuatro caracteres, en «{panel}».} version {Escribe la versión con el formato 1.000 en «{panel}».} other {Pon la autoría en «{panel}».}}
 
@@ -3088,17 +3131,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; a word is spliced in that another language would inflect; the choice moves inside the message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L575 · `web:lib/judge.ts:96066a8a` · Lo quiero así: {short} / Volver a avisar: {short} → Keep it this way: {notice} / Notify again: {notice} / Lo quiero así: {notice} / Volver a avisar: {notice}
+#### L575 · `web:lib/judge.ts:96066a8a` · Lo quiero así: {short} / Volver a avisar: {short} → Keep it this way: {notice} / Notify me again: {notice} / Lo quiero así: {notice} / Volver a avisar: {notice}
 
 - Translator, high: The saved label embeds a whole translated check title («Lo quiero así: Apertura cerrada (Bold)»). Save { op: 'notice.keep', check | finding id, letters }.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** “Notify me again”, as the button in names.md. Messages: `review.edit.kept`, `review.edit.notifyAgain`.
 
-#### L576 · `web:lib/judge.ts:be2774ef` · Desde lo fijado ({hour}) / Desde que la abriste ({hour}) → Compared with the moment you chose ({when, dateTime}) / Compared with when you opened it ({when, dateTime}) / Comparado con el momento elegido ({when, dateTime}) / Comparado con cuando la abriste ({when, dateTime})
+#### L576 · `web:lib/judge.ts:be2774ef` · Desde lo fijado ({hour}) / Desde que la abriste ({hour}) → Compared with: {time} / Compared with: when you opened it / Comparado con: {time} / Comparado con: cuando la abriste
 
 - Translator, medium: «Desde lo fijado (24 dic, 01:05)»; the date must be formatted per locale. «la» = la fuente, unnamed.
 - **Answer.** Conceded: the number, date or unit is written by hand; the locale prints it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The short form of names.md: the control shows it beside its two buttons. Messages: `review.reference.chosen.label`, `review.reference.opened.label`.
 
 #### L634 · `web:modes/Release.tsx:92da0537` · Arregla el problema de Font Bakery "{id}" ({title}). Mensajes: {messages} → Fix the Font Bakery problem “{id}” ({title}). Messages: {messages}
 
@@ -3143,11 +3188,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L641 · `web:modes/Release.tsx:2c34c63b` · {length} archivos · {0} / {fails} fallos de Font Bakery / sin fallos de Font Bakery → {files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found no errors} one {Font Bakery found # error} other {Font Bakery found # errors}} / {files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró errores} one {Font Bakery encontró # error} other {Font Bakery encontró # errores}}
+#### L641 · `web:modes/Release.tsx:2c34c63b` · {length} archivos · {0} / {fails} fallos de Font Bakery / sin fallos de Font Bakery → {files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check could not run} other { · # checks could not run}} / {files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}
 
 - Translator, medium: «1 fallos de Font Bakery» in the most common near-miss.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** A check of Font Bakery that broke (ERROR) says nothing of the font, so it is counted apart. Today the code adds it to the failures. Messages: `export.fileChecks.summary`.
 
 #### L642 · `web:modes/Release.tsx:d33ae011~1` · Desactualizado · / {0}rev {rev} → {stale, select, yes {Out of date · Revision {rev}} other {Revision {rev}}} / {stale, select, yes {Desactualizado · revisión {rev}} other {Revisión {rev}}}
 
@@ -3161,23 +3207,26 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L667 · `engine:judge.ts:9b390298` · El hueco {replace} se {0}{where}. / de {nameOf} / del / cierra (and 1 more) → {change, select, closes {The counter of “{glyph}” is closing up{where}.} other {The counter of “{glyph}” is opening up{where}.}} / {change, select, closes {La contraforma de «{glyph}» se cierra{where}.} other {La contraforma de «{glyph}» se abre{where}.}}
+#### L667 · `engine:judge.ts:9b390298` · El hueco {replace} se {0}{where}. / de {nameOf} / del / cierra (and 1 more) → {change, select, closes {The counter of “{glyph}” is closing up} other {The counter of “{glyph}” is opening up}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}} / {change, select, closes {La contraforma de «{glyph}» se cierra} other {La contraforma de «{glyph}» se abre}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}
 
 - Translator, high: `.replace('de el ', 'del ')` repairs a contraction with string surgery. {where} is written here only to save room: it is the same select as in the pair message and must be inside this one. The glossary says «contraforma»; «hueco» is a second word for it.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** {where} was a piece of a sentence; the place is now a select inside the message. Messages: `engine.judge.counter.message`.
 
-#### L668 · `engine:judge.ts:130f644f` · {sentence} {0}{where}. / queda más oscura que las demás / queda más clara que las demás / se acerca al gris de las demás → {change, select, darker {“{glyph}” looks darker than the other letters.} lighter {“{glyph}” looks lighter than the other letters.} other {“{glyph}” is closer in gray to the other letters.}} / {change, select, darker {«{glyph}» queda más oscura que las demás letras.} lighter {«{glyph}» queda más clara que las demás letras.} other {«{glyph}» se acerca al gris de las demás letras.}}
+#### L668 · `engine:judge.ts:130f644f` · {sentence} {0}{where}. / queda más oscura que las demás / queda más clara que las demás / se acerca al gris de las demás → {change, select, darker {“{glyph}” looks darker than the other letters} lighter {“{glyph}” looks lighter than the other letters} other {“{glyph}” is closer in gray to the other letters}}{place, select, none {.} other {, above all in {master}.}} / {change, select, darker {«{glyph}» queda más oscura que las demás letras} lighter {«{glyph}» queda más clara que las demás letras} other {«{glyph}» se acerca al gris de las demás letras}}{place, select, none {.} other {, sobre todo en {master}.}}
 
 - Translator, high: «oscura», «clara», «las demás» are feminine for letra even when nameOf() has just produced «el 3»: «El 3 queda más oscura que las demás» is wrong today. In English “lighter” is also weight: translator’s note (lightness of gray, not Light).
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The code gives the master, so the message says it. Messages: `engine.judge.gray.message`.
 
-#### L669 · `engine:judge.ts:f73ed9ea` · {gone}{which}. / {back}{which}. → {problem, select, crossing {The outline crosses itself} other {…}} in {glyphs, list}. / {problem, select, crossing {El contorno se cruza a sí mismo} other {…}} en {glyphs, list}.
+#### L669 · `engine:judge.ts:f73ed9ea` · {gone}{which}. / {back}{which}. → {change, select, worse {Broken outlines: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}} / {change, select, worse {Contornos rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}
 
 - Translator, high: {gone}/{back} come from the BROKEN table (judge.ts:296 to judge.ts:302) as clauses, and which() appends a list with its own preposition. One key per problem, each a whole sentence with {glyphs, list}, two versions: it appears, it is solved.
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** This comparison does not look at outlines that cross; it looks at damaged letters. Messages: `engine.judge.brokenOutline.message`.
 
 #### L670 · `engine:judge.ts:4ddaa7e2` · Se queda{0} sin dibujo: {lost}{1}. / n / … / Recupera{0} su dibujo: {found}{1}. → {change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}.}}}} / {change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}.}}}}
 
@@ -3209,11 +3258,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L675 · `engine:judge.ts:6464a055` · {what}. {0}: {names}. / Las que más / Sobre todo → {change, select, worse {Most of all: {names, list}.} other {Mainly: {names, list}.}} / {change, select, worse {Las que más: {names, list}.} other {Sobre todo: {names, list}.}}
+#### L675 · `engine:judge.ts:6464a055` · {what}. {0}: {names}. / Las que más / Sobre todo → {change, select, worse {Most of all: {names, list, quoted}.} other {Mainly: {names, list, quoted}.}} / {change, select, worse {Donde más se nota: {names, list, quoted}.} other {Sobre todo: {names, list, quoted}.}}
 
 - Translator, medium: «Las que más» needs the feminine subject of another string; «Sobre todo» is also the tail of judge.ts:349. Make it a separate sentence: «Se nota más en {names, list}.» / “Most visible in {names, list}.” serves both.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** «Las que más» did not agree with «pares de letras». Messages: `engine.judge.many.most`.
 
 #### L676 · `engine:accepted.ts:a0b573ac` · {sentence} se parecen. / {n} pares de letras se parecen. → {count, plural, one {{pair, list} look alike.} other {# pairs of letters look alike.}} / {count, plural, one {{pair, list} se parecen.} other {# pares de letras se parecen.}}
 
@@ -3245,11 +3295,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L695 · `engine:checks.ts:204f6738` · Cobertura {charset}: {0}/{length} / Sin glifo: {list} / El release exige Latin Core / Charset actual: {charset}. → {charset} coverage: {done} of {total} / No glyph: {codes, list} / Export needs Latin Core / Current character set: {charset}. / Cobertura de {charset}: {done} de {total} / Sin glifo: {codes, list} / Para exportar hace falta Latin Core / Juego de caracteres actual: {charset}.
+#### L695 · `engine:checks.ts:204f6738` · Cobertura {charset}: {0}/{length} / Sin glifo: {list} / El release exige Latin Core / Charset actual: {charset}. → {charset} coverage: {done} of {total} / No glyph: {codes, list}. / Draw the ones you need; the rest will not be in the font. / Cobertura de {charset}: {done} de {total} / Sin glifo: {codes, list}. / Dibuja los que necesites; los demás no estarán en la fuente.
 
 - Translator, medium: {charset} is an id (latin-core); 305/305 needs words for a screen reader.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The export does not need Latin Core: it is a recommended minimum, so that sentence goes. Messages: `engine.check.coverage.target.title`, `engine.check.coverage.target.detail`, `engine.check.coverage.target.fix`.
 
 #### L696 · `engine:checks.ts:6a4c1ded` · Mapeo de caja incompleto / Letras sin su par mayúscula/minúscula (rompe text-transform): {list} → Uppercase and lowercase do not match up / Letters without their partner in the other case: {glyphs, list}. Text that changes case on a page would break. / Mayúsculas y minúsculas incompletas / Letras sin su pareja en la otra caja: {glyphs, list}. El texto que cambia de caja en una página quedaría mal.
 
@@ -3323,11 +3374,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L708 · `engine:checks.ts:f86f0d17` · {max} pares de kerning / Por master: {built}; excepciones: {exceptions}.{0} / Riesgo de overflow en GPOS. → {count, plural, one {# kerning pair} other {# kerning pairs}} / {risk, select, yes {Per master: {perMaster, list}; exceptions: {exceptions, list}. The kerning table may exceed its limit.} other {Per master: {perMaster, list}; exceptions: {exceptions, list}.}} / {count, plural, one {# par de kerning} other {# pares de kerning}} / {risk, select, yes {Por máster: {perMaster, list}; excepciones: {exceptions, list}. La tabla de kerning puede pasar de su límite.} other {Por máster: {perMaster, list}; excepciones: {exceptions, list}.}}
+#### L708 · `engine:checks.ts:f86f0d17` · {max} pares de kerning / Por master: {built}; excepciones: {exceptions}.{0} / Riesgo de overflow en GPOS. → {count, plural, one {# kerning pair} other {# kerning pairs}} / {risk, select, yes {Per master: {perMaster, list}; exceptions: {exceptions, number}. The kerning table may exceed its limit.} other {Per master: {perMaster, list}; exceptions: {exceptions, number}.}} / {count, plural, one {# par de kerning} other {# pares de kerning}} / {risk, select, yes {Por máster: {perMaster, list}; excepciones: {exceptions, number}. La tabla de kerning puede pasar de su límite.} other {Por máster: {perMaster, list}; excepciones: {exceptions, number}.}}
 
 - Translator, medium: Built from `{max} pares de kerning` + `Por master: {built}; excepciones: {exceptions}.{0}` + `Riesgo de overflow en GPOS.`: the plural is decided in code for two forms only; pieces are joined in the order of Spanish; code reads this text.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** {exceptions} is a count, not a list. Messages: `engine.check.kerning.count.title`, `engine.check.kerning.count.detail`.
 
 #### L709 · `engine:checks.ts:3db2d215` · I / l / 1 se confunden / Mismo número de contornos y caja casi igual: {similar}. / {a}≈{b} / O y 0 se confunden (and 1 more) → I, l and 1 look alike / Same contours and almost the same size: {pairs, list}. / O and 0 look alike / The 0 is {ratio, percent} of the width of the O and has no mark. / I, l y 1 se confunden / Tienen los mismos contornos y casi el mismo tamaño: {pairs, list}. / La O y el 0 se confunden / El 0 mide el {ratio, percent} del ancho de la O y no lleva marca.
 
@@ -3347,11 +3399,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L712 · `engine:checks.ts:5e164afc` · {length} contornos y {length2} tramos / Retoques en pausa: {list} / {name}: se retocó con {count} y ahora tiene {count2} ({0}) / la letra se redibujó (and 2 more) → Retouches on hold: {glyphs, list} / {cause, select, redrawn {“{glyph}” was retouched with {before} and now has {after}, because the letter was drawn again.} parameters {“{glyph}” was retouched with {before} and now has {after}, because {parameters, list} changed.} other {“{glyph}” was retouched with {before} and now has {after}, because the parameters changed.}} / Retoques en pausa: {glyphs, list} / {cause, select, redrawn {«{glyph}» se retocó con {before} y ahora tiene {after}, porque la letra se volvió a dibujar.} parameters {«{glyph}» se retocó con {before} y ahora tiene {after}, porque cambió {parameters, list}.} other {«{glyph}» se retocó con {before} y ahora tiene {after}, porque cambiaron los parámetros.}}
+#### L712 · `engine:checks.ts:5e164afc` · {length} contornos y {length2} tramos / Retoques en pausa: {list} / {name}: se retocó con {count} y ahora tiene {count2} ({0}) / la letra se redibujó (and 2 more) → {count, plural, one {Your retouches to “{glyph}” are kept, but don’t show because the letter changed underneath} other {Your retouches to # letters are kept, but don’t show because the letters changed underneath}} / {cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}} / {count, plural, one {Tus retoques de «{glyph}» se conservan, pero no se ven porque la letra cambió por debajo} other {Tus retoques de # letras se conservan, pero no se ven porque las letras cambiaron por debajo}} / {cause, select, redrawn {«{glyph}» se volvió a dibujar después de que la retocaras.} parameters {La estructura de «{glyph}» cambió después de que la retocaras. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de que la retocaras.}}
 
 - Translator, high: {knobs} is a noun in lower case with the raw option after it: «cambió con remate flat, serifa slab». {before} and {after} are two counts each («1 contornos y 12 tramos»): drop the segments and give «{count, plural, one {# contorno} other {# contornos}}», or say only that the structure changed.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message. Where it overlaps with entry L335, the sentence decided there prevails and this one gives the structure.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The engine does not know which parameter changed; it gives the ones that can cause it. Messages: `engine.check.retouch.asleep.title`, `engine.check.retouch.asleep.detail`.
 
 #### L713 · `engine:checks.ts:e4bac062` · Dibujos vacíos / Sin ningún contorno: {list}. No saldrán en la fuente. → Empty drawings / No contours at all: {glyphs, list}. They will not be in the font. / Dibujos vacíos / Sin ningún contorno: {glyphs, list}. No saldrán en la fuente.
 
@@ -3371,11 +3424,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L716 · `engine:checks.ts:27d910d9` · Letras sin piel: {length} / {list}: {join}. Salen como están dibujadas. → {count, plural, one {# letter without the skin} other {# letters without the skin}} / {glyphs, list}. They come out as they are drawn. Reason: {reasons, list}. / {count, plural, one {# letra sin piel} other {# letras sin piel}} / {glyphs, list}. Salen como están dibujadas. Motivo: {reasons, list}.
+#### L716 · `engine:checks.ts:27d910d9` · Letras sin piel: {length} / {list}: {join}. Salen como están dibujadas. → {count, plural, one {This skin doesn’t work on “{glyph}”: it is exported without the skin} other {This skin doesn’t work on # letters: they are exported without the skin}} / {glyphs, list, quoted}. They come out as they are drawn. Reason: {reasons, list}. / {count, plural, one {Esta piel no funciona en «{glyph}»: se exporta sin piel} other {Esta piel no funciona en # letras: se exportan sin piel}} / {glyphs, list, quoted}. Salen como están dibujadas. Motivo: {reasons, list}.
 
 - Translator, medium: {join} concatenates sentences written by each skin (edge.ts:45, espinas.ts:98, hueso.ts:17): they need codes.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it. Where it overlaps with entry L336, the sentence decided there prevails and this one gives the structure.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The reasons are those of L728 and L729, each a whole sentence. Messages: `engine.check.skin.undressed.title`, `engine.check.skin.undressed.detail`.
 
 #### L717 · `engine:checks.ts:77a721af` · Piel {label}: una fuente por peso / Dibuja cada peso a su manera, así que la fuente sale en {masters}, sin eje variable. Los pesos intermedios se ven aquí pero no salen en los archivos. → {skin} skin: one font per master / It draws each master in its own way, so there is one font per master ({masters, list}) and no variable font. The styles in between are shown here but are not in the files. / Piel {skin}: una fuente por máster / Dibuja cada máster a su manera, así que se exporta una fuente por máster ({masters, list}) y ninguna variable. Los estilos intermedios se ven aquí, pero no salen en los archivos.
 
@@ -3383,36 +3437,40 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L736 · `server:release.ts:e8be64ef` · Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) / … / Release bloqueado: el lienzo está vacío. Dibuja al menos una letra. → {count, plural, =0 {Cannot export: no letter is drawn. Draw at least one.} one {Cannot export: # letter is still undrawn ({glyphs, list}).} other {Cannot export: # letters are still undrawn ({glyphs, list}).}} / {count, plural, =0 {No se puede exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {No se puede exportar: falta # letra por dibujar ({glyphs, list}).} other {No se puede exportar: faltan # letras por dibujar ({glyphs, list}).}}
+#### L736 · `server:release.ts:e8be64ef` · Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) / … / Release bloqueado: el lienzo está vacío. Dibuja al menos una letra. → {count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}} / {count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}
 
 - Translator, high: «faltan 1 letras». The prefix «Release bloqueado:» is read by release.ts:205. See release.ts:205.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms. Where it overlaps with entry L340, the sentence decided there prevails and this one gives the structure.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The opening of L340. Messages: `export.blocked.lettersMissing.error`.
 
-#### L737 · `server:release.ts:aeb7aa31` · Release bloqueado: {0} el dibujo vacío: {empty}. Dibújalas o quita su dibujo. / esta letra tiene / estas letras tienen → {count, plural, one {Cannot export: this letter has an empty drawing: {glyphs, list}. Draw it or remove its drawing.} other {Cannot export: these letters have empty drawings: {glyphs, list}. Draw them or remove their drawings.}} / {count, plural, one {No se puede exportar: esta letra tiene el dibujo vacío: {glyphs, list}. Dibújala o quita su dibujo.} other {No se puede exportar: estas letras tienen el dibujo vacío: {glyphs, list}. Dibújalas o quita sus dibujos.}}
+#### L737 · `server:release.ts:aeb7aa31` · Release bloqueado: {0} el dibujo vacío: {empty}. Dibújalas o quita su dibujo. / esta letra tiene / estas letras tienen → {count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}} / {count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}
 
 - Translator, medium: The singular was made for the subject only: «esta letra tiene… Dibújalas».
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The opening of L340. Messages: `export.blocked.emptyDrawing.error`.
 
-#### L738 · `server:release.ts:e5f525a1` · Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters. / Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos. → Cannot export: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters. / Cannot export: the upright has a slanted master, so its files would be named like the italic’s. Set their slant to 0. / No se puede exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres. / No se puede exportar: la redonda tiene algún máster inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.
+#### L738 · `server:release.ts:e5f525a1` · Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters. / Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos. → You can’t export yet: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters. / You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0. / Todavía no puedes exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres. / Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0.
 
 - Translator, medium: «algún máster inclinado… Ponlos rectos»: singular, then plural.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The opening of L340. Messages: `export.blocked.italicUpright.error`, `export.blocked.uprightSlanted.error`.
 
-#### L739 · `server:release.ts:97c67ace` · Release bloqueado por la {0}: / cursiva / redonda → {half, select, italic {Cannot export because of the italic: {reason}} other {Cannot export because of the upright: {reason}}} / {half, select, italic {No se puede exportar por la cursiva: {reason}} other {No se puede exportar por la redonda: {reason}}}
+#### L739 · `server:release.ts:97c67ace` · Release bloqueado por la {0}: / cursiva / redonda → {half, select, italic {Both halves are exported together, and the italic is not ready. {reason}} other {Both halves are exported together, and the upright is not ready. {reason}}} / {half, select, italic {Las dos mitades se exportan juntas y la cursiva no está lista. {reason}} other {Las dos mitades se exportan juntas y la redonda no está lista. {reason}}}
 
 - Translator, high: `.replace('Release bloqueado:', …)` edits an error message by its Spanish text: change one letter of it, or translate it, and the mate’s error loses its explanation without a failing test. Throw { code, data, half }; {reason} is then a message of its own, chosen by code.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** {reason} already opens with “You can’t export yet”, so this message does not say it twice. Messages: `export.blocked.companion.error`.
 
-#### L752 · `server:release.ts:04675773` · Hamburgefonstiv — Diseño tipográfico / {esc} — specimen / v{esc} · {esc2} · {length} glyphs · rev {rev} / Font Lab (and 2 more) → {family}: specimen / Version {version} · {designer} · {count, plural, one {# glyph} other {# glyphs}} / {family}: espécimen / Versión {version} · {designer} · {count, plural, one {# glifo} other {# glifos}}
+#### L752 · `server:release.ts:04675773` · Hamburgefonstiv — Diseño tipográfico / {esc} — specimen / v{esc} · {esc2} · {length} glyphs · rev {rev} / Font Lab (and 2 more) → {family}: specimen / Version {version} · {designer} · {count, plural, one {# character} other {# characters}} / Hamburgefonstiv — Diseño tipográfico / {family}: espécimen / Versión {version} · {designer} · {count, plural, one {# carácter} other {# caracteres}} / Hamburgefonstiv — Diseño tipográfico
 
 - Translator, medium: The specimen page is declared lang="es" and mixes both languages in headings and in one paragraph (Spanish and English sentences run together, so hyphenation and speech are wrong for half of it). It is a file given to third parties: choose its language when exporting, by the typeface’s languages, and mark each sample text with its own lang.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the number, date or unit is written by hand; the locale prints it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
-
+- **Settled.** The code counts the characters of the font, not its glyphs. Messages: `export.specimen.title`, `export.specimen.summary`, `export.specimen.sample.line`.
 
 ## Lettering
 
@@ -3719,11 +3777,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: it sets a figure, not sharpness.
 - **Decision: amended**. Basis: ES.
 
-#### L300 · `group.lt.estilo.noise` · Ruido → Natural tremor. Hint: 0 = regular waves; 1 = irregular / Temblor natural. Ayuda: 0 = ondas regulares; 1 = irregulares
+#### L300 · `group.lt.estilo.noise` · Ruido → Natural tremor / 0 = regular waves; 1 = irregular / Temblor natural / 0 = ondas regulares; 1 = irregulares
 
 - Type designer (English), medium: Meaning unclear from the label. It sets the kind of tremor, not its amount; Noise promises amount.
 - **Answer.** Conceded: "noise" promises an amount and this is a kind.
 - **Decision: amended**. Basis: EN.
+- **Settled.** Natural tremor stands over the wording of the low-severity entries. Messages: `lettering.organic.tremor.label`, `lettering.organic.tremor.hint`.
 
 #### L301 · `group.lt.acabado.intensity` · Intensidad → By finish: Line density / Finish contrast / Shine / Black reflections / Según el acabado: Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros
 
@@ -3753,11 +3812,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the same button that can be undone on a typeface empties undo on a piece. The plan must keep an undo step. Until then the text says the loss. The translator’s placeholders and plural forms apply to this text.
 - **Decision: recorded for the plan**. Basis: lettering.ts:280 opened; DES and 1ST converge.
 
-#### L316 · `web:lib/criadero-lettering.ts:57e37f56` · La propuesta era para «{piece}», pero ahora está abierta otra pieza: no se ha creado. Vuelve a «{piece}» y guárdala otra vez. → Your typeface changed meanwhile, so nothing was applied. Here is a new set, made from how it is now. / Tu tipografía cambió mientras tanto y no se aplicó nada. Aquí tienes una camada nueva, hecha a partir de cómo está ahora.
+#### L316 · `web:lib/criadero-lettering.ts:57e37f56` · La propuesta era para «{piece}», pero ahora está abierta otra pieza: no se ha creado. Vuelve a «{piece}» y guárdala otra vez. → Your typeface changed meanwhile, so nothing was applied. Here is a new set, made from how it is now. / Your typeface changed meanwhile, so no proposal was created. Here is a new set, made from how it is now. / The proposal was for “{piece}”, but another piece is open now, so it was not created. Open “{piece}” and save it again. / Tu tipografía cambió mientras tanto y no se aplicó nada. Aquí tienes una camada nueva, hecha a partir de cómo está ahora. / Tu tipografía cambió mientras tanto y no se creó ninguna propuesta. Aquí tienes una camada nueva, hecha a partir de cómo está ahora. / La propuesta era para «{piece}», pero ahora hay otra pieza abierta, así que no se creó. Abre «{piece}» y guárdala otra vez.
 
 - First-time user, medium: A variant that could not be applied (8 texts; the verdict is for the pattern). The «what happened» is good. «La cría era para…», «mientras criabas: la camada se rehace» needs the animal vocabulary. «guárdalos» does not say where.
 - **Answer.** Conceded in part: the sentence loses the animal words; «camada» stays, because it is the name of the set.
 - **Decision: amended**. Basis: 1ST; P114.
+- **Settled.** The wording belonged to other rows of the same pattern. The row cited is about another piece being open; when the typeface changed, applying and proposing each have their own message. Messages: `breeding.apply.stale.error`, `breeding.propose.stale.error`, `breeding.propose.otherPiece.error`.
 
 #### L317 · `web:lib/criadero-lettering.ts:3d530343` · La pieza cambió después de aplicar «{label}»: deshazlo con ⌘Z en el lienzo. → Not undone: you made other changes afterwards. {shortcut} undoes those first, then “{action}”. / No se ha deshecho: después hiciste otros cambios. {shortcut} deshace primero esos y luego «{action}».
 
@@ -3766,11 +3826,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: ⌘Z will first undo other things, and that must be said. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: 1ST.
 
-#### L337 · `web:modes/Lettering.tsx:f4a030e6` · PNG y PDF necesitan el servidor → PNG and PDF need the lab to be connected. You can save an SVG. / Para guardar en PNG o PDF hace falta conexión con el laboratorio. Puedes guardar un SVG.
+#### L337 · `web:modes/Lettering.tsx:f4a030e6` · PNG y PDF necesitan el servidor → {canSaveSvg, select, yes {PNG and PDF need the lab to be connected. You can save an SVG.} other {PNG and PDF need the lab to be connected. Connect it and try again.}} / {canSaveSvg, select, yes {Para guardar en PNG o PDF hace falta conexión con el laboratorio. Puedes guardar un SVG.} other {Para guardar en PNG o PDF hace falta conexión con el laboratorio. Conéctalo e inténtalo de nuevo.}}
 
 - First-time user, medium: Exporting a piece (4 texts; the verdict is for the pattern). «PNG y PDF necesitan el servidor», «Fuente aún no cargada», «local». I press PDF and am told about a server.
 - **Answer.** Conceded: a button that cannot work must say so before the click, and offer what does.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** With Silver and Chrome the SVG also needs the lab. Messages: `lettering.export.offline.error`.
 
 #### L364 · `web:components/LetteringInspector.tsx:29ce2309~1` · Caja → Letter case / Mayúsculas y minúsculas
 
@@ -3810,11 +3871,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a typeface tells who changed it and a piece does not. The plan must bring both to the same behavior.
 - **Decision: recorded for the plan**. Basis: DES.
 
-#### L467 · `web:components/Encargos.tsx:76d1304d` · Lo piden: {pieces}. {0} / Clic: descartar / Descartado. Clic: volver a pedir → {status, select, asked {Used in {pieces, list}. Click to dismiss it.} other {Used in {pieces, list}. Dismissed; click to ask for it again.}} / {status, select, asked {En {pieces, list}. Haz clic para quitarla de la lista.} other {En {pieces, list}. Está descartada; haz clic para volver a pedirla.}}
+#### L467 · `web:components/Encargos.tsx:76d1304d` · Lo piden: {pieces}. {0} / Clic: descartar / Descartado. Clic: volver a pedir → {status, select, asked {Used in {pieces, list, quoted}. Click to dismiss it.} other {Used in {pieces, list, quoted}. Dismissed; click to ask for it again.}} / {status, select, asked {En {pieces, list, quoted}. Haz clic para descartarla.} other {En {pieces, list, quoted}. Está descartada; haz clic para volver a pedirla.}}
 
 - Translator, medium: «Lo piden» agrees with a character, «Descartado» with the order: the gender follows a noun that is not in the string. P153 calls them «Letras por dibujar», feminine: all of these change.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message. The names in it follow P153.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** A dismissed letter stays in the list, so «quitarla de la lista» was false. Messages: `lettering.lettersToDraw.letter.description`.
 
 #### L468 · `web:components/FitnessPanel.tsx:6e2456b9` · Crea un proyecto nuevo con estas letras. La pieza no cambia.{0} / Release queda bloqueado hasta dibujar las {owed} que faltan. → Creates a new typeface from these letters. The piece does not change. {count, plural, =0 {} one {You cannot export it until you draw the missing letter.} other {You cannot export it until you draw the # missing letters.}} / Crea una tipografía nueva con estas letras. La pieza no cambia. {count, plural, =0 {} one {No podrás exportarla hasta dibujar la letra que falta.} other {No podrás exportarla hasta dibujar las # letras que faltan.}}
 
@@ -3894,17 +3956,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: it is one sentence and is kept as one. Where it overlaps with entry L316, the sentence decided there prevails and this one gives the structure.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L577 · `web:lib/lettering.ts:ae9ef189` · Deshacer: {label} / Rehacer: {label} → Undo: {action} / Redo: {action} / Deshacer: {action} / Rehacer: {action}
+#### L577 · `web:lib/lettering.ts:ae9ef189` · Deshacer: {label} / Rehacer: {label} → Undid: {action} / Redid: {action} / Se deshizo: {action} / Se rehízo: {action}
 
 - Translator, medium: Written twice (store.ts, lettering.ts), and saved: a history line that reads «Deshacer: Restablecer Ancho». Save { op: 'undo', of: &lt;code&gt; }.
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it; the same message is written in several places; it becomes one key for each role.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** One answer with L788: a line of the history tells what happened. “Undo” is only the button. Messages: `history.undone`, `history.redone`.
 
-#### L578 · `web:lib/lettering.ts:a1bb01cc` · el servidor tardó demasiado / no hay conexión con el servidor / el servidor falló ({o}) / el servidor lo rechazó ({o}): {errText} (and 6 more) → {cause, select, timeout {The lab took too long.} network {There is no connection to the lab.} server {The lab failed ({status}).} other {The lab refused it ({status}).}} / Could not save. Trying again… / {attempts, plural, one {Could not save.} other {Could not save after # attempts.}} Your changes are still not saved: press Save to try again. / Could not load the lettering. / Could not open the typeface. / Could not open “{piece}”. / {cause, select, timeout {El laboratorio tardó demasiado.} network {No hay conexión con el laboratorio.} server {El laboratorio falló ({status}).} other {El laboratorio lo rechazó ({status}).}} / No se pudo guardar. Reintentando… / {attempts, plural, one {No se pudo guardar.} other {No se pudo guardar tras # intentos.}} Los cambios siguen sin guardar: pulsa Guardar para reintentar. / No se pudo cargar el lettering. / No se pudo abrir la tipografía. / No se pudo abrir «{piece}».
+#### L578 · `web:lib/lettering.ts:a1bb01cc` · el servidor tardó demasiado / no hay conexión con el servidor / el servidor falló ({o}) / el servidor lo rechazó ({o}): {errText} (and 6 more) → {cause, select, timeout {The lab took too long.} network {There is no connection to the lab.} server {Something failed in the lab.} other {The lab refused it.}} / Couldn’t save the piece. {reason} Trying again… Your changes exist only in this window: don’t close or reload it. / {attempts, plural, one {Couldn’t save the piece.} other {Couldn’t save the piece after # attempts.}} {reason} Your changes exist only in this window: don’t close or reload it. Press “Save” to try again. / Couldn’t load the lettering. {reason} / Couldn’t open the typeface. {reason} / Couldn’t open “{piece}”. {reason} / {cause, select, timeout {El laboratorio tardó demasiado.} network {No hay conexión con el laboratorio.} server {Algo falló en el laboratorio.} other {El laboratorio lo rechazó.}} / No se pudo guardar la pieza. {reason} Reintentando… Tus cambios solo están en esta ventana: no la cierres ni la recargues. / {attempts, plural, one {No se pudo guardar la pieza.} other {No se pudo guardar la pieza tras # intentos.}} {reason} Tus cambios solo están en esta ventana: no la cierres ni la recargues. Pulsa «Guardar» para reintentar. / No se pudo cargar el lettering. {reason} / No se pudo abrir la tipografía. {reason} / No se pudo abrir «{piece}». {reason}
 
 - Translator, high: A lowercase clause is spliced after a colon in five sentences; «lo rechazó» has a pronoun with no antecedent once spliced into «No se pudo abrir el proyecto». Two sentences side by side, what failed and why, need no agreement.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms. Where it overlaps with entry L412, the sentence decided there prevails and this one gives the structure.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** No status codes in an error: they go in the detail. Messages: `app.error.cause`, `lettering.save.retrying.error`, `lettering.save.failed.error`, `lettering.loadFailed.error`, `projects.openFailed.toast`, `lettering.openFailed.error`.
 
 #### L579 · `web:lib/lettering.ts:86f905e6` · {String} propone lettering: {String2} / Un agente → {hasAuthor, select, yes {{author} proposes a lettering change: {title}} other {An agent proposes a lettering change: {title}}} / {hasAuthor, select, yes {{author} propone un cambio en el lettering: {title}} other {Un agente propone un cambio en el lettering: {title}}}
 
@@ -3912,11 +3976,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L626 · `web:modes/Lettering.tsx:c9342d13` · Componer con {family} → New piece with {family} / Nueva pieza con {family}
+#### L626 · `web:modes/Lettering.tsx:c9342d13` · Componer con {family} → New piece with “{family}” / Nueva pieza con «{family}»
 
 - Translator, medium: «Componer» (P139); in Spanish it is also «to typeset».
 - **Answer.** Conceded: «componer» is typesetting. The wording is that of the other button for the same act.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** A family named in a sentence goes in quotation marks. Messages: `lettering.new.fromTypeface.title`.
 
 #### L627 · `web:modes/Lettering.tsx:da3b47e9` · Acabado {label} → Finish: {finish} / Acabado: {finish}
 
@@ -3924,11 +3989,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L628 · `web:modes/Lettering.tsx:1ddf8c10` · {finishLabel} (navegador) / {finishLabel}: error → Live preview of the {finish} finish / Could not render the {finish} finish / Vista en vivo del acabado {finish} / No se pudo dibujar el acabado {finish}
+#### L628 · `web:modes/Lettering.tsx:1ddf8c10` · {finishLabel} (navegador) / {finishLabel}: error → {state, select, ready {Final image ready} drawing {Drawing the final image…} live {Live preview of the {finish} finish} other {Couldn’t draw the final image}} / {state, select, ready {Imagen final lista} drawing {Dibujando la imagen final…} live {Vista en vivo del acabado {finish}} other {No se pudo dibujar la imagen final}}
 
 - Translator, medium: «Plata (navegador)» states a place for a state.
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** One message for the four states of the final image, as in names.md. Messages: `lettering.finalImage.status`.
 
 #### L629 · `web:modes/Lettering.tsx:306d02e3` · {char} · letra {0} (arrastra para mover, R para otra semilla) → {char}, letter {position}. Drag it to move it; &lt;kbd&gt;R&lt;/kbd&gt; shuffles it. / {char}, letra {position}. Arrástrala para moverla; &lt;kbd&gt;R&lt;/kbd&gt; la cambia al azar.
 
@@ -3954,11 +4020,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L633 · `web:modes/Lettering.tsx:4f410372` · Sin dibujo todavía: / · No aparecen en la pieza ni al exportarla. → {count, plural, one {This letter has no drawing: {letters, list}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list}. They are not in the piece or in its export.}} / {count, plural, one {Esta letra no tiene dibujo: {letters, list}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list}. No aparecen en la pieza ni al exportarla.}}
+#### L633 · `web:modes/Lettering.tsx:4f410372` · Sin dibujo todavía: / · No aparecen en la pieza ni al exportarla. → {count, plural, one {This letter has no drawing: {letters, list, quoted}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list, quoted}. They are not in the piece or in its export.}} / {count, plural, one {Esta letra no tiene dibujo: {letters, list, quoted}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list, quoted}. No aparecen en la pieza ni al exportarla.}}
 
 - Translator, medium: The verb «aparecen» has its subject between the two rows, and is plural for one letter.
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** Each letter in quotation marks. Messages: `lettering.undrawnLetters.status`.
 
 #### L685 · `lettering:breed-liquid.ts:3f7c6e4e` · Mandos: {moved}. / sin cambios → {hasChanges, select, yes {Parameters: {changes, list}.} other {The parameters do not change.}} / {hasChanges, select, yes {Parámetros: {changes, list}.} other {Los parámetros no cambian.}}
 
@@ -4013,12 +4080,14 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium: Noun phrases joined with « ; » in checks.ts:310. «cruces» is also crosses.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the plural is made by hand; the message carries its plural forms; the same message is written in several places; it becomes one key for each role.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** Whole sentences, listed as reasons in L716. Messages: `engine.draw.undressed.segments.reason`, `engine.draw.undressed.crossings.reason`, `engine.draw.undressed.spikes.reason`.
 
-#### L729 · `lettering:skins/hueso.ts:0b8c5811` · en {heavy} casi cierra los blancos de a, e y g / y / Con estas letras, {why}. / , y → {problem, select, heavy {In {masters, list} it nearly closes the counters of a, e and g.} other {It does not suit these letters: {reasons, list}.}} / {problem, select, heavy {En {masters, list} casi cierra las contraformas de a, e y g.} other {Con estas letras no queda bien: {reasons, list}.}}
+#### L729 · `lettering:skins/hueso.ts:0b8c5811` · en {heavy} casi cierra los blancos de a, e y g / y / Con estas letras, {why}. / , y → {problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}} / {problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}
 
 - Translator, medium: Joined with «, y » between whole clauses and « y » between names, neither of which becomes «e» («Light y Italic»). Each reason must be a sentence with a code.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** There are three cases: it can also happen both ways at once. Messages: `parameters.skin.bone.caution`.
 
 #### L730 · `lettering:species/fitness.ts:8dd7a633` · Sin tinta al aislarlas: {empty} / El ojo se cierra a {TEXT_PX} px: {blind} / Un trazo tan fino que a {TEXT_PX} px se pierde: {thin}. Bien para titulares. / Cada letra se sostiene sola y sus ojos siguen abiertos a {TEXT_PX} px. → No ink on their own: {letters, list} / The counter closes up at {size} px: {letters, list} / A stroke so thin that it is lost at {size} px: {letters, list}. Fine for headlines. / Every letter stands on its own and its counters stay open at {size} px. / Sin tinta por separado: {letters, list} / La contraforma se cierra a {size} px: {letters, list} / Un trazo tan fino que se pierde a {size} px: {letters, list}. Vale para titulares. / Cada letra se sostiene sola y sus contraformas siguen abiertas a {size} px.
 
@@ -4056,11 +4125,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L766 · `server:lettering/encargos.ts:a511543b` · unknown letters "{id}" / pedido / dibujado → {status, select, asked {To draw} other {Drawn}} / {status, select, asked {Por dibujar} other {Dibujada}}
+#### L766 · `server:lettering/encargos.ts:a511543b` · unknown letters "{id}" / pedido / dibujado → {status, select, asked {To draw} discarded {Dismissed} other {Drawn}} / “{id}” is not a source of letters. Use liquid, organic or font-'&lt;'project id&gt;. / {status, select, asked {Por dibujar} discarded {Descartada} other {Dibujada}} / «{id}» no es un origen de letras. Usa liquid, organic o font-'&lt;'id del proyecto&gt;.
 
 - Translator, medium: «pedido» and «dibujado» are Spanish ids in the data and in the tool’s contract (list_commissions): they stay on disk; print a label.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The status descartado would have been read as “Drawn”. Messages: `lettering.commission.status.label`, `server.error.lettersUnknown`.
 
 #### L767 · `server:lettering/store.ts:c8a14135` · invalid composition name "{name}" / invalid project id "{base}" / composition "{name}" does not exist yet: patch.text is required to create it / index {index} is past the end of "{text}" (and 1 more) → “{name}” will not work as a name. / «{name}» no vale como nombre.
 
@@ -4079,12 +4149,14 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium: {status} is an id used as an English participle; in Spanish it would read «ya accepted».
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it; the same message is written in several places; it becomes one key for each role.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** One answer with L303. Messages: `proposals.alreadyResolved.error`.
 
-#### L780 · `lettering:compose.ts:b52cc13b` · composition too complex ({points} points, max {MAX_POINTS}): lower grow or web, or shorten the text / liquid lettering too complex ({points} points, max {MAX_LIQUID_POINTS}): shorten the text → The piece is too complex ({points, number} points; the maximum is {max, number}). Lower the growth or shorten the text. / La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Baja el crecimiento o acorta el texto.
+#### L780 · `lettering:compose.ts:b52cc13b` · composition too complex ({points} points, max {MAX_POINTS}): lower grow or web, or shorten the text / liquid lettering too complex ({points} points, max {MAX_LIQUID_POINTS}): shorten the text → The piece is too complex ({points, number} points; the maximum is {max, number}). Lower the growth or shorten the text. / The piece is too complex ({points, number} points; the maximum is {max, number}). Shorten the text. / La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Baja el crecimiento o acorta el texto. / La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Acorta el texto.
 
 - Translator, medium: English shown on the stage; two wordings. Note: «puntos» here are computed points, not «nodos».
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; the same message is written in several places; it becomes one key for each role.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** Liquid letters have no growth to lower. Messages: `lettering.tooComplex.growth.error`, `lettering.tooComplex.liquid.error`.
 
 #### L781 · `lettering:schema.ts:34a03c1f` · at most {text} characters → The text can have at most {max, number} characters. / El texto admite {max, number} caracteres como máximo.
 
@@ -4092,12 +4164,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L787 · `lettering:starts.ts:83d99590` · propio / texto / titular → {use, select, own {From scratch} text {For text} display {For display} other {Experimental}} / {use, select, own {Desde cero} text {Para texto} display {Para titulares} other {Experimentales}}
+#### L787 · `lettering:starts.ts:83d99590` · propio / texto / titular → {use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}} / {use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}
 
 - Translator, medium: Spanish ids («texto», «titular», «propio») that group the gallery: keep them as data or rename once, and label them. They reach agents raw in list_starts.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
-
+- **Settled.** The keys are the ids that the code uses: propio, texto, titular (B049). Messages: `starts.use.label`.
 
 ## Proposals and agents
 
@@ -4203,11 +4275,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the text that explains proposals uses three words that need explaining.
 - **Decision: amended**. Basis: 1ST.
 
-#### L347 · `web:components/AgentPanel.tsx:88541077` · Copiar → Propose / Apply without asking / Start / Clear this list / Proponer / Aplicar sin preguntar / Empezar / Borrar esta lista
+#### L347 · `web:components/AgentPanel.tsx:88541077` · Copiar → Propose / Apply without asking / Start / Clear activity / Proponer / Aplicar sin preguntar / Empezar / Vaciar la actividad
 
 - First-time user, medium: Running the assistant (6 buttons). «Autónomo» hides that it changes my typeface without asking. «Lanzar» throws something. «Limpiar» clears what?
 - **Answer.** Conceded, with the pair decided in P164.
 - **Decision: amended**. Basis: 1ST; P164.
+- **Settled.** “Clear activity” / «Vaciar la actividad», as in names.md: it names what is emptied. Messages: `agent.applyMode.propose.label`, `agent.applyMode.auto.label`, `agent.run.action`, `agent.activity.clear.action`.
 
 #### L356 · `command.ask` · Pedir a un agente: «{texto}» → No matching command. Ask an agent: “{text}”… / Ningún comando coincide. Pedir a un agente: «{text}»…
 
@@ -4269,11 +4342,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L438 · `web:components/AgentPanel.tsx:6e210e85` · Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {id}, mira el specimen y propón más contraste en Bold». → Its proposals arrive here. Ask, for example: “Use project {projectId}, look at the specimen and propose more contrast in Bold.” / Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {projectId}, mira la muestra y propón más contraste en Bold».
+#### L438 · `web:components/AgentPanel.tsx:6e210e85` · Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {id}, mira el specimen y propón más contraste en Bold». → Its proposals arrive here. Ask, for example: “Use project {projectId}, look at the specimen and propose more contrast in Bold.” / Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {projectId}, mira el espécimen y propón más contraste en Bold».
 
 - Translator, medium: «Sus» has no owner once the sentence is read alone («your agent’s» or “their”?): note for the translator. “Bold” is a stored master name and stays. English puts the full stop inside the quotes, so the quotes must live in the message.
 - **Answer.** Conceded: the sentence is cut by the markup; it becomes one message with named elements.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** «espécimen», the term of the glossary for that image. Messages: `agent.setup.mcp.example`.
 
 #### L439 · `web:components/AgentPanel.tsx:5186867a` · Agentes y propuestas ({MOD}J) → Agents and proposals ({mod}J) / Agentes y propuestas ({mod}J)
 
@@ -4353,11 +4427,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L599 · `web:lib/proposals.ts:fb29d042` · brief.{k} → {field, select, use {Uses} intent {Intended use} keywords {Keywords} languages {Languages} other {Brief}} / {field, select, use {Usos} intent {Uso previsto} keywords {Palabras clave} languages {Idiomas} other {Brief}}
+#### L599 · `web:lib/proposals.ts:fb29d042` · brief.{k} → {field, select, purpose {What the typeface is for} intent {Intended use} useCases {Uses} personality {Keywords} languages {Languages} references {References} constraints {Constraints} other {Brief}} / {field, select, purpose {Para qué es la tipografía} intent {Uso previsto} useCases {Usos} personality {Palabras clave} languages {Idiomas} references {Referencias} constraints {Restricciones} other {Brief}}
 
 - Translator, medium: Prints a path of the document, «brief.intent». Same for c.key of meta («licenseUrl»), which has no inventory row.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The cases are the real fields of the brief, all of them. Messages: `proposals.change.brief.label`.
 
 #### L600 · `web:lib/proposals.ts:2d1b0054` · letra conservada / letras conservadas → {count, plural, one {# letter kept} other {# letters kept}} / {count, plural, one {# letra conservada} other {# letras conservadas}}
 
@@ -4365,18 +4440,20 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L754 · `server:agent.ts:5f6dfb60` · {name} API {status}: {String} / {name} API returned no message / Anthropic API {status}: {message} → {provider} did not answer properly ({status}). / {provider} no respondió bien ({status}).
+#### L754 · `server:agent.ts:5f6dfb60` · {name} API {status}: {String} / {name} API returned no message / Anthropic API {status}: {message} → {provider} did not answer properly. / {provider} no respondió bien.
 
 - Translator, medium: {message} is the provider’s own English and is shown in the run panel: keep it as a detail with lang="en".
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The code has no status at hand for every failure, and an error carries no codes: the number goes in the detail. Messages: `agent.provider.badAnswer.error`.
 
-#### L755 · `server:agent.ts:19cb3463` · Tool {name} is not available to the {role} role. → Tool {tool} is not available to the {role} role.
+#### L755 · `server:agent.ts:19cb3463` · Tool {name} is not available to the {role} role. → Tool {tool} is not available to the {role} role. / La herramienta {tool} no está disponible para el rol {role}.
 
 - Wording: Text for agents, English only.
 - Translator, medium: Agent-only by nature; if the run panel prints it, use the role’s label.
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish was missing. Messages: `server.error.toolNotForRole`.
 
 #### L756 · `server:agent.ts:196460b9` · The model declined ({category}). / policy → The model declined ({category}). / El modelo se negó a responder ({category}).
 
@@ -4396,12 +4473,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L759 · `server:agent.ts:c539ba9d` · agent run "{id}" not found / starting point "{req}" / trash entry "{entry}" / master "{id}" (and 7 more) → {what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}} / {what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}
+#### L759 · `server:agent.ts:c539ba9d` · agent run "{id}" not found / starting point "{req}" / trash entry "{entry}" / master "{id}" (and 7 more) → {what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}} / {what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}
 
 - Translator, high: `${what} not found` with a noun and an id passed from ten places. English does not notice; Spanish must choose «encontrado / encontrada», German the article. The interface shows it raw. Throw { code: 'not-found', kind, id }.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
-
+- **Settled.** “Project” stays: the text answers a call that sends a project id. A case for files was missing. Messages: `server.error.notFound`.
 
 ## New typeface, italic and trash
 
@@ -4524,17 +4601,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a refusal must offer something, and the internal noun is not shown (P070).
 - **Decision: amended**. Basis: 1ST; P070, P173.
 
-#### L327 · `web:components/Italic.tsx:5c1372e8` · Hay cambios sin guardar en esta tipografía. Resuélvelos y vuelve a intentarlo. → This typeface has unsaved changes. Save them first, then create the italic. / Esta tipografía tiene cambios sin guardar. Guárdalos primero y luego crea la cursiva.
+#### L327 · `web:components/Italic.tsx:5c1372e8` · Hay cambios sin guardar en esta tipografía. Resuélvelos y vuelve a intentarlo. → {action, select, create {The latest changes to this typeface could not be saved, so the italic was not created. Save them, then try again.} pair {The latest changes to this typeface could not be saved, so the two were not paired. Save them, then try again.} other {The latest changes to this typeface could not be saved, so nothing was restored. Save them, then try again.}} / {action, select, create {No se pudo guardar lo último de esta tipografía, así que la cursiva no se creó. Guárdalo y vuelve a intentarlo.} pair {No se pudo guardar lo último de esta tipografía, así que no se emparejaron. Guárdalo y vuelve a intentarlo.} other {No se pudo guardar lo último de esta tipografía, así que no se restauró nada. Guárdalo y vuelve a intentarlo.}}
 
 - First-time user, medium: Unsaved changes before the italic (1 texts; the verdict is for the pattern). «Hay cambios sin guardar en esta tipografía. Resuélvelos y vuelve a intentarlo.» Solve how? Save them or throw them away?
 - **Answer.** Conceded: «resuélvelos» does not say how.
 - **Decision: amended**. Basis: 1ST.
+- **Settled.** It appears after a failed save, for three actions, so “save them first” was not true and each action is named. Messages: `projects.italic.unsaved.error`.
 
-#### L344 · `web:components/Complete.tsx:f757793e` · Quitar todas → Select all / Select none / Marcar todas / Desmarcar todas
+#### L344 · `web:components/Complete.tsx:f757793e` · Quitar todas → Select all / Select none / Elegir todas / No elegir ninguna
 
 - First-time user, medium: Fill in the alphabet (4 buttons). «Quitar todas» beside a grid of letters looks like «delete all letters»; it only unticks them.
 - **Answer.** Conceded: beside a grid of letters, «Quitar todas» reads as deleting them.
 - **Decision: amended**. Basis: 1ST; P099.
+- **Settled.** The words of names.md, in use for the same control: the letters are chosen, not marked. Messages: `glyphs.complete.selectAll.button`, `glyphs.complete.selectNone.button`.
 
 #### L349 · `web:components/Trash.tsx:5a6b0f3f` · No se pudo comprobar si otras piezas usan sus letras. → We couldn't check whether any piece uses these letters. If one does, it will lose them. / No hemos podido comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas.
 
@@ -4569,12 +4648,13 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the consequence for the half that stays is not said, and one action deserves one message.
 - **Decision: amended**. Basis: DES.
 
-#### L406 · `web:components/Trash.tsx:50aab517, web:components/Trash.tsx:ffa177d2` · No se pudo eliminar «{titleOf}» / No se pudo eliminar → No answer from the lab, so we can't tell whether “{family}” was moved. Look in the Trash before you try again. / El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mírala antes de volver a intentarlo.
+#### L406 · `web:components/Trash.tsx:50aab517, web:components/Trash.tsx:ffa177d2` · No se pudo eliminar «{titleOf}» / No se pudo eliminar → {cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was moved. Look in the Trash before you try again.} other {Couldn’t move “{family}” to the Trash. {reason}}} / {cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was deleted. Look in the Trash before you try again.} other {“{family}” is still in the Trash: it couldn’t be deleted. {reason}}} / {cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mírala antes de volver a intentarlo.} other {No se pudo mover «{family}» a la papelera. {reason}}} / {cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» se eliminó. Mira la papelera antes de volver a intentarlo.} other {«{family}» sigue en la papelera: no se pudo eliminar. {reason}}}
 
 - Destructive actions, high: Failure message of delete: «No se pudo eliminar: Failed to fetch». When the reply is lost after the server has moved the folder, the text says it could not delete while the typeface is already in the trash; the dialog stays open offering Eliminar again, and a toast behind it says that it «se eliminó desde otra ventana». Three statements, two false. The reason is also raw browser English.
 - Translator, medium (on `web:components/Trash.tsx:50aab517`): Today `No se pudo eliminar «{titleOf}»`: pieces are joined in the order of Spanish.
 - **Answer.** Conceded: when the answer is lost, the lab cannot claim that nothing happened. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: DES reproduced it.
+- **Settled.** The wording fitted only the move without an answer. Moving and deleting each have their message, with the cause. Messages: `trash.moveFailed.error`, `trash.eraseFailed.error`.
 
 #### L407 · `web:components/Trash.tsx:0daec73b, web:components/Trash.tsx:24de869e, web:components/Trash.tsx:c2623866, web:components/Trash.tsx:8fb25386` · se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer. / Eliminar «{titleOf}» para siempre… / Eliminar para siempre… / Eliminar para siempre → Delete “{family}” forever? Its history, proposals and pieces are deleted from this computer. This can't be undone. / ¿Eliminar «{family}» para siempre? Se borran de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.
 
@@ -4655,11 +4735,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the same message is written in several places; it becomes one key for each role.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L461 · `web:components/Complete.tsx:9c9200fc` · {count} de partes · {count2} de perillas{0}.{1} / · {0} ya están en la fuente y solo se ajustan / También ajusta las perillas de la familia a tus letras. → {parts} built from parts, {fromParameters} built from the parameters. {existing, plural, =0 {} one {# is already in the typeface and is only adjusted.} other {# are already in the typeface and are only adjusted.}} {movesParameters, select, yes {It also fits the family’s parameters to your letters.} other {}} / {parts} hechas de partes, {fromParameters} hechas con los parámetros. {existing, plural, =0 {} one {# ya está en la tipografía y solo se ajusta.} other {# ya están en la tipografía y solo se ajustan.}} {movesParameters, select, yes {También ajusta los parámetros de la familia a tus letras.} other {}}
+#### L461 · `web:components/Complete.tsx:9c9200fc` · {count} de partes · {count2} de perillas{0}.{1} / · {0} ya están en la fuente y solo se ajustan / También ajusta las perillas de la familia a tus letras. → {parts, plural, one {# letter built from parts} other {# letters built from parts}}, {fromParameters, plural, one {# built from the parameters} other {# built from the parameters}}.{existing, plural, =0 {} one { # is already in the typeface and is only adjusted.} other { # are already in the typeface and are only adjusted.}}{movesParameters, select, yes { It also fits the family’s parameters to your letters.} other {}} / {parts, plural, one {# letra hecha con partes} other {# letras hechas con partes}}, {fromParameters, plural, one {# hecha con los parámetros} other {# hechas con los parámetros}}.{existing, plural, =0 {} one { # ya está en la tipografía y solo se ajusta.} other { # ya están en la tipografía y solo se ajustan.}}{movesParameters, select, yes { También ajusta los parámetros de la familia a tus letras.} other {}}
 
 - Translator, high: «{n} de partes» does not say what is counted; with 1, «1 ya están». Better as three keys, each a whole sentence.
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish did not agree with a count of 1. Messages: `glyphs.complete.summary`.
 
 #### L462 · `web:components/Complete.tsx:a37d7932` · Añadir {letters} → Add {count, plural, one {# letter} other {# letters}} / Añadir {count, plural, one {# letra} other {# letras}}
 
@@ -4746,17 +4827,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case. Where it overlaps with entry L405, the sentence decided there prevails and this one gives the structure.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L547 · `web:components/Trash.tsx:c1360712` · Eliminar «{named}» → Move to Trash (accessible name: Move “{family}” to Trash) / Mover a la papelera (nombre accesible: Mover «{family}» a la papelera)
+#### L547 · `web:components/Trash.tsx:c1360712` · Eliminar «{named}» → {both, select, yes {Move “{family}”, upright and italic, to Trash} other {Move “{family}” to Trash}} / {both, select, yes {Mover «{family}», redonda y cursiva, a la papelera} other {Mover «{family}» a la papelera}}
 
 - Translator, medium: A button that carries «{family}, redonda y cursiva» grows without limit: the name is already in the text above.
 - **Answer.** Refused in part: the name of what is moved must stay in reach. The button is short on screen and carries the family in its accessible name, as P174 decides.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The button names the typeface, in view and in its accessible name, as in names.md. Messages: `trash.move.confirm.label`.
 
-#### L548 · `web:components/Trash.tsx:82eb17e2` · Eliminar «{titleOf}» para siempre / Eliminar las {length} para siempre → {count, plural, one {Delete forever} other {Delete all # forever}} / {count, plural, one {Eliminar para siempre} other {Eliminar las # para siempre}}
+#### L548 · `web:components/Trash.tsx:82eb17e2` · Eliminar «{titleOf}» para siempre / Eliminar las {length} para siempre → {count, plural, one {Delete “{family}” forever} other {Delete all # forever}} / {count, plural, one {Eliminar «{family}» para siempre} other {Eliminar las # para siempre}}
 
 - Translator, medium: The article «las» stands for a noun that is not in the button.
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case. Where it overlaps with entry L408, the sentence decided there prevails and this one gives the structure.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The button names the typeface, as in names.md. Messages: `trash.erase.confirm.label`.
 
 #### L549 · `web:components/Trash.tsx:8fb25386` · Eliminar para siempre / Vaciar papelera → {count, plural, one {Delete forever} other {Empty Trash}} / {count, plural, one {Eliminar para siempre} other {Vaciar papelera}}
 
@@ -5556,7 +5639,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 
 ### Labels, messages and behavior
 
-#### L303 · `server:patch.ts:063510af` · unknown master "{id}" (have: {masters}) → This proposal was already accepted or rejected. / This proposal no longer fits: your typeface has changed since. Reject it or ask for another. / Couldn't accept the proposal. Your typeface has not changed. / Esta propuesta ya se aceptó o se rechazó. / Esta propuesta ya no encaja: tu tipografía ha cambiado desde entonces. Recházala o pide otra. / No se pudo aceptar la propuesta. Tu tipografía no ha cambiado.
+#### L303 · `server:patch.ts:063510af` · unknown master "{id}" (have: {masters}) → {status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}} / This proposal no longer fits: your typeface has changed since. Reject it or ask for another. / Couldn’t accept the proposal. {reason} / {status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}} / Esta propuesta ya no encaja: tu tipografía ha cambiado desde entonces. Recházala o pide otra. / No se pudo aceptar la propuesta. {reason}
 
 - Also: `server:store.ts:44cc6d24`, `web:lib/actions.ts:9e7fd798`
 - First-time user, high: Refusals while accepting a proposal, in English (12 texts; the verdict is for the pattern). «No se pudo aceptar: proposal already accepted»: half Spanish, half program. actions.ts:106 and :118 paste the server's message into the toast, and Trash.tsx does the same for everything except a 409. I do not know whether my typeface changed. First hour: my first «Aceptar» that fails teaches me not to trust the button, and I accept again or redo the change by hand.
@@ -5565,6 +5648,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, medium (on `server:store.ts:44cc6d24`): {message} is English from another file, spliced at the end of a Spanish sentence, and goes to people and agents: code + data.
 - **Answer.** Conceded: the server's sentence is pasted into the message as it comes. The plan must send a code and data, and the interface say its own sentence. The translator’s placeholders and plural forms apply to this text.
 - **Decision: recorded for the plan**. Basis: actions.ts opened; 1ST, DES and TR converge.
+- **Settled.** One answer with L769: the reason is said when the code knows it (accepted or rejected, or no longer fits), and the message around it takes that reason. Messages: `proposals.alreadyResolved.error`, `server.error.proposal.outdated`, `proposals.acceptFailed.toast`.
 
 #### L306 · `server:config.ts:f71444a8` · No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatible server. Everything else works without a key, and any MCP harness can drive the lab. → No agent is connected. The lab works without one. How to connect it / No hay ningún agente conectado. El laboratorio funciona sin él. Cómo conectarlo
 
@@ -5586,7 +5670,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: «ojo» and internal names leave.
 - **Decision: amended**. Basis: 1ST; term counter.
 
-#### L342 · `web:lib/persistence.ts:df3eb6e5, web:lib/persistence.ts:bc1584ef, web:lib/persistence.ts:57673eec` · Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester. / Sin guardar, {hour} / Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador. → Some changes were never saved ({when}). They are among this browser's snapshots, which keep only the last 20. Recover them / Hay cambios que no llegaron a guardarse ({when}). Están entre las instantáneas de este navegador, que solo guarda las 20 últimas. Recuperarlos
+#### L342 · `web:lib/persistence.ts:df3eb6e5, web:lib/persistence.ts:bc1584ef, web:lib/persistence.ts:57673eec` · Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester. / Sin guardar, {hour} / Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador. → Some changes were never saved ({when, dateTime}). They are among this browser’s snapshots, which keep only the last 20. / Recover them / Hay cambios que no llegaron a guardarse ({when, dateTime}). Están entre las instantáneas de este navegador, que solo guarda las 20 últimas. / Recuperarlos
 
 - Also: `web:lib/persistence.ts:df3eb6e5`
 - Destructive actions, medium: «Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester.» is true today, not for long: only 20 snapshots are kept per typeface and the oldest is dropped without a word, recovered work included. They also live in this browser only.
@@ -5594,6 +5678,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Translator, high (on `web:lib/persistence.ts:df3eb6e5`): After twelve hours the variable becomes «24 dic, 14:32» and the sentence reads «Hay cambios de las 24 dic, 14:32»; at one o’clock it reads «de las 01:05» for «de la 01:05». The article depends on the value: bracket it.
 - **Answer.** Conceded: snapshots are capped at 20 and drop the oldest, so recovered work can vanish. The plan must keep recovered work apart and offer it. The translator’s placeholders and plural forms apply to this text.
 - **Decision: recorded for the plan**. Basis: store.ts:313 and copies.ts opened.
+- **Settled.** “Recover them” / «Recuperarlos» stays: the glossary replaces that verb only for the Trash, and here nothing was deleted, it was never saved. Messages: `tester.snapshot.unsavedFound.toast`, `tester.snapshot.unsavedFound.action`.
 
 #### L343 · `web:lib/api.ts:3d6ec53a` · Compilación falló ({status}) → Couldn't compile the font. Your typeface has not changed. Try again. / No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo.
 
@@ -5631,11 +5716,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the number, date or unit is written by hand; the locale prints it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L556 · `web:lib/api.ts:3d6ec53a` · Compilación falló ({status}) / Render falló ({status}) → Could not compile ({status}) / Could not draw the specimen ({status}) / No se pudo compilar ({status}) / No se pudo dibujar el espécimen ({status})
+#### L556 · `web:lib/api.ts:3d6ec53a` · Compilación falló ({status}) / Render falló ({status}) → Couldn’t compile the font. Your typeface has not changed. Try again. / Couldn’t draw the final image. The piece has not changed. Try again. / No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo. / No se pudo dibujar la imagen final. La pieza no ha cambiado. Inténtalo de nuevo.
 
 - Translator, medium: «Compilación falló», «Render falló»: English syntax without the article.
 - **Answer.** Conceded: the verb takes its article. The number of the error goes to the detail. Where it overlaps with entry L343, the sentence decided there prevails and this one gives the structure.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The second call draws the final image of a piece, not a specimen; no codes in an error. Messages: `app.compile.failed.error`, `lettering.render.failed.error`.
 
 #### L584 · `web:lib/pair.ts:54294ffc` · {family} cursiva → {family} Italic / {family}, cursiva
 
@@ -5722,11 +5808,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L726 · `engine:project.ts:41cbe121` · {name} Italic → {family} Italic / {family} Italic
+#### L726 · `engine:project.ts:41cbe121` · {name} Italic → {name} Italic / {name} Italic
 
 - Translator, medium: A name that goes into the file: it stays English by the OpenType name table (Italic). The interface shows «cursiva» apart; see pair.ts:5.
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The value is the name of a style, not of a family. Messages: `engine.style.italicOf.name`.
 
 #### L735 · `engine:styles/elastic/features.ts:f8d74e54` · featureNames { name "Encadenado"; }; / featureNames { name "Relieve"; }; / featureNames { name "Simetr\00eda"; }; / featureNames { name "Ligaduras ramificadas"; }; → Interlocking / Relief / Symmetry / Branching ligatures / Encadenado / Relieve / Simetría / Ligaduras ramificadas
 
@@ -5782,26 +5869,29 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L748 · `server:draw.ts:33a3442f` · Faltan letras clave: {lacking}. Lo que sale de ellas queda en las perillas; dibújalas y repite para que siga su trazo. → Key letters are missing: {lacking}. What comes from them stays on the parameters; draw them and run this again so they follow their strokes.
+#### L748 · `server:draw.ts:33a3442f` · Faltan letras clave: {lacking}. Lo que sale de ellas queda en las perillas; dibújalas y repite para que siga su trazo. → Key letters are missing: {lacking}. What comes from them stays on the parameters; draw them and run this again so they follow their strokes. / Faltan letras clave: {lacking}. Lo que sale de ellas queda en los parámetros; dibújalas y repite para que siga su trazo.
 
 - Wording: Text for agents, English only.
 - Translator, medium: The only Spanish line inside an English tool result (draw.ts:274), and {why} brings more Spanish in draw.ts:276 and draw.ts:277.
 - **Answer.** Conceded: a tool's answer is English throughout, by the owner's rule.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish was missing. Messages: `server.tool.completeAlphabet.keyLettersMissing`.
 
-#### L749 · `server:draw.ts:441efc12` · From parts ({length}): {made}. / {name} ({from}: {why}) / From the knobs ({length}), {why}: {ls}. → From parts ({count}): {letters}. / From the parameters ({count}), {reason}: {letters}.
+#### L749 · `server:draw.ts:441efc12` · From parts ({length}): {made}. / {name} ({from}: {why}) / From the knobs ({length}), {why}: {ls}. → {count, plural, =0 {From parts: none.} other {From parts (#): {letters}.}} / From the parameters ({count}), {reason}: {letters}. / {count, plural, =0 {Con partes: ninguna.} other {Con partes (#): {letters}.}} / De los parámetros ({count}), {reason}: {letters}.
 
 - Wording: Text for agents, English only.
 - Translator, medium: The frame is English and {why} is a Spanish clause from complete.ts: “From the knobs (12), falta dibujar la H: …”. A reason code solves it.
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish was missing. Messages: `server.tool.completeAlphabet.fromParts`, `server.tool.completeAlphabet.fromParameters`.
 
-#### L753 · `server:index.ts:bb5821bc` · Font Lab server on http://{hostname}:{port}{0} / (solo lectura: FONTLAB_READONLY=1) → Font Lab server on http://{hostname}:{port} (read-only: FONTLAB_READONLY=1)
+#### L753 · `server:index.ts:bb5821bc` · Font Lab server on http://{hostname}:{port}{0} / (solo lectura: FONTLAB_READONLY=1) → {readOnly, select, yes {Font Lab server on http://{hostname}:{port} (read-only: FONTLAB_READONLY=1)} other {Font Lab server on http://{hostname}:{port}}} / {readOnly, select, yes {Servidor de Font Lab en http://{hostname}:{port} (solo lectura: FONTLAB_READONLY=1)} other {Servidor de Font Lab en http://{hostname}:{port}}}
 
 - Wording: Data, notation or a fragment that disappears into the messages named in the objection.
 - Translator, medium: A Spanish tail on an English log line.
 - **Answer.** Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish was missing. Messages: `server.log.started`.
 
 #### L760 · `server:app.ts:e06d5331` · agent:claude / agent:{role} / agent:mcp / agent:claude-code (and 1 more) → {author, select, designer {You} agent {Agent ({role})} other {Agent over MCP}} / {author, select, designer {Tú} agent {Agente ({role})} other {Agente por MCP}}
 
@@ -5833,12 +5923,13 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L765 · `server:draw.ts:9906dbdb` · Marked on the proof ({length}): / ERROR / … and {0} more → Drawing notices ({count}): {remarks, list}
+#### L765 · `server:draw.ts:9906dbdb` · Marked on the proof ({length}): / ERROR / … and {0} more → {more, plural, =0 {Drawing notices ({count}): {remarks, list}} other {Drawing notices ({count}): {remarks, list} … and # more}} / {more, plural, =0 {Avisos del dibujo ({count}): {remarks, list}} other {Avisos del dibujo ({count}): {remarks, list} … y # más}}
 
 - Wording: Text for agents, English only.
 - Translator, medium: The frame is English and each remark is the Spanish text of drawing-lint.ts (drawing-lint.ts:105 to drawing-lint.ts:163). With the owner’s rule the remark must be English here and Spanish in the editor at the same moment: only { code, data } allows it.
 - **Answer.** Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The Spanish was missing, and so was how many more there are. Messages: `server.tool.proof.notices`.
 
 #### L773 · `server:worker.ts:fda9942b` · {name} worker exited with code {code} / {name} worker write failed: {e} / {name} worker stopped → A lab process stopped ({worker}). Try again. / Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.
 
@@ -5871,11 +5962,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L788 · `saved:undo-and-redo` → Undid: {action} / Se deshizo: {action}
+#### L788 · `saved:undo-and-redo` → Undid: {action} / Redid: {action} / Se deshizo: {action} / Se rehízo: {action}
 
 - Translator, high: The label of the last action becomes the message of the saved revision (persistence.ts:206), so the history says «Deshacer: Restablecer Ancho»: a name of a command, not a fact about the revision, in the language of whoever pressed the key.
 - **Answer.** Conceded: the label of an action is not a line of history. The plan must save a code with its data and say it when shown.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** One answer with L577. Messages: `history.undone`, `history.redone`.
 
 #### L789 · `saved:snapshots-and-offline-work` → Went back to the snapshot of {when, dateTime} / Work done offline / Edit / Se volvió a la instantánea del {when, dateTime} / Trabajo sin conexión / Edición
 
@@ -5901,17 +5993,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: six messages in two languages. Same remedy: a code and its data.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
 
-#### L793 · `saved:titles-of-proposals` → Proposal: spacing, lowercase / Propuesta: espaciado, minúsculas
+#### L793 · `saved:titles-of-proposals` → {band, select, tabular {Spacing: tabular figures} proportional {Spacing: proportional figures} figures {Spacing: figures} lower {Spacing: lowercase, {shape}} other {Spacing: capitals, {shape}}} / {band, select, tabular {Espaciado: cifras tabulares} proportional {Espaciado: cifras proporcionales} figures {Espaciado: cifras} lower {Espaciado: minúsculas, {shape}} other {Espaciado: mayúsculas, {shape}}}
 
 - Translator, high: The title is saved, shown on the card, inside three other messages (preview flag, toast, history) and becomes the history message on acceptance. English for all gives «Propuesta: Brief: use “Libros y prensa” → “Books”»: English words, Spanish data, raw keys.
 - **Answer.** Conceded: the title of a proposal travels to four places. Titles made by the lab are saved as a code; those written by an agent stay as written, in English.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The wording was an example; the title is that of L776. Messages: `engine.spacing.group.title`.
 
-#### L794 · `saved:rationales-of-the-spacing-tool` → Each side moves toward the white its kind of letter has. {count, plural, one {# side} other {# sides}} changed. / Cada lado se acerca al blanco que toca a las letras de su forma (rectas, redondas, diagonales). {count, plural, one {Cambia # lado} other {Cambian # lados}}.
+#### L794 · `saved:rationales-of-the-spacing-tool` → {calibrated, select, yes {Each side moves toward the white its kind of letter has in professionally spaced fonts. One adjustment for all masters.} other {Each side moves toward the white of the control letters. One adjustment for all masters.}} / {calibrated, select, yes {Cada lado se acerca al blanco que tienen las letras de su forma (rectas, redondas, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}
 
 - Translator, high: A paragraph of English notation is saved as the reason for a proposal, and the designer has to accept or reject on it.
 - **Answer.** Conceded: nobody can decide on notation. The plan must save the numbers and say the reason in words.
 - **Decision: recorded for the plan**. Basis: The translator’s reading of the source line; owner’s rule that saved data does not change.
+- **Settled.** The wording was an example; the reason is that of L778. Messages: `engine.spacing.rationale`.
 
 #### L795 · `saved:lineage-of-a-breeding-session` → Picked in generation {generation}: {steps, list}. {count, plural, one {# parameter} other {# parameters}} changed. / Elegida en la generación {generation}: {steps, list}. {count, plural, one {Cambió # parámetro} other {Cambiaron # parámetros}}.
 
@@ -6201,18 +6295,21 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - 36 objections on 36 targets, listed with their wording in `review-log.json`. By reviewer: Type designer (Spanish) 17, Type designer (English) 19.
 - **Answer.** Conceded as wording of the hint: it says what the number does and which way it goes. The labels are those decided above.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
+- **Settled.** Two wordings listed here were wrong. Hand-cut is the name of that setting of the skin, and the slant of the liquid letters is not in degrees, so its hint says what it does.
 
 #### L841 · `low: plain words` · (each with its own wording)
 
 - 24 objections on 24 targets, listed with their wording in `review-log.json`. By reviewer: First-time user 24.
 - **Answer.** Conceded where the plainer words say the same; a trade term stays when the glossary keeps it, explained in the hint.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
+- **Settled.** Three wordings listed here gave way to the ones used elsewhere: the unsafe SVG (as in L844), the variants left out, and the typeface that is being exported (L410). The sentence about counters stood beside the wrong row; it is engine.judge.leftOut.counters.
 
 #### L842 · `low: habits of other editors` · (each with its own wording)
 
 - 24 objections on 24 targets, listed with their wording in `review-log.json`. By reviewer: User of another editor 24.
 - **Answer.** Noted: the names of other editors become search aliases of the command palette. The labels do not change for a habit of one program.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
+- **Settled.** The name of the card and of the command is that of names.md, without the names of the tools: OTS and Font Bakery stay in the description and as search aliases.
 
 #### L843 · `low: wording of a message` · (each with its own wording)
 
@@ -6225,6 +6322,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - 20 objections on 20 targets, listed with their wording in `review-log.json`. By reviewer: Translator 20.
 - **Answer.** Conceded: small cases of the same faults as above (sentences in pieces, plurals and agreement by hand). They are repaired with the same rule, one whole message with named placeholders.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
+- **Settled.** The tooltip of the mode tabs goes, as it repeats the name in view, and Forms of “{char}” says the position of the letter.
 
 #### L845 · `low: data and format` · (no wording: behavior or note)
 
@@ -6237,10 +6335,10 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - 141 objections on 141 targets, listed with their wording in `review-log.json`. By reviewer: Accessibility 141.
 - **Answer.** Conceded as details: each control gets a name with its visible words and its object, and the rest of the tooltip becomes its description. No visible term changes.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
+- **Settled.** “Sets of whole typefaces”, since a generation is one round and a family can be two typefaces; the skin on the canvas is worded in L665. The arrow of a skin says the value it goes back to.
 
 #### L847 · `low: loss and undo` · (each with its own wording)
 
 - 4 objections on 4 targets, listed with their wording in `review-log.json`. By reviewer: Destructive actions 4.
 - **Answer.** Conceded: the message says what is lost and whether it can be undone, as in the entries of higher severity.
 - **Decision: amended**. Basis: Severity low; the wording of each stands beside its objection.
-

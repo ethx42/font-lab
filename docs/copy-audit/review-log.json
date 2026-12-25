@@ -5962,13 +5962,19 @@
    "answer": "With the current design as parent today's sentence is false, so there are two messages. The visible title and the name must be the same text, without «#».",
    "decision": "amended",
    "final": {
-    "en": "Variant {number} beside its parent; Variant {number} beside the current typeface",
-    "es": "Variante {number} junto a su padre; Variante {number} junto a la tipografía actual"
+    "en": "{beside, select, typeface {Variant {number} beside the current typeface} piece {Variant {number} beside the current piece} other {Variant {number} beside its parent}}",
+    "es": "{beside, select, typeface {Variante {number} junto a la tipografía actual} piece {Variante {number} junto a la pieza actual} other {Variante {number} junto a su padre}}"
    },
    "basis": "TR and A11",
    "status": "decided",
    "title": "Comparison of a child with its parent",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.compare.title"
+    ],
+    "why": "A third case was missing: the first generation of a piece stands beside the piece, not beside a typeface."
+   }
   },
   {
    "id": "L125",
@@ -12877,12 +12883,19 @@
    "answer": "Conceded: \"noise\" promises an amount and this is a kind.",
    "decision": "amended",
    "final": {
-    "en": "Natural tremor. Hint: 0 = regular waves; 1 = irregular",
-    "es": "Temblor natural. Ayuda: 0 = ondas regulares; 1 = irregulares"
+    "en": "Natural tremor / 0 = regular waves; 1 = irregular",
+    "es": "Temblor natural / 0 = ondas regulares; 1 = irregulares"
    },
    "basis": "EN",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.organic.tremor.label",
+     "lettering.organic.tremor.hint"
+    ],
+    "why": "Natural tremor stands over the wording of the low-severity entries."
+   }
   },
   {
    "id": "L301",
@@ -12982,8 +12995,8 @@
    "answer": "Conceded: the server's sentence is pasted into the message as it comes. The plan must send a code and data, and the interface say its own sentence. The translator’s placeholders and plural forms apply to this text.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "This proposal was already accepted or rejected. / This proposal no longer fits: your typeface has changed since. Reject it or ask for another. / Couldn't accept the proposal. Your typeface has not changed.",
-    "es": "Esta propuesta ya se aceptó o se rechazó. / Esta propuesta ya no encaja: tu tipografía ha cambiado desde entonces. Recházala o pide otra. / No se pudo aceptar la propuesta. Tu tipografía no ha cambiado."
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}} / This proposal no longer fits: your typeface has changed since. Reject it or ask for another. / Couldn’t accept the proposal. {reason}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}} / Esta propuesta ya no encaja: tu tipografía ha cambiado desde entonces. Recházala o pide otra. / No se pudo aceptar la propuesta. {reason}"
    },
    "basis": "actions.ts opened; 1ST, DES and TR converge",
    "status": "decided",
@@ -12991,7 +13004,15 @@
     "server:store.ts:44cc6d24",
     "web:lib/actions.ts:9e7fd798"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "proposals.alreadyResolved.error",
+     "server.error.proposal.outdated",
+     "proposals.acceptFailed.toast"
+    ],
+    "why": "One answer with L769: the reason is said when the code knows it (accepted or rejected, or no longer fits), and the message around it takes that reason."
+   }
   },
   {
    "id": "L304",
@@ -13411,12 +13432,20 @@
    "answer": "Conceded in part: the sentence loses the animal words; «camada» stays, because it is the name of the set.",
    "decision": "amended",
    "final": {
-    "en": "Your typeface changed meanwhile, so nothing was applied. Here is a new set, made from how it is now.",
-    "es": "Tu tipografía cambió mientras tanto y no se aplicó nada. Aquí tienes una camada nueva, hecha a partir de cómo está ahora."
+    "en": "Your typeface changed meanwhile, so nothing was applied. Here is a new set, made from how it is now. / Your typeface changed meanwhile, so no proposal was created. Here is a new set, made from how it is now. / The proposal was for “{piece}”, but another piece is open now, so it was not created. Open “{piece}” and save it again.",
+    "es": "Tu tipografía cambió mientras tanto y no se aplicó nada. Aquí tienes una camada nueva, hecha a partir de cómo está ahora. / Tu tipografía cambió mientras tanto y no se creó ninguna propuesta. Aquí tienes una camada nueva, hecha a partir de cómo está ahora. / La propuesta era para «{piece}», pero ahora hay otra pieza abierta, así que no se creó. Abre «{piece}» y guárdala otra vez."
    },
    "basis": "1ST; P114",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.apply.stale.error",
+     "breeding.propose.stale.error",
+     "breeding.propose.otherPiece.error"
+    ],
+    "why": "The wording belonged to other rows of the same pattern. The row cited is about another piece being open; when the typeface changed, applying and proposing each have their own message."
+   }
   },
   {
    "id": "L317",
@@ -13474,12 +13503,19 @@
    "answer": "Conceded: «Fijado» sounds like saved.",
    "decision": "amended",
    "final": {
-    "en": "From now on, changes are compared with how it is now. This doesn't save anything.",
-    "es": "Desde ahora los cambios se comparan con cómo está en este momento. Esto no guarda nada."
+    "en": "From now on, changes are compared with how it is now, also when you open it again. This doesn’t save anything. / Couldn’t compare: we don’t know if anything got worse.",
+    "es": "Desde ahora los cambios se comparan con cómo está en este momento, también cuando vuelvas a abrirla. Esto no guarda nada. / No se pudo comparar: no sabemos si algo empeoró."
    },
    "basis": "1ST; P128",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "review.reference.pin.hint",
+     "review.effects.failed.status"
+    ],
+    "why": "The wording was for the button that sets the comparison. The row cited is the failed comparison and keeps its text."
+   }
   },
   {
    "id": "L319",
@@ -13509,12 +13545,19 @@
    "answer": "Conceded for the headline. «Gris» is the trade's word for the texture of text and stays in the detail, explained. The translator’s placeholders and plural forms apply to this text.",
    "decision": "amended",
    "final": {
-    "en": "“{glyph}” looks darker than the rest. / Some letters look darker than others.",
-    "es": "«{glyph}» se ve más oscura que las demás. / Unas letras se ven más oscuras que otras."
+    "en": "{count, plural, one {“{glyph}” looks darker or lighter than the rest.} other {# lowercase letters look darker or lighter than the rest.}} / Some letters look darker than others.",
+    "es": "{count, plural, one {«{glyph}» se ve más oscura o más clara que las demás.} other {# minúsculas se ven más oscuras o más claras que las demás.}} / Unas letras se ven más oscuras que otras."
    },
    "basis": "1ST; EN on typographic color",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.wanted.tone",
+     "engine.judge.wanted.uneven"
+    ],
+    "why": "A notice kept this way does not record the direction, so “darker” alone could be false."
+   }
   },
   {
    "id": "L320",
@@ -13544,15 +13587,22 @@
    "answer": "Conceded: it blocks the export and nobody outside the trade would understand it. The names of the masters stay as on screen.",
    "decision": "amended",
    "final": {
-    "en": "The drawings of “{glyph}” in {masters} are built differently, so the styles in between can't be made. Open “{glyph}” and undo the last change.",
-    "es": "Los dibujos de «{glyph}» en {masters} están hechos de forma distinta y no se pueden crear los estilos intermedios. Abre «{glyph}» y deshaz el último cambio."
+    "en": "{count, plural, one {{pair, list} are almost the same thickness.} other {# pairs of masters are almost the same thickness.}} / {count, plural, one {“{glyph}” is built differently from one master to another, so the styles in between can’t be made} other {# letters are built differently from one master to another, so the styles in between can’t be made}}",
+    "es": "{count, plural, one {{pair, list}, casi con el mismo grosor.} other {# parejas de másteres, casi con el mismo grosor.}} / {count, plural, one {«{glyph}» está hecha de forma distinta en cada máster y no se pueden crear los estilos intermedios} other {# letras están hechas de forma distinta en cada máster y no se pueden crear los estilos intermedios}}"
    },
    "basis": "1ST; TR on style names",
    "status": "decided",
    "alsoTargets": [
     "engine:checks.ts:46d551da"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.wanted.step",
+     "engine.check.compat.structure.title"
+    ],
+    "why": "The sentence was for masters built differently. The row cited is about two masters of almost the same thickness."
+   }
   },
   {
    "id": "L321",
@@ -13582,15 +13632,25 @@
    "answer": "Conceded: code names and signs leave; the sentence says which control to move.",
    "decision": "amended",
    "final": {
-    "en": "Lowercase letters are as tall as the capitals. Lower x-height. / Letters such as b and d are lower than the capitals. Raise Ascender.",
-    "es": "Las minúsculas son tan altas como las mayúsculas. Baja «Altura de x». / Letras como la b y la d quedan más bajas que las mayúsculas. Sube «Ascendentes»."
+    "en": "{count, plural, one {# with heights in the wrong order} other {# with heights in the wrong order}} / {change, select, worse {Lowercase letters are as tall as the capitals. Lower x-height.} other {Lowercase letters are lower than the capitals again.}} / {change, select, worse {Letters such as b and d are lower than the capitals. Raise Ascender.} other {Letters such as b and d are no longer lower than the capitals.}} / Lowercase letters are as tall as the capitals ({masters, list}) / Letters such as b and d are lower than the capitals ({masters, list})",
+    "es": "{count, plural, one {# con alturas en un orden imposible} other {# con alturas en un orden imposible}} / {change, select, worse {Las minúsculas son tan altas como las mayúsculas. Baja «Altura de x».} other {Las minúsculas vuelven a ser más bajas que las mayúsculas.}} / {change, select, worse {Letras como la b y la d quedan más bajas que las mayúsculas. Sube «Ascendentes».} other {Letras como la b y la d ya no quedan más bajas que las mayúsculas.}} / Las minúsculas son tan altas como las mayúsculas ({masters, list}) / Letras como la b y la d quedan más bajas que las mayúsculas ({masters, list})"
    },
    "basis": "1ST; P061",
    "status": "decided",
    "alsoTargets": [
     "engine:checks.ts:c417b9f7"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.leftOut.heights",
+     "engine.judge.heights.xHeight.message",
+     "engine.judge.heights.ascender.message",
+     "engine.check.metrics.xheight.title",
+     "engine.check.metrics.ascender.title"
+    ],
+    "why": "The control to move is named where there is one; a variant left out has none."
+   }
   },
   {
    "id": "L322",
@@ -13613,12 +13673,19 @@
    "answer": "Conceded: coordinates are of use only to whoever measures. They go to the detail and a button takes one there.",
    "decision": "amended",
    "final": {
-    "en": "This curve has no point at its highest place. Add one there. Show me",
-    "es": "A esta curva le falta un nodo en lo más alto. Añádelo ahí. Ver dónde"
+    "en": "{side, select, top {This curve has no point at its highest place (x {x, number}, y {y, number}). Add one there.} bottom {This curve has no point at its lowest place (x {x, number}, y {y, number}). Add one there.} left {This curve has no point at its leftmost place (x {x, number}, y {y, number}). Add one there.} other {This curve has no point at its rightmost place (x {x, number}, y {y, number}). Add one there.}} / Contour {contour} crosses itself at x {x, number}, y {y, number}.",
+    "es": "{side, select, top {A esta curva le falta un nodo en lo más alto (x {x, number}, y {y, number}). Añádelo ahí.} bottom {A esta curva le falta un nodo en lo más bajo (x {x, number}, y {y, number}). Añádelo ahí.} left {A esta curva le falta un nodo en su extremo izquierdo (x {x, number}, y {y, number}). Añádelo ahí.} other {A esta curva le falta un nodo en su extremo derecho (x {x, number}, y {y, number}). Añádelo ahí.}} / El contorno {contour} se cruza a sí mismo en x {x, number}, y {y, number}."
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.draw.notice.extrema",
+     "engine.draw.notice.cross"
+    ],
+    "why": "The sentence was for a missing extreme point. The row cited is a contour that crosses itself."
+   }
   },
   {
    "id": "L323",
@@ -13760,12 +13827,18 @@
    "answer": "Conceded: «resuélvelos» does not say how.",
    "decision": "amended",
    "final": {
-    "en": "This typeface has unsaved changes. Save them first, then create the italic.",
-    "es": "Esta tipografía tiene cambios sin guardar. Guárdalos primero y luego crea la cursiva."
+    "en": "{action, select, create {The latest changes to this typeface could not be saved, so the italic was not created. Save them, then try again.} pair {The latest changes to this typeface could not be saved, so the two were not paired. Save them, then try again.} other {The latest changes to this typeface could not be saved, so nothing was restored. Save them, then try again.}}",
+    "es": "{action, select, create {No se pudo guardar lo último de esta tipografía, así que la cursiva no se creó. Guárdalo y vuelve a intentarlo.} pair {No se pudo guardar lo último de esta tipografía, así que no se emparejaron. Guárdalo y vuelve a intentarlo.} other {No se pudo guardar lo último de esta tipografía, así que no se restauró nada. Guárdalo y vuelve a intentarlo.}}"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "projects.italic.unsaved.error"
+    ],
+    "why": "It appears after a failed save, for three actions, so “save them first” was not true and each action is named."
+   }
   },
   {
    "id": "L328",
@@ -13844,12 +13917,19 @@
    "answer": "Conceded: what matters is where the file differs and where it does not.",
    "decision": "amended",
    "final": {
-    "en": "In the exported font, “{glyph}” will look slightly different at the styles between masters. The masters are exact.",
-    "es": "En la fuente exportada, «{glyph}» se verá algo distinta en los estilos intermedios. Los másteres salen exactos."
+    "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, some letters ({letters}) and kerning pairs ({pairs}) come out differently in the variable font}} / The variable font has not been compared with the screen",
+    "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, hay letras ({letters}) y pares de kerning ({pairs}) que no salen en la fuente variable como en pantalla}} / La fuente variable no se ha comparado con la pantalla"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.compat.path.title",
+     "engine.check.compat.path.unknown.title"
+    ],
+    "why": "The sentence was for a difference that was found. The row cited says that nothing has been compared."
+   }
   },
   {
    "id": "L331",
@@ -13872,12 +13952,19 @@
    "answer": "Conceded: NaN and \"geometry\" tell nothing to do.",
    "decision": "amended",
    "final": {
-    "en": "The drawing of “{glyph}” is damaged. Open it and undo the last change. / “{glyph}” is empty: it won't be in the font.",
-    "es": "El dibujo de «{glyph}» está dañado. Ábrelo y deshaz el último cambio. / «{glyph}» está vacía: no saldrá en la fuente."
+    "en": "{count, plural, one {The drawing of “{glyph}” is damaged} other {The drawings of # letters are damaged}} / {state, select, blank {{count, plural, one {“{glyph}” is empty: it won’t be in the font} other {# letters are empty: they won’t be in the font}}} other {{count, plural, one {“{glyph}” is empty: you can’t export until you draw it or remove its drawing} other {# letters are empty: you can’t export until you draw them or remove their drawings}}}}",
+    "es": "{count, plural, one {El dibujo de «{glyph}» está dañado} other {Los dibujos de # letras están dañados}} / {state, select, blank {{count, plural, one {«{glyph}» está vacía: no saldrá en la fuente} other {# letras están vacías: no saldrán en la fuente}}} other {{count, plural, one {«{glyph}» está vacía: no puedes exportar hasta que la dibujes o quites su dibujo} other {# letras están vacías: no puedes exportar hasta que las dibujes o quites sus dibujos}}}}"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.geometry.nan.title",
+     "engine.check.drawing.empty.title"
+    ],
+    "why": "Two checks, two messages."
+   }
   },
   {
    "id": "L332",
@@ -13928,12 +14015,20 @@
    "answer": "Conceded: the likely cause serves better than the percentage.",
    "decision": "amended",
    "final": {
-    "en": "Some pairs need a very large correction. The space around one of the letters is usually wrong: check {glyphs}.",
-    "es": "Algunos pares necesitan una corrección muy grande. Suele fallar el espacio alrededor de una de las letras: revisa {glyphs}."
+    "en": "Kerning over {limit, number, percent} of the advance width ({masters, list}) / The space around one of the two letters is usually wrong: correct its sidebearings first, or reduce the pair. / Manual kerning uses glyphs or kerning classes that do not exist",
+    "es": "Kerning de más del {limit, number, percent} del ancho de avance ({masters, list}) / Suele fallar el espacio alrededor de una de las dos letras: corrige primero sus espacios laterales, o reduce el par. / Hay kerning manual con glifos o clases de kerning que no existen"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.kerning.max.title",
+     "engine.check.kerning.max.fix",
+     "engine.check.kerning.unknown.title"
+    ],
+    "why": "The sentence was for pairs that are too large. The row cited is about glyphs or kerning classes that do not exist."
+   }
   },
   {
    "id": "L334",
@@ -14040,12 +14135,18 @@
    "answer": "Conceded: a button that cannot work must say so before the click, and offer what does.",
    "decision": "amended",
    "final": {
-    "en": "PNG and PDF need the lab to be connected. You can save an SVG.",
-    "es": "Para guardar en PNG o PDF hace falta conexión con el laboratorio. Puedes guardar un SVG."
+    "en": "{canSaveSvg, select, yes {PNG and PDF need the lab to be connected. You can save an SVG.} other {PNG and PDF need the lab to be connected. Connect it and try again.}}",
+    "es": "{canSaveSvg, select, yes {Para guardar en PNG o PDF hace falta conexión con el laboratorio. Puedes guardar un SVG.} other {Para guardar en PNG o PDF hace falta conexión con el laboratorio. Conéctalo e inténtalo de nuevo.}}"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.export.offline.error"
+    ],
+    "why": "With Silver and Chrome the SVG also needs the lab."
+   }
   },
   {
    "id": "L338",
@@ -14096,12 +14197,19 @@
    "answer": "Conceded: when the lab does not know which value fails, the last one moved is the best advice.",
    "decision": "amended",
    "final": {
-    "en": "The lab can't draw the letters with these values. Undo the last parameter you moved.",
-    "es": "El laboratorio no puede dibujar las letras con esos valores. Deshaz el último parámetro que moviste."
+    "en": "The lab can’t draw the letters with these values. Undo the last parameter you moved. / {what, select, strokes {“{glyph}” would have {count, plural, one {# stroke} other {# strokes}}; the maximum is {max, number}.} contours {“{glyph}” would have {count, plural, one {# contour} other {# contours}}; the maximum is {max, number}.} points {“{glyph}” would have {count, plural, one {# point} other {# points}}; the maximum is {max, number}.} other {The path of “{glyph}” would have {count, plural, one {# character} other {# characters}}; the maximum is {max, number}.}}",
+    "es": "El laboratorio no puede dibujar las letras con esos valores. Deshaz el último parámetro que moviste. / {what, select, strokes {«{glyph}» tendría {count, plural, one {# trazo} other {# trazos}}; el máximo es {max, number}.} contours {«{glyph}» tendría {count, plural, one {# contorno} other {# contornos}}; el máximo es {max, number}.} points {«{glyph}» tendría {count, plural, one {# nodo} other {# nodos}}; el máximo es {max, number}.} other {El trazado de «{glyph}» tendría {count, plural, one {# carácter} many {# de caracteres} other {# caracteres}}; el máximo es {max, number}.}}"
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.refused.unknown.reason",
+     "glyphEditor.refused.tooMany.reason"
+    ],
+    "why": "The sentence was for a parameter. The row cited is a drawing over a limit, and says which."
+   }
   },
   {
    "id": "L340",
@@ -14124,12 +14232,19 @@
    "answer": "Conceded: «Release bloqueado» leaves with the noun, and the cause names what to do.",
    "decision": "amended",
    "final": {
-    "en": "You can't export yet: {n} letters are missing ({list}). Draw them or use Complete the alphabet. / A master of the upright is slanted: set its Slant to 0.",
-    "es": "Todavía no puedes exportar: faltan {n} letras ({list}). Dibújalas o usa «Completar el alfabeto». / Un máster de la redonda está inclinado: pon su «Inclinación» a 0."
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}} / You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0.",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}} / Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0."
    },
    "basis": "1ST; P005, P178",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.blocked.lettersMissing.error",
+     "export.blocked.uprightSlanted.error"
+    ],
+    "why": "“You can’t export yet” / «Todavía no puedes exportar» opens every reason that blocks the export (L736 to L738)."
+   }
   },
   {
    "id": "L341",
@@ -14159,15 +14274,24 @@
    "answer": "Conceded: one thing to do per line, with a link to the field, and a clear word on whether one can export without it.",
    "decision": "amended",
    "final": {
-    "en": "No license yet. You can export without it. Go to “License” / No designer yet: your name won't be in the file. Go to “Designer”",
-    "es": "Falta la licencia. Puedes exportar sin ella. Ir a «Licencia» / Falta la autoría: tu nombre no estará en el archivo. Ir a «Autoría»"
+    "en": "{hasUrl, select, yes {License: {license}} other {License: {license}. Its URL is missing.}} / {hasDesigner, select, yes {Designer: {designer}} other {Designer: missing}} / {field, select, name {Name it in “{panel}”.} license {Choose a license and add its URL in “{panel}”. You can export without it.} vendor {Enter your Vendor ID, four characters, in “{panel}”.} version {Write the version as 1.000 in “{panel}”.} other {Add the designer in “{panel}”. You can export without it, but your name won’t be in the file.}} / This italic was exported without its upright. Pair them and export them together, and this problem goes away.",
+    "es": "{hasUrl, select, yes {Licencia: {license}} other {Licencia: {license}. Falta su URL.}} / {hasDesigner, select, yes {Autoría: {designer}} other {Autoría: falta}} / {field, select, name {Ponle nombre en «{panel}».} license {Elige una licencia y pon su URL en «{panel}». Puedes exportar sin ella.} vendor {Pon tu código de la fundición (Vendor ID), cuatro caracteres, en «{panel}».} version {Escribe la versión con el formato 1.000 en «{panel}».} other {Pon la autoría en «{panel}». Puedes exportar sin ella, pero tu nombre no estará en el archivo.}} / Esta cursiva se exportó sin su redonda. Emparéjalas y expórtalas juntas, y el problema desaparece."
    },
    "basis": "1ST; P130, P127",
    "status": "decided",
    "alsoTargets": [
     "web:components/Review.tsx:ffb4822d"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.license.title",
+     "engine.check.designer.title",
+     "engine.check.fontInfo.fix",
+     "export.fileChecks.fix.italicAlone"
+    ],
+    "why": "The sentences were for the license and the designer. The first row cited is about an italic exported alone."
+   }
   },
   {
    "id": "L342",
@@ -14204,15 +14328,22 @@
    "answer": "Conceded: snapshots are capped at 20 and drop the oldest, so recovered work can vanish. The plan must keep recovered work apart and offer it. The translator’s placeholders and plural forms apply to this text.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Some changes were never saved ({when}). They are among this browser's snapshots, which keep only the last 20. Recover them",
-    "es": "Hay cambios que no llegaron a guardarse ({when}). Están entre las instantáneas de este navegador, que solo guarda las 20 últimas. Recuperarlos"
+    "en": "Some changes were never saved ({when, dateTime}). They are among this browser’s snapshots, which keep only the last 20. / Recover them",
+    "es": "Hay cambios que no llegaron a guardarse ({when, dateTime}). Están entre las instantáneas de este navegador, que solo guarda las 20 últimas. / Recuperarlos"
    },
    "basis": "store.ts:313 and copies.ts opened",
    "status": "decided",
    "alsoTargets": [
     "web:lib/persistence.ts:df3eb6e5"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "tester.snapshot.unsavedFound.toast",
+     "tester.snapshot.unsavedFound.action"
+    ],
+    "why": "“Recover them” / «Recuperarlos» stays: the glossary replaces that verb only for the Trash, and here nothing was deleted, it was never saved."
+   }
   },
   {
    "id": "L343",
@@ -14264,11 +14395,18 @@
    "decision": "amended",
    "final": {
     "en": "Select all / Select none",
-    "es": "Marcar todas / Desmarcar todas"
+    "es": "Elegir todas / No elegir ninguna"
    },
    "basis": "1ST; P099",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphs.complete.selectAll.button",
+     "glyphs.complete.selectNone.button"
+    ],
+    "why": "The words of names.md, in use for the same control: the letters are chosen, not marked."
+   }
   },
   {
    "id": "L345",
@@ -14291,8 +14429,8 @@
    "answer": "Conceded: \"back to the last saved\" is a loss and must read as one.",
    "decision": "amended",
    "final": {
-    "en": "Revert to saved / Undo only “{glyph}”",
-    "es": "Volver a lo guardado / Deshacer solo «{glyph}»",
+    "en": "Revert to saved / Discards the changes that are not saved; you can undo it until you reload / {count, plural, one {Undo only “{glyph}”} other {Undo only those # letters}}",
+    "es": "Volver a lo guardado / Descarta los cambios sin guardar; se puede deshacer hasta que recargues / {count, plural, one {Deshacer solo «{glyph}»} other {Deshacer solo esas # letras}}",
     "hint": {
      "en": "Discards the changes that are not saved; you can undo it",
      "es": "Descarta los cambios sin guardar; se puede deshacer"
@@ -14300,7 +14438,15 @@
    },
    "basis": "1ST; term revert-to-saved",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "app.revertToSaved.action",
+     "app.revertToSaved.hint",
+     "app.revertLetters.action"
+    ],
+    "why": "Undo ends on reload (B025), and the hint says so."
+   }
   },
   {
    "id": "L346",
@@ -14351,12 +14497,21 @@
    "answer": "Conceded, with the pair decided in P164.",
    "decision": "amended",
    "final": {
-    "en": "Propose / Apply without asking / Start / Clear this list",
-    "es": "Proponer / Aplicar sin preguntar / Empezar / Borrar esta lista"
+    "en": "Propose / Apply without asking / Start / Clear activity",
+    "es": "Proponer / Aplicar sin preguntar / Empezar / Vaciar la actividad"
    },
    "basis": "1ST; P164",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "agent.applyMode.propose.label",
+     "agent.applyMode.auto.label",
+     "agent.run.action",
+     "agent.activity.clear.action"
+    ],
+    "why": "“Clear activity” / «Vaciar la actividad», as in names.md: it names what is emptied."
+   }
   },
   {
    "id": "L348",
@@ -14379,12 +14534,21 @@
    "answer": "Conceded: only one of the two uses the choice, and the labels must show it.",
    "decision": "amended",
    "final": {
-    "en": "New set from your picks / Another set at random / Create a proposal",
-    "es": "Nueva camada con tus elegidas / Otra camada al azar / Crear una propuesta"
+    "en": "New set from your picks <kbd>↵</kbd> / Another set at random, from the same parents / Create a proposal / Side by side",
+    "es": "Nueva camada con tus elegidas <kbd>↵</kbd> / Otra camada al azar, de los mismos padres / Crear una propuesta / Las dos juntas"
    },
    "basis": "1ST; P114, P115",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.breed.action",
+     "breeding.shuffle.name",
+     "breeding.propose.action",
+     "breeding.compare.sideBySide.label"
+    ],
+    "why": "The row cited is the view with both variants; the wording was for the buttons of the breeding."
+   }
   },
   {
    "id": "L349",
@@ -14501,12 +14665,19 @@
    "answer": "Conceded: the use first, the format after.",
    "decision": "amended",
    "final": {
-    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen. / Checks that the files work in browsers and in font programs.",
-    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. / Comprueba que los archivos funcionan en navegadores y programas."
+    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen. Each export deletes the previous files before making the new ones. / Checks that the files work in browsers and in font programs, with OTS and Font Bakery. If the current design is not exported yet, it exports it first, and that replaces the previous files.",
+    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. Cada exportación borra los archivos anteriores antes de crear los nuevos. / Comprueba que los archivos funcionan en navegadores y programas, con OTS y Font Bakery. Si el diseño actual aún no está exportado, lo exporta antes, y eso reemplaza los archivos anteriores."
    },
    "basis": "1ST",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.fonts.description",
+     "export.fileChecks.description"
+    ],
+    "why": "Two rows; each says also what is replaced or deleted."
+   }
   },
   {
    "id": "L353",
@@ -14844,12 +15015,18 @@
    "answer": "Conceded: a wait that is not announced is a silent one. The text goes into a status region.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Comparing with how it was…",
-    "es": "Comparando con cómo estaba…"
+    "en": "Comparing with the typeface as it is now…",
+    "es": "Comparando con la tipografía como está ahora…"
    },
    "basis": "A11",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "review.effects.comparing.status"
+    ],
+    "why": "For a proposal the comparison is with the typeface as it is now, not as it was."
+   }
   },
   {
    "id": "L364",
@@ -14953,12 +15130,18 @@
    "answer": "It passes, as the reviewer says, but the visible word opens the name so that saying it works.",
    "decision": "amended",
    "final": {
-    "en": "Upright, “{family}” / Italic, “{family}”",
-    "es": "Redonda, «{family}» / Cursiva, «{family}»"
+    "en": "{half, select, italic {Italic, “{family}”} other {Upright, “{family}”}}",
+    "es": "{half, select, italic {Cursiva, «{family}»} other {Redonda, «{family}»}}"
    },
    "basis": "WCAG 2.5.3",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "projects.menu.half.accessibleName"
+    ],
+    "why": "The words in view come first and the family goes in quotation marks; names.md had the family first and now says this."
+   }
   },
   {
    "id": "L367",
@@ -15264,15 +15447,22 @@
    "answer": "Conceded: whether a value belongs to one weight or to all changes the result and must be seen, once, beside the group. The masters are named as masters.",
    "decision": "amended",
    "final": {
-    "en": "Same in every master / Only in this master",
-    "es": "Igual en todos los másteres / Solo en este máster"
+    "en": "Adds the same amount in every master / Only in this master",
+    "es": "Suma lo mismo en todos los másteres / Solo en este máster"
    },
    "basis": "A11; P059",
    "status": "decided",
    "alsoTargets": [
     "web:components/LetterFields.tsx:49af7415"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.glyph.metrics.all.note",
+     "parameters.glyph.metrics.one.note"
+    ],
+    "why": "Each master gets the same amount added; the values are not the same."
+   }
   },
   {
    "id": "L376",
@@ -15338,7 +15528,13 @@
    },
    "basis": "A11",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.value.proposed.hint"
+    ],
+    "why": "«Propuesto», the value, and not «Propuesta», the noun of the low-severity entry."
+   }
   },
   {
    "id": "L378",
@@ -15491,8 +15687,8 @@
    "answer": "Conceded: «G0» is code said aloud. The short form may stay on screen with this name. That opening the panel leaves focus behind is for the plan. The translator’s placeholders and plural forms apply to this text.",
    "decision": "amended",
    "final": {
-    "en": "Generation {n}, from generation {m}; New set",
-    "es": "Generación {n}, a partir de la {m}; Nueva camada"
+    "en": "{space, select, piece {Generation 0: the current piece and its variants} other {Generation 0: the current typeface and its variants}} / Generation {number}, from generation {previous}",
+    "es": "{space, select, piece {Generación 0: la pieza actual y sus variantes} other {Generación 0: la tipografía actual y sus variantes}} / Generación {number}, a partir de la {previous}"
    },
    "basis": "A11",
    "status": "decided",
@@ -15500,7 +15696,14 @@
     "web:modes/Criadero.tsx:65bba754",
     "panel.criadero"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.generation.first.hint",
+     "breeding.generation.hint"
+    ],
+    "why": "In Lettering the first generation is a piece."
+   }
   },
   {
    "id": "L382",
@@ -15523,12 +15726,18 @@
    "answer": "Conceded: the sentence speaks of a piece while a typeface is open, and sends to a message that disappears.",
    "decision": "amended",
    "final": {
-    "en": "Changes your typeface to the variant you picked. You can undo it.",
-    "es": "Cambia tu tipografía por la variante elegida. Se puede deshacer."
+    "en": "{space, select, piece {Changes your piece to the variant you picked. You can undo it.} other {Changes your typeface to the variant you picked. You can undo it.}}",
+    "es": "{space, select, piece {Cambia tu pieza por la variante elegida. Se puede deshacer.} other {Cambia tu tipografía por la variante elegida. Se puede deshacer.}}"
    },
    "basis": "A11; P121",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.apply.button.hint"
+    ],
+    "why": "The view serves a typeface and a piece."
+   }
   },
   {
    "id": "L383",
@@ -15579,12 +15788,19 @@
    "answer": "Conceded: the box is named by what ticking it does.",
    "decision": "amended",
    "final": {
-    "en": "Show characters without a drawing",
-    "es": "Mostrar los caracteres sin dibujar"
+    "en": "Show characters without a drawing / In the live preview, on: a dashed box stands in for them; off: they are skipped. With the compiled font, the system font fills in.",
+    "es": "Mostrar los caracteres sin dibujar / En la vista en vivo, si lo activas, en su lugar sale una caja punteada; si no, se omiten. Con la fuente compilada, los pone la fuente del sistema."
    },
    "basis": "A11",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "tester.undrawn.label",
+     "tester.undrawn.description"
+    ],
+    "why": "The row cited is the description, which says what replaces them."
+   }
   },
   {
    "id": "L385",
@@ -16229,12 +16445,19 @@
    "answer": "Conceded: when the answer is lost, the lab cannot claim that nothing happened. The translator’s placeholders and plural forms apply to this text.",
    "decision": "amended",
    "final": {
-    "en": "No answer from the lab, so we can't tell whether “{family}” was moved. Look in the Trash before you try again.",
-    "es": "El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mírala antes de volver a intentarlo."
+    "en": "{cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was moved. Look in the Trash before you try again.} other {Couldn’t move “{family}” to the Trash. {reason}}} / {cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was deleted. Look in the Trash before you try again.} other {“{family}” is still in the Trash: it couldn’t be deleted. {reason}}}",
+    "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mírala antes de volver a intentarlo.} other {No se pudo mover «{family}» a la papelera. {reason}}} / {cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» se eliminó. Mira la papelera antes de volver a intentarlo.} other {«{family}» sigue en la papelera: no se pudo eliminar. {reason}}}"
    },
    "basis": "DES reproduced it",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "trash.moveFailed.error",
+     "trash.eraseFailed.error"
+    ],
+    "why": "The wording fitted only the move without an answer. Moving and deleting each have their message, with the cause."
+   }
   },
   {
    "id": "L407",
@@ -16579,12 +16802,19 @@
    "answer": "Conceded: the message must say the loss, like the others of its kind.",
    "decision": "amended",
    "final": {
-    "en": "“{glyph}” has no drawing now: you removed its last contour. Undo",
-    "es": "«{glyph}» se queda sin dibujo: quitaste su último contorno. Deshacer"
+    "en": "“{glyph}” has no drawing now: you removed its last contour. / “{glyph}” has no drawing now: you removed its last stroke.",
+    "es": "«{glyph}» se queda sin dibujo: quitaste su último contorno. / «{glyph}» se queda sin dibujo: quitaste su último trazo."
    },
    "basis": "DES",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphEditor.empty.lastContour.toast",
+     "glyphEditor.empty.lastStroke.toast"
+    ],
+    "why": "Two rows: a stroke and a contour."
+   }
   },
   {
    "id": "L419",
@@ -16724,7 +16954,11 @@
    },
    "basis": "api.ts:171 and ir.ts:10 opened",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "This message has no row in the inventory: today the code says nothing of it. The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md."
+   }
   },
   {
    "id": "L424",
@@ -17129,11 +17363,17 @@
    "decision": "amended",
    "final": {
     "en": "Its proposals arrive here. Ask, for example: “Use project {projectId}, look at the specimen and propose more contrast in Bold.”",
-    "es": "Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {projectId}, mira la muestra y propón más contraste en Bold»."
+    "es": "Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {projectId}, mira el espécimen y propón más contraste en Bold»."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "agent.setup.mcp.example"
+    ],
+    "why": "«espécimen», the term of the glossary for that image."
+   }
   },
   {
    "id": "L439",
@@ -17758,12 +17998,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{parts} built from parts, {fromParameters} built from the parameters. {existing, plural, =0 {} one {# is already in the typeface and is only adjusted.} other {# are already in the typeface and are only adjusted.}} {movesParameters, select, yes {It also fits the family’s parameters to your letters.} other {}}",
-    "es": "{parts} hechas de partes, {fromParameters} hechas con los parámetros. {existing, plural, =0 {} one {# ya está en la tipografía y solo se ajusta.} other {# ya están en la tipografía y solo se ajustan.}} {movesParameters, select, yes {También ajusta los parámetros de la familia a tus letras.} other {}}"
+    "en": "{parts, plural, one {# letter built from parts} other {# letters built from parts}}, {fromParameters, plural, one {# built from the parameters} other {# built from the parameters}}.{existing, plural, =0 {} one { # is already in the typeface and is only adjusted.} other { # are already in the typeface and are only adjusted.}}{movesParameters, select, yes { It also fits the family’s parameters to your letters.} other {}}",
+    "es": "{parts, plural, one {# letra hecha con partes} other {# letras hechas con partes}}, {fromParameters, plural, one {# hecha con los parámetros} other {# hechas con los parámetros}}.{existing, plural, =0 {} one { # ya está en la tipografía y solo se ajusta.} other { # ya están en la tipografía y solo se ajustan.}}{movesParameters, select, yes { También ajusta los parámetros de la familia a tus letras.} other {}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphs.complete.summary"
+    ],
+    "why": "The Spanish did not agree with a count of 1."
+   }
   },
   {
    "id": "L462",
@@ -17920,12 +18166,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message. The names in it follow P153.",
    "decision": "amended",
    "final": {
-    "en": "{status, select, asked {Used in {pieces, list}. Click to dismiss it.} other {Used in {pieces, list}. Dismissed; click to ask for it again.}}",
-    "es": "{status, select, asked {En {pieces, list}. Haz clic para quitarla de la lista.} other {En {pieces, list}. Está descartada; haz clic para volver a pedirla.}}"
+    "en": "{status, select, asked {Used in {pieces, list, quoted}. Click to dismiss it.} other {Used in {pieces, list, quoted}. Dismissed; click to ask for it again.}}",
+    "es": "{status, select, asked {En {pieces, list, quoted}. Haz clic para descartarla.} other {En {pieces, list, quoted}. Está descartada; haz clic para volver a pedirla.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.lettersToDraw.letter.description"
+    ],
+    "why": "A dismissed letter stays in the list, so «quitarla de la lista» was false."
+   }
   },
   {
    "id": "L468",
@@ -18109,12 +18361,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.",
    "decision": "amended",
    "final": {
-    "en": "{hint} / Affects the whole family.",
-    "es": "{hint} / Afecta a toda la familia."
+    "en": "Applies to the whole typeface, in every master.",
+    "es": "Se aplica a toda la tipografía, en todos los másteres."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.param.allMasters.hint"
+    ],
+    "why": "The paired italic does not change, so “the whole family” was false."
+   }
   },
   {
    "id": "L475",
@@ -18244,12 +18502,20 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{parameter} of “{glyph}”: back to {value}, as when you opened it / “{glyph}”: adjustment of {parameter} removed / “{glyph}”: adjustment of {parameter} added",
-    "es": "{parameter} de «{glyph}»: volver a {value}, como al abrirla / «{glyph}»: ajuste de {parameter} quitado / «{glyph}»: ajuste de {parameter} añadido"
+    "en": "{side, select, left {“{glyph}”: adjustment of the left sidebearing removed} other {“{glyph}”: adjustment of the right sidebearing removed}} / “{glyph}”: adjustment of {parameter} removed / “{glyph}”: adjustment of {parameter} added",
+    "es": "{side, select, left {«{glyph}»: ajuste del espacio lateral izquierdo quitado} other {«{glyph}»: ajuste del espacio lateral derecho quitado}} / «{glyph}»: ajuste de {parameter} quitado / «{glyph}»: ajuste de {parameter} añadido"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.glyph.sidebearingAdjustmentRemoved.history",
+     "parameters.glyph.adjustmentRemoved.history",
+     "parameters.glyph.adjustmentAdded.history"
+    ],
+    "why": "The row cited removes the adjustment of a sidebearing; it does not go back to the value on opening."
+   }
   },
   {
    "id": "L480",
@@ -18487,12 +18753,18 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the number, date or unit is written by hand; the locale prints it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Kerning strength {value}",
-    "es": "Fuerza de kerning {value}"
+    "en": "Strength of automatic kerning: {value}",
+    "es": "Fuerza del kerning automático: {value}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "spacing.kerning.strengthChanged.history"
+    ],
+    "why": "The name of the control in names.md: Strength of automatic kerning."
+   }
   },
   {
    "id": "L489",
@@ -18514,12 +18786,18 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Intended use: {intent, select, text {Text} display {Display} other {Experimental}}",
-    "es": "Uso previsto: {intent, select, text {Texto} display {Titulares} other {Experimental}}"
+    "en": "Intended use: {intent, select, texto {Text} titular {Display} other {Experimental}}",
+    "es": "Uso previsto: {intent, select, texto {Texto} titular {Titulares} other {Experimental}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "fontInfo.intendedUseChanged.history"
+    ],
+    "why": "The keys are the ids that projects save: texto, titular, experimental (B049)."
+   }
   },
   {
    "id": "L490",
@@ -18568,12 +18846,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.",
    "decision": "amended",
    "final": {
-    "en": "{hasPlace, select, yes {You are editing the <b>{master}</b> master, at {place}.} other {You are editing the <b>{master}</b> master.}}",
-    "es": "{hasPlace, select, yes {Editas el máster <b>{master}</b>, en {place}.} other {Editas el máster <b>{master}</b>.}}"
+    "en": "{hasPosition, select, yes {Your changes apply to <b>{master}</b>, at {position}.} other {Your changes apply to <b>{master}</b>.}}",
+    "es": "{hasPosition, select, yes {Tus cambios se aplican a <b>{master}</b>, en {position}.} other {Tus cambios se aplican a <b>{master}</b>.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.masterPicker.one.note"
+    ],
+    "why": "Superseded by the consistency pass: the note says what your changes apply to."
+   }
   },
   {
    "id": "L492",
@@ -18866,12 +19150,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.",
    "decision": "amended",
    "final": {
-    "en": "{only, select, yes {{count, plural, one {# letter with a notice. Show all letters.} other {# letters with a notice. Show all letters.}}} other {{count, plural, one {# letter with a notice. Show only that one.} other {# letters with a notice. Show only those.}}}}",
-    "es": "{only, select, yes {{count, plural, one {# letra con aviso. Ver todas las letras.} other {# letras con aviso. Ver todas las letras.}}} other {{count, plural, one {# letra con aviso. Ver solo esa.} other {# letras con aviso. Ver solo esas.}}}}"
+    "en": "Show only letters with notices, {count}",
+    "es": "Mostrar solo las letras con aviso, {count}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphs.notices.filter.name"
+    ],
+    "why": "A button with a pressed state keeps one name, as P100 says."
+   }
   },
   {
    "id": "L503",
@@ -20103,12 +20393,18 @@
    "answer": "Refused in part: the name of what is moved must stay in reach. The button is short on screen and carries the family in its accessible name, as P174 decides.",
    "decision": "amended",
    "final": {
-    "en": "Move to Trash (accessible name: Move “{family}” to Trash)",
-    "es": "Mover a la papelera (nombre accesible: Mover «{family}» a la papelera)"
+    "en": "{both, select, yes {Move “{family}”, upright and italic, to Trash} other {Move “{family}” to Trash}}",
+    "es": "{both, select, yes {Mover «{family}», redonda y cursiva, a la papelera} other {Mover «{family}» a la papelera}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "trash.move.confirm.label"
+    ],
+    "why": "The button names the typeface, in view and in its accessible name, as in names.md."
+   }
   },
   {
    "id": "L548",
@@ -20130,15 +20426,21 @@
    "answer": "Conceded: the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case. Where it overlaps with entry L408, the sentence decided there prevails and this one gives the structure.",
    "decision": "amended",
    "final": {
-    "en": "{count, plural, one {Delete forever} other {Delete all # forever}}",
-    "es": "{count, plural, one {Eliminar para siempre} other {Eliminar las # para siempre}}"
+    "en": "{count, plural, one {Delete “{family}” forever} other {Delete all # forever}}",
+    "es": "{count, plural, one {Eliminar «{family}» para siempre} other {Eliminar las # para siempre}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
    "seeAlso": [
     "L408"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "trash.erase.confirm.label"
+    ],
+    "why": "The button names the typeface, as in names.md."
+   }
   },
   {
    "id": "L549",
@@ -20356,15 +20658,22 @@
    "answer": "Conceded: the verb takes its article. The number of the error goes to the detail. Where it overlaps with entry L343, the sentence decided there prevails and this one gives the structure.",
    "decision": "amended",
    "final": {
-    "en": "Could not compile ({status}) / Could not draw the specimen ({status})",
-    "es": "No se pudo compilar ({status}) / No se pudo dibujar el espécimen ({status})"
+    "en": "Couldn’t compile the font. Your typeface has not changed. Try again. / Couldn’t draw the final image. The piece has not changed. Try again.",
+    "es": "No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo. / No se pudo dibujar la imagen final. La pieza no ha cambiado. Inténtalo de nuevo."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
    "seeAlso": [
     "L343"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "app.compile.failed.error",
+     "lettering.render.failed.error"
+    ],
+    "why": "The second call draws the final image of a piece, not a specimen; no codes in an error."
+   }
   },
   {
    "id": "L557",
@@ -20713,12 +21022,23 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; a word is spliced in that another language would inflect; the choice moves inside the message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{glyph}: keep / {glyph}: move a point / Thickness × {value} / {glyph}: left sidebearing / {glyph}: right sidebearing / {glyph}: advance width",
-    "es": "{glyph}: conservar / {glyph}: mover un nodo / Grosor × {value} / {glyph}: espacio lateral izquierdo / {glyph}: espacio lateral derecho / {glyph}: ancho de avance"
+    "en": "{glyph}: keep the placeholder / {glyph}: move a skeleton point / {glyph}: thickness ×{factor} / {glyph}: left sidebearing / {glyph}: right sidebearing / {glyph}: advance width",
+    "es": "{glyph}: conservar la provisional / {glyph}: mover un nodo del esqueleto / {glyph}: grosor ×{factor} / {glyph}: espacio lateral izquierdo / {glyph}: espacio lateral derecho / {glyph}: ancho de avance"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphEditor.edit.keepPlaceholder",
+     "glyphEditor.edit.moveSkeletonPoint",
+     "glyphEditor.edit.thickness",
+     "glyphEditor.edit.leftSidebearing",
+     "glyphEditor.edit.rightSidebearing",
+     "glyphEditor.edit.advanceWidth"
+    ],
+    "why": "The point moved is one of the skeleton, and the message says so."
+   }
   },
   {
    "id": "L570",
@@ -20875,12 +21195,19 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Keep it this way: {notice} / Notify again: {notice}",
+    "en": "Keep it this way: {notice} / Notify me again: {notice}",
     "es": "Lo quiero así: {notice} / Volver a avisar: {notice}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "review.edit.kept",
+     "review.edit.notifyAgain"
+    ],
+    "why": "“Notify me again”, as the button in names.md."
+   }
   },
   {
    "id": "L576",
@@ -20902,12 +21229,19 @@
    "answer": "Conceded: the number, date or unit is written by hand; the locale prints it.",
    "decision": "amended",
    "final": {
-    "en": "Compared with the moment you chose ({when, dateTime}) / Compared with when you opened it ({when, dateTime})",
-    "es": "Comparado con el momento elegido ({when, dateTime}) / Comparado con cuando la abriste ({when, dateTime})"
+    "en": "Compared with: {time} / Compared with: when you opened it",
+    "es": "Comparado con: {time} / Comparado con: cuando la abriste"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "review.reference.chosen.label",
+     "review.reference.opened.label"
+    ],
+    "why": "The short form of names.md: the control shows it beside its two buttons."
+   }
   },
   {
    "id": "L577",
@@ -20929,12 +21263,19 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it; the same message is written in several places; it becomes one key for each role.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Undo: {action} / Redo: {action}",
-    "es": "Deshacer: {action} / Rehacer: {action}"
+    "en": "Undid: {action} / Redid: {action}",
+    "es": "Se deshizo: {action} / Se rehízo: {action}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "history.undone",
+     "history.redone"
+    ],
+    "why": "One answer with L788: a line of the history tells what happened. “Undo” is only the button."
+   }
   },
   {
    "id": "L578",
@@ -20956,15 +21297,26 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms. Where it overlaps with entry L412, the sentence decided there prevails and this one gives the structure.",
    "decision": "amended",
    "final": {
-    "en": "{cause, select, timeout {The lab took too long.} network {There is no connection to the lab.} server {The lab failed ({status}).} other {The lab refused it ({status}).}} / Could not save. Trying again… / {attempts, plural, one {Could not save.} other {Could not save after # attempts.}} Your changes are still not saved: press Save to try again. / Could not load the lettering. / Could not open the typeface. / Could not open “{piece}”.",
-    "es": "{cause, select, timeout {El laboratorio tardó demasiado.} network {No hay conexión con el laboratorio.} server {El laboratorio falló ({status}).} other {El laboratorio lo rechazó ({status}).}} / No se pudo guardar. Reintentando… / {attempts, plural, one {No se pudo guardar.} other {No se pudo guardar tras # intentos.}} Los cambios siguen sin guardar: pulsa Guardar para reintentar. / No se pudo cargar el lettering. / No se pudo abrir la tipografía. / No se pudo abrir «{piece}»."
+    "en": "{cause, select, timeout {The lab took too long.} network {There is no connection to the lab.} server {Something failed in the lab.} other {The lab refused it.}} / Couldn’t save the piece. {reason} Trying again… Your changes exist only in this window: don’t close or reload it. / {attempts, plural, one {Couldn’t save the piece.} other {Couldn’t save the piece after # attempts.}} {reason} Your changes exist only in this window: don’t close or reload it. Press “Save” to try again. / Couldn’t load the lettering. {reason} / Couldn’t open the typeface. {reason} / Couldn’t open “{piece}”. {reason}",
+    "es": "{cause, select, timeout {El laboratorio tardó demasiado.} network {No hay conexión con el laboratorio.} server {Algo falló en el laboratorio.} other {El laboratorio lo rechazó.}} / No se pudo guardar la pieza. {reason} Reintentando… Tus cambios solo están en esta ventana: no la cierres ni la recargues. / {attempts, plural, one {No se pudo guardar la pieza.} other {No se pudo guardar la pieza tras # intentos.}} {reason} Tus cambios solo están en esta ventana: no la cierres ni la recargues. Pulsa «Guardar» para reintentar. / No se pudo cargar el lettering. {reason} / No se pudo abrir la tipografía. {reason} / No se pudo abrir «{piece}». {reason}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
    "seeAlso": [
     "L412"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "app.error.cause",
+     "lettering.save.retrying.error",
+     "lettering.save.failed.error",
+     "lettering.loadFailed.error",
+     "projects.openFailed.toast",
+     "lettering.openFailed.error"
+    ],
+    "why": "No status codes in an error: they go in the detail."
+   }
   },
   {
    "id": "L579",
@@ -21535,12 +21887,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{field, select, use {Uses} intent {Intended use} keywords {Keywords} languages {Languages} other {Brief}}",
-    "es": "{field, select, use {Usos} intent {Uso previsto} keywords {Palabras clave} languages {Idiomas} other {Brief}}"
+    "en": "{field, select, purpose {What the typeface is for} intent {Intended use} useCases {Uses} personality {Keywords} languages {Languages} references {References} constraints {Constraints} other {Brief}}",
+    "es": "{field, select, purpose {Para qué es la tipografía} intent {Uso previsto} useCases {Usos} personality {Palabras clave} languages {Idiomas} references {Referencias} constraints {Restricciones} other {Brief}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "proposals.change.brief.label"
+    ],
+    "why": "The cases are the real fields of the brief, all of them."
+   }
   },
   {
    "id": "L600",
@@ -22217,12 +22575,18 @@
    "answer": "Conceded: the plural is made by hand; the message carries its plural forms.",
    "decision": "amended",
    "final": {
-    "en": "{count, plural, one {# glyph} other {# glyphs}} in the character set",
-    "es": "{count, plural, one {# glifo} other {# glifos}} en el juego de caracteres"
+    "en": "{count, plural, one {# glyph} other {# glyphs}}",
+    "es": "{count, plural, one {# glifo} other {# glifos}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphs.count.status"
+    ],
+    "why": "The count alone, as in names.md; the character set is named beside it."
+   }
   },
   {
    "id": "L625",
@@ -22244,12 +22608,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the number, date or unit is written by hand; the locale prints it.",
    "decision": "amended",
    "final": {
-    "en": "Advance width {advance} · left sidebearing {left}, right {right}",
-    "es": "Ancho de avance {advance} · espacio lateral izquierdo {left}, derecho {right}"
+    "en": "<b>{glyph}</b> · advance width {advance} · left {left} · right {right}",
+    "es": "<b>{glyph}</b> · ancho de avance {advance} · izq. {left} · der. {right}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphs.readout"
+    ],
+    "why": "The short readout of names.md, with the glyph."
+   }
   },
   {
    "id": "L626",
@@ -22271,12 +22641,18 @@
    "answer": "Conceded: «componer» is typesetting. The wording is that of the other button for the same act.",
    "decision": "amended",
    "final": {
-    "en": "New piece with {family}",
-    "es": "Nueva pieza con {family}"
+    "en": "New piece with “{family}”",
+    "es": "Nueva pieza con «{family}»"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.new.fromTypeface.title"
+    ],
+    "why": "A family named in a sentence goes in quotation marks."
+   }
   },
   {
    "id": "L627",
@@ -22325,12 +22701,18 @@
    "answer": "Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "Live preview of the {finish} finish / Could not render the {finish} finish",
-    "es": "Vista en vivo del acabado {finish} / No se pudo dibujar el acabado {finish}"
+    "en": "{state, select, ready {Final image ready} drawing {Drawing the final image…} live {Live preview of the {finish} finish} other {Couldn’t draw the final image}}",
+    "es": "{state, select, ready {Imagen final lista} drawing {Dibujando la imagen final…} live {Vista en vivo del acabado {finish}} other {No se pudo dibujar la imagen final}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.finalImage.status"
+    ],
+    "why": "One message for the four states of the final image, as in names.md."
+   }
   },
   {
    "id": "L629",
@@ -22460,12 +22842,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the sentence is cut by the markup; it becomes one message with named elements.",
    "decision": "amended",
    "final": {
-    "en": "{count, plural, one {This letter has no drawing: {letters, list}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list}. They are not in the piece or in its export.}}",
-    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list}. No aparecen en la pieza ni al exportarla.}}"
+    "en": "{count, plural, one {This letter has no drawing: {letters, list, quoted}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list, quoted}. They are not in the piece or in its export.}}",
+    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list, quoted}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list, quoted}. No aparecen en la pieza ni al exportarla.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.undrawnLetters.status"
+    ],
+    "why": "Each letter in quotation marks."
+   }
   },
   {
    "id": "L634",
@@ -22677,12 +23065,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the plural is made by hand; the message carries its plural forms.",
    "decision": "amended",
    "final": {
-    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found no errors} one {Font Bakery found # error} other {Font Bakery found # errors}}",
-    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró errores} one {Font Bakery encontró # error} other {Font Bakery encontró # errores}}"
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check could not run} other { · # checks could not run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.fileChecks.summary"
+    ],
+    "why": "A check of Font Bakery that broke (ERROR) says nothing of the font, so it is counted apart. Today the code adds it to the failures."
+   }
   },
   {
    "id": "L642",
@@ -22731,12 +23125,18 @@
    "answer": "Conceded: the number, date or unit is written by hand; the locale prints it.",
    "decision": "amended",
    "final": {
-    "en": "Pair {left} · {right}: manual kerning {value}, added to the automatic value ({total} in all).",
-    "es": "Par {left} · {right}: kerning manual {value}, que se suma al automático (en total, {total})."
+    "en": "Pair {first} · {second}: manual kerning {value}, added to the automatic value ({total} in all). Affects every master.",
+    "es": "Par {first} · {second}: kerning manual {value}, que se suma al automático (en total, {total}). Afecta a todos los másteres."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "spacing.readout.pair"
+    ],
+    "why": "The sides of a kerning pair are first and second, never left and right."
+   }
   },
   {
    "id": "L644",
@@ -22758,12 +23158,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "amended",
    "final": {
-    "en": "{side, select, left {{glyph}: {delta} on the left sidebearing, on top of what the parameters give. Affects every master.} other {{glyph}: {delta} on the right sidebearing, on top of what the parameters give. Affects every master.}}",
-    "es": "{side, select, left {{glyph}: {delta} en el espacio lateral izquierdo, sobre el que dan los parámetros. Afecta a todos los másteres.} other {{glyph}: {delta} en el espacio lateral derecho, sobre el que dan los parámetros. Afecta a todos los másteres.}}"
+    "en": "{side, select, left {“{glyph}”: {delta} on the left sidebearing, on top of what the parameters give. Affects every master.} other {“{glyph}”: {delta} on the right sidebearing, on top of what the parameters give. Affects every master.}}",
+    "es": "{side, select, left {«{glyph}»: {delta} en el espacio lateral izquierdo, sobre el que dan los parámetros. Afecta a todos los másteres.} other {«{glyph}»: {delta} en el espacio lateral derecho, sobre el que dan los parámetros. Afecta a todos los másteres.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "spacing.readout.sidebearing"
+    ],
+    "why": "The glyph in quotation marks."
+   }
   },
   {
    "id": "L645",
@@ -23330,7 +23736,13 @@
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "glyphEditor.view.skin.description"
+    ],
+    "why": "This wording stands over that of the low-severity entries: it says that you always edit the letter without the skin."
+   }
   },
   {
    "id": "L666",
@@ -23379,12 +23791,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "amended",
    "final": {
-    "en": "{change, select, closes {The counter of “{glyph}” is closing up{where}.} other {The counter of “{glyph}” is opening up{where}.}}",
-    "es": "{change, select, closes {La contraforma de «{glyph}» se cierra{where}.} other {La contraforma de «{glyph}» se abre{where}.}}"
+    "en": "{change, select, closes {The counter of “{glyph}” is closing up} other {The counter of “{glyph}” is opening up}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
+    "es": "{change, select, closes {La contraforma de «{glyph}» se cierra} other {La contraforma de «{glyph}» se abre}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.counter.message"
+    ],
+    "why": "{where} was a piece of a sentence; the place is now a select inside the message."
+   }
   },
   {
    "id": "L668",
@@ -23406,12 +23824,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "amended",
    "final": {
-    "en": "{change, select, darker {“{glyph}” looks darker than the other letters.} lighter {“{glyph}” looks lighter than the other letters.} other {“{glyph}” is closer in gray to the other letters.}}",
-    "es": "{change, select, darker {«{glyph}» queda más oscura que las demás letras.} lighter {«{glyph}» queda más clara que las demás letras.} other {«{glyph}» se acerca al gris de las demás letras.}}"
+    "en": "{change, select, darker {“{glyph}” looks darker than the other letters} lighter {“{glyph}” looks lighter than the other letters} other {“{glyph}” is closer in gray to the other letters}}{place, select, none {.} other {, above all in {master}.}}",
+    "es": "{change, select, darker {«{glyph}» queda más oscura que las demás letras} lighter {«{glyph}» queda más clara que las demás letras} other {«{glyph}» se acerca al gris de las demás letras}}{place, select, none {.} other {, sobre todo en {master}.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.gray.message"
+    ],
+    "why": "The code gives the master, so the message says it."
+   }
   },
   {
    "id": "L669",
@@ -23433,12 +23857,18 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{problem, select, crossing {The outline crosses itself} other {…}} in {glyphs, list}.",
-    "es": "{problem, select, crossing {El contorno se cruza a sí mismo} other {…}} en {glyphs, list}."
+    "en": "{change, select, worse {Broken outlines: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
+    "es": "{change, select, worse {Contornos rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.brokenOutline.message"
+    ],
+    "why": "This comparison does not look at outlines that cross; it looks at damaged letters."
+   }
   },
   {
    "id": "L670",
@@ -23595,12 +24025,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.",
    "decision": "amended",
    "final": {
-    "en": "{change, select, worse {Most of all: {names, list}.} other {Mainly: {names, list}.}}",
-    "es": "{change, select, worse {Las que más: {names, list}.} other {Sobre todo: {names, list}.}}"
+    "en": "{change, select, worse {Most of all: {names, list, quoted}.} other {Mainly: {names, list, quoted}.}}",
+    "es": "{change, select, worse {Donde más se nota: {names, list, quoted}.} other {Sobre todo: {names, list, quoted}.}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.judge.many.most"
+    ],
+    "why": "«Las que más» did not agree with «pares de letras»."
+   }
   },
   {
    "id": "L676",
@@ -23706,12 +24142,18 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it; the number, date or unit is written by hand; the locale prints it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})"
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "breeding.proposal.lineage.step"
+    ],
+    "why": "People read this line, so the steps are said in words, the same as in the undo label. G, # and × stay only on the short button."
+   }
   },
   {
    "id": "L680",
@@ -24141,12 +24583,20 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{charset} coverage: {done} of {total} / No glyph: {codes, list} / Export needs Latin Core / Current character set: {charset}.",
-    "es": "Cobertura de {charset}: {done} de {total} / Sin glifo: {codes, list} / Para exportar hace falta Latin Core / Juego de caracteres actual: {charset}."
+    "en": "{charset} coverage: {done} of {total} / No glyph: {codes, list}. / Draw the ones you need; the rest will not be in the font.",
+    "es": "Cobertura de {charset}: {done} de {total} / Sin glifo: {codes, list}. / Dibuja los que necesites; los demás no estarán en la fuente."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.coverage.target.title",
+     "engine.check.coverage.target.detail",
+     "engine.check.coverage.target.fix"
+    ],
+    "why": "The export does not need Latin Core: it is a recommended minimum, so that sentence goes."
+   }
   },
   {
    "id": "L696",
@@ -24508,12 +24958,19 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{count, plural, one {# kerning pair} other {# kerning pairs}} / {risk, select, yes {Per master: {perMaster, list}; exceptions: {exceptions, list}. The kerning table may exceed its limit.} other {Per master: {perMaster, list}; exceptions: {exceptions, list}.}}",
-    "es": "{count, plural, one {# par de kerning} other {# pares de kerning}} / {risk, select, yes {Por máster: {perMaster, list}; excepciones: {exceptions, list}. La tabla de kerning puede pasar de su límite.} other {Por máster: {perMaster, list}; excepciones: {exceptions, list}.}}"
+    "en": "{count, plural, one {# kerning pair} other {# kerning pairs}} / {risk, select, yes {Per master: {perMaster, list}; exceptions: {exceptions, number}. The kerning table may exceed its limit.} other {Per master: {perMaster, list}; exceptions: {exceptions, number}.}}",
+    "es": "{count, plural, one {# par de kerning} other {# pares de kerning}} / {risk, select, yes {Por máster: {perMaster, list}; excepciones: {exceptions, number}. La tabla de kerning puede pasar de su límite.} other {Por máster: {perMaster, list}; excepciones: {exceptions, number}.}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.kerning.count.title",
+     "engine.check.kerning.count.detail"
+    ],
+    "why": "{exceptions} is a count, not a list."
+   }
   },
   {
    "id": "L709",
@@ -24619,15 +25076,22 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message. Where it overlaps with entry L335, the sentence decided there prevails and this one gives the structure.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Retouches on hold: {glyphs, list} / {cause, select, redrawn {“{glyph}” was retouched with {before} and now has {after}, because the letter was drawn again.} parameters {“{glyph}” was retouched with {before} and now has {after}, because {parameters, list} changed.} other {“{glyph}” was retouched with {before} and now has {after}, because the parameters changed.}}",
-    "es": "Retoques en pausa: {glyphs, list} / {cause, select, redrawn {«{glyph}» se retocó con {before} y ahora tiene {after}, porque la letra se volvió a dibujar.} parameters {«{glyph}» se retocó con {before} y ahora tiene {after}, porque cambió {parameters, list}.} other {«{glyph}» se retocó con {before} y ahora tiene {after}, porque cambiaron los parámetros.}}"
+    "en": "{count, plural, one {Your retouches to “{glyph}” are kept, but don’t show because the letter changed underneath} other {Your retouches to # letters are kept, but don’t show because the letters changed underneath}} / {cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+    "es": "{count, plural, one {Tus retoques de «{glyph}» se conservan, pero no se ven porque la letra cambió por debajo} other {Tus retoques de # letras se conservan, pero no se ven porque las letras cambiaron por debajo}} / {cause, select, redrawn {«{glyph}» se volvió a dibujar después de que la retocaras.} parameters {La estructura de «{glyph}» cambió después de que la retocaras. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de que la retocaras.}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
    "seeAlso": [
     "L335"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.retouch.asleep.title",
+     "engine.check.retouch.asleep.detail"
+    ],
+    "why": "The engine does not know which parameter changed; it gives the ones that can cause it."
+   }
   },
   {
    "id": "L713",
@@ -24730,15 +25194,22 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it. Where it overlaps with entry L336, the sentence decided there prevails and this one gives the structure.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{count, plural, one {# letter without the skin} other {# letters without the skin}} / {glyphs, list}. They come out as they are drawn. Reason: {reasons, list}.",
-    "es": "{count, plural, one {# letra sin piel} other {# letras sin piel}} / {glyphs, list}. Salen como están dibujadas. Motivo: {reasons, list}."
+    "en": "{count, plural, one {This skin doesn’t work on “{glyph}”: it is exported without the skin} other {This skin doesn’t work on # letters: they are exported without the skin}} / {glyphs, list, quoted}. They come out as they are drawn. Reason: {reasons, list}.",
+    "es": "{count, plural, one {Esta piel no funciona en «{glyph}»: se exporta sin piel} other {Esta piel no funciona en # letras: se exportan sin piel}} / {glyphs, list, quoted}. Salen como están dibujadas. Motivo: {reasons, list}."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
    "seeAlso": [
     "L336"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.check.skin.undressed.title",
+     "engine.check.skin.undressed.detail"
+    ],
+    "why": "The reasons are those of L728 and L729, each a whole sentence."
+   }
   },
   {
    "id": "L717",
@@ -24898,12 +25369,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{what, select, line {{axis, select, horizontal {Almost horizontal line near x {x, number}, y {y, number}: off by {offset, number}.} other {Almost vertical line near x {x, number}, y {y, number}: off by {offset, number}.}}} other {{axis, select, horizontal {Almost horizontal handle near x {x, number}, y {y, number}: off by {offset, number}.} other {Almost vertical handle near x {x, number}, y {y, number}: off by {offset, number}.}}}}",
-    "es": "{what, select, line {{axis, select, horizontal {Línea casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number}.} other {Línea casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number}.}}} other {{axis, select, horizontal {Manejador casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number}.} other {Manejador casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number}.}}}}"
+    "en": "{what, select, line {{axis, select, horizontal {Almost horizontal line near x {x, number}, y {y, number}: off by {offset, number} units.} other {Almost vertical line near x {x, number}, y {y, number}: off by {offset, number} units.}}} other {{axis, select, horizontal {Almost horizontal handle near x {x, number}, y {y, number}: off by {offset, number} units.} other {Almost vertical handle near x {x, number}, y {y, number}: off by {offset, number} units.}}}}",
+    "es": "{what, select, line {{axis, select, horizontal {Recta casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.} other {Recta casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.}}} other {{axis, select, horizontal {Manejador casi horizontal cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.} other {Manejador casi vertical cerca de x {x, number}, y {y, number}: se desvía {offset, number} unidades.}}}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.draw.notice.axis"
+    ],
+    "why": "«Recta», the term for a straight segment, and the unit is named."
+   }
   },
   {
    "id": "L723",
@@ -24952,12 +25429,19 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{edge, select, baseline {The flat end is at {value, number}; the baseline is at {target, number}.} xHeight {The flat end is at {value, number}; x-height is at {target, number}.} other {The flat end is at {value, number}; cap height is at {target, number}.}} / {edge, select, baseline {The curve reaches {value, number}; the one in “o” reaches {target, number}.} other {The curve reaches {value, number}; the one in “O” reaches {target, number}.}}",
-    "es": "{edge, select, baseline {El extremo recto queda en {value, number}; la línea base está en {target, number}.} xHeight {El extremo recto queda en {value, number}; la altura de x está en {target, number}.} other {El extremo recto queda en {value, number}; la altura de mayúsculas está en {target, number}.}} / {edge, select, baseline {La curva llega a {value, number}; la de «o» llega a {target, number}.} other {La curva llega a {value, number}; la de «O» llega a {target, number}.}}"
+    "en": "{edge, select, baseline {The flat end is at {value, number}; the baseline is at {target, number}.} xHeight {The flat end is at {value, number}; x-height is at {target, number}.} ascender {The flat end is at {value, number}; the ascender is at {target, number}.} other {The flat end is at {value, number}; cap height is at {target, number}.}} / The curve reaches {value, number}; the one in “{letter}” reaches {target, number}.",
+    "es": "{edge, select, baseline {El extremo recto queda en {value, number}; la línea base está en {target, number}.} xHeight {El extremo recto queda en {value, number}; la altura de x está en {target, number}.} ascender {El extremo recto queda en {value, number}; las ascendentes llegan a {target, number}.} other {El extremo recto queda en {value, number}; la altura de mayúsculas está en {target, number}.}} / La curva llega a {value, number}; la de «{letter}» llega a {target, number}."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.draw.notice.overshoot.flat",
+     "engine.draw.notice.overshoot.curve"
+    ],
+    "why": "The ascender was missing, and the letter compared is o or O by its case, not by the edge."
+   }
   },
   {
    "id": "L725",
@@ -25006,12 +25490,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{family} Italic",
-    "es": "{family} Italic"
+    "en": "{name} Italic",
+    "es": "{name} Italic"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.style.italicOf.name"
+    ],
+    "why": "The value is the name of a style, not of a family."
+   }
   },
   {
    "id": "L727",
@@ -25065,7 +25555,15 @@
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.draw.undressed.segments.reason",
+     "engine.draw.undressed.crossings.reason",
+     "engine.draw.undressed.spikes.reason"
+    ],
+    "why": "Whole sentences, listed as reasons in L716."
+   }
   },
   {
    "id": "L729",
@@ -25087,12 +25585,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{problem, select, heavy {In {masters, list} it nearly closes the counters of a, e and g.} other {It does not suit these letters: {reasons, list}.}}",
-    "es": "{problem, select, heavy {En {masters, list} casi cierra las contraformas de a, e y g.} other {Con estas letras no queda bien: {reasons, list}.}}"
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "parameters.skin.bone.caution"
+    ],
+    "why": "There are three cases: it can also happen both ways at once."
+   }
   },
   {
    "id": "L730",
@@ -25276,15 +25780,21 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the plural is made by hand; the message carries its plural forms. Where it overlaps with entry L340, the sentence decided there prevails and this one gives the structure.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{count, plural, =0 {Cannot export: no letter is drawn. Draw at least one.} one {Cannot export: # letter is still undrawn ({glyphs, list}).} other {Cannot export: # letters are still undrawn ({glyphs, list}).}}",
-    "es": "{count, plural, =0 {No se puede exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {No se puede exportar: falta # letra por dibujar ({glyphs, list}).} other {No se puede exportar: faltan # letras por dibujar ({glyphs, list}).}}"
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
    "seeAlso": [
     "L340"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.blocked.lettersMissing.error"
+    ],
+    "why": "The opening of L340."
+   }
   },
   {
    "id": "L737",
@@ -25306,12 +25816,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the plural is made by hand; the message carries its plural forms; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{count, plural, one {Cannot export: this letter has an empty drawing: {glyphs, list}. Draw it or remove its drawing.} other {Cannot export: these letters have empty drawings: {glyphs, list}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {No se puede exportar: esta letra tiene el dibujo vacío: {glyphs, list}. Dibújala o quita su dibujo.} other {No se puede exportar: estas letras tienen el dibujo vacío: {glyphs, list}. Dibújalas o quita sus dibujos.}}"
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.blocked.emptyDrawing.error"
+    ],
+    "why": "The opening of L340."
+   }
   },
   {
    "id": "L738",
@@ -25333,12 +25849,19 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Cannot export: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters. / Cannot export: the upright has a slanted master, so its files would be named like the italic’s. Set their slant to 0.",
-    "es": "No se puede exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres. / No se puede exportar: la redonda tiene algún máster inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos."
+    "en": "You can’t export yet: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters. / You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0.",
+    "es": "Todavía no puedes exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres. / Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.blocked.italicUpright.error",
+     "export.blocked.uprightSlanted.error"
+    ],
+    "why": "The opening of L340."
+   }
   },
   {
    "id": "L739",
@@ -25360,12 +25883,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{half, select, italic {Cannot export because of the italic: {reason}} other {Cannot export because of the upright: {reason}}}",
-    "es": "{half, select, italic {No se puede exportar por la cursiva: {reason}} other {No se puede exportar por la redonda: {reason}}}"
+    "en": "{half, select, italic {Both halves are exported together, and the italic is not ready. {reason}} other {Both halves are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {Las dos mitades se exportan juntas y la cursiva no está lista. {reason}} other {Las dos mitades se exportan juntas y la redonda no está lista. {reason}}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.blocked.companion.error"
+    ],
+    "why": "{reason} already opens with “You can’t export yet”, so this message does not say it twice."
+   }
   },
   {
    "id": "L740",
@@ -25607,12 +26136,18 @@
    "decision": "amended",
    "final": {
     "en": "Key letters are missing: {lacking}. What comes from them stays on the parameters; draw them and run this again so they follow their strokes.",
-    "es": null,
+    "es": "Faltan letras clave: {lacking}. Lo que sale de ellas queda en los parámetros; dibújalas y repite para que siga su trazo.",
     "note": "Text for agents, English only."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.tool.completeAlphabet.keyLettersMissing"
+    ],
+    "why": "The Spanish was missing."
+   }
   },
   {
    "id": "L749",
@@ -25634,13 +26169,20 @@
    "answer": "Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "From parts ({count}): {letters}. / From the parameters ({count}), {reason}: {letters}.",
-    "es": null,
+    "en": "{count, plural, =0 {From parts: none.} other {From parts (#): {letters}.}} / From the parameters ({count}), {reason}: {letters}.",
+    "es": "{count, plural, =0 {Con partes: ninguna.} other {Con partes (#): {letters}.}} / De los parámetros ({count}), {reason}: {letters}.",
     "note": "Text for agents, English only."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.tool.completeAlphabet.fromParts",
+     "server.tool.completeAlphabet.fromParameters"
+    ],
+    "why": "The Spanish was missing."
+   }
   },
   {
    "id": "L750",
@@ -25662,12 +26204,22 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{op, select, brief {Brief} parameters {Parameters, {master}} drawing {Drawing of “{glyph}”} added {Added glyph “{glyph}”} kerning {Kerning} meta {Font info} other {Skin: {skin}}}",
-    "es": "{op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}}"
+    "en": "{op, select, brief {Brief} parameters {Parameters, {master}} drawing {Drawing of “{glyph}”} added {Added glyph “{glyph}”} kerning {Kerning} meta {Font info} other {Skin: {skin}}} / Complete the alphabet: {group} / Remove the skin / OpenType features / {action, select, clear {Remove the adjustments of “{glyph}”} other {Adjustments of “{glyph}”}}",
+    "es": "{op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}} / Completar el alfabeto: {group} / Quitar la piel / Funciones OpenType / {action, select, clear {Quitar los ajustes de «{glyph}»} other {Ajustes de «{glyph}»}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "proposals.title.change",
+     "proposals.title.alphabetCompleted",
+     "proposals.title.skinRemoved",
+     "proposals.title.openTypeFeatures",
+     "proposals.title.glyphAdjusted"
+    ],
+    "why": "Four saved titles were missing."
+   }
   },
   {
    "id": "L751",
@@ -25716,12 +26268,20 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it; the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the number, date or unit is written by hand; the locale prints it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{family}: specimen / Version {version} · {designer} · {count, plural, one {# glyph} other {# glyphs}}",
-    "es": "{family}: espécimen / Versión {version} · {designer} · {count, plural, one {# glifo} other {# glifos}}"
+    "en": "{family}: specimen / Version {version} · {designer} · {count, plural, one {# character} other {# characters}} / Hamburgefonstiv — Diseño tipográfico",
+    "es": "{family}: espécimen / Versión {version} · {designer} · {count, plural, one {# carácter} other {# caracteres}} / Hamburgefonstiv — Diseño tipográfico"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "export.specimen.title",
+     "export.specimen.summary",
+     "export.specimen.sample.line"
+    ],
+    "why": "The code counts the characters of the font, not its glyphs."
+   }
   },
   {
    "id": "L753",
@@ -25743,13 +26303,19 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; the sentence is assembled from pieces, so no translator can move a word; it becomes one message.",
    "decision": "amended",
    "final": {
-    "en": "Font Lab server on http://{hostname}:{port} (read-only: FONTLAB_READONLY=1)",
-    "es": null,
+    "en": "{readOnly, select, yes {Font Lab server on http://{hostname}:{port} (read-only: FONTLAB_READONLY=1)} other {Font Lab server on http://{hostname}:{port}}}",
+    "es": "{readOnly, select, yes {Servidor de Font Lab en http://{hostname}:{port} (solo lectura: FONTLAB_READONLY=1)} other {Servidor de Font Lab en http://{hostname}:{port}}}",
     "note": "Data, notation or a fragment that disappears into the messages named in the objection."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.log.started"
+    ],
+    "why": "The Spanish was missing."
+   }
   },
   {
    "id": "L754",
@@ -25771,12 +26337,18 @@
    "answer": "Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{provider} did not answer properly ({status}).",
-    "es": "{provider} no respondió bien ({status})."
+    "en": "{provider} did not answer properly.",
+    "es": "{provider} no respondió bien."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "agent.provider.badAnswer.error"
+    ],
+    "why": "The code has no status at hand for every failure, and an error carries no codes: the number goes in the detail."
+   }
   },
   {
    "id": "L755",
@@ -25799,12 +26371,18 @@
    "decision": "amended",
    "final": {
     "en": "Tool {tool} is not available to the {role} role.",
-    "es": null,
+    "es": "La herramienta {tool} no está disponible para el rol {role}.",
     "note": "Text for agents, English only."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.error.toolNotForRole"
+    ],
+    "why": "The Spanish was missing."
+   }
   },
   {
    "id": "L756",
@@ -25907,12 +26485,18 @@
    "answer": "Conceded: a word is spliced in that another language would inflect; the choice moves inside the message; an article or an adjective agrees with a value that changes; the wording avoids it or chooses by case; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}"
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.error.notFound"
+    ],
+    "why": "“Project” stays: the text answers a call that sends a project id. A case for files was missing."
+   }
   },
   {
    "id": "L760",
@@ -26075,13 +26659,19 @@
    "answer": "Conceded: the sentence is assembled from pieces, so no translator can move a word; it becomes one message.",
    "decision": "amended",
    "final": {
-    "en": "Drawing notices ({count}): {remarks, list}",
-    "es": null,
+    "en": "{more, plural, =0 {Drawing notices ({count}): {remarks, list}} other {Drawing notices ({count}): {remarks, list} … and # more}}",
+    "es": "{more, plural, =0 {Avisos del dibujo ({count}): {remarks, list}} other {Avisos del dibujo ({count}): {remarks, list} … y # más}}",
     "note": "Text for agents, English only."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "server.tool.proof.notices"
+    ],
+    "why": "The Spanish was missing, and so was how many more there are."
+   }
   },
   {
    "id": "L766",
@@ -26103,12 +26693,19 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{status, select, asked {To draw} other {Drawn}}",
-    "es": "{status, select, asked {Por dibujar} other {Dibujada}}"
+    "en": "{status, select, asked {To draw} discarded {Dismissed} other {Drawn}} / “{id}” is not a source of letters. Use liquid, organic or font-'<'project id>.",
+    "es": "{status, select, asked {Por dibujar} discarded {Descartada} other {Dibujada}} / «{id}» no es un origen de letras. Usa liquid, organic o font-'<'id del proyecto>."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.commission.status.label",
+     "server.error.lettersUnknown"
+    ],
+    "why": "The status descartado would have been read as “Drawn”."
+   }
   },
   {
    "id": "L767",
@@ -26189,7 +26786,13 @@
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "proposals.alreadyResolved.error"
+    ],
+    "why": "One answer with L303."
+   }
   },
   {
    "id": "L770",
@@ -26382,7 +26985,13 @@
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.spacing.group.title"
+    ],
+    "why": "This title stands over the example of L793."
+   }
   },
   {
    "id": "L777",
@@ -26404,12 +27013,21 @@
    "answer": "Conceded: the sentence is saved in the project, so it would stay in the language of whoever saved it: a code and its data are saved, and the sentence is said when shown; the sentence is assembled from pieces, so no translator can move a word; it becomes one message; the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{mode, select, cell {{char}: the drawing moves {delta, number} units inside its fixed cell.} other {{char}, {side} sidebearing: {delta, number} units. White measured: {measures}.}}",
-    "es": "{mode, select, cell {{char}: el dibujo se mueve {delta, number} unidades dentro de su casilla fija.} other {{char}, espacio lateral {side}: {delta, number} unidades. Blanco medido: {measures}.}}"
+    "en": "{side, select, cell {“{char}”: the drawing moves {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}} inside its fixed cell. White measured: {measures}.} left {“{char}”, left sidebearing: {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}}. White measured: {measures}.} other {“{char}”, right sidebearing: {delta, plural, one {{delta, number, ::sign-always} unit} other {{delta, number, ::sign-always} units}}. White measured: {measures}.}} / Balancing the white would take {needed, plural, one {{needed, number, ::sign-always} unit} other {{needed, number, ::sign-always} units}}. It moves less so that the pair “{pair}” does not end up too close, even with automatic kerning. / Still too close after the change: {pairs, list, quoted}. / This side follows the other one, which the pair “{pair}” limits.",
+    "es": "{side, select, cell {«{char}»: el dibujo se mueve {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}} dentro de su casilla fija. Blanco medido: {measures}.} left {«{char}», espacio lateral izquierdo: {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}}. Blanco medido: {measures}.} other {«{char}», espacio lateral derecho: {delta, plural, one {{delta, number, ::sign-always} unidad} other {{delta, number, ::sign-always} unidades}}. Blanco medido: {measures}.}} / Equilibrar el blanco pediría {needed, plural, one {{needed, number, ::sign-always} unidad} other {{needed, number, ::sign-always} unidades}}. Se mueve menos para que el par «{pair}» no quede demasiado junto, incluso con el kerning automático. / Siguen demasiado juntos tras el cambio: {pairs, list, quoted}. / Este lado sigue al otro, al que limita el par «{pair}»."
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.spacing.side.moved",
+     "engine.spacing.side.cutBack",
+     "engine.spacing.side.clashes",
+     "engine.spacing.side.follows"
+    ],
+    "why": "Left and right are whole branches, and the two facts it dropped are messages of their own: the move that was cut back and the pairs still too close."
+   }
   },
   {
    "id": "L778",
@@ -26436,7 +27054,13 @@
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.spacing.rationale"
+    ],
+    "why": "This wording stands over the example of L794."
+   }
   },
   {
    "id": "L779",
@@ -26485,12 +27109,19 @@
    "answer": "Conceded: the plural is made by hand; the message carries its plural forms; the same message is written in several places; it becomes one key for each role.",
    "decision": "amended",
    "final": {
-    "en": "The piece is too complex ({points, number} points; the maximum is {max, number}). Lower the growth or shorten the text.",
-    "es": "La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Baja el crecimiento o acorta el texto."
+    "en": "The piece is too complex ({points, number} points; the maximum is {max, number}). Lower the growth or shorten the text. / The piece is too complex ({points, number} points; the maximum is {max, number}). Shorten the text.",
+    "es": "La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Baja el crecimiento o acorta el texto. / La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Acorta el texto."
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "lettering.tooComplex.growth.error",
+     "lettering.tooComplex.liquid.error"
+    ],
+    "why": "Liquid letters have no growth to lower."
+   }
   },
   {
    "id": "L781",
@@ -26675,12 +27306,18 @@
    "answer": "Conceded: the code decides by reading this text, so it needs an id before anybody translates it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "{use, select, own {From scratch} text {For text} display {For display} other {Experimental}}",
-    "es": "{use, select, own {Desde cero} text {Para texto} display {Para titulares} other {Experimentales}}"
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "starts.use.label"
+    ],
+    "why": "The keys are the ids that the code uses: propio, texto, titular (B049)."
+   }
   },
   {
    "id": "L788",
@@ -26702,12 +27339,19 @@
    "answer": "Conceded: the label of an action is not a line of history. The plan must save a code with its data and say it when shown.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Undid: {action}",
-    "es": "Se deshizo: {action}"
+    "en": "Undid: {action} / Redid: {action}",
+    "es": "Se deshizo: {action} / Se rehízo: {action}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "history.undone",
+     "history.redone"
+    ],
+    "why": "One answer with L577."
+   }
   },
   {
    "id": "L789",
@@ -26837,12 +27481,18 @@
    "answer": "Conceded: the title of a proposal travels to four places. Titles made by the lab are saved as a code; those written by an agent stay as written, in English.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Proposal: spacing, lowercase",
-    "es": "Propuesta: espaciado, minúsculas"
+    "en": "{band, select, tabular {Spacing: tabular figures} proportional {Spacing: proportional figures} figures {Spacing: figures} lower {Spacing: lowercase, {shape}} other {Spacing: capitals, {shape}}}",
+    "es": "{band, select, tabular {Espaciado: cifras tabulares} proportional {Espaciado: cifras proporcionales} figures {Espaciado: cifras} lower {Espaciado: minúsculas, {shape}} other {Espaciado: mayúsculas, {shape}}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.spacing.group.title"
+    ],
+    "why": "The wording was an example; the title is that of L776."
+   }
   },
   {
    "id": "L794",
@@ -26864,12 +27514,18 @@
    "answer": "Conceded: nobody can decide on notation. The plan must save the numbers and say the reason in words.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Each side moves toward the white its kind of letter has. {count, plural, one {# side} other {# sides}} changed.",
-    "es": "Cada lado se acerca al blanco que toca a las letras de su forma (rectas, redondas, diagonales). {count, plural, one {Cambia # lado} other {Cambian # lados}}."
+    "en": "{calibrated, select, yes {Each side moves toward the white its kind of letter has in professionally spaced fonts. One adjustment for all masters.} other {Each side moves toward the white of the control letters. One adjustment for all masters.}}",
+    "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen las letras de su forma (rectas, redondas, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}"
    },
    "basis": "The translator’s reading of the source line; owner’s rule that saved data does not change",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "engine.spacing.rationale"
+    ],
+    "why": "The wording was an example; the reason is that of L778."
+   }
   },
   {
    "id": "L795",
@@ -28255,8 +28911,8 @@
       "en": "Slant",
       "es": "Inclinación",
       "hint": {
-       "en": "In degrees",
-       "es": "En grados"
+       "en": "How far the letters lean to the right; below 0, to the left",
+       "es": "Cuánto se inclinan las letras a la derecha; por debajo de 0, a la izquierda"
       }
      }
     },
@@ -28323,8 +28979,8 @@
      "evidence": "packages/lettering/src/skins/facetas.ts line 20.",
      "from": "lettering:skins/facetas.ts:429c17e5",
      "final": {
-      "en": "Irregularity",
-      "es": "Irregularidad"
+      "en": "Hand-cut",
+      "es": "Corte a mano"
      }
     },
     {
@@ -28679,7 +29335,11 @@
     "group.piel.eco.surco",
     "group.forma.knob.overshoot"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "Two wordings listed here were wrong. Hand-cut is the name of that setting of the skin, and the slant of the liquid letters is not in degrees, so its hint says what it does."
+   }
   },
   {
    "id": "L841",
@@ -28698,8 +29358,8 @@
      "evidence": "inventory.json, e.g. packages/lettering/src/sanitize.ts:28; packages/lettering/src/sanitize.ts:58",
      "from": "lettering:sanitize.ts:e10df313",
      "final": {
-      "en": "This drawing contains something the lab does not accept ({why}). Nothing was saved.",
-      "es": "Este dibujo contiene algo que el laboratorio no admite ({why}). No se ha guardado nada."
+      "en": "The SVG is not safe and was not used.",
+      "es": "El SVG no es seguro y no se ha usado."
      }
     },
     {
@@ -28731,8 +29391,8 @@
      "evidence": "inventory.json, e.g. packages/engine/src/judge.ts:109; packages/engine/src/judge.ts:302; packages/engine/src/judge.ts:320",
      "from": "engine:judge.ts:028c38b7",
      "final": {
-      "en": "The counters of some letters close up in the thickest master.",
-      "es": "En el máster más grueso se cierran las contraformas de algunas letras."
+      "en": "{count, plural, one {# that can’t be drawn} other {# that can’t be drawn}}",
+      "es": "{count, plural, one {# que no se puede dibujar} other {# que no se pueden dibujar}}"
      }
     },
     {
@@ -28841,8 +29501,8 @@
      "evidence": "inventory.json, e.g. apps/server/src/store.ts:133",
      "from": "server:store.ts:e4316065",
      "final": {
-      "en": "This typeface is being exported. Wait until it finishes, then delete it.",
-      "es": "Esta tipografía se está exportando. Espera a que termine y luego elimínala."
+      "en": "You can’t move “{family}” to the Trash yet: its fonts are being exported or checked. Try again when it finishes.",
+      "es": "Todavía no puedes mover «{family}» a la papelera: se están exportando o comprobando sus fuentes. Inténtalo cuando termine."
      }
     },
     {
@@ -28996,7 +29656,11 @@
     "rail.cell",
     "group.forma.knob.squareness"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "Three wordings listed here gave way to the ones used elsewhere: the unsafe SVG (as in L844), the variants left out, and the typeface that is being exported (L410). The sentence about counters stood beside the wrong row; it is engine.judge.leftOut.counters."
+   }
   },
   {
    "id": "L842",
@@ -29136,8 +29800,8 @@
      "evidence": "screenshot mode.release",
      "from": "card.qa",
      "final": {
-      "en": "File checks (OTS, Font Bakery)",
-      "es": "Comprobaciones de los archivos (OTS, Font Bakery)"
+      "en": "File checks",
+      "es": "Comprobaciones de los archivos"
      }
     },
     {
@@ -29191,8 +29855,8 @@
      "evidence": "apps/web/src/components/CommandPalette.tsx",
      "from": "command.qa",
      "final": {
-      "en": "Check the files (OTS, Font Bakery)",
-      "es": "Comprobar los archivos (OTS, Font Bakery)"
+      "en": "Check the files",
+      "es": "Comprobar los archivos"
      }
     },
     {
@@ -29317,7 +29981,11 @@
     "mode.glyph",
     "mode.tester.presets"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "The name of the card and of the command is that of names.md, without the names of the tools: OTS and Font Bakery stay in the description and as search aliases."
+   }
   },
   {
    "id": "L843",
@@ -29711,7 +30379,11 @@
     "engine:drawing.ts:6d9de5cf",
     "lettering:sanitize.ts:e10df313"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "The tooltip of the mode tabs goes, as it repeats the name in view, and Forms of “{char}” says the position of the letter."
+   }
   },
   {
    "id": "L845",
@@ -30107,8 +30779,8 @@
      "evidence": "apps/web/src/components/ParamRow.tsx:98 « (experimental)»; inventory only: not met in a state I reached nor as a whole name in the browser walk",
      "from": "web:components/ParamRow.tsx:59b2271b",
      "final": {
-      "en": "{parameter}, outside the usual range",
-      "es": "{parameter}, fuera del rango habitual"
+      "en": "{value} (experimental)",
+      "es": "{value} (experimental)"
      }
     },
     {
@@ -30151,8 +30823,8 @@
      "evidence": "apps/web/src/components/Trash.tsx:115 «Qué eliminar»; browser walk, rendered.json, state delete-pair",
      "from": "web:components/Trash.tsx:cd8228db",
      "final": {
-      "en": "Which part to delete",
-      "es": "Parte de la familia que se elimina"
+      "en": "Which part to move",
+      "es": "Qué parte se mueve"
      }
     },
     {
@@ -30470,8 +31142,8 @@
      "evidence": "apps/web/src/components/Inspector.tsx:180 «Quitar este ajuste»; browser walk, rendered.json, state inspector-glyph",
      "from": "web:components/Inspector.tsx:8c1f5079",
      "final": {
-      "en": "Remove the {parameter} adjustment",
-      "es": "Quitar el ajuste de {parameter}"
+      "en": "Remove this adjustment",
+      "es": "Quitar este ajuste"
      }
     },
     {
@@ -30734,8 +31406,8 @@
      "evidence": "apps/web/src/components/SkinSection.tsx:26 «Volver a {default}, el valor de la piel»; browser walk, rendered.json, state italic-create",
      "from": "web:components/SkinSection.tsx:d37d1719",
      "final": {
-      "en": "Reset to default: {default}",
-      "es": "Restablecer: {default}"
+      "en": "Reset to default: {value}",
+      "es": "Restablecer: {value}"
      }
     },
     {
@@ -31042,8 +31714,8 @@
      "evidence": "apps/web/src/modes/Variations.tsx:114 «Criadero: camadas de familias enteras, juzgadas antes de verlas; lo que guardes es una propuesta (C)»; accessibility tree of the running page: Variaciones",
      "from": "web:modes/Variations.tsx:54f91eaf",
      "final": {
-      "en": "Generations of whole families; what you save is a proposal",
-      "es": "Camadas de familias enteras; lo que guardes es una propuesta"
+      "en": "Sets of whole typefaces; what you save is a proposal",
+      "es": "Camadas de tipografías enteras; lo que guardes es una propuesta"
      }
     },
     {
@@ -31273,8 +31945,8 @@
      "evidence": "apps/web/src/modes/glyph/Tools.tsx:118 «Ver la letra con la piel {label}, como sale en la fuente. Lo que se edita es siempre la letra sin piel»; browser walk, rendered.json, state skins",
      "from": "web:modes/glyph/Tools.tsx:1507c8ce",
      "final": {
-      "en": "Show the letter with the {skin} skin. You always edit it without the skin",
-      "es": "Ver la letra con la piel {skin}. Se edita siempre sin piel"
+      "en": "Show the letter with the {skin} skin, as it comes out in the font. You always edit the letter without the skin.",
+      "es": "Ver la letra con la piel {skin}, como sale en la fuente. Siempre se edita la letra sin piel."
      }
     },
     {
@@ -31585,7 +32257,11 @@
     "mode.release",
     "mode.tester.section.ui"
    ],
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [],
+    "why": "“Sets of whole typefaces”, since a generation is one round and a family can be two typefaces; the skin on the canvas is worded in L665. The arrow of a skin says the value it goes back to."
+   }
   },
   {
    "id": "L847",
@@ -31660,5 +32336,9 @@
    ],
    "decidedBy": "clerk"
   }
- ]
+ ],
+ "settled": {
+  "note": "The files in `decisions/` carry the final wording, text by text. Where a sentence of this log joined several messages, it is split there. The entries marked **Settled** were corrected when the decisions were made one whole: their wording was not true to the code, two entries disagreed, or the name in `names.md` won. [decisions/settled.md](decisions/settled.md) has the list.",
+  "entries": 102
+ }
 }

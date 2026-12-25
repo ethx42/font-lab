@@ -3141,7 +3141,7 @@
     "decision": "change",
     "en": "“{glyph}”: moved points reset",
     "es": "«{glyph}»: nodos devueltos a su sitio",
-    "note": "Undo label and history. Save code `history.movedPointsReset` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Undo label and history. Save code `parameters.glyph.movedPointsReset.history` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:07d3a126": {
     "id": "parameters.glyph.adjustment.label",
@@ -3183,7 +3183,7 @@
     "decision": "change",
     "en": "“{glyph}”: adjustment of {parameter} removed",
     "es": "«{glyph}»: ajuste de {parameter} quitado",
-    "note": "{parameter} ← label. Undo label and history. Save code `history.glyphAdjustmentRemoved` with {glyph, param}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{parameter} ← label. Undo label and history. Save code `parameters.glyph.adjustmentRemoved.history` with {glyph, param}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:2b1c050a": {
     "id": "spacing.kerning.manualPairs.count",
@@ -3204,7 +3204,7 @@
     "decision": "change",
     "en": "{drawn, select, yes {“{glyph}”: parameter adjustments removed} other {“{glyph}”: all adjustments removed}}",
     "es": "{drawn, select, yes {«{glyph}»: ajustes de parámetros quitados} other {«{glyph}»: todos los ajustes quitados}}",
-    "note": "The button has a key of its own; here the past form, as in the other history lines. {drawn} is yes for a custom skeleton or outline, which keeps its sidebearings and moved points. Undo label and history. Save code `history.glyphAdjustmentsRemoved` with {glyph, drawn}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "The button has a key of its own; here the past form, as in the other history lines. {drawn} is yes for a custom skeleton or outline, which keeps its sidebearings and moved points. Undo label and history. Save code `parameters.glyph.adjustmentsRemoved.history` with {glyph, drawn}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:348fbce7": {
     "id": "parameters.customOutline.note",
@@ -3276,7 +3276,7 @@
     "decision": "change",
     "en": "“{glyph}”: note",
     "es": "«{glyph}»: nota",
-    "note": "Undo label and history. Save code `history.glyphNoteChanged` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Undo label and history. Save code `parameters.glyph.noteChanged.history` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:540c9ed6": {
     "id": "parameters.glyph.sidebearing.key",
@@ -3430,7 +3430,7 @@
     "decision": "change",
     "en": "{side, select, left {“{glyph}”: adjustment of the left sidebearing removed} other {“{glyph}”: adjustment of the right sidebearing removed}}",
     "es": "{side, select, left {«{glyph}»: ajuste del espacio lateral izquierdo quitado} other {«{glyph}»: ajuste del espacio lateral derecho quitado}}",
-    "note": "{side} ← k (lsb → left, rsb → right). The review wording “back to {value}, as when you opened it” does not fit: this sets the adjustment to 0. Undo label and history. Save code `history.sidebearingAdjustmentRemoved` with {glyph, side}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{side} ← k (lsb → left, rsb → right). The review wording “back to {value}, as when you opened it” does not fit: this sets the adjustment to 0. Undo label and history. Save code `parameters.glyph.sidebearingAdjustmentRemoved.history` with {glyph, side}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:8bdc6acf": {
     "id": "parameters.masterPicker.elsewhere.note",
@@ -3486,7 +3486,7 @@
     "decision": "change",
     "en": "Intended use: {intent, select, texto {Text} titular {Display} other {Experimental}}",
     "es": "Uso previsto: {intent, select, texto {Texto} titular {Titulares} other {Experimental}}",
-    "note": "{intent} ← INTENT: the stored id, so the keys of the select stay in Spanish. Undo label and history. Save code `history.intendedUse` with {intent}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{intent} ← INTENT: the stored id, so the keys of the select stay in Spanish. Undo label and history. Save code `fontInfo.intendedUseChanged.history` with {intent}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:9c66969a": {
     "id": "parameters.glyph.sidebearing.adjustment.hint",
@@ -3563,7 +3563,7 @@
     "decision": "change",
     "en": "“{glyph}”: adjustment of {parameter} added",
     "es": "«{glyph}»: ajuste de {parameter} añadido",
-    "note": "{parameter} ← k: today it prints the raw key; pass the label. Undo label and history. Save code `history.glyphAdjustmentAdded` with {glyph, param}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{parameter} ← k: today it prints the raw key; pass the label. Undo label and history. Save code `parameters.glyph.adjustmentAdded.history` with {glyph, param}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:ac1c9b16": {
     "id": "parameters.glyph.composite.note",
@@ -3577,7 +3577,7 @@
     "decision": "change",
     "en": "“{glyph}”: {parameter} {delta}",
     "es": "«{glyph}»: {parameter} {delta}",
-    "note": "{parameter} ← label; {delta} ← fmtNum, a signed number formatted for the locale. Undo label and history. Save code `history.glyphAdjusted` with {glyph, param, delta}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{parameter} ← label; {delta} ← fmtNum, a signed number formatted for the locale. Undo label and history. Save code `parameters.glyph.adjustmentChanged.history` with {glyph, param, delta}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:ae80c597": {
     "id": "fontInfo.intendedUse.display.label",
@@ -3605,7 +3605,7 @@
     "decision": "keep",
     "en": "Automatic kerning turned on",
     "es": "Kerning automático activado",
-    "note": "Undo label and history. Save code `history.autoKerning` with {on: true}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Undo label and history. Save code `spacing.kerning.autoOn.history` with {on: true}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:bed3fabc": {
     "id": "engine.knob.serif.bracket.label",
@@ -3682,7 +3682,7 @@
     "decision": "change",
     "en": "{count, plural, one {# kerning pair removed} other {# kerning pairs removed}}",
     "es": "{count, plural, one {Se quitó # par de kerning} other {Se quitaron # pares de kerning}}",
-    "note": "Also the text of the toast after the act, with Undo / Deshacer beside it. The code must pass {count}, the pairs removed. Undo label and history. Save code `history.manualKerningRemoved` with {count}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Also the text of the toast after the act, with Undo / Deshacer beside it. The code must pass {count}, the pairs removed. Undo label and history. Save code `spacing.kerning.manualPairsRemoved.history` with {count}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:d52906ff": {
     "id": "parameters.masterPicker.all.note",
@@ -3725,7 +3725,7 @@
     "decision": "keep",
     "en": "Edit parameter",
     "es": "Editar parámetro",
-    "note": "Fallback when a gesture ends without a label. Undo label and history. Save code `history.paramEdited` with {param} when it is known; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Fallback when a gesture ends without a label. Undo label and history. Save code `parameters.edited.history` with {param} when it is known; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:e252c1a9": {
     "id": "parameters.masterPicker.all.note",
@@ -3753,7 +3753,7 @@
     "decision": "keep",
     "en": "Automatic kerning turned off",
     "es": "Kerning automático desactivado",
-    "note": "Undo label and history. Save code `history.autoKerning` with {on: false}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Undo label and history. Save code `spacing.kerning.autoOff.history` with {on: false}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:ea0f7149": {
     "id": "parameters.customOutline.note",
@@ -3809,14 +3809,14 @@
     "decision": "change",
     "en": "Edit “{glyph}”",
     "es": "Editar «{glyph}»",
-    "note": "Fallback when a gesture ends without a label. Undo label and history. Save code `history.glyphEdited` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Fallback when a gesture ends without a label. Undo label and history. Save code `parameters.glyph.edited.history` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:f5eed802": {
     "id": "spacing.kerning.strengthChanged.history",
     "decision": "change",
     "en": "Strength of automatic kerning: {value}",
     "es": "Fuerza del kerning automático: {value}",
-    "note": "{value} ← v, formatted for the locale. Takes the name of the control, not the shorter wording of the review. Undo label and history. Save code `history.kerningStrength` with {value}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "{value} ← v, formatted for the locale. Takes the name of the control, not the shorter wording of the review. Undo label and history. Save code `spacing.kerning.strengthChanged.history` with {value}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/Inspector.tsx:f6b4f2ee": {
     "id": "parameters.group.changed.count",
@@ -4433,7 +4433,7 @@
     "decision": "change",
     "en": "{glyph}: move points",
     "es": "{glyph}: mover nodos",
-    "note": "Today the code puts the glyph name before it (drawing.ts:100): the message carries {glyph}. Undo label and history. Save code `history.pointsMoved` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
+    "note": "Today the code puts the glyph name before it (drawing.ts:100): the message carries {glyph}. Undo label and history. Save code `glyphEditor.edit.movePoints` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/LetterFields.tsx:49af7415": {
     "id": "parameters.glyph.metrics.one.note",
@@ -5761,7 +5761,7 @@
     "decision": "keep",
     "en": "Skin: {parameter}",
     "es": "Piel: {parameter}",
-    "note": "Persisted: save code `parameters.history.skinValueChanged` with {skin, param, from, to}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. {parameter} was {label}: looked up from its id."
+    "note": "Persisted: save code `history.skinSettingChanged` with {skin, param, from, to}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. {parameter} was {label}: looked up from its id."
   },
   "web:components/SkinSection.tsx:7b82dc67": {
     "id": "parameters.skin.applied.label",
@@ -7472,7 +7472,7 @@
     "decision": "keep",
     "en": "Stroke",
     "es": "Trazo",
-    "note": "Name of a tool, on its button. The tool; the way a letter is made is glyphEditor.grade.skeleton.label."
+    "note": "Name of a tool, on its button. The tool; the way a letter is made is glyphs.grade.customSkeleton.label."
   },
   "web:lib/drawing.ts:4615a740~1": {
     "id": "glyphs.grade.customSkeleton.label",
@@ -8108,7 +8108,7 @@
     "decision": "change",
     "en": "Redid: {action}",
     "es": "Se rehízo: {action}",
-    "note": "As lettering.edit.undone (L788). Save code lettering.edit.redone with the code of the action; render at display. Placeholders: {action} = the step redone, e.label. Agent-facing: English only under the current rule; people read it in their language."
+    "note": "As history.undone (L788). Save code history.redone with the code of the action; render at display. Placeholders: {action} = the step redone, e.label. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/lettering.ts:68e5d951": {
     "id": "lettering.openFailed.error",
@@ -8178,7 +8178,7 @@
     "decision": "change",
     "en": "Undid: {action}",
     "es": "Se deshizo: {action}",
-    "note": "L788: it is saved as a line of the history, not as a button (L577 gave Undo: {action}). Save code lettering.edit.undone with the code of the action; render at display. Placeholders: {action} = the step undone, e.label. Agent-facing: English only under the current rule; people read it in their language."
+    "note": "L788: it is saved as a line of the history, not as a button (L577 gave Undo: {action}). Save code history.undone with the code of the action; render at display. Placeholders: {action} = the step undone, e.label. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/lettering.ts:b85e282c": {
     "id": "lettering.loadFailed.error",
@@ -12326,7 +12326,7 @@
     "decision": "change",
     "en": "{glyph}: move points",
     "es": "{glyph}: mover nodos",
-    "note": "the name of the glyph is part of the message: today the code puts «{name}: » before it. {glyph}: glyph name. Written to the history: save code `history.glyph.pointsMoved` with {glyph}; render at display."
+    "note": "the name of the glyph is part of the message: today the code puts «{name}: » before it. {glyph}: glyph name. Written to the history: save code `glyphEditor.edit.movePoints` with {glyph}; render at display."
   },
   "web:modes/glyph/Canvas.tsx:5bb98c3f": {
     "id": "glyphEditor.metric.baseline.label",

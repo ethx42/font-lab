@@ -8,7 +8,8 @@
   "kept": 218,
   "merged": 2,
   "removed": 2,
-  "new": 12
+  "new": 12,
+  "otherNames": 16
  },
  "terms": [
   {
@@ -2876,8 +2877,8 @@
     "es": "Redonda; Cursiva"
    },
    "accessibleName": {
-    "en": "{family}, Upright; {family}, Italic",
-    "es": "{family}, Redonda; {family}, Cursiva"
+    "en": "Upright, “{family}”; Italic, “{family}”",
+    "es": "Redonda, «{family}»; Cursiva, «{family}»"
    },
    "place": {
     "today": "[top bar, no visible name] › project menu › Redonda / Cursiva",
@@ -3227,11 +3228,11 @@
    "kind": "indicator",
    "label": {
     "today": "Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local",
-    "en": "Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only",
+    "en": "Font compiled; Font out of date; Compiling the font…; Couldn’t compile the font; Font not compiled; Live preview only",
     "es": "Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo"
    },
    "accessibleName": {
-    "en": "Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only",
+    "en": "Font compiled; Font out of date; Compiling the font…; Couldn’t compile the font; Font not compiled; Live preview only",
     "es": "Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo"
    },
    "place": {
@@ -3737,7 +3738,7 @@
    "why": "Over the canvas it changes (P161).",
    "texts": {
     "line": {
-     "en": "For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface.",
+     "en": "For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface.",
      "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
     }
    }
@@ -7433,8 +7434,8 @@
    "kind": "indicator",
    "label": {
     "today": "avance 574 · 67 | 67",
-    "en": "advance width {advance} · {left} ; {right}",
-    "es": "ancho de avance {advance} · {left} ; {right}"
+    "en": "advance width {advance} · {left} | {right}",
+    "es": "ancho de avance {advance} · {left} | {right}"
    },
    "accessibleName": {
     "en": "Advance width {advance}; sidebearings {left} and {right}",
@@ -8483,8 +8484,8 @@
     "es": "{master}"
    },
    "accessibleName": {
-    "en": "Master in view: {master}",
-    "es": "Máster que ves: {master}"
+    "en": "View in {master}",
+    "es": "Ver en {master}"
    },
    "place": {
     "today": "Glifo › {Light} {Regular} {Bold}",
@@ -10284,11 +10285,11 @@
    "kind": "indicator",
    "label": {
     "today": "Plata / Plata (navegador) / Plata: error",
-    "en": "Final image ready; Drawing the final image…; Couldn't draw the final image",
+    "en": "Final image ready; Drawing the final image…; Couldn’t draw the final image",
     "es": "Imagen final lista; Dibujando la imagen final…; No se pudo dibujar la imagen final"
    },
    "accessibleName": {
-    "en": "Final image ready; Drawing the final image…; Couldn't draw the final image",
+    "en": "Final image ready; Drawing the final image…; Couldn’t draw the final image",
     "es": "Imagen final lista; Dibujando la imagen final…; No se pudo dibujar la imagen final"
    },
    "place": {
@@ -10457,7 +10458,7 @@
    "why": "Over the piece it changes (P161).",
    "texts": {
     "line": {
-     "en": "For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface.",
+     "en": "For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface.",
      "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
     }
    }
@@ -10577,12 +10578,12 @@
    "kind": "control",
    "label": {
     "today": "Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa}",
-    "en": "Forms of “{char}”: Skeleton {number}, Sprout {number}; Form {number}; Base",
-    "es": "Formas de «{char}»: Esqueleto {number}, Brote {number}; Forma {number}; Base"
+    "en": "Forms of “{char}” (letter {position}): Skeleton {number}, Sprout {number}; Form {number}; Base",
+    "es": "Formas de «{char}» (letra {position}): Esqueleto {number}, Brote {number}; Forma {number}; Base"
    },
    "accessibleName": {
-    "en": "Forms of “{char}”",
-    "es": "Formas de «{char}»"
+    "en": "Forms of “{char}” (letter {position})",
+    "es": "Formas de «{char}» (letra {position})"
    },
    "place": {
     "today": "Composición › Letras de la pieza › Formas de «{n}»: Esqueleto {v}, brote {k} / Forma {v} / Base, {alternativa}",
@@ -14987,12 +14988,12 @@
    "kind": "shortcut",
    "label": {
     "today": "1 – 7",
-    "en": "Go to mode {number}",
-    "es": "Ir al modo {number}"
+    "en": "Go to a mode",
+    "es": "Ir a un modo"
    },
    "accessibleName": {
-    "en": "Go to mode {number}",
-    "es": "Ir al modo {number}"
+    "en": "Go to a mode",
+    "es": "Ir a un modo"
    },
    "place": {
     "today": "[keyboard shortcuts, no panel of their own] › 1 – 7",
@@ -16696,7 +16697,7 @@
   },
   {
    "id": "quotes",
-   "rule": "“ ” in English, « » in Spanish; inside another quotation, ‘ ’ in English and “ ” in Spanish. No straight quotes in what a person reads. The marks are part of the message and never of the placeholder."
+   "rule": "“ ” in English, « » in Spanish; inside another quotation, ‘ ’ in English and “ ” in Spanish. No straight quotes in what a person reads. The marks are part of the message and never of the placeholder. The one exception is a list of names inside a sentence: the list format puts the marks of the language around each name, because the message cannot."
   },
   {
    "id": "quoted-names",
@@ -16752,7 +16753,7 @@
   },
   {
    "id": "axis-names",
-   "rule": "The names of the registered axes are translated in the interface (Weight / Peso) and stay in English in the font. The tag goes in the hint, never in the label."
+   "rule": "The names of the registered axes are translated in the interface (Weight / Peso) and stay in English in the font. The tag goes in the hint, never in the label. The axes of the lab (Stencil, Height, Roof, Growth) follow the same rule: translated in the interface, English in the font. An axis that a person names is shown as they wrote it, in every language."
   },
   {
    "id": "agents",
@@ -16769,6 +16770,168 @@
   {
    "id": "new-wording",
    "rule": "Wording written in this pass and not seen by the reviewers is marked in `note`: the four states of the connection, the note under the master picker and eight accessible names. An empty `replaces` means that the word of today stays."
+  }
+ ],
+ "otherNames": [
+  {
+   "name": "palette.group.modes",
+   "en": "Modes",
+   "es": "Modos",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The names of the modes stand under it."
+  },
+  {
+   "name": "palette.group.edit",
+   "en": "Edit",
+   "es": "Edición",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "Commands on the drawing and the history."
+  },
+  {
+   "name": "palette.group.view",
+   "en": "View",
+   "es": "Vista",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "What is shown, never what is saved."
+  },
+  {
+   "name": "palette.group.share",
+   "en": "Share",
+   "es": "Compartir",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The link to the view."
+  },
+  {
+   "name": "palette.group.export",
+   "en": "Export",
+   "es": "Exportar",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "«Producción» today: the same word as the mode those commands belong to."
+  },
+  {
+   "name": "palette.group.parameters",
+   "en": "Parameters",
+   "es": "Parámetros",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The name of the panel."
+  },
+  {
+   "name": "palette.group.instances",
+   "en": "Instances",
+   "es": "Instancias",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The term of the glossary."
+  },
+  {
+   "name": "palette.group.skin",
+   "en": "Skin",
+   "es": "Piel",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The term of the glossary."
+  },
+  {
+   "name": "palette.group.typefaces",
+   "en": "Typefaces",
+   "es": "Tipografías",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "Projects are typefaces for a person."
+  },
+  {
+   "name": "palette.group.glyphs",
+   "en": "Glyphs",
+   "es": "Glifos",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "The name of the mode."
+  },
+  {
+   "name": "palette.group.agent",
+   "en": "Agent",
+   "es": "Agente",
+   "place": {
+    "final": "Command palette, heading of a group",
+    "finalEs": "Paleta de comandos, título de un grupo"
+   },
+   "why": "One command: ask an agent."
+  },
+  {
+   "name": "fitness.verdict",
+   "en": "Yes; Yes, with letters to draw; Not yet",
+   "es": "Sí; Sí, con letras por dibujar; Todavía no",
+   "place": {
+    "final": "Lettering › Can it be a typeface?, verdict",
+    "finalEs": "Lettering › ¿Puede ser una tipografía?, veredicto"
+   },
+   "why": "It answers whether the piece can become a typeface."
+  },
+  {
+   "name": "fitness.status",
+   "en": "OK; Worth a look; Blocks conversion; Checked in Export",
+   "es": "En orden; Conviene revisar; Impide convertirla; Se comprueba en Exportar",
+   "place": {
+    "final": "Lettering › Can it be a typeface?, state of each check",
+    "finalEs": "Lettering › ¿Puede ser una tipografía?, estado de cada una"
+   },
+   "why": "The words of the design checks, and one of its own for what stops the conversion."
+  },
+  {
+   "name": "piece.finish.flat.intensity",
+   "en": "Intensity",
+   "es": "Intensidad",
+   "place": {
+    "final": "Lettering › Finish, with Flat color",
+    "finalEs": "Lettering › Acabado, con Color plano"
+   },
+   "why": "The other finishes name what the control does; with Flat color it does nothing and the plan hides it (P151)."
+  },
+  {
+   "name": "spacing.sidePanel",
+   "en": "Spacing options",
+   "es": "Opciones de espaciado",
+   "place": {
+    "final": "Spacing & kerning, accessible name of the side panel",
+    "finalEs": "Espaciado y kerning, nombre accesible del panel lateral"
+   },
+   "why": "The findability test found it without a name. It holds Overall spacing, Kerning and Kerning pairs; the word panel is left out, as in every region."
+  },
+  {
+   "name": "mix",
+   "en": "share of each master",
+   "es": "parte de cada máster",
+   "place": {
+    "final": "Errors about a parameter called mix",
+    "finalEs": "Errores sobre un parámetro que se llama mix"
+   },
+   "why": "A key of the data that no control shows, so a person reads what it means and agents get the key."
   }
  ]
 }
