@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26416,
+    "literals": 26438,
     "text": 3550,
     "rows": 3509,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 6890,
+      "test-file": 6912,
       "type-position": 928,
       "url/path": 183
     }
@@ -1423,7 +1423,7 @@
       }
     },
     "server": {
-      "literals": 4278,
+      "literals": 4300,
       "text": 482,
       "rows": 489,
       "skipped": {
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 2562,
+        "test-file": 2584,
         "type-position": 72,
         "url/path": 128
       },
@@ -1794,11 +1794,11 @@
           }
         },
         "apps/server/src/limits.test.ts": {
-          "literals": 188,
+          "literals": 198,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 188
+            "test-file": 198
           }
         },
         "apps/server/src/logging.test.ts": {
@@ -1885,11 +1885,11 @@
           }
         },
         "apps/server/src/server.test.ts": {
-          "literals": 340,
+          "literals": 352,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 340
+            "test-file": 352
           }
         },
         "apps/server/src/specs.ts": {
@@ -4512,7 +4512,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 6890,
+      "count": 6912,
       "samples": [
         "bun:test",
         "node:fs",
