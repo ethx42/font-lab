@@ -91,3 +91,11 @@ test('a cut leaves its stem along the side: no corner where the arch of the n be
 test('the f stands where the reference puts it, at one height in every weight', () => {
   for (const m of drawn) expect(Math.round(m.get('f')!.yMax)).toBe(850)
 })
+
+test('W is one piece: the hairlines under it reach into both stems', () => {
+  for (const m of drawn) {
+    const [first, beak1, mid, beak2] = m.get('W')!.contours.map((c) => bounds([c])!)
+    expect(first.xMax - beak1.xMin).toBeGreaterThan(15)
+    expect(mid.xMax - beak2.xMin).toBeGreaterThan(15)
+  }
+})

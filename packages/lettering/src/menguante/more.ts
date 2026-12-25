@@ -1,7 +1,7 @@
 /** The rest of Latin Core: marks, punctuation and symbols, cut from the same circle as the letters. */
 import { type Contour, bounds, mapContour, pt } from '@lab/engine'
 import { type Kit, bar, bowl, corner, crescent, dot, drop, flipX, flipY, poly, quarterTurn, shoulder, quadrant, spur, stem, tailTo, turn, wave, wedge } from './kit'
-import { BOWL, bows, FIG, FIGURES, type Letter, LOWER, UPPER } from './letters'
+import { BOW, BOWL, bows, FIG, FIGURES, type Letter, LOWER, UPPER } from './letters'
 
 type Make = (k: Kit) => Letter
 type Side = Letter['left']
@@ -40,7 +40,7 @@ export const MARKS: Record<MarkId, (k: Kit, x: number, y: number) => Contour[]> 
   '\u030a': (k, x, y) => { const R = Q(k) * 0.85; return ringOf(k, x, y + R, R, Math.min(THIN(k) * 0.55, R * 0.62)) },
   '\u030b': (k, x, y) => [-0.62, 0.62].flatMap((d) => [wedge(k, x + Q(k) * (d - 0.5), y, Q(k), Q(k) * 1.5, THIN(k) * 0.62)]),
   '\u0326': (k, x) => [tear(k, x, -Q(k) * 0.35, DOT(k) * 0.95)],
-  '\u0327': (k, x) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, 6, R, THIN(k) * 0.52), x)] },
+  '\u0327': (k, x) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, 18, R, THIN(k) * 0.52), x)] },
   '\u0328': (k, x) => { const R = Q(k) * 0.85; return [crescent(k, x, -2 * R, 6, R, THIN(k) * 0.52)] },
   turned: (k, x, y) => { const R = DOT(k) * 0.95; return [turn(tear(k, x, y + 2 * R, R), x, y + R)] },
 }
@@ -52,8 +52,8 @@ const flat = (k: Kit, x0: number, x1: number, y: number, w = THIN(k)) => bar(k, 
 const plus = (k: Kit, make: Make, more: (k: Kit) => Contour[]): Letter => { const l = make(k); return { ...l, ink: [...l.ink, ...more(k)] } }
 const sharp = (k: Kit, T: number): Letter => {
   // an arch that leaves the stem, over the lower bowl of the 3
-  const [, low] = bows(k), R = FIG(k), cx = T + k.r * 0.75, w = Math.min(k.T * 0.96, R * 0.78), y = k.H * 0.54 - k.t
-  return of('stem', 'round', stem(k, 0, 0, k.H, 'left', 'flat', T), spur(k, T, k.H, 1, -1, k.r * 0.75 + 6, true, k.r * 0.75), flipX(crescent(k, cx, y, k.H, Math.min(R, (k.H - y) / 2), w, Math.max(4, Math.min(R, (k.H - y) / 2) - w)), cx), ...at([low], cx - R * 1.08))
+  const [, low] = bows(k), R = FIG(k), cx = T + k.r * 0.75, y = k.H * 0.54 - k.t, w = Math.min(k.T * 0.96, Math.min(R, (k.H - y) / 2) * 0.72)
+  return of('stem', 'round', stem(k, 0, 0, k.H, 'left', 'flat', T), spur(k, T, k.H, 1, -1, k.r * 0.75 + 6, true, k.r * 0.75), flipX(crescent(k, cx, y, k.H, Math.min(R, (k.H - y) / 2), w, Math.max(4, Math.min(R, (k.H - y) / 2) - w)), cx), ...at([low], cx - BOW(k) * 1.08))
 }
 
 const slash = (k: Kit, w: number) => { const q = k.r * 0.5, h = (w + 2 * q) * 0.3, v = THIN(k) * 0.42, y = k.xh * 1.1; return poly([-q, y - h - v], [w + q, y + h - v], [w + q, y + h + v], [-q, y - h + v]) }
@@ -99,7 +99,9 @@ const badge = (k: Kit, make: Make, s: number, R = k.r * 1.95): Letter => { const
 const middle = (ink: Contour[]) => (box(ink).xMin + box(ink).xMax) / 2
 const sup = (n: string): Make => (k) => both('round', ...at(small(k, FIGURES[n], 0.52), 0, k.H * 0.48))
 const frac = (a: string, b: string): Make => (k) => both('round', ...row(k.r * 0.06, sup(a)(k).ink, [cut(k, 0, 0, k.r * 1.3, k.H)], small(k, FIGURES[b], 0.52)))
-const per = (n: number): Make => (k) => both('round', ...row(k.r * 0.08, sup('zero')(k).ink, [cut(k, 0, 0, k.r * 1.3, k.H)], ...Array.from({ length: n }, () => small(k, FIGURES.zero, 0.52))))
+/** The zeros of a percent sign, wider in the dark weights. */
+const nought = (k: Kit) => small(k, FIGURES.zero, 0.52).map((c) => mapContour(c, (p) => pt(p.x * k.wide, p.y)))
+const per = (n: number): Make => (k) => both('round', ...row(k.r * 0.08, at(nought(k), 0, k.H * 0.48), [cut(k, 0, 0, k.r * 1.3, k.H)], ...Array.from({ length: n }, () => nought(k))))
 const ord = (l: string): Make => (k) => { const g = at(small(k, LOWER[l], 0.62), 0, k.H - k.xh * 0.62), b = box(g); return both('round', ...g, flat(k, b.xMin, b.xMax, k.H - k.xh * 0.86, THIN(k) * 0.6)) }
 const dagger = (n: number): Make => (k) => both('open', stem(k, k.r * 0.6, 0, k.H, 'left', 'cup'), ...Array.from({ length: n }, (_, i) => flat(k, 0, k.r * 1.2 + k.S, k.H * (0.7 - 0.36 * i))))
 const delta: Make = (k) => { const w = k.r * 2.7, t = THIN(k) * 1.2, a = w / 2; return both('diag', poly([0, 0], [t * 0.6, 0], [a + t * 0.2, k.H], [a - t * 0.5, k.H]), poly([w, 0], [w - t * 1.7, 0], [a - t * 0.5, k.H], [a + t * 0.4, k.H]), flat(k, t * 0.2, w - t * 0.4, t * 0.3, t * 0.6)) }
@@ -130,10 +132,11 @@ export const SIGNS: Record<string, Make> = {
   '<': (k) => both('diag', ...angle(k)), '>': mirrored((k) => both('diag', ...angle(k))), '¬': (k) => both('round', flat(k, 0, k.r * 1.7, k.xh), stem(k, k.r * 1.7 - THIN(k), k.r * 1.2, k.xh, 'left', 'flat', THIN(k))),
   '^': (k) => both('open', ...peak(k, k.r * 0.8, k.H - k.r * 1.1, k.r * 0.8, k.r * 1.1)), '~': (k) => both('open', ...at(MARKS['\u0303'](k, 0, 0), 0, k.xh * 0.8, 1.5)),
   '#': (k) => { const x = k.r * 0.45, z = x + THIN(k) + k.r * 0.6; return both('round', stem(k, x, 0, k.H, 'cup', 'cup', THIN(k)), stem(k, z, 0, k.H, 'cup', 'cup', THIN(k)), flat(k, 0, z + THIN(k) + x, k.H * 0.66, THIN(k) * 0.85), flat(k, 0, z + THIN(k) + x, k.H * 0.34, THIN(k) * 0.85)) },
-  $: (k) => { const s = UPPER.S(k), w = THIN(k) * 0.64, x = middle(s.ink) - w / 2; return { ...s, ink: [...s.ink, stem(k, x, k.H - 8, k.H + k.r * 0.16, 'flat', 'left', w), stem(k, x, -k.r * 0.16, 8, 'left', 'flat', w)] } },
+  // one thin bar behind the S: it never fills the counters
+  $: (k) => { const s = UPPER.S(k), w = THIN(k) * 0.32; return { ...s, ink: [...s.ink, stem(k, middle(s.ink) - w / 2, -k.r * 0.55, k.H + k.r * 0.55, 'flat', 'flat', w)] } },
   // two bowls that meet the bar of a t: an Et
-  '&': (k) => { const g = mirrored(FIGURES.three)(k).ink, b = box(g), y = k.H * 0.54 - k.t / 2, x = b.xMax + k.r * 0.3, w = THIN(k), reach = x - b.xMin - FIG(k) * 1.08; return of('round', 'open', ...g, stem(k, x, 0, k.xh * 1.5, 'cup', 'left'), ...([1, -1] as const).map((s) => spur(k, x, y, -1, s, reach, true, k.r * 0.36)), bar(k, x + k.S - 6, x + k.S + k.r * 0.42, y - w / 2, 'cup', w)) },
-  '%': per(1), '‰': per(2), '@': (k) => { const R = k.r * 2.05, w = heavy(k), y = k.xh, g = small(k, LOWER.a, 0.85), b = box(g), dx = R + k.r * 0.02 - (b.xMin + b.xMax) / 2, dy = y - (b.yMin + b.yMax) / 2; return both('round', crescent(k, R, y - R, y + R, R, w, R - w), quadrant(R - 2, y + R, R + 2, w, k.t), tailTo(k, R * 2, y, b.xMax + dx - 12, dy, w), ...at(g, dx, dy)) }, '©': (k) => badge(k, UPPER.C, 0.5), '®': (k) => { const g = badge(k, UPPER.R, 0.5).ink; return both('round', ...at(g, 0, k.H * 0.38, 0.62)) },
+  '&': (k) => { const g = mirrored(FIGURES.three)(k).ink, b = box(g), y = k.H * 0.54 - k.t / 2, x = b.xMax + k.r * 0.3, w = THIN(k), reach = x - b.xMin - BOW(k) * 1.08 + 14; return of('round', 'open', ...g, stem(k, x, 0, k.xh * 1.5, 'cup', 'left'), ...([1, -1] as const).map((s) => spur({ ...k, t: k.t / 2 }, x, y, -1, s, reach, true, k.r * 0.36)), bar(k, x + k.S - 6, x + k.S + k.r * 0.42, y - w / 2, 'cup', w)) },
+  '%': per(1), '‰': per(2), '@': (k) => { const R = k.r * 2.05, w = heavy(k), y = k.xh, g = small(k, LOWER.a, 0.85), b = box(g), dx = R + k.r * 0.07 - (b.xMin + b.xMax) / 2, dy = y - (b.yMin + b.yMax) / 2; return both('round', crescent(k, R, y - R, y + R, R, w, R - w), quadrant(R - 2, y + R, R + 2, w, k.t), tailTo(k, R * 2, y, b.xMax + dx - 12, dy, w), ...at(g, dx, dy)) }, '©': (k) => badge(k, UPPER.C, 0.5), '®': (k) => { const g = badge(k, UPPER.R, 0.5).ink; return both('round', ...at(g, 0, k.H * 0.38, 0.62)) },
   '™': (k) => both('open', ...at(row(k.r * 0.2, small(k, UPPER.T, 0.48), small(k, UPPER.M, 0.48)), 0, k.H * 0.52)), ª: ord('a'), º: ord('o'), '°': (k) => { const R = k.r * 0.6; return both('round', ...ringOf(k, R, k.H - R, R, THIN(k) * 0.58)) },
   '§': (k) => { const s = small(k, UPPER.S, 0.72); return both('round', ...at(s, 0, k.H * 0.28), ...at(s, 0, k.H * 0.28 - k.xh * 0.72)) }, '¶': (k) => { const x = k.r * 1.1, R = Math.min(k.r, k.r * 0.72 + k.S * 0.42); return of('round', 'stem', bowl(x, k.H, R, x + THIN(k) + k.r * 0.3 + 6), stem(k, x, -k.r * 0.5, k.H, 'cup', 'flat', THIN(k)), stem(k, x + THIN(k) + k.r * 0.3, -k.r * 0.5, k.H, 'cup', 'flat', THIN(k))) },
   '£': (k) => { const x = k.r * 0.45; return both('open', ...at(UPPER.L(k).ink.slice(1), x), stem(k, x, 0, k.H, 'flat', 'cup', k.T), spur(k, x + k.T, k.H, 1, -1), spur(k, x, 0, -1, 1, x + 6, false, k.r * 0.6), flat(k, 0, x + k.T + k.r * 0.7, k.xh)) },
@@ -161,7 +164,7 @@ export const accented = (ch: string, base: string, marks: string[], from: Make):
   if ('ďľťĽ'.includes(ch)) return { ...l, ink: [...l.ink, tear(k, (ch === 'Ľ' ? k.T : ch === 'ť' ? b.xMax - DOT(k) * 1.2 : b.xMax) + DOT(k) * 1.5, k.H, DOT(k) * 1.05)] }
   const top = up || TALL.includes(base) ? k.H : k.xh
   const x = base === 'L' ? k.T + k.r * 0.45 : base === 'l' ? k.S + k.r * 0.05 : 'gdq'.includes(base) ? BOWL(k) : base === 'r' ? k.S + k.r * 0.5 : base === 'h' ? k.S + k.G : (b.xMin + b.xMax) / 2
-  const below = base === 't' || base === 'T' ? (base === 't' ? k.r * 0.69 + k.S * 0.8 : k.r + k.T / 2) : 'nN'.includes(base) ? Math.min(x, (up ? k.T : k.S) + k.G - DOT(k) * 0.95 - k.r * 0.24) : x, tail = 'AEaeuUIi'.includes(base) ? (base === 'I' || base === 'i' ? x : b.xMax - k.r * (base === 'u' || base === 'U' ? 0.2 : 0.6)) : x
+  const below = base === 't' || base === 'T' ? (base === 't' ? k.r * 0.69 + k.S * 0.8 : k.r + k.T / 2) : 'nN'.includes(base) ? Math.min(x, (up ? k.T : k.S) + k.G - DOT(k) * 0.95 - k.r * 0.24) : base === 'c' ? BOWL(k) : base === 'C' ? k.r * 1.25 : base === 'S' ? (b.xMin + b.xMax) / 2 + k.T * 0.3 : x, tail = 'AEaeuUIi'.includes(base) ? (base === 'I' || base === 'i' ? x : b.xMax - k.r * (base === 'u' || base === 'U' ? 0.2 : 0.6)) : x
   const spiked = base !== 'l' && b.yMax > top + 10
   const high = base === 'l' ? k.r * 0.75 : 0
   const extra = marks.flatMap((m) => (ch === 'ģ' ? MARKS.turned(k, x, top + gap) : m === '\u0326' || (m === '\u0327' && !'CcSsTtŢţ'.includes(base)) ? MARKS['\u0326'](k, below, 0) : m === '\u0327' ? MARKS[m](k, below, 0) : m === '\u0328' ? MARKS[m](k, tail, 0) : MARKS[m as MarkId](m === '\u0308' && base === 'i' ? { ...k, S: k.S * 0.66 } : k, x + (spiked && '\u0308\u0303\u030a\u030b\u0304\u0306'.includes(m) ? k.S * 0.25 : 0), top + gap + high + (spiked && '\u0308\u0303'.includes(m) ? k.r * 0.16 : 0))))
