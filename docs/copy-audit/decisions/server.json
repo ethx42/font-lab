@@ -1495,6 +1495,13 @@
     "es": "Este proyecto todavía no tiene piezas de lettering. compose_lettering crea una.",
     "note": "agent-facing: English only under the current rule"
   },
+  "server:lettering/tools.ts:3c34c26a": {
+    "id": "server.tool.lettering.saved.previewError",
+    "decision": "keep",
+    "en": "The piece is saved, but its preview could not be drawn: {reason}",
+    "es": "La pieza está guardada, pero no se pudo dibujar su vista previa: {reason}",
+    "note": "A second line after server.tool.lettering.saved, only when the piece changed while the tool drew it and the drawing of the saved piece then failed. {reason}: the message of that error, as it comes (today {0}). The answer is a success with no image: the save stands, so the agent must not repeat the call. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
+  },
   "server:lettering/tools.ts:407e8fa5": {
     "id": "server.error.renderWhat",
     "decision": "change",

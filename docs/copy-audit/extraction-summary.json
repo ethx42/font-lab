@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26650,
-    "text": 3561,
-    "rows": 3520,
+    "literals": 26740,
+    "text": 3562,
+    "rows": 3521,
     "skipped": {
       "comparison-operand": 1605,
       "css-class": 961,
@@ -35,24 +35,24 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7100,
+      "test-file": 7189,
       "type-position": 934,
       "url/path": 183
     }
   },
   "inventory": {
-    "rows": 3520,
+    "rows": 3521,
     "byPackage": {
       "engine": 699,
       "lettering": 384,
       "mcp": 38,
       "pipeline": 26,
-      "server": 487,
+      "server": 488,
       "web": 1886
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 145,
+      "agent-result": 146,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 190,
@@ -80,12 +80,12 @@
       "warning": 7
     },
     "byAudience": {
-      "agent": 293,
+      "agent": 294,
       "both": 1272,
       "person": 1955
     },
     "byLanguage": {
-      "en": 752,
+      "en": 753,
       "es": 2467,
       "mixed": 8,
       "neutral": 293
@@ -93,8 +93,8 @@
     "persisted": 525,
     "logicReads": 236,
     "plural": 91,
-    "fragment": 467,
-    "withVariables": 944
+    "fragment": 468,
+    "withVariables": 945
   },
   "packages": {
     "web": {
@@ -1423,9 +1423,9 @@
       }
     },
     "server": {
-      "literals": 4239,
-      "text": 480,
-      "rows": 487,
+      "literals": 4329,
+      "text": 481,
+      "rows": 488,
       "skipped": {
         "comparison-operand": 137,
         "css-value": 24,
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 2526,
+        "test-file": 2615,
         "type-position": 72,
         "url/path": 128
       },
@@ -1683,11 +1683,11 @@
           }
         },
         "apps/server/src/lettering/lettering.test.ts": {
-          "literals": 377,
+          "literals": 466,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 377
+            "test-file": 466
           }
         },
         "apps/server/src/lettering/png.ts": {
@@ -1779,9 +1779,9 @@
           }
         },
         "apps/server/src/lettering/tools.ts": {
-          "literals": 47,
-          "text": 18,
-          "rows": 18,
+          "literals": 48,
+          "text": 19,
+          "rows": 19,
           "skipped": {
             "comparison-operand": 2,
             "http-header": 1,
@@ -4518,7 +4518,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7100,
+      "count": 7189,
       "samples": [
         "bun:test",
         "node:fs",
