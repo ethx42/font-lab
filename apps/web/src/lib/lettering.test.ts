@@ -4,7 +4,7 @@ import { compose, fontSource, formPiece, liquidSource, newComposition, parseComp
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
 import * as lettering from './lettering'
-import { SAVE_RETRY, catchUpLettering, forgetFont, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering, useStageRender } from './lettering'
+import { SAVE_RETRY, catchUpLettering, forgetFont, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useFullRender, useLettering, useStageRender } from './lettering'
 import { boot, reconnect, startEvents, syncProjects } from './persistence'
 import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
@@ -635,4 +635,105 @@ test('a list with no dates drops no copy', () => withMarea(async (lab, letters) 
   api.listProjects = async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family }))
   await syncProjects()
   expect([(await letters())?.project.meta.family, reads]).toEqual(['Marea', 0])
+}))
+
+const drawing: lettering.StageRender = { svg: '<svg/>', letters: [], chars: [], unit: 1, ms: 0 }
+/** A stage worker that draws every job at once. */
+const atOnce = () => {
+  const real = globalThis.Worker
+  globalThis.Worker = class {
+    onmessage?: (m: { data: lettering.StageRender }) => void
+    postMessage() { queueMicrotask(() => this.onmessage?.({ data: drawing })) }
+  } as never
+  return () => void (globalThis.Worker = real)
+}
+
+test('the stage keeps no drawing of a typeface that left the list: nothing, as for one never there', () => withMarea(async (lab) => {
+  const stop = atOnce(), liquid = newComposition('pie', 'nano', { source: { kind: 'liquid' }, liquid: { caption: { font: 'marea' } } })
+  try {
+    for (const made of [{ ...cartel, name: 'quitada' }, liquid]) {
+      let comp = made
+      const stage = mount(() => useStageRender(comp, null)[0])
+      try {
+        await until(() => !!stage.got.last)
+        expect(stage.got.last).toEqual(drawing)
+        lab.delete('marea')
+        await syncProjects()
+        await until(() => !stage.got.last)
+        expect(stage.got.last).toBeNull()
+        // an edit while it is away brings nothing back either
+        comp = { ...made, seed: made.seed + 1 }
+        await syncProjects()
+        await sleep(10)
+        expect(stage.got.last).toBeNull()
+        lab.set('marea', marea)
+        await syncProjects()
+        await until(() => !!stage.got.last)
+        expect(stage.got.last).toEqual(drawing)
+      } finally {
+        await stage.unmount()
+      }
+    }
+  } finally {
+    stop()
+  }
+}))
+
+/** The full renders asked of the lab, answered by `answer`. */
+const asked = (answer: () => Promise<{ blob: Blob }> = async () => ({ blob: new Blob(['png']) })) => {
+  const calls = { n: 0 }
+  api.lettering.render = (() => (calls.n++, answer())) as never
+  return calls
+}
+const liquidFinish = (name: string): Composition => ({ ...cartel, name, finish: { ...cartel.finish, kind: 'liquid' } })
+/** Longer than the wait before a full render is sent. */
+const DEBOUNCE = 600
+
+test('no full render is asked of a typeface that left the list, and the one made before is not shown', () => withMarea(async (lab) => {
+  const calls = asked()
+  let comp = liquidFinish('completa')
+  // the key of a render sent before the typeface had arrived names none, and so does the key once it is gone
+  const full = mount(() => useFullRender(comp, lettering.renderKey(comp, null), 400))
+  try {
+    await until(() => !!full.got.last?.showHeavy)
+    expect([full.got.last.heavyState, calls.n]).toEqual(['done', 1])
+    lab.delete('marea')
+    await syncProjects()
+    await until(() => !full.got.last.showHeavy)
+    expect([full.got.last.showHeavy, full.got.last.heavyState]).toEqual([false, 'error'])
+    comp = { ...comp, seed: comp.seed + 1 }
+    await syncProjects()
+    await sleep(DEBOUNCE)
+    expect([full.got.last.showHeavy, full.got.last.heavyState, calls.n]).toEqual([false, 'error', 1])
+    lab.set('marea', marea)
+    await syncProjects()
+    await until(() => !!full.got.last?.showHeavy)
+    expect([full.got.last.heavyState, calls.n]).toEqual(['done', 2])
+  } finally {
+    await full.unmount()
+  }
+}))
+
+test('a full render that failed while the lab was away is asked again when it is back, and only then', () => withMarea(async () => {
+  let down = true
+  const calls = asked(async () => { if (down) throw new ApiError(502, null, '502'); return { blob: new Blob(['png']) } })
+  const comp = liquidFinish('caida'), full = mount(() => useFullRender(comp, lettering.renderKey(comp, null), 400))
+  try {
+    useStore.setState({ events: false })
+    await until(() => full.got.last?.heavyState === 'error')
+    expect(calls.n).toBe(1)
+    down = false
+    useStore.setState({ events: true })
+    await until(() => full.got.last?.heavyState === 'done')
+    expect([full.got.last.heavyState, full.got.last.showHeavy, calls.n]).toEqual(['done', true, 2])
+    // a render that is there is not asked again
+    useStore.setState({ events: false })
+    await sleep(10)
+    useStore.setState({ events: true })
+    await sleep(DEBOUNCE)
+    expect(calls.n).toBe(2)
+  } finally {
+    await full.unmount()
+    useStore.setState({ events: false })
+  }
 }))
