@@ -48,12 +48,12 @@ A piece inside another literal follows the literal that holds it: `` `Se ${heavy
 
 ## Totals
 
-26361 literals in 344 files: 3548 are text and 22813 are skipped. They make 3507 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
+26897 literals in 346 files: 3559 are text and 23338 are skipped. They make 3518 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
 
-- **Package**: web 1874, engine 699, server 487, lettering 383, mcp 38, pipeline 26
-- **Audience**: person 1946, both 1268, agent 293
-- **Language**: es 2454, en 752, neutral 293, mixed 8
-- **Kind**: label 811, error 345, hint 229, history-message 219, check 207, button 189, generated-project-data 168, description 166, tooltip 165, agent-result 145, aria-label 131, agent-tool-description 112, sample-text 105, judge-sentence 84, toast 77, log 66, shortcut 60, status 50, export 40, heading 32, option 30, agent-prompt 26, other 23, placeholder 14, warning 7, empty-state 5, document-title 1
+- **Package**: web 1878, engine 699, server 489, lettering 383, mcp 43, pipeline 26
+- **Audience**: person 1951, both 1269, agent 298
+- **Language**: es 2458, en 759, neutral 293, mixed 8
+- **Kind**: label 811, error 346, hint 229, history-message 219, check 207, button 189, generated-project-data 168, description 166, tooltip 165, agent-result 150, aria-label 131, agent-tool-description 112, sample-text 105, judge-sentence 84, toast 78, log 67, shortcut 60, status 52, export 40, heading 32, option 31, agent-prompt 26, other 23, placeholder 14, warning 7, empty-state 5, document-title 1
 - **Persisted** 521, **read by code** 236, **plural** 91, **fragment** 465, **with data** 940
 - **Skipped**: test-file 6838, literal-union 2980, glyph-data 2202, comparison-operand 1604, jsx-whitespace 1548, import-specifier 1391, no-letters 1366, css-class 961, type-position 928, identifier 608, python-data 465, object-key 390, dom-attribute 217, url/path 183, css-value 159, svg-path-data 137, dom-selector 132, string-operation 98, dom-event-name 97, markup 85, http-header 64, opentype-code 59, known-key 53, storage-key 50, seed-name 46, pdf-syntax 40, protocol-field 32, locale-format 24, python-docstring 19, html-attribute 12, process-argument 11, env-variable 9, model-id 5
 

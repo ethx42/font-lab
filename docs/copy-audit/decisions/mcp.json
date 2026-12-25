@@ -41,6 +41,13 @@
     "es": "sans",
     "note": "Id of the default library: data, not a message; it goes into the message as {library}."
   },
+  "mcp:index.ts:20d1c70a": {
+    "id": "mcp.error.lettering.missingSource",
+    "decision": "change",
+    "en": "This piece of “{project}” takes its letters from “{missing}”, which is not in the lab.",
+    "es": "Esta pieza de «{project}» toma sus letras de «{missing}», que no está en el laboratorio.",
+    "note": "Second line; mcp.error.project.deleted follows in the same line, and mcp.tool.useProject.error.available on the next. {project} = {projectId}, the typeface the piece belongs to; {missing} = id of the one its letters are taken from. No switching is suggested. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:26fd62fa": {
     "id": "mcp.tool.useProject.result.axis",
     "decision": "keep",
@@ -69,6 +76,13 @@
     "es": "El servidor de Font Lab no responde en {url}. Pide a quien diseña que lo arranque con `bun run dev` (o `bun run server`) desde la raíz del repositorio del laboratorio, y vuelve a llamar a la herramienta. No arranques una segunda copia.",
     "note": "{url} = {BASE}. Today’s text tells the agent to start the server; AGENTS.md says to ask the user. agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:46c72f2f": {
+    "id": "mcp.error.lettering.newSource",
+    "decision": "change",
+    "en": "The letters would come from “{missing}”, which is not in the lab.",
+    "es": "Las letras saldrían de «{missing}», que no está en el laboratorio.",
+    "note": "Second line, from compose_lettering on a piece that does not exist yet; mcp.tool.useProject.error.available follows on the next. Nothing about deletion: the id is as likely a slip. {missing} = the id the patch gave. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:4dd3c128": {
     "id": "server.prompt.modeRule",
     "decision": "change",
@@ -96,7 +110,7 @@
     "decision": "change",
     "en": "[project {project}] {error}",
     "es": "[proyecto {project}] {error}",
-    "note": "Frame that names the typeface a failed call was for. {project} = {projectId}; {error} is a whole message. When the error is that a typeface is not in the lab, the lines of mcp.tool.useProject.error.available, mcp.error.project.switch, mcp.error.lettering.missingSource, mcp.error.commissions.missingSource and mcp.error.project.deleted follow it, as the case asks. agent-facing: English only under the current rule"
+    "note": "Frame that names the typeface a failed call was for. {project} = {projectId}; {error} is a whole message. When the error is that a typeface is not in the lab, the lines of mcp.tool.useProject.error.available, mcp.error.project.switch, mcp.error.lettering.missingSource, mcp.error.lettering.newSource, mcp.error.commissions.missingSource and mcp.error.project.deleted follow it, as the case asks. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:70494e31": {
     "id": "mcp.error.url.remote",
@@ -169,13 +183,6 @@
     "es": "Texto con el que se dibujan los puntos de partida; por ejemplo, el nombre para el que se hace la tipografía",
     "note": "agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:b3150c0d": {
-    "id": "mcp.error.lettering.missingSource",
-    "decision": "change",
-    "en": "This piece of “{project}” takes its letters from “{missing}”, which is not in the lab.",
-    "es": "Esta pieza de «{project}» toma sus letras de «{missing}», que no está en el laboratorio.",
-    "note": "Second line; mcp.error.project.deleted follows in the same line. {project} = {projectId}, the typeface the piece belongs to; {missing} = id of the one its letters are taken from. No switching is suggested. agent-facing: English only under the current rule"
-  },
   "mcp:index.ts:b7aa03fd": {
     "id": "mcp.instructions",
     "decision": "change",
@@ -188,7 +195,7 @@
     "decision": "change",
     "en": "Projects in the lab: {ids, list}",
     "es": "Proyectos del laboratorio: {ids, list}",
-    "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call made on one that is not there. {ids} = {body}. agent-facing: English only under the current rule"
+    "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call but list_commissions. {ids} = {body}. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:be09674f": {
     "id": "mcp.error.project.deleted",

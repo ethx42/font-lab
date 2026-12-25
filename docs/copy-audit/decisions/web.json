@@ -8229,6 +8229,13 @@
     "es": "Se rehízo: {action}",
     "note": "As history.undone (L788). Save code history.redone with the code of the action; render at display. Placeholders: {action} = the step redone, e.label. Agent-facing: English only under the current rule; people read it in their language."
   },
+  "web:lib/lettering.ts:5b83ab58": {
+    "id": "lettering.typefaceMissing.status",
+    "decision": "keep",
+    "en": "This piece takes its letters from “{id}”, which is not in the lab. If you deleted it, restore it from the Trash.",
+    "es": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it: its name is not known once it is gone. The source of the letters; it wins over the caption."
+  },
   "web:lib/lettering.ts:68e5d951": {
     "id": "lettering.openFailed.error",
     "decision": "change",
@@ -8312,6 +8319,13 @@
     "en": "Couldn’t load the pieces. {reason}",
     "es": "No se pudieron cargar las piezas. {reason}",
     "note": "L578. Placeholders: {reason} = app.error.cause, a whole sentence."
+  },
+  "web:lib/lettering.ts:be7b0033": {
+    "id": "lettering.captionTypefaceMissing.status",
+    "decision": "keep",
+    "en": "This piece’s caption uses “{id}”, which is not in the lab. If you deleted it, restore it from the Trash.",
+    "es": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it: its name is not known once it is gone. Only the caption's typeface is missing."
   },
   "web:lib/lettering.ts:c946faa3": {
     "id": "projects.openFailed.toast",
@@ -10342,6 +10356,13 @@
     "en": "{hasAuthor, select, yes {Preview of the proposal by {author}: {title}} other {Preview of the proposal: {title}}}",
     "es": "{hasAuthor, select, yes {Vista previa de la propuesta de {author}: {title}} other {Vista previa de la propuesta: {title}}}",
     "note": "Part of one message. {hasAuthor}: yes or no. A proposal always has a title; if it is no longer found there is neither, and the notice should close instead of saying «sin título»."
+  },
+  "web:modes/Lettering.tsx:41e9b256": {
+    "id": "lettering.typefaceMissing.option",
+    "decision": "keep",
+    "en": "{id} (not in the lab)",
+    "es": "{id} (no está en el laboratorio)",
+    "note": "Selected option of the typeface list of a piece whose typeface is not in the lab. Read by the designer. {id} = the id the piece stores."
   },
   "web:modes/Lettering.tsx:4832ec78": {
     "id": "lettering.piece.name.placeholder",
