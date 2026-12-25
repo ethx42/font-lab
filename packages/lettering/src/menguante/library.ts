@@ -52,7 +52,7 @@ registerLibrary('menguante', {
   glyphs,
   reads: ['xHeight', 'weight', 'spacing', 'slant'],
   leans: true,
-  noBreed: 'El Criadero aún no cría Menguante: mueve su peso y su altura de x.',
+  noBreed: 'El Criadero aún no cría Sagat: mueve su peso y su altura de x.',
 })
 
 const WEIGHTS: [name: string, wght: number][] = [['Thin', 100], ['ExtraLight', 200], ['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold', 600], ['Bold', 700], ['ExtraBold', 800], ['Black', 900]]
