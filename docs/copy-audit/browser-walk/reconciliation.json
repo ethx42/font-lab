@@ -3966,7 +3966,7 @@
   {
    "key": "server:app.ts:e06d5331",
    "text": "agent:claude",
-   "at": "apps/server/src/app.ts:23",
+   "at": "apps/server/src/app.ts:24",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -3975,7 +3975,7 @@
   {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:98",
+   "at": "apps/server/src/app.ts:99",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -3984,7 +3984,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:99",
+   "at": "apps/server/src/app.ts:100",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -3993,7 +3993,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:118",
+   "at": "apps/server/src/app.ts:119",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4002,7 +4002,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:119",
+   "at": "apps/server/src/app.ts:120",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4011,7 +4011,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:121",
+   "at": "apps/server/src/app.ts:122",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4020,7 +4020,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:127",
+   "at": "apps/server/src/app.ts:128",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4029,7 +4029,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:129",
+   "at": "apps/server/src/app.ts:130",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4038,7 +4038,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:138",
+   "at": "apps/server/src/app.ts:139",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4047,7 +4047,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:158",
+   "at": "apps/server/src/app.ts:159",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4056,7 +4056,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:239",
+   "at": "apps/server/src/app.ts:240",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4065,7 +4065,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:267",
+   "at": "apps/server/src/app.ts:268",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4074,7 +4074,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:274",
+   "at": "apps/server/src/app.ts:275",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31111,7 +31111,7 @@
   {
    "key": "server:app.ts:58fcf317",
    "text": "{what} must be JSON",
-   "at": "apps/server/src/app.ts:30",
+   "at": "apps/server/src/app.ts:31",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31122,7 +31122,7 @@
   {
    "key": "server:app.ts:8e6022a8",
    "text": "[font-lab] {logSafe} {logSafe2} {status} {ms} ms",
-   "at": "apps/server/src/app.ts:58",
+   "at": "apps/server/src/app.ts:59",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -31137,7 +31137,7 @@
   {
    "key": "server:app.ts:9d020e8e",
    "text": "Origin not allowed",
-   "at": "apps/server/src/app.ts:67",
+   "at": "apps/server/src/app.ts:68",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31148,7 +31148,7 @@
   {
    "key": "server:app.ts:8066ca8b",
    "text": "Content-Type must be application/json",
-   "at": "apps/server/src/app.ts:68",
+   "at": "apps/server/src/app.ts:69",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31159,7 +31159,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:83",
+   "at": "apps/server/src/app.ts:84",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31170,7 +31170,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:95",
+   "at": "apps/server/src/app.ts:96",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31182,7 +31182,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:107",
+   "at": "apps/server/src/app.ts:108",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31193,7 +31193,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:114",
+   "at": "apps/server/src/app.ts:115",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31208,7 +31208,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:116",
+   "at": "apps/server/src/app.ts:117",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31219,7 +31219,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:117",
+   "at": "apps/server/src/app.ts:118",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31230,7 +31230,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:127",
+   "at": "apps/server/src/app.ts:128",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31245,7 +31245,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:128",
+   "at": "apps/server/src/app.ts:129",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31256,7 +31256,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:170",
+   "at": "apps/server/src/app.ts:171",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31267,7 +31267,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:200",
+   "at": "apps/server/src/app.ts:201",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31278,7 +31278,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:206",
+   "at": "apps/server/src/app.ts:207",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31289,7 +31289,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:238",
+   "at": "apps/server/src/app.ts:239",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",

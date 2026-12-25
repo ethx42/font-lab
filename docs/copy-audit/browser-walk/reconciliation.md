@@ -462,9 +462,9 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:99 |
-| Empieza en {label} | apps/server/src/app.ts:121 |
-| Edit | apps/server/src/app.ts:127 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:100 |
+| Empieza en {label} | apps/server/src/app.ts:122 |
+| Edit | apps/server/src/app.ts:128 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
 | Brief: {describeChange} | apps/server/src/tools.ts:181 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -580,11 +580,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:118 |
-| brief: {z} | apps/server/src/app.ts:119 |
-| project.id does not match the URL | apps/server/src/app.ts:129 |
-| with: a project id | apps/server/src/app.ts:138 |
-| trash entry "{entry}" | apps/server/src/app.ts:158 |
+| author: a short name | apps/server/src/app.ts:119 |
+| brief: {z} | apps/server/src/app.ts:120 |
+| project.id does not match the URL | apps/server/src/app.ts:130 |
+| with: a project id | apps/server/src/app.ts:139 |
+| trash entry "{entry}" | apps/server/src/app.ts:159 |
 | invalid project id "{base}" | apps/server/src/store.ts:102 |
 | trash entry "{entry}" | apps/server/src/trash.ts:87 |
 | trash entry "{entry}" | apps/server/src/trash.ts:96 |
@@ -686,15 +686,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| agent:claude | apps/server/src/app.ts:23 |
-| agent:claude-code | apps/server/src/app.ts:239 |
+| agent:claude | apps/server/src/app.ts:24 |
+| agent:claude-code | apps/server/src/app.ts:240 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:267 |
-| file | apps/server/src/app.ts:274 |
+| file | apps/server/src/app.ts:268 |
+| file | apps/server/src/app.ts:275 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1067,7 +1067,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:98 |
+| Todavía no: {checks} | apps/server/src/app.ts:99 |
 
 #### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
 
