@@ -3,6 +3,9 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { newComposition } from '@lab/lettering'
+import { createApp } from '../../server/src/app'
+import { createLab } from '../../server/src/lab'
 
 const REPO = resolve(import.meta.dir, '../../..')
 const SCRIPT = join(REPO, 'apps/mcp/src/index.ts')
@@ -93,3 +96,69 @@ test('a non-loopback FONTLAB_URL is refused unless FONTLAB_ALLOW_REMOTE=1', asyn
   expect((await initialize(hostile, args, { ...base, FONTLAB_URL: 'http://[::1]:4317' })).result).toBeDefined()
   expect((await initialize(hostile, args, { ...base, FONTLAB_URL: 'https://lab.example', FONTLAB_ALLOW_REMOTE: '1' })).result!.instructions).toContain('Server: https://lab.example.')
 }, 30_000)
+
+/** A lab on a folder of its own, and the MCP server a harness would start on it, asked one thing after another. */
+const withLab = async (run: (s: { root: string; http: (method: string, path: string, json?: unknown) => Promise<{ status: number; body: any }>; rpc: (method: string, params: object) => Promise<any> }) => Promise<void>) => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-mcp-')), lab = createLab({ root }), server = Bun.serve({ port: 0, fetch: createApp(lab).fetch })
+  const proc = Bun.spawn([process.execPath, `--cwd=${REPO}`, '--no-env-file', SCRIPT], { env: { ...base, FONTLAB_URL: `http://127.0.0.1:${server.port}` }, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
+  const reader = proc.stdout.pipeThrough(new TextDecoderStream()).getReader()
+  let out = '', id = 0
+  const send = (message: object) => { proc.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`); proc.stdin.flush() }
+  const rpc = async (method: string, params: object) => {
+    send({ id: ++id, method, params })
+    for (;;) {
+      for (let end = out.indexOf('\n'); end >= 0; end = out.indexOf('\n')) {
+        const reply = JSON.parse(out.slice(0, end))
+        out = out.slice(end + 1)
+        if (reply.id === id) return reply.result
+      }
+      const chunk = await reader.read()
+      if (chunk.done) throw new Error('the MCP server closed')
+      out += chunk.value
+    }
+  }
+  const http = async (method: string, path: string, json?: unknown) => {
+    const r = await fetch(`http://127.0.0.1:${server.port}${path}`, { method, headers: { 'Content-Type': 'application/json' }, ...(json !== undefined && { body: JSON.stringify(json) }) })
+    return { status: r.status, body: (await r.json()) as any }
+  }
+  try {
+    await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
+    send({ method: 'notifications/initialized' })
+    await run({ root, http, rpc })
+  } finally {
+    proc.kill()
+    await proc.exited
+    server.stop(true)
+    lab.stop()
+    await rm(root, { recursive: true, force: true })
+  }
+}
+/** What a tool answers: its text, and whether it is an error. */
+const tool = async (rpc: (method: string, params: object) => Promise<any>, name: string, args: object = {}) => {
+  const r = await rpc('tools/call', { name, arguments: args })
+  return [r.content[0].text as string, !!r.isError]
+}
+const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
+
+test('a call on a typeface that is not in the lab says which are, how to switch, and that it may have been deleted', () => withLab(async ({ http, rpc }) => {
+  for (const [id, family] of [['demo', 'Lab Sans'], ['espina', 'Espina']]) expect((await http('POST', '/api/projects', { id, family })).status).toBe(201)
+  expect((await http('DELETE', '/api/projects/demo')).status).toBe(200)
+  const said = `[project demo] project "demo" not found\nAvailable projects: espina\nSwitch with use_project, or pass "project". ${GONE}`
+  expect(await tool(rpc, 'get_project')).toEqual([said, true])
+  expect(await tool(rpc, 'list_lettering')).toEqual([said, true])
+}), 30_000)
+
+test('a piece whose letters come from a typeface that is not in the lab: the answer says so, and does not send the agent elsewhere', () => withLab(async ({ root, http, rpc }) => {
+  for (const [id, family] of [['demo', 'Lab Sans'], ['espina', 'Espina']]) await http('POST', '/api/projects', { id, family })
+  expect((await http('PUT', '/api/projects/espina/lettering/naswa', { composition: newComposition('naswa', 'nano', { source: { kind: 'font', project: 'demo' } }) })).status).toBe(200)
+  await Bun.write(join(root, '_encargos', 'font-demo.json'), JSON.stringify({ a: { pieces: ['espina/naswa'], at: '2026-01-01T00:00:00.000Z', status: 'pedido' } }))
+  await http('DELETE', '/api/projects/demo')
+  expect(await tool(rpc, 'render_lettering', { name: 'naswa', project: 'espina' })).toEqual([`[project espina] project "demo" not found\nThis piece of "espina" takes its letters from "demo", which is not in the lab. ${GONE}`, true])
+  // commissions belong to no piece of the typeface the call was made on
+  expect(await tool(rpc, 'list_commissions', { letters: 'font-demo', project: 'espina' })).toEqual([`[project espina] project "demo" not found\nThe commissioned letters come from "demo", which is not in the lab. ${GONE}`, true])
+}), 30_000)
+
+test('create_project says that a deleted typeface in the trash keeps its name taken', () => withLab(async ({ rpc }) => {
+  const { tools } = await rpc('tools/list', {})
+  expect(tools.find((t: { name: string }) => t.name === 'create_project').description).toContain('a taken name, or one held by a deleted typeface in the trash, gets a new id')
+}), 30_000)

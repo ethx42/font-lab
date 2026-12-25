@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -73,6 +73,28 @@ test('two entries of one id, from before ids were held: the first restored takes
   const ids = [] as string[]
   for (const e of [older, entry, third.entry]) ids.push((await call('POST', `/api/trash/${e}/restore`, {})).body.id)
   expect(ids).toEqual(['gemela', 'gemela-3', 'gemela-2'])
+})
+
+test('an entry nothing can be read from still holds its id, and a folder on its way out does not', async () => {
+  for (const [id, damage] of [['cubierta', ''], ['portada', '{ "id": "por']]) {
+    const { entry } = (await call('DELETE', `/api/projects/${(await lab.store.create(id, id)).id}`)).body
+    await Bun.write(at('_papelera', entry, 'project.json'), damage)
+    expect((await call('POST', '/api/projects', { family: id })).body.id).toBe(`${id}-2`)
+  }
+  await mkdir(at('_papelera', 'vuelo--20260101T000000000Z.borrando'))
+  await mkdir(at('_papelera', 'ancla--20260101T000000000Z'))
+  expect([(await lab.store.create('Vuelo')).id, (await lab.store.create('Ancla')).id]).toEqual(['vuelo', 'ancla-2'])
+})
+
+test('the ids the bin holds are read from the names of its folders: a new typeface opens no file in it', async () => {
+  for (let i = 0; i < 50; i++) await mkdir(at('_papelera', `monton--2026010${1 + (i % 9)}T0000000${String(i).padStart(2, '0')}Z`), { recursive: true })
+  const opened = spyOn(Bun, 'file')
+  try {
+    expect((await lab.store.create('Monton')).id).toBe('monton-2')
+    expect(opened.mock.calls.map(([path]) => String(path)).filter((path) => path.includes('_papelera'))).toEqual([])
+  } finally {
+    opened.mockRestore()
+  }
 })
 
 test('with its id taken it comes back under a free one, and everything inside knows', async () => {
