@@ -19,7 +19,7 @@ const HOOK = (k: Kit) => k.r * 1.72
 /** The foot of a hook, left of the stem at `x`: two cuts that meet halfway in one curve. */
 const foot = (k: Kit, x: number, y: number) => [spur(k, x, y, -1, 1, HOOK(k) / 2 + 6, true, k.r), corner(k, x - HOOK(k), y, 1, 1, HOOK(k) / 2, k.r)]
 /** White the o keeps between its halves. */
-const SLIT = (k: Kit) => k.r * 0.235
+const SLIT = (k: Kit) => k.r * (0.25 + (k.wide - 1) * 0.12)
 /** The same white between two tall halves: a heavy back leaves the blob less room, so they stand further apart. */
 const GAP = (k: Kit, R: number, back: number) => Math.max(SLIT(k), back + k.ra - R + SLIT(k))
 const CAP = (k: Kit) => k.r * 1.25
@@ -32,7 +32,7 @@ const fine = (k: Kit): Kit => ({ ...k, t: k.t / 2 })
 
 /** The lowercase of the reference, part by part. */
 export const LOWER: Record<string, Make> = {
-  a: (k) => { const w = BOWL(k), x = w + k.ra * k.wide; return of('round', 'open', c(k, w), stem(k, x, 0, k.xh, 'flat', 'cup'), spur(k, x + k.S, 0, 1, 1)) },
+  a: (k) => { const w = BOWL(k), x = w + k.ra * k.wide - 5; return of('round', 'open', c(k, w), stem(k, x, 0, k.xh, 'flat', 'cup'), spur(k, x + k.S, 0, 1, 1)) },
   b: (k) => of('stem', 'round', stem(k, 0, 0, k.H, 'left', 'cup'), spur(k, k.S, 0, 1, 1, k.r, true), b(k, k.S + AXIS(k))),
   c: (k) => of('round', 'round', c(k, BOWL(k))),
   d: (k) => { const x = BOWL(k) + AXIS(k); return of('round', 'stem', c(k, BOWL(k)), stem(k, x, 0, k.H, 'right', 'cup'), spur(k, x, 0, -1, 1, k.r, true)) },
@@ -43,7 +43,7 @@ export const LOWER: Record<string, Make> = {
   // its flag flies over the letter before it, so it is spaced by its stem and part of the flag
   i: (k) => ({ ...of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), corner(k, k.S, k.xh + k.r * 1.4, -1, -1)), span: [(k.S - k.r) * 0.45, k.S] }),
   j: (k) => { const x = HOOK(k), y = -k.xh; return { span: [x * 0.16, x + k.S], ...of('open', 'stem', stem(k, x, y, k.xh, 'cup', 'left'), ...foot(k, x, y)) } },
-  k: (k) => of('stem', 'open', stem(k, 0, 0, k.H, 'left', 'cup'), spur(k, k.S, k.xh, 1, -1), corner(k, k.S + k.r, k.r, -1, -1)),
+  k: (k) => of('stem', 'open', stem(k, 0, 0, k.H, 'left', 'cup'), spur(k, k.S, k.xh, 1, -1), corner(k, k.S + k.r, k.r, -1, -1, k.r, k.r, true)),
   l: (k) => of('stem', 'stem', stem(k, 0, 0, k.H, 'left', 'left')),
   m: (k) => {
     const x = k.S + k.r * 0.86, z = x + k.S + k.r * 0.78
@@ -64,7 +64,7 @@ export const LOWER: Record<string, Make> = {
   },
   x: (k) => { const x = k.r - 6; return of('open', 'open', stem(k, x, 0, k.xh, 'left'), spur(k, x, k.xh, -1, -1), spur(k, x + k.S, 0, 1, 1)) },
   y: (k) => of('stem', 'stem', stem(k, 0, 0, k.xh, 'flat', 'left'), spur(k, k.S, 0, 1, 1, k.r * 0.91 + 6, true, k.r), stem(k, k.S + k.r * 0.91, -k.xh + RISE_AT(k), k.xh, 'left', 'cup')),
-  z: (k) => of('open', 'open', corner(k, 0, k.xh, 1, -1), stem(k, k.r, 0, k.xh, 'flat', 'cup'), corner(k, k.r * 2 + k.S, 0, -1, 1)),
+  z: (k) => of('open', 'open', corner(k, 0, k.xh, 1, -1, k.r, k.r, true), stem(k, k.r, 0, k.xh, 'flat', 'cup'), corner(k, k.r * 2 + k.S, 0, -1, 1, k.r, k.r, true)),
 }
 
 const tall = (k: Kit, cx: number) => drop(k, cx, 0, k.H, { R: CAP(k), back: k.T })
@@ -98,7 +98,7 @@ export const UPPER: Record<string, Make> = {
   Q: (k0) => { const k = fine(k0); const R = CAP(k), x = R + GAP(k, R, k.T), z = x + R - k.T; return of('round', 'round', tall(k, R), turn(tall(k, x), x, k.xh), stem(k, z, 0, k.xh, 'right', 'flat', k.T), spur({ ...k, k: ROUND }, z, 0, -1, 1, R - k.T + 6, true, R - k.T)) },
   R: (k) => { const x = k.T + AXIS(k); return of('stem', 'open', cap(k, 0, 'left', 'cup'), spur(k, k.T, k.xh, 1, 1, k.r, true), b(k, x, k.xh), flipY(wedge(k, k.T + k.r * 0.2, k.xh - k.t, k.r * 1.42, k.xh + k.t, k.T * 0.96), k.xh)) },
   S: (k) => of('round', 'round', half(k), turn(half(k), SPAN(k), k.xh)),
-  T: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1), cap(k, k.r, 'left', 'flat'), corner(k, k.r * 2 + k.T, k.H, -1, -1)),
+  T: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1, k.r, k.r, true), cap(k, k.r, 'left', 'flat'), corner(k, k.r * 2 + k.T, k.H, -1, -1, k.r, k.r, true)),
   U: (k) => { const x = k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), spur(k, x, 0, -1, 1, k.r, true), cap(k, x, 'left', 'flat')) },
   V: (k) => { const x = k.T + k.G, m = (x + k.T) / 2, far = rise(k, k.T) + k.t; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), corner(k, m + k.t / 2, k.t, -1, -1, m + k.t / 2, far), corner(k, m - k.t / 2, k.t, 1, -1, m + k.t / 2, far), cap(k, x, 'flat', 'flat')) },
   W: (k) => { const x = k.T + k.G, z = x + k.T + k.G; return of('stem', 'stem', cap(k, 0, 'flat', 'left'), beak(k, x, 0, k.T, k.G + 34), cap(k, x, 'flat', 'cup', 0, k.xh * 1.5), beak(k, z, 0, k.T, k.G + 34), cap(k, z, 'left', 'flat')) },
@@ -110,7 +110,7 @@ export const UPPER: Record<string, Make> = {
   },
   // a cup on a central stem: the skeleton of the lowercase y belongs to the 4 here
   Y: (k) => { const x = k.T + k.G, m = x / 2, a = k.G / 2 + 6; return of('round', 'round', cap(k, 0, 'flat', 'left', k.xh), cap(k, x, 'flat', 'cup', k.xh), spur(k, k.T, k.xh, 1, 1, a, true), spur(k, x, k.xh, -1, 1, a, true), cap(k, m, 'left', 'flat', 0, k.xh + k.t), spur(k, m, k.xh, -1, -1, m + 6), spur(k, m + k.T, k.xh, 1, -1, m + 6)) },
-  Z: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1), cap(k, k.r, 'flat', 'cup'), corner(k, k.r * 2 + k.T, 0, -1, 1)),
+  Z: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1, k.r, k.r, true), cap(k, k.r, 'flat', 'cup'), corner(k, k.r * 2 + k.T, 0, -1, 1, k.r, k.r, true)),
 }
 
 /** The straight back of the 6: never so thick that the hook of its head is lost. */
@@ -123,7 +123,7 @@ const belly = (k: Kit, cx: number, y0: number, y1: number, blob: 'top' | 'foot',
 }
 export const FIG = (k: Kit) => Math.max(k.r * 1.12, k.T * 0.96 + k.r * 0.34)
 /** How wide the bowls of the 3 are, from their axis. */
-export const BOW = (k: Kit) => FIG(k) * (1.24 - (k.wide - 1) * 0.5)
+export const BOW = (k: Kit) => FIG(k) * (1.24 - (k.wide - 1) * 0.2)
 /** Two bowls whose tips meet at the waist. */
 export const bows = (k: Kit) => { const R = BOW(k), y = k.H * 0.54, x = R * 1.08; return [belly(k, x, y - k.t, k.H, 'top', R), belly(k, x, 0, y, 'foot', R * 1.08)] }
 /** Lining figures, as tall as the capitals. */

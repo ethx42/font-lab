@@ -40,8 +40,8 @@ export const MARKS: Record<MarkId, (k: Kit, x: number, y: number) => Contour[]> 
   '\u030a': (k, x, y) => { const R = Q(k) * 0.85; return ringOf(k, x, y + R, R, Math.min(THIN(k) * 0.55, R * 0.62)) },
   '\u030b': (k, x, y) => [-0.62, 0.62].flatMap((d) => [wedge(k, x + Q(k) * (d - 0.5), y, Q(k), Q(k) * 1.5, THIN(k) * 0.62)]),
   '\u0326': (k, x) => [tear(k, x, -Q(k) * 0.35, DOT(k) * 0.95)],
-  '\u0327': (k, x) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, 18, R, THIN(k) * 0.52), x)] },
-  '\u0328': (k, x) => { const R = Q(k) * 0.85; return [crescent(k, x, -2 * R, 6, R, THIN(k) * 0.52)] },
+  '\u0327': (k, x, y) => { const R = Q(k) * 0.85; return [flipX(crescent(k, x, -2 * R, y + 18, R, THIN(k) * 0.52), x)] },
+  '\u0328': (k, x) => { const R = Q(k) * 0.85; return [crescent(k, x, -2 * R, 10, R, THIN(k) * 0.52)] },
   turned: (k, x, y) => { const R = DOT(k) * 0.95; return [turn(tear(k, x, y + 2 * R, R), x, y + R)] },
 }
 
@@ -100,7 +100,7 @@ const middle = (ink: Contour[]) => (box(ink).xMin + box(ink).xMax) / 2
 const sup = (n: string): Make => (k) => both('round', ...at(small(k, FIGURES[n], 0.52), 0, k.H * 0.48))
 const frac = (a: string, b: string): Make => (k) => both('round', ...row(k.r * 0.06, sup(a)(k).ink, [cut(k, 0, 0, k.r * 1.3, k.H)], small(k, FIGURES[b], 0.52)))
 /** The zeros of a percent sign, wider in the dark weights. */
-const nought = (k: Kit) => small(k, FIGURES.zero, 0.52).map((c) => mapContour(c, (p) => pt(p.x * k.wide, p.y)))
+const nought = (k: Kit) => FIGURES.zero({ ...k, T: Math.min(k.T * 1.2, k.r * 0.86) }).ink.map((c) => mapContour(c, (p) => pt(p.x * 0.52, p.y * 0.52))).map((c) => mapContour(c, (p) => pt(p.x * k.wide, p.y)))
 const per = (n: number): Make => (k) => both('round', ...row(k.r * 0.08, at(nought(k), 0, k.H * 0.48), [cut(k, 0, 0, k.r * 1.3, k.H)], ...Array.from({ length: n }, () => nought(k))))
 const ord = (l: string): Make => (k) => { const g = at(small(k, LOWER[l], 0.62), 0, k.H - k.xh * 0.62), b = box(g); return both('round', ...g, flat(k, b.xMin, b.xMax, k.H - k.xh * 0.86, THIN(k) * 0.6)) }
 const dagger = (n: number): Make => (k) => both('open', stem(k, k.r * 0.6, 0, k.H, 'left', 'cup'), ...Array.from({ length: n }, (_, i) => flat(k, 0, k.r * 1.2 + k.S, k.H * (0.7 - 0.36 * i))))
@@ -164,10 +164,10 @@ export const accented = (ch: string, base: string, marks: string[], from: Make):
   if ('ďľťĽ'.includes(ch)) return { ...l, ink: [...l.ink, tear(k, (ch === 'Ľ' ? k.T : ch === 'ť' ? b.xMax - DOT(k) * 1.2 : b.xMax) + DOT(k) * 1.5, k.H, DOT(k) * 1.05)] }
   const top = up || TALL.includes(base) ? k.H : k.xh
   const x = base === 'L' ? k.T + k.r * 0.45 : base === 'l' ? k.S + k.r * 0.05 : 'gdq'.includes(base) ? BOWL(k) : base === 'r' ? k.S + k.r * 0.5 : base === 'h' ? k.S + k.G : (b.xMin + b.xMax) / 2
-  const below = base === 't' || base === 'T' ? (base === 't' ? k.r * 0.69 + k.S * 0.8 : k.r + k.T / 2) : 'nN'.includes(base) ? Math.min(x, (up ? k.T : k.S) + k.G - DOT(k) * 0.95 - k.r * 0.24) : base === 'c' ? BOWL(k) : base === 'C' ? k.r * 1.25 : base === 'S' ? (b.xMin + b.xMax) / 2 + k.T * 0.3 : x, tail = 'AEaeuUIi'.includes(base) ? (base === 'I' || base === 'i' ? x : b.xMax - k.r * (base === 'u' || base === 'U' ? 0.2 : 0.6)) : x
+  const below = base === 't' || base === 'T' ? (base === 't' ? k.r * 0.69 + k.S * 0.8 : k.r + k.T / 2) : 'nN'.includes(base) ? Math.min(x, (up ? k.T : k.S) + k.G - DOT(k) * 0.95 - k.r * 0.24) : base === 'c' ? BOWL(k) : base === 'C' ? k.r * 1.25 : base === 'S' ? (b.xMin + b.xMax) / 2 + Math.max(k.T * 0.3, k.r * 0.22) : x, tail = 'AEaeuUIi'.includes(base) ? (base === 'I' || base === 'i' ? x : b.xMax - k.r * (base === 'u' || base === 'U' ? 0.2 : 0.6)) : x
   const spiked = base !== 'l' && b.yMax > top + 10
   const high = base === 'l' ? k.r * 0.75 : 0
-  const extra = marks.flatMap((m) => (ch === 'ģ' ? MARKS.turned(k, x, top + gap) : m === '\u0326' || (m === '\u0327' && !'CcSsTtŢţ'.includes(base)) ? MARKS['\u0326'](k, below, 0) : m === '\u0327' ? MARKS[m](k, below, 0) : m === '\u0328' ? MARKS[m](k, tail, 0) : MARKS[m as MarkId](m === '\u0308' && base === 'i' ? { ...k, S: k.S * 0.66 } : k, x + (spiked && '\u0308\u0303\u030a\u030b\u0304\u0306'.includes(m) ? k.S * 0.25 : 0), top + gap + high + (spiked && '\u0308\u0303'.includes(m) ? k.r * 0.16 : 0))))
+  const extra = marks.flatMap((m) => (ch === 'ģ' ? MARKS.turned(k, x, top + gap) : m === '\u0326' || (m === '\u0327' && !'CcSsTtŢţ'.includes(base)) ? MARKS['\u0326'](k, below, 0) : m === '\u0327' ? MARKS[m](k, below, base === 'S' ? -8 : 0) : m === '\u0328' ? MARKS[m](k, tail, 0) : MARKS[m as MarkId](m === '\u0308' && base === 'i' ? { ...k, S: k.S * 0.66 } : k, x + (spiked && '\u0308\u0303\u030a\u030b\u0304\u0306'.includes(m) ? k.S * 0.25 : 0), top + gap + high + (spiked && '\u0308\u0303'.includes(m) ? k.r * 0.16 : 0))))
   // spaced like the letter alone, unless the mark would run into the one next to it
   const m = box(extra), air = k.r * 0.4, hold = marks.includes('\u0326') || base === 'l' ? 0.3 : 0.7, [s0, s1] = raw.span ?? [b.xMin, b.xMax]
   return { ...l, span: [Math.min(s0, m.xMin + air * (l.left === 'stem' ? hold : -0.2)), Math.max(s1, m.xMax - air * (l.right === 'stem' ? hold : -0.2))], ink: [...l.ink, ...extra] }

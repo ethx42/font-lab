@@ -99,3 +99,12 @@ test('W is one piece: the hairlines under it reach into both stems', () => {
     expect(mid.xMax - beak2.xMin).toBeGreaterThan(15)
   }
 })
+
+test('the flags of z, Z and T and the bowl of a reach into their stem, so slanting never splits them', () => {
+  const meet = (a: { xMin: number; xMax: number }, b: { xMin: number; xMax: number }) => Math.min(a.xMax, b.xMax) - Math.max(a.xMin, b.xMin)
+  for (const m of drawn) {
+    for (const n of ['z', 'Z', 'T']) { const [left, stem, right] = m.get(n)!.contours.map((c) => bounds([c])!); expect(Math.min(meet(left, stem), meet(stem, right)), n).toBeGreaterThan(4) }
+    const [bowl, stem] = m.get('a')!.contours.map((c) => bounds([c])!)
+    expect(meet(bowl, stem)).toBeGreaterThan(4)
+  }
+})
