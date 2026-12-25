@@ -2,7 +2,7 @@ import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
 import { letterReason, refusal, wrongLetters } from './limits'
-import { catchUpLettering, onLetteringEvent } from './lettering'
+import { catchUpLettering, forgetFont, forgetFontsBut, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -303,6 +303,7 @@ export const openAnother = async (id: string) => {
 export const syncProjects = async () => {
   const list = await api.listProjects().catch(() => null)
   if (!list) return
+  forgetFontsBut(list)
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return
@@ -374,7 +375,7 @@ export const startEvents = () =>
         S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
       }
-      if (type.startsWith('project:')) return void syncProjects()
+      if (type.startsWith('project:')) return void (forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return

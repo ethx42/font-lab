@@ -23,6 +23,7 @@ export const createStore = (root: string, bus?: Bus) => {
     locks.set(key, run.catch(() => {}))
     return run
   }
+  const trash = trashOf(root)
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
 
@@ -67,9 +68,11 @@ export const createStore = (root: string, bus?: Bus) => {
     return p
   }
 
-  const freeId = async (base: string) => {
-    const taken = new Set((await readdir(root).catch(() => [] as string[])))
-    return taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !taken.has(x))! : base
+  /** An id nobody has, in the lab or in the bin: a typeface comes back under its own, and the pieces set in its letters wait for it. */
+  const freeId = async (base: string, back = false) => {
+    const here = new Set(await readdir(root).catch(() => [] as string[])), held = await trash.ids()
+    if (!here.has(base) && (back || !held.has(base))) return base
+    return Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !here.has(x) && !held.has(x))!
   }
 
   // ---- an upright and its italic: each folder holds the token they share, so the link outlives new names, ids and revisions ----
@@ -125,7 +128,6 @@ export const createStore = (root: string, bus?: Bus) => {
     return { upright: upright.id, italic: italic.id }
   })))
 
-  const trash = trashOf(root)
   /** Move a project to the bin, whole. Never erases. */
   const remove = (id: string) => withLock(' create', async () => {
     await get(id)
@@ -145,9 +147,9 @@ export const createStore = (root: string, bus?: Bus) => {
   })
   /** One at a time with the restores: an entry either comes back or goes. */
   const erase = (entry: string) => withLock(' create', () => trash.erase(entry))
-  /** Bring a project back, with a free id when its own is taken. */
+  /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
   const recover = (entry: string) => withLock(' create', async () => {
-    const back = await trash.take(entry, freeId)
+    const back = await trash.take(entry, (id) => freeId(id, true))
     bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
     return get(back.id)
   })

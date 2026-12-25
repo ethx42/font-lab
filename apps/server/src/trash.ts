@@ -75,6 +75,8 @@ export const trashOf = (root: string) => {
   }
   const list = async () =>
     (await Promise.all((await readdir(bin).catch(() => [] as string[])).map(describe))).filter((e): e is TrashEntry => !!e).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+  /** The ids waiting here for their typeface to come back. */
+  const ids = async () => new Set((await list()).map((e) => e.id))
   const put = async (id: string): Promise<TrashEntry> => {
     const entry = entryName(id, new Date())
     await mkdir(bin, { recursive: true })
@@ -98,5 +100,5 @@ export const trashOf = (root: string) => {
     for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
     return e
   }
-  return { list, put, take, erase }
+  return { list, ids, put, take, erase }
 }

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Project } from '@lab/engine'
+import { newProject, type Project } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { createAgents } from './agent'
 import { createApp } from './app'
@@ -21,6 +21,8 @@ const call = async (method: string, path: string, json?: unknown, on = app) => {
 }
 const at = (...p: string[]) => join(root, ...p)
 const piece = (id: string, name: string, font: string) => call('PUT', `/api/projects/${id}/lettering/${name}`, { composition: newComposition(name, 'nano', { source: { kind: 'font', project: font } }) })
+/** A project with an id the bin holds, as a lab from before ids were held could make it. */
+const squat = async (id: string, family: string) => { const p = newProject(id, family); await Bun.write(at(id, 'project.json'), JSON.stringify(p)); return p }
 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-trash-'))
@@ -76,7 +78,7 @@ test('two entries of one id, from before ids were held: the first restored takes
 test('with its id taken it comes back under a free one, and everything inside knows', async () => {
   await mkdir(at('una', 'build'), { recursive: true })
   await Bun.write(at('una', 'build', 'release.json'), JSON.stringify({ paths: [at('una', 'build', 'x.ttf')] }))
-  const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await lab.store.create('Otra', 'una')
+  const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await squat('una', 'Otra')
   const back: Project = (await call('POST', `/api/trash/${entry}/restore`, {})).body
   expect([back.id, back.meta.family, (await call('GET', '/api/projects/una')).body]).toEqual(['una-2', 'Una', other])
   expect((await call('GET', '/api/projects/una-2/lettering/rotulo')).body.source.project).toBe('una-2')
@@ -184,10 +186,10 @@ test('uses lists the pieces of other projects set in its letters', async () => {
   expect((await call('GET', '/api/projects/letras/uses')).body).toEqual({ usedBy: [{ project: 'cartel', family: 'Cartel', name: 'titulo', text: 'nano' }] })
   expect((await call('GET', '/api/projects/cartel/uses')).body).toEqual({ usedBy: [] })
   expect((await call('GET', '/api/projects/nadie/uses')).status).toBe(404)
-  // in the bin it still knows them, until another project takes the id
+  // in the bin it still knows them, unless a project took the id before the bin held it
   const { entry } = (await call('DELETE', '/api/projects/letras')).body, uses = async () => (await call('GET', `/api/trash/${entry}/uses`)).body.usedBy.map((u: { name: string }) => u.name)
   expect(await uses()).toEqual(['titulo'])
-  await lab.store.create('Otras letras', 'letras')
+  await squat('letras', 'Otras letras')
   expect(await uses()).toEqual([])
   expect((await call('GET', '/api/trash/letras/uses')).status).toBe(404)
 })

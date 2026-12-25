@@ -348,8 +348,15 @@ export const sourceFor = (comp: Composition, onReady: () => void): LetterSource 
   return got.some((f) => !f) ? null : species.source(comp, got as LetterSource[])
 }
 
+/** Read again the next time a piece needs it: a deleted typeface may come back, and another may have its id by then. */
+export const forgetFont = (id: string) => void remote.delete(id)
+/** Those that left the list; `projects` as the lab gives it. */
+export const forgetFontsBut = (projects: { id: string }[]) => { for (const id of [...remote.keys()]) if (!projects.some((p) => p.id === id)) forgetFont(id) }
+
 const fetchProject = (id: string, onReady?: () => void) => {
-  const got = api.getProject(id).then((x) => (remote.set(id, x), onReady?.(), x)).catch(() => null)
+  // forgotten while it was on its way: it is not kept. A failure never is
+  const mine = () => remote.get(id) === got
+  const got: Promise<Project | null> = api.getProject(id).then((x) => { if (mine()) remote.set(id, x); onReady?.(); return x }, () => { if (mine()) remote.delete(id); return null })
   remote.set(id, got)
   return got
 }
@@ -361,10 +368,12 @@ export const projectFor = async (id: string): Promise<Project | null> => {
 
 /** The project behind a font source and the key of its letters (null while it loads; `onReady` then fires). */
 const fontProject = (id: string, location: Record<string, number> | undefined, onReady: () => void): { p: Project; key: string } | null => {
-  const { project: live } = useStore.getState()
+  const { project: live, projects } = useStore.getState()
   let p: Project | undefined
   if (live.id === id) p = live
   else {
+    // in the trash, or erased: asked for again when the list changes, not on every stroke
+    if (projects.length && !projects.some((x) => x.id === id)) return null
     const got = remote.get(id)
     if (!got) {
       fetchProject(id, onReady)
@@ -373,7 +382,7 @@ const fontProject = (id: string, location: Record<string, number> | undefined, o
     if (got instanceof Promise) return null
     p = got
   }
-  return { p, key: `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
+  return { p, key: `${p.id}@${p.rev}@${p.updatedAt}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
 }
 
 const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
@@ -453,9 +462,9 @@ const runStage = () => {
 /** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
  * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. */
 export const useStageRender = (comp: Composition, live: unknown): StageRender | null => {
-  const [tick, bump] = useReducer((x: number) => x + 1, 0)
+  const [tick, bump] = useReducer((x: number) => x + 1, 0), projects = useStore((s) => s.projects)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick])
+  const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick, projects])
   const key = fonts && `${fonts.map((f) => f.key).join()}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
   const hit = key ? stageCache.get(key) : undefined
   const last = useRef<StageRender | null>(null)
