@@ -1,4 +1,5 @@
 import { createAgents, type Agents } from './agent'
+import { createCalls, type Calls } from './calls'
 import { PORT, PROJECTS_DIR } from './config'
 import { createBus, type Bus } from './events'
 import { restDrawing } from './ir'
@@ -7,7 +8,7 @@ import { createReleaser, type Releaser } from './release'
 import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
-export type Lab = { bus: Bus; store: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
+export type Lab = { bus: Bus; store: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; calls: Calls; baseUrl: string; stop: () => void }
 
 /**
  * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
@@ -25,6 +26,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string } = {}): Lab &
     batch,
     preview: createPreview(fast),
     releaser: createReleaser(store, batch),
+    calls: createCalls(),
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,
     stop: () => {
       fast.stop()
