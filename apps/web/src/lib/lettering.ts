@@ -368,10 +368,16 @@ const fetchProject = (id: string, onReady?: () => void) => {
   remote.set(id, got)
   return got
 }
-/** The one way to a typeface that is not open. One that is not in the list (in the trash, or erased) is never asked for. */
-const remoteOf = (id: string, onReady?: () => void) => {
+/** Not in the lab, as far as the list tells: in the trash, or erased. */
+const unlisted = (id: string) => {
   const { projects } = useStore.getState()
-  if (projects.length && !projects.some((x) => x.id === id)) return null
+  return !!projects.length && !projects.some((x) => x.id === id)
+}
+/** Whether a typeface the piece takes letters from, other than the open one, is not in the lab: nothing is drawn or asked for then. */
+const lacksFont = (comp: Composition) => speciesOf(comp).needs(comp).some(({ project }) => project !== useStore.getState().project.id && unlisted(project))
+/** The one way to a typeface that is not open. One that is not in the list is never asked for. */
+const remoteOf = (id: string, onReady?: () => void) => {
+  if (unlisted(id)) return null
   const got = remote.get(id)
   return got === undefined ? fetchProject(id, onReady) : got
 }
@@ -472,7 +478,7 @@ const runStage = () => {
 }
 
 /** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
- * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. With it, the fonts. */
+ * (null at first, and while a typeface of the piece is not in the lab). While a render runs, only the latest piece waits; the ones in between are skipped. With it, the fonts. */
 export const useStageRender = (comp: Composition, live: unknown): [StageRender | null, FontData[] | null] => {
   const [tick, bump] = useReducer((x: number) => x + 1, 0), projects = useStore((s) => s.projects)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -480,7 +486,9 @@ export const useStageRender = (comp: Composition, live: unknown): [StageRender |
   const key = fonts && renderKey(comp, fonts)
   const hit = key ? stageCache.get(key) : undefined
   const last = useRef<StageRender | null>(null)
+  // the last drawing stands in for one on its way, never for one of a typeface that is gone
   if (hit) last.current = hit
+  else if (lacksFont(comp)) last.current = null
   useEffect(() => {
     if (!fonts || !key || stageCache.has(key)) return
     stageNext = { comp, fonts, key, done: bump }
@@ -499,14 +507,23 @@ let lastHeavy: { key: string; blob: Blob } | null = null
 /** The stage's full render of the piece keyed `key`, `pxWidth` wide: the last image, how it is going and whether that image is this piece's.
  * Heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser. */
 export const useFullRender = (comp: Composition, key: string, pxWidth: number) => {
-  const projectId = useStore((s) => s.project.id), server = useStore((s) => s.server)
+  const projectId = useStore((s) => s.project.id), server = useStore((s) => s.server), events = useStore((s) => s.events)
+  useStore((s) => s.projects)
+  const gone = lacksFont(comp)
+  const [again, askAgain] = useReducer((x: number) => x + 1, 0)
   const twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
   const [heavy, setHeavy] = useState(() => lastHeavy)
   const [heavyState, setHeavyState] = useState<HeavyState>('idle')
   // re-render the heavy image only when the needed width changes by a 200 px step
   const widthStep = Math.ceil(pxWidth / 200)
+  // the lab is back: what failed while it was away is asked again
+  useEffect(() => {
+    if (events && heavyState === 'error') askAgain()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events])
   useEffect(() => {
     if (!twoPass) return setHeavyState('idle')
+    if (gone) return
     if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
     setHeavyState('busy')
     const ctrl = new AbortController()
@@ -528,8 +545,9 @@ export const useFullRender = (comp: Composition, key: string, pxWidth: number) =
     }, 450)
     return () => (clearTimeout(t), ctrl.abort())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, server, projectId, widthStep])
-  return { heavy, heavyState, showHeavy: !!heavy && heavy.key === key && twoPass }
+  }, [key, server, projectId, widthStep, gone, again])
+  // of a typeface the lab does not have, without asking it: what it would answer
+  return { heavy, heavyState: gone && twoPass ? ('error' as const) : heavyState, showHeavy: !gone && !!heavy && heavy.key === key && twoPass }
 }
 
 /** What a render left out: every character that is not a space and got no letter, once each. */
