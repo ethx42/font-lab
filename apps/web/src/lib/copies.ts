@@ -1,7 +1,8 @@
 import type { Project } from '@lab/engine'
+import type { Composition } from '@lab/lettering'
 import { type Snapshot, ls } from './store'
 
-/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it. */
+/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it, `pieza/<project>/<piece>/<window>` a piece a window has not saved yet. */
 export type Pending = { at: number; project: Project }
 export const windowId = Math.random().toString(36).slice(2, 10)
 const LOCK = 'fontlab:ventana:', SNAPSHOTS = 20
@@ -65,12 +66,25 @@ export const dropReferences = (id: string) => quiet(Promise.all([disk.drop(`ref/
 
 export const keepPending = (project: Project) => did(disk.put(`open/${project.id}/${windowId}`, { at: Date.now(), project } satisfies Pending))
 export const dropPending = (id: string, of = windowId) => disk.drop(`open/${id}/${of}`).catch(() => {})
-/** What windows that are gone left unsaved, newest first. */
-export const orphans = async (id: string): Promise<(Pending & { window: string })[]> => {
-  const [all, alive] = await Promise.all([disk.all(`open/${id}/`).catch(() => []), disk.alive().catch(() => null)])
-  return all.map(([k, v]) => ({ ...(v as Pending), window: k.split('/').at(-1)! }))
-    .filter((c) => c.window !== windowId && (alive ? !alive.has(c.window) : Date.now() - c.at > 10_000)).sort((a, b) => b.at - a.at)
+/** Unsaved work under `from`, newest first, without what other windows still have open. */
+const unsavedUnder = async <T extends { at: number }>(from: string): Promise<(T & { window: string })[]> => {
+  const [all, alive] = await Promise.all([disk.all(from).catch(() => []), disk.alive().catch(() => null)])
+  return all.map(([k, v]) => ({ ...(v as T), window: k.split('/').at(-1)! }))
+    .filter((c) => c.window === windowId || (alive ? !alive.has(c.window) : Date.now() - c.at > 10_000)).sort((a, b) => b.at - a.at)
 }
+/** What windows that are gone left unsaved, newest first. */
+export const orphans = async (id: string) => (await unsavedUnder<Pending>(`open/${id}/`)).filter((c) => c.window !== windowId)
+
+export type PendingPiece = { at: number; comp: Composition }
+export type LeftPiece = PendingPiece & { project: string; window: string }
+export const keepPiece = (project: string, comp: Composition) => did(disk.put(`pieza/${project}/${comp.name}/${windowId}`, { at: Date.now(), comp } satisfies PendingPiece))
+export const dropPiece = (project: string, name: string, of = windowId) => disk.drop(`pieza/${project}/${name}/${of}`).catch(() => {})
+/** What this window left unsaved of a piece. */
+export const ownPiece = async (project: string, name: string) => ((await disk.get(`pieza/${project}/${name}/${windowId}`).catch(() => null)) ?? null) as PendingPiece | null
+/** Pieces of a project left unsaved, newest first, or the copies of one of them. This window's own too: read-only, a piece is left with its copy. */
+export const leftPieces = async (project: string, name?: string): Promise<LeftPiece[]> => (await unsavedUnder<PendingPiece>(`pieza/${project}/${name ? `${name}/` : ''}`)).map((c) => ({ ...c, project }))
+/** Whether this browser keeps anything at all, asked with nothing at stake. */
+export const canKeep = async () => { const ok = await did(disk.put(windowId, 1)); quiet(disk.drop(windowId)); return ok }
 
 export const download = (p: Project) => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' })), download: `${p.meta.family} ${new Date().toLocaleString('sv').slice(0, 16).replace(':', '.')}.json` })

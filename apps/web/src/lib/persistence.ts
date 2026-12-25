@@ -2,7 +2,7 @@ import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
 import { letterReason, refusal, wrongLetters } from './limits'
-import { catchUpLettering, onLetteringEvent } from './lettering'
+import { backUpPiece, catchUpLettering, guardPiece, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -61,7 +61,7 @@ const adopt = (p: Project) => {
 
 /** The work itself, without what every save changes. */
 const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
-const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
+export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
 const asSnapshot = (project: Project, label: string, at = Date.now()): Snapshot => ({ id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, label, project, at })
 
 /** Puts a kept copy back as one more edit: undoing it returns to what there was. */
@@ -315,6 +315,8 @@ export const syncProjects = async () => {
     S.setState({ unsaved: { why: `«${meta.family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.`, letters: [], kept: false, gone: true } })
     return
   }
+  // a typeface in the trash keeps nothing more: its open piece first
+  await backUpPiece()
   forget(id)
   dropReferences(id)
   await openAnother(id)
@@ -418,8 +420,8 @@ export const backUp = async () => {
 export const startPersistence = () => {
   let backup: ReturnType<typeof setTimeout> | undefined
   signIn()
-  const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow()) }
-  const leaving = (e: BeforeUnloadEvent) => { const s = S.getState(); if (s.dirty && !s.readOnly && backed !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
+  const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow(), guardPiece()) }
+  const leaving = (e: BeforeUnloadEvent) => { if (guardPiece()) e.preventDefault(); const s = S.getState(); if (s.dirty && !s.readOnly && backed !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
   document.addEventListener('visibilitychange', hidden)
   window.addEventListener('beforeunload', leaving)
   // the end of a gesture can go unheard: the window left behind mid-drag, a slider that went away under the pointer

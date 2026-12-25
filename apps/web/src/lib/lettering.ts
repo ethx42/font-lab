@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { ACCEPT_OUTDATED, compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
+import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
 
@@ -20,6 +21,14 @@ type LState = {
   dirty: boolean
   saving: boolean
   error: string | null
+  /** the piece as the server is known to hold it: undoing back to it leaves nothing to save */
+  saved: Composition | null
+  /** the piece as this browser holds it in its copy */
+  copied: Composition | null
+  /** the last try to keep a copy failed */
+  uncopied: boolean
+  /** unsaved pieces found in this browser, waiting for an answer: the newest copy of each */
+  left: LeftPiece[]
   /** server copy after a 409 */
   conflict: Composition | null
   selected: number | null
@@ -49,6 +58,10 @@ export const useLettering = create<LState>()((set, get) => ({
   dirty: false,
   saving: false,
   error: null,
+  saved: null,
+  copied: null,
+  uncopied: false,
+  left: [],
   conflict: null,
   selected: null,
   proposals: [],
@@ -83,7 +96,8 @@ export const useLettering = create<LState>()((set, get) => ({
     const { past, comp, future } = get()
     const e = past.at(-1)
     if (!e || !comp) return
-    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: true, lastLabel: `Deshacer: ${e.label}` })
+    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: `Deshacer: ${e.label}` })
+    if (!get().dirty) forgetCopy()
   },
   redo: () => {
     if (get().composeWith) return
@@ -91,11 +105,14 @@ export const useLettering = create<LState>()((set, get) => ({
     const { past, comp, future } = get()
     const e = future[0]
     if (!e || !comp) return
-    set({ comp: e.comp, future: future.slice(1), past: [...past, { comp, label: e.label }], dirty: true, lastLabel: `Rehacer: ${e.label}` })
+    set({ comp: e.comp, future: future.slice(1), past: [...past, { comp, label: e.label }], dirty: unsaved(e.comp), lastLabel: `Rehacer: ${e.label}` })
+    if (!get().dirty) forgetCopy()
   },
 }))
 
 const L = useLettering
+/** Whether this state of the piece still has to be saved. A save on its way, or one that failed without an answer, may have left another on the server. */
+const unsaved = (comp: Composition) => ((s) => comp !== s.saved || s.saving || !!s.error || !!s.conflict)(L.getState())
 useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
 const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().toast({ text, tone })
 const online = () => useStore.getState().server === 'online'
@@ -116,16 +133,25 @@ let openCtrl: AbortController | null = null
 const supersede = (prev: AbortController | null) => (prev?.abort(), new AbortController())
 
 export const loadLettering = async (projectId: string) => {
-  if (!online()) return L.setState({ projectId, list: [], proposals: [] })
+  if (!online()) {
+    L.setState({ projectId, list: [], proposals: [] })
+    if (useStore.getState().server === 'offline' && !L.getState().comp) await openLeft(projectId)
+    return
+  }
   const ctrl = (loadCtrl = supersede(loadCtrl))
   const switched = L.getState().projectId !== projectId
   if (switched) openCtrl?.abort()
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, gestureStart: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
+  // made with no typeface open, and not copied yet
+  if (switched) void backUpPiece()
+  L.setState({ projectId, loading: true, ...(switched ? { comp: null, saved: null, copied: null, left: [], dirty: false, conflict: null, gestureStart: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
   try {
     const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
     // an error left by a failed save stays until the save goes through
     L.setState({ list, proposals, loading: false, ...(L.getState().dirty ? {} : { error: null }) })
     if (!L.getState().comp && list[0]) await openComposition(list[0].name)
+    // edits made while there was no server
+    resave()
+    await findLeft(projectId)
   } catch (e) {
     if (!isAbort(e)) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
   }
@@ -144,8 +170,8 @@ export const freeName = (family: string, taken: string[]) => {
 
 /** Before another piece or project takes the place of this one: false, and says why, while its edits are not safe on the server. */
 export const leavePiece = async () => {
-  if (useStore.getState().readOnly) return true
   L.getState().endGesture()
+  if (useStore.getState().readOnly) return (await backUpPiece()) || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
   for (let round = 0; round < 3 && L.getState().comp && (L.getState().dirty || L.getState().saving); round++) {
     if (L.getState().saving) await new Promise<void>((done) => {
       const off = L.subscribe((s) => s.saving || (off(), done()))
@@ -178,13 +204,21 @@ export const openTypeface = async (id: string) => {
   if (await switchProject(id)) goToType()
 }
 
-export const openComposition = async (name: string) => {
+/** The saved piece, with what this browser has of it and never got saved over it: `left`, or this window's own copy. */
+export const openComposition = async (name: string, left?: LeftPiece) => {
   const { projectId } = L.getState()
   if (!projectId) return
   const ctrl = (openCtrl = supersede(openCtrl))
   try {
-    const comp = await api.lettering.get(projectId, name, ctrl.signal)
-    L.setState({ comp, serverRev: comp.rev ?? 0, past: [], future: [], dirty: false, gestureStart: null, selected: null, conflict: null, error: null, previewProposal: null })
+    const [saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
+    if (ctrl.signal.aborted) return
+    const kept = left?.comp ?? (own && validComposition(own.comp)), over = kept && !sameContent(kept, saved) ? kept : null, { comp } = L.getState()
+    // recovered over the piece that is open: its undo steps stay
+    const open = left && over && comp?.name === name
+    L.setState({ ...(open ? { saved: sameContent(comp, saved) ? comp : saved } : { comp: saved, saved, past: [], future: [] }), copied: null, serverRev: saved.rev ?? 0, dirty: false, gestureStart: null, selected: null, conflict: null, error: null, previewProposal: null })
+    if (over) putBack(over, saved)
+    if (own && over) L.setState({ copied: over })
+    else if (own && kept) forgetCopy()
   } catch (e) {
     if (!isAbort(e)) L.setState({ error: `No se pudo abrir «${name}»: ${why(e)}.` })
   }
@@ -199,7 +233,8 @@ let preparing = false
 const replacePiece = (next: Composition, label: string) => {
   L.getState().endGesture()
   const { comp, past } = L.getState()
-  L.setState({ comp: next, serverRev: next.rev ?? 0, past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
+  L.setState({ comp: next, saved: next, serverRev: next.rev ?? 0, past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
+  forgetCopy()
 }
 
 /** The open piece as someone else saved it. Only while the designer is not on it, checked again when the answer arrives: an edit made meanwhile stays, and its save reports the conflict. */
@@ -235,7 +270,7 @@ const refreshProposals = latest((id) => api.lettering.proposals(id), (proposals)
 
 export const createComposition = (name: string, text: string, source?: Composition['source']) => {
   const comp = newComposition(name, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
+  L.setState({ comp, saved: null, copied: null, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
   void saveLettering()
 }
 
@@ -263,10 +298,11 @@ export const saveLettering = async (attempt = 1) => {
   const sent = s.comp
   L.setState({ saving: true })
   const done = (rev: number) => {
-    const now = L.getState()
+    const now = L.getState(), kept = { ...sent, rev }
     // edits made while saving stay dirty, and go out next
-    L.setState({ saving: false, serverRev: rev, dirty: now.comp !== sent, error: null, ...(now.comp === sent ? { comp: { ...sent, rev } } : {}) })
+    L.setState({ saving: false, serverRev: rev, dirty: now.comp !== sent, error: null, saved: kept, ...(now.comp === sent ? { comp: kept } : {}) })
     if (now.comp !== sent) resave()
+    else forgetCopy()
     return now
   }
   const t0 = performance.now()
@@ -305,12 +341,121 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   void saveLettering()
 }
 
+// ---- this browser's copy of what is not saved --------------------------------------------------
+
+/** Copies dropped so far: one that was being written meanwhile may be gone too. */
+let drops = 0
+/** This window's copy of the open piece goes, and is forgotten: going back to what it held is unsaved work again. */
+const forgetCopy = () => {
+  const { projectId, comp } = L.getState()
+  drops++
+  L.setState({ copied: null })
+  if (projectId && comp) void dropPiece(projectId, comp.name)
+}
+
+/** The open piece's unsaved edits into this browser, those of a gesture in course too. False when they could not be kept. */
+export const backUpPiece = async () => {
+  const { projectId, comp, serverRev, dirty, gestureStart } = L.getState(), before = drops
+  if (!projectId || !comp || !(dirty || gestureStart) || isGone(projectId)) return true
+  const kept = await keepPiece(projectId, { ...comp, rev: serverRev }), now = L.getState()
+  if (now.projectId !== projectId || now.comp?.name !== comp.name) return kept
+  L.setState({ uncopied: !kept, ...(kept && before === drops ? { copied: comp } : {}) })
+  // saved, or undone, while the copy was being written
+  if (!now.dirty && !now.gestureStart) forgetCopy()
+  return kept
+}
+
+/** The window may go: the piece is copied and sent. True while its edits are neither on the server nor in this browser. */
+export const guardPiece = () => {
+  L.getState().endGesture()
+  const { comp, copied, dirty } = L.getState()
+  if (!comp || !dirty) return false
+  const risk = copied !== comp
+  if (risk) void backUpPiece()
+  resave()
+  return risk
+}
+
+/** The copies that can still be read; the others stay where they are, and the console says so. */
+const readable = async (projectId: string) =>
+  (await leftPieces(projectId)).flatMap((c) => {
+    const comp = validComposition(c.comp)
+    if (!comp) console.warn(`[font-lab] unreadable copy of a piece: ${projectId}/${c.window}`)
+    return comp ? [{ ...c, comp }] : []
+  })
+
+/** A copy over the piece as saved, as one more edit. Made on an older revision, it waits for the designer to choose instead of being saved. */
+const putBack = (comp: Composition, saved: Composition) => {
+  if ((comp.rev ?? 0) < (saved.rev ?? 0)) L.setState({ serverRev: comp.rev ?? 0, conflict: saved })
+  L.getState().edit('Recuperar lo que no se guardó', () => comp)
+}
+
+/** An offer is answered: that copy and the older ones of the same piece go. */
+const answered = async (left: LeftPiece) => {
+  const { projectId, comp } = L.getState(), name = left.comp.name
+  L.setState((s) => ({ left: s.left.filter((x) => x !== left) }))
+  // the copy of what is on the table is not an old one
+  const inUse = (c: LeftPiece) => c.window === windowId && projectId === left.project && comp?.name === name && L.getState().dirty
+  await Promise.all((await leftPieces(left.project, name)).filter((c) => c.at <= left.at && !inUse(c)).map((c) => dropPiece(left.project, name, c.window)))
+}
+export const discardLeft = answered
+
+/** Puts a copy on the table: over the saved piece, or whole when the server does not have it. */
+export const recoverLeft = async (left: LeftPiece) => {
+  const { projectId } = L.getState()
+  if (!projectId || !(await leavePiece())) return
+  const { list } = L.getState(), names = list.map((x) => x.name), own = left.project === projectId
+  if (own && names.includes(left.comp.name)) {
+    await openComposition(left.comp.name, left)
+    // it could not be opened, and the error is in view: the offer stays
+    if (L.getState().comp?.name !== left.comp.name || L.getState().error) return
+    L.setState({ composeWith: null })
+  } else {
+    // made with no typeface open: it never takes the place of a piece of this one
+    const comp = own ? left.comp : { ...left.comp, name: freeName(left.comp.name, names) }
+    L.setState({ comp, saved: null, copied: null, serverRev: 0, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, previewProposal: null, composeWith: null })
+  }
+  if (await backUpPiece()) await answered(left)
+  else L.setState((s) => ({ left: s.left.filter((x) => x !== left) }))
+  resave()
+}
+
+let search = 0
+/** Unsaved pieces of this project in this browser, or made with no typeface open. What the server already has is let go. */
+const findLeft = async (projectId: string) => {
+  const mine = ++search, found: LeftPiece[] = []
+  for (const c of [...(await readable(projectId)), ...(projectId === 'local' ? [] : await readable('local'))]) {
+    const s = L.getState(), name = c.comp.name, own = c.project === projectId
+    // what is on the table is already in view
+    if (c.window === windowId && own && s.comp?.name === name) continue
+    if (found.some((x) => x.project === c.project && x.comp.name === name)) continue
+    const saved = own && s.list.some((x) => x.name === name) ? await api.lettering.get(projectId, name).catch(() => null) : null
+    if (saved && sameContent(saved, c.comp)) await dropPiece(projectId, name, c.window)
+    else found.push(c)
+  }
+  if (mine === search && L.getState().projectId === projectId) L.setState({ left: found })
+}
+
+/** No server and nothing open: the last unsaved piece opens, and is saved when the server is back. */
+const openLeft = async (projectId: string) => {
+  const [left] = await readable(projectId)
+  if (L.getState().comp || L.getState().projectId !== projectId) return
+  if (!left) return L.setState({ uncopied: !(await canKeep()) })
+  L.setState({ comp: left.comp, saved: null, copied: null, serverRev: left.comp.rev ?? 0, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null })
+  if (await backUpPiece()) await answered(left)
+}
+
 /** Debounced autosave after the last committed edit (never mid-gesture). */
 export const startLetteringAutosave = () => {
   let t: ReturnType<typeof setTimeout> | undefined
   const close = () => L.getState().endGesture(), ends = ['blur', 'pagehide', 'pointercancel'] as const
   ends.forEach((e) => window.addEventListener(e, close))
+  let copy: ReturnType<typeof setTimeout> | undefined
   const stop = L.subscribe((s, prev) => {
+    if (s.comp !== prev.comp && (s.dirty || s.gestureStart)) {
+      clearTimeout(copy)
+      copy = setTimeout(() => void backUpPiece(), 400)
+    }
     const gestureEnded = !!prev.gestureStart && !s.gestureStart
     if ((s.comp === prev.comp && !gestureEnded) || !s.dirty || s.gestureStart || s.conflict) return
     clearTimeout(t)
