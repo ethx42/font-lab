@@ -6127,21 +6127,43 @@
     "term": "Vertical metrics",
     "short": null,
     "definition": "The heights a program uses to place lines of text.",
-    "notThis": "Proportions, or the sidebearings.",
+    "notThis": "Proportions, the sidebearings, or the metrics for vertical writing (the vmtx table).",
     "forbidden": [
      {
       "term": "\"Metrics\" alone"
      }
     ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": "https://googlefonts.github.io/gf-guide/metrics.html",
+      "says": "Google Fonts guide, vertical metrics: \"Vertical metrics are used to determine the space between two lines of text\"; \"Each font in a family must share the same vertical metrics values.\"",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://glyphsapp.com/learn/vertical-metrics",
+      "says": "Glyphs, vertical metrics: they \"determine the first baseline in a text, the distance between lines of text, and the padding to the following object below the last baseline\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx",
+      "says": "The collision: OpenType vmtx, \"Vertical metrics table\": \"the vertical spacing for each glyph in a vertical font\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "high",
+    "confidenceNote": "high. The collision is with vertical writing, which the lab does not export.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
    "es": {
     "term": "Métricas verticales",
     "short": null,
     "definition": "Las alturas con las que un programa coloca las líneas de texto.",
-    "notThis": "Las proporciones ni los espacios laterales.",
+    "notThis": "Las proporciones, los espacios laterales ni las métricas de la escritura vertical (tabla vmtx).",
     "forbidden": [
      {
       "term": "medidas verticales"
@@ -6151,17 +6173,43 @@
      }
     ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": "https://glyphsapp.com/es/learn/font-info-settings-in-glyphs-mini",
+      "says": "Glyphs Mini in Spanish: heading “Métricas verticales”: “las aplicaciones calculan la primera línea de base de un párrafo basándose en estos números”. Its list also has the cap height and the x-height, and not the line gap.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://estudio2a.ar/apuntes/36-apunte-cuerpo-tipografico/",
+      "says": "Estudio 2A, on type size: the space between lines depends on “las métricas verticales que la fuente traiga declaradas”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/fontforge/fontforge/master/po/es.po",
+      "says": "The collision: FontForge translates \"Alternate Vertical Metrics\", a feature for vertical writing, as “Métricas verticales alternativas”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "high",
+    "confidenceNote": "high. Said by an editor's own Spanish help and by a Spanish-language text on typography.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
-   "objection": null,
-   "answer": null,
+   "objection": {
+    "reviewer": "Second reader of the copy pass",
+    "severity": "medium",
+    "text": "In the OpenType specification the \"Vertical metrics table\" is vmtx, for text set vertically, so the exact term already names something else. And Glyphs Mini, in Spanish, puts the cap height and the x-height under «Métricas verticales», which here are proportions."
+   },
+   "answer": "The term stands. The lab exports no vertical writing, and for the heights that space the lines Google Fonts and Glyphs use these words, with the same rule as our message: one set for the whole family. The definition says what they do, and vertical writing is now in what it is not.",
    "decision": "added",
    "logEntry": null,
    "translatorNote": "The usual name in the trade. «Métricas» alone stays forbidden.",
    "today": [],
    "mapConcepts": [],
-   "pairCheck": null,
+   "pairCheck": "Same thing.",
    "proposals": []
   },
   {
@@ -10922,6 +10970,18 @@
       "says": "The collision, other side: OpenType head: also has a field called `fontRevision`.",
       "verified": true,
       "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://www.tortoisesvn.net/docs/release/TortoiseSVN_en/tsvn-dug-showlog.html",
+      "says": "For the verb: TortoiseSVN, \"Revert to this revision\": \"you really want to go back to how things were in revision N, this is the command you need\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://git-scm.com/docs/git-revert",
+      "says": "Rival sense of the verb: git revert: \"revert the changes that the related patches introduce\", which undoes one change and does not go back to a state.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
      }
     ],
     "confidence": "medium-high",
@@ -10963,6 +11023,12 @@
       "says": "Adobe help in Spanish: help index: “Ver y administrar versiones en los documentos en la nube”.",
       "verified": true,
       "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://support.apple.com/es-es/guide/mac-help/mh40710/mac",
+      "says": "For the verb: Apple in Spanish: “volver a una versión anterior”; the menu is “Archivo > Volver a”, and the button in it, a rival, “Restaurar”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
      }
     ],
     "sourcesNote": "Gathered for the draft term, versión; historial de versiones. The final term rests on the review: ED, ES, TR and DES; project.ts:63; no caller of api.restore in the interface.",
@@ -10982,7 +11048,7 @@
    "answer": "«Versión» falls: it is the field of the font. \"Revision\" is close to fontRevision, so it never stands beside the font's version, and the bar says only Saved.",
    "decision": "amended",
    "logEntry": "L251",
-   "translatorNote": "A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash.",
+   "translatorNote": "A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash. Always with \"to\" and the revision: without it, Revert can mean undoing one change, as in git.",
    "today": [
     {
      "name": "rev",
@@ -11756,7 +11822,7 @@
     "severity": "medium",
     "text": "English says “shapes every letter of the typeface”, but skins and pieces have parameters too; Spanish is right («un valor del diseño que puedes cambiar»)."
    },
-   "answer": "Skins and pieces have parameters too, so the English is widened.",
+   "answer": "Pieces have parameters too, so the English is widened. What a skin has are its settings (see skin-settings).",
    "decision": "amended",
    "logEntry": "L257",
    "translatorNote": "Masculine in Spanish: «modificado».",
@@ -11882,7 +11948,7 @@
       "term": "delta"
      },
      {
-      "term": "«ajuste» para un valor de toda la familia, de una piel o de una pieza"
+      "term": "«ajuste» para un valor de toda la familia o de una pieza"
      }
     ],
     "draftTerm": "ajuste",
@@ -11959,7 +12025,7 @@
    "answer": "The entry contradicted itself and is rewritten.",
    "decision": "amended",
    "logEntry": "L258",
-   "translatorNote": "Of one letter. Not settings.",
+   "translatorNote": "Of one letter. Not settings. In Spanish a skin has «ajustes» too, always named with it.",
    "today": [
     {
      "name": "ajuste",
@@ -15549,7 +15615,29 @@
      }
     ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": null,
+      "says": "No source for the settings of a skin, which is the product's own; reason for the choice: \"parameter\" is the value that belongs to the typeface, and these belong to the skin and go with it.",
+      "verified": false,
+      "independentCheck": "not a citation"
+     },
+     {
+      "url": "https://docs.gimp.org/3.2/en/gimp-filters-common.html",
+      "says": "The nearest thing, a filter that can be removed. GIMP manual, filters: \"changes in the filter settings are directly displayed on canvas\"; \"save your favorite settings\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://handbook.glyphsapp.com/filters/hatch-outline/",
+      "says": "Rival: Glyphs handbook, Hatch Outline: \"The following parameters are configurable\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "medium-high",
+    "confidenceNote": "medium-high. The image editors agree; the font editor read says \"parameters\", and it has no panel of parameters of the typeface beside them.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
    "es": {
@@ -15566,35 +15654,88 @@
      }
     ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": null,
+      "says": "No source for «ajustes de la piel», which is the product's own; reason for the choice: «parámetro» is the value of the whole typeface, and «ajuste» with its owner beside it cannot be taken for the one of a letter.",
+      "verified": false,
+      "independentCheck": "not a citation"
+     },
+     {
+      "url": "https://helpx.adobe.com/es/photoshop/using/applying-smart-filters.html",
+      "says": "The nearest thing, a filter that can be removed. Adobe help in Spanish: “Edición de los ajustes de un filtro inteligente”. Rival on the same page: “defina las opciones del filtro”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://helpx.adobe.com/es/photoshop/using/layer-effects-styles.html",
+      "says": "Rival: Adobe help in Spanish, layer styles: “Ajusta la configuración”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "medium",
+    "confidenceNote": "medium. Adobe is not consistent in Spanish: ajustes, opciones and configuración. «Opciones» suggests choosing from a list, and these are sliders.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
-   "objection": null,
-   "answer": null,
+   "objection": {
+    "reviewer": "Second reader of the copy pass",
+    "severity": "high",
+    "text": "The glossary itself was against it: the answer in Parameter says that skins have parameters too, and Ajuste forbade that word for a value of a skin. The Glyphs handbook also calls the values of a filter \"parameters\", and in Spanish «ajuste» is already what one letter has."
+   },
+   "answer": "The term stands and the two entries were wrong: they are corrected here. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.",
    "decision": "added",
    "logEntry": null,
    "translatorNote": "In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.",
    "today": [],
    "mapConcepts": [],
-   "pairCheck": null,
+   "pairCheck": "Same thing. In English \"settings\" and \"adjustments\" are two words; in Spanish both are «ajustes», so the skin has to be named.",
    "proposals": []
   },
   {
    "id": "skin-slices",
    "area": "Product names",
-   "concept": "The cut that the skin Slices makes, and the piece it cuts off.",
+   "concept": "The cut that the skin Slices makes, and the piece it leaves.",
    "scope": "Skin Slices: labels and hints.",
    "status": "final",
    "draftStatus": null,
    "basis": "ruling of the copy pass",
    "en": {
-    "term": "Slice",
+    "term": "Cut; Slice",
     "short": null,
-    "definition": "A cut across the letter, or the piece between two cuts.",
-    "notThis": "A finish, or the thin cut of a stencil.",
-    "forbidden": [],
+    "definition": "Cut: the line that divides the letter. Slice: the piece between two cuts, the one that shifts.",
+    "notThis": "A finish, the thin cut of a stencil, or the cut of a terminal.",
+    "forbidden": [
+     {
+      "term": "\"slice\" for the cut",
+      "why": "the noun is the piece: two cuts leave three slices."
+     }
+    ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": "https://www.merriam-webster.com/dictionary/slice",
+      "says": "Merriam-Webster, slice, noun: \"a thin flat piece cut from something\". No sense of the noun is the cut itself.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://github.com/mekkablue/CutAndShake",
+      "says": "Cut and Shake, a filter for Glyphs: \"cuts across selected glyphs, and then both moves and rotates the resulting parts\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://maketext.io/font-maker/slice-shift/",
+      "says": "Slice Shift, a font generator with the same effect: \"Cut gap is the empty space between slices\". It also blurs the two: \"Cuts sets how many slices each letter has\".",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "high",
+    "confidenceNote": "high for the difference between the two words; the effect has no fixed name in the trade.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
    "es": {
@@ -15608,17 +15749,37 @@
      }
     ],
     "draftTerm": null,
-    "sources": [],
+    "sources": [
+     {
+      "url": "https://dle.rae.es/tajo",
+      "says": "Diccionario de la lengua española, tajo: “Corte longitudinal hecho con algo afilado”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     },
+     {
+      "url": "https://dle.rae.es/rebanada",
+      "says": "Diccionario de la lengua española, rebanada: “Porción delgada, ancha y larga que se saca de una cosa, y especialmente del pan, cortando de un extremo al otro”.",
+      "verified": true,
+      "independentCheck": "sources not independently checked"
+     }
+    ],
+    "confidence": "medium-high",
+    "confidenceNote": "medium-high. The dictionary draws the line between the two words; no source in type design uses them, so they are the product's choice. «Corte» stays free for explaining and for the terminal.",
+    "independentCheck": "sources not independently checked",
     "note": "Not in the studies: added by the copy pass."
    },
-   "objection": null,
-   "answer": null,
-   "decision": "added",
+   "objection": {
+    "reviewer": "Second reader of the copy pass",
+    "severity": "high",
+    "text": "The entry said that \"slice\" is both the cut and the piece. In English the noun is only the piece. With one word for both, “Number of slices” is a false label: its own hint says that it counts cuts, and two cuts leave three slices."
+   },
+   "answer": "Conceded: the English was wrong. It now has two words, as the Spanish does: \"cut\" and \"slice\". The Spanish stands, and so does the name of the skin, which is what one sees. The labels “Number of slices” and “Slice angle” have to say cuts.",
+   "decision": "added; English amended",
    "logEntry": null,
-   "translatorNote": "English has one word for both; Spanish needs two.",
+   "translatorNote": "Two words in both languages: the cut, and the piece it leaves. The number and the angle are of the cuts; what shifts is the slice.",
    "today": [],
    "mapConcepts": [],
-   "pairCheck": null,
+   "pairCheck": "Same thing, now that English has two words. The skin is named after the pieces in English and after the cuts in Spanish.",
    "proposals": []
   },
   {

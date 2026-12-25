@@ -2713,7 +2713,7 @@
   },
   {
    "id": "skin-slices",
-   "en": "Slice",
+   "en": "Cut; Slice",
    "es": "Tajo; Rebanada",
    "replaces": {
     "es": [
@@ -2722,12 +2722,14 @@
     "en": []
    },
    "forbidden": {
-    "en": [],
+    "en": [
+     "\"slice\" for the cut"
+    ],
     "es": [
      "«tajo» para el trozo que se desplaza"
     ]
    },
-   "note": "Of the skin Slices / Tajos. English has one word; in Spanish «tajo» is the cut and «rebanada» is the piece between two cuts, the one that shifts."
+   "note": "Of the skin Slices / Tajos. Cut / «tajo» is the cut; slice / «rebanada» is the piece between two cuts, the one that shifts."
   },
   {
    "id": "library",

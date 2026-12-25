@@ -5,7 +5,7 @@
 - **Status.** Every term is final. Nineteen were accepted, at most with a lighter definition; 84 were amended (a word, a definition, a list of forbidden synonyms) and 3 replaced.
 - **The reviewers** were models playing points of view, a stress test and not research with users.
 - **Two languages.** Each definition is written in its own language and is not a translation of the other; "Pair" says where the draft found that the boundaries differ.
-- **Objection.** The strongest one raised against the term, with its answer; the entry of the log has the rest. Where nobody objected, the strongest attempt that a reviewer made and why it failed.
+- **Objection.** The strongest one raised against the term, with its answer; the entry of the log has the rest. The 3 terms of the copy pass were objected to afterwards, by a second reader, and are not in the log. Where nobody objected, the strongest attempt that a reviewer made and why it failed.
 - **Capitals.** Terms are written as they look in a label. Inside a sentence the Spanish ones, and the English ones that are not the name of a place, go in lower case.
 - **Today.** Entries of the inventory that contain the name as a whole word, in any sense, ignoring case. "On screen" counts text for people, "for agents" text for agents. So «color» or «punto» include other uses.
 - **Sources.** `glossary/citation-check.md` reopened 315 citations. The review corrected four facts more, and each entry says so. Where the final term is not the one the study recommended, a note says what the sources support.
@@ -119,7 +119,7 @@
 | [The panel with every family-wide parameter, and today also the master picker, the skins, the letter's adjustments, kerning and the metadata.](#parameters-panel) | Parameters | Parámetros |  |
 | [A removable treatment that covers every letter and keeps the drawing under it.](#skin) | Skin | Piel |  |
 | [What a skin lets the person change, each with its value and its range.](#skin-settings) | Skin settings | Ajustes de la piel |  |
-| [The cut that the skin Slices makes, and the piece it cuts off.](#skin-slices) | Slice | Tajo; Rebanada |  |
+| [The cut that the skin Slices makes, and the piece it leaves.](#skin-slices) | Cut; Slice | Tajo; Rebanada |  |
 | [The set of skeletons a typeface is built on (sans, deco, elastic, fractura…); it decides which parameters exist.](#library) | Drawing system (not shown) | Sistema de dibujo (no se muestra) | (hidden) Skeleton set / sistema |
 | [The method that draws the letters of a piece: from a font, organic, liquid.](#species) | Letters | Letras | (hidden) Letters from / especie |
 | [The view where variants are chosen and crossed by generations.](#criadero) | Breeding | Criadero | Evolve |
@@ -886,14 +886,17 @@ The full horizontal room of one glyph. Where: Letter fields, letter canvas.
 The heights that the file declares for its lines: ascender, descender and line gap. Where: Export of an upright with its italic; checks of the line height.
 
 - **English: Vertical metrics**. The heights a program uses to place lines of text.
-  - Not this: Proportions, or the sidebearings.
+  - Not this: Proportions, the sidebearings, or the metrics for vertical writing (the vmtx table).
   - Avoid: "Metrics" alone.
-  - Sources: none; added by the copy pass.
+  - Sources: [Google Fonts guide](https://googlefonts.github.io/gf-guide/metrics.html); [Glyphs](https://glyphsapp.com/learn/vertical-metrics); [The collision](https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx).
 - **Spanish: Métricas verticales**. Las alturas con las que un programa coloca las líneas de texto.
-  - Not this: Las proporciones ni los espacios laterales.
+  - Not this: Las proporciones, los espacios laterales ni las métricas de la escritura vertical (tabla vmtx).
   - Avoid: medidas verticales; «métricas» a secas.
-  - Sources: none; added by the copy pass.
+  - Sources: [Glyphs Mini in Spanish](https://glyphsapp.com/es/learn/font-info-settings-in-glyphs-mini); [Estudio 2A](https://estudio2a.ar/apuntes/36-apunte-cuerpo-tipografico/); [The collision](https://raw.githubusercontent.com/fontforge/fontforge/master/po/es.po).
+- **Objection** (Second reader of the copy pass, medium): In the OpenType specification the "Vertical metrics table" is vmtx, for text set vertically, so the exact term already names something else. And Glyphs Mini, in Spanish, puts the cap height and the x-height under «Métricas verticales», which here are proportions.
+- **Answer.** The term stands. The lab exports no vertical writing, and for the heights that space the lines Google Fonts and Glyphs use these words, with the same rule as our message: one set for the whole family. The definition says what they do, and vertical writing is now in what it is not.
 - **For the translator.** The usual name in the trade. «Métricas» alone stays forbidden.
+- **Pair**: Same thing.
 
 ### sidebearing
 
@@ -1506,14 +1509,14 @@ A saved state of the project that one can go back to. Where: Status bar, conflic
 - **English: Revision**. Always with its number: every save is kept as one. Today only an agent can bring one back, as a proposal.
   - Not this: The version of the font, or a check of the design.
   - Avoid: "version" for a saved state (version history (Google Docs, Figma) is the common phrase, but a font already has a "Version" field, and both would appear in one product); checkpoint; backup; snapshot (already the name for an A/B comparison).
-  - Sources: [Rival](https://help.figma.com/hc/en-us/articles/360038006754-View-a-file-s-version-history); [Rival](https://support.google.com/docs/answer/190843?hl=en); [The collision](https://learn.microsoft.com/en-us/typography/opentype/spec/name); 2 more in the JSON. 
+  - Sources: [Rival](https://help.figma.com/hc/en-us/articles/360038006754-View-a-file-s-version-history); [Rival](https://support.google.com/docs/answer/190843?hl=en); [The collision](https://learn.microsoft.com/en-us/typography/opentype/spec/name); 4 more in the JSON. 
 - **Spanish: Revisión**. Siempre con su número: cada guardado queda como una. Hoy solo un agente puede recuperar una, como propuesta.
   - Not this: La versión de la fuente ni una comprobación del diseño.
   - Avoid: «versión» para un guardado; commit; copia; instantánea; «revisión» para las comprobaciones.
-  - Sources: [Google Docs and Drive help in Spanish](https://support.google.com/docs/answer/190843?co=GENIE.Platform%3DDesktop&hl=es); [Adobe help in Spanish](https://helpx.adobe.com/es/indesign/using/kerning-tracking.html). Gathered for the draft term, versión; historial de versiones. The final term rests on the review: ED, ES, TR and DES; project.ts:63; no caller of api.restore in the interface.
+  - Sources: [Google Docs and Drive help in Spanish](https://support.google.com/docs/answer/190843?co=GENIE.Platform%3DDesktop&hl=es); [Adobe help in Spanish](https://helpx.adobe.com/es/indesign/using/kerning-tracking.html); [Apple, for the verb](https://support.apple.com/es-es/guide/mac-help/mh40710/mac). Gathered for the draft term, versión; historial de versiones. The final term rests on the review: ED, ES, TR and DES; project.ts:63; no caller of api.restore in the interface.
 - **Objection** (Type designer (Spanish), high): For a type designer «versión» is the number inside the font: 1.000, 2.1. «Guardado · versión 214» beside «Versión 1.000» puts two version numbers of one typeface on one screen.
 - **Answer.** «Versión» falls: it is the field of the font. "Revision" is close to fontRevision, so it never stands beside the font's version, and the bar says only Saved. [L251]
-- **For the translator.** A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash.
+- **For the translator.** A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash. Always with "to" and the revision: without it, Revert can mean undoing one change, as in git.
 - **Today:** «rev» 21 on screen, 23 for agents; «revisión» 6 on screen, 1 for agents; «revisiones» 1 on screen, 0 for agents; «versión» 15 on screen, 1 for agents.
 - **Pair** (as drafted): Not the same choice: English keeps "version" for the font's own number; Spanish gives «versión» to the saved state and forbids «revisión» for it.
 - **Proposals:** P009, P040, P105, P157.
@@ -1624,7 +1627,7 @@ A value that shapes every letter of the typeface. Where: Parameters panel, messa
   - Avoid: perilla («perilla»: for the dictionary a control in much of Latin America but not in Spain, where it is first a small beard. It also names a physical part, not a value); potenciómetro («potenciómetro»: Korg in Spanish; hardware); mando; knob; «ajuste» para toda la familia.
   - Sources: [Gràffica](https://graffica.info/terminologia-tipografica-y-parametria/); [Gràffica](https://graffica.info/nueva-version-prototypo/); [ByFanzine](https://www.byfanzine.com/prototypo/); 6 more in the JSON. 
 - **Objection** (Translator, medium): English says “shapes every letter of the typeface”, but skins and pieces have parameters too; Spanish is right («un valor del diseño que puedes cambiar»).
-- **Answer.** Skins and pieces have parameters too, so the English is widened. [L257]
+- **Answer.** Pieces have parameters too, so the English is widened. What a skin has are its settings (see skin-settings). [L257]
 - **For the translator.** Masculine in Spanish: «modificado».
 - **Today:** «perillas» 40 on screen, 19 for agents; «parámetro» 3 on screen, 1 for agents; «ajuste» 6 on screen, 0 for agents.
 - **Pair** (as drafted): Same thing. Spanish allows «control» for the slider or button; English forbids "Control" and says Slider.
@@ -1640,11 +1643,11 @@ What one letter adds on top of the parameters. Where: Letter group, glyph list, 
   - Sources: [Metaflop Modulator](https://www.metaflop.com/modulator); [Prototypo, sliders](https://devvv.prototypo.io/academy/making-changes-with-sliders); [Microsoft Style Guide, slider](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/s/slider); 3 more in the JSON. 
 - **Spanish: Ajuste**. Lo que una letra suma o resta a un parámetro.
   - Not this: Un retoque, que mueve nodos.
-  - Avoid: delta; «ajuste» para un valor de toda la familia, de una piel o de una pieza.
+  - Avoid: delta; «ajuste» para un valor de toda la familia o de una pieza.
   - Sources: [Gràffica](https://graffica.info/terminologia-tipografica-y-parametria/); [Gràffica](https://graffica.info/nueva-version-prototypo/); [ByFanzine](https://www.byfanzine.com/prototypo/); 6 more in the JSON. 
 - **Objection** (Type designer (English), medium): The entry contradicts itself: Adjustment "is not … an adjustment to a single letter", which is precisely what it is. It has no definition and forbids itself with the reasons written for Parameter.
 - **Answer.** The entry contradicted itself and is rewritten. [L258]
-- **For the translator.** Of one letter. Not settings.
+- **For the translator.** Of one letter. Not settings. In Spanish a skin has «ajustes» too, always named with it.
 - **Today:** «ajuste» 6 on screen, 0 for agents; «ajustes» 10 on screen, 2 for agents.
 - **Pair** (as drafted): Same thing.
 - **Proposals:** P044, P082, P083, P084, P085.
@@ -2079,25 +2082,32 @@ What a skin lets the person change, each with its value and its range. Where: Sk
 - **English: Skin settings**. The values of one skin. They are lost when the skin is removed or replaced.
   - Not this: A parameter, which belongs to the whole typeface; or an adjustment, which belongs to one letter.
   - Avoid: "Parameters" for a skin; "Values" as their name.
-  - Sources: none; added by the copy pass.
+  - Sources: [GIMP manual, filters](https://docs.gimp.org/3.2/en/gimp-filters-common.html); [Rival](https://handbook.glyphsapp.com/filters/hatch-outline/). No source for the settings of a skin, which is the product's own; reason for the choice: "parameter" is the value that belongs to the typeface, and these belong to the skin and go with it.
 - **Spanish: Ajustes de la piel**. Los valores de una piel. Se pierden al quitarla o al cambiarla por otra.
   - Not this: Un parámetro, que es de toda la tipografía; ni el ajuste de una letra.
   - Avoid: «parámetros» de una piel; «valores» como nombre.
-  - Sources: none; added by the copy pass.
+  - Sources: [Adobe help in Spanish](https://helpx.adobe.com/es/photoshop/using/applying-smart-filters.html); [Rival](https://helpx.adobe.com/es/photoshop/using/layer-effects-styles.html). No source for «ajustes de la piel», which is the product's own; reason for the choice: «parámetro» is the value of the whole typeface, and «ajuste» with its owner beside it cannot be taken for the one of a letter.
+- **Objection** (Second reader of the copy pass, high): The glossary itself was against it: the answer in Parameter says that skins have parameters too, and Ajuste forbade that word for a value of a skin. The Glyphs handbook also calls the values of a filter "parameters", and in Spanish «ajuste» is already what one letter has.
+- **Answer.** The term stands and the two entries were wrong: they are corrected here. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.
 - **For the translator.** In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.
+- **Pair**: Same thing. In English "settings" and "adjustments" are two words; in Spanish both are «ajustes», so the skin has to be named.
 
 ### skin-slices
 
-The cut that the skin Slices makes, and the piece it cuts off. Where: Skin Slices: labels and hints.
+The cut that the skin Slices makes, and the piece it leaves. Where: Skin Slices: labels and hints.
 
-- **English: Slice**. A cut across the letter, or the piece between two cuts.
-  - Not this: A finish, or the thin cut of a stencil.
-  - Sources: none; added by the copy pass.
+- **English: Cut; Slice**. Cut: the line that divides the letter. Slice: the piece between two cuts, the one that shifts.
+  - Not this: A finish, the thin cut of a stencil, or the cut of a terminal.
+  - Avoid: "slice" for the cut (the noun is the piece: two cuts leave three slices).
+  - Sources: [Merriam-Webster](https://www.merriam-webster.com/dictionary/slice); [Cut and Shake](https://github.com/mekkablue/CutAndShake); [Slice Shift](https://maketext.io/font-maker/slice-shift/).
 - **Spanish: Tajo; Rebanada**. Tajo: el corte. Rebanada: el trozo que queda entre dos cortes y se desplaza.
   - Not this: Un acabado ni el corte fino de un esténcil.
   - Avoid: «tajo» para el trozo que se desplaza.
-  - Sources: none; added by the copy pass.
-- **For the translator.** English has one word for both; Spanish needs two.
+  - Sources: [DLE, tajo](https://dle.rae.es/tajo); [DLE, rebanada](https://dle.rae.es/rebanada).
+- **Objection** (Second reader of the copy pass, high): The entry said that "slice" is both the cut and the piece. In English the noun is only the piece. With one word for both, “Number of slices” is a false label: its own hint says that it counts cuts, and two cuts leave three slices.
+- **Answer.** Conceded: the English was wrong. It now has two words, as the Spanish does: "cut" and "slice". The Spanish stands, and so does the name of the skin, which is what one sees. The labels “Number of slices” and “Slice angle” have to say cuts.
+- **For the translator.** Two words in both languages: the cut, and the piece it leaves. The number and the angle are of the cuts; what shifts is the slice.
+- **Pair**: Same thing, now that English has two words. The skin is named after the pieces in English and after the cuts in Spanish.
 
 ### library
 

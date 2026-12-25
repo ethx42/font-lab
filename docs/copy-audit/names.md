@@ -906,7 +906,7 @@ The definitions, the forbidden words and the sources are in `glossary.md`. "Toda
 | Parameters | Parámetros | «adn», "DNA" |
 | Skin | Piel |  |
 | Skin settings | Ajustes de la piel | «valores de la piel», "knobs of the skin" |
-| Slice | Tajo; Rebanada | «cortes» |
+| Cut; Slice | Tajo; Rebanada | «cortes» |
 | Drawing system (not shown) | Sistema de dibujo (no se muestra) | «biblioteca» |
 | Letters | Letras | «especie», «fuente de letras» |
 | Breeding | Criadero |  |
