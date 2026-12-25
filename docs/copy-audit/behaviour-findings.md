@@ -769,7 +769,7 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 
 - Severity: medium. Until the data arrives those messages cannot be shown as written; the notes of each entry name its placeholders.
 - Area: dashboard, server, engine
-- Evidence: `apps/web/src/components/Trash.tsx:49`, `apps/web/src/modes/Tester.tsx:267`, `packages/engine/src/drawing-lint.ts:113`, `apps/server/src/trash.ts:34`, `apps/web/src/modes/glyph/Tools.tsx:91`, `apps/web/src/components/ParamRow.tsx:29`, `apps/web/src/components/Inspector.tsx:153`, `packages/engine/src/checks.ts:287`
+- Evidence: `apps/web/src/components/Trash.tsx:49`, `apps/web/src/modes/Tester.tsx:267`, `packages/engine/src/drawing-lint.ts:113`, `apps/server/src/trash.ts:34`, `apps/web/src/modes/glyph/Tools.tsx:91`, `apps/web/src/components/ParamRow.tsx:18`, `apps/web/src/components/Inspector.tsx:153`, `packages/engine/src/checks.ts:287`
 - Code check: confirmed in code.
 - Seen by: the notes of the decisions.
 - What to do:

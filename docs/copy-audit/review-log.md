@@ -473,11 +473,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: WCAG 2.5.3.
 - **Settled.** The words in view come first and the family goes in quotation marks; names.md had the family first and now says this. Messages: `projects.menu.half.accessibleName`.
 
-#### L367 · `web:components/TopBar.tsx:ef187497` · Detener → Stop the axis animation / Detener la animación del eje
+#### L367 · `web:components/TopBar.tsx:ef187497` · Detener → Stop axis animation / Detener la animación del eje
 
 - Accessibility, medium: Icon-only toggle: «Detener» does not say what stops, and it is also the button that stops an agent.
 - **Answer.** Conceded: two buttons on the page say only «Detener», and one stops an agent.
 - **Decision: amended**. Basis: A11.
+- **Settled.** The words of names.md; a label drops the article, like the ones beside it. Messages: `app.axis.stop.label`.
 
 #### L369 · `web:App.tsx:65f1c87d` · Solo lectura — demo pública → Read-only: you can’t accept proposals / Read-only: you can’t convert it / You need the lab to convert it / Read-only: the piece won’t be saved / Pick a single variant to apply it / Solo lectura: no puedes aceptar propuestas / Solo lectura: no se puede convertir / Hace falta el laboratorio para convertirla / Solo lectura: la pieza no se guardará / Elige una sola variante para aplicarla
 
@@ -657,11 +658,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** The wording follows the decision on P174, with the three dots because a dialog opens.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L535 · `web:components/TopBar.tsx:d96e4e8d` · Valor {tag} → {axis} axis value / Valor del eje {axis}
+#### L535 · `web:components/TopBar.tsx:d96e4e8d` · Valor {tag} → {axis}, value / {axis}, valor
 
 - Translator, medium: Prints the tag (wght) and not the name.
 - **Answer.** Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
+- **Settled.** The words of names.md: the axis first, as its label is in view. Messages: `app.axis.value.accessibleName`.
 
 #### L536 · `web:components/TopBar.tsx:83f70d5a` · Fuente real cargada como FontFace ({family}) → Compiled font / Fuente compilada
 
@@ -2997,11 +2999,12 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a state cannot be the name of the button that retries.
 - **Decision: amended**. Basis: A11.
 
-#### L378 · `web:components/Review.tsx:e07a6880` · Abrir «{n}» → Open “{n}” / Abrir «{n}»
+#### L378 · `web:components/Review.tsx:e07a6880` · Abrir «{n}» → Go to “{glyph}” / Ir a «{glyph}»
 
 - Accessibility, medium: The chip is a letter; the action is only here.
 - **Answer.** Conceded: the chip needs its verb.
 - **Decision: amended**. Basis: A11.
+- **Settled.** “Go to” / «Ir a», the verb of names.md for every notice that leads to a letter or a field. Messages: `review.goToGlyph.action`.
 
 #### L391 · `card.review.want` · Lo quiero así → Keep it this way: {notice} / Lo quiero así: {notice}
 

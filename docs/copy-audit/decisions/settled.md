@@ -1,11 +1,11 @@
 # How the decisions were settled
 
-The wording was written in seventeen slices. This pass made them one whole: one answer for each issue the slices reported, one id and one wording for each message, and notes that name things that exist. 267 entries changed, for these reasons (an entry can have more than one):
+The wording was written in seventeen slices. This pass made them one whole: one answer for each issue the slices reported, one id and one wording for each message, and notes that name things that exist. 278 entries changed, for these reasons (an entry can have more than one):
 
 - 78: one id for one text.
 - 77: quotation marks in lists.
+- 40: notes name ids that exist.
 - 37: missing id.
-- 29: notes name ids that exist.
 - 22: one id, one wording.
 - 14: the text was not true to the code.
 - 6: breeding steps said in words everywhere.
@@ -35,7 +35,7 @@ The evidence did not decide these. Each says what was chosen and what the other 
 
 ## Issues of the review log
 
-102 entries of the log say **Settled**, with the messages that carry the answer. The last five group many rows.
+105 entries of the log say **Settled**, with the messages that carry the answer. The last five group many rows.
 
 - **L124.** A third case was missing: the first generation of a piece stands beside the piece, not beside a typeface. `breeding.compare.title`.
 - **L300.** Natural tremor stands over the wording of the low-severity entries. `lettering.organic.tremor.label`, `lettering.organic.tremor.hint`.
@@ -62,8 +62,10 @@ The evidence did not decide these. Each says what was chosen and what the other 
 - **L352.** Two rows; each says also what is replaced or deleted. `export.fonts.description`, `export.fileChecks.description`.
 - **L363.** For a proposal the comparison is with the typeface as it is now, not as it was. `review.effects.comparing.status`.
 - **L366.** The words in view come first and the family goes in quotation marks; names.md had the family first and now says this. `projects.menu.half.accessibleName`.
+- **L367.** The words of names.md; a label drops the article, like the ones beside it. `app.axis.stop.label`.
 - **L375.** Each master gets the same amount added; the values are not the same. `parameters.glyph.metrics.all.note`, `parameters.glyph.metrics.one.note`.
 - **L377.** «Propuesto», the value, and not «Propuesta», the noun of the low-severity entry. `parameters.value.proposed.hint`.
+- **L378.** “Go to” / «Ir a», the verb of names.md for every notice that leads to a letter or a field. `review.goToGlyph.action`.
 - **L381.** In Lettering the first generation is a piece. `breeding.generation.first.hint`, `breeding.generation.hint`.
 - **L382.** The view serves a typeface and a piece. `breeding.apply.button.hint`.
 - **L384.** The row cited is the description, which says what replaces them. `tester.undrawn.label`, `tester.undrawn.description`.
@@ -79,6 +81,7 @@ The evidence did not decide these. Each says what was chosen and what the other 
 - **L489.** The keys are the ids that projects save: texto, titular, experimental (B049). `fontInfo.intendedUseChanged.history`.
 - **L491.** Superseded by the consistency pass: the note says what your changes apply to. `parameters.masterPicker.one.note`.
 - **L502.** A button with a pressed state keeps one name, as P100 says. `glyphs.notices.filter.name`.
+- **L535.** The words of names.md: the axis first, as its label is in view. `app.axis.value.accessibleName`.
 - **L547.** The button names the typeface, in view and in its accessible name, as in names.md. `trash.move.confirm.label`.
 - **L548.** The button names the typeface, as in names.md. `trash.erase.confirm.label`.
 - **L556.** The second call draws the final image of a piece, not a specimen; no codes in an error. `app.compile.failed.error`, `lettering.render.failed.error`.
@@ -149,6 +152,10 @@ The evidence did not decide these. Each says what was chosen and what the other 
 - **Sidebearings and kerning.** A sidebearing is left or right; the two sides of a pair are first and second (L643).
 - **`G2×1`.** Words in the proposal and in undo (L679); the short form only on the button.
 - **Failed accept or reject.** The reason when the code knows it, inside one message for both (L303, L769).
+- **A composite glyph.** The note names only the base, the one part the code knows (`parameters.glyph.composite.note`).
+- **Stop.** The agent has “Stop”; the axis has “Stop axis animation” (L367).
+- **Family in the errors of the Trash and of an export.** Both name the typeface (`server.error.trash.folderLocked` for L409, `server.error.trash.busyExporting` for L410); the code has to pass it (B069).
+- **`mix`.** A person reads “the share of each master in the mix”; an agent gets the name of the field (`engine.draw.refused.mix.reason`).
 - **Reset of a parameter.** `parameters.value.backToOpening.label` for a typeface, `parameters.value.resetToDefault.label` for pieces and skins.
 - **Reference of the comparison.** For a proposal, the typeface as it is now (L363).
 - **Paired italic.** “The whole typeface”, never “the whole family”, because the italic does not change (L474).
@@ -159,7 +166,7 @@ The evidence did not decide these. Each says what was chosen and what the other 
 
 ## Messages with no row today
 
-They need a place in the catalog and in the code; the inventory has no key for them.
+They need a place in the catalog and in the code; the inventory has no key for them. The reviewers did not see the wording of `proposals.rejected.toast`, the two about the default, `spacing.sidePanel.name` and `engine.check.drawing.notice.item`. The new controls of `names.md`, and its accessible names for regions that have none today (Letter view, Control lines), have no row either: their wording is there.
 
 | Id | English | Spanish | Where |
 |---|---|---|---|

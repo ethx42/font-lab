@@ -56,8 +56,8 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 
 - A sentence that the code builds from pieces is one message. Every row of its pieces carries the same id and the whole message, and its note says “part of one message”.
 - Counts are plurals inside the message, with the noun in each branch: `{count, plural, one {# glyph} other {# glyphs}}`. A choice of words or of gender is a `select` with whole sentences. Keys of a `select` are ids and are never translated.
-- Numbers, percentages, signs, dates and times go through `Intl`: `{x, number}`, `{x, number, percent}`, `{x, number, ::sign-always}`, `{when, dateTime}`, `{when, time}`.
-- Four formats are not part of ICU MessageFormat and the formatter of the lab has to supply them: `{items, list}`; `{items, list, quoted}`, which puts the quotation marks of the language around each item (glyphs, pairs, families, pieces; never masters, ids or items that are already sentences); `{when, relativeTime}`; `{bytes, fileSize}`. A long list is cut with ….
+- Numbers, percentages, signs, dates and times go through `Intl`: `{x, number}`, `{x, number, percent}`, `{x, number, ::sign-always}`, `{when, time}`.
+- Five formats are not part of ICU MessageFormat and the formatter of the lab has to supply them: `{items, list}`; `{items, list, quoted}`, which puts the quotation marks of the language around each item (glyphs, pairs, families, pieces; never masters, ids or items that are already sentences); `{when, dateTime}`; `{when, relativeTime}`; `{bytes, fileSize}`. A long list is cut with ….
 - Markup inside a sentence is a named element: `<b>`, `<code>`, `<kbd>`, `<link>`, `<em>`, `<small>`, `<muted>`. `'<'` and `'{'` are literal characters.
 - `{mod}` is ⌘ or Ctrl.
 

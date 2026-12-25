@@ -410,7 +410,7 @@
     "decision": "move",
     "en": "Reject",
     "es": "Rechazar",
-    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). Accessible name: Reject “{title}” / Rechazar «{title}». Rejecting is final today: the plan adds a message with Undo"
+    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). Accessible name: Reject “{title}” / Rechazar «{title}». Rejecting is final today: the plan adds a message with Undo (proposals.rejected.toast)"
   },
   "web:components/AgentPanel.tsx:2b893991": {
     "id": "agent.provider.deepseek.name",
@@ -1761,7 +1761,7 @@
     "decision": "keep",
     "en": "Type a command, a glyph or a request for an agent…",
     "es": "Escribe un comando, un glifo o una petición para un agente…",
-    "note": "Only the placeholder. The field also needs a name (Search for a command / Buscar un comando) and so does its list (Results / Resultados), L393."
+    "note": "Only the placeholder. The field also needs a name (palette.search.name: Search for a command / Buscar un comando) and so does its list (palette.results.name: Results / Resultados), L393."
   },
   "web:components/CommandPalette.tsx:0dcd9cfb": {
     "id": "parameters.skin.remove.label",
@@ -5993,7 +5993,7 @@
     "decision": "keep",
     "en": "{instance} · {value}",
     "es": "{instance} · {value}",
-    "note": "{instance} was {name}, the name of the style as written in the font; {value} was {location}. Data, not translated. L379 adds for the plan a description of the slider, `app.axis.marks.description`: Masters at {masters}; instances at {instances} / Másteres en {masters}; instancias en {instances}."
+    "note": "{instance} was {name}, the name of the style as written in the font; {value} was {location}. Data, not translated. L379 adds for the plan a description of the slider, `app.axis.marks.description`: Masters at {masters, list}; instances at {instances, list} / Másteres en {masters, list}; instancias en {instances, list}."
   },
   "web:components/TopBar.tsx:36472cc7": {
     "id": "app.compile.state.ready",
@@ -6077,7 +6077,7 @@
     "decision": "change",
     "en": "{half, select, italic {Italic, “{family}”} other {Upright, “{family}”}}",
     "es": "{half, select, italic {Cursiva, «{family}»} other {Redonda, «{family}»}}",
-    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks; names.json (menu.project.half) has the family first."
+    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks."
   },
   "web:components/TopBar.tsx:60d9d7ca": {
     "id": "app.readOnly.label",
@@ -6168,7 +6168,7 @@
     "decision": "change",
     "en": "{half, select, italic {Italic, “{family}”} other {Upright, “{family}”}}",
     "es": "{half, select, italic {Cursiva, «{family}»} other {Redonda, «{family}»}}",
-    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks; names.json (menu.project.half) has the family first."
+    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks."
   },
   "web:components/TopBar.tsx:98413b86": {
     "id": "app.redo.empty.hint",
@@ -6196,7 +6196,7 @@
     "decision": "change",
     "en": "{half, select, italic {Italic, “{family}”} other {Upright, “{family}”}}",
     "es": "{half, select, italic {Cursiva, «{family}»} other {Redonda, «{family}»}}",
-    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks; names.json (menu.project.half) has the family first."
+    "note": "Part of one message. {half} replaces {0}. Wording of L366, which starts with the visible word as the rule asks."
   },
   "web:components/TopBar.tsx:b7bad6aa": {
     "id": "app.leftColumn.hint",
@@ -10810,7 +10810,7 @@
     "decision": "change",
     "en": "Export fonts",
     "es": "Exportar fuentes",
-    "note": "Verb. The same words the first time and the next ones. Hint when there are files: Replaces the files of {date} / Reemplaza los archivos del {date} (P132). Today they are deleted before the new ones are made. If it times out, L423 has the message."
+    "note": "Verb. The same words the first time and the next ones. Hint when there are files: Replaces the files of {date} / Reemplaza los archivos del {date} (P132). Today they are deleted before the new ones are made. If it times out, L423 has the message. If the page stops waiting, it shows export.fonts.slow.error (L423)."
   },
   "web:modes/Release.tsx:57991b0d": {
     "id": "export.fileChecks.fix.unknown",
@@ -11007,7 +11007,7 @@
     "decision": "change",
     "en": "Export fonts",
     "es": "Exportar fuentes",
-    "note": "Verb. The same words the first time and the next ones. Hint when there are files: Replaces the files of {date} / Reemplaza los archivos del {date} (P132). Today they are deleted before the new ones are made. If it times out, L423 has the message."
+    "note": "Verb. The same words the first time and the next ones. Hint when there are files: Replaces the files of {date} / Reemplaza los archivos del {date} (P132). Today they are deleted before the new ones are made. If it times out, L423 has the message. If the page stops waiting, it shows export.fonts.slow.error (L423)."
   },
   "web:modes/Release.tsx:da88ee63": {
     "id": "export.fileChecks.fix.italicAlone",
@@ -12508,7 +12508,7 @@
     "decision": "change",
     "en": "advance width {advance} · {left} | {right}",
     "es": "ancho de avance {advance} · {left} | {right}",
-    "note": "{advance}, {left}, {right} replace {Math}, {Math2}, {Math3}: whole units. names.json writes the bar as a semicolon because that is its own separator. Accessible name: Advance width {advance}; sidebearings {left} and {right} / Ancho de avance {advance}; espacios laterales {left} y {right}"
+    "note": "{advance}, {left}, {right} replace {Math}, {Math2}, {Math3}: whole units. Accessible name: Advance width {advance}; sidebearings {left} and {right} / Ancho de avance {advance}; espacios laterales {left} y {right}"
   },
   "web:modes/glyph/Grades.tsx:9f2e81cf": {
     "id": "glyphEditor.base.label",
@@ -12935,7 +12935,7 @@
     "decision": "keep",
     "en": "Remove",
     "es": "Quitar",
-    "note": "verb. Accessible name: Remove the background image / Quitar la imagen de fondo. Description, a new message: This can’t be undone. / No se puede deshacer. (L419; the plan adds undo)"
+    "note": "verb. Accessible name: Remove the background image / Quitar la imagen de fondo. Description, a new message (glyphEditor.backgroundImage.remove.description): This can’t be undone. / No se puede deshacer. (L419; the plan adds undo)"
   },
   "web:modes/glyph/Tools.tsx:bfe98ada": {
     "id": "glyphEditor.view.zoomOut.name",

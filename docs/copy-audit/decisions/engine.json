@@ -475,7 +475,7 @@
     "decision": "change",
     "en": "{more, plural, =0 {{notices}} one {{notices} There is # more letter.} other {{notices} There are # more letters.}}",
     "es": "{more, plural, =0 {{notices}} one {{notices} Hay # letra más.} other {{notices} Hay # letras más.}}",
-    "note": "Engine returns check drawing with {letters: [{glyph, notices}], more}. L714. Detail of the checks drawing.lint and drawing.remarks; it was filed as the end of their list. {notices}: for up to six letters, the first notice of each (engine.draw.notice.*), whole sentences. Those do not name the letter: each item also needs a message of its own, “{glyph}”: {notice}, with how many more it has (today built without a row in the inventory); {more}: letters left out, today {0}. Agent-facing side in English only under the current rule; people read it in their language."
+    "note": "Engine returns check drawing with {letters: [{glyph, notices}], more}. L714. Detail of the checks drawing.lint and drawing.remarks; it was filed as the end of their list. {notices}: for up to six letters, the first notice of each (engine.draw.notice.*), whole sentences. Those do not name the letter: each item also needs a message of its own (engine.check.drawing.notice.item), “{glyph}”: {notice}, with how many more it has (today built without a row in the inventory); {more}: letters left out, today {0}. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:4ccfc3e4": {
     "id": "engine.check.legibility.Il1.detail",

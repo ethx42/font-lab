@@ -15164,12 +15164,18 @@
    "answer": "Conceded: two buttons on the page say only «Detener», and one stops an agent.",
    "decision": "amended",
    "final": {
-    "en": "Stop the axis animation",
+    "en": "Stop axis animation",
     "es": "Detener la animación del eje"
    },
    "basis": "A11",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "app.axis.stop.label"
+    ],
+    "why": "The words of names.md; a label drops the article, like the ones beside it."
+   }
   },
   {
    "id": "L368",
@@ -15557,12 +15563,18 @@
    "answer": "Conceded: the chip needs its verb.",
    "decision": "amended",
    "final": {
-    "en": "Open “{n}”",
-    "es": "Abrir «{n}»"
+    "en": "Go to “{glyph}”",
+    "es": "Ir a «{glyph}»"
    },
    "basis": "A11",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "review.goToGlyph.action"
+    ],
+    "why": "“Go to” / «Ir a», the verb of names.md for every notice that leads to a letter or a field."
+   }
   },
   {
    "id": "L379",
@@ -20059,12 +20071,18 @@
    "answer": "Conceded: the value put in is itself a translated name; it arrives as an id and is printed as the catalog has it.",
    "decision": "amended",
    "final": {
-    "en": "{axis} axis value",
-    "es": "Valor del eje {axis}"
+    "en": "{axis}, value",
+    "es": "{axis}, valor"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
    "status": "decided",
-   "decidedBy": "clerk"
+   "decidedBy": "clerk",
+   "settled": {
+    "ids": [
+     "app.axis.value.accessibleName"
+    ],
+    "why": "The words of names.md: the axis first, as its label is in view."
+   }
   },
   {
    "id": "L536",
@@ -32339,6 +32357,6 @@
  ],
  "settled": {
   "note": "The files in `decisions/` carry the final wording, text by text. Where a sentence of this log joined several messages, it is split there. The entries marked **Settled** were corrected when the decisions were made one whole: their wording was not true to the code, two entries disagreed, or the name in `names.md` won. [decisions/settled.md](decisions/settled.md) has the list.",
-  "entries": 102
+  "entries": 105
  }
 }
