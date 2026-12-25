@@ -9,7 +9,7 @@ import { LetterRail } from '../components/LetterRail'
 import { api } from '../lib/api'
 import { useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
-import { forgetFont, useLettering } from '../lib/lettering'
+import { forgetFont, useLettering, type StageRender } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { Lettering, LetteringView } from './Lettering'
 
@@ -115,7 +115,12 @@ class Fake {
   removeAttribute(name: string) { delete this.attributes[name] }
   addEventListener() {}
   removeEventListener() {}
+  // where the drawing is on the page: canvas pixels and the page's are the same
+  getScreenCTM() { return { inverse: () => ({}) } }
 }
+/** The handlers React holds for an element: what a pointer on it would run. */
+const on = (node: Fake) => (node as unknown as Record<string, Record<string, (e: object) => void>>)[Object.keys(node).find((k) => k.startsWith('__reactProps$'))!]
+const pointer = (x: number, buttons: number) => ({ clientX: x, clientY: 0, buttons, pointerId: 1, stopPropagation() {} })
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 /** `element` on screen, in the lab of `show`, for as long as `run` takes; `lists` is the lab telling of a new list. */
 const mounted = async (element: ReactElement, comp: Composition, listed: string[], run: (screen: Fake, lists: (ids: string[]) => Promise<void>) => Promise<void>) => {
@@ -166,4 +171,58 @@ test('the column of letters stops waiting when the typeface leaves the list, and
     expect(waiting()).toBe(0)
     await lists(['demo', 'espina'])
     expect(waiting()).toBe(1)
+  }))
+
+/** The view of the piece as the store has it, which is what the app hands it. */
+const OnScreen = () => createElement(LetteringView, { comp: useLettering((s) => s.comp)! })
+/** A liquid piece on screen with its letters drawn: the worker answers at once, the letter of index 0 being 100 canvas pixels to the em. */
+const dragged = async (run: (screen: Fake, lists: (ids: string[]) => Promise<void>) => Promise<void>) => {
+  const comp = newComposition('arrastre', 'nn', { source: { kind: 'liquid' }, liquid: { caption: { font: 'demo' } }, finish: { kind: 'mono' } })
+  const quad = [0, 1, 2, 3].map((i) => ({ x: i, y: 0 })), box = { x0: 0, y0: 0, x1: 1, y1: 1 }
+  const drawn = { svg: '<svg/>', letters: [{ index: 0, char: 'n', quad, box }], chars: ['n', 'n'], unit: 0.1, ms: 1 } as unknown as StageRender
+  const { Worker } = globalThis, read = api.getProject
+  globalThis.Worker = class {
+    onmessage?: (m: { data: StageRender }) => void
+    postMessage() { queueMicrotask(() => this.onmessage?.({ data: drawn })) }
+  } as never
+  Object.assign(globalThis, { DOMPoint: class { constructor(public x: number, public y: number) {} matrixTransform() { return this } } })
+  api.getProject = async (id) => newProject(id, 'Lab Sans')
+  forgetFont('demo')
+  try {
+    await mounted(createElement(OnScreen), comp, ['demo', 'espina'], run)
+  } finally {
+    Object.assign(globalThis, { Worker })
+    Reflect.deleteProperty(globalThis, 'DOMPoint')
+    api.getProject = read
+  }
+}
+const letter = () => useLettering.getState().comp!.letters[0]?.dx ?? 0
+const gesture = () => useLettering.getState().gestureStart
+
+test('a drag cut short by the typeface leaving the lab is over: one step to undo, and the pointer moves nothing after', () =>
+  dragged(async (screen, lists) => {
+    on(screen.all('POLYGON')[0]).onPointerDown(pointer(0, 1))
+    on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(10, 1))
+    await sleep(20)
+    expect([letter(), gesture() !== null]).toEqual([0.1, true])
+    // the drawing leaves the page: no release is heard
+    await lists(['espina'])
+    expect(screen.all('POLYGON')).toEqual([])
+    expect([letter(), gesture(), useLettering.getState().past.length, useLettering.getState().dirty]).toEqual([0.1, null, 1, true])
+    await lists(['demo', 'espina'])
+    await sleep(20)
+    on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(50, 0))
+    on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(60, 1))
+    expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])
+  }))
+
+test('a move with no button held is a release that was not heard: nothing moves, and what was dragged is kept', () =>
+  dragged(async (screen) => {
+    const hit = () => on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!)
+    on(screen.all('POLYGON')[0]).onPointerDown(pointer(0, 1))
+    hit().onPointerMove(pointer(10, 1))
+    await sleep(20)
+    hit().onPointerMove(pointer(50, 0))
+    hit().onPointerMove(pointer(60, 1))
+    expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])
   }))

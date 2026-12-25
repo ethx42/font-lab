@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
+import * as fs from 'node:fs/promises'
 import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { createAgents } from './agent'
@@ -12,6 +13,7 @@ import type { LabEvent } from './events'
 import { createLab } from './lab'
 import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { TOOL_SPECS } from './specs'
+import { createStore, validId } from './store'
 
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
 const events: LabEvent[] = []
@@ -225,3 +227,89 @@ test('the read-only demo neither deletes, restores nor shows the bin; no tool re
 test('a family with accents gets a clean folder name', async () => {
   expect((await lab.store.create('Lienzo vacío Ñandú')).id).toBe('lienzo-vacio-nandu')
 })
+
+const UNREADABLE = 'The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.'
+/** A lab on a folder of its own, where listing a folder can be made to answer otherwise. */
+const alone = async (run: (store: ReturnType<typeof createStore>, root: string, listing: (of: (path: string) => string[] | Error | undefined) => void) => Promise<void>) => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), real = fs.readdir as (...a: unknown[]) => Promise<string[]>
+  let spy: { mockRestore: () => void } | undefined
+  const listing = (of: (path: string) => string[] | Error | undefined) =>
+    void (spy = spyOn(fs, 'readdir').mockImplementation((async (path: string, ...rest: unknown[]) => {
+      const said = of(path)
+      if (said instanceof Error) throw said
+      return said ?? real(path, ...rest)
+    }) as never))
+  try {
+    await run(createStore(root), root, listing)
+  } finally {
+    spy?.mockRestore()
+    await rm(root, { recursive: true, force: true })
+  }
+}
+const denied = () => Object.assign(new Error('EACCES: permission denied, scandir'), { code: 'EACCES' })
+
+test('a trash that cannot be read gives out no id: not to a new typeface, an italic, one from a piece or one that comes back', () => alone(async (store, root, listing) => {
+  await store.create('Recta', 'recta')
+  await store.create('Fuera', 'fuera')
+  const { entry } = await store.remove('fuera'), before = (await readdir(root)).sort()
+  const errors = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    listing((path) => (path === join(root, '_papelera') ? denied() : undefined))
+    for (const make of [() => store.create('Nueva'), () => store.createItalic('recta'), () => store.recover(entry)]) expect(await make().then((p) => p.id, (e) => [e.status, e.message])).toEqual([503, UNREADABLE])
+    expect((await readdir(root)).sort()).toEqual(before)
+    expect(existsSync(join(root, '_papelera', entry))).toBe(true)
+  } finally {
+    errors.mockRestore()
+  }
+}))
+
+test('a lab with no trash yet gives ids as ever', () => alone(async (store) => {
+  expect((await store.create('Primera')).id).toBe('primera')
+}))
+
+test('a server that cannot read the trash starts, says so, and makes no first typeface', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-'))
+  // a file where the folder should be: listing it fails, whoever runs this and wherever
+  await Bun.write(join(root, '_papelera'), '')
+  const server = Bun.spawn([process.execPath, '--no-env-file', resolve(import.meta.dir, 'index.ts')], { env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', PORT: '0', FONTLAB_PROJECTS_DIR: root }, stdout: 'pipe', stderr: 'pipe' })
+  try {
+    const started = await server.stdout.getReader().read()
+    expect(new TextDecoder().decode(started.value)).toContain('Font Lab server on')
+    server.kill()
+    expect(await new Response(server.stderr).text()).toContain(UNREADABLE)
+    expect(await readdir(root)).toEqual(['_papelera'])
+  } finally {
+    server.kill()
+    await server.exited
+    await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)
+
+/** `base` and its variants up to `-last`, cut as the store cuts them. */
+const takenTo = (base: string, last: number) => [base, ...Array.from({ length: last - 1 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`)]
+/** Those ids, half of them projects and half waiting in the trash, as the folders would name them: none is made. */
+const held = (root: string, ids: string[]) => (path: string) =>
+  path === root ? ids.filter((_, i) => i % 2 === 0) : path === join(root, '_papelera') ? ids.filter((_, i) => i % 2).map((id) => `${id}--20260101T000000000Z`) : undefined
+
+test('however many variants of an id are held, the next free one is found', () => alone(async (store, root, listing) => {
+  listing(held(root, takenTo('demo', 998)))
+  expect((await store.create('Demo')).id).toBe('demo-999')
+  listing(held(root, takenTo('otra', 1000)))
+  expect((await store.create('Otra')).id).toBe('otra-1001')
+}))
+
+test('a long id is cut further only when its number needs the room, and stays one the lab can open', () => alone(async (store, root, listing) => {
+  const long = 'a'.repeat(61), other = 'b'.repeat(61)
+  listing(held(root, takenTo(long, 998)))
+  expect((await store.create('Larga', long)).id).toBe(`${'a'.repeat(60)}-999`)
+  listing(held(root, takenTo(other, 999)))
+  const made = await store.create('Larguisima', other)
+  expect([made.id, validId(made.id)]).toEqual([`${'b'.repeat(59)}-1000`, true])
+  expect((await store.get(made.id)).id).toBe(made.id)
+}))
+
+test('a typeface whose id the lab could not open is refused before anything is written', () => alone(async (store, root) => {
+  const id = 'c'.repeat(65)
+  expect(await store.create('Imposible', 'posible', () => newProject(id, 'Imposible')).then((p) => p.id, (e) => [e.status, e.message])).toEqual([400, `invalid project id "${id}"`])
+  expect(await readdir(root)).toEqual([])
+}))

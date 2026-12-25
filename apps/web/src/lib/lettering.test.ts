@@ -629,6 +629,86 @@ test('a list that arrives while a typeface is on its way does not ask for it aga
   expect(fontsFor(cartel)?.[0].project.meta.family).toBe('Marea')
 }))
 
+/** Lists of the lab, answered by hand, each as the lab was when it chose. */
+const listsByHand = () => {
+  const lists: ((ids: string[]) => Promise<void>)[] = []
+  api.listProjects = () => new Promise((give) => lists.push(async (ids) => { give(ids.map((id) => ({ id, family: id }))); await sleep(5) }))
+  return lists
+}
+const listed = () => useStore.getState().projects.map((p) => p.id)
+const WITH = ['espina', 'marea'], WITHOUT = ['espina']
+
+test('a list asked for before the one already applied is dropped: nothing forgotten, nothing published', () => withMarea(async (_, letters) => {
+  await letters()
+  const lists = listsByHand(), { getProject } = api
+  let reads = 0
+  api.getProject = (id) => (reads++, getProject(id))
+  const older = syncProjects(), newer = syncProjects()
+  await lists[1](WITH)
+  await lists[0](WITHOUT)
+  await Promise.all([older, newer])
+  expect([listed(), lettering.lacking(cartel)]).toEqual([WITH, null])
+  expect([(await letters())?.project.meta.family, reads]).toEqual(['Marea', 0])
+  // answered in the order they were asked for, each takes its turn
+  const first = syncProjects(), second = syncProjects()
+  await lists[2](WITH)
+  await lists[3](WITHOUT)
+  await Promise.all([first, second])
+  expect([listed(), lettering.lacking(cartel)?.id]).toEqual([WITHOUT, 'marea'])
+  // one that never answers does not hold back the one before it
+  api.listProjects = () => Promise.reject(new ApiError(500, null, '500'))
+  const slow = listsByHand(), waiting = syncProjects()
+  api.listProjects = () => Promise.reject(new ApiError(500, null, '500'))
+  await syncProjects()
+  await slow[0](WITH)
+  await waiting
+  expect(listed()).toEqual(WITH)
+}))
+
+/** A boot reads the address of the page and listens to the server: an empty one, where there is none, and a server that says nothing. */
+const atAnAddress = () => {
+  const had = 'location' in globalThis, real = globalThis.EventSource
+  if (!had) Object.assign(globalThis, { location: { hash: '' } })
+  globalThis.EventSource = class { addEventListener() {} close() {} } as never
+  return () => {
+    globalThis.EventSource = real
+    if (!had) Reflect.deleteProperty(globalThis, 'location')
+  }
+}
+
+test('a boot whose list is overtaken goes on with the newer one', () => withMarea(async () => {
+  const { health, proposals } = api, leave = atAnAddress()
+  Object.assign(api, { health: async () => ({}), proposals: async () => [] })
+  try {
+    useStore.setState({ dirty: false, booted: false })
+    const lists = listsByHand(), booting = boot(), newer = syncProjects()
+    await lists[1](WITH)
+    // as the lab was before there was any typeface in it
+    await lists[0]([])
+    await Promise.all([booting, newer])
+    expect([listed(), lettering.lacking(cartel), useStore.getState().booted, useStore.getState().server, useStore.getState().project.id]).toEqual([WITH, null, true, 'online', 'espina'])
+  } finally {
+    Object.assign(api, { health, proposals })
+    leave()
+  }
+}))
+
+test('nor does a reconnect publish a list that was overtaken', () => withMarea(async () => {
+  const { health, proposals, putProject } = api, leave = atAnAddress()
+  Object.assign(api, { health: async () => ({}), proposals: async () => [], putProject: async () => ({ rev: 1 }) })
+  try {
+    useStore.setState({ server: 'offline', dirty: true })
+    const lists = listsByHand(), back = reconnect(), newer = syncProjects()
+    await lists[1](WITH)
+    await lists[0](WITHOUT)
+    await Promise.all([back, newer])
+    expect([listed(), lettering.lacking(cartel), useStore.getState().server, useStore.getState().dirty]).toEqual([WITH, null, 'online', false])
+  } finally {
+    Object.assign(api, { health, proposals, putProject })
+    leave()
+  }
+}))
+
 test('a list with no dates drops no copy', () => withMarea(async (lab, letters) => {
   await letters()
   const { getProject } = api
