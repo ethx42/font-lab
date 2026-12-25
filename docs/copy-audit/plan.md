@@ -66,7 +66,7 @@ diff /tmp/before.json /tmp/after.json        # must print nothing
 ```
 
 - **Identity.** Run both sides on one machine. Until PR 28 the files must be equal, with nothing left out, because no text that goes into a font changes. #35 speaks of leaving out the family description: only PR 29 needs that, and adds the option.
-- To run one test file alone, add `--timeout 60000`, as `bun run test` does. Some take longer than Bun's 5 seconds.
+- To run one test file alone, add `--timeout 60000`, as `bun run test` does.
 - **Browser check**: the screens touched are used in a throwaway lab, with the keyboard too. The command is in #35, "Working rules". To try a tool through MCP on that lab, start `apps/mcp/src/index.ts` with `FONTLAB_URL=http://127.0.0.1:<p>`. For its projects folder use a copy of the samples of `main`: they are the "saved projects from before the change", and one of them is opened, saved, undone and exported.
 - **Review**: a new Opus agent that did not write the change receives the diff, this section and "Done means", and is asked to break it: mixed languages, overflow, wrong plural, stale names, lost work. Its findings are fixed or answered.
 
@@ -550,7 +550,7 @@ The detail of each is in the file `plan.md` of `docs/copy-audit`, below the line
 
 # Gates of every pull request
 
-Some gates of #35 and of "Done means" cannot be met at the start; the second column says from when. Where this table and "Quality gates" of #35 differ, follow this table.
+Some gates cannot be met at the start; the second column says from when. Where this table and "Quality gates" of #35 differ, follow this table.
 
 | Gate | Applies |
 | --- | --- |
@@ -570,7 +570,7 @@ Some gates of #35 and of "Done means" cannot be met at the start; the second col
 
 # Questions for the owner
 
-None blocks the start. The recommendation applies unless the owner writes the sentence of the last column.
+None blocks the start. The recommendation applies unless the owner writes the last column.
 
 | | Question | Recommendation | To overrule, write |
 | --- | --- | --- | --- |
