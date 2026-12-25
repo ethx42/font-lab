@@ -8264,6 +8264,13 @@
     "es": "{attempts, plural, one {No se pudo guardar la pieza.} other {No se pudo guardar la pieza tras # intentos.}} {reason} Tus cambios solo están en esta ventana: no la cierres ni la recargues. Pulsa «Guardar» para reintentar.",
     "note": "Part of one message. L412 for the sentence, L578 for the structure (B007). Placeholders: {attempts} = attempt; {reason} = app.error.cause, a whole sentence."
   },
+  "web:lib/lettering.ts:939bb46a": {
+    "id": "lettering.render.local",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Internal mark: the error is caught at once and never shown."
+  },
   "web:lib/lettering.ts:93fc2531": {
     "id": "app.error.cause",
     "decision": "change",
@@ -10517,13 +10524,6 @@
     "en": "Export PNG",
     "es": "Exportar PNG",
     "note": "Label and accessible name of the button. The row is the id of the format, which the code prints in capitals; the id does not change. PNG is not translated."
-  },
-  "web:modes/Lettering.tsx:939bb46a": {
-    "id": "lettering.render.local",
-    "decision": "remove",
-    "en": "",
-    "es": "",
-    "note": "Internal mark: the error is caught at once and never shown."
   },
   "web:modes/Lettering.tsx:943483f9": {
     "id": "lettering.finish.title",

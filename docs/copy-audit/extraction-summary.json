@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26655,
+    "literals": 26683,
     "text": 3553,
     "rows": 3512,
     "skipped": {
-      "comparison-operand": 1605,
+      "comparison-operand": 1606,
       "css-class": 961,
       "css-value": 159,
       "dom-attribute": 217,
@@ -18,7 +18,7 @@
       "identifier": 608,
       "import-specifier": 1392,
       "jsx-whitespace": 1548,
-      "known-key": 53,
+      "known-key": 54,
       "literal-union": 2980,
       "locale-format": 24,
       "markup": 85,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7121,
+      "test-file": 7147,
       "type-position": 928,
       "url/path": 183
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 9311,
+      "literals": 9339,
       "text": 1923,
       "rows": 1875,
       "skipped": {
-        "comparison-operand": 751,
+        "comparison-operand": 752,
         "css-class": 961,
         "css-value": 131,
         "dom-attribute": 217,
@@ -113,7 +113,7 @@
         "identifier": 265,
         "import-specifier": 500,
         "jsx-whitespace": 1548,
-        "known-key": 23,
+        "known-key": 24,
         "literal-union": 369,
         "locale-format": 24,
         "markup": 6,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1530,
+        "test-file": 1556,
         "type-position": 280,
         "url/path": 45
       },
@@ -893,29 +893,30 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 292,
+          "literals": 318,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 292
+            "test-file": 318
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 86,
-          "text": 29,
-          "rows": 29,
+          "literals": 107,
+          "text": 30,
+          "rows": 30,
           "skipped": {
-            "comparison-operand": 13,
+            "comparison-operand": 16,
             "dom-event-name": 3,
             "dom-selector": 1,
-            "http-header": 1,
+            "http-header": 2,
             "identifier": 1,
             "import-specifier": 7,
-            "known-key": 2,
-            "literal-union": 4,
+            "known-key": 3,
+            "literal-union": 13,
             "no-letters": 14,
+            "object-key": 1,
             "string-operation": 1,
-            "type-position": 9,
+            "type-position": 14,
             "url/path": 1
           }
         },
@@ -1204,24 +1205,24 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 306,
-          "text": 70,
-          "rows": 67,
+          "literals": 287,
+          "text": 69,
+          "rows": 66,
           "skipped": {
-            "comparison-operand": 37,
+            "comparison-operand": 35,
             "css-class": 45,
             "css-value": 4,
             "dom-attribute": 7,
             "dom-event-name": 2,
-            "http-header": 2,
+            "http-header": 1,
             "identifier": 2,
             "import-specifier": 12,
             "jsx-whitespace": 80,
-            "literal-union": 14,
+            "literal-union": 5,
             "no-letters": 9,
-            "object-key": 7,
+            "object-key": 6,
             "svg-path-data": 3,
-            "type-position": 11,
+            "type-position": 6,
             "url/path": 1
           }
         },
@@ -4220,7 +4221,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1605,
+      "count": 1606,
       "samples": [
         "http:",
         "https:",
@@ -4400,7 +4401,7 @@
     {
       "rule": "known-key",
       "reason": "a bare word that the code uses elsewhere as a key: type member, object key or comparison",
-      "count": 53,
+      "count": 54,
       "samples": [
         "propose",
         "text",
@@ -4520,7 +4521,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7121,
+      "count": 7147,
       "samples": [
         "bun:test",
         "node:fs",
