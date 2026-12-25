@@ -81,7 +81,7 @@
     "decision": "change",
     "en": "The letters would come from “{missing}”, which is not in the lab.",
     "es": "Las letras saldrían de «{missing}», que no está en el laboratorio.",
-    "note": "Second line, from compose_lettering on a piece that does not exist yet; mcp.tool.useProject.error.available follows on the next. Nothing about deletion: the id is as likely a slip. {missing} = the id the patch gave. agent-facing: English only under the current rule"
+    "note": "Second line, when the call's own patch names the missing typeface, as source or as caption, on a new piece or on one that is there; mcp.tool.useProject.error.available follows on the next. Nothing about deletion: the id is as likely a slip. {missing} = the id the patch gave. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:4dd3c128": {
     "id": "server.prompt.modeRule",

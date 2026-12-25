@@ -56,15 +56,15 @@ const available = async () => {
 }
 
 const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
-/** Whether the call would make the piece it names: the project is there and has none of that name. */
-const newPiece = async (projectId: string, piece: string) => {
-  const r = await api<{ name: string }[]>(`/api/projects/${encodeURIComponent(projectId)}/lettering`)
-  return r.ok && !r.body.some((c) => c.name === piece)
+/** Whether the call's own patch asks for letters of `id`, as the piece's source or as its caption. */
+const asksFor = (input: unknown, id: string) => {
+  const patch = (input as { patch?: { source?: { project?: unknown }; liquid?: { caption?: { font?: unknown } | null } } }).patch
+  return patch?.source?.project === id || patch?.liquid?.caption?.font === id
 }
 /**
  * What to add when the lab answers that a typeface is not in it. For the one the call was made on: which are, and how to switch.
  * For another, that letters are taken from: which one it is, since switching would not bring it back, and which there are.
- * For a piece still to be made it was never deleted from anywhere: the id is as likely a slip.
+ * One the call itself asks for was never taken from anywhere: the id is as likely a slip.
  */
 const aboutMissing = async (name: string, projectId: string, input: unknown, error: string) => {
   const missing = error.match(/^project "(.*)" not found$/)?.[1]
@@ -72,7 +72,7 @@ const aboutMissing = async (name: string, projectId: string, input: unknown, err
   if (name === 'list_commissions') return `\nThe commissioned letters come from "${missing}", which is not in the lab. ${GONE}`
   const ids = await available()
   if (missing === projectId) return `${ids}\n${ids ? 'Switch with use_project, or pass "project". ' : ''}${GONE}`
-  if (name === 'compose_lettering' && (await newPiece(projectId, (input as { name: string }).name))) return `\nThe letters would come from "${missing}", which is not in the lab.${ids}`
+  if (asksFor(input, missing)) return `\nThe letters would come from "${missing}", which is not in the lab.${ids}`
   return `\nThis piece of "${projectId}" takes its letters from "${missing}", which is not in the lab. ${GONE}${ids}`
 }
 
