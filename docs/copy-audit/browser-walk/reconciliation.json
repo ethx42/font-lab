@@ -37,12 +37,12 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3224,
+  "rows": 3220,
   "seen": 2753,
   "unseenBy": {
    "agent-only-path": 151,
    "needs-data": 95,
-   "log-only": 69,
+   "log-only": 65,
    "not-reached": 64,
    "needs-external-failure": 39,
    "needs-provider-key": 25,
@@ -4171,42 +4171,6 @@
    "reason": "log-only"
   },
   {
-   "key": "server:history.ts:c8d5afff",
-   "text": "[font-lab] history index: {0}",
-   "at": "apps/server/src/history.ts:30",
-   "package": "server",
-   "surface": "HTTP API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
-   "key": "server:history.ts:c8d5afff",
-   "text": "[font-lab] history index: {0}",
-   "at": "apps/server/src/history.ts:30",
-   "package": "server",
-   "surface": "HTTP API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
-   "key": "server:history.ts:908fd235",
-   "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:74",
-   "package": "server",
-   "surface": "HTTP API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
-   "key": "server:history.ts:908fd235",
-   "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:74",
-   "package": "server",
-   "surface": "HTTP API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
    "key": "server:history.ts:908fd235",
    "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
    "at": "apps/server/src/history.ts:74",
@@ -4335,7 +4299,7 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:158",
+   "at": "apps/server/src/lettering/store.ts:160",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -4344,7 +4308,7 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:166",
+   "at": "apps/server/src/lettering/store.ts:168",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -4515,7 +4479,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:252",
+   "at": "apps/server/src/store.ts:253",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32343,7 +32307,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:242",
+   "at": "apps/server/src/store.ts:243",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
