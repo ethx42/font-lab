@@ -421,23 +421,24 @@ describe('an agent\'s change made while the piece is saved', () => {
     expect((await get('vista-nueva')).text).toBe('nasqa')
   })
 
+  // a re-roll goes on only while its index holds the letter that was read: `mano` keeps the "a" of `nasqa` at 1
   test.each([
-    ['compose_lettering', 'auto-compose', { patch: { style: { web: 0.77 } } }, (c: Composition) => c.style.web, 0.77],
-    ['reroll_letter', 'auto-reroll', { index: 1, seed: 111 }, (c: Composition) => c.letters[1]?.seed, 111],
-  ])('%s in auto: a save made while it draws is kept, with the tool\'s change on it', async (name, piece, input, read, want) => {
+    ['compose_lettering', 'auto-compose', 'nueva', { patch: { style: { web: 0.77 } } }, (c: Composition) => c.style.web, 0.77],
+    ['reroll_letter', 'auto-reroll', 'mano', { index: 1, seed: 111 }, (c: Composition) => c.letters[1]?.seed, 111],
+  ])('%s in auto: a save made while it draws is kept, with the tool\'s change on it', async (name, piece, theirs, input, read, want) => {
     const one = await start(piece)
-    const out = await during(() => put({ ...one, text: 'nueva' }), name, { name: piece, ...input }, 'auto')
+    const out = await during(() => put({ ...one, text: theirs }), name, { name: piece, ...input }, 'auto')
     const saved = await get(piece)
-    expect([out.status, out.data.rev, saved.rev, saved.text, read(saved)]).toEqual([200, 3, 3, 'nueva', want])
+    expect([out.status, out.data.rev, saved.rev, saved.text, read(saved)]).toEqual([200, 3, 3, theirs, want])
   })
 
   test.each([
-    ['compose_lettering', 'vista-final', { patch: { style: { web: 0.77 } } }, { style: { web: 0.77 } }],
-    ['reroll_letter', 'vista-letra', { index: 1, seed: 111 }, { letters: [null, { seed: 111 }] }],
-  ])('%s in auto: the preview of a change made over a newer save shows the saved piece', async (name, piece, input, change) => {
+    ['compose_lettering', 'vista-final', 'sol', { patch: { style: { web: 0.77 } } }, { style: { web: 0.77 } }],
+    ['reroll_letter', 'vista-letra', 'mano', { index: 1, seed: 111 }, { letters: [null, { seed: 111 }] }],
+  ])('%s in auto: the preview of a change made over a newer save shows the saved piece', async (name, piece, text, input, change) => {
     const one = await start(piece)
     let theirs!: Composition
-    const out = await during(async () => (theirs = await put({ ...one, text: 'sol' })), name, { name: piece, ...input }, 'auto')
+    const out = await during(async () => (theirs = await put({ ...one, text })), name, { name: piece, ...input }, 'auto')
     const saved = await get(piece)
     expect(out.images[0].data).toBe(await picture(mergeComposition(theirs, change)))
     expect(out.images[0].data).toBe(await picture(saved))
@@ -473,6 +474,38 @@ describe('an agent\'s change made while the piece is saved', () => {
     expect((await get('corta')).rev).toBe(2)
   })
 
+  test('reroll_letter in auto: an index that holds another letter by then is refused and nothing is written', async () => {
+    const one = await start('corrida')
+    const out = await during(() => put({ ...one, text: 'elnasqa' }), 'reroll_letter', { name: 'corrida', index: 3 }, 'auto')
+    expect([out.status, out.error]).toEqual([409, 'the text changed while this was drawn: letter 3 is now "a", not "q". Read the piece again and call again.'])
+    const saved = await get('corrida')
+    expect([saved.rev, saved.text, saved.letters]).toEqual([2, 'elnasqa', []])
+    expect(await (await req(`${url('corrida')}/history`)).json()).toHaveLength(2)
+  })
+
+  const merged = (rev: number) => `\nThe piece had been saved meanwhile: your change is on top of rev ${rev}, and the preview shows the piece as saved.`
+  const lastMessage = async (name: string) => (await (await req(`${url(name)}/history`)).json())[0].message
+
+  test.each([
+    ['compose_lettering', 'dicha-compose', 'final', { patch: { style: { web: 0.77 } } }, 'Compose "final"'],
+    ['reroll_letter', 'dicha-reroll', 'mano', { index: 1 }, 'Reroll letter 1 ("a")'],
+  ])('%s in auto: the answer says the piece had been saved meanwhile, and names it as written', async (name, piece, text, input, title) => {
+    const one = await start(piece)
+    const out = await during(() => put({ ...one, text }), name, { name: piece, ...input }, 'auto')
+    expect(out.text).toBe(`Saved "${piece}" as rev 3 (auto mode): ${title}${merged(2)}`)
+    expect(await lastMessage(piece)).toBe(title)
+    // with nobody else saving, there is nothing to say
+    const quiet = await (await tool(name, { name: piece, rationale: 'x', ...input }, 'auto')).json()
+    expect(quiet.text).toBe(`Saved "${piece}" as rev 4 (auto mode): ${title}`)
+  })
+
+  test('compose_lettering in auto: a title the agent gave is kept over a newer save', async () => {
+    const one = await start('con-titulo')
+    const out = await during(() => put({ ...one, text: 'final' }), 'compose_lettering', { name: 'con-titulo', patch: { seed: 9 }, title: 'Mine' }, 'auto')
+    expect(out.text).toBe(`Saved "con-titulo" as rev 3 (auto mode): Mine${merged(2)}`)
+    expect(await lastMessage('con-titulo')).toBe('Mine')
+  })
+
   test('auto: when the saved piece cannot be drawn again, the save stands and the answer says why', async () => {
     const one = await start('sin-vista')
     const broken = () => Promise.reject(new Error('out of ink'))
@@ -485,7 +518,7 @@ describe('an agent\'s change made while the piece is saved', () => {
     const saved = await get('sin-vista')
     expect([res.status, saved.rev, saved.text, saved.style.web]).toEqual([200, 3, 'sol', 0.77])
     expect(out.text).toContain('Saved "sin-vista" as rev 3')
-    expect(out.text).toContain('The piece is saved, but its preview could not be drawn: out of ink')
+    expect(out.text).toContain('\nThe piece had been saved meanwhile: your change is on top of rev 2.\nThe piece is saved, but its preview could not be drawn: out of ink')
     expect([out.data.rev, out.images]).toEqual([3, []])
   })
 })
