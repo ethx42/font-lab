@@ -1,6 +1,6 @@
 # Action plan
 
-This plan turns the audit of issue #34 into pull requests for issue #35. Its reader has only that issue and the repository. Where it is silent, take the option that best meets the requirements of #35 and write down which one.
+This plan turns the audit of issue #34 into pull requests for issue #35. Where it is silent, take the option that best meets the requirements of #35 and write down which one.
 
 Issue #35 carries the first half, which stands alone. The second, "Detail of PR 13 onwards", is only in `docs/copy-audit/plan.md`, because the whole does not fit in an issue.
 
@@ -14,23 +14,23 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 6. What the lab generates into a project or an exported file is English.
 7. A new installation follows the browser: Spanish for `es`, English otherwise. An existing one stays in Spanish until the designer chooses, and is told once where the setting is.
 8. A pull request that renames changes no behaviour, and one that changes behaviour renames nothing else.
-9. The first visit may grow by 0.3 kB for the mechanism. Zero was the wish and the evidence is against it (measured: 0.1 kB).
+9. The first visit may grow by 0.3 kB for the mechanism. Measured: 0.1 kB. Zero is not possible.
 
 ## Evidence
 
-- `docs/copy-audit/i18n-decision.md`: the approach, the case against it, the numbers. Behind it, `i18n/findings.md` and its review, `i18n/review.md`.
-- `docs/copy-audit/inventory.json`: every text, with file, audience and whether it is saved. `extraction.md` explains it.
-- `docs/copy-audit/decisions/README.md`: the format of `decisions/`, the final id and wording of every text in both languages. `docs/copy-audit/decisions/settled.md`: the judgements the evidence did not decide, and 14 new messages that no text of today corresponds to.
-- `docs/copy-audit/names.md` and `names.json`: the final name and place of every control. `glossary.md`: the terms. `review-log.md` and `review/ties.md`: how they were settled.
-- `docs/copy-audit/behaviour-findings.md`: 72 defects, `B001` to `B072`.
-- `spanish-in-code.md`: Spanish names in the code, and what must not be renamed. `interface-map.md`: every control today. `browser-walk/README.md`: the script that opens every screen. `browser-walk/agent-surface.md`: what agents receive. `baseline/baseline.md`: performance today, provisional. `findability/results.md`: whether agents that read only the labels find a control by its name.
+- `docs/copy-audit/i18n-decision.md`: the approach, the case against it, the numbers. Behind it, `i18n/findings.md` and `i18n/review.md`.
+- `inventory.json`: every text, with file, audience and whether it is saved.
+- `docs/copy-audit/decisions/README.md`: the format of `decisions/`, the final id and wording of every text in both languages. `decisions/settled.md`: the judgements the evidence did not decide, and 14 new messages.
+- `names.md` and `names.json`: the final name and place of every control. `glossary.md`: the terms. `review-log.md` and `review/ties.md`: how they were settled.
+- `docs/copy-audit/behaviour-findings.md`: 75 defects, `B001` to `B075`.
+- `spanish-in-code.md`: what must not be renamed. `interface-map.md`: every control today. `browser-walk/README.md`: the script that opens every screen. `browser-walk/agent-surface.md`: what agents receive. `baseline/baseline.md`: performance today. `findability/README.md`: whether a control is found by its name, with the results beside it.
 
 **Short names.** In this plan, the documents named in this list, and any path that starts with `decisions/`, `i18n/`, `review/` or `baseline/`, are in `docs/copy-audit`. The scripts `extract.ts`, `measure.ts` and `walk.ts`, and any path that starts with `lib/` or `measure/`, are in `scripts/copy-audit`. Every other path starts at the root of the repository.
 
 ## Words used here
 
 - **Row**: one text of the inventory. **Key**: its identifier there, such as `web:App.tsx:333a3085`.
-- **Message**: one entry of the catalog. Several rows can become one message, when the code glues pieces of a sentence.
+- **Message**: one entry of the catalog. Pieces the code glues into one sentence become one message.
 - **Note**: `{ code, data }`, what the engine or the server returns instead of a sentence.
 - **Walk**: a run of `bun scripts/copy-audit/walk.ts`, about half an hour.
 - **Master**: one of the drawings a typeface is interpolated from, usually Light, Regular and Bold.
@@ -38,16 +38,16 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 ## Before PR 1
 
 1. Read `AGENTS.md`, above all "Hard rules" and "Done means".
-2. **The audit's own pull request has to be merged first**, because it brings `docs/copy-audit` and `scripts/copy-audit`. If they are not on `main` yet, start from the branch `copy-audit`.
+2. **When to start: once the audit's pull request, the one that closes #34, is merged into `main`.** The sign is that `main` has the folder `docs/copy-audit`. PR 1 starts from that `main` and is opened against `main`. If the folder is not there, do not start, not even from the audit's branch: say that #34 is not merged, and stop.
 3. Work in a git worktree of your own. In each one, run `bun install`, and `uv sync` inside `pipeline/`. Without `bun install` the extractor cannot read types and answers "no rule" for texts that are fine.
-4. Run `bun scripts/copy-audit/extract.ts`, then the same with `--strict`. On the last commit of the audit the second ends without problems. If `main` has moved since, settle what it lists with the rule below, as the first commit of your first pull request.
+4. Run `bun scripts/copy-audit/extract.ts`, then the same with `--strict`. The second ends without problems unless `main` has moved since; then settle what it lists with the rule below, as the first commit of PR 1.
 5. Never edit `projects/`, touch the designer's running lab, or work on pull request #31, which is on hold.
 
-**The performance baseline does not block PR 1 to PR 11.** The present one is provisional. PR 11 retakes it on a quiet machine and commits it, and PR 12 is the first that is judged by it. For the point "Fast" of "Done means", PR 1 to PR 5 measure nothing: no code they touch runs while a point is dragged (the remarks of PR 1 are computed 350 ms after it stops). PR 6 to PR 10 compare dragging and typing with `main` on one machine: in each worktree `bun scripts/copy-audit/measure.ts --only drag --out /tmp/before` (or `/tmp/after`), then `--compare /tmp/before/baseline.json --out /tmp/after`; the same with `--only typing`.
+**The performance baseline does not block PR 1 to PR 11.** The present one is provisional; PR 11 retakes it, and PR 12 is the first judged by it. For the point "Fast" of "Done means", PR 1 to PR 5 measure nothing: no code they touch runs while a point is dragged (PR 1's remarks are computed 350 ms after it stops). PR 6 to PR 10 compare dragging and typing with `main` on one machine: in each worktree `bun scripts/copy-audit/measure.ts --only drag --out /tmp/before` (or `/tmp/after`), then `--compare /tmp/before/baseline.json --out /tmp/after`; the same with `--only typing`.
 
-**Branches.** One branch per pull request, in the order of their numbers. The first starts from `main`. If the one before is not merged yet, start from its branch, open the pull request against that branch and say so in its first line; CI runs all the same. When the one before is merged, rebase on `main`. "Depends on. Nothing" speaks of the code only: the branches do conflict, because PR 1 to PR 3 delete neighbouring lines of one list and each regenerates the inventory. After a rebase, run the extractor instead of merging `inventory.json` and `extraction-summary.json` by hand.
+**Branches.** One branch per pull request, in the order of their numbers. From PR 2 on, if the one before is not merged yet, start from its branch, open the pull request against that branch and say so in its first line; CI runs all the same. Otherwise start from `main`. When the one before is merged, rebase on `main`. "Depends on. Nothing" speaks of the code only: the branches do conflict, in `rules.ts` and in the generated files. After a rebase, run the extractor instead of merging `inventory.json` and `extraction-summary.json` by hand.
 
-**Models.** The tables say which model fits each task by its price. If you cannot choose a model, use the one you have. If you cannot start agents, do the tasks yourself in order, make the review a separate last pass over the diff and "Done means", and say in the pull request that nobody else reviewed it.
+**Models.** If you cannot choose the model a table names, use the one you have. If you cannot start agents, do the tasks yourself in order, make the review a separate last pass over the diff and "Done means", and say in the pull request that nobody else reviewed it.
 
 **The owner's comments.** Those on #34 and #35 overrule this plan. If you cannot read GitHub, say so and follow the plan.
 
@@ -66,7 +66,7 @@ diff /tmp/before.json /tmp/after.json        # must print nothing
 ```
 
 - **Identity.** Run both sides on one machine. Until PR 28 the files must be equal, with nothing left out, because no text that goes into a font changes. #35 speaks of leaving out the family description: the script cannot do that today, and only PR 29 needs it and adds the option.
-- To run one test file alone, add `--timeout 60000`, as `bun run test` does. Some tests of the engine take longer than the 5 seconds Bun gives.
+- To run one test file alone, add `--timeout 60000`, as `bun run test` does. Some take longer than Bun's 5 seconds.
 - **Browser check**: the screens touched are used in a throwaway lab, with the keyboard too, and the screenshots are looked at. The command is in #35, "Working rules". For its projects folder use a copy of the samples of `main`: they are the "saved projects from before the change", and one of them is opened, saved, undone and exported.
 - **Review**: a new Opus agent that did not write the change receives the diff, this section and "Done means", and is asked to break it: mixed languages, overflow, wrong plural, stale names, lost work. Its findings are fixed or answered.
 
@@ -142,7 +142,15 @@ Run `bun test packages/engine/src/drawing-lint.test.ts`. Today the first two fai
 
 **The change.**
 
-- Add to `DrawingLint` an optional `data: { what: 'stem' | 'side' | 'flat' | 'curve' | 'span'; line?: LintLine; got: number[]; want: number | number[] }`, with `LintLine = 'baseline' | 'xHeight' | 'ascender' | 'capHeight'`. Numbers are rounded, as in the sentence. The agent's tool `draw_glyph` returns the remarks in its data, so `data` shows there too.
+- Add to `DrawingLint` an optional `data: { what: 'stem' | 'side' | 'flat' | 'curve' | 'span'; line?: LintLine; got: number[]; want: number | number[] }`, with `LintLine = 'baseline' | 'xHeight' | 'ascender' | 'capHeight'`. The agents' tools that draw return the remarks, so `data` shows there too. `got` is what was measured and `want` what was expected, each rounded with `Math.round`:
+
+| `what` | `got` | `want` |
+| --- | --- | --- |
+| `stem`, `side` | the odd widths, rounded first and then without repeats, in the order found | the width in the reference letter |
+| `flat` | one number, the height of the flat end | the height of the line |
+| `curve` | one number, the height of the curve | the height the curve of the reference letter reaches |
+| `span` | `[lowest, highest]` of the drawing | `[descender, top of the line]` |
+
 - `agreementLints` fills it: `compare` receives `'stem'` or `'side'` instead of «Asta» or «Lado curvo», and chooses between those two words inside its sentence, with no table. `line` receives a `LintLine` instead of «la línea de base» and the rest; a constant `LINES` keeps the four Spanish names.
 - **Both remarks of `line` store `data.line`**: the flat end (`what: 'flat'`) and the curve (`what: 'curve'`). The second test fails without the latter.
 - `lintContours` fills it for the `metrics` remark, with `what: 'span'`.
@@ -213,9 +221,9 @@ test('two values of one check are two lines', () => {
 **The change.**
 
 - `Check` gains `master?: string`. It is set, and the name leaves the title, in `metrics.ascender`, `metrics.xheight`, `metrics.descender`, `spacing.tabular`, `kerning.max`, `legibility.xRatio` and `legibility.aperture`.
-- `checks.ts` exports `checkTitle(check, masters)`, which returns the title followed by « (name)» when there is a master.
-- `byWeight` moves to `apps/web/src/lib/review.ts` and receives the masters, not their names. It joins checks with the same id and title, both with a master. The title stays in the comparison because `legibility.xRatio` holds a figure: two figures are two lines today. **The checks it returns have the whole title and no `master`**, so that nothing adds the name twice; `apps/web/src/lib/judge.ts` uses that title for the undo label.
-- In `apps/server/src/tools.ts`, `run_checks` has two branches. **Without a proposal**, each check returned has its title replaced by `checkTitle(check, p.masters)` and keeps `master`; the text and `data` are the same list. **With a proposal**, only the lines of text go through `checkTitle(check, after.masters)`; `data` holds the checks as the engine gives them, title without the name and `master` beside it.
+- `checks.ts` exports `checkTitle(check, masters)`, which returns the title followed by « (name)» when the check has a master and `masters` has that id. In any other case it returns the title alone: it never shows an id and never throws.
+- `byWeight` moves to `apps/web/src/lib/review.ts` and receives the masters, not their names. The move is part of the fix and not a rename: the function is private to a component, a test cannot import it there, and it keeps its name. Make it a commit of its own. It joins checks with the same id and title, both with a master. The title stays in the comparison because `legibility.xRatio` holds a figure: two figures are two lines today. **The checks it returns have the whole title and no `master`**, so that nothing adds the name twice; `apps/web/src/lib/judge.ts` uses that title for the undo label.
+- In `apps/server/src/tools.ts`, `run_checks` has two branches. **Without a proposal**, each check returned has its title replaced by `checkTitle(check, p.masters)` and keeps `master`; the text and `data` are the same list. **With a proposal**, only the lines of text go through `checkTitle`: the checks it settles with `p.masters`, because they speak of the font as it was, and all the others with `after.masters`. `data` holds the checks as the engine gives them, title without the name and `master` beside it.
 
 **Extra tasks.** Haiku: find any other reader of a check's title. Input: `grep -rn "\.title" packages/engine/src apps/server/src apps/web/src`. Output: list of path and line; Opus opens each.
 
@@ -227,11 +235,11 @@ test('two values of one check are two lines', () => {
 
 ## PR 3. A blocked release says why with a code
 
-**Goal.** Designer and agents learn what blocks a release, and which half of the family, from data and not by editing a sentence.
+**Goal.** The HTTP reply says with a code and data what blocks a release and in which half of the family, and no sentence is edited to say it.
 
 **The defect (B003).** When the other half of a family (its upright or its italic) stops a release, `apps/server/src/release.ts` replaces the words «Release bloqueado:» inside the sentence of `releaseProblem`. Any change to that sentence breaks the replacement in silence.
 
-**Scope.** `releaseProblem` and `pairProblem` return a code and data; one function writes the same Spanish sentences; the reply to the browser gains `code` and `data` beside `error`. Not in scope: codes for the other errors (PR 9), and the defect that a failed release deletes the previous files (B010, later).
+**Scope.** `releaseProblem` and `pairProblem` return a code and data; one function writes the same Spanish sentences; the reply to the browser gains `code` and `data` beside `error`. Agents read the same sentence as today: `apps/mcp/src/index.ts` and `apps/server/src/agent.ts` pass on only the message, and PR 9 adds the code there. Not in scope: codes for the other errors (PR 9), and the defect that a failed release deletes the previous files (B010, later).
 
 **Files.** `apps/server/src/release.ts`, `apps/server/src/italic.test.ts`, `lib/rules.ts`, `decisions/server.json`.
 
@@ -414,9 +422,9 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 
 **The defect (B023).** The dashboard shows the server's `error` string as it comes, so people read validator output in English and agents read Spanish.
 
-**Scope.** `HttpError` requires a code; `badRequest` and `notFound` too, so a missing one fails `tsc`. The replies of `apps/server/src/worker.ts` and the errors sent by the browser workers carry one. The words stay. Not in scope: showing sentences by code (PR 26) and turning agents' errors into English (PR 40).
+**Scope.** `HttpError` requires a code; `badRequest` and `notFound` too, so a missing one fails `tsc`. The replies of `apps/server/src/worker.ts` and the errors sent by the browser workers carry one. Agents get it too: `apps/mcp/src/index.ts` and `execute` in `apps/server/src/agent.ts` put it before the message, `[code] message`. The words stay. Not in scope: showing sentences by code (PR 26) and turning agents' errors into English (PR 40).
 
-**Files.** `apps/server/src/errors.ts` and every file that throws, found with `grep -rnE "new HttpError\(|badRequest\(|notFound\(" apps/server/src`; the workers `apps/web/src/lib/*.worker.ts`; `pipeline/fontlab/worker.py`.
+**Files.** `apps/server/src/errors.ts`, `apps/mcp/src/index.ts`, `apps/server/src/agent.ts`, and every file that throws, found with `grep -rnE "new HttpError\(|badRequest\(|notFound\(" apps/server/src`; the workers `apps/web/src/lib/*.worker.ts`; `pipeline/fontlab/worker.py`.
 
 **Depends on.** PR 3, which sets the form of code and data.
 
@@ -424,7 +432,7 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 
 **Acceptance check.** Standard checks. `bun scripts/copy-audit/agent-surface.ts` runs, and the only difference in its output is the codes.
 
-**Risk and way back.** An agent that compares sentences sees the same ones. Revert the commit.
+**Risk and way back.** An agent that compares whole answers sees the code in front. Revert the commit.
 
 ---
 
@@ -451,16 +459,16 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 
 **What the converter does.**
 
-- The decisions are in ICU MessageFormat, with its quotation rule: `'{'` is a brace to be shown. The converter parses them itself, with tests; that parser never reaches the dashboard.
+- The decisions are in ICU MessageFormat, with its quotation rule: `'{'` is a brace to be shown. The converter parses them itself, with tests.
 - English comes from the decisions. **Spanish comes from the inventory: today's words**, so that nothing changes on screen. The final Spanish waits for PR 32 to PR 34.
-- Rows that share an id become one message. When today's sentence is glued from several rows (203 messages, `decisions/README.md`), the converter writes them in order beside the message, and a person joins them.
+- Rows that share an id become one message. When today's sentence is glued from several rows (202 messages, `decisions/README.md`), the converter writes them in order beside the message, and a person joins them.
 - Four formats are the lab's own and not ICU's: a list, a list with each item in quotation marks, a relative time and a file size. The same README defines them.
 - A choice in the middle of a sentence is turned into whole sentences, one per case. If a message would come out with more than twelve, the converter stops and names it: it is split by hand.
 - The 195 texts decided as `remove` are of three kinds, and the `note` of each says which. A piece of a longer sentence goes into that sentence. An id, a key or console output is not a text: it stays in the code and goes to the allowlist. A text people see today and will not see later enters the catalog under its own id with a mark, `retired`, and PR 34 deletes it.
 - The 14 messages of `decisions/settled.md`, "Messages with no row today", come from its table. Each enters the catalog with the pull request that first shows it, and not before, or it counts as unused.
 - Texts only agents read are skipped. They stay in English beside their tool, in `apps/server/src/specs.ts` and its like, which `AGENTS.md` makes their one source. Their `es` column is not used.
 
-**The inventory is frozen from here.** Texts start to leave the code, so `inventory.json` and `decisions/` stay as the record of the audit and are not regenerated or edited again. The extractor stops scanning `packages/copy/src/languages/`. So in this pull request leave out the plain `extract.ts` of the standard checks, which would rewrite them, and run only `--strict`, which writes nothing. It ends with problems, and may list only rows of `Trash.tsx` and the two generated files as out of date; paste the list. CI does not run the extractor. PR 11 replaces the check with the gate.
+**The inventory is frozen from here.** Texts start to leave the code, so `inventory.json` and `decisions/` stay as the record of the audit and are not regenerated or edited again. The extractor stops scanning `packages/copy/src/languages/`. So here leave out the plain `extract.ts`, which would rewrite them, and run only `--strict`, which writes nothing. It ends with problems, and may list only rows of `Trash.tsx` and the two generated files as out of date; paste the list. CI does not run the extractor. PR 11 replaces the check with the gate.
 
 **Depends on.** PR 1 to PR 9.
 
@@ -533,12 +541,12 @@ The detail of each is in the file `plan.md` of `docs/copy-audit`, below the line
 
 | Part | Pull requests | Depends on |
 | --- | --- | --- |
-| **3. Texts move to the catalog, and the Spanish stays.** One recipe; a walk must show the same texts before and after | Dashboard: **PR 13** window, **PR 14** palette, dialogs and saving, **PR 15** parameters, **PR 16** glyph editor, **PR 17** glyph grid and spacing, **PR 18** variations and breeding, **PR 19** Tester, **PR 20** review and release, **PR 21** agents and proposals, **PR 22** lettering. **PR 23**, **PR 24** engine. **PR 25** lettering package. **PR 26** server and pipeline. **PR 27** starting points | PR 11 |
-| **4. English and the language setting** | **PR 28** English catalog; numbers, dates and lists by language. **PR 29** what the lab writes into projects and files is English. **PR 30** language setting, tested and not yet offered. **PR 31** layouts for longer text and both reading directions | Part 3; PR 29 also PR 4 and PR 8 |
-| **5. The final Spanish words.** The findability test is the bar | **PR 32** to **PR 34**, by area | Part 4 |
-| **6. Controls that move** | **PR 35** spacing and kerning, **PR 36** font info, **PR 37** parameter groups, **PR 38** proposals. **PR 39** English is offered | Part 5; PR 37 also PR 6 |
-| **7. What agents receive** | **PR 40** tools and errors, **PR 41** MCP server and lettering tools | PR 39 |
-| **8. The English codebase** | **PR 42** identifiers, **PR 43** file names, **PR 44** tests and documents; the work closes | Part 7 |
+| **3. Texts move to the catalog; the Spanish stays** | **PR 13** to **PR 22** dashboard, by area. **PR 23**, **PR 24** engine. **PR 25** lettering package. **PR 26** server and pipeline. **PR 27** starting points | PR 11 |
+| **4. English and the language setting** | **PR 28** English catalog, numbers, dates. **PR 29** what the lab writes into projects and files. **PR 30** language setting, not yet offered. **PR 31** layouts | Part 3 |
+| **5. The final Spanish words** | **PR 32** to **PR 34**, by area | Part 4 |
+| **6. Controls that move** | **PR 35** to **PR 38**, by group. **PR 39** English is offered | Part 5 |
+| **7. What agents receive** | **PR 40**, **PR 41** | PR 39 |
+| **8. The English codebase** | **PR 42** to **PR 44** | Part 7 |
 
 **L1 to L13** are the defects that are not about translation. They can start at any time, and **L1 to L3 can lose the designer's work, so they go first if there is someone free**: L1, a lettering piece is as safe as a typeface; L2, a failed release leaves the previous files; L3, the trash restores what was thrown away.
 
@@ -548,18 +556,18 @@ Some gates of #35 and of "Done means" cannot be met at the start; the second col
 
 | Gate | Applies |
 | --- | --- |
-| The description says how it meets each point of "Done means", with evidence, or says plainly which it does not meet | always |
-| `scripts/identity.ts` gives the same result: this work never alters a drawn letter | PR 1 to PR 28, whole files equal. PR 29, with the description left out by the option it adds. After it, whole files equal again, since both sides have the English description |
+| The description answers each point of "Done means", with evidence | always |
+| `scripts/identity.ts` gives the same result: this work never alters a drawn letter | whole files equal, except in PR 29, which leaves the description out |
 | Projects saved before the change open, save, undo and export | always, in the browser check, with a copy of the samples of `main` |
 | The screens touched are used in a real browser, keyboard included, and the screenshots are looked at | always, in Spanish |
 | The same in English | from PR 30. Before it, English is not on any screen |
 | A full walk, every screen and state | PR 13 to PR 28 in Spanish, for their area; every state in both languages at PR 30 and PR 39 |
 | A reviewer who did not write it tried to break it, and every finding is fixed or answered | always |
 | Renames are apart from behaviour | always |
-| The extractor ends `--strict` without problems | PR 1 to PR 9. PR 10 says what it may list. From PR 11, its mode `--gate` |
-| First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with 0.3 kB allowed. A "worse" is measured twice | from PR 12. PR 6 to PR 10 are compared with `main` |
+| The extractor ends `--strict` without problems | PR 1 to PR 9. From PR 11, `--gate` |
+| First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with 0.3 kB allowed. Measure a "worse" twice | from PR 12. PR 6 to PR 10 are compared with `main` |
 | CI is green on ubuntu and windows. macOS is checked after merging | always |
-| No Spanish outside the Spanish catalog, sample texts, brand names and `README.es.md` | what is new, always: no new Spanish text, comment or name. The whole repository, at PR 44 |
+| No Spanish outside the Spanish catalog, sample texts, brand names and `README.es.md` | new names and comments, always. The whole repository, at PR 44 |
 | No personal data and no local path: the repository is public | always |
 | Merged only with permission | always |
 
@@ -569,9 +577,9 @@ None blocks the start. The recommendation applies unless the owner writes the se
 
 | | Question | Recommendation | To overrule, write |
 | --- | --- | --- | --- |
-| 1 | How much may the first visit grow? (PR 11) | 0.3 kB for the mechanism. Zero is not possible with correct plurals | "I accept 1 % now and 2 % with all sentences", for numbered ids; or "I accept 6 % and 10 %, no plugin", to drop PR 12 |
+| 1 | How much may the first visit grow? (PR 11) | 0.3 kB for the mechanism. Zero is impossible with correct plurals | "I accept 1 % now and 2 % later", for numbered ids; or "I accept 6 % and 10 %, no plugin", to drop PR 12 |
 | 2 | What does an existing installation show? (PR 39) | Spanish, and one notice | "Follow the browser for everyone" |
-| 3 | In what language are the starting brief and the default caption? (PR 29) | English. The audit's translator objects that they are the designer's own text (`review/ties.md`, 12) | "These two texts are the designer's own" |
+| 3 | In what language are the starting brief and the default caption? (PR 29) | English. Against it: they are the designer's own text (`review/ties.md`, 12) | "These two texts are the designer's own" |
 | 4 | Is the panel called «Parámetros» or «ADN»? (PR 32) | «Parámetros», with «el ADN de tu tipografía» as subtitle | "I want the panel to have a character of its own" |
 | 5 | «Lettering» or «Rotulación»? (PR 33) | «Lettering», with «rotulación: logotipos y títulos» as subtitle | "The Spanish interface speaks Spanish" |
 | 6 | The joins knob runs backwards (PR 34) | Name it «Grosor en las uniones» / "Join thickness"; numbers stay | "Invert the control": a pull request of its own, with a tested migration |
@@ -660,7 +668,7 @@ English is finished and tested in this part, and shown to the designer only at t
 
 **Goal.** Every message exists in English, and figures, dates and lists follow the language.
 
-**Scope.** The English of every area is read by a person for the first time inside the product. Dates and hours (B050), figures, percentages and lists (B051) and relative times (B053) go through `packages/copy/src/format.ts`. In Spanish this changes some figures: the same limit reads 1,35 in one place and 1.35 in another today, and will read 1,35. Figures inside files, seeds, ids, versions and what agents read stay plain. `<html lang>` follows the language. Not in scope: `languages` of a new typeface (B052, later).
+**Scope.** The English of every area is read by a person for the first time inside the product. Dates and hours (B050), figures, percentages and lists (B051), relative times (B053) and the marks of keyboard shortcuts, which read CtrlZ outside a Mac (B075), go through `packages/copy/src/format.ts`. In Spanish this changes some figures: the same limit reads 1,35 in one place and 1.35 in another today, and will read 1,35. Figures inside files, seeds, ids, versions and what agents read stay plain. `<html lang>` follows the language. Not in scope: `languages` of a new typeface (B052, later).
 
 **Files.** `packages/copy/src/languages/en/`; the places found with `grep -rnE "toLocale|toFixed" apps/web/src packages`; `apps/web/index.html`.
 
@@ -676,7 +684,7 @@ English is finished and tested in this part, and shown to the designer only at t
 
 **Goal.** A new typeface, its history and its files are in English, whatever the interface language, and earlier ones stay as they are.
 
-**Scope.** Description (Quebrada's says 12° and the typeface starts at 13°, B072) and starting brief in `packages/lettering/src/starts.ts` and `packages/engine/src/styles/`, the default caption of a piece, `message` of new history entries and titles of proposals made by the lab (both keep their note), the specimen page and the release notes. Not in scope: starting text in a sample language, brand names, and anything a person typed.
+**Scope.** Description (Quebrada's gives an angle that is not the typeface's; the final wording gives none, B072) and starting brief in `packages/lettering/src/starts.ts` and `packages/engine/src/styles/`, the default caption of a piece, `message` of new history entries and titles of proposals made by the lab (both keep their note), the specimen page and the release notes. Not in scope: starting text in a sample language, brand names, and anything a person typed.
 
 **Files.** Those, `packages/engine/src/project.ts`, `apps/server/src/release.ts`, `apps/server/src/store.ts`, `packages/lettering/src/liquid/style.ts`, `scripts/identity.ts`.
 
@@ -729,17 +737,17 @@ English is finished and tested in this part, and shown to the designer only at t
 
 # Part 5. The final Spanish words
 
-The final Spanish of `docs/copy-audit/decisions/` replaces today's. Because of Part 3 this is a change of data: the converter writes it. Of 543 items of the interface, 305 change name (`docs/copy-audit/names.md`).
+The final Spanish of `docs/copy-audit/decisions/` replaces today's. Because of Part 3 this is a change of data: the converter writes it. Of 543 items of the interface, 306 change name (`docs/copy-audit/names.md`).
 
 **Findability is the bar.** The audit gave agents a tree of labels and 35 tasks. They read labels only: this is a stress test, not research with users (`docs/copy-audit/findability/README.md`).
 
 | Labels (`docs/copy-audit/findability/results.md`) | First choice right | Went to the most direct control |
 | --- | --- | --- |
 | Today's Spanish | 87 % | 64 % |
-| Final Spanish | 90 % | 76 % |
-| Final English | 95 % | 77 % |
+| Final Spanish | 91 % | 77 % |
+| Final English | 95 % | 86 % |
 
-The finished interface may not fall below the last two rows. Two tasks got worse with the final Spanish and need watching: bringing A and V closer (t03), and thinning only the thin strokes (t12). Both fell from three right answers of three to two, which can be chance.
+The finished interface may not fall below the last two rows. Two tasks got worse with the final Spanish and need watching: bringing A and V closer (t03), from three right answers of three to two; and rejecting the lab's g to draw it by hand (t26), from one to none. A difference of one answer can be chance.
 
 Each of these pull requests repeats the test with the labels as they stand: write the map, `bun scripts/copy-audit/findability.ts --build --map <map.json> --as actual-es`, let the agents answer, and score with `bun scripts/copy-audit/findability.ts <answers folder>`. Until PR 38 the controls that move are still in their old place, so the figure is reported and not required; no other task may get worse without a reason.
 
@@ -824,7 +832,7 @@ An agent reads tool names, descriptions, prompts, results and errors. `docs/copy
 ## PR 40. The lab's tools and errors speak English to agents
 
 **Goal.** An agent reads one language, and every error tells it how to fix the call.
-**Scope.** The server says notes and errors with the English catalog. The texts only agents read, in the table of Part 3, get their final wording from the `en` column. The agent inside the lab still answers in the language of the person. Not in scope: what a tool accepts or refuses (B054 to B057, L12).
+**Scope.** The server says notes and errors with the English catalog. The texts only agents read, in the table of Part 3, get their final wording from the `en` column, and the parameters that have no description get one (B074). The agent inside the lab still answers in the language of the person. Not in scope: what a tool accepts or refuses (B054 to B057, L12).
 **Files.** `apps/server/src/specs.ts`, `apps/server/src/tools.ts`, `apps/server/src/draw.ts`, `apps/server/src/agent.ts`, `apps/server/src/render.ts`, `apps/server/src/app.ts`, `apps/server/src/release.ts`. The server tests that assert Spanish.
 **Depends on.** PR 26, PR 28, PR 39: until PR 26 the dashboard shows these same strings to people.
 **Tasks.** Script: the final wordings into the code, by key. Sonnet: joins and tests. Haiku: `bun scripts/copy-audit/agent-surface.ts`. Opus: plays an agent that knows only the descriptions, makes one proposal of each kind and provokes each error through the MCP server.
@@ -876,9 +884,9 @@ They come from `docs/copy-audit/behaviour-findings.md`, which has the evidence a
 | **L10** | What is missing in the place of the task: the rest of the review's links, automatic spacing, deleting and renaming a piece, free names | B038, B039, B041, B045 |
 | **L11** | A brief in any language, and a new typeface's languages from the interface | B048, B052 |
 | **L12** | Tools refuse wrong input and say how to fix it | B054, B055, B056, B057 |
-| **L13** | Counts, duplicates and small inconsistencies | B058, B060, B061, B062, B063, B064, B066 |
+| **L13** | Counts, duplicates and small inconsistencies | B058, B060, B061, B062, B063, B064, B066, B073 |
 
-The others are in the plan above: B001 to B003 in PR 1 to PR 3, B067 in PR 4, B068 in PR 5, B004 to B006 in PR 6 to PR 8; B018 in PR 34, unless the owner prefers to invert the control; B021 in PR 38; B023 in PR 9 and PR 26; B047 in PR 21; B049 in the recipe of Part 3; B050, B051 and B053 in PR 28; B069 in Part 3 and Part 5; B071 in PR 24; B072 in PR 29. B065 was not confirmed and needs nothing.
+The others are in the plan above: B001 to B003 in PR 1 to PR 3, B067 in PR 4, B068 in PR 5, B004 to B006 in PR 6 to PR 8; B018 in PR 34, unless the owner prefers to invert the control; B021 in PR 38; B023 in PR 9 and PR 26; B047 in PR 21; B049 in the recipe of Part 3; B050, B051, B053 and B075 in PR 28; B074 in PR 40; B069 in Part 3 and Part 5; B071 in PR 24; B072 in PR 29. B065 was not confirmed and needs nothing.
 
 ---
 
