@@ -77,17 +77,16 @@ test('a save waits for a list that is being made good, so its line is not lost',
 })
 
 test('a list that cannot be opened just now is done without, and not written over', async () => {
-  const p = await store.create('Ocupada', 'ocupada'), index = join(root, 'ocupada', 'history', 'index.jsonl'), was = Bun.file
+  const p = await store.create('Ocupada', 'ocupada'), index = join(root, 'ocupada', 'history', 'index.jsonl')
   await store.save(p, who)
-  const text = await was(index).text(), { ino } = await stat(index)
-  Bun.file = ((path: string) => Object.assign(was(path), path === index && { text: async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }) } })) as never
-  try {
-    expect((await store.history('ocupada')).map((e) => e.rev)).toEqual([1, 0])
-  } finally {
-    Bun.file = was
-  }
+  const text = await Bun.file(index).text(), { ino } = await stat(index)
+  let held = 0
+  disk.read = async (path) => { if (path !== index) return real.read(path); held++; throw Object.assign(new Error('held'), { code: 'EBUSY' }) }
+  expect((await store.history('ocupada')).map((e) => e.rev)).toEqual([1, 0])
+  Object.assign(disk, real)
+  expect(held).toBeGreaterThan(0)
   // written over, it would be another file
-  expect([await was(index).text(), (await stat(index)).ino]).toEqual([text, ino])
+  expect([await Bun.file(index).text(), (await stat(index)).ino]).toEqual([text, ino])
 })
 
 test('a project that comes back under another id waits for the disk once a folder, not once a save', async () => {
