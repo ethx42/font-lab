@@ -62,3 +62,30 @@ test('it is said to be offline only when nothing was sent', async () => {
   expect(await send('/work')).toEqual({ state: 'lost', known: false, gone: true })
   expect(await send('/work')).toEqual({ state: 'offline' })
 })
+test('one health check that hangs does not make a live lab silent: it is left, and the lab is asked again', async () => {
+  let asked = 0
+  const s = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: (req) => (!req.url.endsWith('/health') ? after(1500) : ++asked === 1 ? new Promise<Response>(() => {}) : Response.json({})) })
+  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50, silence: 600, check: 150 })('/work')
+  s.stop(true)
+  expect([r.state, asked > 1]).toEqual(['answered', true])
+})
+test('a health check has 30 s, not the whole of the silence', async () => {
+  const limits = spyOn(AbortSignal, 'timeout')
+  try {
+    const s = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => (req.url.endsWith('/health') ? Response.json({}) : after(200)) })
+    await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50 })('/work')
+    s.stop(true)
+    expect(limits.mock.calls[0]).toEqual([30_000])
+  } finally {
+    limits.mockRestore()
+  }
+})
+test('nothing is told of a call once it has its answer', async () => {
+  let beats = 0
+  const s = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => after(100) })
+  await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 20 })('/work', {}, { onBeat: () => beats++ })
+  const told = beats
+  await Bun.sleep(150)
+  s.stop(true)
+  expect([told > 0, beats]).toEqual([true, told])
+})

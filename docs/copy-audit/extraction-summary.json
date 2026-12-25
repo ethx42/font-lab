@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27453,
+    "literals": 27486,
     "text": 3595,
     "rows": 3554,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7787,
+      "test-file": 7820,
       "type-position": 947,
       "url/path": 187
     }
@@ -2001,7 +2001,7 @@
       }
     },
     "mcp": {
-      "literals": 629,
+      "literals": 662,
       "text": 48,
       "rows": 48,
       "skipped": {
@@ -2016,17 +2016,17 @@
         "no-letters": 27,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 472,
+        "test-file": 505,
         "type-position": 3,
         "url/path": 12
       },
       "files": {
         "apps/mcp/src/hints.test.ts": {
-          "literals": 28,
+          "literals": 29,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 28
+            "test-file": 29
           }
         },
         "apps/mcp/src/index.test.ts": {
@@ -2056,11 +2056,11 @@
           }
         },
         "apps/mcp/src/lab.test.ts": {
-          "literals": 39,
+          "literals": 55,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 39
+            "test-file": 55
           }
         },
         "apps/mcp/src/lab.ts": {
@@ -2079,11 +2079,11 @@
           }
         },
         "apps/mcp/src/lettering-proposals.test.ts": {
-          "literals": 93,
+          "literals": 102,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 93
+            "test-file": 102
           }
         },
         "apps/mcp/src/mcp.fixture.ts": {
@@ -2103,11 +2103,11 @@
           }
         },
         "apps/mcp/src/resend.test.ts": {
-          "literals": 14,
+          "literals": 21,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 14
+            "test-file": 21
           }
         },
         "apps/mcp/src/waiting.test.ts": {
@@ -4608,7 +4608,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7787,
+      "count": 7820,
       "samples": [
         "bun:test",
         "./mcp.fixture",
