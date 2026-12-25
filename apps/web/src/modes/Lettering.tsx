@@ -98,7 +98,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       if (server !== 'online') {
         if (format !== 'svg') throw new Error('PNG y PDF necesitan el servidor')
         if (isMaterial(comp.finish)) throw new Error('Plata y Cromo se exportan con el servidor')
-        const src = sourceFor(comp, () => {})
+        const src = sourceFor(comp)
         const r = src && renderLocal(comp, src, false)
         if (!r || 'error' in r) throw new Error(r ? r.error : 'Fuente aún no cargada')
         return download(new Blob([r.svg], { type: 'image/svg+xml' }), `${comp.name}.svg`)

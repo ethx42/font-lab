@@ -333,7 +333,7 @@ const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise
     await syncProjects()
     lab.set('marea', marea)
     await syncProjects()
-    await run(lab, async () => { fontsFor(cartel, () => {}); await sleep(1); return fontsFor(cartel, () => {})?.[0] ?? null })
+    await run(lab, async () => { fontsFor(cartel); await sleep(1); return fontsFor(cartel)?.[0] ?? null })
   } finally {
     Object.assign(api, { getProject, listProjects })
     useStore.setState({ project, projects })
@@ -381,7 +381,7 @@ const strokes = async () => {
   for (let seed = 0; seed < 20; seed++) {
     const comp = { ...captioned, seed }
     expect(typeof letteringKind(comp)).not.toBe('string')
-    fontsFor(comp, () => {})
+    fontsFor(comp)
     await sleep(1)
   }
 }
@@ -468,7 +468,7 @@ test('events missed: the list has a newer revision, and the cached one is read a
 }))
 
 test('the full render is keyed by the typefaces of the piece: gone, back and replaced', () => withMarea(async (lab, letters) => {
-  const key = () => lettering.renderKey(cartel, fontsFor(cartel, () => {}))
+  const key = () => lettering.renderKey(cartel, fontsFor(cartel))
   await letters()
   const first = key()
   lab.delete('marea')
@@ -549,24 +549,24 @@ const held = () => {
 
 test('a read forgotten on its way is not kept', () => withMarea(async () => {
   const reads = held()
-  fontsFor(cartel, () => {})
+  fontsFor(cartel)
   forgetFont('marea')
   reads[0].give(marea)
   await sleep(1)
-  expect(fontsFor(cartel, () => {})).toBeNull()
+  expect(fontsFor(cartel)).toBeNull()
   expect(reads.length).toBe(2)
 }))
 
 test('a failure forgotten on its way does not take the place of the read after it', () => withMarea(async () => {
   const reads = held()
-  fontsFor(cartel, () => {})
+  fontsFor(cartel)
   forgetFont('marea')
-  fontsFor(cartel, () => {})
+  fontsFor(cartel)
   reads[0].fail()
   await sleep(1)
   reads[1].give(marea)
   await sleep(1)
-  expect(fontsFor(cartel, () => {})?.[0].project.meta.family).toBe('Marea')
+  expect(fontsFor(cartel)?.[0].project.meta.family).toBe('Marea')
   expect(reads.length).toBe(2)
 }))
 
@@ -618,13 +618,13 @@ test('so does a reconnect with work the server never saw', () => withMarea((_, l
 
 test('a list that arrives while a typeface is on its way does not ask for it again', () => withMarea(async () => {
   const reads = held()
-  fontsFor(cartel, () => {})
+  fontsFor(cartel)
   await syncProjects()
-  fontsFor(cartel, () => {})
+  fontsFor(cartel)
   expect(reads.length).toBe(1)
   reads[0].give(marea)
   await sleep(1)
-  expect(fontsFor(cartel, () => {})?.[0].project.meta.family).toBe('Marea')
+  expect(fontsFor(cartel)?.[0].project.meta.family).toBe('Marea')
 }))
 
 test('a list with no dates drops no copy', () => withMarea(async (lab, letters) => {
