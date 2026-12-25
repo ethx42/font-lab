@@ -31,13 +31,27 @@ const baseOf = async (ctx: Ctx, name: string, patch: CompositionPatch) => {
   return checkComposition({ schemaVersion: 1, name, text: patch.text })
 }
 
-/** Like project tools: proposal for the designer unless auto mode. The preview travels with the result. */
-const commit = async (ctx: Ctx, next: Composition, title: string, rationale: string): Promise<ToolResult> => {
+/**
+ * Like project tools: proposal for the designer unless auto mode. The preview travels with the result.
+ * `next` is `change` made on the piece as it was read. Drawing it takes a while, so auto mode makes the change again inside the
+ * piece's lock, on the piece as it is by then: what was saved meanwhile stays.
+ */
+const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) => Composition, title: string, rationale: string): Promise<ToolResult> => {
   const L = letteringOf(ctx.lab)
-  const images = [await preview(ctx.lab, next)]
+  let images = [await preview(ctx.lab, next)]
   if (ctx.mode === 'auto') {
-    const saved = await L.update(ctx.projectId, next.name, () => next, { author: ctx.author, message: title })
-    return { text: `Saved "${next.name}" as rev ${saved.rev} (auto mode): ${title}`, data: { rev: saved.rev }, images }
+    const saved = await L.update(ctx.projectId, next.name, (cur) => (cur ? change(cur) : next), { author: ctx.author, message: title })
+    let text = `Saved "${next.name}" as rev ${saved.rev} (auto mode): ${title}`
+    // the piece moved between the read and the write: what was drawn is not what is saved
+    if (saved.rev !== (next.rev ?? 0) + 1) {
+      try {
+        images = [await preview(ctx.lab, saved)]
+      } catch (e) {
+        images = []
+        text += `\nThe piece is saved, but its preview could not be drawn: ${e instanceof Error ? e.message : e}`
+      }
+    }
+    return { text, data: { rev: saved.rev }, images }
   }
   const p = await L.propose(ctx.projectId, { author: ctx.author, title, rationale, composition: next })
   return { text: `Lettering proposal ${p.id} created ("${title}"); it is saved only when the designer accepts it. Preview attached.`, data: { proposalId: p.id }, images }
@@ -55,17 +69,22 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
   },
 
   compose_lettering: async (ctx, { name, patch, title, rationale }) => {
-    const next = merge(await baseOf(ctx, name, patch), patch)
-    return commit(ctx, next, title ?? `Compose "${next.text}"`, rationale)
+    const change = (cur: Composition) => merge(cur, patch)
+    const next = change(await baseOf(ctx, name, patch))
+    return commit(ctx, next, change, title ?? `Compose "${next.text}"`, rationale)
   },
 
   reroll_letter: async (ctx, { name, index, seed, override, title, rationale }) => {
     const cur = await letteringOf(ctx.lab).get(ctx.projectId, name)
-    if (index >= [...cur.text].length) throw badRequest(`index ${index} is past the end of "${cur.text}"`)
-    const letters = Array.from({ length: Math.max(cur.letters.length, index + 1) }, (_, i) => cur.letters[i] ?? null)
-    const prev = letters[index] ?? {}
-    letters[index] = { ...prev, ...override, seed: seed ?? hash(cur.seed, index, prev.seed ?? 0, 'reroll') % 2 ** 31 }
-    return commit(ctx, merge(cur, { letters }), title ?? `Reroll letter ${index} ("${[...cur.text][index]}")`, rationale)
+    const change = (piece: Composition) => {
+      if (index >= [...piece.text].length) throw badRequest(`index ${index} is past the end of "${piece.text}"`)
+      const letters = Array.from({ length: Math.max(piece.letters.length, index + 1) }, (_, i) => piece.letters[i] ?? null)
+      const prev = letters[index] ?? {}
+      letters[index] = { ...prev, ...override, seed: seed ?? hash(piece.seed, index, prev.seed ?? 0, 'reroll') % 2 ** 31 }
+      return merge(piece, { letters })
+    }
+    const next = change(cur)
+    return commit(ctx, next, change, title ?? `Reroll letter ${index} ("${[...cur.text][index]}")`, rationale)
   },
 
   render_lettering: async ({ lab, projectId }, { name, proposalId, patch, width }) => {
