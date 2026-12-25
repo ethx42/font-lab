@@ -42,7 +42,7 @@ test('an answer lost on the way is asked for again: one proposal, and the answer
 test('when every answer is lost, the same call made again is still not done twice, as the agent was told', async () => {
   const before = await proposals()
   gate.fault = 'cut'
-  expect((await mcp.call('set_brief', brief('lost'))).text).toMatch(/may have been done.*Call it again with the same arguments: the lab knows this call and does not do it twice\.$/)
+  expect((await mcp.call('set_brief', brief('lost'))).text).toMatch(/may have been done all the same\. Look with list_proposals before anything else: if it is there, do not repeat it\. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice\.$/)
   // one that builds may be done anew, so that is not said of it
   expect((await mcp.call('export_lettering', { name: 'none' })).text).toMatch(/Its files may be half made: call it again to have them whole\.$/)
   gate.fault = 'none'
@@ -54,7 +54,7 @@ describe('a call that the client stopped waiting for, made again', () => {
   test('gets its answer, with a word that it is of before; the one after is new', async () => {
     const before = await proposals()
     await giveUp(mcp, 'set_brief', brief('b'))
-    expect((await mcp.call('set_brief', brief('b'))).text).toMatch(/^This answers the same call from 1 min ago, whose answer did not reach you\. The project may have changed since: call it again if you want it done anew\.\nProposal demo~/)
+    expect((await mcp.call('set_brief', brief('b'))).text).toMatch(/^This answers the same call from less than a minute ago, whose answer did not reach you\. The project may have changed since: call it again if you want it done anew\.\nProposal demo~/)
     expect(await proposals()).toBe(before + 1)
     expect((await mcp.call('set_brief', brief('b'))).text).toMatch(/^Proposal demo~/)
     expect(await proposals()).toBe(before + 2)
@@ -169,3 +169,120 @@ test('a lab that is not there any more is said to be off', async () => {
   expect((await asked).text).toMatch(/Its files may be half made: call it again to have them whole\. The lab is not running now: ask the designer to start it first\.$/)
   await own.stop()
 }, 60_000)
+
+test('nothing an agent is told beforehand, or after, has it repeat a change before it has looked', async () => {
+  expect(mcp.instructions).toContain('it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects); only if it is not there, make the same call again with the same arguments.\n')
+  gate.fault = 'cut'
+  const { text } = await mcp.call('set_brief', brief('looked'))
+  expect(text.indexOf('Look with')).toBeGreaterThan(-1)
+  expect(text.indexOf('Look with')).toBeLessThan(text.indexOf('call it again'))
+}, 30_000)
+
+// the two ways a key does not reach: what is told beforehand is what keeps the work from being done twice
+test('a client that stops waiting without saying so, or a harness that starts this server again, gets an ordinary second answer', async () => {
+  let before = await proposals()
+  gate.delay = 1500
+  void mcp.call('set_brief', brief('silent'))
+  while ((await proposals()) === before) await Bun.sleep(50)
+  gate.delay = 0
+  expect((await mcp.call('set_brief', brief('silent'))).text).toMatch(/^Proposal demo~/)
+  expect(await proposals()).toBe(before + 2)
+  before = await proposals()
+  const first = await startMcp(gate.url)
+  await giveUp(first, 'set_brief', brief('restarted'), async () => (await proposals()) > before)
+  await first.stop()
+  const next = await startMcp(gate.url)
+  expect(next.instructions).toContain('For a change, look first')
+  expect((await next.call('set_brief', brief('restarted'))).text).toMatch(/^Proposal demo~/)
+  expect(await proposals()).toBe(before + 2)
+  await next.stop()
+}, 60_000)
+
+test('two equal calls, both given up, are both remembered: made again, neither is done a third time', async () => {
+  const before = await proposals()
+  gate.delay = 1500
+  void mcp.call('set_brief', brief('twice'))
+  const one = mcp.lastId()
+  void mcp.call('set_brief', brief('twice'))
+  const two = mcp.lastId()
+  await Bun.sleep(400)
+  while ((await proposals()) < before + 2) await Bun.sleep(50)
+  for (const requestId of [one, two]) mcp.send({ method: 'notifications/cancelled', params: { requestId, reason: 'timeout' } })
+  gate.delay = 0
+  for (let i = 0; i < 2; i++) expect((await mcp.call('set_brief', brief('twice'))).text).toMatch(/^This answers the same call/)
+  expect(await proposals()).toBe(before + 2)
+  expect((await mcp.call('set_brief', brief('twice'))).text).toMatch(/^Proposal demo~/)
+  expect(await proposals()).toBe(before + 3)
+}, 60_000)
+
+test('a lab from before the keys that takes the place while a change is asked for is not sent it again', async () => {
+  await mcp.call('get_project')
+  const before = await proposals()
+  Object.assign(gate, { fault: 'cut', sent: 0 })
+  const asked = mcp.call('set_brief', brief('older'))
+  while (!gate.sent) await Bun.sleep(5)
+  gate.old = true
+  const { text } = await asked
+  expect(await proposals()).toBe(before + 1)
+  expect(text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again/)
+  expect(text).not.toContain('does not do it twice')
+}, 30_000)
+
+test('a lab that started again between two calls is sent the second like any other', async () => {
+  await mcp.call('get_project')
+  await lab.stop()
+  lab = await startLab({ root: lab.root, port: lab.port })
+  expect(await mcp.call('set_brief', brief('after'))).toMatchObject({ isError: false, text: expect.stringMatching(/^Proposal demo~/) })
+}, 30_000)
+
+test('a change to a lab that is not there any more is not said to be known to it', async () => {
+  const door = startGate(lab.url), own = await startMcp(door.url)
+  await own.call('get_project')
+  Object.assign(door, { fault: 'cut', sent: 0 })
+  const asked = own.call('set_brief', brief('off'))
+  while (!door.sent) await Bun.sleep(5)
+  door.stop()
+  const { text } = await asked
+  expect(text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. The lab is not running now/)
+  expect(text).not.toContain('the lab knows this call')
+  await own.stop()
+}, 60_000)
+
+test('a project whose answer was owed says so, as a change does', async () => {
+  await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' }, async () => (await lab.store.list()).some((p) => p.id === 'tarde'))
+  expect((await mcp.call('create_project', { family: 'Tarde', start: 'neutra' })).text).toMatch(/^This answers the same call .*\nCreated and active: tarde /)
+  await mcp.call('use_project', { project: 'demo' })
+}, 30_000)
+
+/** A lab that does a change once, and then says of its key what a lab that no longer has the answer, or the key, says. */
+const forgetful = async (refusal: object, check: (again: Awaited<ReturnType<Mcp['call']>>) => void) => {
+  const keys = new Set<string>(), headers = { 'X-Lab-Run': 'one' }
+  const fake = Bun.serve({
+    port: 0, hostname: '127.0.0.1', idleTimeout: 0,
+    fetch: async (req) => {
+      if (!req.url.includes('/api/tools/')) return Response.json({ ok: true }, { headers })
+      const key = req.headers.get('idempotency-key')!
+      if (keys.has(key)) return Response.json(refusal, { status: 409, headers })
+      keys.add(key)
+      await Bun.sleep(700)
+      return Response.json({ text: 'Proposal demo~x', data: {} }, { headers })
+    },
+  })
+  const own = await startMcp(`http://127.0.0.1:${fake.port}`)
+  try {
+    void own.call('set_brief', brief('kept'))
+    await Bun.sleep(300)
+    own.send({ method: 'notifications/cancelled', params: { requestId: own.lastId(), reason: 'timeout' } })
+    await Bun.sleep(800)
+    check(await own.call('set_brief', brief('kept')))
+    // no new key: the work is not asked for again
+    expect(keys.size).toBe(1)
+  } finally {
+    await own.stop()
+    fake.stop(true)
+  }
+}
+test('a call whose answer the lab no longer keeps is not made again under a new key', () =>
+  forgetful({ error: 'This was already done, and its answer is no longer kept.', done: true }, (again) => expect(again).toMatchObject({ isError: true, text: '[project demo] This was already done, and its answer is no longer kept.' })), 30_000)
+test('a call whose key the lab may have forgotten is not made again: the agent is told to look', () =>
+  forgetful({ error: 'forgotten', forgotten: true }, (again) => expect(again).toMatchObject({ isError: true, text: expect.stringMatching(/may have been made all the same\. Look with list_proposals before you call it again/) })), 30_000)

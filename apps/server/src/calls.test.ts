@@ -81,3 +81,36 @@ test('it holds for every route: one that limits the size of its body too', async
   expect(saved.status).toBe(200)
   expect(await put()).toEqual({ ...saved, before: '1' })
 })
+test('the query is part of what a key stands for', async () => {
+  const input = { projectId: 'demo', input: {} }
+  expect((await send('/api/tools/list_history?a=1', input, key('q'))).status).toBe(200)
+  expect((await send('/api/tools/list_history?a=2', input, key('q'))).status).toBe(422)
+})
+test('only so many keys are remembered, the oldest forgotten first; after that, one sent again that is not known is refused, not done', async () => {
+  const few = createApp({ ...lab, calls: (await import('./calls')).createCalls({ most: 3 }) }), { run } = await create('', {}, few)
+  const before = await count(), again = (k: string) => create(`Siete ${k}`, key(k, run!), few), first = (k: string) => create(`Siete ${k}`, key(k), few)
+  for (const k of ['h1', 'h2', 'h3']) expect((await first(k)).status).toBe(201)
+  // at the limit nothing is forgotten: all are given back, and one that never arrived is done
+  for (const k of ['h1', 'h2', 'h3']) expect((await again(k)).before).toBe('1')
+  expect(await count()).toBe(before + 3)
+  // one more: the first is forgotten
+  expect((await first('h4')).status).toBe(201)
+  for (const k of ['h2', 'h3', 'h4']) expect((await again(k)).before).toBe('1')
+  for (const k of ['h1', 'never-arrived']) {
+    const r = await again(k)
+    expect([r.status, JSON.parse(r.text).forgotten]).toEqual([409, true])
+  }
+  expect(await count()).toBe(before + 4)
+  // one sent for the first time is like any other
+  expect((await first('h5')).status).toBe(201)
+})
+test('an answer given again has the headers of the first', async () => {
+  const headers = { 'Content-Type': 'application/json', ...key('render') }, body = JSON.stringify({ composition: newComposition('nasqa', 'ns') })
+  const render = async () => {
+    const r = await app.request('/api/projects/demo/lettering/render', { method: 'POST', headers, body })
+    return { status: r.status, bytes: Bun.hash(await r.arrayBuffer()), ...Object.fromEntries(['content-type', 'cache-control', 'content-security-policy', 'x-content-type-options', 'x-render-ms', 'x-render-points'].map((h) => [h, r.headers.get(h)])) }
+  }
+  const one = await render()
+  expect(one).toMatchObject({ status: 200, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' })
+  expect(await render()).toEqual(one)
+})
