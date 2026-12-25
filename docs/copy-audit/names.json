@@ -2,14 +2,14 @@
  "status": "final",
  "counts": {
   "items": 543,
-  "renamed": 305,
+  "renamed": 306,
   "moved": 44,
   "renamedAndMoved": 28,
-  "kept": 218,
+  "kept": 217,
   "merged": 2,
   "removed": 2,
   "new": 12,
-  "otherNames": 16
+  "otherNames": 21
  },
  "terms": [
   {
@@ -250,15 +250,15 @@
    "forbidden": {
     "en": [
      "\"glyph\" for what is typed",
-     "\"sign\" for whatever is not a letter"
+     "\"sign\" as the catch-all for the characters that are neither letters nor figures"
     ],
     "es": [
      "caracter",
      "tipo",
-     "«signo» para lo que no es letra"
+     "«signo» para el conjunto de lo que no es letra ni cifra"
     ]
    },
-   "note": "“character” is not a personality. Plural: caracteres, without accent."
+   "note": "“character” is not a personality. Plural: caracteres, without accent. Instead of sign / «signo», say punctuation / «puntuación», symbols / «símbolos», figures / «cifras», or characters / «caracteres» for all of them. The sign of a number (+, −) is a sign."
   },
   {
    "id": "alternate",
@@ -991,6 +991,27 @@
     ]
    },
    "note": "«avance» alone is also progress: short form only next to a number."
+  },
+  {
+   "id": "vertical-metrics",
+   "en": "Vertical metrics",
+   "es": "Métricas verticales",
+   "replaces": {
+    "es": [
+     "medidas verticales"
+    ],
+    "en": []
+   },
+   "forbidden": {
+    "en": [
+     "\"Metrics\" alone"
+    ],
+    "es": [
+     "medidas verticales",
+     "«métricas» a secas"
+    ]
+   },
+   "note": "Ascender, descender and line gap of the file, the same in the whole family. «Métricas» alone stays forbidden for proportions and for spacing."
   },
   {
    "id": "sidebearing",
@@ -1853,7 +1874,7 @@
      "«revisión» para las comprobaciones"
     ]
    },
-   "note": "A saved state with a number. Not a check or a review. Never beside the version of the font."
+   "note": "A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión, never Restore / Restaurar, which is for the Trash. The tool restore keeps its name."
   },
   {
    "id": "undo",
@@ -1954,7 +1975,7 @@
      "ajuste"
     ]
    },
-   "note": "Group of values applied in one step. Today «partir de», «puntos de partida» also stand for other terms: replace by meaning."
+   "note": "Group of values applied in one step. Today «partir de», «puntos de partida» also stand for other terms: replace by meaning. The label of the control is the term itself, in both languages: Presets / Valores de partida. A single value a control starts with is the default / «valor por defecto»."
   },
   {
    "id": "blank-typeface",
@@ -2004,17 +2025,17 @@
      "Control",
      "Dial",
      "\"Setting\" for a design parameter",
-     "\"adjustment\" for a family-wide one"
+     "\"adjustment\" for one of the whole typeface"
     ],
     "es": [
      "perilla",
      "potenciómetro",
      "mando",
      "knob",
-     "«ajuste» para toda la familia"
+     "«ajuste» para uno de toda la tipografía"
     ]
    },
-   "note": "Masculine in Spanish: «modificado». Today «perillas», «ajuste» also stand for other terms: replace by meaning."
+   "note": "Masculine in Spanish: «modificado». Today «perillas», «ajuste» also stand for other terms: replace by meaning. What a skin has are settings / «ajustes», never parameters."
   },
   {
    "id": "adjustment",
@@ -2034,14 +2055,14 @@
      "Delta",
      "Override",
      "\"Setting\" for one letter",
-     "\"adjustment\" for a family-wide change"
+     "\"adjustment\" for a change of the whole typeface"
     ],
     "es": [
      "delta",
-     "«ajuste» para un valor de toda la familia, de una piel o de una pieza"
+     "«ajuste» para un valor de toda la tipografía"
     ]
    },
-   "note": "Of one letter. Not settings."
+   "note": "Of one letter. In Spanish a skin has «ajustes» too, always named with it: «ajustes de la piel». A piece has “settings” / «valores»."
   },
   {
    "id": "axis-position",
@@ -2664,7 +2685,49 @@
      "tratamiento"
     ]
    },
-   "note": "Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion."
+   "note": "Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion. It covers / «cubre» the letters; «vestir» is out here too."
+  },
+  {
+   "id": "skin-settings",
+   "en": "Skin settings",
+   "es": "Ajustes de la piel",
+   "replaces": {
+    "es": [
+     "valores de la piel"
+    ],
+    "en": [
+     "knobs of the skin"
+    ]
+   },
+   "forbidden": {
+    "en": [
+     "\"Parameters\" for a skin",
+     "\"Values\" as their name"
+    ],
+    "es": [
+     "«parámetros» de una piel",
+     "«valores» como nombre"
+    ]
+   },
+   "note": "What a skin lets you change, each with its value and its range. The agents’ field is still called knobs."
+  },
+  {
+   "id": "skin-slices",
+   "en": "Slice",
+   "es": "Tajo; Rebanada",
+   "replaces": {
+    "es": [
+     "cortes"
+    ],
+    "en": []
+   },
+   "forbidden": {
+    "en": [],
+    "es": [
+     "«tajo» para el trozo que se desplaza"
+    ]
+   },
+   "note": "Of the skin Slices / Tajos. English has one word; in Spanish «tajo» is the cut and «rebanada» is the piece between two cuts, the one that shifts."
   },
   {
    "id": "library",
@@ -3738,8 +3801,8 @@
    "why": "Over the canvas it changes (P161).",
    "texts": {
     "line": {
-     "en": "For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface.",
-     "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
+     "en": "For one that goes back to a revision: This proposal can’t be previewed: it reverts to revision {revision} and replaces the whole typeface.",
+     "es": "Si vuelve a una revisión: Esta propuesta no tiene vista previa: vuelve a la revisión {revision} y reemplaza toda la tipografía."
     }
    }
   },
@@ -5249,11 +5312,11 @@
    "moved": false,
    "renamed": true,
    "status": "renamed",
-   "why": "Beside the values of the skin; its hint: keeps your settings (ruling 11).",
+   "why": "Beside the settings of the skin; its hint: keeps your settings (ruling 11).",
    "texts": {
     "hint": {
      "en": "keeps your settings",
-     "es": "conserva los valores"
+     "es": "conserva los ajustes"
     }
    }
   },
@@ -5300,7 +5363,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.densidad",
-   "why": "With the other values of the skin Spikes, in view only while it is on."
+   "why": "With the other settings of the skin Spikes, in view only while it is on."
   },
   {
    "item": "group.piel.espinas.largo",
@@ -5323,7 +5386,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.largo",
-   "why": "With the other values of the skin Spikes, in view only while it is on."
+   "why": "With the other settings of the skin Spikes, in view only while it is on."
   },
   {
    "item": "group.piel.espinas.gancho",
@@ -5346,7 +5409,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.gancho",
-   "why": "With the other values of the skin Spikes, in view only while it is on."
+   "why": "With the other settings of the skin Spikes, in view only while it is on."
   },
   {
    "item": "group.piel.espinas.garras",
@@ -5369,7 +5432,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.garras",
-   "why": "With the other values of the skin Spikes, in view only while it is on.",
+   "why": "With the other settings of the skin Spikes, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "How far stroke ends are drawn to a point",
@@ -5398,7 +5461,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.azar",
-   "why": "With the other values of the skin Spikes, in view only while it is on."
+   "why": "With the other settings of the skin Spikes, in view only while it is on."
   },
   {
    "item": "group.piel.cortes.cortes",
@@ -5421,7 +5484,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.cortes",
-   "why": "With the other values of the skin Slices, in view only while it is on."
+   "why": "With the other settings of the skin Slices, in view only while it is on."
   },
   {
    "item": "group.piel.cortes.angulo",
@@ -5444,7 +5507,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.angulo",
-   "why": "With the other values of the skin Slices, in view only while it is on."
+   "why": "With the other settings of the skin Slices, in view only while it is on."
   },
   {
    "item": "group.piel.cortes.hueco",
@@ -5467,7 +5530,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.hueco",
-   "why": "With the other values of the skin Slices, in view only while it is on."
+   "why": "With the other settings of the skin Slices, in view only while it is on."
   },
   {
    "item": "group.piel.cortes.desliz",
@@ -5490,11 +5553,11 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.desliz",
-   "why": "With the other values of the skin Slices, in view only while it is on.",
+   "why": "With the other settings of the skin Slices, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "How far every other slice shifts",
-     "es": "Cuánto se corre un tajo de cada dos"
+     "es": "Cuánto se desplaza una rebanada de cada dos"
     }
    }
   },
@@ -5519,7 +5582,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.azar",
-   "why": "With the other values of the skin Slices, in view only while it is on."
+   "why": "With the other settings of the skin Slices, in view only while it is on."
   },
   {
    "item": "group.piel.facetas.filo",
@@ -5542,7 +5605,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.filo",
-   "why": "With the other values of the skin Facets, in view only while it is on.",
+   "why": "With the other settings of the skin Facets, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "Low = one diamond cut; 0.75 = octagon; high = nearly square",
@@ -5571,7 +5634,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.bisel",
-   "why": "With the other values of the skin Facets, in view only while it is on."
+   "why": "With the other settings of the skin Facets, in view only while it is on."
   },
   {
    "item": "group.piel.facetas.pulso",
@@ -5594,7 +5657,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.pulso",
-   "why": "With the other values of the skin Facets, in view only while it is on.",
+   "why": "With the other settings of the skin Facets, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "0 = exact template; 1 = cut by hand, each different",
@@ -5623,7 +5686,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.anillos",
-   "why": "With the other values of the skin Echo, in view only while it is on."
+   "why": "With the other settings of the skin Echo, in view only while it is on."
   },
   {
    "item": "group.piel.eco.aire",
@@ -5646,7 +5709,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.aire",
-   "why": "With the other values of the skin Echo, in view only while it is on."
+   "why": "With the other settings of the skin Echo, in view only while it is on."
   },
   {
    "item": "group.piel.eco.grosor",
@@ -5669,7 +5732,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.grosor",
-   "why": "With the other values of the skin Echo, in view only while it is on."
+   "why": "With the other settings of the skin Echo, in view only while it is on."
   },
   {
    "item": "group.piel.eco.caida",
@@ -5692,7 +5755,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.caida",
-   "why": "With the other values of the skin Echo, in view only while it is on.",
+   "why": "With the other settings of the skin Echo, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "1 = all alike; lower = each ring thinner",
@@ -5721,7 +5784,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.surco",
-   "why": "With the other values of the skin Echo, in view only while it is on.",
+   "why": "With the other settings of the skin Echo, in view only while it is on.",
    "texts": {
     "hint": {
      "en": "White line inside the stem, as a share of its thickness",
@@ -5750,7 +5813,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.calado",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.piel.hueso.cuernos",
@@ -5773,7 +5836,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.cuernos",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.piel.hueso.agujas",
@@ -5796,7 +5859,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.agujas",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.piel.hueso.gancho",
@@ -5819,7 +5882,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.gancho",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.piel.hueso.barbas",
@@ -5842,7 +5905,7 @@
    "renamed": false,
    "status": "kept",
    "key": "skin.knobs.barbas",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.piel.hueso.azar",
@@ -5865,7 +5928,7 @@
    "renamed": true,
    "status": "renamed",
    "key": "skin.knobs.azar",
-   "why": "With the other values of the skin Bone, in view only while it is on."
+   "why": "With the other settings of the skin Bone, in view only while it is on."
   },
   {
    "item": "group.glyph",
@@ -10458,8 +10521,8 @@
    "why": "Over the piece it changes (P161).",
    "texts": {
     "line": {
-     "en": "For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface.",
-     "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
+     "en": "For one that goes back to a revision: This proposal can’t be previewed: it reverts to revision {revision} and replaces the whole typeface.",
+     "es": "Si vuelve a una revisión: Esta propuesta no tiene vista previa: vuelve a la revisión {revision} y reemplaza toda la tipografía."
     }
    }
   },
@@ -11651,11 +11714,11 @@
    "label": {
     "today": "Partir de: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
     "en": "Presets: Balanced, Thread, Mercury, Sway, Spikes, Melted",
-    "es": "Partir de: Equilibrada, Hilo, Mercurio, Vaivén, Púas, Fundida"
+    "es": "Valores de partida: Equilibrada, Hilo, Mercurio, Vaivén, Púas, Fundida"
    },
    "accessibleName": {
     "en": "Presets",
-    "es": "Partir de"
+    "es": "Valores de partida"
    },
    "place": {
     "today": "Composición › Lettering › Líquida › Partir de: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
@@ -11663,8 +11726,8 @@
     "finalEs": "Lettering › Pieza › Letras líquidas"
    },
    "moved": false,
-   "renamed": false,
-   "status": "kept",
+   "renamed": true,
+   "status": "renamed",
    "why": "First of its group: it sets all the others (P154)."
   },
   {
@@ -14627,7 +14690,7 @@
    "texts": {
     "hint": {
      "en": "keeps your settings",
-     "es": "conserva los valores"
+     "es": "conserva los ajustes"
     }
    }
   },
@@ -15230,11 +15293,11 @@
    "kind": "shortcut",
    "label": {
     "today": "R ⇧R C [ ] ⌫ ←→↑↓",
-    "en": "Shuffle this letter; Shuffle the piece; Breeding; Previous letter; Next letter; Delete adjustments; Move",
+    "en": "Shuffle this letter; Shuffle the piece; Breeding; Previous letter; Next letter; Remove adjustments; Move",
     "es": "Cambiar esta letra al azar; Cambiar la pieza al azar; Criadero; Letra anterior; Letra siguiente; Quitar los ajustes; Mover"
    },
    "accessibleName": {
-    "en": "Shuffle this letter; Shuffle the piece; Breeding; Previous letter; Next letter; Delete adjustments; Move",
+    "en": "Shuffle this letter; Shuffle the piece; Breeding; Previous letter; Next letter; Remove adjustments; Move",
     "es": "Cambiar esta letra al azar; Cambiar la pieza al azar; Criadero; Letra anterior; Letra siguiente; Quitar los ajustes; Mover"
    },
    "place": {
@@ -16701,7 +16764,7 @@
   },
   {
    "id": "quoted-names",
-   "rule": "A letter, a glyph, a family, a piece, a file or a view named inside a sentence goes in quotation marks: “{glyph}” / «{glyph}», “{family}” / «{family}». Alone in its own field, cell or heading of the kind Glyph {glyph}, it has none."
+   "rule": "A letter, a glyph, a family, a piece, a file or a view named inside a sentence goes in quotation marks: “{glyph}” / «{glyph}», “{family}” / «{family}». So does the glyph that opens a line of undo or of the history (“{glyph}”: move points) and an item of a list inside a sentence. No marks when it stands alone in its field or cell, in a heading of the kind Glyph {glyph}, in a readout or in the name of a cell. A control named by its label keeps the capital of the label and takes no marks when the sentence is made for it: Adjustment of {parameter}."
   },
   {
    "id": "accessible-names",
@@ -16725,7 +16788,7 @@
   },
   {
    "id": "numbers",
-   "rule": "Numbers, percentages, dates, times, lists and file sizes go through Intl with the language of the interface: 0.36 / 0,36; 12% / 12 %. Font units are called units / unidades; pixels px, always with their number; coordinates x {x}, y {y}, without grouping. The version of the font (1.000) and a seed are data and are printed as they are."
+   "rule": "Numbers, percentages, dates, times, lists and file sizes go through Intl with the language of the interface: 0.36 / 0,36; 12% / 12 %. Font units are called units / unidades; pixels px, always with their number; coordinates x {x}, y {y}, without grouping. The version of the font (1.000) and a seed are data and are printed as they are. Seconds in a sentence are a plural with the word: {seconds, plural, one {# second} other {# seconds}}."
   },
   {
    "id": "ellipsis",
@@ -16733,7 +16796,23 @@
   },
   {
    "id": "verbs",
-   "rule": "Apply / Aplicar: a variant, a skin, a finish. Accept / Aceptar: only a proposal. Keep it this way / Lo quiero así: a notice. Move to Trash / Mover a la papelera: a typeface. Delete forever / Eliminar para siempre: from the Trash. Remove / Quitar: something from a set. Delete / Borrar: points of a drawing. Clear / Vaciar: a list. Reset to default / Restablecer: only where a default exists. Restore / Restaurar: from the Trash."
+   "rule": "Apply / Aplicar: a variant, a skin, a finish. Accept / Aceptar: only a proposal. Keep it this way / Lo quiero así: a notice. Move to Trash / Mover a la papelera: a typeface. Delete forever / Eliminar para siempre: from the Trash. Remove / Quitar: something from a set. Delete / Borrar: points of a drawing. Clear / Vaciar: a list. Reset to default / Restablecer: only where a default exists. Restore / Restaurar: only a typeface from the Trash. Revert to this revision / Volver a esta revisión: an earlier revision."
+  },
+  {
+   "id": "undo-labels",
+   "rule": "A label of undo and a line of the history name the act with a verb (in Spanish, the infinitive): “{glyph}”: remove the adjustment of {parameter} / «{glyph}»: quitar el ajuste de {parameter}. When only a value changed, they name the thing: Ink / Tinta. The past is for what nobody would undo by that name: Created, Undid, Went back to the snapshot."
+  },
+  {
+   "id": "past-tense",
+   "rule": "Spanish uses the preterite for what just happened (No se guardó nada, Se creó la propuesta) and the perfect only for what holds until now (Tu tipografía no ha cambiado, Todavía no ha cambiado nada)."
+  },
+  {
+   "id": "contractions",
+   "rule": "What a person reads in English says couldn’t and can’t. Text only for agents says could not and cannot."
+  },
+  {
+   "id": "keys",
+   "rule": "The keys come from the formatter, never typed in the message: {mod}, {shift} and {alt} are ⌘ ⇧ ⌥ on a Mac and Ctrl, Shift, Alt elsewhere. Written against another key they are one combination, and the formatter adds the + that the words need: {mod}Z is ⌘Z or Ctrl+Z."
   },
   {
    "id": "loss",
@@ -16757,7 +16836,7 @@
   },
   {
    "id": "agents",
-   "rule": "Text only for agents, and whatever the lab writes into files, briefs and proposals, is in English in every interface language (ruling 12). It uses the English terms of this list."
+   "rule": "Text only for agents, and whatever the lab writes into files, briefs and proposals, is in English in every interface language (ruling 12). It uses the English terms of this list. In the Spanish that waits for that rule to change, the person who designs is «quien diseña»."
   },
   {
    "id": "language-attribute",
@@ -16932,6 +17011,56 @@
     "finalEs": "Errores sobre un parámetro que se llama mix"
    },
    "why": "A key of the data that no control shows, so a person reads what it means and agents get the key."
+  },
+  {
+   "name": "osario.knob.taper",
+   "en": "Needles",
+   "es": "Agujas",
+   "place": {
+    "final": "Parameters › Ornament, in Osario, label of the parameter taper",
+    "finalEs": "Parámetros › Ornamento, en Osario, etiqueta del parámetro taper"
+   },
+   "why": "It draws the needles in which the strokes end: how long they are. The name of the same control in the skin Bone (`parameters.skin.bone.needles.label`); the general label describes something that Osario does not draw (B019)."
+  },
+  {
+   "name": "osario.knob.branch",
+   "en": "Horns",
+   "es": "Cuernos",
+   "place": {
+    "final": "Parameters › Ornament, in Osario, label of the parameter branch",
+    "finalEs": "Parámetros › Ornamento, en Osario, etiqueta del parámetro branch"
+   },
+   "why": "How many horns grow from the sides of the bone, and how big they are. The name of the same control in the skin Bone (`parameters.skin.bone.horns.label`); the general label describes something that Osario does not draw (B019)."
+  },
+  {
+   "name": "osario.knob.web",
+   "en": "Hollowness",
+   "es": "Calado",
+   "place": {
+    "final": "Parameters › Ornament, in Osario, label of the parameter web",
+    "finalEs": "Parámetros › Ornamento, en Osario, etiqueta del parámetro web"
+   },
+   "why": "How much the bone is hollowed out, and how many of its cells are open. The name of the same control in the skin Bone (`parameters.skin.bone.hollowness.label`); the general label describes something that Osario does not draw (B019)."
+  },
+  {
+   "name": "osario.knob.engrave",
+   "en": "Barbs",
+   "es": "Barbas",
+   "place": {
+    "final": "Parameters › Ornament, in Osario, label of the parameter engrave",
+    "finalEs": "Parámetros › Ornamento, en Osario, etiqueta del parámetro engrave"
+   },
+   "why": "The fine spikes on needles and horns. The name of the same control in the skin Bone (`parameters.skin.bone.barbs.label`); the general label describes something that Osario does not draw (B019)."
+  },
+  {
+   "name": "osario.knob.hook",
+   "en": "Horn curve",
+   "es": "Curva del cuerno",
+   "place": {
+    "final": "Parameters › Ornament, in Osario, label of the parameter hook",
+    "finalEs": "Parámetros › Ornamento, en Osario, etiqueta del parámetro hook"
+   },
+   "why": "How much the horns curve; 0 leaves them straight. The name of the same control in the skin Bone (`parameters.skin.bone.hornCurve.label`); the general label describes something that Osario does not draw (B019)."
   }
  ]
 }

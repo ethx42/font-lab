@@ -78,6 +78,9 @@ Defects that are not wording, merged from the audit reports for the implementati
 | B066 | Tracking is entered in per mille in the Tester and in parts of the em in a piece. | other | low | confirmed in code |
 | B071 | A script reads an English sentence of the spacing engine to write its sheet. | logic-reads-text | low | confirmed in code |
 | B072 | The description of Quebrada says 12° and the typeface starts at 13°. | text-promises-more-than-code | low | confirmed in code |
+| B073 | The button that shows the resolved proposals counts all of them, but the list shows only the last 20. | text-promises-more-than-code | low | confirmed in code |
+| B074 | Several parameters of the tools have no description, so an agent has to guess them. | agent-tool-contract | low | confirmed in code |
+| B075 | Outside a Mac the shortcuts read CtrlZ and ⇧CtrlZ. | other | low | confirmed in code |
 
 ## Claims the code did not bear out
 
@@ -286,7 +289,16 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Evidence: `packages/engine/src/styles/fractura/presets.ts:35`, `packages/engine/src/styles/fractura/presets.ts:15`
 - Code check: confirmed in code: slant is 13.
 - Seen by: settling pass of the decisions.
-- What to do: The final wording already says 13° (starts.fractura.description). Typefaces saved with the old sentence keep it: they are the designer's files.
+- What to do: The final wording leaves the angle out (starts.fractura.description), because the sentence would stop being true when the designer moves Slant. Typefaces saved with the old sentence keep it: they are the designer’s files.
+
+### B073 The button that shows the resolved proposals counts all of them, but the list shows only the last 20.
+
+- Severity: low. Older proposals look lost: the number says they are there.
+- Area: dashboard: Agents panel
+- Evidence: `apps/web/src/components/AgentPanel.tsx:221`, `apps/web/src/components/AgentPanel.tsx:224`
+- Code check: confirmed in code.
+- Seen by: copy pass of the decisions.
+- What to do: Show them all, in steps if they are many. The wording (proposals.resolved.toggle.action) counts all of them and becomes true.
 
 ## lost-work
 
@@ -416,7 +428,7 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Evidence: `packages/lettering/src/osario/library.ts:105`, `packages/lettering/src/osario/draw.ts:127`, `packages/lettering/src/osario/draw.ts:147`, `packages/lettering/src/osario/draw.ts:181`, `packages/lettering/src/osario/draw.ts:186`, `packages/engine/src/params.ts:104`
 - Code check: confirmed in code.
 - Seen by: type-designer-en reviewer (code).
-- What to do: Let a library register labels and hints for the keys it reuses (the Bone skin already has correct ones); keys untouched.
+- What to do: Let a library register labels and hints for the keys it reuses (the Bone skin already has correct ones); keys untouched. The names are in `names.json` (osario.knob.*). chaos also has another meaning there, the spacing of the vertebrae, and takes the hint of the skin Bone. The table of parameters that agents read (`apps/server/src/agent.ts:56`) prints the general hints for Osario too and needs the same registry.
 
 ### B022 The seed button is a die and a number: it opens the Criadero, or redraws the whole piece if a letter is chosen, while the key R redraws only that letter.
 
@@ -556,7 +568,7 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Evidence: `apps/server/src/app.ts:21`, `apps/server/src/app.ts:238`, `apps/server/src/lettering/specs.ts:61`, `apps/server/src/lettering/tools.ts:79`, `apps/server/src/lettering/tools.ts:52`, `apps/server/src/app.ts:95`, `apps/server/src/lettering/encargos.ts:15`, `apps/server/src/store.ts:179`
 - Code check: confirmed in code.
 - Seen by: agent-surface.md (seen through the tools).
-- What to do: Say the fix in each error, name the listing tool and valid values, and express «one of name or proposalId» in the description or schema.
+- What to do: Say the fix in each error, name the listing tool and valid values, and express «one of name or proposalId» in the description or schema. The error of a tool that the role cannot use should list the tools it can. A timeout (server.error.worker.timeout) tells a person to undo the last change; an agent cannot undo, so it needs a code it can tell apart and a next step of its own.
 
 ### B057 Tool results carry only text and images: the data of a tool (proposal rationales, render URLs) is dropped.
 
@@ -566,6 +578,15 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Code check: confirmed in code: content holds text and images only.
 - Seen by: agent-surface.md (protocol notes).
 - What to do: Put what the agent needs in the text, or return structuredContent.
+
+### B074 Several parameters of the tools have no description, so an agent has to guess them.
+
+- Severity: low. The inventory has no text for them because there is none.
+- Area: MCP and HTTP tools: schemas
+- Evidence: `apps/mcp/src/index.ts:110`, `apps/server/src/specs.ts:187`, `apps/server/src/specs.ts:241`, `apps/server/src/specs.ts:272`, `apps/server/src/lettering/specs.ts:50`, `apps/server/src/lettering/specs.ts:61`
+- Code check: confirmed in code.
+- Seen by: copy pass of the decisions.
+- What to do: Describe draw of list_starts, n and text of generate_variations, the fields of set_kerning, locations of render_specimen, name and override of reroll_letter, name and proposalId of render_lettering. They are new messages in English.
 
 ## locale-hard-coded
 
@@ -769,11 +790,20 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 
 - Severity: medium. Until the data arrives those messages cannot be shown as written; the notes of each entry name its placeholders.
 - Area: dashboard, server, engine
-- Evidence: `apps/web/src/components/Trash.tsx:49`, `apps/web/src/modes/Tester.tsx:267`, `packages/engine/src/drawing-lint.ts:113`, `apps/server/src/trash.ts:34`, `apps/web/src/modes/glyph/Tools.tsx:91`, `apps/web/src/components/ParamRow.tsx:18`, `apps/web/src/components/Inspector.tsx:153`, `packages/engine/src/checks.ts:287`
+- Evidence: `apps/web/src/components/Trash.tsx:49`, `apps/web/src/modes/Tester.tsx:267`, `packages/engine/src/drawing-lint.ts:113`, `apps/server/src/trash.ts:34`, `apps/web/src/modes/glyph/Tools.tsx:91`, `apps/web/src/components/ParamRow.tsx:18`, `apps/web/src/components/Inspector.tsx:153`, `packages/engine/src/checks.ts:287`, `packages/engine/src/complete.ts:98`, `packages/engine/src/judge.ts:349`, `apps/server/src/store.ts:90`, `apps/server/src/tools.ts:241`
 - Code check: confirmed in code.
 - Seen by: the notes of the decisions.
 - What to do:
-  - Dashboard: one toast when both halves of a family go to the Trash ({both}); the letters that come from another font in the Tester ({letters}); the reason beside the disabled serif option, as its own message; whether a value is compared with the one on opening or with the default (the row of a parameter serves typefaces, pieces and skins); {parameter} and {glyph} in the accessible names of the Parameters panel, and {count} in its resets; {action} after a failed save in the italic dialog; {base} for a composite glyph; {canSaveSvg} for the finishes that need the lab; {source} in the heading of the letters of a piece; {space} in Breeding (typeface or piece); the position of an undrawn letter of a piece.
-  - Engine: {side} for a missing extreme point; the place, the master and the count that the judge puts in its sentences today; a notice about a letter with {glyph}, {notice} and how many more; .notdef apart from the spaces.
-  - Server: {family} in the errors of the Trash and of a typeface being exported; the trial case of render_specimen; the state of a proposal that could not be accepted; {file} when what is missing is a file.
+  - Dashboard: one toast when both halves of a family go to the Trash ({both}); the letters that come from another font in the Tester ({letters}); the reason beside the disabled serif option, as its own message; whether a value is compared with the one on opening or with the default (the row of a parameter serves typefaces, pieces and skins); {parameter} and {glyph} in the accessible names of the Parameters panel, and {count} in its resets; {action} after a failed save in the italic dialog; {base} for a composite glyph; {canSaveSvg} for the finishes that need the lab; {source} in the heading of the letters of a piece; {space} in Breeding (typeface or piece); the position of an undrawn letter of a piece; {cause} when restoring from the Trash fails, so that a lost answer is not told as a failure; {what} and {ratio} in the toast of an applied variant; {scope} with the case shifted saved with a changed parameter; {setting} for a changed setting of a skin; {inFont} when starting a letter from scratch; {next} for the theme, in the palette too; {state} of the piece in the status bar; the cause of a failed save as an id, for app.error.cause; {when} of the file checks with its day; {code} for the name of an added glyph and {count} for the letters chosen; when the second half of a family cannot go to the Trash, the toast of the first one still shows; {shift} and {alt} from the formatter wherever {mod} goes.
+  - Engine: {side} for a missing extreme point; the place, the master and the count that the judge puts in its sentences today; a notice about a letter with {glyph}, {notice} and how many more; .notdef apart from the spaces; {glyph} in the reasons and sources of a completed alphabet (complete.ts:98), which name a letter; the place of a difference, by size or by master, and whether one or several masters show it (alike, counter, gray); all the names of a list, not the first six, because the list formatter cuts it; the contour as a person counts it, from 1; designer as a field of its own in the advice about the font info; the labels and hints of Bone for Osario (B019).
+  - Server: {family} in the errors of the Trash and of a typeface being exported; the trial case of render_specimen; the state of a proposal that could not be accepted; {file} when what is missing is a file; {id} and the list of {skins} when a skin does not exist, in its three places (the refine of specs.ts becomes a function); {proposalId} and {projectId} when a proposal belongs to another project; {axisCount}, and axes and masters as lists, in list_starts; the notices of a drawing, and the reasons why a piece cannot be a typeface yet, one per line; {action} (create or pair) when the other half exists; the reason noSkeleton, with {glyph}, for nudges on a glyph drawn whole; {source} of a piece that is too detailed to draw.
   - Tests that assert the wording of today and have to assert the code and the data: apps/server/src/server.test.ts, compare.test.ts, new-skin.test.ts and limits.test.ts, apps/mcp/src/index.test.ts.
+
+### B075 Outside a Mac the shortcuts read CtrlZ and ⇧CtrlZ.
+
+- Severity: low. The key marks are glued to the letter, which only works with ⌘.
+- Area: dashboard: shortcuts
+- Evidence: `apps/web/src/components/CommandPalette.tsx:61`, `apps/web/src/components/CommandPalette.tsx:62`, `apps/web/src/modes/glyph/Tools.tsx:108`
+- Code check: confirmed in code.
+- Seen by: copy pass of the decisions.
+- What to do: One formatter for every key: ⌘ ⇧ ⌥ on a Mac; Ctrl, Shift and Alt elsewhere, with a + before the next key. The messages carry {mod}, {shift} and {alt}.

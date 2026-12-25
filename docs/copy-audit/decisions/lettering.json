@@ -25,15 +25,15 @@
   "lettering:breed-liquid.ts:20f5a27a": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
-    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
     "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-liquid.ts:31da9a2d": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
-    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
     "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-liquid.ts:3f7c6e4e": {
@@ -143,8 +143,8 @@
   "lettering:breed-organic.ts:1f5b1abe": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
-    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
     "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-organic.ts:1fd2830f": {
@@ -157,8 +157,8 @@
   "lettering:breed-organic.ts:20f5a27a": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
-    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
     "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-organic.ts:2edc8e53": {
@@ -171,7 +171,7 @@
   "lettering:breed-organic.ts:36ffabff": {
     "id": "breeding.set.notDrawn.reason",
     "decision": "change",
-    "en": "{count, plural, one {# that could not be drawn} other {# that could not be drawn}}",
+    "en": "{count, plural, one {# that couldn’t be drawn} other {# that couldn’t be drawn}}",
     "es": "{count, plural, one {# que no se pudo dibujar} other {# que no se pudieron dibujar}}",
     "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
   },
@@ -910,7 +910,7 @@
     "id": "lettering.unsafeSvg.error",
     "decision": "change",
     "en": "The SVG is not safe and was not used.",
-    "es": "El SVG no es seguro y no se ha usado.",
+    "es": "El SVG no es seguro y no se usó.",
     "note": "{why} leaves the sentence and goes in the detail. The review has two wordings (L841, L844): this one is true wherever the check runs, since nothing is saved at that point in either case. Agent-facing side: English only under the current rule."
   },
   "lettering:sanitize.ts:e7083054": {
@@ -1274,7 +1274,7 @@
     "id": "parameters.skin.slices.offset.hint",
     "decision": "change",
     "en": "How far every other slice shifts",
-    "es": "Cuánto se corre un tajo de cada dos",
+    "es": "Cuánto se desplaza una rebanada de cada dos",
     "note": "Agent-facing side: English only under the current rule."
   },
   "lettering:skins/cortes.ts:795debcb": {
@@ -1337,14 +1337,14 @@
     "id": "parameters.skin.slices.description",
     "decision": "change",
     "en": "Cut into diagonal slices at the same heights across the alphabet; every other slice shifts. One font per master.",
-    "es": "Cortada en tajos diagonales a las mismas alturas en todo el alfabeto; uno de cada dos se corre. Una fuente por máster.",
+    "es": "Cortada con tajos diagonales a las mismas alturas en todo el alfabeto; una rebanada de cada dos se desplaza. Una fuente por máster.",
     "note": "Agent-facing side: English only under the current rule."
   },
   "lettering:skins/cortes.ts:ff88fb19": {
     "id": "engine.draw.undressed.height.reason",
     "decision": "change",
     "en": "It is too short to be sliced.",
-    "es": "Es demasiado baja para cortarla en tajos.",
+    "es": "Es demasiado baja para cortarla en rebanadas.",
     "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Short in height. Agent-facing side: English only under the current rule."
   },
   "lettering:skins/eco.ts:1f6817b1": {
@@ -2152,7 +2152,7 @@
     "id": "lettering.edition.second.hint",
     "decision": "change",
     "en": "The same letters a–z, without ñ, accents, figures or punctuation. The new edition only adds those characters.",
-    "es": "Las mismas letras a–z, sin eñe, acentos, cifras ni signos. La edición nueva solo añade esos caracteres.",
+    "es": "Las mismas letras a–z, sin eñe, acentos, cifras ni puntuación. La edición nueva solo añade esos caracteres.",
     "note": ""
   },
   "lettering:species/index.ts:b1a892ae": {

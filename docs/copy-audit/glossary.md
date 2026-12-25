@@ -1,6 +1,6 @@
 # Glossary
 
-106 terms, final. They come from the English study (`glossary/research-en.md`), the Spanish study (`glossary/research-es.md`) and the interface map (`interface-map.md`); seven reviewers tried to refute the draft and `review-log.md` answers them one by one. The 178 changes that follow from the terms are in `proposals.md`, the name and place of every item of the interface in `names.md`, and this same content, with every source, in `glossary.json`.
+109 terms, final: 106 from the review and 3 added by the copy pass (`decisions/copy-pass/README.md`). The 106 come from the English study (`glossary/research-en.md`), the Spanish study (`glossary/research-es.md`) and the interface map (`interface-map.md`); seven reviewers tried to refute the draft and `review-log.md` answers them one by one. The 178 changes that follow from the terms are in `proposals.md`, the name and place of every item of the interface in `names.md`, and this same content, with every source, in `glossary.json`.
 
 - **Status.** Every term is final. Nineteen were accepted, at most with a lighter definition; 84 were amended (a word, a definition, a list of forbidden synonyms) and 3 replaced.
 - **The reviewers** were models playing points of view, a stress test and not research with users.
@@ -55,6 +55,7 @@
 | [The knob group for thickness, contrast and stress.](#stroke-group) | Thickness & contrast | Grosor y contraste | Stroke / Trazo |
 | [The share of the thin stroke that is kept where an arch leaves the stem (1 = no thinning).](#join-thickness) | Join thickness | Grosor en las uniones |  |
 | [The full horizontal room of one glyph.](#advance-width) | Advance width | Ancho de avance |  |
+| [The heights that the file declares for its lines: ascender, descender and line gap.](#vertical-metrics) | Vertical metrics | Métricas verticales |  |
 | [The space on each side of a glyph: the value, and the adjustment added to it.](#sidebearing) | Left sidebearing; Right sidebearing | Espacio lateral izquierdo; Espacio lateral derecho | espacio lateral izquierdo / derecho |
 | [The multiplier of every sidebearing, and the activity.](#spacing) | Overall spacing | Espaciado general | Spacing / espaciado |
 | [The mode where sidebearings and kerning are edited.](#spacing-mode) | Spacing & kerning | Espaciado y kerning | Espaciado |
@@ -87,7 +88,7 @@
 | [The actual file, shown as applications will show it.](#compiled-font) | Compiled font | Fuente compilada |  |
 | [A change that waits for the designer's decision.](#proposal) | Proposal | Propuesta |  |
 | [The one place where proposals wait.](#proposals-place) | Proposals | Propuestas |  |
-| [A saved state of the project that can be restored.](#revision) | Revision | Revisión | versión; historial de versiones |
+| [A saved state of the project that one can go back to.](#revision) | Revision | Revisión | versión; historial de versiones |
 | [Taking back the last edit.](#undo) | Undo | Deshacer |  |
 | [Where deleted typefaces wait.](#trash) | Trash | Papelera |  |
 | [The ready design a new typeface starts from.](#starting-point) | Starting point | Punto de partida | Template |
@@ -116,7 +117,9 @@
 | [How thick the main strokes of a piece are, relative to its size.](#stroke-thickness-piece) | Stroke thickness | Grosor del trazo |  |
 | [How the surface of a piece is rendered.](#finish) | Finish | Acabado |  |
 | [The panel with every family-wide parameter, and today also the master picker, the skins, the letter's adjustments, kerning and the metadata.](#parameters-panel) | Parameters | Parámetros |  |
-| [A removable treatment that dresses every letter and keeps the drawing under it.](#skin) | Skin | Piel |  |
+| [A removable treatment that covers every letter and keeps the drawing under it.](#skin) | Skin | Piel |  |
+| [What a skin lets the person change, each with its value and its range.](#skin-settings) | Skin settings | Ajustes de la piel |  |
+| [The cut that the skin Slices makes, and the piece it cuts off.](#skin-slices) | Slice | Tajo; Rebanada |  |
 | [The set of skeletons a typeface is built on (sans, deco, elastic, fractura…); it decides which parameters exist.](#library) | Drawing system (not shown) | Sistema de dibujo (no se muestra) | (hidden) Skeleton set / sistema |
 | [The method that draws the letters of a piece: from a font, organic, liquid.](#species) | Letters | Letras | (hidden) Letters from / especie |
 | [The view where variants are chosen and crossed by generations.](#criadero) | Breeding | Criadero | Evolve |
@@ -298,17 +301,17 @@ One drawing in the font. Where: Glyph list, overview, editor, add-glyph dialog, 
 
 What is typed (character) and the everyday word (letter). Where: Coverage, missing characters, friendly copy.
 
-- **English: Character; Letter**. Character: what you type; a letter, a figure or a sign. Letter: a character of the alphabet. Punctuation and symbols: the rest.
+- **English: Character; Letter**. Character: what you type; a letter, a figure, punctuation or a symbol. Letter: a character of the alphabet. Punctuation and symbols: the rest.
   - Not this: A drawing in the font: that is a glyph.
-  - Avoid: "glyph" for what is typed; "sign" for whatever is not a letter.
+  - Avoid: "glyph" for what is typed; "sign" as the catch-all for the characters that are neither letters nor figures.
   - Sources: [Google Fonts Knowledge, Glyph](https://github.com/google/fonts/blob/main/cc-by-sa/knowledge/glossary/terms/glyph/content.md); [FontForge glossary](https://fontforge.org/docs/glossary.html). 
 - **Spanish: Carácter; Letra**. Carácter: lo que escribes con el teclado. Letra: un carácter del alfabeto. Puntuación y símbolos: los demás.
   - Not this: Un dibujo de la fuente: eso es un glifo.
-  - Avoid: caracter (without accent); tipo; «signo» para lo que no es letra.
+  - Avoid: caracter (without accent); tipo; «signo» para el conjunto de lo que no es letra ni cifra.
   - Sources: [Words of Type](https://wiki.wordsoftype.com/es/entry/caracter-tipografico); [Words of Type](https://wiki.wordsoftype.com/es/entry/letra); [Canva](https://www.canva.com/es_mx/aprende/glosario-ilustrado-con-terminos-tipograficos-importantes/); 3 more in the JSON. Gathered for the draft term, carácter / letra / signo. The final term rests on the review: ES; TR on the missing partner.
 - **Objection** (Type designer (Spanish), medium): «Signo» is defined as what is not a letter. In the trade it is the opposite: the general word for any drawn character, letters included.
 - **Answer.** Conceded: in the trade «signo» is the general word, letters included, so it cannot mean what is not a letter. [L188]
-- **For the translator.** “character” is not a personality. Plural: caracteres, without accent.
+- **For the translator.** “character” is not a personality. Plural: caracteres, without accent. Instead of sign / «signo», say punctuation / «puntuación», symbols / «símbolos» or characters / «caracteres». The sign of a number (+, −) is a sign.
 - **Today:** «carácter» 9 on screen, 2 for agents; «letra» 76 on screen, 35 for agents.
 - **Pair** (as drafted): Spanish has a third word, «signo», for what is neither letter nor space; the English study rejects "sign" and "symbol" as names of a drawing. Do not map «signo» to "sign".
 
@@ -877,6 +880,20 @@ The full horizontal room of one glyph. Where: Letter fields, letter canvas.
 - **Today:** «avance» 11 on screen, 4 for agents; «ancho y márgenes» 1 on screen, 0 for agents.
 - **Pair** (as drafted): Same thing. Spanish rests on one source on each side (medium).
 - **Proposals:** P062.
+
+### vertical-metrics
+
+The heights that the file declares for its lines: ascender, descender and line gap. Where: Export of an upright with its italic; checks of the line height.
+
+- **English: Vertical metrics**. The heights a program uses to place lines of text.
+  - Not this: Proportions, or the sidebearings.
+  - Avoid: "Metrics" alone.
+  - Sources: none; added by the copy pass.
+- **Spanish: Métricas verticales**. Las alturas con las que un programa coloca las líneas de texto.
+  - Not this: Las proporciones ni los espacios laterales.
+  - Avoid: medidas verticales; «métricas» a secas.
+  - Sources: none; added by the copy pass.
+- **For the translator.** The usual name in the trade. «Métricas» alone stays forbidden.
 
 ### sidebearing
 
@@ -1484,7 +1501,7 @@ The one place where proposals wait. Where: Right panel, both workspaces.
 
 ### revision
 
-A saved state of the project that can be restored. Where: Status bar, conflict messages, tools of the agents.
+A saved state of the project that one can go back to. Where: Status bar, conflict messages, tools of the agents.
 
 - **English: Revision**. Always with its number: every save is kept as one. Today only an agent can bring one back, as a proposal.
   - Not this: The version of the font, or a check of the design.
@@ -1496,7 +1513,7 @@ A saved state of the project that can be restored. Where: Status bar, conflict m
   - Sources: [Google Docs and Drive help in Spanish](https://support.google.com/docs/answer/190843?co=GENIE.Platform%3DDesktop&hl=es); [Adobe help in Spanish](https://helpx.adobe.com/es/indesign/using/kerning-tracking.html). Gathered for the draft term, versión; historial de versiones. The final term rests on the review: ED, ES, TR and DES; project.ts:63; no caller of api.restore in the interface.
 - **Objection** (Type designer (Spanish), high): For a type designer «versión» is the number inside the font: 1.000, 2.1. «Guardado · versión 214» beside «Versión 1.000» puts two version numbers of one typeface on one screen.
 - **Answer.** «Versión» falls: it is the field of the font. "Revision" is close to fontRevision, so it never stands beside the font's version, and the bar says only Saved. [L251]
-- **For the translator.** A saved state with a number. Not a check or a review. Never beside the version of the font.
+- **For the translator.** A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash.
 - **Today:** «rev» 21 on screen, 23 for agents; «revisión» 6 on screen, 1 for agents; «revisiones» 1 on screen, 0 for agents; «versión» 15 on screen, 1 for agents.
 - **Pair** (as drafted): Not the same choice: English keeps "version" for the font's own number; Spanish gives «versión» to the saved state and forbids «revisión» for it.
 - **Proposals:** P009, P040, P105, P157.
@@ -1565,7 +1582,7 @@ A saved set of values applied in one step to something that exists. Where: Liqui
   - Not this: A starting point, which makes a new typeface.
   - Avoid: Template; Theme; "Starting point" for a preset.
   - Sources: [Illustrator help, contents list](https://helpx.adobe.com/illustrator/desktop/special-effects-styles/create-3d-graphics/3d-materials-panel-options.html). 
-- **Spanish: Valores de partida**. Grupo de valores que se aplica de una vez. En pantalla: «Partir de».
+- **Spanish: Valores de partida**. Grupo de valores que se aplica de una vez. En pantalla, el control lleva el mismo nombre.
   - Not this: Un punto de partida, que crea una tipografía nueva.
   - Avoid: preset; preajuste; ajuste.
   - Sources: none. The studies left this side open. The final term rests on the review: ES and TR; P154.
@@ -2038,7 +2055,7 @@ The panel with every family-wide parameter, and today also the master picker, th
 
 ### skin
 
-A removable treatment that dresses every letter and keeps the drawing under it. Where: Parameters panel, letter editor, palette, tools of the agents (set_skin).
+A removable treatment that covers every letter and keeps the drawing under it. Where: Parameters panel, letter editor, palette, tools of the agents (set_skin).
 
 - **English: Skin**. An effect over every letter; your drawing does not change.
   - Not this: A finish, which is for a piece; or the theme of the screen.
@@ -2050,10 +2067,37 @@ A removable treatment that dresses every letter and keeps the drawing under it. 
   - Sources: [FundéuRAE](https://www.fundeu.es/consulta/skin/); [Fabio Ares](https://sedici.unlp.edu.ar/handle/10915/199256). 
 - **Objection** (Type designer (Spanish), medium): «Piel» on a letter is not a trade word, and «Hueso como piel» contradicts itself. The definition already uses the better word.
 - **Answer.** It is short, it has a card of its own with samples, and it works because the line is always in view. (Ruling 7.) [L280]
-- **For the translator.** Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion.
+- **For the translator.** Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion. It covers / «cubre» the letters; not «vestir». Its settings are skin settings / «ajustes de la piel».
 - **Today:** «piel» 39 on screen, 12 for agents.
 - **Pair** (as drafted): Same thing. Confidence is not: English medium-high with one precedent (FontLab's Skin Filter), Spanish low with none and «Tratamiento» as fallback.
 - **Proposals:** P037.
+
+### skin-settings
+
+What a skin lets the person change, each with its value and its range. Where: Skin group, its hints, errors and tools (set_skin, list_skins).
+
+- **English: Skin settings**. The values of one skin. They are lost when the skin is removed or replaced.
+  - Not this: A parameter, which belongs to the whole typeface; or an adjustment, which belongs to one letter.
+  - Avoid: "Parameters" for a skin; "Values" as their name.
+  - Sources: none; added by the copy pass.
+- **Spanish: Ajustes de la piel**. Los valores de una piel. Se pierden al quitarla o al cambiarla por otra.
+  - Not this: Un parámetro, que es de toda la tipografía; ni el ajuste de una letra.
+  - Avoid: «parámetros» de una piel; «valores» como nombre.
+  - Sources: none; added by the copy pass.
+- **For the translator.** In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.
+
+### skin-slices
+
+The cut that the skin Slices makes, and the piece it cuts off. Where: Skin Slices: labels and hints.
+
+- **English: Slice**. A cut across the letter, or the piece between two cuts.
+  - Not this: A finish, or the thin cut of a stencil.
+  - Sources: none; added by the copy pass.
+- **Spanish: Tajo; Rebanada**. Tajo: el corte. Rebanada: el trozo que queda entre dos cortes y se desplaza.
+  - Not this: Un acabado ni el corte fino de un esténcil.
+  - Avoid: «tajo» para el trozo que se desplaza.
+  - Sources: none; added by the copy pass.
+- **For the translator.** English has one word for both; Spanish needs two.
 
 ### library
 

@@ -175,8 +175,8 @@ They need a place in the catalog and in the code; the inventory has no key for t
 | `lettering.proposal.accept.hint` | Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it. | Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer. | Beside Accept (L415) |
 | `glyphEditor.backgroundImage.remove.description` | This can’t be undone. | No se puede deshacer. | Description of Remove, until it can be undone (L419) |
 | `export.fonts.slow.error` | The export is taking longer than usual and may still be running in the lab. The previous files are gone. | La exportación tarda más de lo normal y puede que siga en marcha en el laboratorio. Los archivos anteriores ya no están. | When the page stops waiting (L423, B010) |
-| `parameters.value.default.hint` | Default: {value} | Valor de partida: {value} | Mark of the slider, in pieces and skins |
-| `parameters.value.changedFromDefault.hint` | Changed from the default ({value}) | Distinto del valor de partida ({value}) | Description of the slider, in pieces and skins |
+| `parameters.value.default.hint` | Default: {value} | Valor por defecto: {value} | Mark of the slider, in pieces and skins |
+| `parameters.value.changedFromDefault.hint` | Changed from the default ({value}) | Distinto del valor por defecto ({value}) | Description of the slider, in pieces and skins |
 | `app.axis.marks.description` | Masters at {masters, list}; instances at {instances, list} | Másteres en {masters, list}; instancias en {instances, list} | Description of the axis slider (L379) |
 | `app.save.revision.hint` | Revision {revision} | Revisión {revision} | Hint of the saved state |
 | `glyphEditor.canvas.keys.description` | ↵ selects a point, Tab goes to the next one, and the arrow keys move it. | ↵ elige un nodo, Tab pasa al siguiente y las flechas lo mueven. | Description of the canvas, taken out of its name (L087) |

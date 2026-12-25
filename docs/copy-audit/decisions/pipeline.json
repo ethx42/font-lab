@@ -65,7 +65,7 @@
   "pipeline:pipeline/fontlab/compile.py:3bb0a6e9": {
     "id": "pipeline.features.include.error",
     "decision": "change",
-    "en": "The OpenType features cannot use include(). Put the code of that file in its place.",
+    "en": "The OpenType features can’t use include(). Put the code of that file in its place.",
     "es": "Las funciones OpenType no pueden usar include(). Pon en su lugar el código de ese archivo.",
     "note": "The worker returns code `pipeline.features.include.error`, no data. include() is code. On the agent side: agent-facing: English only under the current rule."
   },
@@ -86,8 +86,8 @@
   "pipeline:pipeline/fontlab/compile.py:72f30f87": {
     "id": "pipeline.features.compile.error",
     "decision": "change",
-    "en": "The OpenType features could not be compiled.",
-    "es": "Las funciones OpenType no se pueden compilar.",
+    "en": "The code of the OpenType features does not compile. Correct it and try again.",
+    "es": "El código de las funciones OpenType no compila. Corrígelo e inténtalo de nuevo.",
     "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {0}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
   },
   "pipeline:pipeline/fontlab/compile.py:7a4a5b08": {
@@ -163,8 +163,8 @@
   "pipeline:pipeline/fontlab/compile.py:f3896098": {
     "id": "pipeline.variable.noDefaultMaster.error",
     "decision": "change",
-    "en": "The variable font was not compiled: no master is at the default position of its axes. Go back to an earlier revision.",
-    "es": "La fuente variable no se ha compilado: ningún máster está en la posición por defecto de sus ejes. Vuelve a una revisión anterior.",
+    "en": "The variable font was not compiled: no master is at the default position of its axes. Revert to an earlier revision.",
+    "es": "La fuente variable no se compiló: ningún máster está en la posición por defecto de sus ejes. Vuelve a una revisión anterior.",
     "note": "The worker returns code `pipeline.variable.noDefaultMaster.error`, no data. Today an assertion, which arrives as “AssertionError: …”. On the agent side: agent-facing: English only under the current rule."
   },
   "pipeline:pipeline/fontlab/worker.py:3afe6767": {

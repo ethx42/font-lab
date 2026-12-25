@@ -1458,14 +1458,14 @@
    "en": {
     "term": "Character; Letter",
     "short": null,
-    "definition": "Character: what you type; a letter, a figure or a sign. Letter: a character of the alphabet. Punctuation and symbols: the rest.",
+    "definition": "Character: what you type; a letter, a figure, punctuation or a symbol. Letter: a character of the alphabet. Punctuation and symbols: the rest.",
     "notThis": "A drawing in the font: that is a glyph.",
     "forbidden": [
      {
       "term": "\"glyph\" for what is typed"
      },
      {
-      "term": "\"sign\" for whatever is not a letter"
+      "term": "\"sign\" as the catch-all for the characters that are neither letters nor figures"
      }
     ],
     "draftTerm": "Character; Letter",
@@ -1500,7 +1500,7 @@
       "term": "tipo"
      },
      {
-      "term": "«signo» para lo que no es letra"
+      "term": "«signo» para el conjunto de lo que no es letra ni cifra"
      }
     ],
     "draftTerm": "carácter / letra / signo",
@@ -1560,7 +1560,7 @@
    "answer": "Conceded: in the trade «signo» is the general word, letters included, so it cannot mean what is not a letter.",
    "decision": "amended",
    "logEntry": "L188",
-   "translatorNote": "“character” is not a personality. Plural: caracteres, without accent.",
+   "translatorNote": "“character” is not a personality. Plural: caracteres, without accent. Instead of sign / «signo», say punctuation / «puntuación», symbols / «símbolos» or characters / «caracteres». The sign of a number (+, −) is a sign.",
    "today": [
     {
      "name": "carácter",
@@ -6114,6 +6114,55 @@
    "proposals": [
     "P062"
    ]
+  },
+  {
+   "id": "vertical-metrics",
+   "area": "Spacing",
+   "concept": "The heights that the file declares for its lines: ascender, descender and line gap.",
+   "scope": "Export of an upright with its italic; checks of the line height.",
+   "status": "final",
+   "draftStatus": null,
+   "basis": "ruling of the copy pass",
+   "en": {
+    "term": "Vertical metrics",
+    "short": null,
+    "definition": "The heights a program uses to place lines of text.",
+    "notThis": "Proportions, or the sidebearings.",
+    "forbidden": [
+     {
+      "term": "\"Metrics\" alone"
+     }
+    ],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "es": {
+    "term": "Métricas verticales",
+    "short": null,
+    "definition": "Las alturas con las que un programa coloca las líneas de texto.",
+    "notThis": "Las proporciones ni los espacios laterales.",
+    "forbidden": [
+     {
+      "term": "medidas verticales"
+     },
+     {
+      "term": "«métricas» a secas"
+     }
+    ],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "objection": null,
+   "answer": null,
+   "decision": "added",
+   "logEntry": null,
+   "translatorNote": "The usual name in the trade. «Métricas» alone stays forbidden.",
+   "today": [],
+   "mapConcepts": [],
+   "pairCheck": null,
+   "proposals": []
   },
   {
    "id": "sidebearing",
@@ -10816,7 +10865,7 @@
   {
    "id": "revision",
    "area": "Workflow",
-   "concept": "A saved state of the project that can be restored.",
+   "concept": "A saved state of the project that one can go back to.",
    "scope": "Status bar, conflict messages, tools of the agents.",
    "status": "final",
    "draftStatus": "contested",
@@ -10933,7 +10982,7 @@
    "answer": "«Versión» falls: it is the field of the font. \"Revision\" is close to fontRevision, so it never stands beside the font's version, and the bar says only Saved.",
    "decision": "amended",
    "logEntry": "L251",
-   "translatorNote": "A saved state with a number. Not a check or a review. Never beside the version of the font.",
+   "translatorNote": "A saved state with a number. Not a check or a review. Never beside the version of the font. Going back to one is Revert to this revision / Volver a esta revisión; Restore / Restaurar is only for the Trash.",
    "today": [
     {
      "name": "rev",
@@ -11407,7 +11456,7 @@
    "es": {
     "term": "Valores de partida",
     "short": null,
-    "definition": "Grupo de valores que se aplica de una vez. En pantalla: «Partir de».",
+    "definition": "Grupo de valores que se aplica de una vez. En pantalla, el control lleva el mismo nombre.",
     "notThis": "Un punto de partida, que crea una tipografía nueva.",
     "forbidden": [
      {
@@ -15357,7 +15406,7 @@
   {
    "id": "skin",
    "area": "Product names",
-   "concept": "A removable treatment that dresses every letter and keeps the drawing under it.",
+   "concept": "A removable treatment that covers every letter and keeps the drawing under it.",
    "scope": "Parameters panel, letter editor, palette, tools of the agents (set_skin).",
    "status": "final",
    "draftStatus": "product-name",
@@ -15457,7 +15506,7 @@
    "decision": "amended",
    "logEntry": "L280",
    "ruling": 7,
-   "translatorNote": "Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion.",
+   "translatorNote": "Software sense: a look applied on top. Verbs: apply / remove. Do not translate as leather or complexion. It covers / «cubre» the letters; not «vestir». Its settings are skin settings / «ajustes de la piel».",
    "today": [
     {
      "name": "piel",
@@ -15477,6 +15526,100 @@
    "proposals": [
     "P037"
    ]
+  },
+  {
+   "id": "skin-settings",
+   "area": "Product names",
+   "concept": "What a skin lets the person change, each with its value and its range.",
+   "scope": "Skin group, its hints, errors and tools (set_skin, list_skins).",
+   "status": "final",
+   "draftStatus": null,
+   "basis": "ruling of the copy pass",
+   "en": {
+    "term": "Skin settings",
+    "short": null,
+    "definition": "The values of one skin. They are lost when the skin is removed or replaced.",
+    "notThis": "A parameter, which belongs to the whole typeface; or an adjustment, which belongs to one letter.",
+    "forbidden": [
+     {
+      "term": "\"Parameters\" for a skin"
+     },
+     {
+      "term": "\"Values\" as their name"
+     }
+    ],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "es": {
+    "term": "Ajustes de la piel",
+    "short": null,
+    "definition": "Los valores de una piel. Se pierden al quitarla o al cambiarla por otra.",
+    "notThis": "Un parámetro, que es de toda la tipografía; ni el ajuste de una letra.",
+    "forbidden": [
+     {
+      "term": "«parámetros» de una piel"
+     },
+     {
+      "term": "«valores» como nombre"
+     }
+    ],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "objection": null,
+   "answer": null,
+   "decision": "added",
+   "logEntry": null,
+   "translatorNote": "In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.",
+   "today": [],
+   "mapConcepts": [],
+   "pairCheck": null,
+   "proposals": []
+  },
+  {
+   "id": "skin-slices",
+   "area": "Product names",
+   "concept": "The cut that the skin Slices makes, and the piece it cuts off.",
+   "scope": "Skin Slices: labels and hints.",
+   "status": "final",
+   "draftStatus": null,
+   "basis": "ruling of the copy pass",
+   "en": {
+    "term": "Slice",
+    "short": null,
+    "definition": "A cut across the letter, or the piece between two cuts.",
+    "notThis": "A finish, or the thin cut of a stencil.",
+    "forbidden": [],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "es": {
+    "term": "Tajo; Rebanada",
+    "short": null,
+    "definition": "Tajo: el corte. Rebanada: el trozo que queda entre dos cortes y se desplaza.",
+    "notThis": "Un acabado ni el corte fino de un esténcil.",
+    "forbidden": [
+     {
+      "term": "«tajo» para el trozo que se desplaza"
+     }
+    ],
+    "draftTerm": null,
+    "sources": [],
+    "note": "Not in the studies: added by the copy pass."
+   },
+   "objection": null,
+   "answer": null,
+   "decision": "added",
+   "logEntry": null,
+   "translatorNote": "English has one word for both; Spanish needs two.",
+   "today": [],
+   "mapConcepts": [],
+   "pairCheck": null,
+   "proposals": []
   },
   {
    "id": "library",
