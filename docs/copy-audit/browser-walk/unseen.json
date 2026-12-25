@@ -170,7 +170,7 @@
  "web:lib/criadero-lettering.ts:d955e594": "not-reached: needs a save that fails between the click on propose and the proposal",
  "web:lib/drawing.ts:90e282c7~1": "not-reached: part of the notice of a letter leaving the retouch grade; the other half of the same sentence is seen",
  "web:lib/hooks.ts:dd6a02a5": "not-reached: shown only outside macOS, in place of the command key",
- "web:lib/lettering.ts:52a3d6a7": "not-reached: fallback for a proposal with no author; the server always names one",
+ "web:lib/lettering.ts:52a3d6a7": "needs-data: someone else saving the open piece while this window was not receiving events, so the save is picked up with no author",
  "web:lib/lettering.ts:52a3d6a7~1": "not-reached: fallback for a proposal with no author; the server always names one",
  "web:lib/lettering.ts:68a366eb": "needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too",
  "web:lib/lettering.ts:9b858a74": "not-reached: default name of a piece, replaced by its text; shows only when the text has no letter or figure",

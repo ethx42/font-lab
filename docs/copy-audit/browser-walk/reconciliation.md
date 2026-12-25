@@ -83,8 +83,8 @@ None.
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 152 |
-| needs-data | 98 |
-| not-reached | 65 |
+| needs-data | 99 |
+| not-reached | 64 |
 | log-only | 63 |
 | needs-external-failure | 39 |
 | needs-provider-key | 25 |
@@ -675,13 +675,6 @@ None.
 | Hasta que esté el juego completo no se puede generar el release. | apps/web/src/components/Review.tsx:21 |
 | Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) | apps/server/src/release.ts:54 |
 
-#### not-reached: fallback for a proposal with no author; the server always names one (2)
-
-| Text | Source |
-| --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:220 |
-| Un agente | apps/web/src/lib/lettering.ts:385 |
-
 #### needs-external-failure: the breeding worker stops (2)
 
 | Text | Source |
@@ -944,6 +937,12 @@ None.
 | --- | --- |
 | {author} actualizó la pieza (rev {rev}). | apps/web/src/lib/lettering.ts:220 |
 
+#### needs-data: someone else saving the open piece while this window was not receiving events, so the save is picked up with no author (1)
+
+| Text | Source |
+| --- | --- |
+| Un agente | apps/web/src/lib/lettering.ts:220 |
+
 #### not-reached: fallback label of an edit without one, sent to the server as the change message (1)
 
 | Text | Source |
@@ -961,6 +960,12 @@ None.
 | Text | Source |
 | --- | --- |
 | La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:325 |
+
+#### not-reached: fallback for a proposal with no author; the server always names one (1)
+
+| Text | Source |
+| --- | --- |
+| Un agente | apps/web/src/lib/lettering.ts:385 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 
