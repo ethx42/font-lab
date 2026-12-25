@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27626,
-    "text": 3598,
-    "rows": 3557,
+    "literals": 27655,
+    "text": 3599,
+    "rows": 3558,
     "skipped": {
       "comparison-operand": 1626,
       "css-class": 961,
@@ -23,7 +23,7 @@
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1382,
+      "no-letters": 1383,
       "object-key": 391,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,24 +35,24 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7958,
+      "test-file": 7985,
       "type-position": 947,
       "url/path": 187
     }
   },
   "inventory": {
-    "rows": 3557,
+    "rows": 3558,
     "byPackage": {
       "engine": 699,
       "lettering": 384,
-      "mcp": 50,
+      "mcp": 51,
       "pipeline": 26,
       "server": 512,
       "web": 1886
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 174,
+      "agent-result": 175,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 190,
@@ -80,12 +80,12 @@
       "warning": 7
     },
     "byAudience": {
-      "agent": 322,
+      "agent": 323,
       "both": 1279,
       "person": 1956
     },
     "byLanguage": {
-      "en": 788,
+      "en": 789,
       "es": 2467,
       "mixed": 8,
       "neutral": 294
@@ -93,7 +93,7 @@
     "persisted": 523,
     "logicReads": 236,
     "plural": 91,
-    "fragment": 490,
+    "fragment": 491,
     "withVariables": 965
   },
   "packages": {
@@ -1423,7 +1423,7 @@
       }
     },
     "server": {
-      "literals": 4659,
+      "literals": 4668,
       "text": 505,
       "rows": 512,
       "skipped": {
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 2883,
+        "test-file": 2892,
         "type-position": 82,
         "url/path": 130
       },
@@ -1505,11 +1505,11 @@
           }
         },
         "apps/server/src/calls.test.ts": {
-          "literals": 156,
+          "literals": 165,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 156
+            "test-file": 165
           }
         },
         "apps/server/src/calls.ts": {
@@ -2001,9 +2001,9 @@
       }
     },
     "mcp": {
-      "literals": 739,
-      "text": 50,
-      "rows": 50,
+      "literals": 759,
+      "text": 51,
+      "rows": 51,
       "skipped": {
         "comparison-operand": 16,
         "css-value": 1,
@@ -2013,10 +2013,10 @@
         "import-specifier": 7,
         "known-key": 1,
         "literal-union": 14,
-        "no-letters": 27,
+        "no-letters": 28,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 579,
+        "test-file": 597,
         "type-position": 3,
         "url/path": 12
       },
@@ -2038,9 +2038,9 @@
           }
         },
         "apps/mcp/src/index.ts": {
-          "literals": 140,
-          "text": 50,
-          "rows": 50,
+          "literals": 142,
+          "text": 51,
+          "rows": 51,
           "skipped": {
             "comparison-operand": 14,
             "css-value": 1,
@@ -2049,18 +2049,18 @@
             "import-specifier": 7,
             "known-key": 1,
             "literal-union": 9,
-            "no-letters": 24,
+            "no-letters": 25,
             "object-key": 1,
             "protocol-field": 5,
             "url/path": 11
           }
         },
         "apps/mcp/src/lab.test.ts": {
-          "literals": 55,
+          "literals": 72,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 55
+            "test-file": 72
           }
         },
         "apps/mcp/src/lab.ts": {
@@ -2095,11 +2095,11 @@
           }
         },
         "apps/mcp/src/once.test.ts": {
-          "literals": 176,
+          "literals": 177,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 176
+            "test-file": 177
           }
         },
         "apps/mcp/src/resend.test.ts": {
@@ -4332,7 +4332,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1382,
+      "count": 1383,
       "samples": [
         "../../..",
         "",
@@ -4608,7 +4608,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7958,
+      "count": 7985,
       "samples": [
         "bun:test",
         "./mcp.fixture",
