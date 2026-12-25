@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
-import { mkdtemp, rename, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newComposition, type Composition } from '@lab/lettering'
@@ -7,6 +7,7 @@ import { createApp } from './app'
 import { disk } from './disk'
 import { createBus } from './events'
 import { createLab } from './lab'
+import { takeId } from './live.fixture'
 import { createStore, type Store } from './store'
 import { letteringOf } from './lettering/store'
 
@@ -26,13 +27,6 @@ const stopAt = async (file: RegExp, accept: () => Promise<unknown>) => {
   Object.assign(disk, real)
 }
 const piece = (text: string): Composition => ({ ...newComposition('rotulo', 'nano', {}), text })
-
-/** Gives `id` to a live project, whatever the trash holds: the folder is put there by hand, as a lab that holds those ids gives it to nobody. */
-const takeId = async (id: string) => {
-  const p = await store.create('Otra', `${id}-otra`)
-  await rename(join(root, `${id}-otra`), join(root, id))
-  await Bun.write(join(root, id, 'project.json'), JSON.stringify({ ...p, id }))
-}
 
 /** A typeface and a piece, each with a proposal of an agent; what the designer writes is told by its text. */
 const kinds = {
@@ -70,6 +64,25 @@ for (const [kind, make] of Object.entries(kinds)) {
     expect(await k.now()).toEqual(['designer', ['designer', 'agent', 'designer'], [['accepted', 1]]])
   })
 
+  test(`${kind}: a proposal applied when the lab stopped is not applied again because its document could not be read for a moment`, async () => {
+    // each of the reads in its turn is refused once, and the ones after it go well
+    for (let nth = 1, refused = true; refused; nth++) {
+      const id = `ratos-${kind}-${nth}`, k = await make(id)
+      await stopAt(k.note, () => k.resolve(k.pid, 'accepted'))
+      await k.work()
+      let reads = 0
+      refused = false
+      disk.json = async (path) => { if (path.startsWith(join(root, id)) && k.document.test(path) && ++reads === nth) throw refused = true, Object.assign(new Error('EIO'), { code: 'EIO' }); return real.json(path) }
+      await k.resolve(k.pid, 'accepted').catch(() => {})
+      Object.assign(disk, real)
+      const [text, authors, [[status]]] = (await k.now()) as [string, string[], [[string]]]
+      expect([nth, text, authors]).toEqual([nth, 'designer', ['designer', 'agent', 'designer']])
+      if (status === 'open') expect(await k.resolve(k.pid, 'accepted')).toEqual(['designer', 2])
+      expect(((await k.now()) as unknown[])[2]).toEqual([['accepted', 1]])
+      if (!refused) expect(nth).toBeGreaterThan(2)
+    }
+  })
+
   test(`${kind}: rejecting one that was applied says that it was accepted`, async () => {
     const k = await make(`no-${kind}`)
     await stopAt(k.note, () => k.resolve(k.pid, 'accepted'))
@@ -88,7 +101,7 @@ for (const [kind, make] of Object.entries(kinds)) {
     const id = `otra-${kind}`, k = await make(id)
     await stopAt(k.note, () => k.resolve(k.pid, 'accepted'))
     const { entry } = await store.remove(id)
-    await takeId(id)
+    await takeId(root, id)
     const back = (await store.recover(entry)).id
     expect(back).not.toBe(id)
     expect(await k.resolve(k.pid.replace(id, back), 'accepted')).toEqual(['agent', 1])
