@@ -1,11 +1,15 @@
 import { afterEach, beforeAll, afterAll, expect, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { chmod, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { disk, readJson, writeJson } from './disk'
+import { basename, join } from 'node:path'
+import { createLab } from './lab'
+import { letteringOf } from './lettering/store'
+import { newComposition } from '@lab/lettering'
+import { disk, flush, move, readJson, readText, writeJson, writeWhole } from './disk'
 
 let root: string
+const windows = process.platform === 'win32'
 const real = { ...disk }, refusal = (code: string) => Object.assign(new Error(code), { code })
 beforeAll(async () => { root = await mkdtemp(join(tmpdir(), 'fontlab-disk-')) })
 afterEach(() => void Object.assign(disk, real))
@@ -26,7 +30,10 @@ test('one that is never let go, or any other failure, leaves the document as it 
   for (const [code, atMost] of [['EBUSY', 9], ['EIO', 1]] as const) {
     let tries = 0
     disk.rename = async () => { tries++; throw refusal(code) }
+    const t0 = performance.now()
     expect([await writeJson(f, { n: 2 }).catch((e) => e.code), tries]).toEqual([code, atMost])
+    // the wait grows: what an antivirus needs, and not the same number of tries in a moment
+    if (atMost > 1) expect(performance.now() - t0).toBeGreaterThan(2500)
   }
   expect([await readJson(f), (await readdir(root)).filter((x) => x.startsWith('b.'))]).toEqual([{ n: 1 }, ['b.json']])
 })
@@ -36,19 +43,20 @@ test('no document is no answer; one that cannot be read is an error', async () =
   expect([await readJson(join(root, 'none.json')), await readJson(join(root, 'c.json', 'x')), await readJson(join(root, 'c.json')).catch(() => 'error')]).toEqual([undefined, undefined, 'error'])
 })
 
-test('a read that meets a file another program holds is waited for, and only that', async () => {
+test('a read waits a moment for a file that another program wants for itself, and for nothing else', async () => {
   const f = join(root, 'd.json')
   await writeJson(f, { n: 1 })
-  for (const code of ['EBUSY', 'EPERM']) {
-    let tries = 0
-    disk.json = async (path) => { if (++tries < 2) throw refusal(code); return real.json(path) }
-    expect([await readJson(f), tries]).toEqual([{ n: 1 }, 2])
-  }
-  // one never let go is told after the same wait as a write; anything else at once
-  for (const [code, atMost] of [['EBUSY', 9], ['EACCES', 1], ['EIO', 1]] as const) {
+  let once = 0
+  disk.json = async (path) => { if (++once < 2) throw refusal('EBUSY'); return real.json(path) }
+  expect([await readJson(f), once]).toEqual([{ n: 1 }, 2])
+  // 150 ms in all, less what a clock may round. Whoever may not read it is told at once: a list does not wait for a folder without permission
+  for (const [code, atMost, ms] of [['EBUSY', 5, 140], ['EPERM', 1, 0], ['EACCES', 1, 0], ['EIO', 1, 0]] as const) {
     let tries = 0
     disk.json = async () => { tries++; throw refusal(code) }
+    const t0 = performance.now()
     expect([await readJson(f).catch((e) => e.code), tries]).toEqual([code, atMost])
+    expect(performance.now() - t0).toBeGreaterThanOrEqual(ms)
+    expect(performance.now() - t0).toBeLessThan(ms + 1000)
   }
   let tries = 0
   disk.json = async () => { tries++; throw refusal('ENOENT') }
@@ -58,6 +66,82 @@ test('a read that meets a file another program holds is waited for, and only tha
 test('a write makes the folders it lacks', async () => {
   await writeJson(join(root, 'no', 'such', 'e.json'), { n: 1 })
   expect(await readJson(join(root, 'no', 'such', 'e.json'))).toEqual({ n: 1 })
+})
+
+/** The folders told to wait for the disk, by name; `fail` is what opening or flushing one says. */
+const folders = (fail: { open?: string; sync?: string } = {}) => {
+  const seen: string[] = [], closed: string[] = []
+  disk.open = (async (path: string, flags: string, mode?: number) => {
+    const f = await real.open(path, flags, mode)
+    if (!(await f.stat()).isDirectory()) return f
+    if (fail.open) throw await f.close(), refusal(fail.open)
+    const sync = f.sync.bind(f), close = f.close.bind(f)
+    return Object.assign(f, { sync: async () => { seen.push(basename(path)); if (fail.sync) throw refusal(fail.sync); await sync() }, close: async () => { closed.push(basename(path)); await close() } })
+  }) as never
+  return { seen, closed }
+}
+
+test.skipIf(windows)('a folder the disk fails to keep is told to whoever saves, before the document is touched; one that this disk cannot keep is not', async () => {
+  const f = join(root, 'g', 'g.json')
+  await writeJson(f, { n: 1 })
+  for (const fail of [{ open: 'EIO' }, { open: 'EMFILE' }, { sync: 'EIO' }, { sync: 'ENOSPC' }]) {
+    const { seen, closed } = folders(fail)
+    expect([fail, await flush(join(root, 'g')).catch((e) => e.code)]).toEqual([fail, Object.values(fail)[0]])
+    expect(closed).toEqual(seen)
+  }
+  for (const fail of [...['EACCES', 'EPERM', 'EISDIR'].map((open) => ({ open })), ...['EINVAL', 'EBADF', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS'].map((sync) => ({ sync }))]) {
+    const { seen, closed } = folders(fail)
+    expect([fail, await writeJson(f, { n: 1 }).catch((e) => e.code)]).toEqual([fail, undefined])
+    expect(closed).toEqual(seen)
+  }
+  Object.assign(disk, real)
+  const lab = createLab({ root: join(root, 'saves') })
+  try {
+    const p = await lab.store.create('Fallo', 'fallo')
+    folders({ sync: 'EIO' })
+    expect(await lab.store.save(p, { author: 'd', message: 'x' }).catch((e) => e.code)).toBe('EIO')
+    Object.assign(disk, real)
+    expect([(await lab.store.get('fallo')).rev, (await lab.store.history('fallo')).length]).toEqual([0, 1])
+  } finally {
+    lab.stop()
+  }
+})
+
+test.skipIf(windows)('every folder that is made is kept by the one above it', async () => {
+  let { seen } = folders()
+  await writeJson(join(root, 'one', 'two', 'three', 'h.json'), { n: 1 })
+  expect(seen).toEqual(['two', 'one', basename(root), 'three'])
+  const lab = createLab({ root: join(root, 'chain') })
+  try {
+    // what each of them makes, asked of the real writers
+    const made = async (fn: () => Promise<unknown>) => { ({ seen } = folders()); await fn(); return new Set(seen) }
+    const pieces = letteringOf(lab), c = newComposition('rotulo', 'ñandú', { source: { kind: 'liquid' } }), by = { author: 'a', title: 't', rationale: 'r' }
+    expect(await made(() => lab.store.create('Uno', 'uno'))).toEqual(new Set([basename(root), 'chain', 'uno', 'history']))
+    expect(await made(() => pieces.propose('uno', { ...by, composition: c }))).toEqual(new Set(['uno', 'lettering']))
+    expect((await made(() => pieces.save('uno', c, { author: 'd', message: 'x' }))).has('history')).toBe(true)
+    expect((await made(() => lab.store.remove('uno'))).has('chain')).toBe(true)
+  } finally {
+    lab.stop()
+  }
+})
+
+// Windows keeps who may read a file in its folder
+test.skipIf(windows)('the file that takes the place of a private document was never open to more people than that one', async () => {
+  const f = join(root, 'i.json'), asked: (number | undefined)[] = [], born: number[] = []
+  disk.open = (async (path: string, flags: string, mode?: number) => {
+    const h = await real.open(path, flags, mode)
+    if (flags === 'wx') asked.push(mode), born.push((await h.stat()).mode & 0o777)
+    return h
+  }) as never
+  await writeJson(f, { n: 1 })
+  // a new one is as any other file of this system
+  await Bun.write(join(root, 'plain'), 'x')
+  expect((await stat(f)).mode & 0o777).toBe((await stat(join(root, 'plain'))).mode & 0o777)
+  for (const mode of [0o600, 0o640]) {
+    await chmod(f, mode)
+    await writeJson(f, { n: 2 })
+    expect([asked.at(-1), born.at(-1)! & ~mode, (await stat(f)).mode & 0o777]).toEqual([mode, 0, mode])
+  }
 })
 
 // only Linux lists what a process has open
@@ -72,12 +156,12 @@ test.skipIf(process.platform !== 'linux')('hundreds of writes leave no file open
 /**
  * The ways a file of the server could write a document past `disk.ts`, or read one that is being written.
  * Told by the text, so not caught: a name put together while running (`fs['write' + 'File']`), another program or
- * library that writes, `open` with its flags in a variable, and a file made elsewhere and moved into place.
+ * library that writes, `open` with its flags in a variable or on another line, a handle it did not open itself, a name given by an import (`import { cp as put }` is seen, `const { cp } = fs` is not), and a file made elsewhere and moved into place.
  */
 const PAST_DISK = [
   /\bBun\s*\??\.\s*write\b/, /\bBun\s*\[/, /\{[^{}]*\bwrite\b[^{}]*\}\s*=\s*Bun\b/, /=\s*Bun\b(?!\s*[.([])/, /import\s*\{[^}]*\b(write|file)\b[^}]*\}\s*from\s*['"]bun['"]/,
-  /\bBun\.file\((?!\w+\)\.(type|exists\(\)))/, /\b(appendFile|writeFile|copyFile|truncate|cp)Sync\b/, /\b(appendFile|writeFile|copyFile|writeSync|writevSync|createWriteStream)\b/,
-  /\bopen(Sync)?\([^()]*,\s*['"`][aw]/, /\.writer\(/, /import\s*\{[^}]*\b(cp|truncate)\b[^}]*\}\s*from\s*['"](node:)?fs/,
+  /\bBun\s*\.\s*file\((?!\w+\)\.(type|exists\(\)))/, /\b(appendFile|writeFile|copyFile|truncate|cp)Sync\b/, /\b(appendFile|writeFile|copyFile|writeSync|writevSync|createWriteStream)\b/,
+  /\bopen(Sync)?\(.*,\s*['"`]([aw]|rs?\+)/, /\breadFile(Sync)?\b/, /\.\s*(cp|truncate)(Sync)?\(/, /\bmkdir(Sync)?\b/, /\.writer\(/, /import\s*\{[^}]*\b(cp|truncate)\b[^}]*\}\s*from\s*['"](node:)?fs/,
 ]
 const writes = (code: string) => PAST_DISK.some((way) => way.test(code))
 /** The files that may, and why. */
@@ -85,7 +169,7 @@ const EXEMPT: Record<string, string> = {
   'disk.ts': 'it is the one writer and the one reader',
   'history.ts': 'reads the list of the history as text, and adds its line through disk.append',
   'release.ts': 'the files of a release, which are made again',
-  'lettering/tools.ts': 'the exported pieces, which are made again',
+  'lettering/tools.ts': 'the exported pieces and their folder, which are made again',
   'ir.cli.ts': 'writes to its standard output',
 }
 
@@ -93,10 +177,11 @@ test('the ways of writing past disk.ts are told apart from the rest', () => {
   const caught = [
     'Bun.write(p, x)', 'const w = Bun.write', 'Bun?.write(p, x)', "Bun['write'](p, x)", 'const { write } = Bun', 'const B = Bun', "import { write } from 'bun'",
     'writeFileSync(p, x)', 'appendFileSync(p, x)', 'copyFileSync(a, b)', 'fs.writeFileSync(p, x)', 'fs.promises.writeFile(p, x)', 'await fsp.appendFile(p, x)',
-    'createWriteStream(p)', 'writeSync(fd, x)', "await open(p, 'w')", "openSync(p, 'a')", 'Bun.file(p).writer()', "import { cp } from 'node:fs/promises'",
+    'createWriteStream(p)', 'writeSync(fd, x)', "await open(p, 'w')", "openSync(p, 'a')", 'Bun.file(p).writer()', 'await mkdir(dir, { recursive: true })', "import { cp } from 'node:fs/promises'",
     "import { writeFile as put } from 'node:fs/promises'", 'await Bun.file(p).json()',
+    "await open(file(id), 'w')", "open(join(dir(id), 'x'), 'r+')", 'await fsp.cp(a, b)', 'fs.promises.truncate(p)', "await readFile(p, 'utf8')", 'readFileSync(p)', 'Bun\n  .file(p).json()',
   ]
-  const let_be = ['await writeJson(file(id), all)', 'await writeWhole(path, text)', 'const write = async (p) => p', 'return write(made, meta)', 'Bun.file(full).type', 'await Bun.sleep(10)', "open(path, 'r')", 'process.stdout.write(x)']
+  const let_be = ['await writeJson(file(id), all)', 'await writeWhole(path, text)', 'await makeFolder(bin)', 'const write = async (p) => p', "await open(file(id), 'r')", 'return write(made, meta)', 'Bun.file(full).type', 'await Bun.sleep(10)', "open(path, 'r')", 'process.stdout.write(x)']
   expect([caught.filter((c) => !writes(c)), let_be.filter(writes)]).toEqual([[], []])
 })
 
@@ -111,4 +196,26 @@ test('documents are read and written here and nowhere else', async () => {
     if (!(name in EXEMPT) && writes(code)) found.push(name)
   }
   expect([found, asked]).toEqual([[], []])
+  // nor here, where only Windows would notice: it answers before it closes the file
+  expect(await Bun.file(join(import.meta.dir, 'disk.ts')).text()).not.toMatch(/\bBun\s*\.\s*file\((?!\))/)
+})
+
+test('the list of a history, which is not a document, is read in its turn; reads do not wait for each other, nor a folder for one whose name goes on', async () => {
+  const list = join(root, 'j', 'index.jsonl'), beside = join(root, 'j-otra', 'k.json'), steps: string[] = [], slow = Promise.withResolvers<void>()
+  await writeWhole(list, 'uno\n')
+  await writeJson(beside, { n: 1 })
+  disk.read = async (path) => { if (path === list) steps.push('open'), await slow.promise; return real.read(path) }
+  disk.rename = async (from, to) => { steps.push('place'); await real.rename(from, to) }
+  const reads = [readText(list), readText(list)], write = writeWhole(list, 'dos\n')
+  await Bun.sleep(100)
+  expect(steps).toEqual(['open', 'open'])
+  slow.resolve()
+  expect([...(await Promise.all(reads)), await write, await readText(list)]).toEqual(['uno\n', 'uno\n', undefined, 'dos\n'])
+  // `j` is moved while something of `j-otra` is being read
+  const held = Promise.withResolvers<void>()
+  disk.json = async (path) => { await held.promise; return real.json(path) }
+  const reading = readJson(beside)
+  await move(join(root, 'j'), join(root, 'j-2'))
+  held.resolve()
+  expect(await reading).toEqual({ n: 1 })
 })

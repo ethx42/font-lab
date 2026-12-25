@@ -179,3 +179,19 @@ test('a typeface, its pieces and their histories are saved, listed again, delete
   expect(['project.json', 'rotulo.json', 'index.jsonl', entry, 'leida'].filter((f) => !moved.includes(f))).toEqual([])
   expect([(await store.get('leida')).rev, (await store.history('leida')).length, (await pieces.history('leida', 'rotulo')).length]).toEqual([4, 5, 5])
 }, 30_000)
+
+test('the other half of a family is looked for in all the typefaces at once', async () => {
+  const lab = createStore(join(root, 'pairs'))
+  for (let i = 0; i < 8; i++) await lab.create('Par', `par-${i}`)
+  await lab.createItalic('par-0')
+  let now = 0, most = 0
+  disk.json = async (path) => {
+    if (basename(path) !== 'pair.json') return real.json(path)
+    most = Math.max(most, ++now)
+    await Bun.sleep(20)
+    now--
+    return real.json(path)
+  }
+  expect((await lab.companion('par-0'))?.half).toBe('italic')
+  expect(most).toBe(8)
+})
