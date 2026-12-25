@@ -1,0 +1,4732 @@
+{
+  "T39": {
+    "items": [
+      "new.skip"
+    ],
+    "label": "Saltar al lienzo",
+    "path": "Saltar al lienzo",
+    "area": "T39",
+    "onScreen": true
+  },
+  "M94": {
+    "items": [
+      "topbar"
+    ],
+    "label": "(barra superior, sin nombre)",
+    "path": "(barra superior, sin nombre)",
+    "area": "M94",
+    "onScreen": false
+  },
+  "G59": {
+    "items": [
+      "topbar.left"
+    ],
+    "label": "Lista de glifos",
+    "path": "(barra superior, sin nombre) › Lista de glifos",
+    "area": "M94",
+    "onScreen": true
+  },
+  "L77": {
+    "items": [
+      "menu.project"
+    ],
+    "label": "Lab Sans",
+    "path": "(barra superior, sin nombre) › Lab Sans",
+    "area": "M94",
+    "onScreen": true
+  },
+  "R40": {
+    "items": [
+      "menu.project.open"
+    ],
+    "label": "Lab Sans",
+    "path": "(barra superior, sin nombre) › Lab Sans › Lab Sans",
+    "area": "M94",
+    "onScreen": true
+  },
+  "K78": {
+    "items": [
+      "menu.project.half"
+    ],
+    "label": "Redonda / Cursiva",
+    "path": "(barra superior, sin nombre) › Lab Sans › Redonda / Cursiva",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J56": {
+    "items": [
+      "menu.project.rowdelete"
+    ],
+    "label": "Mover «Lab Sans» a la papelera…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover «Lab Sans» a la papelera…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y72": {
+    "items": [
+      "menu.project.pair"
+    ],
+    "label": "Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "area": "M94",
+    "onScreen": true
+  },
+  "N23": {
+    "items": [
+      "dialog.italic"
+    ],
+    "label": "Crear cursiva / Emparejar con su redonda",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y59": {
+    "items": [
+      "dialog.italic.restore"
+    ],
+    "label": "Restaurarla",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › Restaurarla",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y61": {
+    "items": [
+      "dialog.italic.other"
+    ],
+    "label": "¿Ya tienes su cursiva? Emparéjalas / Su redonda es",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › ¿Ya tienes su cursiva? Emparéjalas / Su redonda es",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y13": {
+    "items": [
+      "dialog.italic.join"
+    ],
+    "label": "Emparejar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › Emparejar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "E11": {
+    "items": [
+      "dialog.italic.close"
+    ],
+    "label": "Cerrar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › Cerrar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "N91": {
+    "items": [
+      "dialog.italic.cancel"
+    ],
+    "label": "Cancelar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › Cancelar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D21": {
+    "items": [
+      "dialog.italic.create"
+    ],
+    "label": "Crear cursiva",
+    "path": "(barra superior, sin nombre) › Lab Sans › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda › Crear cursiva / Emparejar con su redonda › Crear cursiva",
+    "area": "M94",
+    "onScreen": true
+  },
+  "F74": {
+    "items": [
+      "menu.project.new"
+    ],
+    "label": "Nueva tipografía…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "E42": {
+    "items": [
+      "dialog.starts"
+    ],
+    "label": "¿De qué parte tu tipografía?",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía?",
+    "area": "M94",
+    "onScreen": true
+  },
+  "L56": {
+    "items": [
+      "dialog.starts.sample"
+    ],
+    "label": "Palabra de muestra",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Palabra de muestra",
+    "area": "M94",
+    "onScreen": true
+  },
+  "M46": {
+    "items": [
+      "dialog.starts.section"
+    ],
+    "label": "Desde cero / Para texto / Para titulares / Experimentales",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Desde cero / Para texto / Para titulares / Experimentales",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J47": {
+    "items": [
+      "dialog.starts.lienzo"
+    ],
+    "label": "Tipografía vacía",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Tipografía vacía",
+    "area": "M94",
+    "onScreen": true
+  },
+  "S92": {
+    "items": [
+      "dialog.starts.neutra"
+    ],
+    "label": "Neutra",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Neutra",
+    "area": "M94",
+    "onScreen": true
+  },
+  "M53": {
+    "items": [
+      "dialog.starts.humanista"
+    ],
+    "label": "Humanista",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Humanista",
+    "area": "M94",
+    "onScreen": true
+  },
+  "V78": {
+    "items": [
+      "dialog.starts.redonda"
+    ],
+    "label": "Redondeada",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Redondeada",
+    "area": "M94",
+    "onScreen": true
+  },
+  "T15": {
+    "items": [
+      "dialog.starts.egipcia"
+    ],
+    "label": "Egipcia",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Egipcia",
+    "area": "M94",
+    "onScreen": true
+  },
+  "V47": {
+    "items": [
+      "dialog.starts.romana"
+    ],
+    "label": "Romana",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Romana",
+    "area": "M94",
+    "onScreen": true
+  },
+  "X67": {
+    "items": [
+      "dialog.starts.didona"
+    ],
+    "label": "Didona",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Didona",
+    "area": "M94",
+    "onScreen": true
+  },
+  "K56": {
+    "items": [
+      "dialog.starts.condensada"
+    ],
+    "label": "Condensada",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Condensada",
+    "area": "M94",
+    "onScreen": true
+  },
+  "H39": {
+    "items": [
+      "dialog.starts.prisma"
+    ],
+    "label": "Prisma",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Prisma",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B97": {
+    "items": [
+      "dialog.starts.orbita"
+    ],
+    "label": "Órbita",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Órbita",
+    "area": "M94",
+    "onScreen": true
+  },
+  "C58": {
+    "items": [
+      "dialog.starts.sigilo"
+    ],
+    "label": "Sigilo",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Sigilo",
+    "area": "M94",
+    "onScreen": true
+  },
+  "F63": {
+    "items": [
+      "dialog.starts.fractura"
+    ],
+    "label": "Fractura",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Fractura",
+    "area": "M94",
+    "onScreen": true
+  },
+  "G84": {
+    "items": [
+      "dialog.starts.espina"
+    ],
+    "label": "Espina",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Espina",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Z13": {
+    "items": [
+      "dialog.starts.osario"
+    ],
+    "label": "Osario",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Osario",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B30": {
+    "items": [
+      "dialog.starts.family"
+    ],
+    "label": "Nombre de la familia",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Nombre de la familia",
+    "area": "M94",
+    "onScreen": false
+  },
+  "Q90": {
+    "items": [
+      "dialog.starts.purpose"
+    ],
+    "label": "¿Para qué es esta tipografía?",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › ¿Para qué es esta tipografía?",
+    "area": "M94",
+    "onScreen": true
+  },
+  "H97": {
+    "items": [
+      "dialog.starts.create"
+    ],
+    "label": "Crear «Lab Sans»",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Crear «Lab Sans»",
+    "area": "M94",
+    "onScreen": true
+  },
+  "G99": {
+    "items": [
+      "dialog.starts.close"
+    ],
+    "label": "Cerrar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Nueva tipografía… › ¿De qué parte tu tipografía? › Cerrar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "S23": {
+    "items": [
+      "new.panel.fontinfo",
+      "group.meta"
+    ],
+    "label": "Información de la fuente…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "W52": {
+    "items": [
+      "group.meta.intent"
+    ],
+    "label": "Uso previsto: Texto / Titulares / Experimental",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Uso previsto: Texto / Titulares / Experimental",
+    "area": "M94",
+    "onScreen": true
+  },
+  "H19": {
+    "items": [
+      "new.fontinfo.brief"
+    ],
+    "label": "¿Para qué es esta tipografía?",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › ¿Para qué es esta tipografía?",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J62": {
+    "items": [
+      "group.meta.family"
+    ],
+    "label": "Nombre de la familia",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Nombre de la familia",
+    "area": "M94",
+    "onScreen": true
+  },
+  "C12": {
+    "items": [
+      "group.meta.designer"
+    ],
+    "label": "Autoría",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Autoría",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J50": {
+    "items": [
+      "group.meta.vendor"
+    ],
+    "label": "Código de la fundición (Vendor ID)",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Código de la fundición (Vendor ID)",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y34": {
+    "items": [
+      "group.meta.version"
+    ],
+    "label": "Versión",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Versión",
+    "area": "M94",
+    "onScreen": true
+  },
+  "A62": {
+    "items": [
+      "group.meta.license"
+    ],
+    "label": "Licencia",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Licencia",
+    "area": "M94",
+    "onScreen": true
+  },
+  "X32": {
+    "items": [
+      "group.meta.licenseUrl"
+    ],
+    "label": "URL de la licencia",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › URL de la licencia",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J34": {
+    "items": [
+      "group.meta.description"
+    ],
+    "label": "Descripción",
+    "path": "(barra superior, sin nombre) › Lab Sans › Información de la fuente… › Descripción",
+    "area": "M94",
+    "onScreen": true
+  },
+  "C56": {
+    "items": [
+      "menu.project.delete"
+    ],
+    "label": "Mover a la papelera…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "N66": {
+    "items": [
+      "dialog.delete"
+    ],
+    "label": "Mover «Lab Sans» a la papelera",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera… › Mover «Lab Sans» a la papelera",
+    "area": "M94",
+    "onScreen": true
+  },
+  "A23": {
+    "items": [
+      "dialog.delete.half"
+    ],
+    "label": "Las dos / Solo la redonda / Solo la cursiva",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera… › Mover «Lab Sans» a la papelera › Las dos / Solo la redonda / Solo la cursiva",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D62": {
+    "items": [
+      "dialog.delete.close"
+    ],
+    "label": "Cerrar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera… › Mover «Lab Sans» a la papelera › Cerrar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "S97": {
+    "items": [
+      "dialog.delete.cancel"
+    ],
+    "label": "Cancelar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera… › Mover «Lab Sans» a la papelera › Cancelar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "V35": {
+    "items": [
+      "dialog.delete.go"
+    ],
+    "label": "Mover «Lab Sans» a la papelera",
+    "path": "(barra superior, sin nombre) › Lab Sans › Mover a la papelera… › Mover «Lab Sans» a la papelera › Mover «Lab Sans» a la papelera",
+    "area": "M94",
+    "onScreen": true
+  },
+  "F61": {
+    "items": [
+      "menu.project.trash"
+    ],
+    "label": "Papelera (3)",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3)",
+    "area": "M94",
+    "onScreen": true
+  },
+  "L92": {
+    "items": [
+      "dialog.trash"
+    ],
+    "label": "Papelera",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera",
+    "area": "M94",
+    "onScreen": true
+  },
+  "V96": {
+    "items": [
+      "dialog.trash.close"
+    ],
+    "label": "Cerrar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Cerrar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "G32": {
+    "items": [
+      "dialog.trash.restore"
+    ],
+    "label": "Restaurar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Restaurar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B38": {
+    "items": [
+      "dialog.trash.erase"
+    ],
+    "label": "Eliminar para siempre…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Eliminar para siempre…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J16": {
+    "items": [
+      "dialog.trash.empty"
+    ],
+    "label": "Vaciar la papelera…",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Vaciar la papelera…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Z39": {
+    "items": [
+      "dialog.trash.confirm"
+    ],
+    "label": "Eliminar «Lab Sans» para siempre / Eliminar las 3 para siempre",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Eliminar «Lab Sans» para siempre / Eliminar las 3 para siempre",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Z62": {
+    "items": [
+      "dialog.trash.cancel"
+    ],
+    "label": "Cancelar",
+    "path": "(barra superior, sin nombre) › Lab Sans › Papelera (3) › Papelera › Cancelar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "W98": {
+    "items": [
+      "topbar.workspace"
+    ],
+    "label": "Espacio de trabajo",
+    "path": "(barra superior, sin nombre) › Espacio de trabajo",
+    "area": "M94",
+    "onScreen": false
+  },
+  "S53": {
+    "items": [
+      "topbar.workspace.type"
+    ],
+    "label": "Tipografía",
+    "path": "(barra superior, sin nombre) › Espacio de trabajo › Tipografía",
+    "area": "M94",
+    "onScreen": true
+  },
+  "C69": {
+    "items": [
+      "topbar.workspace.piece"
+    ],
+    "label": "Lettering",
+    "path": "(barra superior, sin nombre) › Espacio de trabajo › Lettering",
+    "area": "M94",
+    "onScreen": true
+  },
+  "M93": {
+    "items": [
+      "topbar.axis"
+    ],
+    "label": "Peso",
+    "path": "(barra superior, sin nombre) › Peso",
+    "area": "M94",
+    "onScreen": false
+  },
+  "L41": {
+    "items": [
+      "topbar.axis.play"
+    ],
+    "label": "Animar el eje de Peso",
+    "path": "(barra superior, sin nombre) › Peso › Animar el eje de Peso",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Y77": {
+    "items": [
+      "topbar.axis.slider"
+    ],
+    "label": "Peso",
+    "path": "(barra superior, sin nombre) › Peso › Peso",
+    "area": "M94",
+    "onScreen": false
+  },
+  "X12": {
+    "items": [
+      "topbar.axis.marks"
+    ],
+    "label": "Máster Regular · 400",
+    "path": "(barra superior, sin nombre) › Peso › Máster Regular · 400",
+    "area": "M94",
+    "onScreen": true
+  },
+  "N90": {
+    "items": [
+      "topbar.axis.instance"
+    ],
+    "label": "Instancia",
+    "path": "(barra superior, sin nombre) › Peso › Instancia",
+    "area": "M94",
+    "onScreen": false
+  },
+  "W48": {
+    "items": [
+      "topbar.axis.value"
+    ],
+    "label": "Peso, valor",
+    "path": "(barra superior, sin nombre) › Peso › Peso, valor",
+    "area": "M94",
+    "onScreen": false
+  },
+  "C18": {
+    "items": [
+      "topbar.compile"
+    ],
+    "label": "Fuente compilada / Fuente desactualizada / Compilando la fuente… / No se pudo compilar la fuente / Fuente sin compilar / Solo vista en vivo",
+    "path": "(barra superior, sin nombre) › Fuente compilada / Fuente desactualizada / Compilando la fuente… / No se pudo compilar la fuente / Fuente sin compilar / Solo vista en vivo",
+    "area": "M94",
+    "onScreen": true
+  },
+  "H73": {
+    "items": [
+      "topbar.readonly"
+    ],
+    "label": "Solo lectura",
+    "path": "(barra superior, sin nombre) › Solo lectura",
+    "area": "M94",
+    "onScreen": true
+  },
+  "R87": {
+    "items": [
+      "topbar.palette"
+    ],
+    "label": "Comandos, glifos, modos…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "K11": {
+    "items": [
+      "dialog.palette"
+    ],
+    "label": "Paleta de comandos",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos",
+    "area": "M94",
+    "onScreen": true
+  },
+  "R66": {
+    "items": [
+      "command.mode"
+    ],
+    "label": "Ir a: (modo)",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Ir a: (modo)",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Z54": {
+    "items": [
+      "command.undo"
+    ],
+    "label": "Deshacer",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Deshacer",
+    "area": "M94",
+    "onScreen": true
+  },
+  "L50": {
+    "items": [
+      "command.redo"
+    ],
+    "label": "Rehacer",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Rehacer",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D25": {
+    "items": [
+      "command.save"
+    ],
+    "label": "Guardar ahora",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Guardar ahora",
+    "area": "M94",
+    "onScreen": true
+  },
+  "T45": {
+    "items": [
+      "command.snap"
+    ],
+    "label": "Hacer una instantánea",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Hacer una instantánea",
+    "area": "M94",
+    "onScreen": true
+  },
+  "P11": {
+    "items": [
+      "command.pin"
+    ],
+    "label": "Comparar desde ahora",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Comparar desde ahora",
+    "area": "M94",
+    "onScreen": true
+  },
+  "N12": {
+    "items": [
+      "command.theme"
+    ],
+    "label": "Tema claro / Tema oscuro",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Tema claro / Tema oscuro",
+    "area": "M94",
+    "onScreen": true
+  },
+  "F54": {
+    "items": [
+      "command.left"
+    ],
+    "label": "Ocultar la lista de glifos / Mostrar la lista de glifos",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Ocultar la lista de glifos / Mostrar la lista de glifos",
+    "area": "M94",
+    "onScreen": true
+  },
+  "P14": {
+    "items": [
+      "command.agent"
+    ],
+    "label": "Mostrar los agentes / Ocultar los agentes",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Mostrar los agentes / Ocultar los agentes",
+    "area": "M94",
+    "onScreen": true
+  },
+  "U90": {
+    "items": [
+      "command.help"
+    ],
+    "label": "Atajos de teclado",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Atajos de teclado",
+    "area": "M94",
+    "onScreen": true
+  },
+  "A35": {
+    "items": [
+      "command.share"
+    ],
+    "label": "Copiar enlace a esta vista",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Copiar enlace a esta vista",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D42": {
+    "items": [
+      "command.compile"
+    ],
+    "label": "Compilar la fuente ahora",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Compilar la fuente ahora",
+    "area": "M94",
+    "onScreen": true
+  },
+  "W64": {
+    "items": [
+      "command.qa"
+    ],
+    "label": "Comprobar los archivos",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Comprobar los archivos",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B35": {
+    "items": [
+      "command.release"
+    ],
+    "label": "Exportar fuentes",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Exportar fuentes",
+    "area": "M94",
+    "onScreen": true
+  },
+  "T33": {
+    "items": [
+      "command.target-all"
+    ],
+    "label": "Editar todos los másteres a la vez",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Editar todos los másteres a la vez",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D44": {
+    "items": [
+      "command.target"
+    ],
+    "label": "Editar el máster Regular",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Editar el máster Regular",
+    "area": "M94",
+    "onScreen": true
+  },
+  "M73": {
+    "items": [
+      "command.instance"
+    ],
+    "label": "Ver la instancia Medium",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Ver la instancia Medium",
+    "area": "M94",
+    "onScreen": true
+  },
+  "H74": {
+    "items": [
+      "command.skin"
+    ],
+    "label": "Aplicar la piel: (piel)… / Ajustar la piel: (piel)",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Aplicar la piel: (piel)… / Ajustar la piel: (piel)",
+    "area": "M94",
+    "onScreen": true
+  },
+  "V59": {
+    "items": [
+      "command.skin-off"
+    ],
+    "label": "Quitar la piel",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Quitar la piel",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B71": {
+    "items": [
+      "command.skin-again"
+    ],
+    "label": "Cambiar la piel al azar",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Cambiar la piel al azar",
+    "area": "M94",
+    "onScreen": true
+  },
+  "T43": {
+    "items": [
+      "command.complete"
+    ],
+    "label": "Completar el alfabeto…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Completar el alfabeto…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "U33": {
+    "items": [
+      "command.add-glyph"
+    ],
+    "label": "Añadir glifo…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Añadir glifo…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "C88": {
+    "items": [
+      "command.new"
+    ],
+    "label": "Nueva tipografía…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Nueva tipografía…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "X92": {
+    "items": [
+      "command.pair"
+    ],
+    "label": "Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B23": {
+    "items": [
+      "command.delete"
+    ],
+    "label": "Mover a la papelera…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Mover a la papelera…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "E25": {
+    "items": [
+      "command.trash"
+    ],
+    "label": "Papelera (3)",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Papelera (3)",
+    "area": "M94",
+    "onScreen": true
+  },
+  "Q29": {
+    "items": [
+      "command.open"
+    ],
+    "label": "Abrir: Lab Sans",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Abrir: Lab Sans",
+    "area": "M94",
+    "onScreen": true
+  },
+  "B92": {
+    "items": [
+      "command.glyph"
+    ],
+    "label": "n",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › n",
+    "area": "M94",
+    "onScreen": false
+  },
+  "G50": {
+    "items": [
+      "command.ask"
+    ],
+    "label": "Pedir a un agente: «(texto)»…",
+    "path": "(barra superior, sin nombre) › Comandos, glifos, modos… › Paleta de comandos › Pedir a un agente: «(texto)»…",
+    "area": "M94",
+    "onScreen": true
+  },
+  "J23": {
+    "items": [
+      "topbar.undo"
+    ],
+    "label": "Deshacer",
+    "path": "(barra superior, sin nombre) › Deshacer",
+    "area": "M94",
+    "onScreen": true
+  },
+  "L63": {
+    "items": [
+      "topbar.redo"
+    ],
+    "label": "Rehacer",
+    "path": "(barra superior, sin nombre) › Rehacer",
+    "area": "M94",
+    "onScreen": true
+  },
+  "S29": {
+    "items": [
+      "topbar.theme"
+    ],
+    "label": "Tema claro / Tema oscuro",
+    "path": "(barra superior, sin nombre) › Tema claro / Tema oscuro",
+    "area": "M94",
+    "onScreen": true
+  },
+  "W88": {
+    "items": [
+      "topbar.agents"
+    ],
+    "label": "Agentes",
+    "path": "(barra superior, sin nombre) › Agentes",
+    "area": "M94",
+    "onScreen": true
+  },
+  "D20": {
+    "items": [
+      "banner"
+    ],
+    "label": "(aviso bajo la barra superior, sin nombre)",
+    "path": "(aviso bajo la barra superior, sin nombre)",
+    "area": "D20",
+    "onScreen": false
+  },
+  "Z11": {
+    "items": [
+      "banner.theirs"
+    ],
+    "label": "Usar lo suyo",
+    "path": "(aviso bajo la barra superior, sin nombre) › Usar lo suyo",
+    "area": "D20",
+    "onScreen": true
+  },
+  "S40": {
+    "items": [
+      "banner.mine"
+    ],
+    "label": "Conservar lo mío",
+    "path": "(aviso bajo la barra superior, sin nombre) › Conservar lo mío",
+    "area": "D20",
+    "onScreen": true
+  },
+  "P31": {
+    "items": [
+      "banner.copy"
+    ],
+    "label": "Descargar una copia",
+    "path": "(aviso bajo la barra superior, sin nombre) › Descargar una copia",
+    "area": "D20",
+    "onScreen": true
+  },
+  "A11": {
+    "items": [
+      "banner.retry"
+    ],
+    "label": "Reintentar",
+    "path": "(aviso bajo la barra superior, sin nombre) › Reintentar",
+    "area": "D20",
+    "onScreen": true
+  },
+  "X57": {
+    "items": [
+      "banner.back"
+    ],
+    "label": "Volver a lo guardado",
+    "path": "(aviso bajo la barra superior, sin nombre) › Volver a lo guardado",
+    "area": "D20",
+    "onScreen": true
+  },
+  "F45": {
+    "items": [
+      "banner.undoletters"
+    ],
+    "label": "Deshacer solo «n»",
+    "path": "(aviso bajo la barra superior, sin nombre) › Deshacer solo «n»",
+    "area": "D20",
+    "onScreen": true
+  },
+  "K26": {
+    "items": [
+      "modebar"
+    ],
+    "label": "Modos",
+    "path": "Modos",
+    "area": "K26",
+    "onScreen": false
+  },
+  "A88": {
+    "items": [
+      "modebar.compose"
+    ],
+    "label": "Nueva pieza con esta tipografía",
+    "path": "Modos › Nueva pieza con esta tipografía",
+    "area": "K26",
+    "onScreen": true
+  },
+  "P38": {
+    "items": [
+      "rail"
+    ],
+    "label": "Lista de glifos",
+    "path": "Lista de glifos",
+    "area": "P38",
+    "onScreen": true
+  },
+  "G43": {
+    "items": [
+      "rail.search"
+    ],
+    "label": "Buscar glifo",
+    "path": "Lista de glifos › Buscar glifo",
+    "area": "P38",
+    "onScreen": true
+  },
+  "J19": {
+    "items": [
+      "rail.add"
+    ],
+    "label": "Añadir glifo…",
+    "path": "Lista de glifos › Añadir glifo…",
+    "area": "P38",
+    "onScreen": true
+  },
+  "L13": {
+    "items": [
+      "rail.coverage"
+    ],
+    "label": "305 de 305 glifos listos",
+    "path": "Lista de glifos › 305 de 305 glifos listos",
+    "area": "P38",
+    "onScreen": true
+  },
+  "C87": {
+    "items": [
+      "rail.category"
+    ],
+    "label": "Mayúsculas / Minúsculas / Cifras / Puntuación / Símbolos / Acentuadas / Espacios",
+    "path": "Lista de glifos › Mayúsculas / Minúsculas / Cifras / Puntuación / Símbolos / Acentuadas / Espacios",
+    "area": "P38",
+    "onScreen": true
+  },
+  "R33": {
+    "items": [
+      "rail.cell"
+    ],
+    "label": "n",
+    "path": "Lista de glifos › n",
+    "area": "P38",
+    "onScreen": false
+  },
+  "F91": {
+    "items": [
+      "rail.notices"
+    ],
+    "label": "Mostrar solo las letras con aviso",
+    "path": "Lista de glifos › Mostrar solo las letras con aviso",
+    "area": "P38",
+    "onScreen": false
+  },
+  "S12": {
+    "items": [
+      "rail.mark"
+    ],
+    "label": "Con ajustes / Retocada / Esqueleto propio / Contorno propio",
+    "path": "Lista de glifos › Con ajustes / Retocada / Esqueleto propio / Contorno propio",
+    "area": "P38",
+    "onScreen": true
+  },
+  "M61": {
+    "items": [
+      "mode.tester"
+    ],
+    "label": "Pruebas",
+    "path": "Pruebas",
+    "area": "M61",
+    "onScreen": true
+  },
+  "Z92": {
+    "items": [
+      "mode.tester.section"
+    ],
+    "label": "Hoja",
+    "path": "Pruebas › Hoja",
+    "area": "M61",
+    "onScreen": false
+  },
+  "F37": {
+    "items": [
+      "mode.tester.section.text"
+    ],
+    "label": "Texto",
+    "path": "Pruebas › Hoja › Texto",
+    "area": "M61",
+    "onScreen": true
+  },
+  "Y30": {
+    "items": [
+      "mode.tester.section.waterfall"
+    ],
+    "label": "Cascada",
+    "path": "Pruebas › Hoja › Cascada",
+    "area": "M61",
+    "onScreen": true
+  },
+  "X87": {
+    "items": [
+      "mode.tester.section.paragraphs"
+    ],
+    "label": "Párrafos",
+    "path": "Pruebas › Hoja › Párrafos",
+    "area": "M61",
+    "onScreen": true
+  },
+  "R55": {
+    "items": [
+      "mode.tester.section.ui"
+    ],
+    "label": "Interfaz",
+    "path": "Pruebas › Hoja › Interfaz",
+    "area": "M61",
+    "onScreen": true
+  },
+  "Z40": {
+    "items": [
+      "mode.tester.section.spacing"
+    ],
+    "label": "Espaciado",
+    "path": "Pruebas › Hoja › Espaciado",
+    "area": "M61",
+    "onScreen": true
+  },
+  "J86": {
+    "items": [
+      "mode.tester.render"
+    ],
+    "label": "Fuente que ves",
+    "path": "Pruebas › Fuente que ves",
+    "area": "M61",
+    "onScreen": false
+  },
+  "B55": {
+    "items": [
+      "mode.tester.render.auto"
+    ],
+    "label": "Automática",
+    "path": "Pruebas › Fuente que ves › Automática",
+    "area": "M61",
+    "onScreen": true
+  },
+  "E96": {
+    "items": [
+      "mode.tester.render.engine"
+    ],
+    "label": "Vista en vivo",
+    "path": "Pruebas › Fuente que ves › Vista en vivo",
+    "area": "M61",
+    "onScreen": true
+  },
+  "K20": {
+    "items": [
+      "mode.tester.render.font"
+    ],
+    "label": "Fuente compilada",
+    "path": "Pruebas › Fuente que ves › Fuente compilada",
+    "area": "M61",
+    "onScreen": true
+  },
+  "J72": {
+    "items": [
+      "mode.tester.compare"
+    ],
+    "label": "A/B con la instantánea",
+    "path": "Pruebas › A/B con la instantánea",
+    "area": "M61",
+    "onScreen": true
+  },
+  "H35": {
+    "items": [
+      "mode.tester.recover"
+    ],
+    "label": "Volver a la instantánea",
+    "path": "Pruebas › Volver a la instantánea",
+    "area": "M61",
+    "onScreen": true
+  },
+  "T72": {
+    "items": [
+      "mode.tester.snapshot"
+    ],
+    "label": "Hacer una instantánea",
+    "path": "Pruebas › Hacer una instantánea",
+    "area": "M61",
+    "onScreen": true
+  },
+  "H41": {
+    "items": [
+      "mode.tester.text"
+    ],
+    "label": "Texto de muestra",
+    "path": "Pruebas › Texto de muestra",
+    "area": "M61",
+    "onScreen": true
+  },
+  "Q98": {
+    "items": [
+      "mode.tester.presets"
+    ],
+    "label": "Textos de muestra…",
+    "path": "Pruebas › Textos de muestra…",
+    "area": "M61",
+    "onScreen": true
+  },
+  "E34": {
+    "items": [
+      "mode.tester.size"
+    ],
+    "label": "Tamaño",
+    "path": "Pruebas › Tamaño",
+    "area": "M61",
+    "onScreen": true
+  },
+  "G48": {
+    "items": [
+      "mode.tester.leading"
+    ],
+    "label": "Interlínea",
+    "path": "Pruebas › Interlínea",
+    "area": "M61",
+    "onScreen": true
+  },
+  "V50": {
+    "items": [
+      "mode.tester.weight"
+    ],
+    "label": "Peso",
+    "path": "Pruebas › Peso",
+    "area": "M61",
+    "onScreen": true
+  },
+  "S36": {
+    "items": [
+      "mode.tester.tracking"
+    ],
+    "label": "Tracking",
+    "path": "Pruebas › Tracking",
+    "area": "M61",
+    "onScreen": true
+  },
+  "T41": {
+    "items": [
+      "mode.tester.missing"
+    ],
+    "label": "Mostrar los caracteres sin dibujar",
+    "path": "Pruebas › Mostrar los caracteres sin dibujar",
+    "area": "M61",
+    "onScreen": true
+  },
+  "X10": {
+    "items": [
+      "mode.tester.lang"
+    ],
+    "label": "Idioma de la muestra: Español / Inglés / Multilingüe",
+    "path": "Pruebas › Idioma de la muestra: Español / Inglés / Multilingüe",
+    "area": "M61",
+    "onScreen": true
+  },
+  "C94": {
+    "items": [
+      "mode.tester.adhesion"
+    ],
+    "label": "Otras palabras",
+    "path": "Pruebas › Otras palabras",
+    "area": "M61",
+    "onScreen": true
+  },
+  "F48": {
+    "items": [
+      "new.tester.share"
+    ],
+    "label": "Copiar enlace a esta vista",
+    "path": "Pruebas › Copiar enlace a esta vista",
+    "area": "M61",
+    "onScreen": true
+  },
+  "X34": {
+    "items": [
+      "mode.glyphs"
+    ],
+    "label": "Glifos",
+    "path": "Glifos",
+    "area": "X34",
+    "onScreen": true
+  },
+  "T82": {
+    "items": [
+      "mode.glyphs.count"
+    ],
+    "label": "307 glifos",
+    "path": "Glifos › 307 glifos",
+    "area": "X34",
+    "onScreen": true
+  },
+  "B53": {
+    "items": [
+      "mode.glyphs.complete"
+    ],
+    "label": "Completar el alfabeto…",
+    "path": "Glifos › Completar el alfabeto…",
+    "area": "X34",
+    "onScreen": true
+  },
+  "R35": {
+    "items": [
+      "dialog.complete"
+    ],
+    "label": "Completar el alfabeto",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto",
+    "area": "X34",
+    "onScreen": true
+  },
+  "E82": {
+    "items": [
+      "dialog.complete.first"
+    ],
+    "label": "Dibuja primero: n o H O",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › Dibuja primero: n o H O",
+    "area": "X34",
+    "onScreen": true
+  },
+  "S42": {
+    "items": [
+      "dialog.complete.weight"
+    ],
+    "label": "Máster que revisas: Light, Regular, Bold",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › Máster que revisas: Light, Regular, Bold",
+    "area": "X34",
+    "onScreen": false
+  },
+  "S64": {
+    "items": [
+      "dialog.complete.tile"
+    ],
+    "label": "n: dibujada / n: hecha con partes / n: hecha con los parámetros",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › n: dibujada / n: hecha con partes / n: hecha con los parámetros",
+    "area": "X34",
+    "onScreen": true
+  },
+  "W28": {
+    "items": [
+      "dialog.complete.all"
+    ],
+    "label": "No elegir ninguna / Elegir todas",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › No elegir ninguna / Elegir todas",
+    "area": "X34",
+    "onScreen": true
+  },
+  "J79": {
+    "items": [
+      "dialog.complete.cancel"
+    ],
+    "label": "Cancelar",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › Cancelar",
+    "area": "X34",
+    "onScreen": true
+  },
+  "A53": {
+    "items": [
+      "dialog.complete.go"
+    ],
+    "label": "Añadir 3 letras",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › Añadir 3 letras",
+    "area": "X34",
+    "onScreen": true
+  },
+  "C37": {
+    "items": [
+      "dialog.complete.close"
+    ],
+    "label": "Cerrar",
+    "path": "Glifos › Completar el alfabeto… › Completar el alfabeto › Cerrar",
+    "area": "X34",
+    "onScreen": true
+  },
+  "P87": {
+    "items": [
+      "mode.glyphs.add"
+    ],
+    "label": "Añadir glifo…",
+    "path": "Glifos › Añadir glifo…",
+    "area": "X34",
+    "onScreen": true
+  },
+  "Y75": {
+    "items": [
+      "dialog.addglyph"
+    ],
+    "label": "Añadir glifo",
+    "path": "Glifos › Añadir glifo… › Añadir glifo",
+    "area": "X34",
+    "onScreen": true
+  },
+  "K90": {
+    "items": [
+      "dialog.addglyph.name"
+    ],
+    "label": "Nombre",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Nombre",
+    "area": "X34",
+    "onScreen": true
+  },
+  "R28": {
+    "items": [
+      "dialog.addglyph.char"
+    ],
+    "label": "Carácter",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Carácter",
+    "area": "X34",
+    "onScreen": true
+  },
+  "M82": {
+    "items": [
+      "dialog.addglyph.kind"
+    ],
+    "label": "Tipo",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Tipo",
+    "area": "X34",
+    "onScreen": true
+  },
+  "L55": {
+    "items": [
+      "dialog.addglyph.copy"
+    ],
+    "label": "Empezar con una copia de «a»",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Empezar con una copia de «a»",
+    "area": "X34",
+    "onScreen": true
+  },
+  "P96": {
+    "items": [
+      "dialog.addglyph.go"
+    ],
+    "label": "Añadir «n»",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Añadir «n»",
+    "area": "X34",
+    "onScreen": true
+  },
+  "J15": {
+    "items": [
+      "dialog.addglyph.close"
+    ],
+    "label": "Cerrar",
+    "path": "Glifos › Añadir glifo… › Añadir glifo › Cerrar",
+    "area": "X34",
+    "onScreen": true
+  },
+  "D94": {
+    "items": [
+      "mode.glyphs.keep"
+    ],
+    "label": "Conservar «n»",
+    "path": "Glifos › Conservar «n»",
+    "area": "X34",
+    "onScreen": true
+  },
+  "Y40": {
+    "items": [
+      "mode.glyphs.drop"
+    ],
+    "label": "Dejar «n» sin dibujar",
+    "path": "Glifos › Dejar «n» sin dibujar",
+    "area": "X34",
+    "onScreen": true
+  },
+  "K37": {
+    "items": [
+      "mode.glyphs.remove"
+    ],
+    "label": "Quitar «n»",
+    "path": "Glifos › Quitar «n»",
+    "area": "X34",
+    "onScreen": true
+  },
+  "M63": {
+    "items": [
+      "mode.glyphs.readout"
+    ],
+    "label": "n · ancho de avance 574 · izq. 67 · der. 67",
+    "path": "Glifos › n · ancho de avance 574 · izq. 67 · der. 67",
+    "area": "X34",
+    "onScreen": true
+  },
+  "B20": {
+    "items": [
+      "mode.glyphs.margins"
+    ],
+    "label": "Ver los espacios laterales",
+    "path": "Glifos › Ver los espacios laterales",
+    "area": "X34",
+    "onScreen": true
+  },
+  "T19": {
+    "items": [
+      "mode.glyphs.size"
+    ],
+    "label": "Tamaño de celda",
+    "path": "Glifos › Tamaño de celda",
+    "area": "X34",
+    "onScreen": true
+  },
+  "K38": {
+    "items": [
+      "mode.glyphs.keepall"
+    ],
+    "label": "Conservar las provisionales que faltan",
+    "path": "Glifos › Conservar las provisionales que faltan",
+    "area": "X34",
+    "onScreen": true
+  },
+  "M74": {
+    "items": [
+      "mode.glyphs.cells"
+    ],
+    "label": "n 574",
+    "path": "Glifos › n 574",
+    "area": "X34",
+    "onScreen": false
+  },
+  "V49": {
+    "items": [
+      "mode.glyph"
+    ],
+    "label": "Editor de glifo",
+    "path": "Editor de glifo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "B47": {
+    "items": [
+      "mode.glyph.grade"
+    ],
+    "label": "Cómo está hecha esta letra",
+    "path": "Editor de glifo › Cómo está hecha esta letra",
+    "area": "V49",
+    "onScreen": false
+  },
+  "Z26": {
+    "items": [
+      "mode.glyph.grade.perillas"
+    ],
+    "label": "Paramétrica",
+    "path": "Editor de glifo › Cómo está hecha esta letra › Paramétrica",
+    "area": "V49",
+    "onScreen": true
+  },
+  "E79": {
+    "items": [
+      "mode.glyph.grade.retoque"
+    ],
+    "label": "Retocada",
+    "path": "Editor de glifo › Cómo está hecha esta letra › Retocada",
+    "area": "V49",
+    "onScreen": true
+  },
+  "T73": {
+    "items": [
+      "mode.glyph.grade.trazo"
+    ],
+    "label": "Esqueleto propio",
+    "path": "Editor de glifo › Cómo está hecha esta letra › Esqueleto propio",
+    "area": "V49",
+    "onScreen": true
+  },
+  "H43": {
+    "items": [
+      "mode.glyph.grade.contorno"
+    ],
+    "label": "Contorno propio",
+    "path": "Editor de glifo › Cómo está hecha esta letra › Contorno propio",
+    "area": "V49",
+    "onScreen": true
+  },
+  "T13": {
+    "items": [
+      "mode.glyph.readout"
+    ],
+    "label": "ancho de avance 574 · 67 | 67",
+    "path": "Editor de glifo › ancho de avance 574 · 67 | 67",
+    "area": "V49",
+    "onScreen": true
+  },
+  "E80": {
+    "items": [
+      "mode.glyph.prev"
+    ],
+    "label": "[",
+    "path": "Editor de glifo › [",
+    "area": "V49",
+    "onScreen": true
+  },
+  "C52": {
+    "items": [
+      "mode.glyph.next"
+    ],
+    "label": "]",
+    "path": "Editor de glifo › ]",
+    "area": "V49",
+    "onScreen": true
+  },
+  "E74": {
+    "items": [
+      "mode.glyph.base"
+    ],
+    "label": "Glifo base: a",
+    "path": "Editor de glifo › Glifo base: a",
+    "area": "V49",
+    "onScreen": true
+  },
+  "U89": {
+    "items": [
+      "mode.glyph.paused"
+    ],
+    "label": "Retoque en pausa",
+    "path": "Editor de glifo › Retoque en pausa",
+    "area": "V49",
+    "onScreen": true
+  },
+  "H67": {
+    "items": [
+      "panel.note"
+    ],
+    "label": "Efecto de los cambios en «n»",
+    "path": "Editor de glifo › Efecto de los cambios en «n»",
+    "area": "V49",
+    "onScreen": true
+  },
+  "V56": {
+    "items": [
+      "panel.note.want"
+    ],
+    "label": "Lo quiero así / Volver a avisar",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Lo quiero así / Volver a avisar",
+    "area": "V49",
+    "onScreen": true
+  },
+  "U73": {
+    "items": [
+      "panel.note.page"
+    ],
+    "label": "Aviso anterior / Aviso siguiente",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Aviso anterior / Aviso siguiente",
+    "area": "V49",
+    "onScreen": true
+  },
+  "S87": {
+    "items": [
+      "panel.note.goto"
+    ],
+    "label": "Ir a «n»",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Ir a «n»",
+    "area": "V49",
+    "onScreen": true
+  },
+  "G73": {
+    "items": [
+      "card.review.reference"
+    ],
+    "label": "Comparado con: cuando la abriste / Comparado con: 10:24",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Comparado con: cuando la abriste / Comparado con: 10:24",
+    "area": "V49",
+    "onScreen": true
+  },
+  "F17": {
+    "items": [
+      "card.review.pin"
+    ],
+    "label": "Comparar desde ahora",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Comparar desde ahora",
+    "area": "V49",
+    "onScreen": true
+  },
+  "R41": {
+    "items": [
+      "card.review.unpin"
+    ],
+    "label": "Comparar con cuando la abriste",
+    "path": "Editor de glifo › Efecto de los cambios en «n» › Comparar con cuando la abriste",
+    "area": "V49",
+    "onScreen": true
+  },
+  "E44": {
+    "items": [
+      "mode.glyph.tools"
+    ],
+    "label": "Herramientas de dibujo",
+    "path": "Editor de glifo › Herramientas de dibujo",
+    "area": "V49",
+    "onScreen": false
+  },
+  "V22": {
+    "items": [
+      "mode.glyph.tool.mover"
+    ],
+    "label": "Selección",
+    "path": "Editor de glifo › Herramientas de dibujo › Selección",
+    "area": "V49",
+    "onScreen": true
+  },
+  "L79": {
+    "items": [
+      "mode.glyph.tool.pluma"
+    ],
+    "label": "Pluma",
+    "path": "Editor de glifo › Herramientas de dibujo › Pluma",
+    "area": "V49",
+    "onScreen": true
+  },
+  "L38": {
+    "items": [
+      "mode.glyph.tool.trazo"
+    ],
+    "label": "Trazo",
+    "path": "Editor de glifo › Herramientas de dibujo › Trazo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "L31": {
+    "items": [
+      "mode.glyph.tool.rect"
+    ],
+    "label": "Rectángulo",
+    "path": "Editor de glifo › Herramientas de dibujo › Rectángulo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "W18": {
+    "items": [
+      "mode.glyph.tool.elipse"
+    ],
+    "label": "Elipse",
+    "path": "Editor de glifo › Herramientas de dibujo › Elipse",
+    "area": "V49",
+    "onScreen": true
+  },
+  "H16": {
+    "items": [
+      "mode.glyph.tool.boceto"
+    ],
+    "label": "Imagen de fondo",
+    "path": "Editor de glifo › Herramientas de dibujo › Imagen de fondo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "N62": {
+    "items": [
+      "mode.glyph.sketch"
+    ],
+    "label": "Opciones de la imagen de fondo",
+    "path": "Editor de glifo › Opciones de la imagen de fondo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "R49": {
+    "items": [
+      "mode.glyph.sketch.opacity"
+    ],
+    "label": "Opacidad",
+    "path": "Editor de glifo › Opciones de la imagen de fondo › Opacidad",
+    "area": "V49",
+    "onScreen": true
+  },
+  "N58": {
+    "items": [
+      "mode.glyph.sketch.remove"
+    ],
+    "label": "Quitar",
+    "path": "Editor de glifo › Opciones de la imagen de fondo › Quitar",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Q28": {
+    "items": [
+      "mode.glyph.sketch.done"
+    ],
+    "label": "Listo",
+    "path": "Editor de glifo › Opciones de la imagen de fondo › Listo",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Q12": {
+    "items": [
+      "mode.glyph.start"
+    ],
+    "label": "Empezar a dibujar «n»",
+    "path": "Editor de glifo › Empezar a dibujar «n»",
+    "area": "V49",
+    "onScreen": true
+  },
+  "V31": {
+    "items": [
+      "mode.glyph.start.draw"
+    ],
+    "label": "Dibujar el contorno",
+    "path": "Editor de glifo › Empezar a dibujar «n» › Dibujar el contorno",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Q92": {
+    "items": [
+      "mode.glyph.start.strokes"
+    ],
+    "label": "Dibujar el esqueleto",
+    "path": "Editor de glifo › Empezar a dibujar «n» › Dibujar el esqueleto",
+    "area": "V49",
+    "onScreen": true
+  },
+  "A10": {
+    "items": [
+      "mode.glyph.start.keep"
+    ],
+    "label": "Conservar la provisional",
+    "path": "Editor de glifo › Empezar a dibujar «n» › Conservar la provisional",
+    "area": "V49",
+    "onScreen": true
+  },
+  "C63": {
+    "items": [
+      "mode.glyph.points"
+    ],
+    "label": "Nodos elegidos",
+    "path": "Editor de glifo › Nodos elegidos",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Z60": {
+    "items": [
+      "mode.glyph.points.type"
+    ],
+    "label": "Esquina / Suave",
+    "path": "Editor de glifo › Nodos elegidos › Esquina / Suave",
+    "area": "V49",
+    "onScreen": true
+  },
+  "A84": {
+    "items": [
+      "mode.glyph.points.segment"
+    ],
+    "label": "Recta / Curva",
+    "path": "Editor de glifo › Nodos elegidos › Recta / Curva",
+    "area": "V49",
+    "onScreen": true
+  },
+  "B25": {
+    "items": [
+      "mode.glyph.points.width"
+    ],
+    "label": "Grosor ×1",
+    "path": "Editor de glifo › Nodos elegidos › Grosor ×1",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Q24": {
+    "items": [
+      "mode.glyph.points.end"
+    ],
+    "label": "Cómo acaba el trazo: Automático / Plano / Redondo / Serifa / Serifa izquierda / Serifa derecha",
+    "path": "Editor de glifo › Nodos elegidos › Cómo acaba el trazo: Automático / Plano / Redondo / Serifa / Serifa izquierda / Serifa derecha",
+    "area": "V49",
+    "onScreen": true
+  },
+  "S74": {
+    "items": [
+      "mode.glyph.points.fliph"
+    ],
+    "label": "Voltear en horizontal",
+    "path": "Editor de glifo › Nodos elegidos › Voltear en horizontal",
+    "area": "V49",
+    "onScreen": true
+  },
+  "X22": {
+    "items": [
+      "mode.glyph.points.flipv"
+    ],
+    "label": "Voltear en vertical",
+    "path": "Editor de glifo › Nodos elegidos › Voltear en vertical",
+    "area": "V49",
+    "onScreen": true
+  },
+  "Z72": {
+    "items": [
+      "mode.glyph.points.reverse"
+    ],
+    "label": "Invertir el sentido",
+    "path": "Editor de glifo › Nodos elegidos › Invertir el sentido",
+    "area": "V49",
+    "onScreen": true
+  },
+  "G13": {
+    "items": [
+      "mode.glyph.points.erase"
+    ],
+    "label": "Borrar",
+    "path": "Editor de glifo › Nodos elegidos › Borrar",
+    "area": "V49",
+    "onScreen": true
+  },
+  "B32": {
+    "items": [
+      "mode.glyph.canvas"
+    ],
+    "label": "Lienzo de «n»",
+    "path": "Editor de glifo › Lienzo de «n»",
+    "area": "V49",
+    "onScreen": false
+  },
+  "F94": {
+    "items": [
+      "mode.glyph.canvas.point"
+    ],
+    "label": "Nodo 1 de 24, esquina",
+    "path": "Editor de glifo › Lienzo de «n» › Nodo 1 de 24, esquina",
+    "area": "V49",
+    "onScreen": false
+  },
+  "T12": {
+    "items": [
+      "mode.glyph.canvas.margin"
+    ],
+    "label": "Espacio lateral izquierdo / Espacio lateral derecho",
+    "path": "Editor de glifo › Lienzo de «n» › Espacio lateral izquierdo / Espacio lateral derecho",
+    "area": "V49",
+    "onScreen": false
+  },
+  "A91": {
+    "items": [
+      "mode.glyph.canvas.metrics"
+    ],
+    "label": "Ascendentes / Altura de mayúsculas / Altura de x / Línea base / Descendentes",
+    "path": "Editor de glifo › Lienzo de «n» › Ascendentes / Altura de mayúsculas / Altura de x / Línea base / Descendentes",
+    "area": "V49",
+    "onScreen": true
+  },
+  "L53": {
+    "items": [
+      "mode.glyph.hud"
+    ],
+    "label": "Vista de la letra",
+    "path": "Editor de glifo › Vista de la letra",
+    "area": "V49",
+    "onScreen": false
+  },
+  "N83": {
+    "items": [
+      "mode.glyph.hud.out"
+    ],
+    "label": "−",
+    "path": "Editor de glifo › Vista de la letra › −",
+    "area": "V49",
+    "onScreen": true
+  },
+  "B44": {
+    "items": [
+      "mode.glyph.hud.in"
+    ],
+    "label": "+",
+    "path": "Editor de glifo › Vista de la letra › +",
+    "area": "V49",
+    "onScreen": true
+  },
+  "S41": {
+    "items": [
+      "mode.glyph.hud.fit"
+    ],
+    "label": "Encajar",
+    "path": "Editor de glifo › Vista de la letra › Encajar",
+    "area": "V49",
+    "onScreen": true
+  },
+  "D27": {
+    "items": [
+      "mode.glyph.hud.fill"
+    ],
+    "label": "Relleno",
+    "path": "Editor de glifo › Vista de la letra › Relleno",
+    "area": "V49",
+    "onScreen": true
+  },
+  "L36": {
+    "items": [
+      "mode.glyph.hud.bones"
+    ],
+    "label": "Esqueleto",
+    "path": "Editor de glifo › Vista de la letra › Esqueleto",
+    "area": "V49",
+    "onScreen": true
+  },
+  "G51": {
+    "items": [
+      "mode.glyph.hud.guide"
+    ],
+    "label": "Ver la letra paramétrica",
+    "path": "Editor de glifo › Vista de la letra › Ver la letra paramétrica",
+    "area": "V49",
+    "onScreen": true
+  },
+  "W77": {
+    "items": [
+      "mode.glyph.hud.weights"
+    ],
+    "label": "Otros másteres",
+    "path": "Editor de glifo › Vista de la letra › Otros másteres",
+    "area": "V49",
+    "onScreen": true
+  },
+  "R80": {
+    "items": [
+      "mode.glyph.hud.skin"
+    ],
+    "label": "Piel",
+    "path": "Editor de glifo › Vista de la letra › Piel",
+    "area": "V49",
+    "onScreen": true
+  },
+  "X74": {
+    "items": [
+      "mode.glyph.hud.nodes"
+    ],
+    "label": "Devolver 3 nodos a su sitio",
+    "path": "Editor de glifo › Vista de la letra › Devolver 3 nodos a su sitio",
+    "area": "V49",
+    "onScreen": true
+  },
+  "B34": {
+    "items": [
+      "mode.glyph.strip"
+    ],
+    "label": "Light Regular Bold",
+    "path": "Editor de glifo › Light Regular Bold",
+    "area": "V49",
+    "onScreen": false
+  },
+  "Z57": {
+    "items": [
+      "mode.rhythm"
+    ],
+    "label": "Espaciado y kerning",
+    "path": "Espaciado y kerning",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "P40": {
+    "items": [
+      "mode.rhythm.text"
+    ],
+    "label": "Texto de espaciado",
+    "path": "Espaciado y kerning › Texto de espaciado",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "N26": {
+    "items": [
+      "mode.rhythm.context"
+    ],
+    "label": "Texto alrededor de «n»",
+    "path": "Espaciado y kerning › Texto alrededor de «n»",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "A95": {
+    "items": [
+      "mode.rhythm.size"
+    ],
+    "label": "Tamaño del texto",
+    "path": "Espaciado y kerning › Tamaño del texto",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "D14": {
+    "items": [
+      "mode.rhythm.canvas"
+    ],
+    "label": "Espaciado y kerning. Tab pasa al siguiente; las flechas ajustan.",
+    "path": "Espaciado y kerning › Espaciado y kerning. Tab pasa al siguiente; las flechas ajustan.",
+    "area": "Z57",
+    "onScreen": false
+  },
+  "U72": {
+    "items": [
+      "mode.rhythm.band"
+    ],
+    "label": "Espacio lateral izquierdo de «n», 67 / Espacio lateral derecho de «n», 67",
+    "path": "Espaciado y kerning › Espacio lateral izquierdo de «n», 67 / Espacio lateral derecho de «n», 67",
+    "area": "Z57",
+    "onScreen": false
+  },
+  "G10": {
+    "items": [
+      "mode.rhythm.kern"
+    ],
+    "label": "Kerning de «T» y «o», −20",
+    "path": "Espaciado y kerning › Kerning de «T» y «o», −20",
+    "area": "Z57",
+    "onScreen": false
+  },
+  "S51": {
+    "items": [
+      "mode.rhythm.controls"
+    ],
+    "label": "Líneas de control: HOHOH / nonon",
+    "path": "Espaciado y kerning › Líneas de control: HOHOH / nonon",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "F42": {
+    "items": [
+      "side.rhythm"
+    ],
+    "label": "Opciones de espaciado",
+    "path": "Espaciado y kerning › Opciones de espaciado",
+    "area": "Z57",
+    "onScreen": false
+  },
+  "C21": {
+    "items": [
+      "group.ritmo.knob.spacing"
+    ],
+    "label": "Espaciado general",
+    "path": "Espaciado y kerning › Opciones de espaciado › Espaciado general",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "H29": {
+    "items": [
+      "group.kerning"
+    ],
+    "label": "Kerning",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "H83": {
+    "items": [
+      "group.kerning.auto"
+    ],
+    "label": "Kerning automático: Sí / No",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Kerning automático: Sí / No",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "S18": {
+    "items": [
+      "group.kerning.strength"
+    ],
+    "label": "Fuerza del kerning automático",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Fuerza del kerning automático",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "J22": {
+    "items": [
+      "group.kerning.clear"
+    ],
+    "label": "Quitar 3 pares manuales",
+    "path": "Espaciado y kerning › Opciones de espaciado › Kerning › Quitar 3 pares manuales",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "R99": {
+    "items": [
+      "new.rhythm.pairs"
+    ],
+    "label": "Pares de kerning",
+    "path": "Espaciado y kerning › Opciones de espaciado › Pares de kerning",
+    "area": "Z57",
+    "onScreen": true
+  },
+  "T91": {
+    "items": [
+      "mode.variations"
+    ],
+    "label": "Explorar",
+    "path": "Explorar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "X58": {
+    "items": [
+      "mode.variations.reroll"
+    ],
+    "label": "Otra camada al azar",
+    "path": "Explorar › Otra camada al azar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "E99": {
+    "items": [
+      "mode.variations.amount"
+    ],
+    "label": "Cuánto cambian",
+    "path": "Explorar › Cuánto cambian",
+    "area": "T91",
+    "onScreen": true
+  },
+  "P12": {
+    "items": [
+      "mode.variations.groups"
+    ],
+    "label": "Lo que puede cambiar: Proporciones / Grosor y contraste / Forma / Correcciones ópticas / Serifas y terminales / Ornamento / Espaciado general",
+    "path": "Explorar › Lo que puede cambiar: Proporciones / Grosor y contraste / Forma / Correcciones ópticas / Serifas y terminales / Ornamento / Espaciado general",
+    "area": "T91",
+    "onScreen": true
+  },
+  "Q75": {
+    "items": [
+      "mode.variations.text"
+    ],
+    "label": "Texto de muestra",
+    "path": "Explorar › Texto de muestra",
+    "area": "T91",
+    "onScreen": false
+  },
+  "W68": {
+    "items": [
+      "mode.variations.seed"
+    ],
+    "label": "Semilla 11",
+    "path": "Explorar › Semilla 11",
+    "area": "T91",
+    "onScreen": true
+  },
+  "K68": {
+    "items": [
+      "mode.variations.criadero"
+    ],
+    "label": "Criadero",
+    "path": "Explorar › Criadero",
+    "area": "T91",
+    "onScreen": true
+  },
+  "Z55": {
+    "items": [
+      "panel.criadero"
+    ],
+    "label": "Criadero",
+    "path": "Explorar › Criadero › Criadero",
+    "area": "T91",
+    "onScreen": true
+  },
+  "N98": {
+    "items": [
+      "panel.criadero.exit"
+    ],
+    "label": "Salir",
+    "path": "Explorar › Criadero › Criadero › Salir",
+    "area": "T91",
+    "onScreen": true
+  },
+  "K64": {
+    "items": [
+      "panel.criadero.gens"
+    ],
+    "label": "G1",
+    "path": "Explorar › Criadero › Criadero › G1",
+    "area": "T91",
+    "onScreen": true
+  },
+  "M15": {
+    "items": [
+      "panel.criadero.back"
+    ],
+    "label": "Generación anterior",
+    "path": "Explorar › Criadero › Criadero › Generación anterior",
+    "area": "T91",
+    "onScreen": true
+  },
+  "P54": {
+    "items": [
+      "panel.criadero.level"
+    ],
+    "label": "Cuánto cambian: Poco / Medio / Mucho",
+    "path": "Explorar › Criadero › Criadero › Cuánto cambian: Poco / Medio / Mucho",
+    "area": "T91",
+    "onScreen": true
+  },
+  "C92": {
+    "items": [
+      "panel.criadero.locks"
+    ],
+    "label": "Lo que se queda fijo: Proporciones, Grosor y contraste, Forma, Correcciones ópticas, Serifas y terminales, Ornamento, Espaciado general, n, o",
+    "path": "Explorar › Criadero › Criadero › Lo que se queda fijo: Proporciones, Grosor y contraste, Forma, Correcciones ópticas, Serifas y terminales, Ornamento, Espaciado general, n, o",
+    "area": "T91",
+    "onScreen": true
+  },
+  "Q30": {
+    "items": [
+      "panel.criadero.reroll"
+    ],
+    "label": "Otra camada al azar",
+    "path": "Explorar › Criadero › Criadero › Otra camada al azar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "W66": {
+    "items": [
+      "panel.criadero.text"
+    ],
+    "label": "Texto de muestra",
+    "path": "Explorar › Criadero › Criadero › Texto de muestra",
+    "area": "T91",
+    "onScreen": false
+  },
+  "G42": {
+    "items": [
+      "panel.criadero.breed"
+    ],
+    "label": "Nueva camada con tus elegidas",
+    "path": "Explorar › Criadero › Criadero › Nueva camada con tus elegidas",
+    "area": "T91",
+    "onScreen": true
+  },
+  "Q26": {
+    "items": [
+      "panel.criadero.apply"
+    ],
+    "label": "Aplicar",
+    "path": "Explorar › Criadero › Criadero › Aplicar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "C77": {
+    "items": [
+      "panel.criadero.propose"
+    ],
+    "label": "Crear una propuesta",
+    "path": "Explorar › Criadero › Criadero › Crear una propuesta",
+    "area": "T91",
+    "onScreen": true
+  },
+  "K75": {
+    "items": [
+      "panel.criadero.tile"
+    ],
+    "label": "Actual / Variante 2",
+    "path": "Explorar › Criadero › Criadero › Actual / Variante 2",
+    "area": "T91",
+    "onScreen": true
+  },
+  "S20": {
+    "items": [
+      "panel.criadero.zoom"
+    ],
+    "label": "Ampliar la variante 2 junto a su padre",
+    "path": "Explorar › Criadero › Criadero › Ampliar la variante 2 junto a su padre",
+    "area": "T91",
+    "onScreen": true
+  },
+  "S52": {
+    "items": [
+      "dialog.criadero.compare"
+    ],
+    "label": "Variante 2 junto a su padre",
+    "path": "Explorar › Criadero › Criadero › Ampliar la variante 2 junto a su padre › Variante 2 junto a su padre",
+    "area": "T91",
+    "onScreen": true
+  },
+  "D89": {
+    "items": [
+      "dialog.criadero.compare.view"
+    ],
+    "label": "Las dos juntas / Una en el sitio de la otra",
+    "path": "Explorar › Criadero › Criadero › Ampliar la variante 2 junto a su padre › Variante 2 junto a su padre › Las dos juntas / Una en el sitio de la otra",
+    "area": "T91",
+    "onScreen": true
+  },
+  "N73": {
+    "items": [
+      "dialog.criadero.compare.flip"
+    ],
+    "label": "Viendo: Actual",
+    "path": "Explorar › Criadero › Criadero › Ampliar la variante 2 junto a su padre › Variante 2 junto a su padre › Viendo: Actual",
+    "area": "T91",
+    "onScreen": true
+  },
+  "H60": {
+    "items": [
+      "dialog.criadero.compare.close"
+    ],
+    "label": "Cerrar",
+    "path": "Explorar › Criadero › Criadero › Ampliar la variante 2 junto a su padre › Variante 2 junto a su padre › Cerrar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "Y14": {
+    "items": [
+      "mode.variations.apply"
+    ],
+    "label": "Aplicar",
+    "path": "Explorar › Aplicar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "K29": {
+    "items": [
+      "mode.variations.interp"
+    ],
+    "label": "Mezclar",
+    "path": "Explorar › Mezclar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "F14": {
+    "items": [
+      "mode.variations.cross"
+    ],
+    "label": "Cruzar",
+    "path": "Explorar › Cruzar",
+    "area": "T91",
+    "onScreen": true
+  },
+  "N99": {
+    "items": [
+      "mode.variations.tile"
+    ],
+    "label": "Diseño actual / (cambios)",
+    "path": "Explorar › Diseño actual / (cambios)",
+    "area": "T91",
+    "onScreen": true
+  },
+  "J33": {
+    "items": [
+      "mode.release"
+    ],
+    "label": "Exportar",
+    "path": "Exportar",
+    "area": "J33",
+    "onScreen": true
+  },
+  "D24": {
+    "items": [
+      "card.review"
+    ],
+    "label": "Comprobaciones del diseño",
+    "path": "Exportar › Comprobaciones del diseño",
+    "area": "J33",
+    "onScreen": true
+  },
+  "D29": {
+    "items": [
+      "card.review.block"
+    ],
+    "label": "Impide exportar",
+    "path": "Exportar › Comprobaciones del diseño › Impide exportar",
+    "area": "J33",
+    "onScreen": true
+  },
+  "V77": {
+    "items": [
+      "card.review.warn"
+    ],
+    "label": "Conviene revisar",
+    "path": "Exportar › Comprobaciones del diseño › Conviene revisar",
+    "area": "J33",
+    "onScreen": true
+  },
+  "M43": {
+    "items": [
+      "card.review.quiet"
+    ],
+    "label": "Lo quieres así",
+    "path": "Exportar › Comprobaciones del diseño › Lo quieres así",
+    "area": "J33",
+    "onScreen": true
+  },
+  "B46": {
+    "items": [
+      "card.review.info"
+    ],
+    "label": "Para saber",
+    "path": "Exportar › Comprobaciones del diseño › Para saber",
+    "area": "J33",
+    "onScreen": true
+  },
+  "R79": {
+    "items": [
+      "card.review.ok"
+    ],
+    "label": "En orden",
+    "path": "Exportar › Comprobaciones del diseño › En orden",
+    "area": "J33",
+    "onScreen": true
+  },
+  "C79": {
+    "items": [
+      "card.review.retry"
+    ],
+    "label": "Reintentar",
+    "path": "Exportar › Comprobaciones del diseño › Reintentar",
+    "area": "J33",
+    "onScreen": true
+  },
+  "Q42": {
+    "items": [
+      "card.review.want"
+    ],
+    "label": "Lo quiero así",
+    "path": "Exportar › Comprobaciones del diseño › Lo quiero así",
+    "area": "J33",
+    "onScreen": true
+  },
+  "B14": {
+    "items": [
+      "card.review.watch"
+    ],
+    "label": "Volver a avisar",
+    "path": "Exportar › Comprobaciones del diseño › Volver a avisar",
+    "area": "J33",
+    "onScreen": true
+  },
+  "S77": {
+    "items": [
+      "card.review.letter"
+    ],
+    "label": "Ir a «n»",
+    "path": "Exportar › Comprobaciones del diseño › Ir a «n»",
+    "area": "J33",
+    "onScreen": true
+  },
+  "Q27": {
+    "items": [
+      "card.review.reference"
+    ],
+    "label": "Comparado con: cuando la abriste / Comparado con: 10:24",
+    "path": "Exportar › Comprobaciones del diseño › Comparado con: cuando la abriste / Comparado con: 10:24",
+    "area": "J33",
+    "onScreen": true
+  },
+  "D19": {
+    "items": [
+      "card.review.pin"
+    ],
+    "label": "Comparar desde ahora",
+    "path": "Exportar › Comprobaciones del diseño › Comparar desde ahora",
+    "area": "J33",
+    "onScreen": true
+  },
+  "E69": {
+    "items": [
+      "card.review.unpin"
+    ],
+    "label": "Comparar con cuando la abriste",
+    "path": "Exportar › Comprobaciones del diseño › Comparar con cuando la abriste",
+    "area": "J33",
+    "onScreen": true
+  },
+  "F79": {
+    "items": [
+      "new.review.field"
+    ],
+    "label": "Ir a «Licencia»",
+    "path": "Exportar › Comprobaciones del diseño › Ir a «Licencia»",
+    "area": "J33",
+    "onScreen": true
+  },
+  "U86": {
+    "items": [
+      "card.qa"
+    ],
+    "label": "Comprobaciones de los archivos",
+    "path": "Exportar › Comprobaciones de los archivos",
+    "area": "J33",
+    "onScreen": true
+  },
+  "Z86": {
+    "items": [
+      "card.qa.run"
+    ],
+    "label": "Comprobar los archivos",
+    "path": "Exportar › Comprobaciones de los archivos › Comprobar los archivos",
+    "area": "J33",
+    "onScreen": true
+  },
+  "L39": {
+    "items": [
+      "card.qa.group"
+    ],
+    "label": "Font Bakery · Universal",
+    "path": "Exportar › Comprobaciones de los archivos › Font Bakery · Universal",
+    "area": "J33",
+    "onScreen": true
+  },
+  "H26": {
+    "items": [
+      "card.qa.fix"
+    ],
+    "label": "Pedir a un agente que lo arregle",
+    "path": "Exportar › Comprobaciones de los archivos › Pedir a un agente que lo arregle",
+    "area": "J33",
+    "onScreen": true
+  },
+  "D73": {
+    "items": [
+      "card.release"
+    ],
+    "label": "Archivos de fuente",
+    "path": "Exportar › Archivos de fuente",
+    "area": "J33",
+    "onScreen": true
+  },
+  "Q49": {
+    "items": [
+      "card.release.build"
+    ],
+    "label": "Exportar fuentes",
+    "path": "Exportar › Archivos de fuente › Exportar fuentes",
+    "area": "J33",
+    "onScreen": true
+  },
+  "E87": {
+    "items": [
+      "card.release.files"
+    ],
+    "label": "LabSans.woff2, 38 KB",
+    "path": "Exportar › Archivos de fuente › LabSans.woff2, 38 KB",
+    "area": "J33",
+    "onScreen": false
+  },
+  "K93": {
+    "items": [
+      "card.release.css"
+    ],
+    "label": "Copiar el CSS para una web",
+    "path": "Exportar › Archivos de fuente › Copiar el CSS para una web",
+    "area": "J33",
+    "onScreen": true
+  },
+  "F92": {
+    "items": [
+      "card.release.specimen"
+    ],
+    "label": "Abrir espécimen",
+    "path": "Exportar › Archivos de fuente › Abrir espécimen",
+    "area": "J33",
+    "onScreen": true
+  },
+  "B50": {
+    "items": [
+      "card.pair"
+    ],
+    "label": "Redonda y cursiva",
+    "path": "Exportar › Redonda y cursiva",
+    "area": "J33",
+    "onScreen": true
+  },
+  "Q13": {
+    "items": [
+      "card.pair.go"
+    ],
+    "label": "Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "path": "Exportar › Redonda y cursiva › Crear cursiva… / Emparejar con su redonda… / Abrir cursiva / Abrir redonda",
+    "area": "J33",
+    "onScreen": true
+  },
+  "A13": {
+    "items": [
+      "panel.dna"
+    ],
+    "label": "Parámetros",
+    "path": "Parámetros",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N48": {
+    "items": [
+      "panel.dna.target"
+    ],
+    "label": "Máster que editas: Light, Regular, Bold, Todos",
+    "path": "Parámetros › Máster que editas: Light, Regular, Bold, Todos",
+    "area": "A13",
+    "onScreen": false
+  },
+  "R27": {
+    "items": [
+      "group.any.modified"
+    ],
+    "label": "Cambiado desde que la abriste (era 400)",
+    "path": "Parámetros › Cambiado desde que la abriste (era 400)",
+    "area": "A13",
+    "onScreen": false
+  },
+  "A60": {
+    "items": [
+      "group.any.value"
+    ],
+    "label": "(parámetro), valor exacto",
+    "path": "Parámetros › (parámetro), valor exacto",
+    "area": "A13",
+    "onScreen": false
+  },
+  "B63": {
+    "items": [
+      "group.any.reset"
+    ],
+    "label": "(parámetro): volver a 400, como al abrirla",
+    "path": "Parámetros › (parámetro): volver a 400, como al abrirla",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B87": {
+    "items": [
+      "group.glyph.addparam"
+    ],
+    "label": "Ajustar solo en «n»",
+    "path": "Parámetros › Ajustar solo en «n»",
+    "area": "A13",
+    "onScreen": true
+  },
+  "L64": {
+    "items": [
+      "group.any.experimental"
+    ],
+    "label": "Experimental",
+    "path": "Parámetros › Experimental",
+    "area": "A13",
+    "onScreen": true
+  },
+  "V29": {
+    "items": [
+      "group.proporciones"
+    ],
+    "label": "Proporciones",
+    "path": "Parámetros › Proporciones",
+    "area": "A13",
+    "onScreen": true
+  },
+  "G67": {
+    "items": [
+      "group.proporciones.knob.xHeight"
+    ],
+    "label": "Altura de x",
+    "path": "Parámetros › Proporciones › Altura de x",
+    "area": "A13",
+    "onScreen": true
+  },
+  "X46": {
+    "items": [
+      "group.proporciones.knob.capHeight"
+    ],
+    "label": "Altura de mayúsculas",
+    "path": "Parámetros › Proporciones › Altura de mayúsculas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "G76": {
+    "items": [
+      "group.proporciones.knob.ascender"
+    ],
+    "label": "Ascendentes",
+    "path": "Parámetros › Proporciones › Ascendentes",
+    "area": "A13",
+    "onScreen": true
+  },
+  "R73": {
+    "items": [
+      "group.proporciones.knob.descender"
+    ],
+    "label": "Descendentes",
+    "path": "Parámetros › Proporciones › Descendentes",
+    "area": "A13",
+    "onScreen": true
+  },
+  "D48": {
+    "items": [
+      "group.proporciones.knob.width"
+    ],
+    "label": "Ancho",
+    "path": "Parámetros › Proporciones › Ancho",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T26": {
+    "items": [
+      "group.color"
+    ],
+    "label": "Grosor y contraste",
+    "path": "Parámetros › Grosor y contraste",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B39": {
+    "items": [
+      "group.color.knob.weight"
+    ],
+    "label": "Grosor del asta",
+    "path": "Parámetros › Grosor y contraste › Grosor del asta",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W85": {
+    "items": [
+      "group.color.knob.contrast"
+    ],
+    "label": "Contraste",
+    "path": "Parámetros › Grosor y contraste › Contraste",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P41": {
+    "items": [
+      "group.color.knob.stress"
+    ],
+    "label": "Ángulo de modulación",
+    "path": "Parámetros › Grosor y contraste › Ángulo de modulación",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P20": {
+    "items": [
+      "group.color.knob.swell"
+    ],
+    "label": "Uniones hinchadas",
+    "path": "Parámetros › Grosor y contraste › Uniones hinchadas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "D96": {
+    "items": [
+      "group.forma"
+    ],
+    "label": "Forma",
+    "path": "Parámetros › Forma",
+    "area": "A13",
+    "onScreen": true
+  },
+  "C64": {
+    "items": [
+      "group.forma.knob.squareness"
+    ],
+    "label": "Cuadratura",
+    "path": "Parámetros › Forma › Cuadratura",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E63": {
+    "items": [
+      "group.forma.knob.aperture"
+    ],
+    "label": "Apertura",
+    "path": "Parámetros › Forma › Apertura",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Z49": {
+    "items": [
+      "group.forma.knob.construction"
+    ],
+    "label": "Construcción",
+    "path": "Parámetros › Forma › Construcción",
+    "area": "A13",
+    "onScreen": true
+  },
+  "R10": {
+    "items": [
+      "group.forma.knob.fracture"
+    ],
+    "label": "Curvas quebradas",
+    "path": "Parámetros › Forma › Curvas quebradas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "X13": {
+    "items": [
+      "group.forma.knob.grow"
+    ],
+    "label": "Crecimiento",
+    "path": "Parámetros › Forma › Crecimiento",
+    "area": "A13",
+    "onScreen": true
+  },
+  "J59": {
+    "items": [
+      "group.forma.knob.chaos"
+    ],
+    "label": "Irregularidad",
+    "path": "Parámetros › Forma › Irregularidad",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E76": {
+    "items": [
+      "group.remates.knob.cutWidth"
+    ],
+    "label": "Ancho del corte",
+    "path": "Parámetros › Forma › Ancho del corte",
+    "area": "A13",
+    "onScreen": true
+  },
+  "M71": {
+    "items": [
+      "group.remates.knob.stencil"
+    ],
+    "label": "Esténcil",
+    "path": "Parámetros › Forma › Esténcil",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T28": {
+    "items": [
+      "group.ritmo.knob.slant"
+    ],
+    "label": "Inclinación",
+    "path": "Parámetros › Forma › Inclinación",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P85": {
+    "items": [
+      "new.group.optical"
+    ],
+    "label": "Correcciones ópticas",
+    "path": "Parámetros › Correcciones ópticas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N11": {
+    "items": [
+      "group.forma.knob.overshoot"
+    ],
+    "label": "Rebasamiento",
+    "path": "Parámetros › Correcciones ópticas › Rebasamiento",
+    "area": "A13",
+    "onScreen": true
+  },
+  "C89": {
+    "items": [
+      "group.forma.knob.joinThin"
+    ],
+    "label": "Grosor en las uniones",
+    "path": "Parámetros › Correcciones ópticas › Grosor en las uniones",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B84": {
+    "items": [
+      "group.forma.knob.roundComp"
+    ],
+    "label": "Compensación de curvas",
+    "path": "Parámetros › Correcciones ópticas › Compensación de curvas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "R50": {
+    "items": [
+      "group.remates"
+    ],
+    "label": "Serifas y terminales",
+    "path": "Parámetros › Serifas y terminales",
+    "area": "A13",
+    "onScreen": true
+  },
+  "L10": {
+    "items": [
+      "group.remates.knob.terminal"
+    ],
+    "label": "Terminal: Plano / Redondo",
+    "path": "Parámetros › Serifas y terminales › Terminal: Plano / Redondo",
+    "area": "A13",
+    "onScreen": true
+  },
+  "G75": {
+    "items": [
+      "group.remates.knob.terminalCut"
+    ],
+    "label": "Corte de terminal",
+    "path": "Parámetros › Serifas y terminales › Corte de terminal",
+    "area": "A13",
+    "onScreen": true
+  },
+  "A20": {
+    "items": [
+      "group.remates.knob.serif"
+    ],
+    "label": "Serifas: Sin serifa / Egipcia / Con curva",
+    "path": "Parámetros › Serifas y terminales › Serifas: Sin serifa / Egipcia / Con curva",
+    "area": "A13",
+    "onScreen": true
+  },
+  "F39": {
+    "items": [
+      "group.remates.knob.serifLength"
+    ],
+    "label": "Largo de la serifa",
+    "path": "Parámetros › Serifas y terminales › Largo de la serifa",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Z73": {
+    "items": [
+      "group.remates.knob.serifWeight"
+    ],
+    "label": "Grosor de la serifa",
+    "path": "Parámetros › Serifas y terminales › Grosor de la serifa",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P73": {
+    "items": [
+      "group.remates.knob.serifBracket"
+    ],
+    "label": "Curva de la serifa",
+    "path": "Parámetros › Serifas y terminales › Curva de la serifa",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Y18": {
+    "items": [
+      "group.remates.knob.serifTip"
+    ],
+    "label": "Grosor de la punta de la serifa",
+    "path": "Parámetros › Serifas y terminales › Grosor de la punta de la serifa",
+    "area": "A13",
+    "onScreen": true
+  },
+  "A97": {
+    "items": [
+      "group.remates.knob.ball"
+    ],
+    "label": "Forma del terminal",
+    "path": "Parámetros › Serifas y terminales › Forma del terminal",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E49": {
+    "items": [
+      "new.group.ornament"
+    ],
+    "label": "Ornamento",
+    "path": "Parámetros › Ornamento",
+    "area": "A13",
+    "onScreen": true
+  },
+  "M35": {
+    "items": [
+      "group.color.knob.taper"
+    ],
+    "label": "Largo de los látigos / Agujas",
+    "path": "Parámetros › Ornamento › Largo de los látigos / Agujas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "L12": {
+    "items": [
+      "group.color.knob.engrave"
+    ],
+    "label": "Líneas grabadas / Barbas",
+    "path": "Parámetros › Ornamento › Líneas grabadas / Barbas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Z76": {
+    "items": [
+      "group.remates.knob.branch"
+    ],
+    "label": "Largo de las ramas / Cuernos",
+    "path": "Parámetros › Ornamento › Largo de las ramas / Cuernos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P70": {
+    "items": [
+      "group.remates.knob.web"
+    ],
+    "label": "Densidad de la telaraña / Calado",
+    "path": "Parámetros › Ornamento › Densidad de la telaraña / Calado",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N89": {
+    "items": [
+      "group.remates.knob.webs"
+    ],
+    "label": "Tipo de telaraña: Según la contraforma, Clásica",
+    "path": "Parámetros › Ornamento › Tipo de telaraña: Según la contraforma, Clásica",
+    "area": "A13",
+    "onScreen": true
+  },
+  "P94": {
+    "items": [
+      "group.remates.knob.drip"
+    ],
+    "label": "Goteo",
+    "path": "Parámetros › Ornamento › Goteo",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Y70": {
+    "items": [
+      "group.remates.knob.hook"
+    ],
+    "label": "Curva del gancho / Curva del cuerno",
+    "path": "Parámetros › Ornamento › Curva del gancho / Curva del cuerno",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E21": {
+    "items": [
+      "group.piel"
+    ],
+    "label": "Piel",
+    "path": "Parámetros › Piel",
+    "area": "A13",
+    "onScreen": true
+  },
+  "H18": {
+    "items": [
+      "group.piel.card"
+    ],
+    "label": "Sin piel / Facetas / Tajos / Eco / Espinas / Hueso",
+    "path": "Parámetros › Piel › Sin piel / Facetas / Tajos / Eco / Espinas / Hueso",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W23": {
+    "items": [
+      "group.piel.apply"
+    ],
+    "label": "Aplicar (piel) / Reemplazar (otra piel) por (piel)",
+    "path": "Parámetros › Piel › Aplicar (piel) / Reemplazar (otra piel) por (piel)",
+    "area": "A13",
+    "onScreen": true
+  },
+  "C43": {
+    "items": [
+      "group.piel.reroll"
+    ],
+    "label": "Cambiar la piel al azar",
+    "path": "Parámetros › Piel › Cambiar la piel al azar",
+    "area": "A13",
+    "onScreen": true
+  },
+  "G65": {
+    "items": [
+      "group.piel.off"
+    ],
+    "label": "Quitar la piel",
+    "path": "Parámetros › Piel › Quitar la piel",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T67": {
+    "items": [
+      "group.piel.espinas.densidad"
+    ],
+    "label": "Densidad de las púas",
+    "path": "Parámetros › Piel › Densidad de las púas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "U12": {
+    "items": [
+      "group.piel.espinas.largo"
+    ],
+    "label": "Largo de las púas",
+    "path": "Parámetros › Piel › Largo de las púas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W56": {
+    "items": [
+      "group.piel.espinas.gancho"
+    ],
+    "label": "Curva de las púas",
+    "path": "Parámetros › Piel › Curva de las púas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N10": {
+    "items": [
+      "group.piel.espinas.garras"
+    ],
+    "label": "Puntas afiladas",
+    "path": "Parámetros › Piel › Puntas afiladas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W79": {
+    "items": [
+      "group.piel.espinas.azar"
+    ],
+    "label": "Irregularidad",
+    "path": "Parámetros › Piel › Irregularidad",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Q21": {
+    "items": [
+      "group.piel.cortes.cortes"
+    ],
+    "label": "Número de tajos",
+    "path": "Parámetros › Piel › Número de tajos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Z48": {
+    "items": [
+      "group.piel.cortes.angulo"
+    ],
+    "label": "Ángulo de los tajos",
+    "path": "Parámetros › Piel › Ángulo de los tajos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "X72": {
+    "items": [
+      "group.piel.cortes.hueco"
+    ],
+    "label": "Separación",
+    "path": "Parámetros › Piel › Separación",
+    "area": "A13",
+    "onScreen": true
+  },
+  "H62": {
+    "items": [
+      "group.piel.cortes.desliz"
+    ],
+    "label": "Desplazamiento",
+    "path": "Parámetros › Piel › Desplazamiento",
+    "area": "A13",
+    "onScreen": true
+  },
+  "C65": {
+    "items": [
+      "group.piel.cortes.azar"
+    ],
+    "label": "Irregularidad",
+    "path": "Parámetros › Piel › Irregularidad",
+    "area": "A13",
+    "onScreen": true
+  },
+  "M68": {
+    "items": [
+      "group.piel.facetas.filo"
+    ],
+    "label": "Forma de las facetas",
+    "path": "Parámetros › Piel › Forma de las facetas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B95": {
+    "items": [
+      "group.piel.facetas.bisel"
+    ],
+    "label": "Bisel",
+    "path": "Parámetros › Piel › Bisel",
+    "area": "A13",
+    "onScreen": true
+  },
+  "X20": {
+    "items": [
+      "group.piel.facetas.pulso"
+    ],
+    "label": "Corte a mano",
+    "path": "Parámetros › Piel › Corte a mano",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T83": {
+    "items": [
+      "group.piel.eco.anillos"
+    ],
+    "label": "Anillos",
+    "path": "Parámetros › Piel › Anillos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B66": {
+    "items": [
+      "group.piel.eco.aire"
+    ],
+    "label": "Espacio entre anillos",
+    "path": "Parámetros › Piel › Espacio entre anillos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Q97": {
+    "items": [
+      "group.piel.eco.grosor"
+    ],
+    "label": "Grosor del anillo",
+    "path": "Parámetros › Piel › Grosor del anillo",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T90": {
+    "items": [
+      "group.piel.eco.caida"
+    ],
+    "label": "Igualdad de los anillos",
+    "path": "Parámetros › Piel › Igualdad de los anillos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "J30": {
+    "items": [
+      "group.piel.eco.surco"
+    ],
+    "label": "Surco",
+    "path": "Parámetros › Piel › Surco",
+    "area": "A13",
+    "onScreen": true
+  },
+  "M72": {
+    "items": [
+      "group.piel.hueso.calado"
+    ],
+    "label": "Calado",
+    "path": "Parámetros › Piel › Calado",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E85": {
+    "items": [
+      "group.piel.hueso.cuernos"
+    ],
+    "label": "Cuernos",
+    "path": "Parámetros › Piel › Cuernos",
+    "area": "A13",
+    "onScreen": true
+  },
+  "F38": {
+    "items": [
+      "group.piel.hueso.agujas"
+    ],
+    "label": "Agujas",
+    "path": "Parámetros › Piel › Agujas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "T68": {
+    "items": [
+      "group.piel.hueso.gancho"
+    ],
+    "label": "Curva del cuerno",
+    "path": "Parámetros › Piel › Curva del cuerno",
+    "area": "A13",
+    "onScreen": true
+  },
+  "K86": {
+    "items": [
+      "group.piel.hueso.barbas"
+    ],
+    "label": "Barbas",
+    "path": "Parámetros › Piel › Barbas",
+    "area": "A13",
+    "onScreen": true
+  },
+  "H82": {
+    "items": [
+      "group.piel.hueso.azar"
+    ],
+    "label": "Irregularidad",
+    "path": "Parámetros › Piel › Irregularidad",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B90": {
+    "items": [
+      "group.glyph"
+    ],
+    "label": "Glifo n",
+    "path": "Parámetros › Glifo n",
+    "area": "A13",
+    "onScreen": true
+  },
+  "H55": {
+    "items": [
+      "group.glyph.coords"
+    ],
+    "label": "X / Y",
+    "path": "Parámetros › Glifo n › X / Y",
+    "area": "A13",
+    "onScreen": true
+  },
+  "B96": {
+    "items": [
+      "group.glyph.advance"
+    ],
+    "label": "Ancho de avance",
+    "path": "Parámetros › Glifo n › Ancho de avance",
+    "area": "A13",
+    "onScreen": true
+  },
+  "V16": {
+    "items": [
+      "group.glyph.left"
+    ],
+    "label": "Izq.",
+    "path": "Parámetros › Glifo n › Izq.",
+    "area": "A13",
+    "onScreen": true
+  },
+  "H89": {
+    "items": [
+      "group.glyph.right"
+    ],
+    "label": "Der.",
+    "path": "Parámetros › Glifo n › Der.",
+    "area": "A13",
+    "onScreen": true
+  },
+  "E13": {
+    "items": [
+      "group.glyph.notes"
+    ],
+    "label": "Avisos del dibujo",
+    "path": "Parámetros › Glifo n › Avisos del dibujo",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N84": {
+    "items": [
+      "group.glyph.lsb"
+    ],
+    "label": "Espacio lateral izquierdo, ajuste",
+    "path": "Parámetros › Glifo n › Espacio lateral izquierdo, ajuste",
+    "area": "A13",
+    "onScreen": true
+  },
+  "J31": {
+    "items": [
+      "group.glyph.rsb"
+    ],
+    "label": "Espacio lateral derecho, ajuste",
+    "path": "Parámetros › Glifo n › Espacio lateral derecho, ajuste",
+    "area": "A13",
+    "onScreen": true
+  },
+  "G62": {
+    "items": [
+      "group.glyph.delta"
+    ],
+    "label": "Ajuste de (parámetro)",
+    "path": "Parámetros › Glifo n › Ajuste de (parámetro)",
+    "area": "A13",
+    "onScreen": true
+  },
+  "Q20": {
+    "items": [
+      "group.glyph.nodes"
+    ],
+    "label": "Devolver 3 nodos a su sitio",
+    "path": "Parámetros › Glifo n › Devolver 3 nodos a su sitio",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W84": {
+    "items": [
+      "group.glyph.note"
+    ],
+    "label": "Nota sobre «n» (la leen también los agentes)",
+    "path": "Parámetros › Glifo n › Nota sobre «n» (la leen también los agentes)",
+    "area": "A13",
+    "onScreen": true
+  },
+  "W22": {
+    "items": [
+      "group.glyph.clear"
+    ],
+    "label": "Quitar todos los ajustes de «n» / Quitar los ajustes de parámetros de «n»",
+    "path": "Parámetros › Glifo n › Quitar todos los ajustes de «n» / Quitar los ajustes de parámetros de «n»",
+    "area": "A13",
+    "onScreen": true
+  },
+  "N93": {
+    "items": [
+      "panel.agents"
+    ],
+    "label": "Agentes",
+    "path": "Agentes",
+    "area": "N93",
+    "onScreen": true
+  },
+  "P33": {
+    "items": [
+      "panel.agents.state"
+    ],
+    "label": "Trabajando… / Sin conexión / Solo lectura / Sin configurar / Listo",
+    "path": "Agentes › Trabajando… / Sin conexión / Solo lectura / Sin configurar / Listo",
+    "area": "N93",
+    "onScreen": true
+  },
+  "Z16": {
+    "items": [
+      "panel.agents.close"
+    ],
+    "label": "Cerrar",
+    "path": "Agentes › Cerrar",
+    "area": "N93",
+    "onScreen": true
+  },
+  "T76": {
+    "items": [
+      "panel.agents.goal"
+    ],
+    "label": "Objetivo, por ejemplo «más legible a 12 px sin perder carácter»",
+    "path": "Agentes › Objetivo, por ejemplo «más legible a 12 px sin perder carácter»",
+    "area": "N93",
+    "onScreen": true
+  },
+  "R60": {
+    "items": [
+      "panel.agents.role"
+    ],
+    "label": "Dirección de arte / Exploración / Dibujo / Espaciado y kerning / Ingeniería / Comprobaciones",
+    "path": "Agentes › Dirección de arte / Exploración / Dibujo / Espaciado y kerning / Ingeniería / Comprobaciones",
+    "area": "N93",
+    "onScreen": true
+  },
+  "B24": {
+    "items": [
+      "panel.agents.mode"
+    ],
+    "label": "Proponer / Aplicar sin preguntar",
+    "path": "Agentes › Proponer / Aplicar sin preguntar",
+    "area": "N93",
+    "onScreen": true
+  },
+  "U69": {
+    "items": [
+      "panel.agents.run"
+    ],
+    "label": "Empezar",
+    "path": "Agentes › Empezar",
+    "area": "N93",
+    "onScreen": true
+  },
+  "S98": {
+    "items": [
+      "panel.agents.stop"
+    ],
+    "label": "Detener",
+    "path": "Agentes › Detener",
+    "area": "N93",
+    "onScreen": true
+  },
+  "B57": {
+    "items": [
+      "panel.agents.setup"
+    ],
+    "label": "El agente integrado está sin configurar",
+    "path": "Agentes › El agente integrado está sin configurar",
+    "area": "N93",
+    "onScreen": true
+  },
+  "G97": {
+    "items": [
+      "panel.agents.setup.copy"
+    ],
+    "label": "Copiar el comando",
+    "path": "Agentes › El agente integrado está sin configurar › Copiar el comando",
+    "area": "N93",
+    "onScreen": true
+  },
+  "T49": {
+    "items": [
+      "panel.agents.clear"
+    ],
+    "label": "Vaciar la actividad",
+    "path": "Agentes › Vaciar la actividad",
+    "area": "N93",
+    "onScreen": true
+  },
+  "W21": {
+    "items": [
+      "new.panel.proposals",
+      "group.lt.propuestas"
+    ],
+    "label": "Propuestas",
+    "path": "Propuestas",
+    "area": "W21",
+    "onScreen": true
+  },
+  "K12": {
+    "items": [
+      "panel.agents.empty"
+    ],
+    "label": "Sin propuestas pendientes",
+    "path": "Propuestas › Sin propuestas pendientes",
+    "area": "W21",
+    "onScreen": true
+  },
+  "W83": {
+    "items": [
+      "panel.agents.card"
+    ],
+    "label": "Propuesta: (título)",
+    "path": "Propuestas › Propuesta: (título)",
+    "area": "W21",
+    "onScreen": false
+  },
+  "J48": {
+    "items": [
+      "panel.agents.card.view",
+      "group.lt.propuestas.view"
+    ],
+    "label": "Ver en el lienzo / Cerrar la vista previa",
+    "path": "Propuestas › Propuesta: (título) › Ver en el lienzo / Cerrar la vista previa",
+    "area": "W21",
+    "onScreen": true
+  },
+  "V65": {
+    "items": [
+      "panel.agents.card.reject",
+      "group.lt.propuestas.reject"
+    ],
+    "label": "Rechazar",
+    "path": "Propuestas › Propuesta: (título) › Rechazar",
+    "area": "W21",
+    "onScreen": true
+  },
+  "C49": {
+    "items": [
+      "panel.agents.card.accept",
+      "group.lt.propuestas.accept"
+    ],
+    "label": "Aceptar",
+    "path": "Propuestas › Propuesta: (título) › Aceptar",
+    "area": "W21",
+    "onScreen": true
+  },
+  "D98": {
+    "items": [
+      "panel.agents.card.letter"
+    ],
+    "label": "Ver «n» en el lienzo: Antes / Después / Sin dibujar / Aún no existe",
+    "path": "Propuestas › Propuesta: (título) › Ver «n» en el lienzo: Antes / Después / Sin dibujar / Aún no existe",
+    "area": "W21",
+    "onScreen": true
+  },
+  "G28": {
+    "items": [
+      "panel.agents.card.effects"
+    ],
+    "label": "Peor / Mejor",
+    "path": "Propuestas › Propuesta: (título) › Peor / Mejor",
+    "area": "W21",
+    "onScreen": true
+  },
+  "Q80": {
+    "items": [
+      "panel.agents.done"
+    ],
+    "label": "Ver 3 propuestas resueltas / Ocultar 3 propuestas resueltas",
+    "path": "Propuestas › Ver 3 propuestas resueltas / Ocultar 3 propuestas resueltas",
+    "area": "W21",
+    "onScreen": true
+  },
+  "R34": {
+    "items": [
+      "flag.proposal"
+    ],
+    "label": "Vista previa de la propuesta: (título)",
+    "path": "Vista previa de la propuesta: (título)",
+    "area": "R34",
+    "onScreen": true
+  },
+  "H68": {
+    "items": [
+      "flag.proposal.exit"
+    ],
+    "label": "Cerrar la vista previa",
+    "path": "Vista previa de la propuesta: (título) › Cerrar la vista previa",
+    "area": "R34",
+    "onScreen": true
+  },
+  "V43": {
+    "items": [
+      "flag.proposal.accept"
+    ],
+    "label": "Aceptar",
+    "path": "Vista previa de la propuesta: (título) › Aceptar",
+    "area": "R34",
+    "onScreen": true
+  },
+  "E91": {
+    "items": [
+      "statusbar"
+    ],
+    "label": "(barra al pie, sin nombre)",
+    "path": "(barra al pie, sin nombre)",
+    "area": "E91",
+    "onScreen": false
+  },
+  "C42": {
+    "items": [
+      "statusbar.saved"
+    ],
+    "label": "Guardado / Guardando… / Sin guardar",
+    "path": "(barra al pie, sin nombre) › Guardado / Guardando… / Sin guardar",
+    "area": "E91",
+    "onScreen": true
+  },
+  "H20": {
+    "items": [
+      "statusbar.save"
+    ],
+    "label": "Guardar",
+    "path": "(barra al pie, sin nombre) › Guardar",
+    "area": "E91",
+    "onScreen": true
+  },
+  "Y46": {
+    "items": [
+      "statusbar.server"
+    ],
+    "label": "Conectado / Conectado, sin cambios en vivo / Sin conexión / Conectando…",
+    "path": "(barra al pie, sin nombre) › Conectado / Conectado, sin cambios en vivo / Sin conexión / Conectando…",
+    "area": "E91",
+    "onScreen": true
+  },
+  "C95": {
+    "items": [
+      "new.statusbar.shortcuts"
+    ],
+    "label": "Atajos de teclado",
+    "path": "(barra al pie, sin nombre) › Atajos de teclado",
+    "area": "E91",
+    "onScreen": true
+  },
+  "C13": {
+    "items": [
+      "dialog.help"
+    ],
+    "label": "Atajos de teclado",
+    "path": "(barra al pie, sin nombre) › Atajos de teclado › Atajos de teclado",
+    "area": "E91",
+    "onScreen": true
+  },
+  "L28": {
+    "items": [
+      "mode.lettering"
+    ],
+    "label": "Lettering",
+    "path": "Lettering",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G88": {
+    "items": [
+      "panel.lt.empty"
+    ],
+    "label": "Nueva pieza / Nueva pieza con «Lab Sans»",
+    "path": "Lettering › Nueva pieza / Nueva pieza con «Lab Sans»",
+    "area": "L28",
+    "onScreen": true
+  },
+  "E64": {
+    "items": [
+      "panel.lt.empty.name"
+    ],
+    "label": "Nombre de la pieza",
+    "path": "Lettering › Nueva pieza / Nueva pieza con «Lab Sans» › Nombre de la pieza",
+    "area": "L28",
+    "onScreen": false
+  },
+  "Y23": {
+    "items": [
+      "panel.lt.empty.text"
+    ],
+    "label": "Texto de la pieza",
+    "path": "Lettering › Nueva pieza / Nueva pieza con «Lab Sans» › Texto de la pieza",
+    "area": "L28",
+    "onScreen": false
+  },
+  "Y10": {
+    "items": [
+      "panel.lt.empty.create"
+    ],
+    "label": "Crear",
+    "path": "Lettering › Nueva pieza / Nueva pieza con «Lab Sans» › Crear",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N57": {
+    "items": [
+      "panel.lt.empty.cancel"
+    ],
+    "label": "Cancelar",
+    "path": "Lettering › Nueva pieza / Nueva pieza con «Lab Sans» › Cancelar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "S47": {
+    "items": [
+      "panel.lt.bar"
+    ],
+    "label": "(barra sobre el lienzo, sin nombre)",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre)",
+    "area": "L28",
+    "onScreen": false
+  },
+  "Y90": {
+    "items": [
+      "panel.lt.bar.piece"
+    ],
+    "label": "nube",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › nube",
+    "area": "L28",
+    "onScreen": false
+  },
+  "R91": {
+    "items": [
+      "new.piece.new"
+    ],
+    "label": "Nueva pieza",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Nueva pieza",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D69": {
+    "items": [
+      "panel.lt.bar.text"
+    ],
+    "label": "Texto de la pieza",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Texto de la pieza",
+    "area": "L28",
+    "onScreen": false
+  },
+  "R82": {
+    "items": [
+      "panel.lt.bar.source"
+    ],
+    "label": "Letras: De una tipografía / Orgánicas / Líquidas",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Letras: De una tipografía / Orgánicas / Líquidas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N74": {
+    "items": [
+      "panel.lt.bar.opentype"
+    ],
+    "label": "Abrir la tipografía",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Abrir la tipografía",
+    "area": "L28",
+    "onScreen": true
+  },
+  "V13": {
+    "items": [
+      "panel.lt.bar.seed"
+    ],
+    "label": "Cambiar la pieza al azar (semilla 11)",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Cambiar la pieza al azar (semilla 11)",
+    "area": "L28",
+    "onScreen": false
+  },
+  "L43": {
+    "items": [
+      "panel.lt.bar.criadero"
+    ],
+    "label": "Criadero",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Criadero",
+    "area": "L28",
+    "onScreen": true
+  },
+  "U58": {
+    "items": [
+      "new.piece.breed"
+    ],
+    "label": "Criar variantes (semilla 11)",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Criar variantes (semilla 11)",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G38": {
+    "items": [
+      "panel.lt.bar.convert"
+    ],
+    "label": "Convertir en tipografía…",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Convertir en tipografía…",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K25": {
+    "items": [
+      "dialog.fitness"
+    ],
+    "label": "¿Puede ser una tipografía?",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Convertir en tipografía… › ¿Puede ser una tipografía?",
+    "area": "L28",
+    "onScreen": true
+  },
+  "T16": {
+    "items": [
+      "dialog.fitness.name"
+    ],
+    "label": "Nombre de la familia",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Convertir en tipografía… › ¿Puede ser una tipografía? › Nombre de la familia",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G64": {
+    "items": [
+      "dialog.fitness.go"
+    ],
+    "label": "Convertir en tipografía",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Convertir en tipografía… › ¿Puede ser una tipografía? › Convertir en tipografía",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N63": {
+    "items": [
+      "dialog.fitness.close"
+    ],
+    "label": "Cerrar",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Convertir en tipografía… › ¿Puede ser una tipografía? › Cerrar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q37": {
+    "items": [
+      "panel.lt.bar.heavy"
+    ],
+    "label": "Imagen final lista / Dibujando la imagen final… / No se pudo dibujar la imagen final",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Imagen final lista / Dibujando la imagen final… / No se pudo dibujar la imagen final",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K89": {
+    "items": [
+      "panel.lt.bar.export"
+    ],
+    "label": "Exportar SVG / Exportar PNG / Exportar PDF",
+    "path": "Lettering › (barra sobre el lienzo, sin nombre) › Exportar SVG / Exportar PNG / Exportar PDF",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K69": {
+    "items": [
+      "panel.lt.conflict"
+    ],
+    "label": "«nube» cambió en otro sitio",
+    "path": "Lettering › «nube» cambió en otro sitio",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D88": {
+    "items": [
+      "panel.lt.conflict.theirs"
+    ],
+    "label": "Usar lo suyo",
+    "path": "Lettering › «nube» cambió en otro sitio › Usar lo suyo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "V12": {
+    "items": [
+      "panel.lt.conflict.mine"
+    ],
+    "label": "Conservar lo mío",
+    "path": "Lettering › «nube» cambió en otro sitio › Conservar lo mío",
+    "area": "L28",
+    "onScreen": true
+  },
+  "P65": {
+    "items": [
+      "panel.lt.nobrood"
+    ],
+    "label": "Volver al lienzo",
+    "path": "Lettering › Volver al lienzo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "T47": {
+    "items": [
+      "panel.lt.missing"
+    ],
+    "label": "Sin dibujar todavía: ñ. No salen en la pieza ni al exportarla.",
+    "path": "Lettering › Sin dibujar todavía: ñ. No salen en la pieza ni al exportarla.",
+    "area": "L28",
+    "onScreen": true
+  },
+  "A65": {
+    "items": [
+      "flag.ltproposal"
+    ],
+    "label": "Vista previa de la propuesta de (autor): (título)",
+    "path": "Lettering › Vista previa de la propuesta de (autor): (título)",
+    "area": "L28",
+    "onScreen": true
+  },
+  "U88": {
+    "items": [
+      "flag.ltproposal.exit"
+    ],
+    "label": "Cerrar la vista previa",
+    "path": "Lettering › Vista previa de la propuesta de (autor): (título) › Cerrar la vista previa",
+    "area": "L28",
+    "onScreen": true
+  },
+  "E86": {
+    "items": [
+      "flag.ltproposal.reject"
+    ],
+    "label": "Rechazar",
+    "path": "Lettering › Vista previa de la propuesta de (autor): (título) › Rechazar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K70": {
+    "items": [
+      "flag.ltproposal.accept"
+    ],
+    "label": "Aceptar",
+    "path": "Lettering › Vista previa de la propuesta de (autor): (título) › Aceptar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N88": {
+    "items": [
+      "panel.lt.rail"
+    ],
+    "label": "Letras de la pieza",
+    "path": "Lettering › Letras de la pieza",
+    "area": "L28",
+    "onScreen": false
+  },
+  "S62": {
+    "items": [
+      "panel.lt.rail.letter"
+    ],
+    "label": "n",
+    "path": "Lettering › Letras de la pieza › n",
+    "area": "L28",
+    "onScreen": false
+  },
+  "D85": {
+    "items": [
+      "panel.lt.rail.form"
+    ],
+    "label": "Formas de «n» (letra 1): Esqueleto 1 / Brote 1 / Forma 1 / Base",
+    "path": "Lettering › Letras de la pieza › Formas de «n» (letra 1): Esqueleto 1 / Brote 1 / Forma 1 / Base",
+    "area": "L28",
+    "onScreen": true
+  },
+  "M38": {
+    "items": [
+      "panel.lt.rail.orders"
+    ],
+    "label": "Letras por dibujar",
+    "path": "Lettering › Letras de la pieza › Letras por dibujar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K60": {
+    "items": [
+      "panel.lt.stage"
+    ],
+    "label": "Pieza «nube»",
+    "path": "Lettering › Pieza «nube»",
+    "area": "L28",
+    "onScreen": false
+  },
+  "T36": {
+    "items": [
+      "panel.lt.stage.letter"
+    ],
+    "label": "n, letra 1",
+    "path": "Lettering › Pieza «nube» › n, letra 1",
+    "area": "L28",
+    "onScreen": false
+  },
+  "Y63": {
+    "items": [
+      "panel.lt"
+    ],
+    "label": "Pieza",
+    "path": "Lettering › Pieza",
+    "area": "L28",
+    "onScreen": true
+  },
+  "U85": {
+    "items": [
+      "panel.lt.state"
+    ],
+    "label": "nube · Guardada / nube · Guardando… / nube · Sin guardar",
+    "path": "Lettering › Pieza › nube · Guardada / nube · Guardando… / nube · Sin guardar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "C24": {
+    "items": [
+      "group.lt.letter"
+    ],
+    "label": "Letra 1 · «n»",
+    "path": "Lettering › Pieza › Letra 1 · «n»",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q50": {
+    "items": [
+      "group.lt.letter.seed"
+    ],
+    "label": "Cambiar esta letra al azar",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Cambiar esta letra al azar",
+    "area": "L28",
+    "onScreen": true
+  },
+  "U64": {
+    "items": [
+      "group.lt.letter.reset"
+    ],
+    "label": "Quitar todos los ajustes de esta letra",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Quitar todos los ajustes de esta letra",
+    "area": "L28",
+    "onScreen": false
+  },
+  "T71": {
+    "items": [
+      "group.lt.letter.scale"
+    ],
+    "label": "Escala",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Escala",
+    "area": "L28",
+    "onScreen": true
+  },
+  "L98": {
+    "items": [
+      "group.lt.letter.rotate"
+    ],
+    "label": "Giro",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Giro",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G37": {
+    "items": [
+      "group.lt.letter.dx"
+    ],
+    "label": "Mover en X",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Mover en X",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q40": {
+    "items": [
+      "group.lt.letter.dy"
+    ],
+    "label": "Mover en Y",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Mover en Y",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H47": {
+    "items": [
+      "group.lt.letter.grow"
+    ],
+    "label": "Crecimiento de esta letra",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Crecimiento de esta letra",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Z20": {
+    "items": [
+      "group.lt.letter.web"
+    ],
+    "label": "Telarañas de esta letra",
+    "path": "Lettering › Pieza › Letra 1 · «n» › Telarañas de esta letra",
+    "area": "L28",
+    "onScreen": true
+  },
+  "S50": {
+    "items": [
+      "group.lt.trazado"
+    ],
+    "label": "Disposición",
+    "path": "Lettering › Pieza › Disposición",
+    "area": "L28",
+    "onScreen": true
+  },
+  "J17": {
+    "items": [
+      "group.lt.trazado.path"
+    ],
+    "label": "Línea base: Recta / Arco / Diagonal",
+    "path": "Lettering › Pieza › Disposición › Línea base: Recta / Arco / Diagonal",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q48": {
+    "items": [
+      "group.lt.trazado.bend"
+    ],
+    "label": "Curvatura",
+    "path": "Lettering › Pieza › Disposición › Curvatura",
+    "area": "L28",
+    "onScreen": true
+  },
+  "S26": {
+    "items": [
+      "group.lt.trazado.angle"
+    ],
+    "label": "Ángulo",
+    "path": "Lettering › Pieza › Disposición › Ángulo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "X69": {
+    "items": [
+      "group.lt.trazado.tracking"
+    ],
+    "label": "Tracking",
+    "path": "Lettering › Pieza › Disposición › Tracking",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H15": {
+    "items": [
+      "group.lt.trazado.lead"
+    ],
+    "label": "Tamaño de la primera letra",
+    "path": "Lettering › Pieza › Disposición › Tamaño de la primera letra",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D57": {
+    "items": [
+      "group.lt.trazado.case"
+    ],
+    "label": "Mayúsculas y minúsculas: Como se escribe / abc / ABC",
+    "path": "Lettering › Pieza › Disposición › Mayúsculas y minúsculas: Como se escribe / abc / ABC",
+    "area": "L28",
+    "onScreen": true
+  },
+  "V91": {
+    "items": [
+      "group.lt.trazado.mirror"
+    ],
+    "label": "Espejo: No / Sí",
+    "path": "Lettering › Pieza › Disposición › Espejo: No / Sí",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N79": {
+    "items": [
+      "group.lt.estilo"
+    ],
+    "label": "Letras orgánicas",
+    "path": "Lettering › Pieza › Letras orgánicas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q70": {
+    "items": [
+      "group.lt.estilo.grow"
+    ],
+    "label": "Crecimiento de la pieza",
+    "path": "Lettering › Pieza › Letras orgánicas › Crecimiento de la pieza",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G93": {
+    "items": [
+      "group.lt.estilo.interlock"
+    ],
+    "label": "Tipo de enlace",
+    "path": "Lettering › Pieza › Letras orgánicas › Tipo de enlace",
+    "area": "L28",
+    "onScreen": true
+  },
+  "E70": {
+    "items": [
+      "group.lt.estilo.symmetry"
+    ],
+    "label": "Ramas en pareja",
+    "path": "Lettering › Pieza › Letras orgánicas › Ramas en pareja",
+    "area": "L28",
+    "onScreen": true
+  },
+  "U81": {
+    "items": [
+      "group.lt.estilo.chaos"
+    ],
+    "label": "Irregularidad",
+    "path": "Lettering › Pieza › Letras orgánicas › Irregularidad",
+    "area": "L28",
+    "onScreen": true
+  },
+  "L54": {
+    "items": [
+      "group.lt.estilo.weight"
+    ],
+    "label": "Grosor del trazo",
+    "path": "Lettering › Pieza › Letras orgánicas › Grosor del trazo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "C25": {
+    "items": [
+      "group.lt.estilo.whip"
+    ],
+    "label": "Largo de los látigos",
+    "path": "Lettering › Pieza › Letras orgánicas › Largo de los látigos",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H59": {
+    "items": [
+      "group.lt.estilo.swell"
+    ],
+    "label": "Uniones hinchadas",
+    "path": "Lettering › Pieza › Letras orgánicas › Uniones hinchadas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "M59": {
+    "items": [
+      "group.lt.estilo.web"
+    ],
+    "label": "Densidad de la telaraña",
+    "path": "Lettering › Pieza › Letras orgánicas › Densidad de la telaraña",
+    "area": "L28",
+    "onScreen": true
+  },
+  "E75": {
+    "items": [
+      "group.lt.estilo.drip"
+    ],
+    "label": "Goteo",
+    "path": "Lettering › Pieza › Letras orgánicas › Goteo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "V89": {
+    "items": [
+      "group.lt.estilo.hook"
+    ],
+    "label": "Curva del gancho",
+    "path": "Lettering › Pieza › Letras orgánicas › Curva del gancho",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D58": {
+    "items": [
+      "group.lt.estilo.sigils"
+    ],
+    "label": "Sigilos",
+    "path": "Lettering › Pieza › Letras orgánicas › Sigilos",
+    "area": "L28",
+    "onScreen": true
+  },
+  "A45": {
+    "items": [
+      "group.lt.estilo.silk"
+    ],
+    "label": "Variedad de las telarañas",
+    "path": "Lettering › Pieza › Letras orgánicas › Variedad de las telarañas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D82": {
+    "items": [
+      "group.lt.estilo.field"
+    ],
+    "label": "Despejar las contraformas",
+    "path": "Lettering › Pieza › Letras orgánicas › Despejar las contraformas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "S79": {
+    "items": [
+      "group.lt.estilo.reach"
+    ],
+    "label": "Distancia",
+    "path": "Lettering › Pieza › Letras orgánicas › Distancia",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G24": {
+    "items": [
+      "group.lt.estilo.noise"
+    ],
+    "label": "Temblor natural",
+    "path": "Lettering › Pieza › Letras orgánicas › Temblor natural",
+    "area": "L28",
+    "onScreen": true
+  },
+  "W89": {
+    "items": [
+      "group.lt.liquida"
+    ],
+    "label": "Letras líquidas",
+    "path": "Lettering › Pieza › Letras líquidas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "M60": {
+    "items": [
+      "group.lt.liquida.presets"
+    ],
+    "label": "Valores de partida: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
+    "path": "Lettering › Pieza › Letras líquidas › Valores de partida: Equilibrada / Hilo / Mercurio / Vaivén / Púas / Fundida",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G96": {
+    "items": [
+      "group.lt.liquida.upgrade"
+    ],
+    "label": "Pasar a la edición nueva",
+    "path": "Lettering › Pieza › Letras líquidas › Pasar a la edición nueva",
+    "area": "L28",
+    "onScreen": true
+  },
+  "P37": {
+    "items": [
+      "group.lt.liquida.tension"
+    ],
+    "label": "Contraste",
+    "path": "Lettering › Pieza › Letras líquidas › Contraste",
+    "area": "L28",
+    "onScreen": true
+  },
+  "J82": {
+    "items": [
+      "group.lt.liquida.tips"
+    ],
+    "label": "Puntas",
+    "path": "Lettering › Pieza › Letras líquidas › Puntas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H90": {
+    "items": [
+      "group.lt.liquida.lean"
+    ],
+    "label": "Inclinación",
+    "path": "Lettering › Pieza › Letras líquidas › Inclinación",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G56": {
+    "items": [
+      "group.lt.liquida.extend"
+    ],
+    "label": "Ancho",
+    "path": "Lettering › Pieza › Letras líquidas › Ancho",
+    "area": "L28",
+    "onScreen": true
+  },
+  "J40": {
+    "items": [
+      "group.lt.liquida.entries"
+    ],
+    "label": "Florituras",
+    "path": "Lettering › Pieza › Letras líquidas › Florituras",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G19": {
+    "items": [
+      "group.lt.liquida.fusion"
+    ],
+    "label": "Fusión de las letras",
+    "path": "Lettering › Pieza › Letras líquidas › Fusión de las letras",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G79": {
+    "items": [
+      "group.lt.liquida.overlap"
+    ],
+    "label": "Solape",
+    "path": "Lettering › Pieza › Letras líquidas › Solape",
+    "area": "L28",
+    "onScreen": true
+  },
+  "C72": {
+    "items": [
+      "group.lt.liquida.rhythm"
+    ],
+    "label": "Diferencia entre letras",
+    "path": "Lettering › Pieza › Letras líquidas › Diferencia entre letras",
+    "area": "L28",
+    "onScreen": true
+  },
+  "A29": {
+    "items": [
+      "group.lt.liquida.caption"
+    ],
+    "label": "Pie de la pieza: Sin pie / Con pie",
+    "path": "Lettering › Pieza › Letras líquidas › Pie de la pieza: Sin pie / Con pie",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H27": {
+    "items": [
+      "group.lt.liquida.caption.lead"
+    ],
+    "label": "Palabra inicial",
+    "path": "Lettering › Pieza › Letras líquidas › Palabra inicial",
+    "area": "L28",
+    "onScreen": true
+  },
+  "P23": {
+    "items": [
+      "group.lt.liquida.caption.line1"
+    ],
+    "label": "Línea 1",
+    "path": "Lettering › Pieza › Letras líquidas › Línea 1",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G87": {
+    "items": [
+      "group.lt.liquida.caption.line2"
+    ],
+    "label": "Línea 2",
+    "path": "Lettering › Pieza › Letras líquidas › Línea 2",
+    "area": "L28",
+    "onScreen": true
+  },
+  "L37": {
+    "items": [
+      "group.lt.acabado"
+    ],
+    "label": "Acabado",
+    "path": "Lettering › Pieza › Acabado",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Q17": {
+    "items": [
+      "panel.lt.bar.finish"
+    ],
+    "label": "Acabado: Color plano / Grabado / Plata / Cromo / Cromo líquido",
+    "path": "Lettering › Pieza › Acabado › Acabado: Color plano / Grabado / Plata / Cromo / Cromo líquido",
+    "area": "L28",
+    "onScreen": true
+  },
+  "F82": {
+    "items": [
+      "group.lt.acabado.intensity"
+    ],
+    "label": "Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros / Intensidad",
+    "path": "Lettering › Pieza › Acabado › Densidad de las líneas / Contraste del acabado / Brillo / Reflejos negros / Intensidad",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Y47": {
+    "items": [
+      "group.lt.acabado.grain"
+    ],
+    "label": "Grano",
+    "path": "Lettering › Pieza › Acabado › Grano",
+    "area": "L28",
+    "onScreen": true
+  },
+  "R12": {
+    "items": [
+      "group.lt.acabado.fusion"
+    ],
+    "label": "Fusión del acabado",
+    "path": "Lettering › Pieza › Acabado › Fusión del acabado",
+    "area": "L28",
+    "onScreen": true
+  },
+  "Z79": {
+    "items": [
+      "group.lt.acabado.inflate"
+    ],
+    "label": "Inflado",
+    "path": "Lettering › Pieza › Acabado › Inflado",
+    "area": "L28",
+    "onScreen": true
+  },
+  "K98": {
+    "items": [
+      "group.lt.acabado.blacks"
+    ],
+    "label": "Sombras macizas",
+    "path": "Lettering › Pieza › Acabado › Sombras macizas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "B82": {
+    "items": [
+      "group.lt.acabado.dryness"
+    ],
+    "label": "Bordes gastados",
+    "path": "Lettering › Pieza › Acabado › Bordes gastados",
+    "area": "L28",
+    "onScreen": true
+  },
+  "D75": {
+    "items": [
+      "group.lt.acabado.variation"
+    ],
+    "label": "Giro de la luz",
+    "path": "Lettering › Pieza › Acabado › Giro de la luz",
+    "area": "L28",
+    "onScreen": true
+  },
+  "N37": {
+    "items": [
+      "group.lt.acabado.env"
+    ],
+    "label": "Entorno: Horizonte / Estudio / Ventanas",
+    "path": "Lettering › Pieza › Acabado › Entorno: Horizonte / Estudio / Ventanas",
+    "area": "L28",
+    "onScreen": true
+  },
+  "W43": {
+    "items": [
+      "group.lt.acabado.tones"
+    ],
+    "label": "Tonos: 2 / 3",
+    "path": "Lettering › Pieza › Acabado › Tonos: 2 / 3",
+    "area": "L28",
+    "onScreen": true
+  },
+  "H37": {
+    "items": [
+      "group.lt.acabado.ink"
+    ],
+    "label": "Tinta",
+    "path": "Lettering › Pieza › Acabado › Tinta",
+    "area": "L28",
+    "onScreen": true
+  },
+  "R94": {
+    "items": [
+      "group.lt.acabado.background"
+    ],
+    "label": "Color de fondo",
+    "path": "Lettering › Pieza › Acabado › Color de fondo",
+    "area": "L28",
+    "onScreen": true
+  },
+  "L34": {
+    "items": [
+      "group.lt.lienzo"
+    ],
+    "label": "Tamaño y margen",
+    "path": "Lettering › Pieza › Tamaño y margen",
+    "area": "L28",
+    "onScreen": true
+  },
+  "G91": {
+    "items": [
+      "group.lt.lienzo.width"
+    ],
+    "label": "Ancho en px",
+    "path": "Lettering › Pieza › Tamaño y margen › Ancho en px",
+    "area": "L28",
+    "onScreen": true
+  },
+  "A24": {
+    "items": [
+      "group.lt.lienzo.height"
+    ],
+    "label": "Alto en px",
+    "path": "Lettering › Pieza › Tamaño y margen › Alto en px",
+    "area": "L28",
+    "onScreen": true
+  },
+  "T25": {
+    "items": [
+      "group.lt.lienzo.padding"
+    ],
+    "label": "Margen",
+    "path": "Lettering › Pieza › Tamaño y margen › Margen",
+    "area": "L28",
+    "onScreen": true
+  },
+  "M70": {
+    "items": [
+      "emptylab"
+    ],
+    "label": "No hay ninguna tipografía",
+    "path": "No hay ninguna tipografía",
+    "area": "M70",
+    "onScreen": true
+  }
+}

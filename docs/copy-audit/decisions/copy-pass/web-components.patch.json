@@ -1,0 +1,357 @@
+{
+  "web:components/AddGlyph.tsx:175b5f06": {
+    "en": "That name can’t be used. For a character you type, leave the name empty and fill in “Character”; for an alternate glyph, use a name such as a.ss01.",
+    "es": "Ese nombre no se puede usar. Para un carácter que se teclea, deja el nombre vacío y rellena «Carácter»; para un glifo alternativo, usa un nombre como a.ss01.",
+    "why": "The error never said that the name was the problem, and used the short «alternativa» outside its column; with the name empty the character alone is enough",
+    "severity": "medium"
+  },
+  "web:components/AddGlyph.tsx:1eb72cb4": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:4d858496": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:68bd0dc6": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:6d5e41b2": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:a841da54~1": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:c2410539": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/AddGlyph.tsx:c3b8cf52": {
+    "en": "The name says when the glyph appears: <code>a.ss01</code> is an alternate glyph of a, <code>f_i</code> is the f–i ligature, <code>a.sc</code> is a small cap.",
+    "es": "El nombre dice cuándo aparece: <code>a.ss01</code> es un glifo alternativo de la a; <code>f_i</code>, la ligadura de f e i; <code>a.sc</code>, una versalita.",
+    "why": "The term in a sentence is Alternate glyph / Glifo alternativo; «alternativa» is what it replaces",
+    "severity": "high"
+  },
+  "web:components/Complete.tsx:209e7945": {
+    "en": "{parts, plural, one {# letter built from parts} other {# letters built from parts}}, {fromParameters, plural, one {# built from the parameters} other {# built from the parameters}}.{existing, plural, =0 {} one { # is already in the typeface and is only adjusted.} other { # are already in the typeface and are only adjusted.}}{movesParameters, select, yes { It also fits the typeface’s parameters to your letters.} other {}}",
+    "es": "{parts, plural, one {# letra hecha con partes} other {# letras hechas con partes}}, {fromParameters, plural, one {# hecha con los parámetros} other {# hechas con los parámetros}}.{existing, plural, =0 {} one { # ya está en la tipografía y solo se ajusta.} other { # ya están en la tipografía y solo se ajustan.}}{movesParameters, select, yes { También ajusta los parámetros de la tipografía a tus letras.} other {}}",
+    "note": "Part of one message. {parts} and {fromParameters}: letters chosen of each kind (today {count}, {count2}); {existing}: those already in the typeface; {movesParameters}: yes when parameters of the typeface change. The space goes inside the branches so that an empty one leaves none.",
+    "why": "Parameters belong to the typeface: the paired italic does not change (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Complete.tsx:3ade0257": {
+    "en": "{parts, plural, one {# letter built from parts} other {# letters built from parts}}, {fromParameters, plural, one {# built from the parameters} other {# built from the parameters}}.{existing, plural, =0 {} one { # is already in the typeface and is only adjusted.} other { # are already in the typeface and are only adjusted.}}{movesParameters, select, yes { It also fits the typeface’s parameters to your letters.} other {}}",
+    "es": "{parts, plural, one {# letra hecha con partes} other {# letras hechas con partes}}, {fromParameters, plural, one {# hecha con los parámetros} other {# hechas con los parámetros}}.{existing, plural, =0 {} one { # ya está en la tipografía y solo se ajusta.} other { # ya están en la tipografía y solo se ajustan.}}{movesParameters, select, yes { También ajusta los parámetros de la tipografía a tus letras.} other {}}",
+    "note": "Part of one message. {parts} and {fromParameters}: letters chosen of each kind (today {count}, {count2}); {existing}: those already in the typeface; {movesParameters}: yes when parameters of the typeface change. The space goes inside the branches so that an empty one leaves none.",
+    "why": "Parameters belong to the typeface: the paired italic does not change (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Complete.tsx:9c9200fc": {
+    "en": "{parts, plural, one {# letter built from parts} other {# letters built from parts}}, {fromParameters, plural, one {# built from the parameters} other {# built from the parameters}}.{existing, plural, =0 {} one { # is already in the typeface and is only adjusted.} other { # are already in the typeface and are only adjusted.}}{movesParameters, select, yes { It also fits the typeface’s parameters to your letters.} other {}}",
+    "es": "{parts, plural, one {# letra hecha con partes} other {# letras hechas con partes}}, {fromParameters, plural, one {# hecha con los parámetros} other {# hechas con los parámetros}}.{existing, plural, =0 {} one { # ya está en la tipografía y solo se ajusta.} other { # ya están en la tipografía y solo se ajustan.}}{movesParameters, select, yes { También ajusta los parámetros de la tipografía a tus letras.} other {}}",
+    "note": "Part of one message. {parts} and {fromParameters}: letters chosen of each kind (today {count}, {count2}); {existing}: those already in the typeface; {movesParameters}: yes when parameters of the typeface change. The space goes inside the branches so that an empty one leaves none.",
+    "why": "Parameters belong to the typeface: the paired italic does not change (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:2df018da": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:2df018da~1": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:4d9db9b1": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:b4e404ee": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:d41f56ce": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/Judge.tsx:d41f56ce~1": {
+    "en": "{place, select, export {{count, plural, one {# notice about the whole typeface. See it in Export.} other {# notices about the whole typeface. See them in Export.}}} other {{count, plural, one {# notice about the whole typeface. See it in the proposal.} other {# notices about the whole typeface. See them in the proposal.}}}}",
+    "es": "{place, select, export {{count, plural, one {# aviso de toda la tipografía. Ver en Exportar.} other {# avisos de toda la tipografía. Ver en Exportar.}}} other {{count, plural, one {# aviso de toda la tipografía. Ver en la propuesta.} other {# avisos de toda la tipografía. Ver en la propuesta.}}}}",
+    "why": "The notices are about one typeface, not about its pair: “the whole typeface”, never the family (settled, L474)",
+    "severity": "high"
+  },
+  "web:components/TopBar.tsx:a44a95d6": {
+    "en": "The typeface: glyphs, spacing, exploration and export",
+    "es": "La tipografía: glifos, espaciado, exploración y exportación",
+    "why": "The workspace holds one typeface; Family is only the name shared by an upright and its italic",
+    "severity": "high"
+  },
+  "web:components/AgentPanel.tsx:26c70759": {
+    "en": "{reason, select, offline {Then use your own agent through MCP} other {Or, without a key, use your own agent through MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). The repo already includes the setup for several of them. For the others, this command prints the setup with absolute paths; put the name of yours in place of <code>codex</code>:",
+    "es": "{reason, select, offline {Después, usa tu propio agente por MCP} other {O, sin clave, usa tu propio agente por MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). El repositorio ya incluye la configuración de varios. Para los demás, este comando muestra la configuración con rutas absolutas; pon el nombre del tuyo en lugar de <code>codex</code>:",
+    "note": "part of one message; {reason}: offline or nokey. The command follows: today it is always `bun run mcp:config codex` (scripts/mcp-config.ts takes the name of the harness)",
+    "why": "The command shown is always `mcp:config codex`, so it never prints yours unless the harness is Codex; «escribe» also suggested that it writes a file",
+    "severity": "high"
+  },
+  "web:components/AgentPanel.tsx:9278e1a7": {
+    "en": "{reason, select, offline {Then use your own agent through MCP} other {Or, without a key, use your own agent through MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). The repo already includes the setup for several of them. For the others, this command prints the setup with absolute paths; put the name of yours in place of <code>codex</code>:",
+    "es": "{reason, select, offline {Después, usa tu propio agente por MCP} other {O, sin clave, usa tu propio agente por MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). El repositorio ya incluye la configuración de varios. Para los demás, este comando muestra la configuración con rutas absolutas; pon el nombre del tuyo en lugar de <code>codex</code>:",
+    "note": "part of one message; {reason}: offline or nokey. The command follows: today it is always `bun run mcp:config codex` (scripts/mcp-config.ts takes the name of the harness)",
+    "why": "The command shown is always `mcp:config codex`, so it never prints yours unless the harness is Codex; «escribe» also suggested that it writes a file",
+    "severity": "high"
+  },
+  "web:components/AgentPanel.tsx:fa25833b": {
+    "en": "{reason, select, offline {Then use your own agent through MCP} other {Or, without a key, use your own agent through MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). The repo already includes the setup for several of them. For the others, this command prints the setup with absolute paths; put the name of yours in place of <code>codex</code>:",
+    "es": "{reason, select, offline {Después, usa tu propio agente por MCP} other {O, sin clave, usa tu propio agente por MCP}} (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). El repositorio ya incluye la configuración de varios. Para los demás, este comando muestra la configuración con rutas absolutas; pon el nombre del tuyo en lugar de <code>codex</code>:",
+    "note": "part of one message; {reason}: offline or nokey. The command follows: today it is always `bun run mcp:config codex` (scripts/mcp-config.ts takes the name of the harness)",
+    "why": "The command shown is always `mcp:config codex`, so it never prints yours unless the harness is Codex; «escribe» also suggested that it writes a file",
+    "severity": "high"
+  },
+  "web:components/AgentPanel.tsx:226f3918": {
+    "en": "Add <b>one</b> key to the repo’s <code>.env</code> file (no restart needed):",
+    "es": "Añade <b>una</b> clave al <code>.env</code> del repositorio (no hace falta reiniciar):",
+    "note": "part of one message; the list of variables and providers follows, and one key is enough: <b> marks that word, bold today",
+    "why": "Nothing is linked there: the bold word is «una», one key is enough",
+    "severity": "medium"
+  },
+  "web:components/AgentPanel.tsx:3c84dcdc": {
+    "en": "Add <b>one</b> key to the repo’s <code>.env</code> file (no restart needed):",
+    "es": "Añade <b>una</b> clave al <code>.env</code> del repositorio (no hace falta reiniciar):",
+    "note": "part of one message; the list of variables and providers follows, and one key is enough: <b> marks that word, bold today",
+    "why": "Nothing is linked there: the bold word is «una», one key is enough",
+    "severity": "medium"
+  },
+  "web:components/AgentPanel.tsx:a2dd0994": {
+    "en": "Add <b>one</b> key to the repo’s <code>.env</code> file (no restart needed):",
+    "es": "Añade <b>una</b> clave al <code>.env</code> del repositorio (no hace falta reiniciar):",
+    "note": "part of one message; the list of variables and providers follows, and one key is enough: <b> marks that word, bold today",
+    "why": "Nothing is linked there: the bold word is «una», one key is enough",
+    "severity": "medium"
+  },
+  "web:components/AgentPanel.tsx:b40ed9fd": {
+    "en": "Add <b>one</b> key to the repo’s <code>.env</code> file (no restart needed):",
+    "es": "Añade <b>una</b> clave al <code>.env</code> del repositorio (no hace falta reiniciar):",
+    "note": "part of one message; the list of variables and providers follows, and one key is enough: <b> marks that word, bold today",
+    "why": "Nothing is linked there: the bold word is «una», one key is enough",
+    "severity": "medium"
+  },
+  "web:components/AgentPanel.tsx:c322f382": {
+    "en": "Add <b>one</b> key to the repo’s <code>.env</code> file (no restart needed):",
+    "es": "Añade <b>una</b> clave al <code>.env</code> del repositorio (no hace falta reiniciar):",
+    "note": "part of one message; the list of variables and providers follows, and one key is enough: <b> marks that word, bold today",
+    "why": "Nothing is linked there: the bold word is «una», one key is enough",
+    "severity": "medium"
+  },
+  "web:components/AgentPanel.tsx:6b1fb898": {
+    "es": "{restores, select, yes {Esta propuesta no tiene vista previa: vuelve a la revisión {revision} y reemplaza toda la tipografía.} other {Esta propuesta no tiene vista previa: cambia algo que aquí no se puede mostrar.}}",
+    "why": "«No se puede ver antes» reads as “earlier”; the term is Vista previa",
+    "severity": "medium"
+  },
+  "web:components/CommandPalette.tsx:6d0a8a60": {
+    "en": "Restore a typeface or delete it forever",
+    "es": "Restaurar una tipografía o eliminarla para siempre",
+    "why": "What was deleted (Delete forever) cannot be restored; what is in the Trash was moved there",
+    "severity": "medium"
+  },
+  "web:components/Starts.tsx:3c2e59a6": {
+    "en": "You can change the name, the parameters and the letters later.",
+    "es": "Después podrás cambiar el nombre, los parámetros y las letras.",
+    "why": "Not everything: no screen or tool changes the drawing system that the starting point sets",
+    "severity": "medium"
+  },
+  "web:components/Italic.tsx:61e97ce7": {
+    "en": "They keep your retouch",
+    "why": "The noun is Retouch (Retouch on hold in the glyph editor)",
+    "severity": "medium"
+  },
+  "web:components/Italic.tsx:1c095020": {
+    "en": "Your retouch is on hold, because the outline changes",
+    "note": "Heading over a list of letters. On hold: kept, but not applied.",
+    "why": "This state is called Retouch on hold in the glyph editor",
+    "severity": "medium"
+  },
+  "web:components/Trash.tsx:e2e18e5a": {
+    "en": "{both, select, yes {“{family}”, upright and italic, are in the Trash. To restore them later, open “Trash”.} other {“{family}” is in the Trash. To restore it later, open “Trash”.}}",
+    "es": "{both, select, yes {«{family}», redonda y cursiva, están en la papelera. Para restaurarlas más tarde, abre «Papelera».} other {«{family}» está en la papelera. Para restaurarla más tarde, abre «Papelera».}}",
+    "note": "L405: one action, one message; today each half has its own. L847: says where to go once Undo is gone; not “in the typeface menu”, which is not there when no typeface is left (EmptyLab has its own button). The Undo button is apart. Placeholders: {both} = yes when upright and italic went together.",
+    "why": "With the last typeface gone there is no typeface menu, only a Trash button on the empty screen",
+    "severity": "medium"
+  },
+  "web:components/Trash.tsx:663fc76c": {
+    "en": "{cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was restored. Look in the Trash before you try again.} other {Couldn’t restore “{family}”. {reason}}}",
+    "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» se restauró. Mira la papelera antes de volver a intentarlo.} other {No se pudo restaurar «{family}». {reason}}}",
+    "note": "L541 and B015. No colon: the reason is a whole sentence from the catalog. Placeholders: {cause} = noAnswer for a timeout or no network, added like in trash.moveFailed.error; {reason} = whole sentence chosen by the error code, never the raw server text.",
+    "why": "A lost answer is not a failure (B015), as the move and erase errors already say; here the typeface may be back",
+    "severity": "medium"
+  },
+  "web:components/Trash.tsx:ffa177d2": {
+    "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mira la papelera antes de volver a intentarlo.} other {No se pudo mover «{family}» a la papelera. {reason}}}",
+    "why": "«Mírala» could be the typeface; the erase error says «Mira la papelera»",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:0daec73b": {
+    "es": "{count, plural, one {¿Eliminar <b>«{family}»</b> para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.} other {¿Eliminar estas # tipografías para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.}} Las instantáneas guardadas en este navegador no se eliminan.",
+    "why": "Borrar is only for points of a drawing; this act is Eliminar",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:496f87c5": {
+    "es": "{count, plural, one {¿Eliminar <b>«{family}»</b> para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.} other {¿Eliminar estas # tipografías para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.}} Las instantáneas guardadas en este navegador no se eliminan.",
+    "why": "Borrar is only for points of a drawing; this act is Eliminar",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:aafdc74b": {
+    "es": "{count, plural, one {¿Eliminar <b>«{family}»</b> para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.} other {¿Eliminar estas # tipografías para siempre? Se eliminan de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.}} Las instantáneas guardadas en este navegador no se eliminan.",
+    "why": "Borrar is only for points of a drawing; this act is Eliminar",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:5a6b0f3f": {
+    "es": "No se pudo comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas hasta que las restaures.",
+    "why": "Every other error says «No se pudo»; this one alone said «No hemos podido»",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:5a6b0f3f~1": {
+    "es": "No se pudo comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas para siempre.",
+    "why": "Every other error says «No se pudo»; this one alone said «No hemos podido»",
+    "severity": "low"
+  },
+  "web:components/SkinSection.tsx:5868261e": {
+    "en": "If you remove the skin, your letters go back to how you drew them and the skin’s settings are lost. You can undo it.",
+    "why": "“Look as you drew them again” can be read as drawing them again",
+    "severity": "low"
+  },
+  "web:components/CommandPalette.tsx:b1af3fe6": {
+    "es": "Vuelve a sortear lo que deja al azar y conserva los valores",
+    "why": "names.json and the button say «conserva los valores»",
+    "severity": "low"
+  },
+  "web:components/Inspector.tsx:1569fd0c": {
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it uses the outline and the adjustments of that glyph. The sidebearings are its own.} other {Built from <b>{base}</b>: it uses the outline of that glyph. The sidebearings are its own.}}",
+    "why": "“It takes its outline” has two its with two owners",
+    "severity": "low"
+  },
+  "web:components/Inspector.tsx:ac1c9b16": {
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it uses the outline and the adjustments of that glyph. The sidebearings are its own.} other {Built from <b>{base}</b>: it uses the outline of that glyph. The sidebearings are its own.}}",
+    "why": "“It takes its outline” has two its with two owners",
+    "severity": "low"
+  },
+  "web:components/Inspector.tsx:c749b6d0": {
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it uses the outline and the adjustments of that glyph. The sidebearings are its own.} other {Built from <b>{base}</b>: it uses the outline of that glyph. The sidebearings are its own.}}",
+    "why": "“It takes its outline” has two its with two owners",
+    "severity": "low"
+  },
+  "web:components/Inspector.tsx:492d0990": {
+    "es": "Para leer seguido: se comprueba que las letras se distingan y que no falten caracteres.",
+    "why": "Revisión / revisar gives way to Comprobaciones / comprobar for the checks of the lab",
+    "severity": "low"
+  },
+  "web:components/LetteringInspector.tsx:3c748d3e": {
+    "en": "Draws this letter again at random and keeps its adjustments (R)",
+    "why": "“By chance” means by accident; the act is a new draw at random",
+    "severity": "low"
+  },
+  "web:components/Chrome.tsx:cbba675b": {
+    "en": "Delete the last point drawn with the pen",
+    "es": "Borrar el último nodo dibujado con la pluma",
+    "why": "The pen has no points: the last one drawn with it goes",
+    "severity": "low"
+  },
+  "web:components/Review.tsx:7ba64679": {
+    "en": "These checks cover your typeface, without the proposal you are looking at.",
+    "why": "“Checks are of your typeface” is a calque",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:341080ce": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:3a52ce78": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:4a7881c2": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:8a94ce90": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:8aa2840d": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:95cb0bfd": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:c8ff002b": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:d4dae00d": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/AgentPanel.tsx:e3dbbc48": {
+    "es": "Para un modelo local, define <code>FONTLAB_PROVIDER=ollama</code> y <code>FONTLAB_MODEL</code>. Para otro servidor compatible con OpenAI, define <code>FONTLAB_BASE_URL</code>. Los detalles están en <code>.env.example</code>.",
+    "why": "The Spanish gave the variables without a verb; the English says set",
+    "severity": "low"
+  },
+  "web:components/DrawnLetters.tsx:879c71b9": {
+    "decision": "move",
+    "why": "Its note says that it moves with the card, like the rest of the card",
+    "severity": "low"
+  },
+  "web:components/LetteringInspector.tsx:2b004c12": {
+    "decision": "move",
+    "why": "Its note says that it moves with the card, like the rest of the card",
+    "severity": "low"
+  },
+  "web:components/LetteringInspector.tsx:8f9f7399": {
+    "decision": "move",
+    "why": "Its note says that it moves with the card, like the rest of the card",
+    "severity": "low"
+  },
+  "web:components/DrawingNotes.tsx:a4c29df8": {
+    "decision": "keep",
+    "why": "The Spanish stays as it is; only the placeholder is renamed",
+    "severity": "low"
+  },
+  "web:components/Trash.tsx:7bbf271d": {
+    "decision": "keep",
+    "why": "The Spanish stays as it is; only the placeholder is renamed",
+    "severity": "low"
+  }
+}

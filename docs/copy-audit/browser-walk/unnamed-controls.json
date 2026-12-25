@@ -1,0 +1,35 @@
+[
+ {
+  "role": "button",
+  "where": "div#root > dialog.fitness.starts > div.starts-foot > button.btn.primary",
+  "states": [
+   "starts"
+  ]
+ },
+ {
+  "role": "button",
+  "where": "div#root > dialog.fitness.trash > div.starts-foot > button.btn.primary",
+  "states": [
+   "italic-create"
+  ]
+ },
+ {
+  "role": "button",
+  "where": "div.subbar > dialog.fitness > form.fit-promote > button.btn.primary",
+  "states": [
+   "fitness"
+  ]
+ },
+ {
+  "role": "listbox",
+  "where": "div.shell > div.overlay > div.palette > div#palette-list.list",
+  "states": [
+   "agents-running",
+   "last-corners",
+   "odd-corners",
+   "palette",
+   "palette-context",
+   "read-only"
+  ]
+ }
+]

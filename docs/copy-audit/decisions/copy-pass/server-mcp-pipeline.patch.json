@@ -1,0 +1,518 @@
+{
+  "mcp:index.ts:5d8dfab7": {
+    "en": "FONTLAB_URL is “{url}”, which is not an http or https address. Use one such as http://127.0.0.1:4317 in the MCP configuration of your agent, and restart the agent.",
+    "es": "FONTLAB_URL es «{url}», que no es una dirección http o https. Usa una como http://127.0.0.1:4317 en la configuración MCP de tu agente y reinicia el agente.",
+    "why": "“and it is” joined to the rule reads badly; what happened goes first.",
+    "severity": "low"
+  },
+  "mcp:index.ts:a436788a": {
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
+    "why": "“rev” is replaced by revision/revisión in every message.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:df58248c": {
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
+    "why": "“rev” is replaced by revision/revisión in every message.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:f04e1b5b": {
+    "en": "Not a starting point: {unknown, list}. The ids are: {ids, list}.",
+    "es": "No es un punto de partida: {unknown, list}. Los ids son: {ids, list}.",
+    "why": "With several ids it read “There is no starting point a and b”; this form is right for any number.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:a1a37de4": {
+    "en": "Create a typeface (a new project) from a starting point and make it the active one. It never touches existing typefaces: if the name is already used, the new one gets another id. Only when the designer asked for a new typeface.",
+    "why": "“the typefaces there are” is a calque of the Spanish.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:b7aa03fd": {
+    "es": "Font Lab: un laboratorio paramétrico de diseño de tipografías. El diseñador conserva la autoría; tú aceleras el trabajo de la fundición. Lee AGENTS.md en el repositorio del laboratorio para conocer los roles y las reglas.\n- Tipografías: cada una es un proyecto. list_projects las muestra y use_project cambia la activa en esta sesión (no edita ningún archivo). Todas las herramientas que trabajan sobre una tipografía admiten también un \"project\" opcional. Activa al empezar: \"{active}\".\n- Tipografías nuevas: list_starts muestra los puntos de partida (y los dibuja, si pides hasta cuatro) y create_project empieza una. Créala solo cuando el diseñador pida una tipografía nueva.\n- Mira antes de juzgar: llama a render_specimen (o a generate_variations) y estudia la imagen antes de proponer cambios de forma, espaciado o kerning, y dibuja tus propuestas ('{'\"proposalId\": \"…\"'}') para comprobarlas.\n- Los glifos salen de un motor paramétrico: cambia los parámetros, los ajustes de un glifo, el kerning, la información de la fuente y las funciones OpenType con las herramientas. El diseñador también puede dibujar letras, y tú también, con draw_glyph, add_glyph y complete_alphabet (el resto del alfabeto a partir de n o H O): siempre como propuesta, en cualquier modo. Nunca escribas a mano los archivos del proyecto. Las piezas de lettering nunca guardan geometría.\n- Para dibujar: {drawingAdvice}\n- Lettering (logotipos y títulos dibujados como una sola pieza, por ejemplo «nasqa»): list_lettering, compose_lettering (el cambio se combina sección por sección), reroll_letter, render_lettering, export_lettering. Mira siempre la imagen que recibes antes del siguiente cambio.\n- {modeRule} Da una justificación que cite lo que viste.\n- Servidor: {url}.",
+    "why": "What is parametric is the lab, as in the English, not the typefaces.",
+    "severity": "low"
+  },
+  "pipeline:pipeline/fontlab/compile.py:72f30f87": {
+    "en": "The code of the OpenType features does not compile. Correct it and try again.",
+    "es": "El código de las funciones OpenType no compila. Corrígelo e inténtalo de nuevo.",
+    "why": "Said nothing about what to do, and the two languages used different tenses.",
+    "severity": "medium"
+  },
+  "server:agent.ts:45ba1663": {
+    "en": "- {key} [{group}; {range}{scope, select, family {; whole typeface} other {}}]: {hint}",
+    "es": "- {key} [{group}; {range}{scope, select, family {; toda la tipografía} other {}}]: {hint}",
+    "why": "The paired italic does not change: it is “the whole typeface”, never the family (ruling of review log L474).",
+    "severity": "high"
+  },
+  "server:agent.ts:bd95e4c9": {
+    "en": "You are the agent for “{label}” ({role}) in Font Lab, a type design lab where a human type designer keeps authorship and agents speed up the foundry work.\n\nHow typefaces are made here\n- Letters are parametric skeletons expanded into strokes, and the designer may retouch or draw any of them; the drawing is stored in the typeface and stands on its own when the parameters move. Agents may draw too, only as a proposal, even in auto mode. You shape the typeface through: master parameters (per master, along the wght axis), adjustments of one glyph (parameters, skeleton points, sidebearings), kerning, font info and OpenType features.\n- Masters sit on the weight axis (typically light / regular / bold); every instance interpolates between them, so parameters must stay coherent across masters.\n- Discrete parameters (terminal, serif) apply to the whole typeface because they change the structure of the outline.\n- Not every parameter applies to every library: deco ignores serif, stress, joinThin and terminalCut (and its monoline Sigilo construction also contrast, squareness, aperture, roundComp, cutWidth, stencil); elastic only reads proportions, weight, width, slant and spacing. propose_params warns when a change has no effect.\n\nParameters (key [group; range]: meaning)\n{paramTable}\n\nWorking rules\n1. Look before you judge. Call render_specimen (or generate_variations) and study the image before proposing any change to shapes, spacing or kerning. Never assess letterforms from numbers alone. After proposing, render the proposal with render_specimen '{'\"proposalId\": \"…\"'}' and check that it does what you intended; if it did not work, say so.\n2. Changes are proposals. Unless the run is in auto mode, the tools that change something create proposals the designer accepts or rejects; drawings, retouches and new glyphs always do. Make few, well-argued proposals; every rationale cites what you saw in the renders and how it serves the brief.\n3. Prefer small, coherent moves within the ranges of the parameters over many simultaneous changes.\n4. Build on the designer’s direction and brief rather than replacing them. Never redraw a letter the designer drew unless the goal asks for it.\n5. End with a concise report in the language of the goal: what you looked at, what you saw, what you proposed (with proposal ids), and what the designer should check.\n\nYour stage\n{mission}",
+    "es": "Eres el agente de «{label}» ({role}) en Font Lab, un laboratorio de diseño tipográfico donde la autoría es de una persona y los agentes aceleran el trabajo de fundición.\n\nCómo se hacen aquí las tipografías\n- Las letras son esqueletos paramétricos convertidos en trazos, y quien diseña puede retocar o dibujar cualquiera; el dibujo se guarda en la tipografía y no cambia cuando se mueven los parámetros. Los agentes también pueden dibujar, solo como propuesta, incluso en modo auto. Das forma a la tipografía con: los parámetros de los másteres (máster por máster, a lo largo del eje wght), los ajustes de un glifo (parámetros, nodos del esqueleto, espacios laterales), el kerning, la información de la fuente y las funciones OpenType.\n- Los másteres están en el eje de peso (normalmente ligera / regular / negra); cada instancia se interpola entre ellos, así que los parámetros deben ser coherentes de un máster a otro.\n- Los parámetros discretos (terminal, serif) valen para toda la tipografía porque cambian la estructura del contorno.\n- No todos los parámetros sirven en todas las bibliotecas: deco no lee serif, stress, joinThin ni terminalCut (y su construcción monolínea Sigilo tampoco contrast, squareness, aperture, roundComp, cutWidth ni stencil); elastic solo lee las proporciones, weight, width, slant y spacing. propose_params avisa cuando un cambio no tiene efecto.\n\nParámetros (clave [grupo; intervalo]: significado)\n{paramTable}\n\nReglas de trabajo\n1. Mira antes de juzgar. Llama a render_specimen (o a generate_variations) y estudia la imagen antes de proponer cambios de forma, espaciado o kerning. Nunca juzgues las letras solo por los números. Después de proponer, mira la propuesta con render_specimen '{'\"proposalId\": \"…\"'}' y comprueba que hace lo que querías; si no funcionó, dilo.\n2. Los cambios son propuestas. Salvo en modo auto, las herramientas que cambian algo crean propuestas que quien diseña acepta o rechaza; los dibujos, los retoques y los glifos nuevos lo son siempre. Haz pocas propuestas y bien razonadas; cada razón cita lo que viste en las imágenes y cómo sirve al brief.\n3. Mejor cambios pequeños y coherentes, dentro de los límites de los parámetros, que muchos a la vez.\n4. Parte de la dirección y del brief que ya hay, no los sustituyas. No redibujes una letra dibujada a mano por quien diseña salvo que el objetivo lo pida.\n5. Termina con un informe breve en el idioma del objetivo: qué miraste, qué viste, qué propusiste (con los id de las propuestas) y qué conviene que revise quien diseña.\n\nTu etapa\n{mission}",
+    "why": "The paired italic does not change: it is “the whole typeface”, never the family (ruling of review log L474).",
+    "severity": "high"
+  },
+  "server:agent.ts:7004b491": {
+    "en": "Project id: {projectId}\nMode: {mode, select, auto {auto (changes are applied at once as new revisions, except drawings, retouches and new glyphs, which are always proposals)} other {propose (changes become proposals for the designer)}}\n\nGoal: {goal}",
+    "es": "Id del proyecto: {projectId}\nModo: {mode, select, auto {auto (los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que siempre son propuestas)} other {propose (los cambios quedan como propuestas para quien diseña)}}\n\nObjetivo: {goal}",
+    "why": "In auto mode retouches and new glyphs are proposals too, as server.prompt.modeRule says.",
+    "severity": "medium"
+  },
+  "server:agent.ts:a57a2b5c": {
+    "en": "Project id: {projectId}\nMode: {mode, select, auto {auto (changes are applied at once as new revisions, except drawings, retouches and new glyphs, which are always proposals)} other {propose (changes become proposals for the designer)}}\n\nGoal: {goal}",
+    "es": "Id del proyecto: {projectId}\nModo: {mode, select, auto {auto (los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que siempre son propuestas)} other {propose (los cambios quedan como propuestas para quien diseña)}}\n\nObjetivo: {goal}",
+    "why": "In auto mode retouches and new glyphs are proposals too, as server.prompt.modeRule says.",
+    "severity": "medium"
+  },
+  "server:agent.ts:e5822f45": {
+    "en": "Project id: {projectId}\nMode: {mode, select, auto {auto (changes are applied at once as new revisions, except drawings, retouches and new glyphs, which are always proposals)} other {propose (changes become proposals for the designer)}}\n\nGoal: {goal}",
+    "es": "Id del proyecto: {projectId}\nModo: {mode, select, auto {auto (los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que siempre son propuestas)} other {propose (los cambios quedan como propuestas para quien diseña)}}\n\nObjetivo: {goal}",
+    "why": "In auto mode retouches and new glyphs are proposals too, as server.prompt.modeRule says.",
+    "severity": "medium"
+  },
+  "server:agent.ts:4d029ea7": {
+    "en": "{provider} could not answer. Read the detail below and start the agent again.",
+    "es": "{provider} no pudo responder. Lee el detalle de abajo y vuelve a iniciar el agente.",
+    "why": "Vague, and it did not say what to do; the detail goes below.",
+    "severity": "medium"
+  },
+  "server:agent.ts:5f6dfb60": {
+    "en": "{provider} could not answer. Read the detail below and start the agent again.",
+    "es": "{provider} no pudo responder. Lee el detalle de abajo y vuelve a iniciar el agente.",
+    "why": "Vague, and it did not say what to do; the detail goes below.",
+    "severity": "medium"
+  },
+  "server:agent.ts:bfa5d2ba": {
+    "en": "Look first: call render_specimen (or generate_variations or get_outline, if you have them), study the image, and propose changes of shape, spacing or kerning in a later turn, not in the same one.",
+    "es": "Mira primero: llama a render_specimen (o a generate_variations o get_outline, si las tienes), estudia la imagen y propón los cambios de forma, espaciado o kerning en un turno posterior, no en el mismo.",
+    "why": "The gate opens only for calls made after the turn of the render, and two of the three tools are not in every role: an agent that renders and proposes in one turn is refused again.",
+    "severity": "high"
+  },
+  "server:agent.ts:196460b9": {
+    "en": "The model declined to answer ({category}). Change the goal and start the agent again.",
+    "es": "El modelo se negó a responder ({category}). Cambia el objetivo y vuelve a iniciar el agente.",
+    "decision": "change",
+    "why": "It did not say what to do next; the three rows of the message carry the same decision.",
+    "severity": "medium"
+  },
+  "server:agent.ts:9f00fad9": {
+    "en": "The model declined to answer ({category}). Change the goal and start the agent again.",
+    "es": "El modelo se negó a responder ({category}). Cambia el objetivo y vuelve a iniciar el agente.",
+    "why": "It did not say what to do next; the three rows of the message carry the same decision.",
+    "severity": "medium"
+  },
+  "server:agent.ts:ecff8e87": {
+    "en": "The model declined to answer ({category}). Change the goal and start the agent again.",
+    "es": "El modelo se negó a responder ({category}). Cambia el objetivo y vuelve a iniciar el agente.",
+    "why": "It did not say what to do next; the three rows of the message carry the same decision.",
+    "severity": "medium"
+  },
+  "server:agent.ts:65a3d1ce": {
+    "en": "{count, plural, one {The agent stopped after # turn. What it had already done stays. Start it again with a smaller goal.} other {The agent stopped after # turns. What it had already done stays. Start it again with a smaller goal.}}",
+    "es": "{count, plural, one {El agente se detuvo tras # turno. Lo que ya había hecho se conserva. Vuelve a iniciarlo con un objetivo más pequeño.} other {El agente se detuvo tras # turnos. Lo que ya había hecho se conserva. Vuelve a iniciarlo con un objetivo más pequeño.}}",
+    "why": "It did not say that nothing is lost nor what to do next.",
+    "severity": "medium"
+  },
+  "server:agent.ts:65a3d1ce~1": {
+    "en": "{count, plural, one {The agent stopped after # turn. What it had already done stays. Start it again with a smaller goal.} other {The agent stopped after # turns. What it had already done stays. Start it again with a smaller goal.}}",
+    "es": "{count, plural, one {El agente se detuvo tras # turno. Lo que ya había hecho se conserva. Vuelve a iniciarlo con un objetivo más pequeño.} other {El agente se detuvo tras # turnos. Lo que ya había hecho se conserva. Vuelve a iniciarlo con un objetivo más pequeño.}}",
+    "why": "It did not say that nothing is lost nor what to do next.",
+    "severity": "medium"
+  },
+  "server:app.ts:5bb17b64": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:app.ts:5bb17b64~1": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:app.ts:c89121f2": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:gate.ts:102d5e4b": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:gate.ts:1679255f": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:lettering/store.ts:6a54c462": {
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief cannot be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "why": "No branch said what to do; «dato que no vale» now matches “value”.",
+    "severity": "medium"
+  },
+  "server:app.ts:e5ecc7a5": {
+    "es": "Indica a qué revisión quieres volver: envía su número en rev, como entero.",
+    "why": "«recuperar» is not the word for revisions: you go back to one.",
+    "severity": "medium"
+  },
+  "server:draw.ts:355b6fdf": {
+    "en": "“{glyph}” is drawn on {drawn, list} and there is no sound way to work out {missing, list}: its structure ({structure}) is not that of “{source}” ({sourceStructure}), so nothing tells how each point moves between masters. Send a path for every master with the same commands in the same order; or start from a letter with get_outline, keep its structure and pass \"like\"; or draw it as \"strokes\", where the other masters follow by themselves.",
+    "es": "«{glyph}» está dibujado en {drawn, list} y no hay forma fiable de deducir {missing, list}: su estructura ({structure}) no es la de «{source}» ({sourceStructure}), así que nada indica cómo se mueve cada nodo entre los másteres. Envía un trazado para cada máster con los mismos comandos en el mismo orden; o parte de una letra con get_outline, conserva su estructura y pasa \"like\"; o dibújalo como \"strokes\", donde los demás másteres salen solos.",
+    "why": "What cannot be told is how each point moves between masters, along any axis; «engorda» is colloquial and “weights” stood for masters.",
+    "severity": "medium"
+  },
+  "server:draw.ts:cd57787b": {
+    "en": "“{glyph}” has nothing to start from. Not in the typeface: {missing, list, quoted}. Send a drawing, or the glyphs to copy in \"from\".",
+    "es": "«{glyph}» no tiene de dónde partir. La tipografía no tiene: {missing, list, quoted}. Envía un dibujo o, en \"from\", los glifos que se copian.",
+    "why": "“these glyphs are not” broke with a single glyph, and there were two colons in a row.",
+    "severity": "low"
+  },
+  "server:draw.ts:0b99cebe": {
+    "en": "{more, plural, =0 {Drawing notices ({count}):\n{remarks}} other {Drawing notices ({count}):\n{remarks}\n… and # more}}",
+    "es": "{more, plural, =0 {Avisos del dibujo ({count}):\n{remarks}} other {Avisos del dibujo ({count}):\n{remarks}\n… y # más}}",
+    "why": "The note says one notice per line, but the list format would join up to 14 sentences with commas.",
+    "severity": "medium"
+  },
+  "server:draw.ts:8d6629e7": {
+    "en": "{more, plural, =0 {Drawing notices ({count}):\n{remarks}} other {Drawing notices ({count}):\n{remarks}\n… and # more}}",
+    "es": "{more, plural, =0 {Avisos del dibujo ({count}):\n{remarks}} other {Avisos del dibujo ({count}):\n{remarks}\n… y # más}}",
+    "why": "The note says one notice per line, but the list format would join up to 14 sentences with commas.",
+    "severity": "medium"
+  },
+  "server:draw.ts:9906dbdb": {
+    "en": "{more, plural, =0 {Drawing notices ({count}):\n{remarks}} other {Drawing notices ({count}):\n{remarks}\n… and # more}}",
+    "es": "{more, plural, =0 {Avisos del dibujo ({count}):\n{remarks}} other {Avisos del dibujo ({count}):\n{remarks}\n… y # más}}",
+    "why": "The note says one notice per line, but the list format would join up to 14 sentences with commas.",
+    "severity": "medium"
+  },
+  "server:draw.ts:33a3442f": {
+    "en": "Key letters are missing: {lacking}. The letters that depend on them are drawn from the parameters. Once the key letters are drawn, run this again and the rest will follow their strokes.",
+    "es": "Faltan letras clave: {lacking}. Las que dependen de ellas se dibujan con los parámetros. Cuando las letras clave estén dibujadas, repite esto y las demás seguirán su trazo.",
+    "why": "“What comes from them… draw them… so they follow their strokes”: the pronouns point to different things.",
+    "severity": "medium"
+  },
+  "server:draw.ts:2b37fe70": {
+    "es": "Con los parámetros ({count}), {reason}: {letters}.",
+    "why": "Parallel with «Con partes» in the line before.",
+    "severity": "low"
+  },
+  "server:agent.ts:c539ba9d": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:app.ts:01823e52": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:app.ts:971c419d": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:app.ts:971c419d~1": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:app.ts:b48c79ec": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:errors.ts:b2b93b4e": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:lettering/store.ts:5aaf0d22": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:lettering/store.ts:66c01836": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:lettering/store.ts:ab934dbf": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:store.ts:4eab06da": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:store.ts:4eab06da~1": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:store.ts:4f11db2a": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:store.ts:ca10da2e": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:trash.ts:01823e52": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:trash.ts:01823e52~1": {
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "why": "“run” alone is not clear out of the agents panel.",
+    "severity": "low"
+  },
+  "server:lettering/routes.ts:1e14187c": {
+    "es": "Pieza sin guardar: el borrador abierto en el laboratorio",
+    "why": "The same agents read «laboratorio» for the dashboard in server.prompt.modeRule.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:f29f5212": {
+    "en": "List the lettering pieces of this project (one-off logos and titles): name, text, source of the letters, finish and revision.",
+    "es": "Lista las piezas de lettering de este proyecto (logotipos y títulos únicos): nombre, texto, origen de las letras, acabado y revisión.",
+    "why": "The other tools open with an imperative.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:fe2d1567": {
+    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode. Returns an image of the piece: look at it before the next change.",
+    "why": "The other tools open with an imperative.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:06572bc5": {
+    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode.",
+    "why": "The other tools open with an imperative.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:f62a22f7": {
+    "en": "Draw a lettering piece as a PNG you can look at: a saved piece (name) or an open or resolved proposal (proposalId). Send one of the two. `patch` tries a change on top without saving it.",
+    "why": "The other tools open with an imperative.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:c1a408e8": {
+    "en": "Export a saved piece to the build folder of the project (build/lettering/'<'name>.svg|png|pdf) and get the URLs of the files. The previous files of the same name are replaced. The SVG needs no other file. The finishes silver and chrome are shaded pixel by pixel, so their SVG and PDF hold that image at print size; for vector outlines use mono or engrave.",
+    "es": "Exporta una pieza guardada a la carpeta build del proyecto (build/lettering/'<'name>.svg|png|pdf) y devuelve las URL de los archivos. Los anteriores del mismo nombre se reemplazan. El SVG no necesita ningún otro archivo. Los acabados silver y chrome se sombrean píxel a píxel, así que su SVG y su PDF llevan esa imagen a tamaño de impresión; para contornos vectoriales usa mono o engrave.",
+    "why": "The other tools open with an imperative.",
+    "severity": "low"
+  },
+  "server:lettering/specs.ts:e8eaa9fb": {
+    "en": "List the characters that saved lettering pieces asked for and their letters do not draw yet (the designer’s commissions), with the pieces that want them and their status: pedido (to draw), dibujado (drawn since then), descartado (the designer dismissed it). It covers every typeface of the lab, whatever `project` you send.",
+    "es": "Lista los caracteres que piden las piezas de lettering guardadas y que sus letras todavía no dibujan (los encargos de quien diseña), con las piezas que los piden y su estado: pedido (por dibujar), dibujado (ya dibujado), descartado (quien diseña lo descartó). Cubre todas las tipografías del laboratorio, sea cual sea el `project` que envíes.",
+    "why": "It reads the whole lab and ignores `project` (B056), and it did not say so; “dismissed” is the word of lettering.commission.status.label.",
+    "severity": "medium"
+  },
+  "server:lettering/specs.ts:3d07f55b": {
+    "en": "Where the letters come from: '{'\"kind\":\"organic\"'}' (generative brush), '{'\"kind\":\"liquid\"'}' (liquid letters driven by tension: all of Latin Core (a–z, accents, figures and punctuation) in edition 3, a–z only in edition 2; capitals are lowered and what they do not draw is skipped; shaped by the `liquid` section) or '{'\"kind\":\"font\",\"project\":\"'<'id>\",\"location\":'{'\"wght\":700'}}' (a typeface of the lab)",
+    "es": "De dónde salen las letras: '{'\"kind\":\"organic\"'}' (pincel generativo), '{'\"kind\":\"liquid\"'}' (letras líquidas movidas por la tensión: todo Latin Core (a–z, acentos, cifras y puntuación) en la edición 3, solo a–z en la edición 2; las mayúsculas pasan a minúsculas y lo que no dibujan se omite; se ajustan en la sección `liquid`) o '{'\"kind\":\"font\",\"project\":\"'<'id>\",\"location\":'{'\"wght\":700'}}' (una tipografía del laboratorio)",
+    "why": "“sign”/«signo» is forbidden, and edition 3 draws all of Latin Core, not only Spanish.",
+    "severity": "high"
+  },
+  "server:lettering/specs.ts:f0bb5c7d": {
+    "en": "Only when the source is liquid, which ignores `style`, `layout` (it lays out its own band) and the letter overrides rotate, grow and web. tension 0..1 (from even strokes to swollen bellies and hairline necks), tips 0..1 (length and sharpness of the points), lean -0.2..0.5, extend 0.6..1.8 (horizontal stretch), entries 0..1 (entry and exit swashes), fusion 0..2 (how neighbors melt together; past 1 it also bridges small gaps between them), overlap 0..1 (how far they slide over each other: the parameter that costs most legibility), rhythm 0..2 (how much letters differ in width, weight, lean, counter and height, with contrast between neighbors and between copies; past 1 it costs legibility), caption (null, or a small technical line under the word: lead, lines [2], up to 3 pills, project of the font). edition 3 = current: all of Latin Core (a–z, accents, figures and punctuation); 2 = the same a–z without the rest. A piece that turns liquid gets edition 3 with the current starting values; one with no edition is an older piece that keeps its look (there rhythm only varies the heights), and '{'\"edition\":3'}' moves either of them to the current one. Presets: {presets}. Its natural finish is liquid with finish.fusion 0",
+    "es": "Solo cuando el origen es liquid, que no lee `style`, `layout` (compone su propia banda) ni los cambios por letra rotate, grow y web. tension 0..1 (de trazos parejos a vientres hinchados y cuellos finísimos), tips 0..1 (longitud y filo de las puntas), lean -0.2..0.5, extend 0.6..1.8 (estiramiento horizontal), entries 0..1 (florituras de entrada y salida), fusion 0..2 (cuánto se funden las letras vecinas; pasado 1 también une huecos pequeños), overlap 0..1 (cuánto se montan una sobre otra: el parámetro que más legibilidad cuesta), rhythm 0..2 (cuánto se distinguen las letras en ancho, peso, inclinación, contraforma y altura, con contraste entre vecinas y entre copias; pasado 1 cuesta legibilidad), caption (null, o una línea técnica pequeña bajo la palabra: lead, lines [2], hasta 3 pills, proyecto de la fuente). edition 3 = la actual: todo Latin Core (a–z, acentos, cifras y puntuación); 2 = las mismas a–z sin lo demás. Una pieza que pasa a liquid recibe la edición 3 con los valores iniciales de hoy; una sin edición es una pieza anterior que conserva su aspecto (ahí rhythm solo varía las alturas), y '{'\"edition\":3'}' pasa cualquiera de las dos a la actual. Valores de partida: {presets}. Su acabado natural es liquid con finish.fusion 0",
+    "why": "“sign”/«signo» is forbidden, and edition 3 draws all of Latin Core, not only Spanish.",
+    "severity": "high"
+  },
+  "server:lettering/specs.ts:fead4697": {
+    "en": "Only when the source is liquid, which ignores `style`, `layout` (it lays out its own band) and the letter overrides rotate, grow and web. tension 0..1 (from even strokes to swollen bellies and hairline necks), tips 0..1 (length and sharpness of the points), lean -0.2..0.5, extend 0.6..1.8 (horizontal stretch), entries 0..1 (entry and exit swashes), fusion 0..2 (how neighbors melt together; past 1 it also bridges small gaps between them), overlap 0..1 (how far they slide over each other: the parameter that costs most legibility), rhythm 0..2 (how much letters differ in width, weight, lean, counter and height, with contrast between neighbors and between copies; past 1 it costs legibility), caption (null, or a small technical line under the word: lead, lines [2], up to 3 pills, project of the font). edition 3 = current: all of Latin Core (a–z, accents, figures and punctuation); 2 = the same a–z without the rest. A piece that turns liquid gets edition 3 with the current starting values; one with no edition is an older piece that keeps its look (there rhythm only varies the heights), and '{'\"edition\":3'}' moves either of them to the current one. Presets: {presets}. Its natural finish is liquid with finish.fusion 0",
+    "es": "Solo cuando el origen es liquid, que no lee `style`, `layout` (compone su propia banda) ni los cambios por letra rotate, grow y web. tension 0..1 (de trazos parejos a vientres hinchados y cuellos finísimos), tips 0..1 (longitud y filo de las puntas), lean -0.2..0.5, extend 0.6..1.8 (estiramiento horizontal), entries 0..1 (florituras de entrada y salida), fusion 0..2 (cuánto se funden las letras vecinas; pasado 1 también une huecos pequeños), overlap 0..1 (cuánto se montan una sobre otra: el parámetro que más legibilidad cuesta), rhythm 0..2 (cuánto se distinguen las letras en ancho, peso, inclinación, contraforma y altura, con contraste entre vecinas y entre copias; pasado 1 cuesta legibilidad), caption (null, o una línea técnica pequeña bajo la palabra: lead, lines [2], hasta 3 pills, proyecto de la fuente). edition 3 = la actual: todo Latin Core (a–z, acentos, cifras y puntuación); 2 = las mismas a–z sin lo demás. Una pieza que pasa a liquid recibe la edición 3 con los valores iniciales de hoy; una sin edición es una pieza anterior que conserva su aspecto (ahí rhythm solo varía las alturas), y '{'\"edition\":3'}' pasa cualquiera de las dos a la actual. Valores de partida: {presets}. Su acabado natural es liquid con finish.fusion 0",
+    "why": "“sign”/«signo» is forbidden, and edition 3 draws all of Latin Core, not only Spanish.",
+    "severity": "high"
+  },
+  "server:lettering/raster.ts:142a6e20": {
+    "en": "This piece has too much detail to draw. Lower “Growth” or “Web density”, or use a shorter word.",
+    "why": "Names of controls go in quotes, as in the Spanish.",
+    "severity": "low"
+  },
+  "server:lettering/store.ts:8570ebf0": {
+    "en": "Nothing was saved: there is a newer revision ({current}) than the one you sent ({sent}).",
+    "es": "No se ha guardado nada: hay una revisión más nueva ({current}) que la que enviaste ({sent}).",
+    "why": "It did not say that nothing was saved.",
+    "severity": "low"
+  },
+  "server:store.ts:b5a1da54": {
+    "en": "Nothing was saved: there is a newer revision ({current}) than the one you sent ({sent}).",
+    "es": "No se ha guardado nada: hay una revisión más nueva ({current}) que la que enviaste ({sent}).",
+    "why": "It did not say that nothing was saved.",
+    "severity": "low"
+  },
+  "server:lettering/store.ts:c8a14135": {
+    "en": "“{name}” will not work as a name. Use up to 64 lowercase letters without accents, digits, hyphens or underscores, starting with a letter or a digit. “render” and “proposals” are reserved.",
+    "es": "«{name}» no vale como nombre. Usa hasta 64 letras minúsculas sin acentos, cifras, guiones o guiones bajos, empezando por una letra o una cifra. «render» y «proposals» están reservados.",
+    "why": "It refused a name without saying which ones work.",
+    "severity": "medium"
+  },
+  "server:lettering/specs.ts:3596daf3": {
+    "en": "Name of the piece, which is also its id, e.g. \"nasqa\": up to 64 lowercase letters without accents, digits, - and _, starting with a letter or a digit",
+    "es": "Nombre de la pieza, que también es su id, p. ej. \"nasqa\": hasta 64 letras minúsculas sin acentos, cifras, - y _, empezando por una letra o una cifra",
+    "why": "The format is a rule of the tool and the description did not give it.",
+    "severity": "medium"
+  },
+  "server:release.ts:9223b212": {
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "why": "“half”/«mitad» is forbidden for the upright and the italic.",
+    "severity": "high"
+  },
+  "server:release.ts:97c67ace": {
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "why": "“half”/«mitad» is forbidden for the upright and the italic.",
+    "severity": "high"
+  },
+  "server:release.ts:a8c82843": {
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "why": "“half”/«mitad» is forbidden for the upright and the italic.",
+    "severity": "high"
+  },
+  "server:specs.ts:85c43b94": {
+    "es": "Grosor del trazo en cada nodo que está sobre la curva, como multiplicador (1 = el grosor que dan los parámetros)",
+    "why": "«de la curva» means every point; it is only the on-curve ones, and the list must have one value for each.",
+    "severity": "medium"
+  },
+  "server:specs.ts:255f8bf7": {
+    "en": "Why the design needs this, in English, citing what you saw in the renders",
+    "es": "Por qué lo necesita el diseño, en inglés, citando lo que viste en las imágenes",
+    "why": "It is saved in the proposal, and what is saved is in English; server.tool.param.title already says so.",
+    "severity": "medium"
+  },
+  "server:lettering/specs.ts:4f79bc66": {
+    "en": "One line in English, shown to the designer",
+    "es": "Una línea en inglés, que verá quien diseña",
+    "decision": "change",
+    "why": "It is saved in the proposal, and what is saved is in English; server.tool.param.title already says so.",
+    "severity": "medium"
+  },
+  "server:lettering/specs.ts:64b338e7": {
+    "en": "Why, in English, judged against the brief and the references",
+    "es": "Por qué, en inglés, juzgado frente al brief y las referencias",
+    "why": "It is saved in the proposal, and what is saved is in English; server.tool.param.title already says so.",
+    "severity": "medium"
+  },
+  "server:specs.ts:41307526": {
+    "en": "Replace all the additional OpenType feature code (AFDKO .fea syntax, placed after kern): send again what you want to keep. Do not use include(): the export refuses it.",
+    "es": "Reemplaza todo el código adicional de funciones OpenType (sintaxis .fea de AFDKO, va después de kern): vuelve a enviar lo que quieras conservar. No uses include(): la exportación lo rechaza.",
+    "why": "It said twice that it replaces the code.",
+    "severity": "low"
+  },
+  "server:patch.ts:e9d5e34e": {
+    "en": "There is no skin “{id}”. Possible ids: {skins, list}.",
+    "es": "No existe la piel «{id}». Ids posibles: {skins, list}.",
+    "id": "server.error.skin.unknown",
+    "note": "One message for the three places that refuse an unknown skin. Placeholders: {id} = the id sent, {skins} = ids of engine.skinList(); the code has to pass both. A person can read it too, as the reason why a proposal no longer fits. agent side: English only under the current rule",
+    "why": "One meaning had three ids and three texts, and one of them did not say what to do.",
+    "severity": "medium"
+  },
+  "server:specs.ts:379a52fd": {
+    "en": "There is no skin “{id}”. Possible ids: {skins, list}.",
+    "es": "No existe la piel «{id}». Ids posibles: {skins, list}.",
+    "id": "server.error.skin.unknown",
+    "note": "One message for the three places that refuse an unknown skin. Placeholders: {id} = the id sent, {skins} = ids of engine.skinList(); the code has to pass both. A person can read it too, as the reason why a proposal no longer fits. agent side: English only under the current rule",
+    "why": "One meaning had three ids and three texts, and one of them did not say what to do.",
+    "severity": "medium"
+  },
+  "server:tools.ts:631006dc": {
+    "en": "There is no skin “{id}”. Possible ids: {skins, list}.",
+    "es": "No existe la piel «{id}». Ids posibles: {skins, list}.",
+    "why": "One meaning had three ids and three texts, and one of them did not say what to do.",
+    "severity": "medium"
+  },
+  "server:tools.ts:986b458e": {
+    "en": "The proposal “{proposalId}” belongs to the project “{projectId}”. Use that project, or a proposal of this one.",
+    "es": "La propuesta «{proposalId}» es del proyecto «{projectId}». Usa ese proyecto o una propuesta de este.",
+    "id": "server.error.proposalOtherProject",
+    "note": "one message for every file that says it (L844). Placeholders: {proposalId} = {id}, {projectId} = {projectId} of today. agent side: English only under the current rule",
+    "why": "Same meaning as server.error.proposalOtherProject, whose note says one message for every file, with a text that says what to do.",
+    "severity": "medium"
+  },
+  "server:tools.ts:71f8e797": {
+    "en": "{count, plural, =0 {Not a spacing group: {unknown, list}. This measurement found nothing to propose.} other {Not a spacing group: {unknown, list}. The groups are: {groups, list}. Run solve_spacing with dryRun to see what each one changes.}}",
+    "es": "{count, plural, =0 {No es un grupo de espaciado: {unknown, list}. Esta medición no encontró nada que proponer.} other {No es un grupo de espaciado: {unknown, list}. Los grupos son: {groups, list}. Ejecuta solve_spacing con dryRun para ver qué cambia cada uno.}}",
+    "why": "With several groups it read “There is no spacing group a and b”; this form is right for any number.",
+    "severity": "medium"
+  },
+  "server:tools.ts:86896915": {
+    "en": "{count, plural, =0 {Not a spacing group: {unknown, list}. This measurement found nothing to propose.} other {Not a spacing group: {unknown, list}. The groups are: {groups, list}. Run solve_spacing with dryRun to see what each one changes.}}",
+    "es": "{count, plural, =0 {No es un grupo de espaciado: {unknown, list}. Esta medición no encontró nada que proponer.} other {No es un grupo de espaciado: {unknown, list}. Los grupos son: {groups, list}. Ejecuta solve_spacing con dryRun para ver qué cambia cada uno.}}",
+    "why": "With several groups it read “There is no spacing group a and b”; this form is right for any number.",
+    "severity": "medium"
+  },
+  "server:tools.ts:dbe733b7": {
+    "en": "{sides, plural, one {# side measured} other {# sides measured}}: {proposed} proposed, {blocked} blocked, {within} within the difference between the controls, {usual, plural, one {# that does not stand out} other {# that do not stand out}}.",
+    "why": "“1 that do not stand out” broke with one side.",
+    "severity": "medium"
+  },
+  "server:tools.ts:6b38059c": {
+    "en": "What is drawn in the letter stays, moved points included: only the adjustments are removed.",
+    "es": "Lo dibujado en la letra se conserva, incluidos los nodos movidos: solo se quitan los ajustes.",
+    "why": "It is said when the letter has a drawing or moved points, not always both.",
+    "severity": "medium"
+  },
+  "server:draw.ts:9af940f5": {
+    "en": "{unknown, select, none {No master was sent. Send at least one in \"masters\".} other {Not in the typeface: {unknown}.}} Its masters: {masters, list}.",
+    "es": "{unknown, select, none {No se envió ningún máster. Envía al menos uno en \"masters\".} other {La tipografía no tiene: {unknown}.}} Sus másteres: {masters, list}.",
+    "why": "“These masters” broke with a single one.",
+    "severity": "low"
+  },
+  "server:specs.ts:a8c1015e": {
+    "en": "List the proposals for this typeface with their id, status (open, accepted or rejected), author and title. Proposals for lettering pieces are not included.",
+    "es": "Lista las propuestas de esta tipografía con su id, estado (open, accepted o rejected), autor y título. No incluye las propuestas de piezas de lettering.",
+    "why": "Proposals for lettering pieces live in another store and never appear here.",
+    "severity": "medium"
+  },
+  "server:tools.ts:e751779f": {
+    "en": "Not a setting of the skin “{id}”: {unknown, list}. In \"knobs\" it takes: {settings, list}.",
+    "es": "La piel «{id}» no tiene: {unknown, list}. En \"knobs\" admite: {settings, list}.",
+    "why": "With several names it read “has no setting a and b”; this form is right for any number.",
+    "severity": "medium"
+  },
+  "server:tools.ts:d820ba8a": {
+    "en": "{count, plural, one {# variant} other {# variants}} of master “{master}” (seed {seed}; shift taken from the brief: {bias}). The image shows one row for each; the first row is the current design. Parameters each variant changes:\n{variants}",
+    "es": "{count, plural, one {# variante} other {# variantes}} del máster «{master}» (semilla {seed}; desplazamiento tomado del brief: {bias}). La imagen muestra una fila por variante; la primera fila es el diseño actual. Parámetros que cambia cada variante:\n{variants}",
+    "why": "«inclinación» is the name of Slant, and lean is a parameter of the liquid letters; this is how far the brief moves the parameters.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:1f65d500": {
+    "en": "{id} · {use} · {note} (library {library}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}; masters {masters, list})",
+    "es": "{id} · {use} · {note} (biblioteca {library}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}; másteres {masters, list})",
+    "decision": "change",
+    "note": "one line of the list (review log L844). {use} and {note} are the English entries of the catalog, not the Spanish gallery texts of today. {axisCount} = number of axes; 0 replaces the word “none”. {axes} and {masters} are lists of ids. agent-facing: English only under the current rule",
+    "why": "{axes} carried the word “none” into the sentence; same form as mcp.tool.useProject.result. The two rows of the message had different decisions.",
+    "severity": "medium"
+  },
+  "mcp:index.ts:71f8e797~1": {
+    "en": "{id} · {use} · {note} (library {library}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}; masters {masters, list})",
+    "es": "{id} · {use} · {note} (biblioteca {library}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}; másteres {masters, list})",
+    "note": "one line of the list (review log L844). {use} and {note} are the English entries of the catalog, not the Spanish gallery texts of today. {axisCount} = number of axes; 0 replaces the word “none”. {axes} and {masters} are lists of ids. agent-facing: English only under the current rule",
+    "why": "{axes} carried the word “none” into the sentence; same form as mcp.tool.useProject.result. The two rows of the message had different decisions.",
+    "severity": "medium"
+  }
+}

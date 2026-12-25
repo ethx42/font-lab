@@ -1,0 +1,3655 @@
+{
+ "reviewer": "type-designer-en",
+ "pointOfView": "An English-speaking type designer, at home in the OpenType specification and the established font editors. A model playing a point of view: a stress test, not user research.",
+ "verdicts": [
+  {
+   "target": "typeface",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"font\", the word every editor menu uses for the document; the design/file split is the trade's own and keeps variable font and font info intact.",
+   "evidence": "https://robofont.com/documentation/glossary/ (font: \"The physical embodiment of a typeface for a particular typographic technology\")"
+  },
+  {
+   "target": "font",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The term is right, the entry is not: the definition (\"a font is a file that lets you use it\") has lost what \"it\" is, and the forbidden list, copied from Typeface, forbids \"font\".",
+   "evidence": "glossary.json term font, en.definition and en.forbidden",
+   "counter": {
+    "en": "A font is a file that installs or loads one typeface, or one style of it."
+   },
+   "wouldAccept": "A definition that stands alone."
+  },
+  {
+   "target": "family",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Family\" is right. But the product counts an upright and its italic as two typefaces (P013, risk) while the trade counts them as one family and usually one typeface. The entry must say which the interface follows.",
+   "evidence": "proposals.json P013 risk; https://glyphsapp.com/learn/creating-a-variable-font treats uprights and italics as two files of one family",
+   "counter": {
+    "en": "A family is every style that shares a design and a name, upright and italic included."
+   },
+   "wouldAccept": "One sentence that places the upright/italic pair inside one family."
+  },
+  {
+   "target": "style",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The definition says \"One named variant\" and the same entry forbids \"variant\", which the product reserves for the exploration grid.",
+   "evidence": "glossary.json term style, en.definition against en.forbidden",
+   "counter": {
+    "en": "One named member of a family, such as Semibold Italic."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "master",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The term survives. I tried \"source\": Fontra and RoboFont prefer it, but OpenType defines \"Master\" and Glyphs and FontLab say master, and here \"source\" already means where a piece takes its letters. The definition does not fit the product: most masters here are sets of parameter values, not drawings.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview (\"Master: A set of source font data that includes complete outline data for a particular font face\"); rival https://docs.fontra.xyz/reference/editor-view/panels/designspace (\"Glyph sources\")",
+   "counter": {
+    "en": "A complete design at one point of an axis, such as Light or Bold: its parameters and any letters drawn for it. Styles in between are calculated."
+   },
+   "wouldAccept": "A definition that covers a parametric master."
+  },
+  {
+   "target": "instance",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The concept says \"a named position\" and the entry excludes \"where the preview slider happens to be\". OpenType says the opposite: a variation instance is a font face at any position; only a \"named instance\" has a name. A variable-font designer will catch this.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview (\"Variation instance: A font face corresponding to a particular position within the variation space\"; \"Named instance: … specifically defined and assigned a name\")",
+   "counter": {
+    "en": "Named instance (Instance where space is short): a position on the axes that has a name and appears in font menus.",
+    "es": "instancia con nombre"
+   },
+   "wouldAccept": "\"Named instance\" in the definition, and no claim that an unnamed position is not an instance."
+  },
+  {
+   "target": "design-axis",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for confusion with the axis of stress; the entry excludes it and the control reads \"Weight 400\".",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"design axes that make sense for typography, such as Weight, Width, Slant\")"
+  },
+  {
+   "target": "variable-static-font",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against VF, OTF and \"traditional\"; both terms are the ones used on export tabs.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"static font exports\", \"Variable Fonts tab\")"
+  },
+  {
+   "target": "glyph",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against character and letter; the RoboFont glossary draws the same line (\"something you draw in a font editor\").",
+   "evidence": "https://robofont.com/documentation/glossary/"
+  },
+  {
+   "target": "character-letter",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a case where \"letter\" would lie: figures and punctuation. The entry limits it to letters, so it holds if messages about \"3\" or \"?\" say glyph.",
+   "evidence": "https://robofont.com/documentation/glossary/ (\"something you type in a text editor\")"
+  },
+  {
+   "target": "alternate",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against stylistic set, which names the feature and not the drawing; alternate is right for one glyph.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "ligature",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: checked it covers non-touching replacements (f_i with separate shapes); \"one glyph that replaces two or more\" does.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "small-caps",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"small capitals\"; same meaning, longer.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "opentype-feature",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"layout feature\"; the qualified form avoids software features.",
+   "evidence": "https://handbook.glyphsapp.com/font-info/ (\"the OpenType features\"; tab \"Features\")"
+  },
+  {
+   "target": "upright",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"roman\", the older partner of italic. Glyphs uses both on one page, and roman is taken here by a serif option and a start.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"If you have uprights and italics in different files\"; also \"romans and italics\")"
+  },
+  {
+   "target": "italic",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Right term, orphaned definition: \"The italic is its companion\" needs the Upright entry above it.",
+   "evidence": "glossary.json term italic, en.definition",
+   "counter": {
+    "en": "The slanted companion of the upright, usually with letter shapes of its own."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "vendor-id",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "There is no English entry for a label that is on screen. It is an OpenType field and must be fixed before translation, or it becomes \"Foundry code\" on the way back from Spanish.",
+   "evidence": "glossary.json term vendor-id, en.term null; screenshot panel.dna.open.png shows \"Vendor ID\"",
+   "counter": {
+    "en": "Vendor ID: four characters that identify the foundry inside the font file.",
+    "es": "ID del fabricante (Vendor ID)"
+   },
+   "wouldAccept": "An English entry that keeps \"Vendor ID\". The wording of the OS/2 table was not opened here and would settle the definition."
+  },
+  {
+   "target": "weight",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tested the scale: Glyphs lets the axis run 50 to 200, so \"Regular is 400\" is not universal; it is true of the scale this product shows.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"50 for the Light Master, and 200 for the Bold Master\"); screenshot mode.rhythm.png"
+  },
+  {
+   "target": "stem-thickness",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"stem width\", the draft's own doubt. Both are normal: Glyphs says \"Stem widths are the thicknesses of letter strokes\", Briem heads a section \"Stem thickness\". Thickness wins here because Width is a parameter two rows above.",
+   "evidence": "https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-05-verticals/ (heading \"Stem thickness\"); https://handbook.glyphsapp.com/en/Glyphs%20Handbook.pdf (read as a search excerpt, 13.1.1)"
+  },
+  {
+   "target": "contrast",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against stroke modulation; contrast is the universal word and the definition is right.",
+   "evidence": "https://www.metaflop.com/modulator (parameter \"contrast\")"
+  },
+  {
+   "target": "stress",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Stress angle\" is right; the label alone does not tell which way is which. In the engine a negative value gives the traditional left-leaning axis (thin at about 11 and 5 o'clock), a positive one the reverse, and today's hint says only that inclined is humanist.",
+   "evidence": "packages/engine/src/stroke.ts:44 (phi = direction + stress; thinnest at phi = 0); packages/lettering/src/starts.ts:38 (Humanista uses -22); https://info.paratype.com/lat-glossary/t (\"ranging from vertical to a somewhat back-slanted diagonal\")",
+   "counter": {
+    "en": "Hint: 0 = vertical stress. Negative = the oblique stress of a broad-nib pen; positive = reversed.",
+    "es": "Pista: 0 = eje vertical. Negativo = el eje oblicuo de la pluma ancha; positivo = al revés."
+   },
+   "wouldAccept": "The label with a hint that states the sign."
+  },
+  {
+   "target": "terminal",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Google, which counts serifed ends as terminals; Monotype and Paratype limit it to ends without serif, as here.",
+   "evidence": "https://github.com/google/fonts/blob/main/cc-by-sa/knowledge/glossary/terms/terminal/content.md (rival: \"whether serifed or not\"); https://info.paratype.com/lat-glossary/t (\"An ending of strokes without serif\")"
+  },
+  {
+   "target": "serif",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a better definition; it matches Monotype's \"short line or finishing stroke\".",
+   "evidence": "https://www.monotype.com/resources/expertise/typography-terms-and-definitions"
+  },
+  {
+   "target": "terminals-serifs-group",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "A correct heading for eight of its parameters and false for the rest while cuts, stencil and webs stay in it. In the panel the serif choice governs whether Terminal cut works at all, so it should come first.",
+   "evidence": "packages/engine/src/params.ts:146 (terminalCut inactive with roman serifs)",
+   "counter": {
+    "en": "Serifs & terminals",
+    "es": "Serifas y terminales"
+   },
+   "wouldAccept": "Either order, but only together with the split of P030."
+  },
+  {
+   "target": "serif-kinds",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "\"Bracketed\" is untrue at one end of its own range. The option is a whole roman construction (thin tips, beaks, ball terminals) and a separate knob sets the bracket from 0; at 0, the setting for a Didone, the serif has no bracket. The interface would show \"Serifs: Bracketed\" over an unbracketed serif.",
+   "evidence": "packages/engine/src/params.ts serifBracket hint («0 = en seco (didona)») and starts.ts:42 (Didona uses this option); https://www.monotype.com/resources/expertise/typography-terms-and-definitions (\"Not all serifs are bracketed\")",
+   "counter": {
+    "en": "None; Slab; Roman (hint: from old style to Didone; the bracket is set below)",
+    "es": "Sin serifa; Egipcia; Romana (de la antigua a la didona; el enlace se ajusta abajo)"
+   },
+   "wouldAccept": "Any name that stays true when Serif bracket is 0."
+  },
+  {
+   "target": "counter",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Term right. The definition is about the bowl first and reaches the counter last, because it is a shared paragraph.",
+   "evidence": "glossary.json term counter, en.definition",
+   "counter": {
+    "en": "The white space inside a letter, closed as in \"o\" or partly open as in \"n\" and \"c\"."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "aperture",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "\"The aperture is its opening\": whose? In the shared paragraph \"it\" was the counter; alone, the definition says nothing, and it would be published as a tooltip.",
+   "evidence": "glossary.json term aperture, en.definition; https://doc.prototypo.io/ (aperture affects \"a, e, c, s, t, r, C, G, S\")",
+   "counter": {
+    "en": "The gap between the stroke ends of partly open letters such as c, e, a and s.",
+    "es": "La abertura entre los extremos del trazo en letras como c, e, a y s."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "overshoot",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for \"overhang\" or \"optical alignment\"; every tool says overshoot.",
+   "evidence": "https://glyphsapp.com/learn/sketching (search excerpt: \"We call this the overshoot, an optical compensation\"); https://www.metaflop.com/modulator"
+  },
+  {
+   "target": "curve-thickness",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "The entry says it found no primary source and forbids \"Curve compensation\". The FontLab manual, which this study cites elsewhere, has a section headed exactly \"Curve compensation\" about exactly this quantity. The recommended name is also worse: the value is a multiplier from 1.00 to 1.20, and \"Curve thickness 1.06\" beside \"Stem thickness 88\" reads as a second measure in units.",
+   "evidence": "https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-05-verticals/ (\"Curve compensation. A curve needs to be thicker than a straight line. At the widest point, the curve of a Baskerville letter D is 11.5% wider than the stem.\"); packages/engine/src/params.ts resolve(): Vr = … * p.roundComp",
+   "counter": {
+    "en": "Curve compensation (shown as +6%)",
+    "es": "Compensación de curvas"
+   },
+   "wouldAccept": "Curve compensation, taken off the forbidden list. A label that names the comparison, such as \"Curves vs. stems\", would also do."
+  },
+  {
+   "target": "x-height",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Term and hyphen right; the definition is a fragment (\"x-height is that of a flat lowercase letter\").",
+   "evidence": "glossary.json term x-height, en.definition; https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/ (\"x-height\")",
+   "counter": {
+    "en": "The height of flat lowercase letters such as x, measured from the baseline."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "cap-height",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Term right; the definition begins in mid-sentence.",
+   "evidence": "glossary.json term cap-height, en.definition; https://www.metaflop.com/modulator (\"cap height\")",
+   "counter": {
+    "en": "The height of flat capitals such as H, measured from the baseline."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "ascender",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The glossary recommends \"Ascender height\", P061 says \"Ascender\" and the canvas line needs the short form. Editors label the field \"Ascender\".",
+   "evidence": "https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/ (\"Ascender: Ascender value\"); proposals.json P061",
+   "counter": {
+    "en": "Ascender (hint: drawn height of b, d, h)"
+   },
+   "wouldAccept": "One form in the panel, the canvas and P061."
+  },
+  {
+   "target": "descender",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "A depth of −210 is a contradiction in terms: the parameter is negative. No page I opened labels it so.",
+   "evidence": "https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/ (\"Descender value. Must be 0 or a negative number\"); params.ts descender −300…−120",
+   "counter": {
+    "en": "Descender (hint: drawn depth of g, p, q; negative, below the baseline)",
+    "es": "Descendentes"
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "baseline",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for other senses in the product: the comparison point avoids it, and a piece's baseline is the same object bent.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "width",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"set width\" and \"proportion\"; Width is the registered axis name and Prototypo's parameter.",
+   "evidence": "https://doc.prototypo.io/ (parameter \"width\")"
+  },
+  {
+   "target": "proportions-group",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The heading is right (Metaflop heads the same measures \"Proportion\"), but its definition is the one for Width.",
+   "evidence": "https://www.metaflop.com/modulator; glossary.json term proportions-group",
+   "counter": {
+    "en": "The heights and the width that set the frame of the letters."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "slant",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"italic angle\", which is the metadata field, and \"oblique\", which is the result.",
+   "evidence": "https://doc.prototypo.io/ (parameter \"slant\"); https://www.metaflop.com/modulator (\"slanting\")"
+  },
+  {
+   "target": "stroke-group",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "A stroke in this product is a tool, a line with thickness and, until P072, a grade. The draft admits no source heads a group this way. What a type designer looks for is weight and contrast. The draft withholds that because the axis owns \"Weight\", but a heading carries no number, so it cannot put two numbers under one name.",
+   "evidence": "research-en.md, entry on the group (\"No primary source found for Stroke\"); interface-map mode.glyph.tool.trazo; https://doc.prototypo.io/ and https://www.metaflop.com/modulator use no \"Stroke\" heading either",
+   "counter": {
+    "en": "Weight & contrast",
+    "es": "Peso y contraste"
+   },
+   "wouldAccept": "The counter, or any heading that is not already an object the designer draws."
+  },
+  {
+   "target": "join-thickness",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"joint\" (Monotype, Briem) and \"thinning\". The number multiplies the thin stroke, so 1 keeps it whole and the label points the right way.",
+   "evidence": "packages/engine/src/glyphs/control.ts:15 (w: c.H * c.p.joinThin); https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-06-illusion/ (search excerpt: \"Relief for swollen joints\")"
+  },
+  {
+   "target": "advance-width",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"set width\" and bare \"width\" (RoboFont); the full form is needed because Width is a parameter.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/ (\"Center glyph in advance width\")"
+  },
+  {
+   "target": "sidebearing",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"margin\" (RoboFont) and \"side-bearing\"; one word, LSB/RSB in tight places, is what FontLab prints.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/ (\"set the LSB to 0\"); rival https://robofont.com/documentation/reference/workspace/space-center/ (\"left margin and right margin\")"
+  },
+  {
+   "target": "spacing",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The definition gives the activity but not the control, which is a multiplier (0.6 to 1.6) of every sidebearing, word space included.",
+   "evidence": "packages/engine/src/build.ts:26; glyphs/control.ts:136 (drawSpace)",
+   "counter": {
+    "en": "Hint: multiplies every sidebearing and the word space. 1 = as drawn.",
+    "es": "Pista: multiplica todos los espacios laterales y el espacio entre palabras. 1 = tal cual."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "spacing-mode",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The English is right and is a chapter title in Glyphs. The pair is not: Spanish names half of what the mode does, so a term would mean different things in the two languages.",
+   "evidence": "glossary.json spacing-mode pairCheck; interface-map mode.rhythm.kern",
+   "counter": {
+    "en": "Spacing & Kerning",
+    "es": "Espaciado y kerning"
+   },
+   "wouldAccept": "The same two tasks in both names."
+  },
+  {
+   "target": "kerning",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"pair spacing\" and \"letterfit\" as plainer rivals; neither names the pair values, and every editor consulted says kerning.",
+   "evidence": "https://robofont.com/documentation/glossary/"
+  },
+  {
+   "target": "kerning-pair",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The definition is the one for Kerning; a pair is a thing, not an act.",
+   "evidence": "glossary.json term kerning-pair; https://robofont.com/documentation/topics/kerning/",
+   "counter": {
+    "en": "Two letters, in order, that have a kerning value of their own."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "kerning-class",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "\"Class\" is defensible (OpenType, FontLab, FontForge) and avoids the parameter groups. The short forms \"Left class, Right class\" are a trap: FontLab's left class groups glyphs alike on their RIGHT side, while a Glyphs left group is about the glyph's own LEFT side. RoboFont documents the ambiguity and advises first and second. Spanish says «grupo», the word of the rival tradition: the two languages should say the same thing.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/ (\"A left class is used on the left side of the kerning pair, so it groups glyphs that share a similar design structure on their right side\"); https://handbook.glyphsapp.com/kerning/; https://robofont.com/documentation/topics/kerning/ (\"These qualifiers can mean two opposite things\")",
+   "counter": {
+    "en": "Kerning class; First class, Second class",
+    "es": "clase de kerning; primera, segunda"
+   },
+   "wouldAccept": "Dropping Left/Right class, or defining the side in the label."
+  },
+  {
+   "target": "tracking",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against letter-spacing; RoboFont's Space Center has the same control under the same name.",
+   "evidence": "https://robofont.com/documentation/reference/workspace/space-center/ (\"Tracking: Add or remove space between glyphs\")"
+  },
+  {
+   "target": "outline",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"path\"; Glyphs mixes outline, path and contour on one page, so any pair is accepted if held.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths (\"Badly drawn outlines\"; \"Reverse Selected Contours\")"
+  },
+  {
+   "target": "path",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "English has no entry, though the editor lets you draw an open skeleton line, for which \"contour\" (closed) is wrong. Glyphs says path for open and closed.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths (closed path, path direction); glossary.json term path",
+   "counter": {
+    "en": "Path: a run of points, open or closed. A closed path is a contour."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "point",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"node\", Glyphs's word for on-curve points; the same page glosses nodes as \"on-curve points\", so point reads for both schools.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths (\"two adjacent on-curve points a.k.a. nodes\")"
+  },
+  {
+   "target": "handle",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against BCP and off-curve point; handle is the spoken word.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths (\"off-curve points a.k.a. Bézier control points (BCPs) or 'handles'\")"
+  },
+  {
+   "target": "extreme-point",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against extremum. Glyphs's own command is \"Add Extremes\" and its heading \"Extremum points\", so \"extreme point / extremes\" is understood by both.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths"
+  },
+  {
+   "target": "anchor",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"anchor point\"; Illustrator users will first think of points, and the entry warns of it.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"Add anchors by choosing Glyph > Set Anchors\")"
+  },
+  {
+   "target": "component",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"reference\" (FontForge); component is the majority word.",
+   "evidence": "https://handbook.glyphsapp.com/background/ (\"paths and components\")"
+  },
+  {
+   "target": "skeleton-stroke",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"centerline\"; skeleton is the word in FontLab and Metapolator per the study. \"Stroke\" stays clear only if the group is not called Stroke too.",
+   "evidence": "glossary.json skeleton-stroke sources; see stroke-group"
+  },
+  {
+   "target": "drawing-grade",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The four labels work. Two faults: \"the whole shape is yours\" hides that Slant and Spacing still change a custom outline; and the concept must never surface as \"grade\", which in type is an axis that changes stroke thickness without changing width.",
+   "evidence": "apps/web/src/lib/drawing.ts:142 («Solo le llegan la inclinación y el espaciado»); https://github.com/google/fonts/blob/main/cc-by-sa/knowledge/glossary/terms/grade/content.md",
+   "counter": {
+    "en": "With a custom outline the shape is yours in every master; only Slant and Spacing still apply.",
+    "es": "Con contorno propio la forma es tuya en cada máster; solo le llegan la inclinación y el espaciado."
+   },
+   "wouldAccept": "The exception stated, and \"grade\" kept out of every English text."
+  },
+  {
+   "target": "background-letter",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "In font editors the background is a layer the designer owns: Glyphs has Edit Background, Selection to Background and Swap with Background; FontForge and Fontra have background layers too. Here it is a calculated ghost nobody can put anything in. A designer would look for the drawing they stored. The editor also has a sketch image placed behind the letter, the other thing \"background\" means.",
+   "evidence": "https://handbook.glyphsapp.com/background/ (\"The background is useful for temporarily storing a path\"); https://docs.fontra.xyz/reference/editor-view/panels/designspace (background \"layers\"); interface-map mode.glyph.sketch",
+   "counter": {
+    "en": "Parametric letter (switch: \"Show parametric\")",
+    "es": "Letra paramétrica (interruptor: «Ver la paramétrica»)"
+   },
+   "wouldAccept": "Any name that says it comes from the parameters."
+  },
+  {
+   "target": "placeholder-letter",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"template glyph\", which RoboFont uses for this very thing. The gallery wants Template, and placeholder says that the real one is to come. Medium confidence.",
+   "evidence": "https://robofont.com/documentation/reference/workspace/space-center/ (\"Show Template Glyphs\")"
+  },
+  {
+   "target": "canvas",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Edit view\"; canvas is understood and the restriction to the drawing area is sound.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/ (\"the glyph canvas\")"
+  },
+  {
+   "target": "piece-frame",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"canvas size\" and \"page\"; designers coming from illustration will know Artboard. Its Spanish partner is still missing.",
+   "evidence": "glossary.json piece-frame pairCheck"
+  },
+  {
+   "target": "glyph-overview",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Two editors do say \"Font overview\", so usage is not the problem. This product's own rule is: Font is the compiled file, Typeface the design. The second tab would break it.",
+   "evidence": "https://docs.fontra.xyz/reference/font-overview/workspace/; https://robofont.com/documentation/reference/workspace/font-overview/ (as cited by the study); glossary.json term font",
+   "counter": {
+    "en": "Overview",
+    "es": "Glifos"
+   },
+   "wouldAccept": "\"Overview\" or \"Glyph overview\"."
+  },
+  {
+   "target": "glyph-editor",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Edit view\"; RoboFont and Fontra say glyph editor.",
+   "evidence": "https://docs.fontra.xyz/reference/font-overview/workspace/ (\"multiple font overviews or glyph editors\")"
+  },
+  {
+   "target": "tester",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Preview\" and \"Space Center\"; foundry sites taught the word and the mode is for typing.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"web pages that allow you to test fonts\")"
+  },
+  {
+   "target": "preview",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The definition is the Tester's plus the Proof's; nothing says what a preview is.",
+   "evidence": "glossary.json term preview, en.definition",
+   "counter": {
+    "en": "An image of the design as it is now, redrawn as you change it."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "proof",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for confusion with proof of purchase or proofreading; in a type studio a proof is a sheet to find faults on. The word deserves more use than the draft gives it (see P103).",
+   "evidence": "glossary.json proof"
+  },
+  {
+   "target": "waterfall",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The entry has no definition and claims no source, yet a type editor names the same display.",
+   "evidence": "https://robofont.com/documentation/reference/workspace/space-center/ (\"Water Fall: Display a waterfall sample with a range of text sizes\")",
+   "counter": {
+    "en": "The same text set at a series of sizes, one under the other.",
+    "es": "El mismo texto en varios tamaños, uno debajo de otro."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "specimen",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"proof\" and \"sample\"; right for the page made by the release.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "export",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Generate and Build. The mode compiles and runs checks, so Export undersells it, but Glyphs hangs instances, formats and options on the same word. The best case against me is RoboFont and FontForge, both \"generate\".",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"Choose File > Export\"; \"File > Font Info > Exports\"); rivals as cited in research-en.md"
+  },
+  {
+   "target": "live-preview",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: weakest point: the compiled font is also refreshed live (the bar reads \"2 ms\"), so \"live\" does not separate the two. The pair works because the other term does the separating. Low confidence.",
+   "evidence": "screenshot mode.rhythm.png («Fuente real · 43 KB · 1 ms»)"
+  },
+  {
+   "target": "compiled-font",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"exported font\"; not exported yet, so compiled is the exact word.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "proposal",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"suggestion\"; fits an accept/reject object.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "proposals-place",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Inbox\" and \"Agents\"; it names the content.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "revision",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "English \"Revision\" is clear and leaves Version to the font. But it is less free than the entry says: OpenType stores the font's version number as fontRevision, and Glyphs says so to users. The larger fault is the pair: English reserves \"version\" for the font while Spanish gives «versión» to the saved state, so one word swaps sides between languages.",
+   "evidence": "https://handbook.glyphsapp.com/font/ (\"written as the fontRevision entry\"); glossary.json revision pairCheck",
+   "counter": {
+    "en": "Revision (always with its number, never beside the font's version)",
+    "es": "Revisión guardada"
+   },
+   "wouldAccept": "The same side for \"version\" in both languages."
+  },
+  {
+   "target": "undo",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a clash with Reset and Revert; the three stay apart as step back, one value, whole file.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "trash",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Bin, which British systems use; Trash is still understood there, and mixing the two would be worse.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "starting-point",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Start\". Prototypo starts parametric typefaces from templates, exactly this. Rival sense: RoboFont's template glyphs are what this product calls placeholders; both live in the blank start, so the grey letters must never be called templates.",
+   "evidence": "https://doc.prototypo.io/ (\"create typefaces from Prototypo's template\"); https://robofont.com/documentation/reference/workspace/space-center/"
+  },
+  {
+   "target": "preset",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"style\"; right for a set of values applied at once.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "blank-typeface",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "No English definition, and the exclusions are those of Canvas.",
+   "evidence": "glossary.json term blank-typeface",
+   "counter": {
+    "en": "A typeface with no letters yet; grey placeholders show what is missing."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "parameter",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against knob, control and setting; Prototypo and Metaflop both head their controls Parameters.",
+   "evidence": "https://www.metaflop.com/modulator; https://doc.prototypo.io/"
+  },
+  {
+   "target": "adjustment",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The entry contradicts itself: Adjustment \"is not … an adjustment to a single letter\", which is precisely what it is. It has no definition and forbids itself with the reasons written for Parameter.",
+   "evidence": "glossary.json term adjustment, en.notThis and en.forbidden",
+   "counter": {
+    "en": "What one letter adds to or takes from a parameter, on top of the value the typeface gives it. Not a parameter: it touches one letter only."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "axis-position",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"location\" (designspace). OpenType chose position for precisely this.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview (\"position will be used to refer to positions within that space\")"
+  },
+  {
+   "target": "intended-use",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against optical size: Text and Display are also its values, but the entry excludes it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "brief",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"commission\" (taken by pieces to draw) and \"design goals\" (loses the client); brief stands.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "seed",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against hiding it; the number lets one return to a result.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "randomize",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "In a panel full of sliders \"Randomize\" says the values will jump. Here the parameters stay and only the chance part is drawn again, as the entry itself defines. A designer would fear for the settings.",
+   "evidence": "glossary.json randomize definition; interface-map group.piel.reroll («Draws the random part of the skin again»)",
+   "counter": {
+    "en": "Shuffle (hint: same settings, another draw)",
+    "es": "Otra variante"
+   },
+   "wouldAccept": "A word or a visible hint that says the settings stay. No type tool I opened has this act, so usage does not decide it."
+  },
+  {
+   "target": "snapshot",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"version\" and \"capture\"; a temporary state to compare.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "revert-to-saved",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Reset; it matches File > Revert in desktop editors.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "reset-to-default",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Restore; the verb is standard. See P057 for where it is misapplied.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "explore-mode",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Variants\". A verb among noun tabs, but Export is one too, and \"Variations\" is truly taken by OpenType.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview"
+  },
+  {
+   "target": "apply-accept",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "English has no entry although the act has seven names on screen today.",
+   "evidence": "glossary.json apply-accept, en.term null; P116",
+   "counter": {
+    "en": "Apply (a variant, skin or finish); Accept (a proposal)",
+    "es": "Aplicar; Aceptar"
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "checks",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"tests\" and \"validation\"; Font Bakery itself speaks of checks.",
+   "evidence": "https://github.com/fonttools/fontbakery (as cited in the glossary)"
+  },
+  {
+   "target": "severity-scale",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Three registers in one list: a consequence, an invitation and an abbreviation spelt out. Production people know FAIL, WARN, INFO and PASS from Font Bakery and will search for them.",
+   "evidence": "glossary.json severity-scale and checks sources (Font Bakery levels)",
+   "counter": {
+    "en": "Blocks export; Worth checking; Info; Passed (with the tool's FAIL/WARN in the detail)",
+    "es": "Impide exportar; Conviene revisar; Información; Correcto"
+   },
+   "wouldAccept": "One register, and the raw level visible in the detail."
+  },
+  {
+   "target": "outline-checks",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Audit\" (FontLab); says what is checked.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "notice",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "No English for the single message, though «avisos» is counted in the glyph list and on the canvas.",
+   "evidence": "glossary.json notice, en.term null; interface-map rail.notices",
+   "counter": {
+    "en": "Notice (one message of a check)"
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "effects-of-change",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"regressions\"; plain and neutral.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "comparison-point",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tested \"baseline\": impossible in a type tool, as the entry says.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "lettering",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: full verdict: Lettering for the workspace. Best argument against it: a piece can be set from an existing font and only then finished, which strict readers call typesetting or a wordmark, not lettering. It survives because each letter can be moved, turned, scaled and redrawn for this one word. Composition is worse (typesetting), Wordmark too narrow (brand names only).",
+   "evidence": "screenshot mode.lettering.letter.png; interface-map group.lt.letter.*, panel.lt.bar.source; glossary.json lettering sources"
+  },
+  {
+   "target": "piece",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "My verdict is \"piece\", and \"lettering piece\" out of context; a lettering artist says it. Best argument against: alone on a button it says nothing, and it can be read as a part of a glyph. The entry lacks a definition.",
+   "evidence": "glossary.json term piece, en.definition null",
+   "counter": {
+    "en": "One finished word or phrase, with its own letters, layout and finish."
+   },
+   "wouldAccept": "The counter-proposal, or a source for the wording as drafted."
+  },
+  {
+   "target": "stroke-thickness-piece",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"stroke weight\"; keeps weight for the axis. The value is a fraction of the em and should be shown as a percentage.",
+   "evidence": "packages/lettering/src/schema.ts:94"
+  },
+  {
+   "target": "finish",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"material\" and \"effect\"; Finish fits print and metal.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "parameters-panel",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "My verdict: Parameters, not DNA. Metaflop heads the same panel \"Parameters\", and designers do speak of a typeface's DNA but of its control letters, not of a place to click. Best argument against me: as it stands the panel also holds skins, kerning, metadata and the letter's own adjustments, so \"Parameters\" is false for half of it, whereas DNA is vague enough to cover them. The name is right only after P050 and P051.",
+   "evidence": "https://www.metaflop.com/modulator (heading \"Parameters\"); https://designwithfontforge.com/en-US/Creating_Your_Types_Dna.html (as cited in the glossary); screenshot panel.dna.open.png",
+   "counter": {
+    "en": "Parameters",
+    "es": "Parámetros"
+   },
+   "wouldAccept": "The rename tied to the moves of kerning and metadata."
+  },
+  {
+   "target": "skin",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"filter\" (Glyphs, FontLab), which would be the trade word if it were baked in; this one is removable and parametric, so a product word is fair.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "library",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "\"Skeleton set\" is false for part of the set: Prisma and Órbita are built from solid shapes cut apart, not from skeletons, and the liquid letters are drawn elsewhere. The noun would mislead in the one place it shows, a refusal.",
+   "evidence": "packages/engine/src/styles/deco/kit.ts:155-190 (walls and cut faces); params.ts construction hint («Sólida por primitivas»)",
+   "counter": {
+    "en": "Drawing system",
+    "es": "Sistema de dibujo"
+   },
+   "wouldAccept": "Hiding the noun altogether, or one that is true of all of them."
+  },
+  {
+   "target": "species",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Generator; \"Letters from: Font, Organic, Liquid\" reads naturally.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "criadero",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Breed. As a tab-sized English word Evolve is clearer, and it keeps parents and generations coherent. Best argument against: it hides that the designer chooses, and reads as automatic optimisation; a subtitle (\"pick, cross, repeat\") is needed.",
+   "evidence": "screenshot mode.criadero.png; glossary.json criadero sources"
+  },
+  {
+   "target": "generation-vocabulary",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for the AI reading of \"generation\"; \"Generation 3\" with a number is safe, a bare \"New generation\" less so.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P001",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The English is right: \"Spacing & Kerning\" is a chapter of the Glyphs handbook and FontLab says \"Metrics & kerning\". The Spanish names half of the mode, and the half it hides is the one that is already hard to find (P093).",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/ (page title \"Metrics & kerning\"); glossary spacing-mode; interface-map mode.rhythm.kern",
+   "counter": {
+    "en": "Spacing & Kerning",
+    "es": "Espaciado y kerning"
+   },
+   "wouldAccept": "Both tasks in both languages."
+  },
+  {
+   "target": "P002",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against plain \"Editor\"; \"Glyph editor\" is what RoboFont and Fontra call it.",
+   "evidence": "https://docs.fontra.xyz/reference/font-overview/workspace/"
+  },
+  {
+   "target": "P003",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Attested in RoboFont and Fontra, but here Font means the compiled file and the thing on screen is a Typeface. The tab would be the first exception to the glossary's first rule.",
+   "evidence": "https://docs.fontra.xyz/reference/font-overview/workspace/; glossary.json font, typeface",
+   "counter": {
+    "en": "Overview",
+    "es": "Glifos"
+   },
+   "wouldAccept": "\"Overview\" or \"Glyph overview\"."
+  },
+  {
+   "target": "P004",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Preview and Proof; the mode is for typing, and foundry sites use the word.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P005",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: the draft's own doubt, Build or Generate for a mode that compiles and runs QA. A designer looks for File > Export; the checks are what one passes on the way. Best case against: RoboFont and FontForge say generate.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font (\"Choose File > Export\")"
+  },
+  {
+   "target": "P006",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Explore holds in English. With no Spanish the two languages cannot be compared, and the items inside are called variants, so the partner is within reach.",
+   "evidence": "proposals.json P006, proposed.es null",
+   "counter": {
+    "en": "Explore",
+    "es": "Explorar"
+   },
+   "wouldAccept": "A Spanish partner."
+  },
+  {
+   "target": "P007",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Wordmark, Logotype and Composition. Lettering is right even when letters come from a font, because each can be redrawn, turned and scaled for the one word.",
+   "evidence": "interface-map group.lt.letter.*"
+  },
+  {
+   "target": "P008",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Interpolated\" does not separate this position from its neighbours: named instances between masters are interpolated too. What is special is that it has no name.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview (Variation instance against Named instance)",
+   "counter": {
+    "en": "Unnamed instance",
+    "es": "Sin nombre"
+   },
+   "wouldAccept": "\"Unnamed instance\" or \"Custom\"."
+  },
+  {
+   "target": "P009",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "English fine. Spanish «versión 12» beside a field «Versión 1.000» invites the very confusion the English avoids.",
+   "evidence": "screenshot panel.dna.open.png («Versión 1.000», «Guardado · rev 1»)",
+   "counter": {
+    "en": "Saved · Revision 12",
+    "es": "Guardado · revisión 12"
+   },
+   "wouldAccept": "\"Version\" kept for the font in both languages."
+  },
+  {
+   "target": "P010",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Sidebar\" and \"Glyph set\"; says what it is. In a piece it must say \"Letters\", as P157 has it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P011",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a clash with \"workspace\" as editors use it (a window layout); this is only an accessible name, so none reaches the eye.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P012",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Font\", which most menus say; it would name the compiled file here, against the glossary.",
+   "evidence": "https://robofont.com/documentation/glossary/"
+  },
+  {
+   "target": "P013",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The three-way split is right, but it leaves an upright and its italic as two typefaces. In the trade they are one family, usually one typeface with two styles. A menu that lists one line per family and calls each half a typeface will read as a mistake.",
+   "evidence": "proposals.json P013 risk; https://glyphsapp.com/learn/creating-a-variable-font (upright and italic files of one family)",
+   "counter": {
+    "en": "Family (the line in the menu); Upright and Italic (its halves); Typeface in general copy",
+    "es": "Familia; redonda y cursiva; tipografía en el texto general"
+   },
+   "wouldAccept": "A rule for the pair, written into the term."
+  },
+  {
+   "target": "P014",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Views\" and \"Tabs\"; Glyph editor and Tester do change what one can do, so Modes is exact.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P015",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: accessible names; \"Saving\" is thin for a banner about the connection too, but harmless.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P016",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Weight (wght)\"; axis name plus value is how variable-font tools read. Keep the tag in the hint: engineers need it.",
+   "evidence": "https://docs.fontra.xyz/reference/editor-view/panels/designspace (\"Interactive controls for all variation axes\")"
+  },
+  {
+   "target": "P017",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "One position, one control is right in theory. In the tester the weight slider is part of reading: size, leading, weight and tracking are tried together, and the bar above also changes what is edited.",
+   "evidence": "screenshot panel.dna.open.png (Tamaño, Interlínea, Peso, Tracking in one row)",
+   "counter": {
+    "en": "Keep the tester's slider and link it to the axis bar"
+   },
+   "wouldAccept": "\"Linked\", not \"removed\", for the tester."
+  },
+  {
+   "target": "P018",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Good words, incomplete set: today there are six states and three are named. \"Compile error\" is the one that must not be left to the translator.",
+   "evidence": "proposals.json P018 today.label",
+   "counter": {
+    "en": "Compiled; Out of date; Compiling…; Compile error; Not compiled; Live preview only",
+    "es": "Compilada; Desactualizada; Compilando…; Error al compilar; Sin compilar; Solo vista rápida"
+   },
+   "wouldAccept": "All six states worded."
+  },
+  {
+   "target": "P019",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: a status bar or Help is where shortcuts are sought.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P020",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: the action belongs with the text it copies.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P023",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a case where family and typeface name differ (the italic half); the family name is the right one for a menu that lists families.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P024",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for loss: Create italic is still found in the family menu, where one looks.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P025",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Quick actions\"; the proposed name is the usual one and nothing in type competes with \"palette\" here.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P026",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Hotkeys\"; no gain.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P027",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Parameters is what parametric tools print; DNA is said of a design, not of a panel. But today Skin, Kerning, Family and metadata and the glyph's own adjustments sit under the title. Renamed alone, it goes from vague to false.",
+   "evidence": "https://www.metaflop.com/modulator (\"Parameters\"); screenshot panel.dna.open.png",
+   "counter": {
+    "en": "Parameters (with kerning and font info moved out)",
+    "es": "Parámetros"
+   },
+   "wouldAccept": "P027 conditional on P050 and P051."
+  },
+  {
+   "target": "P028",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "\"Stroke\" is a tool, a line with thickness and a CSS property, never a heading for weight, contrast and stress; the draft found no source. The order of the craft gives the heading: proportions, then weight and contrast. A heading has no number, so it does not collide with the axis. \"Color\" is a good word lost, but the piece inspector has real colours.",
+   "evidence": "research-en.md on the group; proposals.json P028 risk (it \"only works if those move first\")",
+   "counter": {
+    "en": "Weight & contrast",
+    "es": "Peso y contraste"
+   },
+   "wouldAccept": "The counter."
+  },
+  {
+   "target": "P029",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Accurate only after P030. Serifs should lead: with roman serifs Terminal cut is switched off, so the serif choice comes first in the work and in the panel.",
+   "evidence": "packages/engine/src/params.ts:146",
+   "counter": {
+    "en": "Serifs & terminals",
+    "es": "Serifas y terminales"
+   },
+   "wouldAccept": "Tied to P030."
+  },
+  {
+   "target": "P030",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Two different things are thrown into one \"construction and ornament\" group. Cuts and stencil are construction, as in any stencil face. Branches, webs, drips and hooks are growth and exist only in the organic family. Also, Thin cut and Stencil are added together into one gap: moving either gives the same drawing.",
+   "evidence": "packages/engine/src/styles/deco/kit.ts:160 (g = p.cutWidth + p.stencil)",
+   "counter": {
+    "en": "Construction (Construction, Cut width, Stencil); Growth (Growth, Branches, Webs, Drips, Hooks, Whips)",
+    "es": "Construcción; Crecimiento"
+   },
+   "wouldAccept": "Two groups by what they do, and one explanation of cut against stencil."
+  },
+  {
+   "target": "P031",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: Metaflop puts \"slanting\" under Shape. The case for today's place is that Slant and Spacing are the only two that reach a custom outline, but that belongs in a note, not in a group.",
+   "evidence": "https://www.metaflop.com/modulator; apps/web/src/lib/drawing.ts:142"
+  },
+  {
+   "target": "P032",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "It conflicts with P091: if the parameter moves to the spacing mode there is no group left to name; if it stays, a heading over one row of the same name is noise.",
+   "evidence": "proposals.json P032, P091",
+   "counter": {
+    "en": "(no group: one Spacing row in Spacing & Kerning)",
+    "es": "(sin grupo: una fila Espaciado en su modo)"
+   },
+   "wouldAccept": "One of the two proposals, not both."
+  },
+  {
+   "target": "P033",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "\"Stem thickness\" is right for the parameter. But the proposal also covers the first ring of the Echo skin and the width field of selected points in the editor. Neither is a stem.",
+   "evidence": "https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-05-verticals/; interface-map group.piel.eco.grosor (\"Ink of the first ring\"), mode.glyph.points.width",
+   "counter": {
+    "en": "Stem thickness (parameter); Ring thickness (Echo); Stroke thickness × (editor, a multiplier for the chosen points)",
+    "es": "Grosor de asta; Grosor del anillo; Grosor del trazo × (nodos elegidos)"
+   },
+   "wouldAccept": "Three labels for three measures."
+  },
+  {
+   "target": "P034",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: English unchanged and universal; the hint must keep \"optical\" out of its neighbour.",
+   "evidence": "https://www.metaflop.com/modulator"
+  },
+  {
+   "target": "P035",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against \"Joint thickness\" and an inverted scale. The value multiplies the thin stroke, so higher means thicker.",
+   "evidence": "packages/engine/src/glyphs/control.ts:15"
+  },
+  {
+   "target": "P036",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "It replaces an attested term by an invented one. Briem's notes in the FontLab manual head this very subject \"Curve compensation\". \"Curve thickness 1.06\" next to \"Stem thickness 88\" looks like a measure and is a ratio.",
+   "evidence": "https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-05-verticals/",
+   "counter": {
+    "en": "Curve compensation (value shown as +6%)",
+    "es": "Compensación de curvas"
+   },
+   "wouldAccept": "Keeping the word, and rewriting the hint: \"How much thicker round strokes are than stems\"."
+  },
+  {
+   "target": "P037",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Filter and Treatment; removable and parametric, so its own word is fair.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P038",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Automatic, by class\" is not how anyone labels a switch, and \"Yes / No\" hangs from nothing.",
+   "evidence": "interface-map group.kerning.auto",
+   "counter": {
+    "en": "Automatic class kerning: On / Off",
+    "es": "Kerning automático por clases: Sí / No"
+   },
+   "wouldAccept": "A label that reads with its states."
+  },
+  {
+   "target": "P039",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried to translate it as \"Foundry code\"; foundry staff search for the field by its own name, so English must keep it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P040",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried it against \"Revision\" shown nearby; it holds because the field sits with the font's own data, not with saving.",
+   "evidence": "https://handbook.glyphsapp.com/font/"
+  },
+  {
+   "target": "P041",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "\"Bracketed\" fails at the bracket's own zero: Didona, one of the starts, uses this option with no bracket. The option means \"roman construction\", and the bracket has its own knob below.",
+   "evidence": "packages/lettering/src/starts.ts:42 («serifas de hilo sin curva»); https://www.monotype.com/resources/expertise/typography-terms-and-definitions (\"Not all serifs are bracketed\")",
+   "counter": {
+    "en": "None; Slab; Roman",
+    "es": "Sin serifa; Egipcia; Romana"
+   },
+   "wouldAccept": "A name that stays true at Serif bracket 0."
+  },
+  {
+   "target": "P042",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against leaving both \"Round\": \"Rounded\" is the usual name of the genre and \"Round\" of a stroke end.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P043",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: says the consequence without the word library; better than the noun proposed for it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P044",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Knob: parametric tools say parameter; Adjustment for one letter is clear.",
+   "evidence": "https://www.metaflop.com/modulator"
+  },
+  {
+   "target": "P046",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tested against its source: Metaflop's group of this name also holds aperture, so it does not support the exact cut. The division is still right: Briem treats overshoot-like corrections, thicker curves and lighter joints together as optical illusions.",
+   "evidence": "https://www.metaflop.com/modulator; https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-06-illusion/ (search excerpt)"
+  },
+  {
+   "target": "P047",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Metaflop heads the same measures \"Proportion\".",
+   "evidence": "https://www.metaflop.com/modulator"
+  },
+  {
+   "target": "P048",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: vague but attested, and clearer once the corrections leave.",
+   "evidence": "https://www.metaflop.com/modulator (heading \"Shape\")"
+  },
+  {
+   "target": "P049",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Pairs\"; it would exclude the automatic class kerning in the same group.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P050",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: Glyphs gives kerning a window with the list of pairs, next to spacing work and away from design parameters.",
+   "evidence": "https://handbook.glyphsapp.com/kerning/ (\"It provides a list of all kerning pairs\")"
+  },
+  {
+   "target": "P051",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Out of the parameters: yes. Into Export: no. Glyphs and RoboFont keep these fields in Font Info, opened at any time from the font itself; the family name is typed on the first day, not at export.",
+   "evidence": "https://handbook.glyphsapp.com/font-info/ (\"Open Font Info by choosing File → Font Info…\"); https://robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/",
+   "counter": {
+    "en": "Font info, opened from the family menu; Export links each missing field to it",
+    "es": "Información de la fuente, desde el menú de la familia; Exportar enlaza cada campo pendiente"
+   },
+   "wouldAccept": "A place of its own with links from Export."
+  },
+  {
+   "target": "P052",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "\"Metadata\" is an engineer's word and \"Family and metadata\" a list. Every editor I opened calls this Font Info. The draft lists it only as an alternative, with no reason against.",
+   "evidence": "https://handbook.glyphsapp.com/font-info/; https://robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/ (\"an interface for editing font naming fields, vertical metrics and other font meta-data\")",
+   "counter": {
+    "en": "Font info",
+    "es": "Información de la fuente"
+   },
+   "wouldAccept": "Font info."
+  },
+  {
+   "target": "P053",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Purpose and Classification; the three values are the trade's.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P054",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "Text or display is the first decision of a typeface: it sets x-height, spacing and contrast. At the export mode it would be found when the drawing is done. The draft's own risk line says so.",
+   "evidence": "proposals.json P054 risk (\"a decision of the brief, taken long before exporting\")",
+   "counter": {
+    "en": "In Font info, beside the brief, asked when the typeface is created, and shown (not set) beside the checks",
+    "es": "En la información de la fuente, junto al encargo, y visible junto a las comprobaciones"
+   },
+   "wouldAccept": "Setting it early; showing it at the checks."
+  },
+  {
+   "target": "P055",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Design\" and \"Designed by\"; the first is ambiguous beside design parameters, and \"Designer\" is the field's name in RoboFont.",
+   "evidence": "https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/"
+  },
+  {
+   "target": "P056",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: right verb for a return to the last save.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P057",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "It targets the same control as P056 (group.any.reset). For a parameter the button returns to the saved value, so \"Reset to default\" would be false there; it is true in skins and pieces.",
+   "evidence": "apps/web/src/components/Inspector.tsx:107 (resetTitle «Volver a … (guardado)»); proposals.json P056, P057",
+   "counter": {
+    "en": "Reset to default (skins and pieces only)",
+    "es": "Restablecer (solo pieles y piezas)"
+   },
+   "wouldAccept": "The scope written in the proposal."
+  },
+  {
+   "target": "P059",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Source; master is defined by OpenType and \"source\" is taken by the piece.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview"
+  },
+  {
+   "target": "P061",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Good set, but the glossary says \"Ascender height\" and \"Descender depth\". Two forms of a name are what this proposal means to end.",
+   "evidence": "glossary.json ascender, descender; https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/",
+   "counter": {
+    "en": "x-height; Cap height; Ascender; Descender; Baseline"
+   },
+   "wouldAccept": "The glossary aligned with this list."
+  },
+  {
+   "target": "P062",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against leaving all three \"Width\"; Advance width is the exact term for a glyph.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/"
+  },
+  {
+   "target": "P063",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Label right, sign unexplained: negative is the traditional oblique stress, positive the reversed one. In the blackletter it turns the pen at a third of the value.",
+   "evidence": "packages/engine/src/stroke.ts:44; packages/engine/src/styles/fractura/kit.ts:41",
+   "counter": {
+    "en": "Stress angle (hint: negative = oblique stress of the broad-nib pen)",
+    "es": "Eje de modulación (pista: negativo = el eje de la pluma ancha)"
+   },
+   "wouldAccept": "The hint."
+  },
+  {
+   "target": "P064",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Left open, these four print code to a designer: solid, line, grown, classic. \"Solid\" must not also be the finish of P143.",
+   "evidence": "apps/web/src/components/Inspector.tsx (DISCRETE_LABEL[o] ?? o); params.ts construction, webs",
+   "counter": {
+    "en": "Construction: Solid shapes / Single line. Web style: Grown / Classic",
+    "es": "Construcción: Formas macizas / Una línea. Tipo de telaraña: Propia de cada hueco / Clásica"
+   },
+   "wouldAccept": "Four labels, any wording."
+  },
+  {
+   "target": "P065",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Whips and engraving do not belong with weight; agreed. Swell does: its hint is a contrast between swollen joins and thin waists. English was left open.",
+   "evidence": "params.ts taper, engrave, swell hints",
+   "counter": {
+    "en": "Whip length → Growth; Engraving → Growth; Swelling stays with Weight & contrast",
+    "es": "Látigos → Crecimiento; Grabado → Crecimiento; Nudos se queda"
+   },
+   "wouldAccept": "English names, and swell left where it is."
+  },
+  {
+   "target": "P066",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "English open. The merge also ignores that in the bone typeface the same key bends the horns, not hooks. \"Claws\" sharpens ends and is another thing.",
+   "evidence": "packages/lettering/src/osario/draw.ts:159; interface-map group.piel.espinas.garras",
+   "counter": {
+    "en": "Hook curl (organic); Horn curve (bone); Spike curve (Thorns); Sharpened ends (for Claws)",
+    "es": "Curva del gancho; Curva del cuerno; Curva de la púa; Puntas afiladas"
+   },
+   "wouldAccept": "Labels that name what bends."
+  },
+  {
+   "target": "P067",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "One label for this key cannot be right. In the organic library it is the density of webs; in Osario, one of the starting points, the same key sets how hollow the bone is. \"Web density\" would name something that typeface does not have. The skin that uses the same drawing already calls it «Calado».",
+   "evidence": "packages/lettering/src/osario/draw.ts:127 (open = 0.36 + 0.34 * p.web); packages/lettering/src/skins/hueso.ts (web: k.calado)",
+   "counter": {
+    "en": "Web density (organic); Hollowness (bone); Web style for the third parameter",
+    "es": "Densidad de telaraña (orgánica); Calado (hueso); Tipo de telaraña"
+   },
+   "wouldAccept": "Labels registered per library."
+  },
+  {
+   "target": "P068",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "English open. \"Chaos\" is a mood; the hint describes irregular angles, lengths and curves.",
+   "evidence": "params.ts chaos hint",
+   "counter": {
+    "en": "Irregularity",
+    "es": "Irregularidad"
+   },
+   "wouldAccept": "Irregularity, or Randomness if \"Randomize\" is dropped (P115)."
+  },
+  {
+   "target": "P069",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Terminal cut\" is right. \"Ball terminal\" names only one end of its knob: 0 is a pen cut, 0.5 a teardrop, 1 a ball.",
+   "evidence": "params.ts ball hint; https://info.paratype.com/lat-glossary/t (Ball terminal; Teardrop, \"Drop, Lacrimal terminal\")",
+   "counter": {
+    "en": "Terminal cut; Terminal shape: pen cut – teardrop – ball; Cut width; Slices; Broken curves; Inline",
+    "es": "Corte de terminal; Forma del remate: pluma – lágrima – bola; Corte fino; Cortes; Fractura; Surco"
+   },
+   "wouldAccept": "A name for the range, with its ends in view."
+  },
+  {
+   "target": "P072",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against the short nouns; \"Custom outline\" tells what is mine. \"Retouched\" is understood though rare for letters.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P073",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Drawing mode\" and \"Outline source\"; both sound technical, and Source is taken. The Spanish «Origen del dibujo» asks a slightly different question.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P074",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: the tool draws a stroke; right place for the word, and one more reason against P028.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P075",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "\"Background\" is a layer one can edit, fill and swap in Glyphs, and a kind of layer in FontForge and Fontra. This is a read-only drawing made from the parameters. A designer will press it to find the outline they put there, and it is not possible to put one. The product also has a sketch image behind the letter.",
+   "evidence": "https://handbook.glyphsapp.com/background/; https://docs.fontra.xyz/reference/editor-view/panels/designspace; https://fontforge.org/docs/ui/mainviews/charview.html (search excerpt: \"background layers, these contain background images and splines\")",
+   "counter": {
+    "en": "Show parametric letter",
+    "es": "Ver la letra paramétrica"
+   },
+   "wouldAccept": "A name with \"parametric\" in it."
+  },
+  {
+   "target": "P076",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Warnings\"; it would hide that improvements are listed too.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P077",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The first tool selects and drags points, handles and segments; \"Move\" hides selecting, its main use. The rest are usual names.",
+   "evidence": "apps/web/src/lib/drawing.ts:14 («Elige y arrastra puntos, tiradores y tramos»)",
+   "counter": {
+    "en": "Select",
+    "es": "Seleccionar"
+   },
+   "wouldAccept": "Select, or \"Select & move\" in the hint."
+  },
+  {
+   "target": "P078",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Node: Glyphs glosses one with the other, and \"skeleton point\" separates the two objects.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths"
+  },
+  {
+   "target": "P079",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Handle is right, but the target is the tool «Mover». Read literally, the Move tool would be renamed Handle.",
+   "evidence": "proposals.json P079 today.items (mode.glyph.tool.mover); drawing.ts:14",
+   "counter": {
+    "en": "Handle, in the tool's hint and the messages only",
+    "es": "manejador, solo en la pista y los mensajes"
+   },
+   "wouldAccept": "The target corrected to the hint."
+  },
+  {
+   "target": "P080",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "In an outline editor \"Remove 3 moved points\" means that three points will be deleted. The button deletes none: it clears their displacement and the points go back to where the parameters put them.",
+   "evidence": "apps/web/src/modes/glyph/Tools.tsx:122 (nudges: [])",
+   "counter": {
+    "en": "Reset {N} moved points",
+    "es": "Devolver {N} nodos a su sitio"
+   },
+   "wouldAccept": "Any verb of returning, not of removing."
+  },
+  {
+   "target": "P081",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Template glyph (RoboFont) and Guide; plainest for something not there yet.",
+   "evidence": "https://robofont.com/documentation/reference/workspace/space-center/"
+  },
+  {
+   "target": "P082",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Margin; value and adjustment told apart, which no single word does. LSB / RSB in tight places.",
+   "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/"
+  },
+  {
+   "target": "P083",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Letter {n}\"; false for figures and punctuation.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P084",
+   "verdict": "refute",
+   "severity": "medium",
+   "objection": "The new label is true only for a letter with its own drawing. For a parametric letter the button also clears the sidebearing adjustments and the moved points, so \"parameter adjustments\" would hide part of what is lost.",
+   "evidence": "apps/web/src/components/Inspector.tsx:216 (keeps lsb, rsb and nudges only when the letter is drawn)",
+   "counter": {
+    "en": "Parametric letter: \"Clear all adjustments of {n}\". Drawn letter: \"Clear the parameter adjustments of {n}\"",
+    "es": "Letra paramétrica: «Quitar todos los ajustes de {n}». Letra dibujada: «Quitar los ajustes de parámetros de {n}»"
+   },
+   "wouldAccept": "Two labels, each true, or one behaviour for both cases."
+  },
+  {
+   "target": "P085",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Right place: from the parameter. \"Adjust only in n\" reads as \"do nothing but adjust\".",
+   "evidence": "proposals.json P085",
+   "counter": {
+    "en": "Adjust in {n} only",
+    "es": "Ajustar solo en {n}"
+   },
+   "wouldAccept": "Word order."
+  },
+  {
+   "target": "P086",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: \"Outline checks\" says what is checked; FontLab's word is Audit.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P087",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a clash with the piece's canvas; the two are never on screen together, and \"Selected points\" follows the term Point.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P088",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Glyphs: \"Reverse Selected Contours\" and \"Correct Path Direction\". \"Reverse direction\" is understood by both schools.",
+   "evidence": "https://glyphsapp.com/learn/drawing-good-paths"
+  },
+  {
+   "target": "P089",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried reading the bare \"[\" and \"]\" as a designer would: brackets are glyphs here, so naming the action is needed.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P091",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: where sidebearings and pairs are. It must also be told that it changes the word space.",
+   "evidence": "packages/engine/src/glyphs/control.ts:136"
+  },
+  {
+   "target": "P092",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: a sheet of HOHO and nono lines is a spacing proof; good trade word.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P093",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place and name are those of the Glyphs Kerning Window.",
+   "evidence": "https://handbook.glyphsapp.com/kerning/"
+  },
+  {
+   "target": "P096",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for two different acts behind the two entries; both open the same dialog by their description in the map, so one name serves.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P097",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: three sets, three names; \"glyphs\" against \"characters\" in coverage would be exacter still.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P099",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Delete, Remove and Clear are kept apart as in any editor.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P101",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: see the terms live-preview and compiled-font.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P102",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Letter-spacing\"; Tracking is the term in type. Note only that the tester shows thousandths and the piece shows em for the same thing.",
+   "evidence": "https://robofont.com/documentation/reference/workspace/space-center/"
+  },
+  {
+   "target": "P103",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The glossary defines Proof and then the sheets of the tester are called \"Sheet\", a word found nowhere else. In a studio these are proofs: text, waterfall, paragraphs, interface, spacing. P092 already says \"Spacing proof\".",
+   "evidence": "glossary.json proof; proposals.json P092",
+   "counter": {
+    "en": "Preview with; Proof",
+    "es": "Ver con; Prueba"
+   },
+   "wouldAccept": "One word for P092 and P103."
+  },
+  {
+   "target": "P105",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Compare and Snapshot say what A/B does not.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P106",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Go back to the snapshot\" may be read as looking at it. It overwrites the current state.",
+   "evidence": "interface-map mode.tester.recover",
+   "counter": {
+    "en": "Restore from snapshot",
+    "es": "Volver a la instantánea"
+   },
+   "wouldAccept": "A verb that shows the design changes."
+  },
+  {
+   "target": "P110",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: \"Sample text\" is usual; \"Sphinx of black quartz\" deserves to stay among the presets.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P111",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"New words\" and \"Shuffle\"; \"Other words\" says that the text changes and the font does not.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P112",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: no English was proposed. The aim, shared words for both tools, is right; the names come with P114 to P119.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P113",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: see the term criadero for my verdict and the case against it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P114",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Generation, variant, parents: consistent with Evolve.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P115",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "\"Randomize\" among sliders promises new values. The act keeps every setting and draws the chance part again. For a designer with a tuned skin the wrong word is a deterrent.",
+   "evidence": "interface-map group.piel.reroll; glossary.json randomize",
+   "counter": {
+    "en": "Shuffle; More variants (grid)",
+    "es": "Otra variante; Otra camada"
+   },
+   "wouldAccept": "A verb or visible hint that the settings stay."
+  },
+  {
+   "target": "P116",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Apply against Accept is the usual division between a tool and a review.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P117",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: plain English; repairs the opposite senses as far as words can.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P119",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "The finish slider was left open: it turns the reflections along the word.",
+   "evidence": "packages/lettering/src/schema.ts:151",
+   "counter": {
+    "en": "Amount of change; variant; Light drift (finish)",
+    "es": "Cuánto cambian; variante; Giro de la luz (acabado)"
+   },
+   "wouldAccept": "A name for the third."
+  },
+  {
+   "target": "P120",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: interpolation belongs to axes and masters; Blend is free.",
+   "evidence": "https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview (\"Interpolation: The process of deriving adjusted values\")"
+  },
+  {
+   "target": "P121",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a case where the shared text runs over a piece and \"typeface\" would be false; the proposal splits the two texts, so it holds.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P123",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: read it before P158 is done: the sentence would send one to a place that does not exist yet. Right only in that order.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P124",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Child\", the exact partner of \"parent\"; Variant is what the rest of the screen says, and the pairing is still clear.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P125",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: \"Design checks\" separates them from file checks; neither claims taste.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P126",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against QA: keep \"QA\" in the hint, since engineers look for it with OTS and Font Bakery.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P127",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Worth a look / For your information / OK\": three registers. Keep the tool's level in the detail.",
+   "evidence": "glossary.json checks sources (Font Bakery levels)",
+   "counter": {
+    "en": "Blocks export; Worth checking; Info; Passed",
+    "es": "Impide exportar; Conviene revisar; Información; Correcto"
+   },
+   "wouldAccept": "Even register."
+  },
+  {
+   "target": "P128",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Baseline\", the usual software word; impossible in a type tool.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P129",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: right split: static checks against change.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P130",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place right. \"Go to the field\" is stiff; \"Edit\" would do.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P131",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place right: the label belongs where the comparison is read.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P132",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Font files, Export fonts: exact, given desktop and web formats.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font"
+  },
+  {
+   "target": "P133",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: right use of specimen: a page that presents the typeface.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P134",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Roman and italic\", also used by Glyphs; Roman already means a kind of serif here.",
+   "evidence": "https://glyphsapp.com/learn/creating-a-variable-font"
+  },
+  {
+   "target": "P135",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against repeating Lettering; the inspector is about one piece.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P136",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried \"Style\", today's word, and \"Generator\"; \"Letters from\" is the only one that covers an existing font and a drawn species alike.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P137",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "English open. The group sets baseline shape, tracking, first-letter size, case and mirroring: in lettering that is the layout of the word.",
+   "evidence": "interface-map group.lt.trazado.*",
+   "counter": {
+    "en": "Word layout",
+    "es": "Disposición"
+   },
+   "wouldAccept": "\"Layout\" in any form."
+  },
+  {
+   "target": "P138",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Artboard is known from drawing software; \"Margin\" inside it is safe because sidebearings are not called margins.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P139",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: looked for a place where \"design\" or \"work\" must stay; none in the items listed, so one noun can cover them.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P140",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: a button beside the list is where one looks.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P142",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: one Finish; better with the choice and its settings together.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P143",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Mono\" does mislead. But \"Solid\" is also an option of the Construction parameter, and Silver and Chrome are solid too. What this finish is: one flat colour.",
+   "evidence": "params.ts construction options; finishes.ts:18",
+   "counter": {
+    "en": "Flat colour",
+    "es": "Color plano"
+   },
+   "wouldAccept": "A word not used by Construction. US spelling: Flat color."
+  },
+  {
+   "target": "P144",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: a labelled number is enough; the action needs its own name.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P146",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Stroke weight; fine, if shown as a percentage of the em.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P147",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: tried to keep \"Style\" as the heading; it collides with the member of a family (Bold, Italic), so the name of the species is better.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P148",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: names by look; fine.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P149",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Scope is a real need, but no wording was given, and \"symmetry\" is still two things: the word mirrored (Mirror) and branches in pairs.",
+   "evidence": "interface-map group.lt.trazado.mirror, group.lt.estilo.symmetry",
+   "counter": {
+    "en": "Growth of this letter / of the piece; Mirror: Off / On; Paired branches",
+    "es": "Crecimiento de esta letra / de la pieza; Espejo: No / Sí; Ramas en pareja"
+   },
+   "wouldAccept": "Labels for the pairs named."
+  },
+  {
+   "target": "P150",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: right: a drop cap is set into lines of text. \"Initial size\" would be shorter and also exact.",
+   "evidence": "https://explorationsintypography.com/glossary/ (search excerpt: \"initial cap … set in a larger point size. Sits on the same baseline as the first line\")"
+  },
+  {
+   "target": "P152",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Forms of n\" is good. \"Randomize\" on one letter has the fault of P115.",
+   "evidence": "proposals.json P115, P152",
+   "counter": {
+    "en": "Forms of {n}; Shuffle this letter",
+    "es": "Formas de {n}; Otra variante"
+   },
+   "wouldAccept": "As P115."
+  },
+  {
+   "target": "P153",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Missing letters\" is also the tester's switch and the coverage report, which speak of characters absent from a font. These are letters a piece asks for and nobody has drawn.",
+   "evidence": "interface-map mode.tester.missing; panel.lt.rail.orders",
+   "counter": {
+    "en": "Letters to draw",
+    "es": "Letras por dibujar"
+   },
+   "wouldAccept": "\"To draw\", as in Spanish."
+  },
+  {
+   "target": "P154",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: Preset is right: it sets values of something that exists.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P155",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: plain.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P156",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: a bare time is noise; \"Final render ready\" is clear.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P157",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: plain.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P158",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: place: proposals are looked for by that name, whoever made them.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P159",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: fine once it holds only agents.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P160",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: see the term.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P161",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: plain.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P162",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: a review needs both answers in the same place.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P163",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: no naming fault.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P164",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Write directly\" is the language of files. The product's own pair is propose against apply.",
+   "evidence": "proposals.json P116, P164",
+   "counter": {
+    "en": "Propose / Apply directly",
+    "es": "Proponer / Aplicar sin preguntar"
+   },
+   "wouldAccept": "The verb of P116."
+  },
+  {
+   "target": "P165",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: spacer and kerner are said, if rarely, of people who do that job.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P166",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: full names in cards; right.",
+   "evidence": "https://handbook.glyphsapp.com/font-info/"
+  },
+  {
+   "target": "P167",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: avoids Template as a question and is idiomatic.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P168",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: against Empty canvas; clear.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P169",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: no trade meaning.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P170",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: the studio word for it.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P171",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: the genres as foundries sort them. \"For display\" is idiomatic.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P172",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "English is left open as if these were proper names. Several are classes with an English name every type designer uses, and left in Spanish they will say nothing: Egipcia, Romana, Didona, Condensada, Humanista, Redonda. Fractura is a blackletter.",
+   "evidence": "packages/lettering/src/starts.ts:36-49",
+   "counter": {
+    "en": "Neutral sans; Humanist sans; Rounded sans; Slab serif; Old-style serif; Didone; Condensed sans; Blackletter. Kept as names: Prisma, Orbita, Sigilo, Espina, Osario",
+    "es": "Neutra; Humanista; Redondeada; Egipcia; Romana; Didona; Condensada; Fractura"
+   },
+   "wouldAccept": "English class names, with the product names kept only for the display designs that have no class."
+  },
+  {
+   "target": "P173",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "\"Join\" is the glossary's word for where strokes meet. Two halves of a family are paired or linked.",
+   "evidence": "glossary.json join-thickness; https://glyphsapp.com/learn/creating-a-variable-font (\"Style Linking\")",
+   "counter": {
+    "en": "Create italic / Pair with its upright",
+    "es": "Crear cursiva / Unir con su redonda"
+   },
+   "wouldAccept": "Pair or Link."
+  },
+  {
+   "target": "P174",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: reversible, so the soft verb is honest; the dialog must still list the pieces affected.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P175",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: see the term.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P176",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: no trade meaning; place fine.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P177",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: plain.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "P178",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Tried to break it: \"Complete alphabet\" and \"Add glyph\" are clear; examples such as a.ss01 and f_i help.",
+   "evidence": "Judged on the glossary/proposal text and the item it names; no outside source opened for this entry."
+  },
+  {
+   "target": "group.proporciones.knob.xHeight",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"X height\"; the hyphenated lowercase form is standard.",
+   "evidence": "packages/engine/src/params.ts xHeight; https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/",
+   "counter": {
+    "en": "x-height. Hint: Height of flat lowercase letters. Higher reads better at small sizes."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.proporciones.knob.capHeight",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. The hint's \"x/H ratio\" is shorthand few will decode.",
+   "evidence": "packages/engine/src/params.ts capHeight",
+   "counter": {
+    "en": "Cap height. Hint: Height of flat capitals. x-height is usually 68–76% of it."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.proporciones.knob.ascender",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Ascender height\": exact, but not what the canvas line says.",
+   "evidence": "packages/engine/src/params.ts ascender",
+   "counter": {
+    "en": "Ascender. Hint: Drawn height of b, d, h. Usually a little above cap height. Not the line metrics."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.proporciones.knob.descender",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Descender depth\"; it clashes with a negative value.",
+   "evidence": "packages/engine/src/params.ts descender (−300…−120)",
+   "counter": {
+    "en": "Descender. Hint: Drawn depth of g, p, q. Negative: below the baseline."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.proporciones.knob.width",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. A multiplier without unit; the hint should say so.",
+   "evidence": "packages/engine/src/params.ts width; resolve(): w = n * p.width",
+   "counter": {
+    "en": "Width. Hint: Condensed to extended. 1 = as designed."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.weight",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. «Peso (asta)» puts two weights on one screen: 88 here, 400 on the axis.",
+   "evidence": "packages/engine/src/params.ts weight; screenshot mode.rhythm.png",
+   "counter": {
+    "en": "Stem thickness. Hint: Thickness of vertical stems, in font units.",
+    "es": "Grosor de asta"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.contrast",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. The value has an exact reading that the hint does not give.",
+   "evidence": "packages/engine/src/params.ts resolve(): H = V * (1 - contrast)",
+   "counter": {
+    "en": "Contrast. Hint: How much thinner the thin strokes are: 0 = even, 0.5 = half as thick."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.stress",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. The sign is never explained, and in the blackletter library this turns the pen, at a third of the value.",
+   "evidence": "packages/engine/src/stroke.ts:44; packages/engine/src/styles/fractura/kit.ts:41",
+   "counter": {
+    "en": "Stress angle. Hint: 0 = vertical stress. Negative = oblique stress of a broad-nib pen; positive = reversed."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.taper",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. The key says taper, the label says whip, and in the bone typeface it is the length of the needles.",
+   "evidence": "packages/engine/src/params.ts taper; packages/lettering/src/osario/draw.ts:181",
+   "counter": {
+    "en": "Whip length. Hint: How far the thin whips run from the stroke ends.",
+    "es": "Largo del látigo (hueso: Agujas)"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.swell",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Nudo» names one half of a contrast.",
+   "evidence": "packages/engine/src/params.ts swell",
+   "counter": {
+    "en": "Swelling. Hint: How much joins swell and waists narrow, like bone."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.color.knob.engrave",
+   "verdict": "amend",
+   "severity": "high",
+   "objection": "Meaning unclear from the label. In the bone typeface the same key controls fine barbs, so the label is false there. It also shares its word with a finish.",
+   "evidence": "packages/lettering/src/osario/draw.ts:186; packages/lettering/src/skins/hueso.ts (engrave: k.barbas); finishes.ts:19",
+   "counter": {
+    "en": "Engraved lines. Hint: Width of the white lines cut along the thick strokes.",
+    "es": "Líneas grabadas (hueso: Barbas)"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.squareness",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"superness\" (Metafont, Metaflop) and \"curviness\" (Prototypo): learned or inverted.",
+   "evidence": "packages/engine/src/params.ts squareness; https://www.metaflop.com/modulator (\"superness\"); https://doc.prototypo.io/",
+   "counter": {
+    "en": "Squareness. Hint: From a true curve to a squared one (superellipse)."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.aperture",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. No contest.",
+   "evidence": "packages/engine/src/params.ts aperture; https://doc.prototypo.io/",
+   "counter": {
+    "en": "Aperture. Hint: How open c, e, a and s are. More open reads better at small sizes."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.overshoot",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Today's value 0.015 against a hint in percent: show 1.5%.",
+   "evidence": "packages/engine/src/params.ts overshoot; resolve(): xHeight * overshoot",
+   "counter": {
+    "en": "Overshoot. Hint: How far round letters pass the flat ones, as a share of their height. Usually 1–3%."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.joinThin",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Today's label runs against its scale.",
+   "evidence": "packages/engine/src/glyphs/control.ts:15",
+   "counter": {
+    "en": "Join thickness. Hint: Thickness where an arch leaves the stem. 1 = as thick as the thin strokes; lower keeps joins from clogging.",
+    "es": "Grosor en las uniones"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.roundComp",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. The current name is the trade's; see P036.",
+   "evidence": "packages/engine/src/params.ts resolve(): Vr; https://help.fontlab.com/fontlab/8/tutorials/briem/2-0-basics/briem-2-05-verticals/",
+   "counter": {
+    "en": "Curve compensation. Hint: How much thicker round strokes are than stems, so that they look equal. 1.06 = 6% more."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.construction",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Options print as \"solid\" and \"line\"; the hint explains them by the names of three starts.",
+   "evidence": "packages/engine/src/params.ts construction",
+   "counter": {
+    "en": "Construction. Hint: Solid shapes, cut apart, or a single line that crosses itself.",
+    "es": "Construcción: Formas macizas / Una línea"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.fracture",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. «Fractura» can be read as Fraktur, a different blackletter from the two the hint names.",
+   "evidence": "packages/engine/src/params.ts fracture",
+   "counter": {
+    "en": "Broken curves. Hint: 0 = curves in soft facets, as in rotunda; 1 = sharp breaks, as in textura.",
+    "es": "Curvas quebradas"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.grow",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Same word in pieces; the axis tag GROW belongs in the detail.",
+   "evidence": "packages/engine/src/params.ts grow",
+   "counter": {
+    "en": "Growth. Hint: 0 = plain letter; 1 = overgrown with spines and branches."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.forma.knob.chaos",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. Chaos does not say what varies.",
+   "evidence": "packages/engine/src/params.ts chaos",
+   "counter": {
+    "en": "Irregularity. Hint: How far angles, lengths and curves stray from order.",
+    "es": "Irregularidad"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.terminal",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Stroke ends\"; terminal is the term.",
+   "evidence": "packages/engine/src/params.ts terminal; https://info.paratype.com/lat-glossary/t",
+   "counter": {
+    "en": "Terminals: Flat / Round. Hint: How bare stroke ends are finished, across the family."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.terminalCut",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Terminal angle\"; the value is not in degrees.",
+   "evidence": "packages/engine/src/params.ts resolve(): lerp(a, 0, terminalCut)",
+   "counter": {
+    "en": "Terminal cut. Hint: 0 = square to the stroke; 1 = horizontal, as in neo-grotesques."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.serif",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. The code value \"bracket\" names a feature the option may not have.",
+   "evidence": "packages/engine/src/params.ts serif, serifBracket",
+   "counter": {
+    "en": "Serifs: None / Slab / Roman. Hint: Roman covers old style to Didone; the bracket is set below.",
+    "es": "Serifas: Sin serifa / Egipcia / Romana"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.serifLength",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. The hint «Proporción del asta» is wrong: the reach mixes stem thickness and x-height, and 0 still leaves a serif. Prototypo calls it serif width and explains it as length.",
+   "evidence": "packages/engine/src/glyphs/shapes.ts:233; https://doc.prototypo.io/ (\"How long the serifs are\")",
+   "counter": {
+    "en": "Serif length. Hint: How far serifs reach beyond the stem. 0 is short, not none.",
+    "es": "Largo de serifa. Pista: cuánto salen del asta; 0 es corta, no ninguna"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.serifWeight",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Serif weight\" and Prototypo's \"serif height\"; thickness follows Stem thickness. In slabs a minimum tied to the stem applies.",
+   "evidence": "packages/engine/src/glyphs/shapes.ts:232",
+   "counter": {
+    "en": "Serif thickness. Hint: Relative to the thin strokes: 1 = the same."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.cutWidth",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Cut and Stencil are summed into one gap, so two sliders move the same thing. Only Stencil is an axis.",
+   "evidence": "packages/engine/src/styles/deco/kit.ts:160",
+   "counter": {
+    "en": "Cut width. Hint: Gap between the shapes a letter is built from. Added to Stencil.",
+    "es": "Ancho del corte"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.stencil",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Same effect as Cut width; see it.",
+   "evidence": "packages/engine/src/styles/deco/kit.ts:160",
+   "counter": {
+    "en": "Stencil gap. Hint: Widens the cuts into stencil bridges. Added to Cut width.",
+    "es": "Hueco de esténcil"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.branch",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. In the bone typeface this key is the number and length of horns.",
+   "evidence": "packages/lettering/src/osario/draw.ts:147-151",
+   "counter": {
+    "en": "Branch length. Hint: Length of the smaller branches.",
+    "es": "Largo de las ramas (hueso: Cuernos)"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.web",
+   "verdict": "amend",
+   "severity": "high",
+   "objection": "Meaning unclear from the label. In the bone typeface it sets how hollow the bone is; there are no webs.",
+   "evidence": "packages/lettering/src/osario/draw.ts:127",
+   "counter": {
+    "en": "Web density. Hint: How thickly threads fill the counters.",
+    "es": "Densidad de la telaraña (hueso: Calado)"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.webs",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. One letter apart from the key above and printed as raw code values.",
+   "evidence": "packages/engine/src/params.ts webs",
+   "counter": {
+    "en": "Web style: Grown / Classic. Hint: Grown: each counter gets the web its shape calls for. Classic: the same nest everywhere.",
+    "es": "Tipo de telaraña: Según el hueco / Clásica"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.drip",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/engine/src/params.ts drip",
+   "counter": {
+    "en": "Drips. Hint: Length of the drips and size of their drops."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.hook",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. «Garra» (claw) is another control in the Thorns skin; here it is a curve. In bone, the curve of the horns.",
+   "evidence": "packages/engine/src/params.ts hook; packages/lettering/src/osario/draw.ts:159",
+   "counter": {
+    "en": "Hook curl. Hint: How tightly the tips curl, from 60° to 120°.",
+    "es": "Curva del gancho (hueso: Curva del cuerno)"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.ritmo.knob.slant",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Italic angle\"; that is font info.",
+   "evidence": "packages/engine/src/params.ts slant; https://doc.robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/general/",
+   "counter": {
+    "en": "Slant. Hint: Degrees. Leans the upright letters into an oblique; for a true italic use Create italic."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.ritmo.knob.spacing",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. The hint omits the word space.",
+   "evidence": "packages/engine/src/glyphs/control.ts:136",
+   "counter": {
+    "en": "Spacing. Hint: Multiplies every sidebearing and the word space. 1 = as drawn."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.serifBracket",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. \"Bracket\" is the noun for exactly this. The knob also slopes the heads of the stems; say so.",
+   "evidence": "https://www.monotype.com/resources/expertise/typography-terms-and-definitions (Bracket: \"curved or wedge-like connection between the stem and serif\")",
+   "counter": {
+    "en": "Serif bracket. Hint: Curve between serif and stem. 0 = none, as in a Didone; 1 = deep and soft, as in old style."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.serifTip",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/engine/src/params.ts serifTip",
+   "counter": {
+    "en": "Serif tip. Hint: Thickness at the end. 0 = sharp; 1 = blunt, as thick as the serif."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.remates.knob.ball",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. «Gota» and \"Ball\" each name one point of a range.",
+   "evidence": "packages/engine/src/params.ts ball; https://info.paratype.com/lat-glossary/t",
+   "counter": {
+    "en": "Terminal shape. Hint: Ends of a, c, f, g, j, r, y: pen cut (0), teardrop (0.5), ball (1).",
+    "es": "Forma del remate"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.kerning.strength",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Bare \"Strength\" is unclear once the heading scrolls away.",
+   "evidence": "apps/web/src/components/Inspector.tsx:238",
+   "counter": {
+    "en": "Kerning strength. Hint: Multiplies the automatic kerning; pairs you set by hand are not changed."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.grow",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:90",
+   "counter": {
+    "en": "Growth. Hint: How much each letter sprouts."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.interlock",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Enlace» also suggests the serif join and a ligature.",
+   "evidence": "packages/lettering/src/schema.ts:91",
+   "counter": {
+    "en": "Interlock. Hint: Low: narrow-waisted bridges between letters. High: tips that cross and hook.",
+    "es": "Entrelazado"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.symmetry",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. Beside a Mirror switch, \"Symmetry\" is a second one.",
+   "evidence": "packages/lettering/src/schema.ts:92",
+   "counter": {
+    "en": "Paired branches. Hint: Mirrors the branches. Above 0.66 the sigils form an emblem.",
+    "es": "Ramas en pareja"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.chaos",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. As in the typeface.",
+   "evidence": "packages/lettering/src/schema.ts:93",
+   "counter": {
+    "en": "Irregularity. Hint: How far angles, lengths and curves stray.",
+    "es": "Irregularidad"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.weight",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Weight here is a fraction, 0.09; show 9%.",
+   "evidence": "packages/lettering/src/schema.ts:94",
+   "counter": {
+    "en": "Stroke thickness. Hint: Main stroke, as a share of the em.",
+    "es": "Grosor del trazo"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.whip",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:95",
+   "counter": {
+    "en": "Whip length. Hint: Length of the whips at free ends."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.swell",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Knots\", literal and puzzling.",
+   "evidence": "packages/lettering/src/schema.ts:96",
+   "counter": {
+    "en": "Swelling. Hint: Thickening at joins."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.web",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:97",
+   "counter": {
+    "en": "Webs. Hint: Nests in the counters and threads between tips."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.drip",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:98",
+   "counter": {
+    "en": "Drips. Hint: Drops hanging from the low curves."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.hook",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear once it says curl.",
+   "evidence": "packages/lettering/src/schema.ts:99",
+   "counter": {
+    "en": "Hook curl. Hint: Final curl of whips and claws."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.sigils",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. A count, not a strength.",
+   "evidence": "packages/lettering/src/schema.ts:100",
+   "counter": {
+    "en": "Sigils. Hint: Number of loose runes around the word."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.silk",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Silk says neither variety nor age, the two things it changes.",
+   "evidence": "packages/lettering/src/schema.ts:101",
+   "counter": {
+    "en": "Web variety. Hint: 0 = the same web everywhere. Higher: each counter gets its own, older and more torn.",
+    "es": "Variedad de telarañas"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.field",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Field is the mechanism; the effect is open counters.",
+   "evidence": "packages/lettering/src/schema.ts:102",
+   "counter": {
+    "en": "Clear counters. Hint: How hard counters push branches and webs out. 0 = off.",
+    "es": "Despejar huecos"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.reach",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. Without its neighbour it means nothing, and with it at 0 it does nothing.",
+   "evidence": "packages/lettering/src/schema.ts:103",
+   "counter": {
+    "en": "Clearance. Hint: How far beyond each counter the push goes.",
+    "es": "Distancia de despeje"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.estilo.noise",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. It sets the kind of tremor, not its amount; Noise promises amount.",
+   "evidence": "packages/lettering/src/schema.ts:104",
+   "counter": {
+    "en": "Natural tremor. Hint: 0 = regular waves; 1 = irregular, hand-like.",
+    "es": "Temblor natural"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.tension",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Its own hint begins «Contraste:». In curve drawing, tension is how full a curve is, another thing.",
+   "evidence": "packages/lettering/src/liquid/style.ts:45",
+   "counter": {
+    "en": "Contrast. Hint: Low: even stroke. High: swollen bellies and hairline necks.",
+    "es": "Contraste"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.tips",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/liquid/style.ts:46",
+   "counter": {
+    "en": "Tips. Hint: Length and sharpness of tips and spikes."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.lean",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Same thing as Slant in a typeface, so the same word. The hint says right only; a preset leans back.",
+   "evidence": "packages/lettering/src/liquid/style.ts:47, :68 (lean: -0.1)",
+   "counter": {
+    "en": "Slant. Hint: How far the letters lean; negative leans them back."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.extend",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Condensed to extended is Width everywhere else.",
+   "evidence": "packages/lettering/src/liquid/style.ts:48",
+   "counter": {
+    "en": "Width. Hint: Widens the letters; the stroke keeps its thickness.",
+    "es": "Ancho"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.entries",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. \"Entries\" would be read as records; swash is the term.",
+   "evidence": "packages/lettering/src/liquid/style.ts:49; https://explorationsintypography.com/glossary/ (search excerpt)",
+   "counter": {
+    "en": "Swashes. Hint: Entry flourish on the first letter and exit on the last.",
+    "es": "Rúbricas"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.fusion",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear, but the liquid finish has a control of the same name.",
+   "evidence": "packages/lettering/src/liquid/style.ts:50; packages/lettering/src/schema.ts:147",
+   "counter": {
+    "en": "Fusion. Hint: How much neighbouring letters melt together."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.overlap",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/liquid/style.ts:51",
+   "counter": {
+    "en": "Overlap. Hint: How far letters slide over each other."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.rhythm",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. In type, rhythm is evenness; here a higher value makes the word more uneven, the opposite.",
+   "evidence": "packages/lettering/src/liquid/style.ts:52",
+   "counter": {
+    "en": "Letter variation. Hint: How much letters differ in width, thickness, slant and height. 1 = reference; 2 = exaggerated.",
+    "es": "Variación entre letras"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.intensity",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. One label for four effects and, in one finish, none.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:150",
+   "counter": {
+    "en": "Per finish: Line density / Contrast / Shine / Black reflections. Hint: Hidden for the plain finish.",
+    "es": "Según el acabado: Densidad de líneas / Contraste / Brillo / Reflejo negro"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.grain",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:151",
+   "counter": {
+    "en": "Grain. Hint: Airbrush or paper grain."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.fusion",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. A second word keeps it apart from the Fusion of the liquid letters.",
+   "evidence": "packages/lettering/src/schema.ts:147",
+   "counter": {
+    "en": "Melt. Hint: 0 = letters only overlap; 1 = one mass."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.inflate",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:148",
+   "counter": {
+    "en": "Inflate. Hint: From a plate with a thin rim to a balloon."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.blacks",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/schema.ts:149",
+   "counter": {
+    "en": "Solid blacks. Hint: Black in bellies, joins and the shadow side."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.dryness",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. Dryness is a painter's word for a printing effect.",
+   "evidence": "packages/lettering/src/schema.ts:150",
+   "counter": {
+    "en": "Worn edges. Hint: Frays the edges of the tones, like a tired photocopy.",
+    "es": "Bordes gastados"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.variation",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Meaning unclear from the label. Third meaning of variation in the product.",
+   "evidence": "packages/lettering/src/schema.ts:151",
+   "counter": {
+    "en": "Light drift. Hint: Turns the reflections little by little along the word.",
+    "es": "Giro de la luz"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.env",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear; the code value strips is rightly not shown.",
+   "evidence": "packages/lettering/src/finishes.ts:28",
+   "counter": {
+    "en": "Reflection: Horizon / Studio / Windows. Hint: What the chrome reflects."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.tones",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/finishes.ts:35",
+   "counter": {
+    "en": "Tones: 2 / 3. Hint: Flat tones of the print."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.ink",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Ink\"; fine for print, odd over a chrome.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:166",
+   "counter": {
+    "en": "Letter color. Hint: Colour of the letters."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.acabado.background",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Always with \"color\" while Background is proposed for the ghost letter.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:166",
+   "counter": {
+    "en": "Background color. Hint: Colour behind the piece."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.path",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:102",
+   "counter": {
+    "en": "Baseline: Straight / Arc / Diagonal. Hint: Shape of the line the letters stand on."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.bend",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:108",
+   "counter": {
+    "en": "Bend. Hint: Positive arches up; negative sags."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.angle",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. \"Angle\" could be taken for turning the letters.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:109",
+   "counter": {
+    "en": "Slope. Hint: Degrees. Letters stay upright and step along the line."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.tracking",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear; one unit with the tester would help.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:110",
+   "counter": {
+    "en": "Tracking. Hint: Space added between letters; negative overlaps them."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.lead",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. A drop cap is something else; and the key \"lead\" must not leak as leading.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:111",
+   "counter": {
+    "en": "First letter size. Hint: Scale of the first letter; 1 = same as the rest.",
+    "es": "Tamaño de la primera letra"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.case",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:114",
+   "counter": {
+    "en": "Case: As typed / abc / ABC. Hint: Changes how the text is shown, not what you typed."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.trazado.mirror",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. \"Mirror\" alone promises mirrored letters.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:122",
+   "counter": {
+    "en": "Mirror growth: Off / On. Hint: Growth is mirrored around the word; the letters are not.",
+    "es": "Crecimiento en espejo: No / Sí"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.scale",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:240-243",
+   "counter": {
+    "en": "Size. Hint: 1 = same as the rest."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.rotate",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:240-243",
+   "counter": {
+    "en": "Rotate. Hint: Degrees."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.dx",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:240-243",
+   "counter": {
+    "en": "Move X. Hint: Sideways."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.dy",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:240-243",
+   "counter": {
+    "en": "Move Y. Hint: Up or down."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.grow",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. Two sliders called the same are on screen together.",
+   "evidence": "screenshot mode.lettering.letter.png",
+   "counter": {
+    "en": "Growth of this letter. Hint: Replaces the growth of the piece here.",
+    "es": "Crecimiento de esta letra"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.letter.web",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. As above.",
+   "evidence": "screenshot mode.lettering.letter.png",
+   "counter": {
+    "en": "Webs of this letter. Hint: Replaces the webs of the piece here.",
+    "es": "Telaraña de esta letra"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.lienzo.width",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Unit in the label keeps it from the letter width.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:172",
+   "counter": {
+    "en": "Width (px). Hint: Width of the exported image."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.lienzo.height",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:173",
+   "counter": {
+    "en": "Height (px). Hint: Height of the exported image."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.lienzo.padding",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear while sidebearings are not called margins.",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:174",
+   "counter": {
+    "en": "Margin. Hint: Empty border, as a share of the shorter side."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.lt.liquida.caption.lead",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Entrada» is one letter from the swash slider «Entradas».",
+   "evidence": "apps/web/src/components/LetteringInspector.tsx:203",
+   "counter": {
+    "en": "Lead-in. Hint: Short word before the rule.",
+    "es": "Palabra inicial"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.espinas.densidad",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/espinas.ts:89",
+   "counter": {
+    "en": "Density. Hint: Spikes per stroke."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.espinas.largo",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/espinas.ts:90",
+   "counter": {
+    "en": "Spike length. Hint: Size of the spikes; they never close a counter."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.espinas.gancho",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Hook\".",
+   "evidence": "packages/lettering/src/skins/espinas.ts:91",
+   "counter": {
+    "en": "Spike curve. Hint: 0 = straight; 1 = curved like a claw."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.espinas.garras",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Garras» suggests added claws; it reshapes ends.",
+   "evidence": "packages/lettering/src/skins/espinas.ts:92",
+   "counter": {
+    "en": "Sharpened ends. Hint: How far stroke ends are drawn to a point.",
+    "es": "Puntas afiladas"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.espinas.azar",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/espinas.ts:93",
+   "counter": {
+    "en": "Irregularity. Hint: 0 = even spikes; 1 = wild bramble."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.cortes.cortes",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. The skin and its first slider share one name.",
+   "evidence": "packages/lettering/src/skins/cortes.ts:17",
+   "counter": {
+    "en": "Number of cuts. Hint: How many cross the height of the letter."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.cortes.angulo",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/cortes.ts:18",
+   "counter": {
+    "en": "Cut angle. Hint: Slope of the cuts, in degrees."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.cortes.hueco",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/cortes.ts:19",
+   "counter": {
+    "en": "Gap. Hint: White left by each cut."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.cortes.desliz",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Desliz» first means a slip or mistake.",
+   "evidence": "packages/lettering/src/skins/cortes.ts:20",
+   "counter": {
+    "en": "Offset. Hint: How far every other slice shifts.",
+    "es": "Desplazamiento"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.cortes.azar",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/cortes.ts:21",
+   "counter": {
+    "en": "Irregularity. Hint: 0 = same cuts in every letter; 1 = each its own."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.facetas.filo",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Filo» is sharpness; the slider sets how the curve is faceted.",
+   "evidence": "packages/lettering/src/skins/facetas.ts:18",
+   "counter": {
+    "en": "Facets. Hint: Low = one diamond cut; 0.75 = octagon; high = nearly square.",
+    "es": "Ángulo de faceta"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.facetas.bisel",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Bevel\": in graphics software that is a 3D edge.",
+   "evidence": "packages/lettering/src/skins/facetas.ts:19",
+   "counter": {
+    "en": "Corner cut. Hint: How much corner the ends lose."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.facetas.pulso",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Pulso» is a steady hand, and the scale runs the other way.",
+   "evidence": "packages/lettering/src/skins/facetas.ts:20",
+   "counter": {
+    "en": "Hand-cut. Hint: 0 = exact template; 1 = cut by hand, each different.",
+    "es": "Corte a mano"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.eco.anillos",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/eco.ts:11",
+   "counter": {
+    "en": "Rings. Hint: How many times the outline repeats."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.eco.aire",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/eco.ts:12",
+   "counter": {
+    "en": "Ring gap. Hint: White between rings."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.eco.grosor",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Not a stem; see P033.",
+   "evidence": "packages/lettering/src/skins/eco.ts:13",
+   "counter": {
+    "en": "Ring thickness. Hint: Thickness of the first ring."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.eco.caida",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. «Caída» does not say what falls, and a higher value falls less.",
+   "evidence": "packages/lettering/src/skins/eco.ts:14",
+   "counter": {
+    "en": "Ring taper. Hint: 1 = all alike; lower = each ring thinner.",
+    "es": "Adelgazar anillos"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.eco.surco",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Meaning unclear from the label. The trade has a word for a face with a white line in the stem: inline.",
+   "evidence": "packages/lettering/src/skins/eco.ts:15",
+   "counter": {
+    "en": "Inline. Hint: White line inside the stem, as a share of its thickness.",
+    "es": "Línea interior"
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.calado",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Tried \"Openwork\", exact and rare.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:22",
+   "counter": {
+    "en": "Hollowness. Hint: How far the bone is opened inside."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.cuernos",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. One slider for number and length; the hint says so.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:23",
+   "counter": {
+    "en": "Horns. Hint: How many grow from the sides, and how long."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.agujas",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:24",
+   "counter": {
+    "en": "Needles. Hint: How far the stroke ends are drawn out."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.gancho",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:25",
+   "counter": {
+    "en": "Horn curve. Hint: 0 = straight; 1 = curved."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.barbas",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Barbs, not beards.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:26",
+   "counter": {
+    "en": "Barbs. Hint: Fine spikes on needles and horns."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "group.piel.hueso.azar",
+   "verdict": "accept",
+   "severity": "low",
+   "objection": "Meaning clear in the code. Clear.",
+   "evidence": "packages/lettering/src/skins/hueso.ts:27",
+   "counter": {
+    "en": "Irregularity. Hint: 0 = even vertebrae; 1 = uneven."
+   },
+   "wouldAccept": "This label, or another that says the same with the hint in view."
+  },
+  {
+   "target": "P104",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "One indicator is right, but the merged line also carries \"with substitutions\" and \"the compiled font does not cover this section\". A designer judging a letter must know that it comes from another font; if the merge drops that, a fallback glyph gets reviewed as one's own.",
+   "evidence": "proposals.json P104 today.label and risk (\"The line also warns of substituted letters\")",
+   "counter": {
+    "en": "Keep, beside the switch: \"Some letters come from another font: {letters}\"",
+    "es": "Mantener junto al conmutador: «Algunas letras son de otra tipografía: {letras}»"
+   },
+   "wouldAccept": "The merge with the substitution warning kept as its own line."
+  }
+ ],
+ "extra": [
+  {
+   "target": "group.remates.knob.web",
+   "verdict": "refute",
+   "severity": "high",
+   "objection": "Parameter labels belong to the key, but five keys mean something else in the Osario typeface: web is how hollow the bone is, branch the horns, taper the needles, engrave the barbs, hook the curve of the horns. The panel of that typeface therefore shows «Nido», «Ramas», «Látigo», «Grabado» and «Garra» for things it does not have, and any translation will copy the error. No proposal covers it.",
+   "evidence": "packages/lettering/src/osario/library.ts:105 (reads these keys); osario/draw.ts:127, 147-161, 181-189; the Bone skin feeds the same drawing with its own correct labels, packages/lettering/src/skins/hueso.ts (web: k.calado, branch: k.cuernos, taper: k.agujas, engrave: k.barbas)",
+   "counter": {
+    "en": "In Osario: Hollowness, Horns, Needles, Barbs, Horn curve",
+    "es": "En Osario: Calado, Cuernos, Agujas, Barbas, Curva del cuerno"
+   },
+   "wouldAccept": "Labels and hints registered by the library, with the keys untouched."
+  },
+  {
+   "target": "counter",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "A data fault in the glossary: terms that were studied together carry the whole paragraph of the group. 50 terms in 20 groups share a word-for-word \"what it is not\", often about a neighbour (Baseline: \"the ascender knob is the drawn height of b, d, h\"; Adjustment: \"not an adjustment to a single letter\"). 5 terms with an English name have no English definition. If the glossary feeds tooltips or a translator, these go out as they are.",
+   "evidence": "glossary.json, en.notThis identical in: typeface, font, family; glyph, character-letter; upright, italic; terminal, serif, terminals-serifs-group; counter, aperture; x-height, cap-height, ascender, descender, baseline; width, proportions-group; kerning, kerning-pair, kerning-class; point, handle; background-letter, placeholder-letter; canvas, piece-frame, blank-typeface; glyph-overview, glyph-editor; tester, preview, proof, waterfall, specimen; live-preview, compiled-font; starting-point, preset; parameter, adjustment; intended-use, brief; seed, randomize; revert-to-saved, reset-to-default; lettering, piece. No definition: waterfall, blank-typeface, adjustment, severity-scale, piece. No English term: vendor-id, path, apply-accept, notice",
+   "wouldAccept": "One definition and one exclusion per term, each readable alone."
+  },
+  {
+   "target": "group.remates.knob.cutWidth",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Cut width and Stencil are added into a single gap before anything is drawn. A designer will hunt for the difference between two sliders that have none on screen; only the second is a variation axis.",
+   "evidence": "packages/engine/src/styles/deco/kit.ts:160",
+   "counter": {
+    "en": "Hint for both: \"Adds to the other: the gap is the sum. Stencil is the one exported as an axis.\"",
+    "es": "Pista en ambos: «Se suman: el hueco es el total. Esténcil es el que se exporta como eje»."
+   },
+   "wouldAccept": "The hint, or one slider."
+  },
+  {
+   "target": "group.remates.knob.serifLength",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "The hint says «Proporción del asta». The reach is computed from stem thickness and x-height together, scaled from 0.3 to 1.6; at 0 a serif is still drawn. Translated as \"proportion of the stem\" it would be a false statement in two languages.",
+   "evidence": "packages/engine/src/glyphs/shapes.ts:233; glyphs/serif.ts:32",
+   "counter": {
+    "en": "How far serifs reach beyond the stem. 0 is short, not none.",
+    "es": "Cuánto salen del asta. 0 es corta, no ninguna."
+   },
+   "wouldAccept": "A corrected hint before translation."
+  },
+  {
+   "target": "group.lt.liquida.rhythm",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Rhythm in type is regularity; the glossary says so of the mode («an even rhythm»). This slider makes neighbours differ, so more Rhythm gives a less even word. P032 touches the item only for sharing a name.",
+   "evidence": "packages/lettering/src/liquid/style.ts:52; glossary.json spacing-mode",
+   "counter": {
+    "en": "Letter variation",
+    "es": "Variación entre letras"
+   },
+   "wouldAccept": "A name in the direction of the scale."
+  },
+  {
+   "target": "group.lt.liquida.tension",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "Tension in curve drawing is the fullness of a curve. This is contrast, and its hint opens with that word.",
+   "evidence": "packages/lettering/src/liquid/style.ts:45",
+   "counter": {
+    "en": "Contrast",
+    "es": "Contraste"
+   },
+   "wouldAccept": "Contrast."
+  },
+  {
+   "target": "dialog.starts.romana",
+   "verdict": "amend",
+   "severity": "medium",
+   "objection": "P172 leaves the English of the starts open. The start with bracketed serifs, oblique stress and book proportions is an old-style serif; \"Roman\" alone would mean the upright to an English reader.",
+   "evidence": "packages/lettering/src/starts.ts:41; https://info.paratype.com/lat-glossary/t (\"Old Style typeface … low contrast with diagonal stress, cove or bracketed serifs\")",
+   "counter": {
+    "en": "Old-style serif",
+    "es": "Romana"
+   },
+   "wouldAccept": "A class name in English."
+  },
+  {
+   "target": "group.forma.knob.overshoot",
+   "verdict": "amend",
+   "severity": "low",
+   "objection": "Ratios are shown raw (0.015, 1.06, 0.09, 0.62) while their hints speak in percent. A designer thinks of overshoot in units or percent.",
+   "evidence": "screenshot mode.rhythm.png; params.ts overshoot hint («1–3%»)",
+   "counter": {
+    "en": "1.5% (about 8 units at this x-height)",
+    "es": "1,5 %"
+   },
+   "wouldAccept": "A display format; the stored value does not change."
+  }
+ ],
+ "summary": "Covered: 106 terms, 158 naming or move proposals, the two laid-out cases (under parameters-panel and P027; lettering, piece and P007), and the parameter, lettering and skin knobs. 15 refute, 116 amend, 246 accept, 8 extra. Strongest objections: (1) knob labels are false in Osario, where the same keys drive hollowness, horns, needles and barbs, so P067 cannot work; (2) \"Background\" (P075) is an editable layer in font editors, not a calculated ghost; (3) \"Remove N moved points\" (P080) says that points are deleted, and nothing is; (4) \"Curve compensation\" is forbidden although the FontLab manual uses it as a heading (P036); (5) metadata is \"Font info\" with a place of its own, not part of Export (P051, P052). Holds after attack: master, stem thickness, Export, Evolve, live preview against compiled font. Does not: Stroke as a heading, Font overview, Bracketed, Left/Right class. Could not judge: frequency of any term beyond the pages opened; the OS/2 wording for Vendor ID; Spanish usage beyond pairing; how the organic knobs look on screen, read from code and hints only. Pages marked as search excerpts were not opened in full."
+}

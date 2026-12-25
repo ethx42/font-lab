@@ -1,0 +1,2529 @@
+{
+ "note": "gzip level 9, brotli quality 11, bytes. study = the 1,600 messages of the study; real = 1,853 dashboard rows of inventory.json plus 11 messages the page asks for; English of real is the Spanish with its letters substituted.",
+ "date": "2026-12-24",
+ "prototypes": {
+  "study": {
+   "control | es": {
+    "entry": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "first": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 2760
+   },
+   "control | en": {
+    "entry": {
+     "raw": 307100,
+     "gzip": 97884,
+     "brotli": 84844
+    },
+    "first": {
+     "raw": 307100,
+     "gzip": 97884,
+     "brotli": 84844
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 2244
+   },
+   "study: typed catalog | es": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73424
+    },
+    "first": {
+     "raw": 407341,
+     "gzip": 124529,
+     "brotli": 106421
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 2640
+   },
+   "study: typed catalog | en": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73424
+    },
+    "first": {
+     "raw": 398708,
+     "gzip": 125930,
+     "brotli": 108932
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 2640
+   },
+   "ablate: as the study | es": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73432
+    },
+    "first": {
+     "raw": 407224,
+     "gzip": 124415,
+     "brotli": 106358
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 766
+   },
+   "ablate: as the study | en": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73432
+    },
+    "first": {
+     "raw": 398591,
+     "gzip": 125811,
+     "brotli": 108798
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 766
+   },
+   "ablate: no `many` | es": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84758,
+     "brotli": 73528
+    },
+    "first": {
+     "raw": 403090,
+     "gzip": 123782,
+     "brotli": 106166
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 1334
+   },
+   "ablate: no `many` | en": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84758,
+     "brotli": 73528
+    },
+    "first": {
+     "raw": 398591,
+     "gzip": 125812,
+     "brotli": 108894
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 1334
+   },
+   "ablate: + index keys | es": {
+    "entry": {
+     "raw": 253847,
+     "gzip": 75635,
+     "brotli": 62617
+    },
+    "first": {
+     "raw": 332389,
+     "gzip": 99285,
+     "brotli": 82730
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 826
+   },
+   "ablate: + index keys | en": {
+    "entry": {
+     "raw": 253847,
+     "gzip": 75635,
+     "brotli": 62617
+    },
+    "first": {
+     "raw": 327890,
+     "gzip": 103471,
+     "brotli": 86745
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 826
+   },
+   "ablate: + positional variables | es": {
+    "entry": {
+     "raw": 250668,
+     "gzip": 75036,
+     "brotli": 62065
+    },
+    "first": {
+     "raw": 326409,
+     "gzip": 97731,
+     "brotli": 81386
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 651
+   },
+   "ablate: + positional variables | en": {
+    "entry": {
+     "raw": 250668,
+     "gzip": 75036,
+     "brotli": 62065
+    },
+    "first": {
+     "raw": 321910,
+     "gzip": 101961,
+     "brotli": 85330
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 651
+   },
+   "b: index | es": {
+    "entry": {
+     "raw": 249831,
+     "gzip": 74879,
+     "brotli": 61846
+    },
+    "first": {
+     "raw": 331946,
+     "gzip": 98736,
+     "brotli": 81980
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 674
+   },
+   "b: index | en": {
+    "entry": {
+     "raw": 249831,
+     "gzip": 74879,
+     "brotli": 61846
+    },
+    "first": {
+     "raw": 323753,
+     "gzip": 102460,
+     "brotli": 85648
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 674
+   },
+   "concat": {
+    "es": {
+     "raw": 331946,
+     "gzip": 99045,
+     "brotli": 82202
+    },
+    "en": {
+     "raw": 323753,
+     "gzip": 102750,
+     "brotli": 86127
+    }
+   },
+   "d: inline per language | es": {
+    "entry": {
+     "raw": 315495,
+     "gzip": 93649,
+     "brotli": 79817
+    },
+    "first": {
+     "raw": 315495,
+     "gzip": 93649,
+     "brotli": 79817
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 691
+   },
+   "d: inline per language | en": {
+    "entry": {
+     "raw": 307315,
+     "gzip": 96963,
+     "brotli": 83928
+    },
+    "first": {
+     "raw": 307315,
+     "gzip": 96963,
+     "brotli": 83928
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 542
+   },
+   "control, one file | es": {
+    "entry": {
+     "raw": 311126,
+     "gzip": 92930,
+     "brotli": 79487
+    },
+    "first": {
+     "raw": 311126,
+     "gzip": 92930,
+     "brotli": 79487
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 226
+   },
+   "control, one file | en": {
+    "entry": {
+     "raw": 306592,
+     "gzip": 96915,
+     "brotli": 83952
+    },
+    "first": {
+     "raw": 306592,
+     "gzip": 96915,
+     "brotli": 83952
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 231
+   },
+   "c: exports, chosen at load | es": {
+    "entry": {
+     "raw": 281014,
+     "gzip": 84408,
+     "brotli": 73097
+    },
+    "first": {
+     "raw": 418744,
+     "gzip": 128999,
+     "brotli": 111325
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 226
+   },
+   "c: exports, chosen at load | en": {
+    "entry": {
+     "raw": 281014,
+     "gzip": 84408,
+     "brotli": 73097
+    },
+    "first": {
+     "raw": 409583,
+     "gzip": 132200,
+     "brotli": 114895
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 226
+   },
+   "c: exports, chosen at build, inlined | es": {
+    "entry": {
+     "raw": 329194,
+     "gzip": 96239,
+     "brotli": 81729
+    },
+    "first": {
+     "raw": 329194,
+     "gzip": 96239,
+     "brotli": 81729
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 216
+   },
+   "c: exports, chosen at build, inlined | en": {
+    "entry": {
+     "raw": 320032,
+     "gzip": 99330,
+     "brotli": 85991
+    },
+    "first": {
+     "raw": 320032,
+     "gzip": 99330,
+     "brotli": 85991
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 215
+   },
+   "c: exports, chosen at build, not inlined | es": {
+    "entry": {
+     "raw": 335975,
+     "gzip": 100069,
+     "brotli": 84832
+    },
+    "first": {
+     "raw": 335975,
+     "gzip": 100069,
+     "brotli": 84832
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 219
+   },
+   "c: exports, chosen at build, not inlined | en": {
+    "entry": {
+     "raw": 326814,
+     "gzip": 103691,
+     "brotli": 88958
+    },
+    "first": {
+     "raw": 326814,
+     "gzip": 103691,
+     "brotli": 88958
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 335
+   },
+   "b: index by area | es": {
+    "entry": {
+     "raw": 253229,
+     "gzip": 74924,
+     "brotli": 62009
+    },
+    "first": {
+     "raw": 335370,
+     "gzip": 98800,
+     "brotli": 82177
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 262
+   },
+   "b: index by area | en": {
+    "entry": {
+     "raw": 253229,
+     "gzip": 74924,
+     "brotli": 62009
+    },
+    "first": {
+     "raw": 327177,
+     "gzip": 102529,
+     "brotli": 85824
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 262
+   },
+   "study: functions | es": {
+    "entry": {
+     "raw": 285644,
+     "gzip": 84717,
+     "brotli": 73330
+    },
+    "first": {
+     "raw": 412586,
+     "gzip": 125283,
+     "brotli": 107002
+    },
+    "files": [
+     "format",
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 231
+   },
+   "study: functions | en": {
+    "entry": {
+     "raw": 285644,
+     "gzip": 84717,
+     "brotli": 73330
+    },
+    "first": {
+     "raw": 403425,
+     "gzip": 126683,
+     "brotli": 109471
+    },
+    "files": [
+     "format",
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 231
+   },
+   "study: i18next | es": {
+    "entry": {
+     "raw": 341701,
+     "gzip": 103202,
+     "brotli": 89567
+    },
+    "first": {
+     "raw": 454010,
+     "gzip": 141878,
+     "brotli": 121456
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 235
+   },
+   "study: i18next | en": {
+    "entry": {
+     "raw": 341701,
+     "gzip": 103202,
+     "brotli": 89567
+    },
+    "first": {
+     "raw": 443173,
+     "gzip": 142689,
+     "brotli": 123392
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 235
+   },
+   "study: paraglide | es": {
+    "entry": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "first": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en+es",
+    "buildMs": 1299
+   },
+   "study: paraglide | en": {
+    "entry": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "first": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en+es",
+    "buildMs": 1299
+   }
+  },
+  "real": {
+   "control | es": {
+    "entry": {
+     "raw": 291084,
+     "gzip": 89969,
+     "brotli": 77941
+    },
+    "first": {
+     "raw": 291084,
+     "gzip": 89969,
+     "brotli": 77941
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 363
+   },
+   "control | en": {
+    "entry": {
+     "raw": 290379,
+     "gzip": 89871,
+     "brotli": 78047
+    },
+    "first": {
+     "raw": 290379,
+     "gzip": 89871,
+     "brotli": 78047
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 278
+   },
+   "study: typed catalog | es": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83251,
+     "brotli": 72024
+    },
+    "first": {
+     "raw": 392437,
+     "gzip": 113750,
+     "brotli": 98401
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 312
+   },
+   "study: typed catalog | en": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83251,
+     "brotli": 72024
+    },
+    "first": {
+     "raw": 391732,
+     "gzip": 114889,
+     "brotli": 99656
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 312
+   },
+   "ablate: as the study | es": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83249,
+     "brotli": 72012
+    },
+    "first": {
+     "raw": 391894,
+     "gzip": 113274,
+     "brotli": 98018
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 623
+   },
+   "ablate: as the study | en": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83249,
+     "brotli": 72012
+    },
+    "first": {
+     "raw": 391189,
+     "gzip": 114406,
+     "brotli": 99240
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 623
+   },
+   "ablate: no `many` | es": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83249,
+     "brotli": 72012
+    },
+    "first": {
+     "raw": 391894,
+     "gzip": 113274,
+     "brotli": 98018
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 389
+   },
+   "ablate: no `many` | en": {
+    "entry": {
+     "raw": 294435,
+     "gzip": 83249,
+     "brotli": 72012
+    },
+    "first": {
+     "raw": 391189,
+     "gzip": 114406,
+     "brotli": 99240
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 389
+   },
+   "ablate: + index keys | es": {
+    "entry": {
+     "raw": 258618,
+     "gzip": 76770,
+     "brotli": 63953
+    },
+    "first": {
+     "raw": 312150,
+     "gzip": 95578,
+     "brotli": 80724
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 451
+   },
+   "ablate: + index keys | en": {
+    "entry": {
+     "raw": 258618,
+     "gzip": 76770,
+     "brotli": 63953
+    },
+    "first": {
+     "raw": 311445,
+     "gzip": 95330,
+     "brotli": 80916
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 451
+   },
+   "ablate: + positional variables | es": {
+    "entry": {
+     "raw": 255434,
+     "gzip": 76188,
+     "brotli": 63449
+    },
+    "first": {
+     "raw": 306631,
+     "gzip": 94016,
+     "brotli": 79377
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 420
+   },
+   "ablate: + positional variables | en": {
+    "entry": {
+     "raw": 255434,
+     "gzip": 76188,
+     "brotli": 63449
+    },
+    "first": {
+     "raw": 305926,
+     "gzip": 93726,
+     "brotli": 79553
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 420
+   },
+   "b: index | es": {
+    "entry": {
+     "raw": 254616,
+     "gzip": 76010,
+     "brotli": 63373
+    },
+    "first": {
+     "raw": 308584,
+     "gzip": 94568,
+     "brotli": 79916
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 413
+   },
+   "b: index | en": {
+    "entry": {
+     "raw": 254616,
+     "gzip": 76010,
+     "brotli": 63373
+    },
+    "first": {
+     "raw": 307879,
+     "gzip": 94264,
+     "brotli": 80090
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 413
+   },
+   "concat": {
+    "es": {
+     "raw": 308584,
+     "gzip": 94954,
+     "brotli": 80087
+    },
+    "en": {
+     "raw": 307879,
+     "gzip": 94668,
+     "brotli": 80136
+    }
+   },
+   "d: inline per language | es": {
+    "entry": {
+     "raw": 289618,
+     "gzip": 88232,
+     "brotli": 76428
+    },
+    "first": {
+     "raw": 289618,
+     "gzip": 88232,
+     "brotli": 76428
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 372
+   },
+   "d: inline per language | en": {
+    "entry": {
+     "raw": 288919,
+     "gzip": 88102,
+     "brotli": 76662
+    },
+    "first": {
+     "raw": 288919,
+     "gzip": 88102,
+     "brotli": 76662
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 324
+   },
+   "control, one file | es": {
+    "entry": {
+     "raw": 289393,
+     "gzip": 88135,
+     "brotli": 76385
+    },
+    "first": {
+     "raw": 289393,
+     "gzip": 88135,
+     "brotli": 76385
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 224
+   },
+   "control, one file | en": {
+    "entry": {
+     "raw": 288653,
+     "gzip": 88017,
+     "brotli": 76518
+    },
+    "first": {
+     "raw": 288653,
+     "gzip": 88017,
+     "brotli": 76518
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 226
+   },
+   "c: exports, chosen at load | es": {
+    "entry": {
+     "raw": 288839,
+     "gzip": 82865,
+     "brotli": 71675
+    },
+    "first": {
+     "raw": 402259,
+     "gzip": 119916,
+     "brotli": 104920
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 300
+   },
+   "c: exports, chosen at load | en": {
+    "entry": {
+     "raw": 288839,
+     "gzip": 82865,
+     "brotli": 71675
+    },
+    "first": {
+     "raw": 401554,
+     "gzip": 119951,
+     "brotli": 105541
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 300
+   },
+   "c: exports, chosen at build, inlined | es": {
+    "entry": {
+     "raw": 300467,
+     "gzip": 90826,
+     "brotli": 78590
+    },
+    "first": {
+     "raw": 300467,
+     "gzip": 90826,
+     "brotli": 78590
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 297
+   },
+   "c: exports, chosen at build, inlined | en": {
+    "entry": {
+     "raw": 299761,
+     "gzip": 90611,
+     "brotli": 78690
+    },
+    "first": {
+     "raw": 299761,
+     "gzip": 90611,
+     "brotli": 78690
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 226
+   },
+   "c: exports, chosen at build, not inlined | es": {
+    "entry": {
+     "raw": 308953,
+     "gzip": 96832,
+     "brotli": 83056
+    },
+    "first": {
+     "raw": 308953,
+     "gzip": 96832,
+     "brotli": 83056
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "es",
+    "buildMs": 226
+   },
+   "c: exports, chosen at build, not inlined | en": {
+    "entry": {
+     "raw": 308248,
+     "gzip": 96650,
+     "brotli": 83107
+    },
+    "first": {
+     "raw": 308248,
+     "gzip": 96650,
+     "brotli": 83107
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en",
+    "buildMs": 290
+   },
+   "b: index by area | es": {
+    "entry": {
+     "raw": 258610,
+     "gzip": 76109,
+     "brotli": 63568
+    },
+    "first": {
+     "raw": 312696,
+     "gzip": 94766,
+     "brotli": 80211
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 291
+   },
+   "b: index by area | en": {
+    "entry": {
+     "raw": 258610,
+     "gzip": 76109,
+     "brotli": 63568
+    },
+    "first": {
+     "raw": 311991,
+     "gzip": 94464,
+     "brotli": 80345
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 291
+   },
+   "study: functions | es": {
+    "entry": {
+     "raw": 294280,
+     "gzip": 83214,
+     "brotli": 71893
+    },
+    "first": {
+     "raw": 395481,
+     "gzip": 114455,
+     "brotli": 98929
+    },
+    "files": [
+     "format",
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 229
+   },
+   "study: functions | en": {
+    "entry": {
+     "raw": 294280,
+     "gzip": 83214,
+     "brotli": 71893
+    },
+    "first": {
+     "raw": 394776,
+     "gzip": 115602,
+     "brotli": 100189
+    },
+    "files": [
+     "format",
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 229
+   },
+   "study: i18next | es": {
+    "entry": {
+     "raw": 350058,
+     "gzip": 101709,
+     "brotli": 88051
+    },
+    "first": {
+     "raw": 428187,
+     "gzip": 129539,
+     "brotli": 112252
+    },
+    "files": [
+     "index",
+     "locale-es"
+    ],
+    "holds": "es",
+    "buildMs": 215
+   },
+   "study: i18next | en": {
+    "entry": {
+     "raw": 350058,
+     "gzip": 101709,
+     "brotli": 88051
+    },
+    "first": {
+     "raw": 427482,
+     "gzip": 130518,
+     "brotli": 113490
+    },
+    "files": [
+     "index",
+     "locale-en"
+    ],
+    "holds": "en",
+    "buildMs": 215
+   },
+   "study: paraglide | es": {
+    "entry": {
+     "raw": 440837,
+     "gzip": 123481,
+     "brotli": 104509
+    },
+    "first": {
+     "raw": 440837,
+     "gzip": 123481,
+     "brotli": 104509
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en+es",
+    "buildMs": 892
+   },
+   "study: paraglide | en": {
+    "entry": {
+     "raw": 440837,
+     "gzip": 123481,
+     "brotli": 104509
+    },
+    "first": {
+     "raw": 440837,
+     "gzip": 123481,
+     "brotli": 104509
+    },
+    "files": [
+     "index"
+    ],
+    "holds": "en+es",
+    "buildMs": 892
+   }
+  }
+ },
+ "paraglidePerLocale": {
+  "study": {
+   "es": {
+    "raw": 373198,
+    "gzip": 106256,
+    "brotli": 90309
+   },
+   "en": {
+    "raw": 364301,
+    "gzip": 109136,
+    "brotli": 93802
+   }
+  },
+  "real": {
+   "es": {
+    "raw": 344105,
+    "gzip": 100999,
+    "brotli": 87075
+   },
+   "en": {
+    "raw": 343400,
+    "gzip": 100773,
+    "brotli": 87317
+   }
+  }
+ },
+ "emptyPage": {
+  "study": {
+   "raw": 240871,
+   "gzip": 69669,
+   "brotli": 59933
+  },
+  "real": {
+   "raw": 244362,
+   "gzip": 70356,
+   "brotli": 60621
+  }
+ },
+ "product": [
+  {
+   "mode": "none",
+   "packages": [],
+   "messages": 0,
+   "entry": {
+    "raw": 1209336,
+    "gzip": 415716,
+    "brotli": 346411
+   },
+   "language": {
+    "raw": 0,
+    "gzip": 0,
+    "brotli": 0
+   },
+   "first": {
+    "raw": 1209336,
+    "gzip": 415716,
+    "brotli": 346411
+   },
+   "ms": 3488
+  },
+  {
+   "mode": "keys",
+   "packages": [
+    "web"
+   ],
+   "messages": 1836,
+   "entry": {
+    "raw": 1214053,
+    "gzip": 410396,
+    "brotli": 343626
+   },
+   "language": {
+    "raw": 92742,
+    "gzip": 28121,
+    "brotli": 24636
+   },
+   "first": {
+    "raw": 1306795,
+    "gzip": 438517,
+    "brotli": 368262
+   },
+   "ms": 3712
+  },
+  {
+   "mode": "index",
+   "packages": [
+    "web"
+   ],
+   "messages": 1836,
+   "entry": {
+    "raw": 1178853,
+    "gzip": 402084,
+    "brotli": 335641
+   },
+   "language": {
+    "raw": 50416,
+    "gzip": 17260,
+    "brotli": 15468
+   },
+   "first": {
+    "raw": 1229269,
+    "gzip": 419344,
+    "brotli": 351109
+   },
+   "ms": 3675
+  },
+  {
+   "mode": "index-data",
+   "packages": [
+    "web"
+   ],
+   "messages": 1836,
+   "entry": {
+    "raw": 1179270,
+    "gzip": 402473,
+    "brotli": 336114
+   },
+   "language": {
+    "raw": 48516,
+    "gzip": 16897,
+    "brotli": 15077
+   },
+   "first": {
+    "raw": 1227786,
+    "gzip": 419370,
+    "brotli": 351191
+   },
+   "ms": 3599
+  },
+  {
+   "mode": "inline",
+   "packages": [
+    "web"
+   ],
+   "messages": 1836,
+   "entry": {
+    "raw": 1209249,
+    "gzip": 415708,
+    "brotli": 346173
+   },
+   "language": {
+    "raw": 0,
+    "gzip": 0,
+    "brotli": 0
+   },
+   "first": {
+    "raw": 1209249,
+    "gzip": 415708,
+    "brotli": 346173
+   },
+   "ms": 3534
+  },
+  {
+   "mode": "keys",
+   "packages": [
+    "web",
+    "engine",
+    "lettering"
+   ],
+   "messages": 2923,
+   "entry": {
+    "raw": 1212759,
+    "gzip": 406235,
+    "brotli": 340254
+   },
+   "language": {
+    "raw": 152284,
+    "gzip": 47842,
+    "brotli": 41479
+   },
+   "first": {
+    "raw": 1365043,
+    "gzip": 454077,
+    "brotli": 381733
+   },
+   "ms": 3830
+  },
+  {
+   "mode": "index",
+   "packages": [
+    "web",
+    "engine",
+    "lettering"
+   ],
+   "messages": 2923,
+   "entry": {
+    "raw": 1162570,
+    "gzip": 393155,
+    "brotli": 328412
+   },
+   "language": {
+    "raw": 86074,
+    "gzip": 29667,
+    "brotli": 26330
+   },
+   "first": {
+    "raw": 1248644,
+    "gzip": 422822,
+    "brotli": 354742
+   },
+   "ms": 3669
+  },
+  {
+   "mode": "index-data",
+   "packages": [
+    "web",
+    "engine",
+    "lettering"
+   ],
+   "messages": 2923,
+   "entry": {
+    "raw": 1163209,
+    "gzip": 393684,
+    "brotli": 328618
+   },
+   "language": {
+    "raw": 82594,
+    "gzip": 29073,
+    "brotli": 25747
+   },
+   "first": {
+    "raw": 1245803,
+    "gzip": 422757,
+    "brotli": 354365
+   },
+   "ms": 3690
+  },
+  {
+   "mode": "inline",
+   "packages": [
+    "web",
+    "engine",
+    "lettering"
+   ],
+   "messages": 2923,
+   "entry": {
+    "raw": 1209249,
+    "gzip": 415708,
+    "brotli": 346173
+   },
+   "language": {
+    "raw": 0,
+    "gzip": 0,
+    "brotli": 0
+   },
+   "first": {
+    "raw": 1209249,
+    "gzip": 415708,
+    "brotli": 346173
+   },
+   "ms": 3623
+  }
+ ],
+ "textsReadWhenAModuleLoads": {
+  "insideAFunction": 1649,
+  "outside": 201,
+  "notFound": 0
+ },
+ "typeSafety": [
+  {
+   "what": "nothing broken",
+   "applied": false,
+   "tsc": "passes",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds"
+  },
+  {
+   "what": "key missing in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'. // src/locales/es/trash.ts(45,12): error TS2741: Property '\"trash.isBack\"' is missing in type '{ readonly \"trash.alreadyGone\": \"«{family}» ya no está en la papelera.\"; reado",
+   "{\"index\":true}": "fails: TypeError: Cannot use 'in' operator to search for 'by' in undefined",
+   "{\"inline\":\"es\"}": "fails: TypeError: Cannot use 'in' operator to search for 'by' in undefined"
+  },
+  {
+   "what": "key only in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(7,3): error TS2353: Object literal may only specify known properties, and '\"trash.isBackk\"' does not exist in type 'Translation<{ readonly \"trash.",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds"
+  },
+  {
+   "what": "variable renamed in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'.",
+   "{\"index\":true}": "fails: TypeError: Cannot read properties of undefined (reading 'number')",
+   "{\"inline\":\"es\"}": "fails: TypeError: Cannot read properties of undefined (reading 'number')"
+  },
+  {
+   "what": "variable left out in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'.",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds"
+  },
+  {
+   "what": "plural `other` missing in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.usesLetters\"'. // src/locales/es/trash.ts(10,3): error TS2741: Property 'other' is missing in type '{ readonly one: \"Una pieza de otro proyecto usa sus letras y se quedará sin ellas\"; }' b",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds"
+  },
+  {
+   "what": "plural `many` missing in Spanish",
+   "applied": false,
+   "tsc": "passes",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds",
+   "superseded": "not a valid test, see pluralForms"
+  },
+  {
+   "what": "plural `many` missing, forms per language",
+   "applied": true,
+   "tsc": "src/format.ts(21,17): error TS7053: Element implicitly has an 'any' type because expression of type 'LDMLPluralRule' can't be used to index type 'Plural'. // src/locales/es/engine.ts(6,3): error TS2322: Type '{ readonly one: \"Por dibujar: {count} letra o cifra básica\"; readonly other: \"Por dibujar: {count} letras o cifras bási",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds",
+   "superseded": "not a valid test, see pluralForms"
+  },
+  {
+   "what": "forms per language, trash.ts whole",
+   "applied": true,
+   "tsc": "src/format.ts(21,17): error TS7053: Element implicitly has an 'any' type because expression of type 'LDMLPluralRule' can't be used to index type 'Plural'. // src/locales/es/engine.ts(6,3): error TS2322: Type '{ readonly one: \"Por dibujar: {count} letra o cifra básica\"; readonly other: \"Por dibujar: {count} letras o cifras bási",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds",
+   "superseded": "not a valid test, see pluralForms"
+  },
+  {
+   "what": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/calls.ts(8,31): error TS2561: Object literal may only specify known properties, but 'famly' does not exist in type 'Named<\"family\">'. Did you mean to write 'family'?",
+   "{\"index\":true}": "fails: t(\"trash.isBack\"): family is missing (study/typed-compiled/src/calls.ts)",
+   "{\"inline\":\"es\"}": "fails: t(\"trash.isBack\"): family is missing (study/typed-compiled/src/calls.ts)"
+  },
+  {
+   "what": "call: wrong type",
+   "applied": true,
+   "tsc": "src/calls.ts(8,31): error TS2322: Type 'number' is not assignable to type 'string'.",
+   "{\"index\":true}": "builds",
+   "{\"inline\":\"es\"}": "builds"
+  },
+  {
+   "what": "call: unknown key",
+   "applied": true,
+   "tsc": "src/calls.ts(8,13): error TS2345: Argument of type '\"trash.nope\"' is not assignable to parameter of type '\"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | ",
+   "{\"index\":true}": "fails: t(\"trash.nope\"): the key must be a literal of the catalog (study/typed-compile",
+   "{\"inline\":\"es\"}": "fails: t(\"trash.nope\"): the key must be a literal of the catalog (study/typed-compile"
+  },
+  {
+   "what": "call: key in a variable (typed)",
+   "applied": true,
+   "tsc": "passes",
+   "{\"index\":true}": "fails: t(k): the key must be a literal of the catalog (study/typed-compiled/src/calls",
+   "{\"inline\":\"es\"}": "fails: t(k): the key must be a literal of the catalog (study/typed-compiled/src/calls"
+  },
+  {
+   "exports": "nothing broken",
+   "applied": false,
+   "tsc": "passes"
+  },
+  {
+   "exports": "key missing in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2741: Property 'trash_isBack' is missing in type 'typeof import(\"study/exports/s"
+  },
+  {
+   "exports": "key only in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(6,14): error TS2741: Property 'trash_isBackk' is missing in type '{}' but required in type 'Record<\"trash_isBackk\", never>'."
+  },
+  {
+   "exports": "variable renamed in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(3,81): error TS2339: Property 'familia' does not exist on type '{ family: string; }'."
+  },
+  {
+   "exports": "variable left out in Spanish",
+   "applied": true,
+   "tsc": "passes"
+  },
+  {
+   "exports": "plural `other` missing in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(7,174): error TS1127: Invalid character. // src/locales/es/trash.ts(7,176): error TS1005: ',' expected.",
+   "superseded": "not a valid test, see pluralForms"
+  },
+  {
+   "exports": "plural `many` missing in Spanish",
+   "applied": false,
+   "tsc": "passes",
+   "superseded": "not a valid test, see pluralForms"
+  },
+  {
+   "exports": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/calls.ts(6,28): error TS2561: Object literal may only specify known properties, but 'famly' does not exist in type '{ family: string; }'. Did you mean to write 'famil"
+  },
+  {
+   "exports": "call: wrong type",
+   "applied": true,
+   "tsc": "src/calls.ts(6,28): error TS2322: Type 'number' is not assignable to type 'string'."
+  },
+  {
+   "exports": "call: unknown key",
+   "applied": true,
+   "tsc": "src/calls.ts(6,13): error TS2551: Property 'trash_nope' does not exist on type 'typeof import(\"study/exports"
+  }
+ ],
+ "pluralForms": {
+  "forms per language, catalog as written": [
+   "src/locales/es/engine.ts(6,3): error TS2322: Type '{ readonly one: \"Por dibujar: {count} letra o cifra básica\"; readonly other: \"Por dibujar: {count} ",
+   "src/locales/es/trash.ts(10,3): error TS2322: Type '{ readonly one: \"Una pieza de otro proyecto usa sus letras y se quedará sin ellas\"; readonly other:"
+  ],
+  "after adding the two missing `many`": "passes",
+  "one `many` deleted": [
+   "src/locales/es/criadero.ts(6,3): error TS2322: Type '{ readonly one: \"Falta {count} par de kerning\"; readonly other: \"Faltan {count} pares de kerning\""
+  ],
+  "exports: `other` deleted": [
+   "src/locales/es/criadero.ts(3,109): error TS2741: Property 'other' is missing in type '{ one: string; many: string; }' but required in type 'Forms'."
+  ],
+  "exports: `many` deleted": "passes",
+  "exports: `many` deleted, required by format-es.ts": [
+   "src/locales/es/criadero.ts(3,109): error TS2741: Property 'many' is missing in type '{ one: string; other: string; }' but required in type 'Forms'.",
+   "src/locales/es/engine.ts(3,109): error TS2741: Property 'many' is missing in type '{ one: string; other: string; }' but required in type 'Forms'.",
+   "src/locales/es/trash.ts(7,101): error TS2741: Property 'many' is missing in type '{ one: string; other: string; }' but required in type 'Forms'."
+  ]
+ },
+ "serverWorkerEngine": {
+  "{\"index\":true} worker.plugins 1": {
+   "page": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "worker": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "errors": [],
+   "files": [
+    "index",
+    "locale-en",
+    "locale-es",
+    "w"
+   ]
+  },
+  "{\"index\":true} worker.plugins 0": {
+   "page": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "worker": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "errors": [],
+   "files": [
+    "index",
+    "locale-en",
+    "locale-es",
+    "w"
+   ]
+  },
+  "{\"inline\":\"es\"} worker.plugins 1": {
+   "page": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "worker": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "errors": [],
+   "files": [
+    "index",
+    "w"
+   ]
+  },
+  "{\"inline\":\"es\"} worker.plugins 0": {
+   "page": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "worker": [
+    "Por dibujar: 1 letra o cifra básica",
+    "Dibuja los glifos base antes de cualquier release.",
+    "Cobertura latin-core: 1210/1404",
+    "Ascendente < altura de mayúsculas (Black)"
+   ],
+   "errors": [],
+   "files": [
+    "index",
+    "locale-en",
+    "locale-es",
+    "w"
+   ]
+  }
+ },
+ "timing": {
+  "real": {
+   "rounds": 20,
+   "title": {
+    "study: typed catalog | en | 40 ms 4x": {
+     "median": 257.6,
+     "overControlSameLanguage": [ 69.25, 61.3, 77.75
+     ]
+    },
+    "b: index, modulepreload | es | 40 ms 1x": {
+     "median": 176.2,
+     "overControlSameLanguage": [ 11.55, 8.3, 13.4
+     ]
+    },
+    "b: index, early import | es | loopback 4x": {
+     "median": 71.6,
+     "overControlSameLanguage": [ 23.6, 15.75, 34
+     ]
+    },
+    "d: inline | en | 40 ms 1x": {
+     "median": 170.5,
+     "overControlSameLanguage": [ 5.25, 1.45, 8.4
+     ]
+    },
+    "b: index, modulepreload | es | loopback 4x": {
+     "median": 71.2,
+     "overControlSameLanguage": [ 23.2, 15.35, 33.95
+     ]
+    },
+    "control | en | 40 ms 4x": {
+     "median": 188.3,
+     "overControlSameLanguage": [ 0, -6.15, 6.05
+     ]
+    },
+    "d: inline | es | 40 ms 4x": {
+     "median": 212.6,
+     "overControlSameLanguage": [ 21.55, 16.2, 30.3
+     ]
+    },
+    "control | es | loopback 4x": {
+     "median": 48,
+     "overControlSameLanguage": [ 0, -7.55, 7.5
+     ]
+    },
+    "study: typed catalog | es | loopback 1x": {
+     "median": 29.9,
+     "overControlSameLanguage": [ 12.9, 9.8, 17
+     ]
+    },
+    "study: typed catalog | es | 40 ms 1x": {
+     "median": 194.9,
+     "overControlSameLanguage": [ 30.3, 27.2, 33.3
+     ]
+    },
+    "b: index, early import | en | 40 ms 4x": {
+     "median": 213.2,
+     "overControlSameLanguage": [ 24.85, 17.3, 30.6
+     ]
+    },
+    "b: index, modulepreload | es | 40 ms 4x": {
+     "median": 211.8,
+     "overControlSameLanguage": [ 20.7, 15.7, 31.1
+     ]
+    },
+    "control again | es | loopback 1x": {
+     "median": 19.3,
+     "overControlSameLanguage": [ 2.25, -1.55, 6.65
+     ]
+    },
+    "control | en | loopback 4x": {
+     "median": 48.8,
+     "overControlSameLanguage": [ 0, -6.8, 6.95
+     ]
+    },
+    "b: index, early import | en | loopback 1x": {
+     "median": 22.7,
+     "overControlSameLanguage": [ 6.15, 4, 11.6
+     ]
+    },
+    "d: inline | es | loopback 4x": {
+     "median": 69.8,
+     "overControlSameLanguage": [ 21.85, 12.7, 35
+     ]
+    },
+    "d: inline | es | 40 ms 1x": {
+     "median": 170.3,
+     "overControlSameLanguage": [ 5.6, 2.4, 9.65
+     ]
+    },
+    "b: index, modulepreload | es | loopback 1x": {
+     "median": 22.9,
+     "overControlSameLanguage": [ 5.85, 3.05, 11.5
+     ]
+    },
+    "control again | es | 40 ms 4x": {
+     "median": 189.9,
+     "overControlSameLanguage": [ -1.15, -7.8, 5.35
+     ]
+    },
+    "b: index, early import | es | 40 ms 4x": {
+     "median": 215.1,
+     "overControlSameLanguage": [ 24.05, 16.5, 32.5
+     ]
+    },
+    "b: index, early import | en | 40 ms 1x": {
+     "median": 174.8,
+     "overControlSameLanguage": [ 9.55, 5.4, 11.2
+     ]
+    },
+    "d: inline | es | loopback 1x": {
+     "median": 23.3,
+     "overControlSameLanguage": [ 6.3, 3, 8.4
+     ]
+    },
+    "d: inline | en | 40 ms 4x": {
+     "median": 209.3,
+     "overControlSameLanguage": [ 21.05, 13.7, 28.25
+     ]
+    },
+    "control | es | loopback 1x": {
+     "median": 17,
+     "overControlSameLanguage": [ 0, -2.6, 2.35
+     ]
+    },
+    "study: typed catalog | es | 40 ms 4x": {
+     "median": 254.9,
+     "overControlSameLanguage": [ 63.9, 55, 69.85
+     ]
+    },
+    "b: index, early import | es | loopback 1x": {
+     "median": 24,
+     "overControlSameLanguage": [ 7, 3.6, 10.9
+     ]
+    },
+    "control again | es | loopback 4x": {
+     "median": 49.5,
+     "overControlSameLanguage": [ 1.5, -4.7, 12.75
+     ]
+    },
+    "control | en | loopback 1x": {
+     "median": 16.6,
+     "overControlSameLanguage": [ 0, -1.35, 1.45
+     ]
+    },
+    "control | es | 40 ms 4x": {
+     "median": 191.1,
+     "overControlSameLanguage": [ 0, -4.55, 4.55
+     ]
+    },
+    "study: typed catalog | en | loopback 4x": {
+     "median": 101,
+     "overControlSameLanguage": [ 52.2, 43.7, 60.45
+     ]
+    },
+    "study: typed catalog | en | loopback 1x": {
+     "median": 28.5,
+     "overControlSameLanguage": [ 11.95, 9.7, 17.85
+     ]
+    },
+    "control again | es | 40 ms 1x": {
+     "median": 166.4,
+     "overControlSameLanguage": [ 1.75, -2.05, 3.6
+     ]
+    },
+    "d: inline | en | loopback 4x": {
+     "median": 65.6,
+     "overControlSameLanguage": [ 16.75, 13.15, 30.65
+     ]
+    },
+    "b: index, early import | en | loopback 4x": {
+     "median": 74.8,
+     "overControlSameLanguage": [ 25.9, 18.3, 34.4
+     ]
+    },
+    "control | es | 40 ms 1x": {
+     "median": 164.6,
+     "overControlSameLanguage": [ 0, -2.85, 2.85
+     ]
+    },
+    "d: inline | en | loopback 1x": {
+     "median": 25.1,
+     "overControlSameLanguage": [ 8.5, 3.9, 13.25
+     ]
+    },
+    "study: typed catalog | en | 40 ms 1x": {
+     "median": 197.9,
+     "overControlSameLanguage": [ 32.6, 28.9, 35.3
+     ]
+    },
+    "b: index, early import | es | 40 ms 1x": {
+     "median": 172.6,
+     "overControlSameLanguage": [ 8, 5.1, 12.55
+     ]
+    },
+    "study: typed catalog | es | loopback 4x": {
+     "median": 97.8,
+     "overControlSameLanguage": [ 49.85, 44.85, 62.3
+     ]
+    },
+    "control | en | 40 ms 1x": {
+     "median": 165.3,
+     "overControlSameLanguage": [ 0, -4, 3.75
+     ]
+    }
+   },
+   "rerender200": {
+    "study: typed catalog | es": {
+     "median": 0.065,
+     "over": [ 0.012, 0.007, 0.021
+     ]
+    },
+    "d: inline | es": {
+     "median": 0.053,
+     "over": [ 0, -0.006, 0.006
+     ]
+    },
+    "b: index, early import | en": {
+     "median": 0.055,
+     "over": [ 0.005, -0.002, 0.008
+     ]
+    },
+    "d: inline | en": {
+     "median": 0.0555,
+     "over": [ 0.005, -0.003, 0.01
+     ]
+    },
+    "control again | es": {
+     "median": 0.0515,
+     "over": [ -0.002, -0.007, 0.005
+     ]
+    },
+    "b: index, modulepreload | es": {
+     "median": 0.057,
+     "over": [ 0.004, 0, 0.008
+     ]
+    },
+    "control | es": {
+     "median": 0.053,
+     "over": [ 0, -0.005, 0.005
+     ]
+    },
+    "study: typed catalog | en": {
+     "median": 0.063,
+     "over": [ 0.013, 0.006, 0.017
+     ]
+    },
+    "control | en": {
+     "median": 0.05,
+     "over": [ 0, -0.006, 0.006
+     ]
+    },
+    "b: index, early import | es": {
+     "median": 0.058,
+     "over": [ 0.005, 0.001, 0.008
+     ]
+    }
+   },
+   "samples": {
+    "study: typed catalog | en | 40 ms 4x": [ 244.1, 249.4, 247.6, 273.4, 262.6, 248.8, 247.5, 255.9, 259.9, 253.6, 252, 264.7, 251.1, 257.1, 276, 266.2, 268.4, 268.5, 272.9, 258
+    ],
+    "b: index, modulepreload | es | 40 ms 1x": [ 169.8, 175.1, 173.1, 189.9, 176, 172.9, 176.8, 177.5, 173.6, 175.5, 178.7, 176.3, 173.8, 182.9, 176.1, 177.3, 178.5, 180.4, 181.7, 174.7
+    ],
+    "b: index, early import | es | loopback 4x": [ 61, 63.2, 63.7, 73.3, 79.4, 64.1, 66.4, 83.2, 65.4, 86.1, 61.1, 76, 100.7, 78.2, 74.3, 91.3, 65.1, 83.7, 69.9, 67.2
+    ],
+    "d: inline | en | 40 ms 1x": [ 160.5, 169.6, 173.1, 174.7, 169.6, 168.7, 166.2, 171.1, 170.4, 169, 168.2, 170.2, 169.8, 170.6, 175, 176.7, 194.1, 174.9, 177.3, 170.6
+    ],
+    "b: index, modulepreload | es | loopback 4x": [ 63.7, 80.2, 61.8, 76.9, 70.2, 64.1, 59.6, 65.2, 63.9, 72.2, 62, 65, 77.4, 80.1, 69.4, 76.1, 90.1, 120.7, 84, 82.9
+    ],
+    "control | en | 40 ms 4x": [ 184.5, 181.6, 191.7, 223.4, 189.6, 180, 180.8, 193.8, 189.7, 184.6, 186, 182.4, 186.6, 195, 187, 193, 186.9, 200.3, 193.5, 205.6
+    ],
+    "d: inline | es | 40 ms 4x": [ 204.1, 203.1, 216.4, 228.7, 205.9, 201.2, 205.1, 225.3, 212, 210.9, 213.5, 223.4, 209.3, 208, 212.1, 223.9, 219.8, 221.7, 229.2, 213.1
+    ],
+    "control | es | loopback 4x": [ 40.2, 40.7, 39.3, 59.7, 38.3, 47.9, 39.2, 39.9, 41.8, 43.2, 50.8, 50.7, 48.1, 45.5, 48.6, 60.3, 64.6, 55.5, 52.9, 50.7
+    ],
+    "study: typed catalog | es | loopback 1x": [ 26.9, 27, 34.2, 37.1, 26.3, 27.2, 25.6, 32.3, 28.3, 27, 26.1, 29.4, 29.2, 36.1, 31.3, 37.8, 30.4, 45.4, 49.9, 32.9
+    ],
+    "study: typed catalog | es | 40 ms 1x": [ 193.9, 199.4, 197.8, 204.2, 193.3, 191.3, 195, 194.9, 192.4, 192.3, 194.8, 193.6, 193.5, 195.1, 198.4, 202.6, 196.1, 192.6, 198.1, 201
+    ],
+    "b: index, early import | en | 40 ms 4x": [ 209.5, 204, 200.2, 212.3, 220.1, 204.1, 203.9, 210.8, 215.8, 207.4, 208.4, 216.2, 208.9, 222.7, 219, 222.4, 228.7, 215.6, 232, 214
+    ],
+    "b: index, modulepreload | es | 40 ms 4x": [ 216.6, 203.4, 208.2, 231.7, 204.7, 206.2, 203.5, 211.5, 209.7, 208.4, 208.2, 212, 219.3, 225.4, 211.4, 236, 226.6, 219.8, 226.8, 222.3
+    ],
+    "control again | es | loopback 1x": [ 16.2, 16.1, 15, 21, 17.5, 15, 14.6, 16.2, 27.8, 22.8, 16.2, 23.3, 16.3, 23, 29.9, 21, 29.2, 27.7, 31.5, 17.3
+    ],
+    "control | en | loopback 4x": [ 43.7, 43.8, 40.9, 65.3, 51.2, 40.7, 41.6, 41.5, 41.4, 41.2, 47.8, 49.9, 48.4, 56, 50.1, 60.2, 61.6, 49.9, 62.6, 49.3
+    ],
+    "b: index, early import | en | loopback 1x": [ 21, 21.8, 23.5, 34.9, 21.7, 19, 18.7, 21.9, 20.3, 19.9, 19.7, 20.7, 23.5, 35.6, 56.2, 42.3, 38.7, 30, 23.8, 26.1
+    ],
+    "d: inline | es | loopback 4x": [ 59.3, 78.7, 61, 86, 57.7, 60.5, 59.6, 62.1, 79.1, 70.7, 62.6, 60.9, 87.7, 80.5, 67, 80.6, 84.4, 75.7, 80.7, 69
+    ],
+    "d: inline | es | 40 ms 1x": [ 169.7, 174.2, 175.1, 169.6, 169.2, 165.6, 175.1, 169, 166.7, 167.9, 168.9, 170.8, 165.6, 181, 168.4, 172.2, 174.3, 176, 182, 171
+    ],
+    "b: index, modulepreload | es | loopback 1x": [ 19.6, 35.2, 20.8, 34.6, 19.4, 19.1, 19.5, 20.3, 20.7, 22.3, 21.4, 22.4, 23.3, 25.3, 34.9, 28, 37.4, 44.8, 28.6, 24
+    ],
+    "control again | es | 40 ms 4x": [ 181.5, 179.6, 186.2, 236.7, 178.2, 184.2, 179.3, 189.5, 186.8, 183.2, 190.8, 190.3, 185.4, 192.1, 195.6, 198.8, 203.5, 201.7, 196.3, 195.7
+    ],
+    "b: index, early import | es | 40 ms 4x": [ 207, 206.6, 203.3, 243.1, 205, 202.9, 225.6, 213, 214.5, 233.4, 208.7, 215.7, 208.1, 212.7, 224.3, 229.3, 219.8, 227.1, 222.2, 217.5
+    ],
+    "b: index, early import | en | 40 ms 1x": [ 176.9, 175, 181.3, 175, 169.7, 172.8, 175.6, 175, 171.5, 169.9, 173.3, 172.3, 169.5, 173.5, 174.6, 176.7, 174.3, 178.8, 187.7, 182.9
+    ],
+    "d: inline | es | loopback 1x": [ 20.8, 21.1, 21.6, 24, 20.5, 19.9, 19.9, 25, 23.5, 20.6, 19.6, 23.1, 21, 25.9, 30.8, 33.4, 25.8, 25.3, 27.9, 24.2
+    ],
+    "d: inline | en | 40 ms 4x": [ 203.3, 201.2, 204.4, 218, 210.7, 201, 199.6, 205.3, 206.7, 205.3, 208, 210.7, 206.2, 212.3, 213.9, 219.7, 224, 222.6, 223.4, 218.2
+    ],
+    "control | es | loopback 1x": [ 14.5, 15, 16.5, 20.3, 15.3, 15.6, 15.5, 16.9, 17.1, 16, 18.3, 17.3, 15.5, 20.5, 22.8, 22.7, 26.7, 28.5, 17.4, 16.5
+    ],
+    "study: typed catalog | es | 40 ms 4x": [ 244.9, 245, 246.2, 276.1, 247.9, 247.8, 248.5, 247.4, 261, 254.8, 247.5, 251.9, 256.6, 256.8, 263.5, 255.1, 259.3, 272.5, 281.3, 282.4
+    ],
+    "b: index, early import | es | loopback 1x": [ 21.1, 27.4, 19.7, 28.1, 24.2, 19, 19.7, 22.6, 22.9, 24, 19.9, 19.8, 21.6, 24, 24.3, 34.4, 28.6, 32.5, 32.7, 56.6
+    ],
+    "control again | es | loopback 4x": [ 40.2, 37.7, 43.9, 55.3, 44.5, 38, 53.4, 40.3, 50.2, 42.6, 46.5, 48.8, 61.8, 57.6, 56.6, 47.3, 78.7, 58, 58.9, 69.3
+    ],
+    "control | en | loopback 1x": [ 16.1, 15.3, 15.5, 24.1, 14.8, 15.5, 15.2, 16.6, 15.8, 15, 17.6, 24.2, 16.4, 17.2, 16.8, 16.5, 23.9, 26.8, 17.7, 18.5
+    ],
+    "control | es | 40 ms 4x": [ 178.7, 194, 189.9, 208.5, 174.9, 184.5, 180.1, 191.8, 190.2, 192.2, 184.4, 189, 189.1, 196.1, 202.7, 194.1, 190.3, 195.5, 197.1, 195.1
+    ],
+    "study: typed catalog | en | loopback 4x": [ 93.3, 84.9, 90.4, 109.7, 97, 87.6, 89, 103.1, 93.5, 88.6, 103.2, 103.2, 99, 112, 96.3, 108.4, 107.1, 103.1, 111.2, 107
+    ],
+    "study: typed catalog | en | loopback 1x": [ 25.2, 26.4, 27, 26.9, 29.7, 26.6, 25.6, 25.1, 27.9, 27.3, 26.9, 30.8, 33.2, 54.5, 35.7, 42.3, 36.4, 42.8, 40.5, 29.1
+    ],
+    "control again | es | 40 ms 1x": [ 163.2, 163.9, 163.3, 166.7, 166.1, 163.7, 167.3, 163.2, 166.7, 169.7, 159.3, 164.8, 162.9, 168.1, 170.4, 168.1, 170.6, 184.8, 170, 164.7
+    ],
+    "d: inline | en | loopback 4x": [ 60.6, 60.4, 64.2, 138, 65.7, 59.6, 60.5, 63.1, 64.5, 72.5, 60, 72.3, 62, 79.7, 88.1, 76.5, 79.4, 81.9, 89.9, 65.5
+    ],
+    "b: index, early import | en | loopback 4x": [ 61, 61.3, 76.8, 77.1, 61.1, 63.9, 72.6, 79.4, 76.6, 68.2, 87.9, 66.6, 70.9, 94.9, 65.9, 72.9, 85, 89.3, 81.5, 88.5
+    ],
+    "control | es | 40 ms 1x": [ 162.9, 161.2, 163.5, 179.2, 174.3, 165, 158.9, 166.8, 164.7, 164.5, 166.5, 163.3, 164.2, 163.1, 164.3, 168.5, 168.2, 168.6, 169.8, 164.6
+    ],
+    "d: inline | en | loopback 1x": [ 21.9, 20.4, 19.5, 29.6, 24.8, 19.4, 29.2, 23.6, 35.2, 20.1, 20, 29.2, 20.3, 21, 25.3, 45.6, 30.9, 36.7, 25.4, 44.8
+    ],
+    "study: typed catalog | en | 40 ms 1x": [ 205.8, 203.4, 203.3, 197.8, 195.6, 192.3, 201, 195.5, 199.2, 201.1, 192.1, 197.4, 197.6, 197.5, 199.8, 202.4, 192.1, 197.9, 198.1, 197.1
+    ],
+    "b: index, early import | es | 40 ms 1x": [ 178.9, 170.2, 179.7, 192.3, 171.4, 169.9, 169.4, 170.8, 172.6, 170.6, 175.7, 172.1, 172.6, 172.5, 172.7, 183.6, 182.7, 183.3, 173.4, 175
+    ],
+    "study: typed catalog | es | loopback 4x": [ 94.8, 94.9, 91.7, 110.4, 94.2, 90.3, 87.6, 107.6, 108, 91.8, 93.8, 96.3, 96.5, 151.7, 99.2, 113.9, 100.5, 108, 129.5, 104.8
+    ],
+    "control | en | 40 ms 1x": [ 164.5, 169.8, 169, 165, 163.7, 160.1, 164.8, 166.3, 163.5, 162.7, 166.3, 162.9, 165.5, 164.5, 168.9, 169.7, 169.5, 172.1, 175.6, 163.5
+    ]
+   }
+  },
+  "study": {
+   "rounds": 12,
+   "title": {
+    "d: inline | es | 40 ms 1x": {
+     "median": 172.6,
+     "overControlSameLanguage": [ 5.7, 3.3, 10.85
+     ]
+    },
+    "control | es | 40 ms 4x": {
+     "median": 195.5,
+     "overControlSameLanguage": [ 0, -5.35, 5.45
+     ]
+    },
+    "study: typed catalog | en | 40 ms 4x": {
+     "median": 262.6,
+     "overControlSameLanguage": [ 68.4, 63.95, 87.65
+     ]
+    },
+    "b: index, early import | es | 40 ms 1x": {
+     "median": 174.3,
+     "overControlSameLanguage": [ 7.4, 5.6, 12.15
+     ]
+    },
+    "study: typed catalog | es | loopback 1x": {
+     "median": 29.7,
+     "overControlSameLanguage": [ 11.3, 7.85, 16.2
+     ]
+    },
+    "b: index, early import | en | 40 ms 4x": {
+     "median": 214,
+     "overControlSameLanguage": [ 19.85, 15.65, 25.35
+     ]
+    },
+    "control again | es | 40 ms 1x": {
+     "median": 166.4,
+     "overControlSameLanguage": [ -0.55, -3.45, 3.75
+     ]
+    },
+    "control | es | loopback 1x": {
+     "median": 18.4,
+     "overControlSameLanguage": [ 0, -3.5, 3.55
+     ]
+    },
+    "control | es | loopback 4x": {
+     "median": 45,
+     "overControlSameLanguage": [ 0, -6.95, 7.3
+     ]
+    },
+    "d: inline | en | 40 ms 4x": {
+     "median": 212.3,
+     "overControlSameLanguage": [ 18.1, 13.7, 24.75
+     ]
+    },
+    "b: index, modulepreload | es | 40 ms 4x": {
+     "median": 212.9,
+     "overControlSameLanguage": [ 17.4, 13.5, 25.35
+     ]
+    },
+    "b: index, modulepreload | es | loopback 1x": {
+     "median": 21.8,
+     "overControlSameLanguage": [ 3.35, 0.75, 7.9
+     ]
+    },
+    "d: inline | es | 40 ms 4x": {
+     "median": 214.1,
+     "overControlSameLanguage": [ 18.55, 10.65, 26.4
+     ]
+    },
+    "b: index, early import | en | loopback 1x": {
+     "median": 21.5,
+     "overControlSameLanguage": [ 5.35, 3.15, 14.9
+     ]
+    },
+    "study: typed catalog | en | 40 ms 1x": {
+     "median": 202.4,
+     "overControlSameLanguage": [ 32.3, 28.95, 36.6
+     ]
+    },
+    "study: typed catalog | es | 40 ms 1x": {
+     "median": 201.4,
+     "overControlSameLanguage": [ 34.55, 32.1, 38.6
+     ]
+    },
+    "b: index, early import | es | 40 ms 4x": {
+     "median": 216,
+     "overControlSameLanguage": [ 20.5, 14.7, 27.2
+     ]
+    },
+    "d: inline | en | 40 ms 1x": {
+     "median": 177.1,
+     "overControlSameLanguage": [ 6.9, 3.3, 10
+     ]
+    },
+    "control | es | 40 ms 1x": {
+     "median": 166.9,
+     "overControlSameLanguage": [ 0, -3.75, 3.75
+     ]
+    },
+    "b: index, early import | en | loopback 4x": {
+     "median": 72.1,
+     "overControlSameLanguage": [ 24.6, 16.8, 33.9
+     ]
+    },
+    "b: index, modulepreload | es | loopback 4x": {
+     "median": 72.4,
+     "overControlSameLanguage": [ 27.4, 20.4, 32.2
+     ]
+    },
+    "d: inline | en | loopback 1x": {
+     "median": 23.4,
+     "overControlSameLanguage": [ 7.2, 5, 12.15
+     ]
+    },
+    "d: inline | en | loopback 4x": {
+     "median": 63.9,
+     "overControlSameLanguage": [ 16.35, 12.3, 21.15
+     ]
+    },
+    "control again | es | loopback 1x": {
+     "median": 16.9,
+     "overControlSameLanguage": [ -1.5, -4.65, 1.9
+     ]
+    },
+    "study: typed catalog | es | loopback 4x": {
+     "median": 96.9,
+     "overControlSameLanguage": [ 51.95, 44.65, 61.1
+     ]
+    },
+    "d: inline | es | loopback 4x": {
+     "median": 70.3,
+     "overControlSameLanguage": [ 25.25, 18.1, 31
+     ]
+    },
+    "control | en | 40 ms 4x": {
+     "median": 194.2,
+     "overControlSameLanguage": [ 0, -5.05, 5.3
+     ]
+    },
+    "control again | es | loopback 4x": {
+     "median": 48,
+     "overControlSameLanguage": [ 3.05, -5.1, 10.45
+     ]
+    },
+    "d: inline | es | loopback 1x": {
+     "median": 22.9,
+     "overControlSameLanguage": [ 4.5, 1.3, 10.65
+     ]
+    },
+    "study: typed catalog | es | 40 ms 4x": {
+     "median": 263.2,
+     "overControlSameLanguage": [ 67.7, 63.7, 77
+     ]
+    },
+    "b: index, early import | en | 40 ms 1x": {
+     "median": 177.1,
+     "overControlSameLanguage": [ 6.95, 4.25, 14.1
+     ]
+    },
+    "b: index, early import | es | loopback 4x": {
+     "median": 75.5,
+     "overControlSameLanguage": [ 30.45, 23.75, 37.3
+     ]
+    },
+    "control | en | 40 ms 1x": {
+     "median": 170.1,
+     "overControlSameLanguage": [ 0, -4, 4
+     ]
+    },
+    "b: index, early import | es | loopback 1x": {
+     "median": 22.4,
+     "overControlSameLanguage": [ 4.05, 1.55, 7.8
+     ]
+    },
+    "study: typed catalog | en | loopback 4x": {
+     "median": 98.5,
+     "overControlSameLanguage": [ 50.95, 42.8, 58.45
+     ]
+    },
+    "control | en | loopback 1x": {
+     "median": 16.2,
+     "overControlSameLanguage": [ 0, -1.9, 1.9
+     ]
+    },
+    "b: index, modulepreload | es | 40 ms 1x": {
+     "median": 174.8,
+     "overControlSameLanguage": [ 7.9, 6.2, 11.55
+     ]
+    },
+    "control again | es | 40 ms 4x": {
+     "median": 191.5,
+     "overControlSameLanguage": [ -4, -8.4, 1.95
+     ]
+    },
+    "control | en | loopback 4x": {
+     "median": 47.5,
+     "overControlSameLanguage": [ 0, -5.4, 4.85
+     ]
+    },
+    "study: typed catalog | en | loopback 1x": {
+     "median": 29.7,
+     "overControlSameLanguage": [ 13.5, 11.1, 15.25
+     ]
+    }
+   },
+   "rerender200": {
+    "b: index, modulepreload | es": {
+     "median": 0.074,
+     "over": [ 0.017, 0.011, 0.021
+     ]
+    },
+    "b: index, early import | en": {
+     "median": 0.0715,
+     "over": [ 0.014, 0.009, 0.018
+     ]
+    },
+    "d: inline | es": {
+     "median": 0.069,
+     "over": [ 0.012, 0.008, 0.017
+     ]
+    },
+    "control | en": {
+     "median": 0.057,
+     "over": [ 0, -0.004, 0.004
+     ]
+    },
+    "d: inline | en": {
+     "median": 0.0675,
+     "over": [ 0.01, 0.006, 0.015
+     ]
+    },
+    "study: typed catalog | es": {
+     "median": 0.0745,
+     "over": [ 0.017, 0.012, 0.022
+     ]
+    },
+    "control | es": {
+     "median": 0.057,
+     "over": [ 0, -0.004, 0.004
+     ]
+    },
+    "b: index, early import | es": {
+     "median": 0.074,
+     "over": [ 0.017, 0.012, 0.021
+     ]
+    },
+    "control again | es": {
+     "median": 0.0575,
+     "over": [ 0.001, -0.005, 0.004
+     ]
+    },
+    "study: typed catalog | en": {
+     "median": 0.0755,
+     "over": [ 0.019, 0.012, 0.022
+     ]
+    }
+   },
+   "samples": {
+    "d: inline | es | 40 ms 1x": [ 179.3, 171.5, 172.6, 177.8, 171.1, 172.6, 173.4, 168.1, 166.8, 170.6, 182.5, 176.5
+    ],
+    "control | es | 40 ms 4x": [ 200, 197, 194.6, 192, 198.7, 193.6, 190.1, 179.9, 185.6, 196.4, 199, 197.9
+    ],
+    "study: typed catalog | en | 40 ms 4x": [ 285.4, 262.3, 285.9, 279, 262.2, 258.5, 260.3, 269.6, 255, 262.8, 293.6, 251.8
+    ],
+    "b: index, early import | es | 40 ms 1x": [ 180.3, 172.2, 173.7, 177.2, 174.8, 173.6, 179, 172.5, 171.1, 173.8, 180.5, 174.8
+    ],
+    "study: typed catalog | es | loopback 1x": [ 32.3, 28.2, 29.8, 31.2, 26, 25.2, 47.7, 26.5, 26.8, 29.6, 34.9, 44.8
+    ],
+    "b: index, early import | en | 40 ms 4x": [ 212.8, 213.3, 211.6, 221, 210.1, 214.1, 213.9, 214.1, 211.5, 220, 217.6, 227.9
+    ],
+    "control again | es | 40 ms 1x": [ 168.1, 163.7, 171.4, 163.7, 165.5, 168.1, 166.8, 161.8, 162.9, 165.9, 169.9, 169
+    ],
+    "control | es | loopback 1x": [ 18.2, 16.6, 18.6, 19, 18.8, 17.4, 15.6, 15.3, 15.9, 22.8, 36.3, 25.5
+    ],
+    "control | es | loopback 4x": [ 43.1, 44.7, 63.9, 55.6, 41.2, 45.3, 40.8, 41.7, 41, 48.4, 54.2, 46.9
+    ],
+    "d: inline | en | 40 ms 4x": [ 214.7, 212.6, 211.7, 220.9, 206.5, 209.8, 209.4, 209.3, 213.6, 211.9, 227.2, 231.4
+    ],
+    "b: index, modulepreload | es | 40 ms 4x": [ 220, 213.2, 226, 212.4, 209.4, 207.8, 217.2, 219.8, 210.4, 207.4, 212.6, 217.8
+    ],
+    "b: index, modulepreload | es | loopback 1x": [ 23.1, 21.7, 21.1, 20.4, 21.8, 20.5, 21.6, 19.5, 28.6, 26.1, 30.6, 25.3
+    ],
+    "d: inline | es | 40 ms 4x": [ 211.9, 208.4, 219.5, 219.9, 207.5, 205.5, 218.9, 207.8, 226.2, 205, 216.2, 228.1
+    ],
+    "b: index, early import | en | loopback 1x": [ 21.4, 20.9, 39.9, 20.6, 20.1, 28.1, 21.7, 19.1, 20, 23.7, 34, 38.1
+    ],
+    "study: typed catalog | en | 40 ms 1x": [ 200.2, 202.8, 208.4, 200, 194.4, 203, 206.5, 202.1, 201, 201, 205.3, 208.2
+    ],
+    "study: typed catalog | es | 40 ms 1x": [ 201.4, 202.5, 203.4, 200.5, 198.1, 203.1, 202.6, 194.5, 203.8, 199.7, 199.4, 201.5
+    ],
+    "b: index, early import | es | 40 ms 4x": [ 212.2, 212.4, 211.2, 213.7, 209, 210.8, 219.7, 218.7, 220.3, 218.3, 226.7, 232.9
+    ],
+    "d: inline | en | 40 ms 1x": [ 175.3, 174.2, 173.8, 176.5, 177.6, 177.6, 175.9, 171.3, 178.8, 177.7, 179.8, 177.7
+    ],
+    "control | es | 40 ms 1x": [ 168, 166.8, 167, 167.8, 168.4, 163.7, 161.7, 161.6, 162.8, 166.4, 172.3, 168.3
+    ],
+    "b: index, early import | en | loopback 4x": [ 64.7, 68.5, 83.8, 66.1, 62.3, 61.4, 78.3, 75.5, 95.3, 91.9, 76.2, 68.7
+    ],
+    "b: index, modulepreload | es | loopback 4x": [ 68.3, 74.7, 76.6, 74.5, 61.9, 75.6, 71.9, 68.5, 71.2, 70.3, 86.5, 72.9
+    ],
+    "d: inline | en | loopback 1x": [ 24.4, 21.8, 21.7, 22.8, 27.7, 29, 22.6, 20.6, 22.8, 24, 34.3, 32
+    ],
+    "d: inline | en | loopback 4x": [ 62.8, 64.5, 62.1, 75.6, 64.4, 63.3, 63.1, 59.4, 62.7, 66.5, 87.2, 66.2
+    ],
+    "control again | es | loopback 1x": [ 15.1, 15, 16.9, 22.6, 16.9, 20.8, 16.2, 14.9, 15.6, 17.8, 21.4, 18.4
+    ],
+    "study: typed catalog | es | loopback 4x": [ 92.4, 96.8, 90.7, 103.5, 93.7, 91.8, 103.5, 91.9, 104.7, 97.1, 116.3, 108.9
+    ],
+    "d: inline | es | loopback 4x": [ 62.9, 69.4, 70.4, 75.1, 60.1, 66.1, 76, 70.9, 65, 74.5, 70.1, 86.4
+    ],
+    "control | en | 40 ms 4x": [ 189.8, 191, 190.6, 197.2, 195, 194.8, 193.5, 190.4, 192.6, 198.9, 206.5, 204.3
+    ],
+    "control again | es | loopback 4x": [ 41.8, 41.3, 58.1, 47.6, 41.6, 48.5, 44.4, 50, 43, 54.3, 56, 58.3
+    ],
+    "d: inline | es | loopback 1x": [ 19.7, 21.1, 30, 28.2, 25.3, 20.7, 20.9, 23.7, 22.1, 19.9, 28.7, 31.8
+    ],
+    "study: typed catalog | es | 40 ms 4x": [ 263.2, 259.3, 256.9, 274.6, 270.4, 275.2, 261, 262.2, 263.2, 264.8, 287.1, 257.7
+    ],
+    "b: index, early import | en | 40 ms 1x": [ 176.9, 177, 185.7, 178, 176.5, 174.6, 172.4, 175.9, 177.2, 186.4, 188.2, 182.5
+    ],
+    "b: index, early import | es | loopback 4x": [ 79, 82.9, 75, 74.2, 69.6, 81.9, 61.8, 66, 73.8, 75.9, 115.4, 79.5
+    ],
+    "control | en | 40 ms 1x": [ 174.2, 166.6, 171.4, 170.6, 175.7, 167, 167.6, 166.3, 168.4, 172.6, 169.7, 172.8
+    ],
+    "b: index, early import | es | loopback 1x": [ 25.7, 19.7, 26.5, 23.8, 22.4, 20.1, 25.6, 22.5, 22.2, 22.3, 33.7, 21.2
+    ],
+    "study: typed catalog | en | loopback 4x": [ 98.7, 91.7, 99.9, 107.3, 91.3, 87.7, 104, 91.6, 112.6, 92.5, 98.2, 116.9
+    ],
+    "control | en | loopback 1x": [ 17.2, 16.2, 16.7, 16.2, 19, 14.4, 15.2, 16.1, 15.4, 15.6, 25.5, 20.6
+    ],
+    "b: index, modulepreload | es | 40 ms 1x": [ 172.3, 174.9, 174.9, 174.7, 175.7, 173.8, 173.2, 174, 174.2, 175.3, 187.7, 177.8
+    ],
+    "control again | es | 40 ms 4x": [ 191.2, 185.2, 191.8, 197.4, 194.8, 191.2, 188.2, 192.6, 188.3, 187.6, 204.5, 196.3
+    ],
+    "control | en | loopback 4x": [ 45.4, 47.3, 47.7, 49.3, 42, 53.8, 46.7, 41.9, 39, 48.9, 58.9, 55
+    ],
+    "study: typed catalog | en | loopback 1x": [ 30.2, 29, 30.9, 28.3, 32.4, 26.2, 29.2, 31.5, 26.5, 28.1, 41.2, 30.8
+    ]
+   }
+  },
+  "realNumbersAsInTheControl": {
+   "rounds": 20,
+   "title": {
+    "control again | es | loopback 4x": {
+     "median": 51.3,
+     "overControlSameLanguage": [ 3.4, -4.1, 8.65
+     ]
+    },
+    "control | es | loopback 4x": {
+     "median": 47.9,
+     "overControlSameLanguage": [ 0, -5.05, 5.2
+     ]
+    },
+    "d: inline, numbers as in the control | es | 40 ms 4x": {
+     "median": 187.8,
+     "overControlSameLanguage": [ -7.9, -13.55, -0.3
+     ]
+    },
+    "b: index, early import, numbers as in the control | es | loopback 1x": {
+     "median": 19.8,
+     "overControlSameLanguage": [ 2.35, -0.85, 7.6
+     ]
+    },
+    "control again | es | 40 ms 4x": {
+     "median": 190.9,
+     "overControlSameLanguage": [ -4.7, -11.95, 4
+     ]
+    },
+    "d: inline | es | loopback 4x": {
+     "median": 70.7,
+     "overControlSameLanguage": [ 22.8, 15.65, 31.2
+     ]
+    },
+    "d: inline, numbers as in the control | es | 40 ms 1x": {
+     "median": 166.6,
+     "overControlSameLanguage": [ 2.4, -0.95, 4.25
+     ]
+    },
+    "b: index, early import, numbers as in the control | es | 40 ms 1x": {
+     "median": 169.1,
+     "overControlSameLanguage": [ 4.8, 2, 8.25
+     ]
+    },
+    "d: inline | es | loopback 1x": {
+     "median": 23.9,
+     "overControlSameLanguage": [ 6.5, 3.4, 14.3
+     ]
+    },
+    "control again | es | loopback 1x": {
+     "median": 18.9,
+     "overControlSameLanguage": [ 1.45, -2.1, 5.2
+     ]
+    },
+    "control | es | 40 ms 4x": {
+     "median": 195.7,
+     "overControlSameLanguage": [ 0, -8.15, 8.65
+     ]
+    },
+    "d: inline, numbers as in the control | es | loopback 1x": {
+     "median": 17.9,
+     "overControlSameLanguage": [ 0.55, -2.8, 2.8
+     ]
+    },
+    "control | es | 40 ms 1x": {
+     "median": 164.3,
+     "overControlSameLanguage": [ 0, -2.25, 2.25
+     ]
+    },
+    "d: inline, numbers as in the control | es | loopback 4x": {
+     "median": 49,
+     "overControlSameLanguage": [ 1.15, -3.35, 7.05
+     ]
+    },
+    "b: index, early import, numbers as in the control | es | 40 ms 4x": {
+     "median": 194.1,
+     "overControlSameLanguage": [ -1.55, -8.5, 7.55
+     ]
+    },
+    "control again | es | 40 ms 1x": {
+     "median": 164.3,
+     "overControlSameLanguage": [ 0, -2.4, 3.3
+     ]
+    },
+    "b: index, early import, numbers as in the control | es | loopback 4x": {
+     "median": 51.9,
+     "overControlSameLanguage": [ 4, -2.65, 11.1
+     ]
+    },
+    "control | es | loopback 1x": {
+     "median": 17.4,
+     "overControlSameLanguage": [ 0, -2.8, 2.7
+     ]
+    },
+    "d: inline | es | 40 ms 4x": {
+     "median": 213.9,
+     "overControlSameLanguage": [ 18.3, 12.85, 28.6
+     ]
+    },
+    "d: inline | es | 40 ms 1x": {
+     "median": 170.1,
+     "overControlSameLanguage": [ 5.8, 3.55, 8.45
+     ]
+    }
+   },
+   "rerender200": {
+    "d: inline | es": {
+     "median": 0.049,
+     "over": [ 0.001, -0.003, 0.005
+     ]
+    },
+    "b: index, early import, numbers as in the control | es": {
+     "median": 0.053,
+     "over": [ 0.005, -0.001, 0.007
+     ]
+    },
+    "control | es": {
+     "median": 0.0475,
+     "over": [ 0, -0.005, 0.005
+     ]
+    },
+    "d: inline, numbers as in the control | es": {
+     "median": 0.048,
+     "over": [ 0, -0.005, 0.005
+     ]
+    },
+    "control again | es": {
+     "median": 0.048,
+     "over": [ 0, -0.004, 0.005
+     ]
+    }
+   },
+   "samples": {
+    "control again | es | loopback 4x": [ 40.3, 42, 48, 64.2, 52.2, 59.4, 51.5, 51.1, 60.4, 59.3, 45.1, 49.7, 54.5, 53.9, 60.3, 52.6, 40.9, 42.7, 40, 39.4
+    ],
+    "control | es | loopback 4x": [ 43, 39.6, 47.2, 56.4, 48.6, 54.7, 59.8, 67.9, 49.8, 50.1, 45.7, 44.9, 59.6, 50.6, 42.9, 48.6, 38.8, 45.3, 39.4, 40.1
+    ],
+    "d: inline, numbers as in the control | es | 40 ms 4x": [ 184.4, 187.9, 186.5, 193.6, 192.9, 195.2, 198.6, 190.5, 186, 186, 184.4, 192.4, 185.4, 187.9, 203.7, 199.8, 184, 183.2, 185.2, 187.6
+    ],
+    "b: index, early import, numbers as in the control | es | loopback 1x": [ 14.9, 21.3, 16.4, 28.8, 38.2, 37.9, 43.4, 22.7, 18.3, 20.1, 19.4, 41.3, 26.9, 18.4, 21.3, 19.3, 16.4, 16.1, 14.2, 18.4
+    ],
+    "control again | es | 40 ms 4x": [ 185.6, 184, 188.2, 204.3, 201.8, 192, 191, 198.7, 197.4, 184.5, 184.4, 195, 207.2, 195.3, 200, 190.9, 185.7, 188.2, 176.7, 183.8
+    ],
+    "d: inline | es | loopback 4x": [ 60.4, 61.8, 72.4, 77.7, 85.6, 69, 120.8, 67.4, 79.9, 74.4, 64.6, 78.7, 76.5, 65.1, 86.2, 76.3, 62, 65.6, 58.1, 61.8
+    ],
+    "d: inline, numbers as in the control | es | 40 ms 1x": [ 166.7, 164.4, 162, 167.8, 167, 180.8, 166.6, 168.8, 165.3, 167.9, 172, 176.5, 167.2, 163.1, 178.9, 166.1, 162.1, 161.7, 159.2, 155.1
+    ],
+    "b: index, early import, numbers as in the control | es | 40 ms 1x": [ 167.5, 169.6, 164.9, 174.4, 166.1, 176.6, 173.5, 173.1, 166.9, 174.4, 170.8, 167.9, 166.2, 171.6, 171.2, 173.2, 168.5, 167.4, 165.1, 164.7
+    ],
+    "d: inline | es | loopback 1x": [ 20.3, 20.5, 23.2, 40.4, 23.7, 36.7, 30.9, 34.1, 27.2, 21, 46.9, 24.1, 33.4, 23.2, 32.5, 28.8, 20.7, 23, 19.9, 20.9
+    ],
+    "control again | es | loopback 1x": [ 17.2, 18.3, 19.4, 28.2, 29.7, 34.6, 21.8, 16.8, 24.4, 17.3, 16.9, 16.2, 21.5, 19.7, 23.4, 23.1, 15.1, 15.9, 14.4, 17
+    ],
+    "control | es | 40 ms 4x": [ 180.2, 196.8, 197.6, 201.8, 202.6, 200.6, 202.3, 194.5, 189, 183.5, 200.5, 199.8, 204.9, 199.8, 193.2, 193.3, 186.6, 188.3, 182.4, 176.8
+    ],
+    "d: inline, numbers as in the control | es | loopback 1x": [ 19.1, 25.5, 18.2, 23.5, 30.2, 21.4, 18.7, 18.5, 15.5, 17.7, 16.8, 21.2, 26.2, 15.8, 16.5, 16.3, 14.6, 16.4, 14.9, 15.5
+    ],
+    "control | es | 40 ms 1x": [ 164.1, 161.2, 163, 164.4, 163.1, 167, 165.8, 165, 166.7, 162.9, 169.4, 165.7, 162.9, 165.5, 169.5, 175.5, 164.1, 159.7, 157.5, 158.6
+    ],
+    "d: inline, numbers as in the control | es | loopback 4x": [ 46, 51, 50.1, 48.1, 61.2, 58.7, 78.6, 46.9, 59.1, 44.1, 44, 51, 57.4, 42.6, 48.4, 55.9, 43.1, 49.7, 39.7, 46.4
+    ],
+    "b: index, early import, numbers as in the control | es | 40 ms 4x": [ 188, 194, 189.7, 200.9, 204, 198.7, 199.9, 190.9, 204.9, 192.6, 186.3, 203.2, 205.4, 194.6, 194.2, 203.6, 189.8, 186, 187, 184.7
+    ],
+    "control again | es | 40 ms 1x": [ 167.3, 162.8, 166.8, 161.9, 179.9, 172.3, 167.6, 166.4, 165.2, 161.9, 164.2, 162.9, 163.3, 164.3, 167.6, 171.1, 163.2, 160.1, 155.2, 163
+    ],
+    "b: index, early import, numbers as in the control | es | loopback 4x": [ 55.9, 43.5, 46.6, 62.3, 53.6, 64.7, 58.6, 50.7, 61.7, 47, 53.1, 42.9, 57.3, 45.9, 56.9, 58.4, 45.5, 41.7, 42.5, 48.3
+    ],
+    "control | es | loopback 1x": [ 18.7, 16.5, 19.5, 21.3, 20.2, 31.7, 17.4, 22.4, 20.6, 16.9, 16.7, 17.4, 15.5, 14.5, 21.4, 19.2, 15.2, 15.6, 14.5, 16.3
+    ],
+    "d: inline | es | 40 ms 4x": [ 210, 212.1, 220.8, 216.7, 225.3, 220.2, 214.4, 220.5, 223.4, 213.5, 213.2, 220.9, 213.3, 206.2, 226.6, 224.6, 202.8, 207.5, 208.1, 202.2
+    ],
+    "d: inline | es | 40 ms 1x": [ 171.6, 165.8, 169, 174.2, 173.5, 191.4, 170.1, 169.5, 168.8, 166.8, 170.9, 174.2, 170, 170.3, 177.1, 179, 169.3, 164.2, 161.4, 164.7
+    ]
+   }
+  }
+ }
+}

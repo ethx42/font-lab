@@ -1,0 +1,2712 @@
+{
+  "lettering:breed-liquid.ts:09bbfa92": {
+    "id": "breeding.proposal.picked",
+    "decision": "change",
+    "en": "Picked in “Breeding”, without typing any numbers: {steps}.",
+    "es": "Elegida en «Criadero», sin escribir números: {steps}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.picked` with {steps}; render at display. {steps} was {path}: the steps (breeding.proposal.lineage.step) joined with arrows. persisted changed: the reason is saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:0c77aeec": {
+    "id": "breeding.level.medium.label",
+    "decision": "change",
+    "en": "Medium",
+    "es": "Medio",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-liquid.ts:17b11883": {
+    "id": "breeding.proposal.seedChanged",
+    "decision": "change",
+    "en": "Seed: was {from}, now {to}.",
+    "es": "Semilla: antes {from}, ahora {to}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.seedChanged` with {from, to}; render at display. {from} was {seed} and {to} was {seed2}. A seed is data: printed without grouping. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:20f5a27a": {
+    "id": "breeding.proposal.lineage.step",
+    "decision": "change",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
+  },
+  "lettering:breed-liquid.ts:31da9a2d": {
+    "id": "breeding.proposal.lineage.step",
+    "decision": "change",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
+  },
+  "lettering:breed-liquid.ts:3f7c6e4e": {
+    "id": "breeding.proposal.parametersChanged",
+    "decision": "change",
+    "en": "{hasChanges, select, yes {Parameters: {changes, list}.} other {The parameters do not change.}}",
+    "es": "{hasChanges, select, yes {Parámetros: {changes, list}.} other {Los parámetros no cambian.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.parametersChanged` with [{param, from, to}]; render at display. {changes} was {moved}: each one is the name of the parameter, looked up from its id, and its two values. {hasChanges} added: replaces the word glued for the empty case. Today the raw keys are printed. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:4c2166b4": {
+    "id": "breeding.proposal.parametersChanged",
+    "decision": "change",
+    "en": "{hasChanges, select, yes {Parameters: {changes, list}.} other {The parameters do not change.}}",
+    "es": "{hasChanges, select, yes {Parámetros: {changes, list}.} other {Los parámetros no cambian.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.parametersChanged` with [{param, from, to}]; render at display. {changes} was {moved}: each one is the name of the parameter, looked up from its id, and its two values. {hasChanges} added: replaces the word glued for the empty case. Today the raw keys are printed. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:63ffeb5a": {
+    "id": "breeding.proposal.parametersChanged.item",
+    "decision": "change",
+    "en": "{parameter}: {from} → {to}",
+    "es": "{parameter}: {from} → {to}",
+    "note": "One item of {changes} in breeding.proposal.parametersChanged, which goes into a saved proposal: the code of that message holds {param, from, to}; render at display. {parameter}: name of the parameter, looked up from its id (today {k}, the key, printed as it is); {from} and {to}: its two values, numbers of the locale or names of options. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-liquid.ts:6fd2f051": {
+    "id": "breeding.level.less.label",
+    "decision": "change",
+    "en": "Less",
+    "es": "Poco",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-liquid.ts:8e3be3b0": {
+    "id": "breeding.set.lessReadable.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# harder to read} other {# harder to read}}",
+    "es": "{count, plural, one {# que se lee peor} other {# que se leen peor}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
+  },
+  "lettering:breed-liquid.ts:bec120b1": {
+    "id": "breeding.proposal.unchanged.liquid",
+    "decision": "change",
+    "en": "The edition, finish, caption, text and artboard stay as they were.",
+    "es": "La edición, el acabado, el pie, el texto, el tamaño y el margen quedan como estaban.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.unchanged.liquid` with no data; render at display. Artboard = «Tamaño y margen» in Spanish. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:c0b2cee4": {
+    "id": "breeding.proposal.title",
+    "decision": "change",
+    "en": "Breeding: generation {generation}, variant {number}",
+    "es": "Criadero: generación {generation}, variante {number}",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.title` with {generation, number}; render at display. {number} was {0}: number of the variant, from 1. persisted changed: the title is saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-liquid.ts:c46dd034": {
+    "id": "breeding.set.lettersCovered.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# with covered letters} other {# with covered letters}}",
+    "es": "{count, plural, one {# con letras tapadas} other {# con letras tapadas}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx. Letters covered by their neighbors."
+  },
+  "lettering:breed-liquid.ts:e4f75d52": {
+    "id": "breeding.level.more.label",
+    "decision": "change",
+    "en": "More",
+    "es": "Mucho",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-liquid.ts:fdb653c6": {
+    "id": "breeding.proposal.lettersChanged",
+    "decision": "change",
+    "en": "Letters with another seed or form: {letters, list}.",
+    "es": "Letras con otra semilla o forma: {letters, list}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.lettersChanged` with {letters}; render at display. {letters}: positions in the word, from 1. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-organic.ts:050e0fad": {
+    "id": "lettering.organic.sigils.label",
+    "decision": "keep",
+    "en": "Sigils",
+    "es": "Sigilos",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Common noun, a number of signs; the starting point Sigilo is a proper name."
+  },
+  "lettering:breed-organic.ts:09bbfa92": {
+    "id": "breeding.proposal.picked",
+    "decision": "change",
+    "en": "Picked in “Breeding”, without typing any numbers: {steps}.",
+    "es": "Elegida en «Criadero», sin escribir números: {steps}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.picked` with {steps}; render at display. {steps} was {path}: the steps (breeding.proposal.lineage.step) joined with arrows. persisted changed: the reason is saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-organic.ts:0c77aeec": {
+    "id": "breeding.level.medium.label",
+    "decision": "change",
+    "en": "Medium",
+    "es": "Medio",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-organic.ts:15ef3720": {
+    "id": "lettering.organic.irregularity.label",
+    "decision": "change",
+    "en": "Irregularity",
+    "es": "Irregularidad",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:breed-organic.ts:17b11883": {
+    "id": "breeding.proposal.seedChanged",
+    "decision": "change",
+    "en": "Seed: was {from}, now {to}.",
+    "es": "Semilla: antes {from}, ahora {to}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.seedChanged` with {from, to}; render at display. {from} was {seed} and {to} was {seed2}. A seed is data: printed without grouping. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:1f5b1abe": {
+    "id": "breeding.proposal.lineage.step",
+    "decision": "change",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
+  },
+  "lettering:breed-organic.ts:1fd2830f": {
+    "id": "lettering.organic.hookCurl.label",
+    "decision": "change",
+    "en": "Hook curl",
+    "es": "Curva del gancho",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:breed-organic.ts:20f5a27a": {
+    "id": "breeding.proposal.lineage.step",
+    "decision": "change",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
+  },
+  "lettering:breed-organic.ts:2edc8e53": {
+    "id": "breeding.proposal.currentsChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Growth currents: {amount, number}.} other {Growth currents off.}}",
+    "es": "{on, select, yes {Corrientes del crecimiento: {amount, number}.} other {Corrientes del crecimiento apagadas.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.currentsChanged` with {on, amount}; render at display. {on} replaces {0}: no when the amount is 0. Currents that steer the growth; not electric. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:36ffabff": {
+    "id": "breeding.set.notDrawn.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# that couldn’t be drawn} other {# that couldn’t be drawn}}",
+    "es": "{count, plural, one {# que no se pudo dibujar} other {# que no se pudieron dibujar}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
+  },
+  "lettering:breed-organic.ts:3f7c6e4e": {
+    "id": "breeding.proposal.parametersChanged",
+    "decision": "change",
+    "en": "{hasChanges, select, yes {Parameters: {changes, list}.} other {The parameters do not change.}}",
+    "es": "{hasChanges, select, yes {Parámetros: {changes, list}.} other {Los parámetros no cambian.}}",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.parametersChanged` with [{param, from, to}]; render at display. {changes} was {moved}: each one is the name of the parameter, looked up from its id, and its two values. {hasChanges} added: replaces the word glued for the empty case. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:4b0eaf1e": {
+    "id": "lettering.organic.link.label",
+    "decision": "change",
+    "en": "Type of link",
+    "es": "Tipo de enlace",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It chooses a kind, from bridge to claw, not an amount."
+  },
+  "lettering:breed-organic.ts:5a224940": {
+    "id": "lettering.organic.drips.label",
+    "decision": "keep",
+    "en": "Drips",
+    "es": "Goteo",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Noun."
+  },
+  "lettering:breed-organic.ts:6fd2f051": {
+    "id": "breeding.level.less.label",
+    "decision": "change",
+    "en": "Less",
+    "es": "Poco",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-organic.ts:75359c57": {
+    "id": "lettering.organic.whipLength.label",
+    "decision": "change",
+    "en": "Whip length",
+    "es": "Largo de los látigos",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:breed-organic.ts:79f1a027": {
+    "id": "lettering.organic.growth.label",
+    "decision": "change",
+    "en": "Growth of the piece",
+    "es": "Crecimiento de la pieza",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. One letter has its own: Growth of this letter."
+  },
+  "lettering:breed-organic.ts:7b9606e0": {
+    "id": "breeding.proposal.currentsChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Growth currents: {amount, number}.} other {Growth currents off.}}",
+    "es": "{on, select, yes {Corrientes del crecimiento: {amount, number}.} other {Corrientes del crecimiento apagadas.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.currentsChanged` with {on, amount}; render at display. {on} replaces {0}: no when the amount is 0. Currents that steer the growth; not electric. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:814604af": {
+    "id": "breeding.set.tooMuchDetail.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# with too much detail to draw} other {# with too much detail to draw}}",
+    "es": "{count, plural, one {# con demasiado detalle para dibujarla} other {# con demasiado detalle para dibujarlas}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
+  },
+  "lettering:breed-organic.ts:8a04da65": {
+    "id": "breeding.set.lettersInBlot.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# with letters closed into a blot} other {# with letters closed into a blot}}",
+    "es": "{count, plural, one {# con letras cerradas en una mancha} other {# con letras cerradas en una mancha}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
+  },
+  "lettering:breed-organic.ts:8bbe4d6d": {
+    "id": "lettering.organic.swollenJoins.label",
+    "decision": "change",
+    "en": "Swollen joins",
+    "es": "Uniones hinchadas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:breed-organic.ts:94598c9b": {
+    "id": "lettering.organic.strokeThickness.label",
+    "decision": "change",
+    "en": "Stroke thickness",
+    "es": "Grosor del trazo",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Also the name of its lock in What stays fixed. Never Weight, which is an axis."
+  },
+  "lettering:breed-organic.ts:962fb991": {
+    "id": "breeding.proposal.mirrorChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Mirror: On.} other {Mirror: Off.}}",
+    "es": "{on, select, yes {Espejo: Sí.} other {Espejo: No.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.mirrorChanged` with {on}; render at display. {on} was {0}: yes or no, the names of the options of Mirror. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:96764a95": {
+    "id": "lettering.organic.webVariety.label",
+    "decision": "change",
+    "en": "Web variety",
+    "es": "Variedad de las telarañas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:breed-organic.ts:9c034704": {
+    "id": "lettering.organic.clearCounters.label",
+    "decision": "change",
+    "en": "Clear counters",
+    "es": "Despejar las contraformas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. A verb: what the parameter does to the counters."
+  },
+  "lettering:breed-organic.ts:ab8c1be0": {
+    "id": "breeding.proposal.currentsChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Growth currents: {amount, number}.} other {Growth currents off.}}",
+    "es": "{on, select, yes {Corrientes del crecimiento: {amount, number}.} other {Corrientes del crecimiento apagadas.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.currentsChanged` with {on, amount}; render at display. {on} replaces {0}: no when the amount is 0. Currents that steer the growth; not electric. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:b30fac68": {
+    "id": "lettering.organic.pairedBranches.label",
+    "decision": "change",
+    "en": "Paired branches",
+    "es": "Ramas en pareja",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Not Mirror, which reflects the whole growth."
+  },
+  "lettering:breed-organic.ts:be1e356d": {
+    "id": "breeding.set.lettersInOrnament.reason",
+    "decision": "change",
+    "en": "{count, plural, one {# with letters lost in the ornament} other {# with letters lost in the ornament}}",
+    "es": "{count, plural, one {# con letras perdidas en el adorno} other {# con letras perdidas en el adorno}}",
+    "note": "Item of {reasons} in breeding.set.short.message, beside breeding.set.nearlySame.reason. {count} (added) is the number of variants left out, today glued as “×n” in Criadero.tsx."
+  },
+  "lettering:breed-organic.ts:c0b2cee4": {
+    "id": "breeding.proposal.title",
+    "decision": "change",
+    "en": "Breeding: generation {generation}, variant {number}",
+    "es": "Criadero: generación {generation}, variante {number}",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.title` with {generation, number}; render at display. {number} was {0}: number of the variant, from 1. persisted changed: the title is saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-organic.ts:ce26b924": {
+    "id": "lettering.organic.webDensity.label",
+    "decision": "change",
+    "en": "Web density",
+    "es": "Densidad de la telaraña",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Spider webs."
+  },
+  "lettering:breed-organic.ts:d7f1becb": {
+    "id": "breeding.proposal.parametersChanged.item",
+    "decision": "change",
+    "en": "{parameter}: {from} → {to}",
+    "es": "{parameter}: {from} → {to}",
+    "note": "One item of {changes} in breeding.proposal.parametersChanged, which goes into a saved proposal: the code of that message holds {param, from, to}; render at display. {parameter}: name of the parameter, looked up from its id (today {KNOB_NAME}); {from} and {to}: its two values, numbers of the locale or names of options. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:df6018e7": {
+    "id": "breeding.proposal.unchanged.organic",
+    "decision": "change",
+    "en": "The text, the finish, the artboard and everything else about each letter stay as they were.",
+    "es": "El texto, el acabado, el tamaño, el margen y lo demás de cada letra quedan como estaban.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.unchanged.organic` with no data; render at display. Artboard = «Tamaño y margen» in Spanish. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:breed-organic.ts:e4f75d52": {
+    "id": "breeding.level.more.label",
+    "decision": "change",
+    "en": "More",
+    "es": "Mucho",
+    "note": "Option of Amount of change; also {level} in breeding.proposal.lineage.step."
+  },
+  "lettering:breed-organic.ts:e940fe9b": {
+    "id": "breeding.proposal.mirrorChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Mirror: On.} other {Mirror: Off.}}",
+    "es": "{on, select, yes {Espejo: Sí.} other {Espejo: No.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.mirrorChanged` with {on}; render at display. {on} was {0}: yes or no, the names of the options of Mirror. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:efc51eda": {
+    "id": "lettering.organic.tremor.label",
+    "decision": "change",
+    "en": "Natural tremor",
+    "es": "Temblor natural",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It sets the kind of tremor, not how much."
+  },
+  "lettering:breed-organic.ts:efe03304": {
+    "id": "breeding.proposal.mirrorChanged",
+    "decision": "change",
+    "en": "{on, select, yes {Mirror: On.} other {Mirror: Off.}}",
+    "es": "{on, select, yes {Espejo: Sí.} other {Espejo: No.}}",
+    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.mirrorChanged` with {on}; render at display. {on} was {0}: yes or no, the names of the options of Mirror. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed-organic.ts:f03a23ea": {
+    "id": "lettering.organic.reach.label",
+    "decision": "change",
+    "en": "Reach",
+    "es": "Distancia",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It does nothing while Clear counters is 0."
+  },
+  "lettering:breed-organic.ts:fdb653c6": {
+    "id": "breeding.proposal.lettersChanged",
+    "decision": "change",
+    "en": "Letters with another seed or form: {letters, list}.",
+    "es": "Letras con otra semilla o forma: {letters, list}.",
+    "note": "Goes into a saved proposal: save code `breeding.proposal.lettersChanged` with {letters}; render at display. {letters}: positions in the word, from 1. Agent-facing side: English only under the current rule."
+  },
+  "lettering:breed.ts:1ca72c58": {
+    "id": "breeding.proposal.currentsOnly",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Dead code: nothing outside the package builds this proposal; the ones in use are those of breed-liquid.ts and breed-organic.ts (breeding.proposal.*)."
+  },
+  "lettering:breed.ts:20f5a27a": {
+    "id": "breeding.proposal.currentsOnly",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Dead code: nothing outside the package builds this proposal; the ones in use are those of breed-liquid.ts and breed-organic.ts (breeding.proposal.*)."
+  },
+  "lettering:breed.ts:669dc22d": {
+    "id": "breeding.proposal.currentsOnly",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Dead code: nothing outside the package builds this proposal; the ones in use are those of breed-liquid.ts and breed-organic.ts (breeding.proposal.*)."
+  },
+  "lettering:breed.ts:c0b2cee4": {
+    "id": "breeding.proposal.currentsOnly",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Dead code: nothing outside the package builds this proposal; the ones in use are those of breed-liquid.ts and breed-organic.ts (breeding.proposal.*)."
+  },
+  "lettering:compose.ts:b52cc13b": {
+    "id": "lettering.tooComplex.growth.error",
+    "decision": "change",
+    "en": "The piece is too complex ({points, number} points; the maximum is {max, number}). Lower the growth or shorten the text.",
+    "es": "La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Baja el crecimiento o acorta el texto.",
+    "note": "{max} was {MAX_POINTS}. For organic letters and letters from a typeface. The agent also needs the keys: “Lower style.grow or style.web, or shorten the text.” The liquid case has its own id, because it has no growth to lower. Agent-facing side: English only under the current rule."
+  },
+  "lettering:finishes.ts:0243e611": {
+    "id": "lettering.finish.tones.label",
+    "decision": "keep",
+    "en": "Tones",
+    "es": "Tonos",
+    "note": "Options: 2 and 3."
+  },
+  "lettering:finishes.ts:13fc3ee6": {
+    "id": "lettering.finish.silver.label",
+    "decision": "keep",
+    "en": "Silver",
+    "es": "Plata",
+    "note": "Name of a finish. Descriptive label, translated; the id stays."
+  },
+  "lettering:finishes.ts:17b21b0b": {
+    "id": "lettering.finish.surroundings.windows.hint",
+    "decision": "change",
+    "en": "Dark studio with three tall lights: a black body with bands of light",
+    "es": "Estudio a oscuras con tres luces altas: cuerpo negro con franjas de luz",
+    "note": ""
+  },
+  "lettering:finishes.ts:1889ade9": {
+    "id": "lettering.finish.tones.hint",
+    "decision": "change",
+    "en": "Flat tones of the print: ink and background, or a gray in between as well",
+    "es": "Tonos planos de la impresión: tinta y fondo, o también un gris intermedio",
+    "note": ""
+  },
+  "lettering:finishes.ts:370f2219": {
+    "id": "lettering.finish.liquidChrome.label",
+    "decision": "keep",
+    "en": "Liquid chrome",
+    "es": "Cromo líquido",
+    "note": "Name of a finish. Descriptive label, translated; the id stays."
+  },
+  "lettering:finishes.ts:39643e38": {
+    "id": "lettering.finish.surroundings.horizon.label",
+    "decision": "keep",
+    "en": "Horizon",
+    "es": "Horizonte",
+    "note": "Option of Surroundings."
+  },
+  "lettering:finishes.ts:487486e7": {
+    "id": "lettering.finish.surroundings.hint",
+    "decision": "keep",
+    "en": "What the chrome reflects",
+    "es": "Lo que refleja el cromo",
+    "note": ""
+  },
+  "lettering:finishes.ts:4a3136e2": {
+    "id": "lettering.finish.engraved.label",
+    "decision": "keep",
+    "en": "Engraved",
+    "es": "Grabado",
+    "note": "Name of a finish. Descriptive label, translated; the id stays."
+  },
+  "lettering:finishes.ts:6df38508": {
+    "id": "lettering.finish.surroundings.studio.label",
+    "decision": "keep",
+    "en": "Studio",
+    "es": "Estudio",
+    "note": "Option of Surroundings: a photo studio."
+  },
+  "lettering:finishes.ts:7c8ca917": {
+    "id": "lettering.finish.surroundings.label",
+    "decision": "keep",
+    "en": "Surroundings",
+    "es": "Entorno",
+    "note": "What the chrome reflects; not a software environment."
+  },
+  "lettering:finishes.ts:8e0534ac": {
+    "id": "lettering.finish.surroundings.windows.label",
+    "decision": "keep",
+    "en": "Windows",
+    "es": "Ventanas",
+    "note": "Option of Surroundings: windows that let light in."
+  },
+  "lettering:finishes.ts:c5c55338": {
+    "id": "lettering.finish.flat.label",
+    "decision": "change",
+    "en": "Flat color",
+    "es": "Color plano",
+    "note": "Name of a finish. Descriptive label, translated; the id stays. “Mono” is dropped."
+  },
+  "lettering:finishes.ts:db8adba2": {
+    "id": "lettering.finish.surroundings.studio.hint",
+    "decision": "keep",
+    "en": "White background with dark walls: even black edges",
+    "es": "Fondo blanco con paredes oscuras: cantos negros parejos",
+    "note": ""
+  },
+  "lettering:finishes.ts:e3b97f01": {
+    "id": "lettering.finish.surroundings.horizon.hint",
+    "decision": "keep",
+    "en": "White sky and black ground: black pools under every curve",
+    "es": "Cielo blanco y suelo negro: charcos negros bajo cada curva",
+    "note": ""
+  },
+  "lettering:finishes.ts:ebc3b607": {
+    "id": "lettering.finish.chrome.label",
+    "decision": "keep",
+    "en": "Chrome",
+    "es": "Cromo",
+    "note": "Name of a finish. Descriptive label, translated; the id stays. The metal, not the browser."
+  },
+  "lettering:knobs.ts:c0bf2b05": {
+    "id": "lettering.knob.range.error",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Developer assertion while the module loads: a schema without a range never reaches a person or an agent. Stays in the code, in English."
+  },
+  "lettering:liquid/compose.ts:018eb8a9": {
+    "id": "lettering.tooComplex.liquid.error",
+    "decision": "change",
+    "en": "The piece is too complex ({points, number} points; the maximum is {max, number}). Shorten the text.",
+    "es": "La pieza es demasiado compleja ({points, number} nodos; el máximo es {max, number}). Acorta el texto.",
+    "note": "{max} was {MAX_LIQUID_POINTS}. The review merged it with the organic one, but liquid letters have no growth to lower. audience changed: the server also returns it to the tools. Agent-facing side: English only under the current rule.",
+    "audience": "both"
+  },
+  "lettering:liquid/library.ts:a67cf902": {
+    "id": "breeding.unavailable.fromLiquidPiece.error",
+    "decision": "change",
+    "en": "This typeface was made from a piece with liquid letters. Its variants are made in the piece: open it in “Lettering” and go to “Breeding”.",
+    "es": "Esta tipografía nació de una pieza con letras líquidas. Sus variantes se crían en la pieza: ábrela en «Lettering» y entra en «Criadero».",
+    "note": "Said where Breeding cannot open, and as {born} in Explore, before “To try another result, change the piece and convert it again.”"
+  },
+  "lettering:liquid/style.ts:04872acc": {
+    "id": "lettering.liquid.swashes.hint",
+    "decision": "change",
+    "en": "On the first letter and the last",
+    "es": "En la primera letra y en la última",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:0dd79352": {
+    "id": "lettering.preset.melted.label",
+    "decision": "keep",
+    "en": "Melted",
+    "es": "Fundida",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays."
+  },
+  "lettering:liquid/style.ts:0e0198e3": {
+    "id": "lettering.caption.default.line2",
+    "decision": "change",
+    "en": "SHAPES IN TENSION",
+    "es": "FORMAS EN TENSIÓN",
+    "note": "Default text of the caption, drawn in the piece and saved in it. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. After that it is the designer’s text: pieces already saved keep theirs. At most 48 characters. Agent-facing: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:16f9bcb8": {
+    "id": "lettering.preset.sway.label",
+    "decision": "keep",
+    "en": "Sway",
+    "es": "Vaivén",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays."
+  },
+  "lettering:liquid/style.ts:26521fa7": {
+    "id": "lettering.preset.spikes.label",
+    "decision": "keep",
+    "en": "Spikes",
+    "es": "Púas",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays. In English it shares its name with a skin of typefaces; they are never on the same screen."
+  },
+  "lettering:liquid/style.ts:2b3a4f83": {
+    "id": "lettering.liquid.difference.label",
+    "decision": "change",
+    "en": "Difference between letters",
+    "es": "Diferencia entre letras",
+    "note": "Long label for a slider: 26 characters in English, 23 in Spanish."
+  },
+  "lettering:liquid/style.ts:2d40c3ce": {
+    "id": "lettering.text.controlCharacters.error",
+    "decision": "change",
+    "en": "The text has invisible control characters. Type it again without them.",
+    "es": "El texto tiene caracteres de control invisibles. Escríbelo otra vez sin ellos.",
+    "note": "Same message for the text of the piece and for the lines of the caption. Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:348fbce7": {
+    "id": "lettering.liquid.slant.label",
+    "decision": "keep",
+    "en": "Slant",
+    "es": "Inclinación",
+    "note": ""
+  },
+  "lettering:liquid/style.ts:4943f899": {
+    "id": "lettering.liquid.fusion.label",
+    "decision": "change",
+    "en": "Letter fusion",
+    "es": "Fusión de las letras",
+    "note": "Not Finish fusion, which belongs to Liquid chrome."
+  },
+  "lettering:liquid/style.ts:49943fb7": {
+    "id": "lettering.caption.default.line1",
+    "decision": "change",
+    "en": "LETTERING · LIQUID LETTERS",
+    "es": "LETTERING · LETRAS LÍQUIDAS",
+    "note": "Default text of the caption, drawn in the piece and saved in it. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. After that it is the designer’s text: pieces already saved keep theirs. At most 48 characters. Agent-facing: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:5fe9221a": {
+    "id": "lettering.liquid.contrast.hint",
+    "decision": "change",
+    "en": "Low = even stroke; high = swollen bellies and thread-thin necks",
+    "es": "Bajo = trazo parejo; alto = vientres hinchados y cuellos de hilo",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:60ed4be3": {
+    "id": "lettering.preset.mercury.hint",
+    "decision": "change",
+    "en": "Swollen mass, small counters and short tips; the blackest",
+    "es": "Masa hinchada, contraformas pequeñas y puntas cortas; la más negra",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:72253038": {
+    "id": "lettering.preset.melted.hint",
+    "decision": "keep",
+    "en": "The letters melt into a single mass that leans backward",
+    "es": "Las letras se derriten en una sola masa, inclinada hacia atrás",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:7c7ab5d3": {
+    "id": "lettering.preset.mercury.label",
+    "decision": "keep",
+    "en": "Mercury",
+    "es": "Mercurio",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays. The metal."
+  },
+  "lettering:liquid/style.ts:7c90c017": {
+    "id": "lettering.liquid.width.label",
+    "decision": "change",
+    "en": "Width",
+    "es": "Ancho",
+    "note": "Of the letters, not of the piece in pixels."
+  },
+  "lettering:liquid/style.ts:88f454da": {
+    "id": "lettering.liquid.overlap.label",
+    "decision": "keep",
+    "en": "Overlap",
+    "es": "Solape",
+    "note": "Noun."
+  },
+  "lettering:liquid/style.ts:a84fd473": {
+    "id": "lettering.liquid.tips.hint",
+    "decision": "keep",
+    "en": "Length and sharpness of tips, spikes and flames",
+    "es": "Largo y filo de puntas, púas y llamas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:ac7046e1": {
+    "id": "lettering.liquid.tips.label",
+    "decision": "keep",
+    "en": "Tips",
+    "es": "Puntas",
+    "note": "Pointed ends; not advice."
+  },
+  "lettering:liquid/style.ts:bf58155b": {
+    "id": "lettering.liquid.difference.hint",
+    "decision": "change",
+    "en": "How much the letters differ in width, thickness, slant, height and counters, with contrast between neighbors. 1 = the reference difference; up to 2, exaggerated and harder to read.",
+    "es": "Cuánto difieren las letras en ancho, grosor, inclinación, altura y contraformas, con contraste entre vecinas. 1 = la diferencia de referencia; hasta 2, exagerada y más difícil de leer.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:c0a9298d": {
+    "id": "lettering.preset.balanced.hint",
+    "decision": "change",
+    "en": "How a new piece begins: clear differences between letters and easy to read",
+    "es": "Así empieza una pieza nueva: diferencias claras entre letras y buena lectura",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:c5c28270": {
+    "id": "lettering.liquid.overlap.hint",
+    "decision": "change",
+    "en": "How far letters slide over each other; when very high, the word is harder to read",
+    "es": "Cuánto se montan unas letras en otras; si es muy alto, cuesta más leer la palabra",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:d11bbe78": {
+    "id": "lettering.liquid.slant.hint",
+    "decision": "change",
+    "en": "How far the letters lean to the right; below 0, to the left",
+    "es": "Cuánto se inclinan las letras a la derecha; por debajo de 0, a la izquierda",
+    "note": "The review (L840) wanted “In degrees”, but the slider shows the tangent of the angle, from -0.2 to 0.5, so that would be false. If the plan shows degrees, use “In degrees” / «En grados». Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:d1358d79": {
+    "id": "lettering.liquid.swashes.label",
+    "decision": "change",
+    "en": "Swashes",
+    "es": "Florituras",
+    "note": ""
+  },
+  "lettering:liquid/style.ts:d39ccaf8": {
+    "id": "lettering.preset.spikes.hint",
+    "decision": "change",
+    "en": "Very wide and slanted, with long tips and swashes, and letters that barely touch",
+    "es": "Muy ancha y tumbada, con puntas y florituras largas y letras que apenas se tocan",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:d6c077d2": {
+    "id": "lettering.liquid.contrast.label",
+    "decision": "change",
+    "en": "Contrast",
+    "es": "Contraste",
+    "note": "Between thick and thin, as in a typeface."
+  },
+  "lettering:liquid/style.ts:d9fb9691": {
+    "id": "lettering.preset.thread.label",
+    "decision": "keep",
+    "en": "Thread",
+    "es": "Hilo",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays."
+  },
+  "lettering:liquid/style.ts:da1738d8": {
+    "id": "lettering.preset.balanced.label",
+    "decision": "keep",
+    "en": "Balanced",
+    "es": "Equilibrada",
+    "note": "Name of a preset of the liquid letters. Descriptive label, translated; the id stays."
+  },
+  "lettering:liquid/style.ts:df8fbcf1": {
+    "id": "lettering.preset.thread.hint",
+    "decision": "keep",
+    "en": "Thin, even stroke, slanted and loose; the lightest",
+    "es": "Trazo fino y parejo, tumbado y suelto; la más ligera",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:f0275ea0": {
+    "id": "lettering.liquid.fusion.hint",
+    "decision": "change",
+    "en": "How much neighboring letters melt together. Above 1 it also bridges the small gaps between them.",
+    "es": "Cuánto se derriten entre sí las letras vecinas. Por encima de 1 también salva las separaciones pequeñas entre ellas.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:f43ef954": {
+    "id": "lettering.liquid.width.hint",
+    "decision": "change",
+    "en": "Stretches the letters sideways; the stroke keeps its thickness",
+    "es": "Estira las letras a lo ancho; el trazo conserva su grosor",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:fce35eff": {
+    "id": "lettering.preset.sway.hint",
+    "decision": "change",
+    "en": "Upright, narrow letters, with the difference between them near its maximum: heavy and thin, slanted and straight. The hardest to read.",
+    "es": "Letras de pie y estrechas, con la diferencia entre ellas casi al máximo: pesadas y finas, tumbadas y rectas. La que más cuesta leer.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:liquid/style.ts:fec14c0d": {
+    "id": "lettering.caption.default.leadIn",
+    "decision": "change",
+    "en": "No.",
+    "es": "N.º",
+    "note": "Default text of the caption, drawn in the piece and saved in it. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. After that it is the designer’s text: pieces already saved keep theirs. At most 48 characters. Agent-facing: English only under the current rule. Abbreviation of “number”, not the word “no”."
+  },
+  "lettering:osario/draw.ts:2406e554": {
+    "id": "engine.draw.undressed.outline.reason",
+    "decision": "change",
+    "en": "Its outline is too long to trace.",
+    "es": "Su contorno es demasiado largo para trazarlo.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:osario/draw.ts:269c67f3": {
+    "id": "engine.draw.undressed.skeleton.reason",
+    "decision": "change",
+    "en": "Its skeleton is too long to be drawn as bone.",
+    "es": "Su esqueleto es demasiado largo para dibujarlo en hueso.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:osario/draw.ts:a4f22d95": {
+    "id": "engine.draw.undressed.size.reason",
+    "decision": "change",
+    "en": "It is too large to be drawn as bone.",
+    "es": "Es demasiado grande para dibujarla en hueso.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:osario/library.ts:05c9cfce": {
+    "id": "starts.osario.brief.constraints",
+    "decision": "change",
+    "en": "It reads at headline sizes; the horns reach into the next letter on purpose.",
+    "es": "Se lee a tamaño de titular; los cuernos invaden a la letra vecina a propósito.",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:osario/library.ts:0c3db808": {
+    "id": "starts.osario.brief.purpose",
+    "decision": "change",
+    "en": "Ornamental display: letters as columns of pierced bone, with curved horns and long needles.",
+    "es": "Display ornamental: letras como columnas de hueso calado, con cuernos curvos y agujas largas.",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:osario/library.ts:166ea1d3": {
+    "id": "breeding.unavailable.osario.error",
+    "decision": "change",
+    "en": "“Breeding” can’t use Osario yet: use the variants in “Explore”.",
+    "es": "«Criadero» no puede usar Osario todavía: usa las variantes de «Explorar».",
+    "note": "Osario is a proper name, not translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:osario/library.ts:5807dd60": {
+    "id": "starts.brief.useCase.logo",
+    "decision": "keep",
+    "en": "logo",
+    "es": "logo",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:osario/library.ts:59b18907": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:osario/library.ts:719d3ae5": {
+    "id": "starts.brief.keyword.bony",
+    "decision": "change",
+    "en": "bony",
+    "es": "ósea",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:osario/library.ts:7cd0b2ed": {
+    "id": "starts.brief.keyword.thorny",
+    "decision": "change",
+    "en": "thorny",
+    "es": "espinosa",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:osario/library.ts:8d4e4ef3": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:osario/library.ts:b6d4f63b": {
+    "id": "starts.brief.useCase.poster",
+    "decision": "keep",
+    "en": "poster",
+    "es": "poster",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:osario/library.ts:f9612761": {
+    "id": "starts.brief.keyword.blackMetal",
+    "decision": "keep",
+    "en": "black metal",
+    "es": "black metal",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:pdf.ts:595ef1a9": {
+    "id": "lettering.export.pdf.producer",
+    "decision": "keep",
+    "en": "Font Lab lettering",
+    "es": "Font Lab lettering",
+    "note": "Producer field of the PDF: the name of the program, not translated. Exported files are in English."
+  },
+  "lettering:sanitize.ts:1963ebc6": {
+    "id": "lettering.unsafeSvg.namespace.detail",
+    "decision": "change",
+    "en": "Its namespace is not the SVG one.",
+    "es": "Su espacio de nombres no es el de SVG.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:1bd0e83a": {
+    "id": "lettering.unsafeSvg.attribute.detail",
+    "decision": "change",
+    "en": "The attribute “{key}” is not allowed on “{name}”.",
+    "es": "El atributo «{key}» no está permitido en «{name}».",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:38a2d040": {
+    "id": "lettering.unsafeSvg.root.detail",
+    "decision": "change",
+    "en": "It must start with the “svg” element.",
+    "es": "Tiene que empezar por el elemento «svg».",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Written without angle brackets, which a message reads as a tag. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:4dd5bb5b": {
+    "id": "lettering.unsafeSvg.element.detail",
+    "decision": "change",
+    "en": "The element “{name}” is not allowed.",
+    "es": "El elemento «{name}» no está permitido.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:985333d8": {
+    "id": "lettering.unsafeSvg.externalReference.detail",
+    "decision": "change",
+    "en": "It has a reference to something outside the file.",
+    "es": "Tiene una referencia a algo de fuera del archivo.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:98810dc4": {
+    "id": "lettering.unsafeSvg.markup.detail",
+    "decision": "change",
+    "en": "It has a doctype, an entity, a CDATA section or a processing instruction.",
+    "es": "Tiene un doctype, una entidad, una sección CDATA o una instrucción de proceso.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:ac9bf73d": {
+    "id": "lettering.unsafeSvg.image.detail",
+    "decision": "change",
+    "en": "It has an image that is not an embedded PNG.",
+    "es": "Tiene una imagen que no es un PNG incrustado.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:c161215e": {
+    "id": "lettering.unsafeSvg.unbalancedTags.detail",
+    "decision": "change",
+    "en": "Its tags are not balanced: one is left open or closed twice.",
+    "es": "Sus etiquetas no cuadran: alguna quedó sin cerrar o se cierra dos veces.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:dfaf5dd2": {
+    "id": "lettering.unsafeSvg.textOutsideRoot.detail",
+    "decision": "change",
+    "en": "It has text outside the root element.",
+    "es": "Tiene texto fuera del elemento raíz.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:e10df313": {
+    "id": "lettering.unsafeSvg.error",
+    "decision": "change",
+    "en": "The SVG is not safe and was not used.",
+    "es": "El SVG no es seguro y no se usó.",
+    "note": "{why} leaves the sentence and goes in the detail. The review has two wordings (L841, L844): this one is true wherever the check runs, since nothing is saved at that point in either case. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:e7083054": {
+    "id": "lettering.unsafeSvg.value.detail",
+    "decision": "change",
+    "en": "The value of “{key}” is not allowed.",
+    "es": "El valor de «{key}» no está permitido.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:f810827c": {
+    "id": "lettering.unsafeSvg.externalUrl.detail",
+    "decision": "change",
+    "en": "It has a url() that points outside the file.",
+    "es": "Tiene un url() que apunta fuera del archivo.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:sanitize.ts:fda69bed": {
+    "id": "lettering.unsafeSvg.malformedAttributes.detail",
+    "decision": "change",
+    "en": "The attributes of “{name}” are malformed.",
+    "es": "Los atributos de «{name}» están mal escritos.",
+    "note": "Technical detail of lettering.unsafeSvg.error ({why}), for agents and developers; a person reads only the sentence above it. Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:050e0fad": {
+    "id": "lettering.organic.sigils.label",
+    "decision": "keep",
+    "en": "Sigils",
+    "es": "Sigilos",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Common noun, a number of signs; the starting point Sigilo is a proper name."
+  },
+  "lettering:schema.ts:0b95a218": {
+    "id": "lettering.organic.swollenJoins.hint",
+    "decision": "change",
+    "en": "How much the stroke thickens at its knots and joins",
+    "es": "Cuánto se engrosa el trazo en los nudos y las uniones",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:12397ad5": {
+    "id": "lettering.finish.shadowMass.label",
+    "decision": "change",
+    "en": "Shadow mass",
+    "es": "Sombras macizas",
+    "note": ""
+  },
+  "lettering:schema.ts:15ef3720": {
+    "id": "lettering.organic.irregularity.label",
+    "decision": "change",
+    "en": "Irregularity",
+    "es": "Irregularidad",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:schema.ts:1763e592": {
+    "id": "lettering.color.format.error",
+    "decision": "change",
+    "en": "Write the color like this: #ff8800.",
+    "es": "Escribe el color así: #ff8800.",
+    "note": "The contract for agents says it as a rule: “color must be #rrggbb”. Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:1fd2830f": {
+    "id": "lettering.organic.hookCurl.label",
+    "decision": "change",
+    "en": "Hook curl",
+    "es": "Curva del gancho",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:schema.ts:2d40c3ce": {
+    "id": "lettering.text.controlCharacters.error",
+    "decision": "change",
+    "en": "The text has invisible control characters. Type it again without them.",
+    "es": "El texto tiene caracteres de control invisibles. Escríbelo otra vez sin ellos.",
+    "note": "Same message for the text of the piece and for the lines of the caption. Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:34a03c1f": {
+    "id": "lettering.text.tooLong.error",
+    "decision": "change",
+    "en": "The text can have at most {max, number} characters.",
+    "es": "El texto admite {max, number} caracteres como máximo.",
+    "note": "{max} was {text}: the limit, 40 today. Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:42d76560": {
+    "id": "lettering.organic.sigils.hint",
+    "decision": "change",
+    "en": "Loose runes around the piece",
+    "es": "Runas sueltas alrededor de la pieza",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:443cab93": {
+    "id": "lettering.organic.reach.hint",
+    "decision": "change",
+    "en": "How far beyond each counter “Clear counters” pushes, as a fraction of its radius",
+    "es": "Hasta dónde empuja «Despejar las contraformas» fuera de cada una, como fracción de su radio",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:4943f899": {
+    "id": "lettering.finish.fusion.label",
+    "decision": "change",
+    "en": "Finish fusion",
+    "es": "Fusión del acabado",
+    "note": "Not Letter fusion, which belongs to the liquid letters."
+  },
+  "lettering:schema.ts:4b0eaf1e": {
+    "id": "lettering.organic.link.label",
+    "decision": "change",
+    "en": "Type of link",
+    "es": "Tipo de enlace",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It chooses a kind, from bridge to claw, not an amount."
+  },
+  "lettering:schema.ts:4d78a26d": {
+    "id": "lettering.organic.drips.hint",
+    "decision": "change",
+    "en": "Drops and stalactites hanging from the low curves",
+    "es": "Gotas y estalactitas que cuelgan de las curvas bajas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:5a224940": {
+    "id": "lettering.organic.drips.label",
+    "decision": "keep",
+    "en": "Drips",
+    "es": "Goteo",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Noun."
+  },
+  "lettering:schema.ts:5acf9f46": {
+    "id": "lettering.organic.clearCounters.hint",
+    "decision": "change",
+    "en": "Pushes branches, hairs and webs out of the counters. 0 = off: they turn away or are cut.",
+    "es": "Empuja ramas, pelos y telas fuera de las contraformas. 0 = no empuja: giran o se cortan.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:68984d8e": {
+    "id": "lettering.organic.irregularity.hint",
+    "decision": "change",
+    "en": "How far angles, lengths and curves stray from order",
+    "es": "Cuánto se apartan de la regla los ángulos, los largos y las curvas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:68d5f86d": {
+    "id": "lettering.organic.link.hint",
+    "decision": "change",
+    "en": "Low: narrow bridges between letters. High: tips that cross and hook.",
+    "es": "Bajo: puentes estrechos entre letras. Alto: puntas que se cruzan y se enganchan.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:6de30b1a": {
+    "id": "lettering.organic.webVariety.hint",
+    "decision": "change",
+    "en": "0 = the same web everywhere; higher = each its own, older and more torn",
+    "es": "0 = todas iguales; más = cada una distinta, más vieja y más rota",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:72b4c7a4": {
+    "id": "lettering.text.empty.error",
+    "decision": "change",
+    "en": "The text is empty. Write at least one letter.",
+    "es": "El texto está vacío. Escribe al menos una letra.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:75359c57": {
+    "id": "lettering.organic.whipLength.label",
+    "decision": "change",
+    "en": "Whip length",
+    "es": "Largo de los látigos",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:schema.ts:79f1a027": {
+    "id": "lettering.organic.growth.label",
+    "decision": "change",
+    "en": "Growth of the piece",
+    "es": "Crecimiento de la pieza",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. One letter has its own: Growth of this letter."
+  },
+  "lettering:schema.ts:82644436": {
+    "id": "lettering.finish.inflation.label",
+    "decision": "keep",
+    "en": "Inflation",
+    "es": "Inflado",
+    "note": "How puffed up the letters are; not economic."
+  },
+  "lettering:schema.ts:8772d695": {
+    "id": "lettering.organic.hookCurl.hint",
+    "decision": "change",
+    "en": "How much whips and claws curl at the end",
+    "es": "Cuánto se curvan al final los látigos y las garras",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:8bbe4d6d": {
+    "id": "lettering.organic.swollenJoins.label",
+    "decision": "change",
+    "en": "Swollen joins",
+    "es": "Uniones hinchadas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:schema.ts:93fa12e4": {
+    "id": "lettering.organic.whipLength.hint",
+    "decision": "change",
+    "en": "How long the whips are at the free ends of the strokes",
+    "es": "Lo largos que son los látigos en los extremos libres de los trazos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:94598c9b": {
+    "id": "lettering.organic.strokeThickness.label",
+    "decision": "change",
+    "en": "Stroke thickness",
+    "es": "Grosor del trazo",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Also the name of its lock in What stays fixed. Never Weight, which is an axis."
+  },
+  "lettering:schema.ts:96764a95": {
+    "id": "lettering.organic.webVariety.label",
+    "decision": "change",
+    "en": "Web variety",
+    "es": "Variedad de las telarañas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding."
+  },
+  "lettering:schema.ts:9bf028d5": {
+    "id": "lettering.organic.growth.hint",
+    "decision": "keep",
+    "en": "How much each letter sprouts: branches, thorns, membranes",
+    "es": "Cuánto brota cada letra: ramas, espinas, membranas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:9c034704": {
+    "id": "lettering.organic.clearCounters.label",
+    "decision": "change",
+    "en": "Clear counters",
+    "es": "Despejar las contraformas",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. A verb: what the parameter does to the counters."
+  },
+  "lettering:schema.ts:a92ddfc1": {
+    "id": "lettering.finish.fusion.hint",
+    "decision": "change",
+    "en": "How much the letters melt into each other: 0 = they only overlap; 1 = a single mass",
+    "es": "Cuánto se funden las letras entre sí: 0 = solo se solapan; 1 = una sola masa",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:b30fac68": {
+    "id": "lettering.organic.pairedBranches.label",
+    "decision": "change",
+    "en": "Paired branches",
+    "es": "Ramas en pareja",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Not Mirror, which reflects the whole growth."
+  },
+  "lettering:schema.ts:b3675354": {
+    "id": "lettering.name.format.error",
+    "decision": "change",
+    "en": "Use only lowercase letters, digits, hyphens and underscores, without accents or spaces: 64 at most, and the first one a letter or a digit.",
+    "es": "Usa solo minúsculas, cifras, guiones y guiones bajos, sin acentos ni espacios: 64 como máximo, y el primero, una letra o una cifra.",
+    "note": "Names of pieces and ids of projects. It also says how it must start, which today’s text leaves out. Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:b4736ce4": {
+    "id": "lettering.finish.inflation.hint",
+    "decision": "keep",
+    "en": "Volume: from a plate with a thin edge to a balloon",
+    "es": "Volumen: de placa con canto fino a globo",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:b91032bf": {
+    "id": "lettering.organic.webDensity.hint",
+    "decision": "change",
+    "en": "Nests in the counters and threads between tips",
+    "es": "Nidos en las contraformas e hilos entre puntas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:beb7de03": {
+    "id": "lettering.finish.shadowMass.hint",
+    "decision": "change",
+    "en": "Solid black on the bulges, the joins and the shaded side, with thin reflections inside. 0 = clean outline.",
+    "es": "Negro macizo en vientres, uniones y el lado en sombra, con reflejos finos por dentro. 0 = contorno limpio.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:ce26b924": {
+    "id": "lettering.organic.webDensity.label",
+    "decision": "change",
+    "en": "Web density",
+    "es": "Densidad de la telaraña",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Spider webs."
+  },
+  "lettering:schema.ts:d7b22cd5": {
+    "id": "lettering.organic.pairedBranches.hint",
+    "decision": "change",
+    "en": "Mirrors the branches. Above 0.66 the sigils form an emblem.",
+    "es": "Refleja las ramas. Por encima de 0,66 los sigilos forman un emblema.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:d9e0f669": {
+    "id": "lettering.finish.wornEdges.label",
+    "decision": "change",
+    "en": "Worn edges",
+    "es": "Bordes gastados",
+    "note": ""
+  },
+  "lettering:schema.ts:dabc6d16": {
+    "id": "lettering.organic.tremor.hint",
+    "decision": "change",
+    "en": "0 = regular waves; 1 = irregular",
+    "es": "0 = ondas regulares; 1 = irregulares",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:ea0f66ba": {
+    "id": "lettering.finish.wornEdges.hint",
+    "decision": "change",
+    "en": "Frays the edges of the tones, like a tired photocopy. 0 = clean edges.",
+    "es": "Desgasta los bordes de los tonos, como una fotocopia cansada. 0 = bordes limpios.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:eb1a1e23": {
+    "id": "lettering.finish.lightDrift.hint",
+    "decision": "change",
+    "en": "The light turns and changes little by little along the word. 0 = the same reflection on every letter.",
+    "es": "La luz gira y cambia poco a poco a lo largo de la palabra. 0 = el mismo reflejo en todas las letras.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:schema.ts:efc51eda": {
+    "id": "lettering.organic.tremor.label",
+    "decision": "change",
+    "en": "Natural tremor",
+    "es": "Temblor natural",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It sets the kind of tremor, not how much."
+  },
+  "lettering:schema.ts:f007316c": {
+    "id": "lettering.finish.lightDrift.label",
+    "decision": "change",
+    "en": "Light drift",
+    "es": "Giro de la luz",
+    "note": "Not Amount of change, which belongs to Breeding."
+  },
+  "lettering:schema.ts:f03a23ea": {
+    "id": "lettering.organic.reach.label",
+    "decision": "change",
+    "en": "Reach",
+    "es": "Distancia",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. It does nothing while Clear counters is 0."
+  },
+  "lettering:schema.ts:f0764bd4": {
+    "id": "lettering.organic.strokeThickness.hint",
+    "decision": "change",
+    "en": "Thickness of the main stroke, as a fraction of the em",
+    "es": "Grosor del trazo principal, como fracción del em",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:1e1553af": {
+    "id": "parameters.skin.irregularity.label",
+    "decision": "change",
+    "en": "Irregularity",
+    "es": "Irregularidad",
+    "note": "Same label in every skin that has it; accessible name: Irregularity of the skin / Irregularidad de la piel. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:2905360a": {
+    "id": "parameters.skin.slices.irregularity.hint",
+    "decision": "change",
+    "en": "0 = fixed rule; 1 = each letter with its own heights and offset",
+    "es": "0 = regla fija; 1 = cada letra con sus alturas y su desplazamiento",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:6eb2c101": {
+    "id": "parameters.skin.slices.gap.hint",
+    "decision": "change",
+    "en": "White space that each cut leaves",
+    "es": "Blanco que deja cada corte",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:77cd51ee": {
+    "id": "parameters.skin.slices.offset.hint",
+    "decision": "change",
+    "en": "How far every other slice shifts",
+    "es": "Cuánto se desplaza una rebanada de cada dos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:795debcb": {
+    "id": "parameters.skin.slices.angle.hint",
+    "decision": "change",
+    "en": "In degrees; 0 = horizontal",
+    "es": "En grados; 0 = horizontales",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:800f3965": {
+    "id": "parameters.skin.slices.italic.caution",
+    "decision": "change",
+    "en": "In an italic the cuts run almost along the stroke: they chop up the letter and leave splinters in “g”.",
+    "es": "En una cursiva los cortes caen casi a lo largo del trazo: trocean la letra y dejan astillas en la «g».",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:8c0d86ae": {
+    "id": "parameters.skin.slices.offset.label",
+    "decision": "change",
+    "en": "Offset",
+    "es": "Desplazamiento",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:957acbfa": {
+    "id": "parameters.skin.slices.gap.label",
+    "decision": "change",
+    "en": "Gap",
+    "es": "Separación",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:9a2ef9eb": {
+    "id": "parameters.skin.slices.label",
+    "decision": "change",
+    "en": "Slices",
+    "es": "Tajos",
+    "note": "Name of a skin. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:9a2ef9eb~1": {
+    "id": "parameters.skin.slices.number.label",
+    "decision": "change",
+    "en": "Number of cuts",
+    "es": "Número de tajos",
+    "note": "It sets the number of cuts that cross the letter. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:ca61525c": {
+    "id": "parameters.skin.slices.number.hint",
+    "decision": "change",
+    "en": "How many cuts cross the height of the letter",
+    "es": "Cuántos cortes cruzan la altura de la letra",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:cd7e87a3": {
+    "id": "parameters.skin.slices.angle.label",
+    "decision": "change",
+    "en": "Cut angle",
+    "es": "Ángulo de los tajos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:f39cae53": {
+    "id": "parameters.skin.slices.description",
+    "decision": "change",
+    "en": "Cut into diagonal slices at the same heights across the alphabet; every other slice shifts. One font per master.",
+    "es": "Cortada con tajos diagonales a las mismas alturas en todo el alfabeto; una rebanada de cada dos se desplaza. Una fuente por máster.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/cortes.ts:ff88fb19": {
+    "id": "engine.draw.undressed.height.reason",
+    "decision": "change",
+    "en": "It is too short to be sliced.",
+    "es": "Es demasiado baja para cortarla en rebanadas.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Short in height. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:1f6817b1": {
+    "id": "parameters.skin.echo.label",
+    "decision": "keep",
+    "en": "Echo",
+    "es": "Eco",
+    "note": "Name of a skin. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:276c2004": {
+    "id": "parameters.skin.echo.evenness.hint",
+    "decision": "keep",
+    "en": "1 = all alike; lower = each ring thinner",
+    "es": "1 = todos iguales; menos = cada anillo más fino",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:27b1da9d": {
+    "id": "parameters.skin.echo.evenness.label",
+    "decision": "change",
+    "en": "Ring evenness",
+    "es": "Igualdad de los anillos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:82caae2d": {
+    "id": "parameters.skin.echo.spacing.label",
+    "decision": "change",
+    "en": "Ring spacing",
+    "es": "Espacio entre anillos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:8e61926a": {
+    "id": "parameters.skin.echo.description",
+    "decision": "change",
+    "en": "The letter resonates: rings repeat it outward, each one thinner, and it can carry an engraved line inside. One font per master.",
+    "es": "La letra resuena: anillos que la repiten hacia fuera, cada vez más finos, y puede llevar una línea grabada por dentro. Una fuente por máster.",
+    "note": "“Can carry”: the line inside (Inline) is 0 until it is raised. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:9a3b1dd7": {
+    "id": "parameters.skin.echo.inline.hint",
+    "decision": "change",
+    "en": "White line inside the stem, as a share of its thickness",
+    "es": "Línea blanca dentro del asta, en proporción a su grosor",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:af723e8c": {
+    "id": "parameters.skin.echo.inline.label",
+    "decision": "keep",
+    "en": "Inline",
+    "es": "Surco",
+    "note": "Trade word for a face with a white line inside the stem; not CSS. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:b6ad4ed6": {
+    "id": "parameters.skin.echo.spacing.hint",
+    "decision": "keep",
+    "en": "White space between one ring and the next",
+    "es": "Blanco entre un anillo y el siguiente",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:ea9b534e": {
+    "id": "parameters.skin.echo.thickness.label",
+    "decision": "change",
+    "en": "Ring thickness",
+    "es": "Grosor del anillo",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:ed8f8107": {
+    "id": "parameters.skin.echo.rings.label",
+    "decision": "keep",
+    "en": "Rings",
+    "es": "Anillos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:f368b150": {
+    "id": "parameters.skin.echo.rings.hint",
+    "decision": "keep",
+    "en": "How many times the outline is repeated",
+    "es": "Cuántas veces se repite el contorno",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/eco.ts:f7442fe8": {
+    "id": "parameters.skin.echo.thickness.hint",
+    "decision": "change",
+    "en": "Of the first ring, the one nearest the letter",
+    "es": "Del primer anillo, el más cercano a la letra",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/edge.ts:2406e554": {
+    "id": "engine.draw.undressed.outline.reason",
+    "decision": "change",
+    "en": "Its outline is too long to trace.",
+    "es": "Su contorno es demasiado largo para trazarlo.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/edge.ts:2406e554~1": {
+    "id": "engine.draw.undressed.outline.reason",
+    "decision": "change",
+    "en": "Its outline is too long to trace.",
+    "es": "Su contorno es demasiado largo para trazarlo.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/edge.ts:5637531a": {
+    "id": "engine.draw.undressed.crossings.reason",
+    "decision": "change",
+    "en": "It has more than {max, number} crossings.",
+    "es": "Tiene más de {max, number} cruces.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. {max} was {crossings}. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/edge.ts:5d33e0bc": {
+    "id": "engine.draw.undressed.segments.reason",
+    "decision": "change",
+    "en": "{count, plural, other {It has more than # contour segments.}}",
+    "es": "{count, plural, other {Tiene más de # tramos de contorno.}}",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. {count} was {edges}: a limit in the thousands. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/edge.ts:eb71bb48": {
+    "id": "engine.draw.undressed.noEdge.reason",
+    "decision": "change",
+    "en": "Its drawing has no edge to trace.",
+    "es": "Su dibujo no tiene un borde que trazar.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:06a50d27": {
+    "id": "parameters.skin.spikes.ends.hint",
+    "decision": "change",
+    "en": "How far stroke ends are drawn to a point; 0 leaves them as they are",
+    "es": "Cuánto se afilan los extremos de los trazos; 0 los deja como están",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:1e1553af": {
+    "id": "parameters.skin.irregularity.label",
+    "decision": "change",
+    "en": "Irregularity",
+    "es": "Irregularidad",
+    "note": "Same label in every skin that has it; accessible name: Irregularity of the skin / Irregularidad de la piel. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:4494dc2a": {
+    "id": "parameters.skin.spikes.ends.label",
+    "decision": "change",
+    "en": "Sharpened ends",
+    "es": "Puntas afiladas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:4d4af23d": {
+    "id": "parameters.skin.spikes.curl.label",
+    "decision": "change",
+    "en": "Spike curl",
+    "es": "Curva de las púas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:5d33e0bc": {
+    "id": "engine.draw.undressed.segments.reason",
+    "decision": "change",
+    "en": "{count, plural, other {It has more than # contour segments.}}",
+    "es": "{count, plural, other {Tiene más de # tramos de contorno.}}",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. {count} was {edges}: a limit in the thousands. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:5f52d485": {
+    "id": "parameters.skin.spikes.label",
+    "decision": "keep",
+    "en": "Spikes",
+    "es": "Espinas",
+    "note": "Name of a skin. Descriptive label, translated; the id stays. Not the starting point Espina, which is a proper name. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:6af8c038": {
+    "id": "parameters.skin.spikes.density.label",
+    "decision": "change",
+    "en": "Spike density",
+    "es": "Densidad de las púas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:73933c9b": {
+    "id": "engine.draw.undressed.spikes.reason",
+    "decision": "change",
+    "en": "It has more than {max, number} spikes.",
+    "es": "Tiene más de {max, number} púas.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. {max} was {thorns}. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:778febc8": {
+    "id": "parameters.skin.spikes.description",
+    "decision": "change",
+    "en": "Bramble: rose thorns along the strokes, and sharpened ends. It allows a variable font.",
+    "es": "Zarza: púas de rosal a lo largo de los trazos y puntas afiladas. Permite una fuente variable.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:8805e195": {
+    "id": "parameters.skin.spikes.curl.hint",
+    "decision": "keep",
+    "en": "0 = straight spike; 1 = curved claw",
+    "es": "0 = púa recta; 1 = uña curvada",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:8c5b499e": {
+    "id": "parameters.skin.spikes.length.hint",
+    "decision": "change",
+    "en": "They never close a counter",
+    "es": "Nunca cierran una contraforma",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:bbf56e15": {
+    "id": "parameters.skin.spikes.length.label",
+    "decision": "change",
+    "en": "Spike length",
+    "es": "Largo de las púas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:e194078f": {
+    "id": "parameters.skin.spikes.irregularity.hint",
+    "decision": "keep",
+    "en": "0 = equal, evenly spaced spikes; 1 = wild bramble",
+    "es": "0 = púas iguales y a compás; 1 = zarza salvaje",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/espinas.ts:ebc67262": {
+    "id": "parameters.skin.spikes.density.hint",
+    "decision": "keep",
+    "en": "How many spikes each stroke has",
+    "es": "Cuántas púas por trazo",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:38b466b1": {
+    "id": "parameters.skin.facets.handCut.hint",
+    "decision": "change",
+    "en": "0 = exact template; 1 = cut by hand, each different",
+    "es": "0 = plantilla exacta; 1 = cortado a mano, cada uno distinto",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:429c17e5": {
+    "id": "parameters.skin.facets.handCut.label",
+    "decision": "change",
+    "en": "Hand-cut",
+    "es": "Corte a mano",
+    "note": "The review also proposed Irregularity (L840); names.json settles this one. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:6b94e222": {
+    "id": "parameters.skin.facets.label",
+    "decision": "keep",
+    "en": "Facets",
+    "es": "Facetas",
+    "note": "Name of a skin. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:8989daa3": {
+    "id": "parameters.skin.facets.description",
+    "decision": "change",
+    "en": "Carved with a knife: curves become straight cuts, and the ends can lose their corners. It allows a variable font.",
+    "es": "Tallada a cuchillo: las curvas son cortes rectos y las puntas pueden perder la esquina. Permite una fuente variable.",
+    "note": "“Can lose”: Bevel is 0 until it is raised. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:90bed20c": {
+    "id": "parameters.skin.facets.shape.label",
+    "decision": "change",
+    "en": "Facet shape",
+    "es": "Forma de las facetas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:959f3b5b": {
+    "id": "parameters.skin.facets.bevel.hint",
+    "decision": "keep",
+    "en": "How much corner the ends lose, as a share of the stem",
+    "es": "Cuánta esquina pierden las puntas, en proporción al asta",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:a77dd857": {
+    "id": "parameters.skin.facets.italic.caution",
+    "decision": "change",
+    "en": "In an italic, “a” and “g” come out stiff.",
+    "es": "En una cursiva, la «a» y la «g» quedan duras.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:e44431a5": {
+    "id": "parameters.skin.facets.shape.hint",
+    "decision": "change",
+    "en": "Low = one diamond cut; 0.75 = octagon; high = nearly square",
+    "es": "Bajo = un solo corte de diamante; 0,75 = octógono; alto = casi cuadrada",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/facetas.ts:f0a69abb": {
+    "id": "parameters.skin.facets.bevel.label",
+    "decision": "keep",
+    "en": "Bevel",
+    "es": "Bisel",
+    "note": "Noun. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:0b8c5811": {
+    "id": "parameters.skin.bone.caution",
+    "decision": "change",
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}",
+    "note": "Part of one message. {problem} added: flat (contrast is lost), heavy, or both. {masters} was {heavy}: names of the masters, data. {why} goes: the {reasons} of the review (L729) would splice sentences again, so each case is written whole with its words. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:1b3fbf02": {
+    "id": "parameters.skin.bone.hollowness.label",
+    "decision": "keep",
+    "en": "Hollowness",
+    "es": "Calado",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:1e1553af": {
+    "id": "parameters.skin.irregularity.label",
+    "decision": "change",
+    "en": "Irregularity",
+    "es": "Irregularidad",
+    "note": "Same label in every skin that has it; accessible name: Irregularity of the skin / Irregularidad de la piel. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:4343a1d1": {
+    "id": "parameters.skin.bone.barbs.hint",
+    "decision": "keep",
+    "en": "Fine spikes on needles and horns",
+    "es": "Púas finas sobre agujas y cuernos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:4d4af23d": {
+    "id": "parameters.skin.bone.hornCurve.label",
+    "decision": "change",
+    "en": "Horn curve",
+    "es": "Curva del cuerno",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:779ca9c9": {
+    "id": "parameters.skin.bone.horns.label",
+    "decision": "keep",
+    "en": "Horns",
+    "es": "Cuernos",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:80ffd8d3": {
+    "id": "parameters.skin.bone.caution",
+    "decision": "change",
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}",
+    "note": "Part of one message. {problem} added: flat (contrast is lost), heavy, or both. {masters} was {heavy}: names of the masters, data. {why} goes: the {reasons} of the review (L729) would splice sentences again, so each case is written whole with its words. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:8eb5eeb9": {
+    "id": "parameters.skin.bone.needles.label",
+    "decision": "keep",
+    "en": "Needles",
+    "es": "Agujas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:95cb0bfd": {
+    "id": "parameters.skin.bone.caution",
+    "decision": "change",
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}",
+    "note": "Part of one message. {problem} added: flat (contrast is lost), heavy, or both. {masters} was {heavy}: names of the masters, data. {why} goes: the {reasons} of the review (L729) would splice sentences again, so each case is written whole with its words. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:9ba45c86": {
+    "id": "parameters.skin.bone.label",
+    "decision": "keep",
+    "en": "Bone",
+    "es": "Hueso",
+    "note": "Name of a skin. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:a84ab8aa": {
+    "id": "parameters.skin.bone.description",
+    "decision": "change",
+    "en": "The pierced bone of Osario on the skeleton of your letters: beams with cells, horns and needles. Only for large sizes: in small text the openings clog up. One font per master.",
+    "es": "El hueso calado de Osario sobre el esqueleto de tus letras: vigas con celdas, cuernos y agujas. Solo para tamaños grandes: en texto pequeño el calado se empasta. Una fuente por máster.",
+    "note": "Osario is a proper name, not translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:abfdddd6": {
+    "id": "parameters.skin.bone.caution",
+    "decision": "change",
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}",
+    "note": "Part of one message. {problem} added: flat (contrast is lost), heavy, or both. {masters} was {heavy}: names of the masters, data. {why} goes: the {reasons} of the review (L729) would splice sentences again, so each case is written whole with its words. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:bba793af": {
+    "id": "parameters.skin.bone.caution",
+    "decision": "change",
+    "en": "{problem, select, flat {It does not suit these letters: it evens out thick and thin strokes.} heavy {In {masters, list} it nearly closes the counters of “a”, “e” and “g”.} other {It does not suit these letters: it evens out thick and thin strokes, and in {masters, list} it nearly closes the counters of “a”, “e” and “g”.}}",
+    "es": "{problem, select, flat {Con estas letras no queda bien: iguala los trazos gruesos y los finos.} heavy {En {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».} other {Con estas letras no queda bien: iguala los trazos gruesos y los finos, y en {masters, list} casi cierra las contraformas de la «a», la «e» y la «g».}}",
+    "note": "Part of one message. {problem} added: flat (contrast is lost), heavy, or both. {masters} was {heavy}: names of the masters, data. {why} goes: the {reasons} of the review (L729) would splice sentences again, so each case is written whole with its words. Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:c449f59d": {
+    "id": "parameters.skin.bone.hollowness.hint",
+    "decision": "keep",
+    "en": "How much the bone is hollowed out",
+    "es": "Cuánto se vacía el hueso por dentro",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:c9085a4d": {
+    "id": "parameters.skin.bone.barbs.label",
+    "decision": "keep",
+    "en": "Barbs",
+    "es": "Barbas",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:c9b45ac1": {
+    "id": "parameters.skin.bone.hornCurve.hint",
+    "decision": "keep",
+    "en": "0 = straight horns; 1 = curved",
+    "es": "0 = cuernos rectos; 1 = curvados",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:cab08fcd": {
+    "id": "parameters.skin.bone.horns.hint",
+    "decision": "keep",
+    "en": "How many grow from the sides, and how big",
+    "es": "Cuántos salen de los lados y cuánto crecen",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:d177da6d": {
+    "id": "parameters.skin.bone.needles.hint",
+    "decision": "keep",
+    "en": "How far the ends of the strokes are drawn out",
+    "es": "Cuánto se alargan las puntas del trazo",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/hueso.ts:d341eb15": {
+    "id": "parameters.skin.bone.irregularity.hint",
+    "decision": "keep",
+    "en": "0 = evenly spaced vertebrae; 1 = irregular",
+    "es": "0 = vértebras a compás; 1 = irregulares",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:skins/spine.ts:95553a0a": {
+    "id": "engine.draw.undressed.strokes.reason",
+    "decision": "change",
+    "en": "It has too many strokes to work out its skeleton.",
+    "es": "Tiene demasiados trazos para sacarle un esqueleto.",
+    "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
+  },
+  "lettering:species/breeding.ts:04af7d11": {
+    "id": "breeding.firstEdition.note",
+    "decision": "change",
+    "en": "This piece is from the first edition: here “Difference between letters” only changes heights, and the variants differ less. “Switch to the new edition”, in the piece parameters, brings today’s letters and differences. It changes how the piece looks, and you can undo it.",
+    "es": "Esta pieza es de la primera edición: aquí «Diferencia entre letras» solo cambia las alturas, y las variantes se diferencian menos. «Pasar a la edición nueva», en los parámetros de la pieza, trae las letras y las diferencias de hoy. Cambia el aspecto de la pieza, y se puede deshacer.",
+    "note": "The names in quotation marks are lettering.liquid.difference.label and lettering.edition.upgrade.label. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "hint",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:06a40e8b": {
+    "id": "lettering.layout.mirror.label",
+    "decision": "keep",
+    "en": "Mirror",
+    "es": "Espejo",
+    "note": "Name of its lock in What stays fixed; the same as the control in Layout."
+  },
+  "lettering:species/breeding.ts:752537ea": {
+    "id": "breeding.lock.strokeThickness.hint",
+    "decision": "change",
+    "en": "Keep the stroke thickness fixed",
+    "es": "Dejar fijo el grosor del trazo",
+    "note": ""
+  },
+  "lettering:species/breeding.ts:78714945": {
+    "id": "breeding.level.medium.organic.hint",
+    "decision": "change",
+    "en": "Relatives: parameters move as much as when you change them by hand, and one or two letters change; now and then, the word’s seed or the mirror.",
+    "es": "Parientes: los parámetros se mueven tanto como cuando los cambias a mano, y cambian una o dos letras; a veces, la semilla de la palabra o el espejo.",
+    "note": "For a piece with organic letters; a typeface has its own hint.",
+    "kind": "hint"
+  },
+  "lettering:species/breeding.ts:81a7c9c2": {
+    "id": "breeding.level.liquid.hint",
+    "decision": "change",
+    "en": "{newSeed, select, yes {Parameters ±{amount, number, percent} · {letters} letters on average · new seed {seed, number, percent}} other {Parameters ±{amount, number, percent} · {letters} letters on average}}",
+    "es": "{newSeed, select, yes {Parámetros ±{amount, number, percent} · {letters} letras de media · semilla nueva {seed, number, percent}} other {Parámetros ±{amount, number, percent} · {letters} letras de media}}",
+    "note": "Part of one message. For a piece with liquid letters. {amount} was {Math}; {letters} is an average and can have decimals; {seed} was the second {Math}: how often a variant gets a new seed; {newSeed} replaces {0}. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "hint",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:94598c9b": {
+    "id": "lettering.organic.strokeThickness.label",
+    "decision": "change",
+    "en": "Stroke thickness",
+    "es": "Grosor del trazo",
+    "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Also the name of its lock in What stays fixed. Never Weight, which is an axis."
+  },
+  "lettering:species/breeding.ts:988dd302": {
+    "id": "breeding.simpleHatching.note",
+    "decision": "change",
+    "en": "Variants are shown with simple hatching; when you apply one, the piece keeps its own striations.",
+    "es": "Las variantes se ven con el rayado simple; al aplicar una, la pieza conserva sus estrías.",
+    "note": "Only for pieces with the slower texture. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "hint",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:a5a0ee6f": {
+    "id": "breeding.unavailable.noLetters.error",
+    "decision": "change",
+    "en": "{species, select, organic {The organic letters include none of the characters in “{text}”, so there are no variants to make.} other {The liquid letters include none of the characters in “{text}”, so there are no variants to make.}}",
+    "es": "{species, select, organic {Las letras orgánicas no incluyen ninguna de «{text}», así que no hay variantes posibles.} other {Las letras líquidas no incluyen ninguna de «{text}», así que no hay variantes posibles.}}",
+    "note": "{species} added: organic or liquid, never shown. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "error",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:b48dab28": {
+    "id": "breeding.level.more.organic.hint",
+    "decision": "change",
+    "en": "New direction: parameters move far, three letters change on average, and the seed, the mirror or the growth currents change more often.",
+    "es": "Otra dirección: los parámetros se mueven mucho, cambian tres letras de media, y la semilla, el espejo o las corrientes del crecimiento cambian más a menudo.",
+    "note": "For a piece with organic letters; a typeface has its own hint.",
+    "kind": "hint"
+  },
+  "lettering:species/breeding.ts:c0964c16": {
+    "id": "breeding.level.liquid.hint",
+    "decision": "change",
+    "en": "{newSeed, select, yes {Parameters ±{amount, number, percent} · {letters} letters on average · new seed {seed, number, percent}} other {Parameters ±{amount, number, percent} · {letters} letters on average}}",
+    "es": "{newSeed, select, yes {Parámetros ±{amount, number, percent} · {letters} letras de media · semilla nueva {seed, number, percent}} other {Parámetros ±{amount, number, percent} · {letters} letras de media}}",
+    "note": "Part of one message. For a piece with liquid letters. {amount} was {Math}; {letters} is an average and can have decimals; {seed} was the second {Math}: how often a variant gets a new seed; {newSeed} replaces {0}. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "hint",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:cc06ab16": {
+    "id": "breeding.lock.pieceLetter.hint",
+    "decision": "change",
+    "en": "Keep letter {position} (“{char}”) fixed: its form passes unchanged to every variant, and with it the word’s seed.",
+    "es": "Dejar fija la letra {position} («{char}»): su forma pasa igual a todas las variantes, y con ella la semilla de la palabra.",
+    "note": "{position} was {0}, from 1; {char} was {ch}."
+  },
+  "lettering:species/breeding.ts:cc06ab16~1": {
+    "id": "breeding.lock.pieceLetter.hint",
+    "decision": "change",
+    "en": "Keep letter {position} (“{char}”) fixed: its form passes unchanged to every variant, and with it the word’s seed.",
+    "es": "Dejar fija la letra {position} («{char}»): su forma pasa igual a todas las variantes, y con ella la semilla de la palabra.",
+    "note": "{position} was {0}, from 1; {char} was {ch}."
+  },
+  "lettering:species/breeding.ts:de7aa339": {
+    "id": "breeding.unavailable.noLetters.error",
+    "decision": "change",
+    "en": "{species, select, organic {The organic letters include none of the characters in “{text}”, so there are no variants to make.} other {The liquid letters include none of the characters in “{text}”, so there are no variants to make.}}",
+    "es": "{species, select, organic {Las letras orgánicas no incluyen ninguna de «{text}», así que no hay variantes posibles.} other {Las letras líquidas no incluyen ninguna de «{text}», así que no hay variantes posibles.}}",
+    "note": "{species} added: organic or liquid, never shown. persisted changed: it is only shown on screen, nothing saves it. Agent-facing side: English only under the current rule.",
+    "kind": "error",
+    "persisted": false
+  },
+  "lettering:species/breeding.ts:e914b24c": {
+    "id": "breeding.lock.mirror.hint",
+    "decision": "change",
+    "en": "Keep the mirror fixed: no variant turns it on or off",
+    "es": "Dejar fijo el espejo: ninguna variante lo activa ni lo quita",
+    "note": ""
+  },
+  "lettering:species/breeding.ts:ed9ff0a4": {
+    "id": "breeding.level.less.organic.hint",
+    "decision": "change",
+    "en": "Refine: parameters move a little and about one letter changes; the word’s seed and the mirror stay.",
+    "es": "Refinar: los parámetros se mueven poco y cambia más o menos una letra; la semilla de la palabra y el espejo no cambian.",
+    "note": "For a piece with organic letters; a typeface has its own hint.",
+    "kind": "hint"
+  },
+  "lettering:species/fitness.ts:1a86afc7": {
+    "id": "lettering.fitness.legibility.ok",
+    "decision": "keep",
+    "en": "No two letters are close enough to be confused.",
+    "es": "Ningún par de letras se confunde.",
+    "note": ""
+  },
+  "lettering:species/fitness.ts:2bbf1b41": {
+    "id": "lettering.fitness.fileChecks.label",
+    "decision": "keep",
+    "en": "OTS and Font Bakery",
+    "es": "OTS y Font Bakery",
+    "note": "Names of two programs, not translated."
+  },
+  "lettering:species/fitness.ts:308e9ee5": {
+    "id": "lettering.fitness.masters.ok",
+    "decision": "change",
+    "en": "A single master: it will be a static font, without axes.",
+    "es": "Un solo máster: será una fuente estática, sin ejes.",
+    "note": ""
+  },
+  "lettering:species/fitness.ts:3e4a5f37": {
+    "id": "lettering.fitness.outline.label",
+    "decision": "keep",
+    "en": "Outline in a single color",
+    "es": "Contorno en un solo color",
+    "note": "Name of a check."
+  },
+  "lettering:species/fitness.ts:41847b13": {
+    "id": "lettering.fitness.coverage.basicMissing",
+    "decision": "change",
+    "en": "Basic characters are missing: {letters, list, quoted}",
+    "es": "Faltan caracteres básicos: {letters, list, quoted}",
+    "note": "{letters} was {basic}: single characters, printed as a list."
+  },
+  "lettering:species/fitness.ts:47c804c0": {
+    "id": "lettering.fitness.outline.closed.fix",
+    "decision": "change",
+    "en": "Lower “Contrast” or “Letter fusion”, or raise “Width”.",
+    "es": "Baja «Contraste» o «Fusión de las letras», o sube «Ancho».",
+    "note": "Names of the parameters of the liquid letters."
+  },
+  "lettering:species/fitness.ts:4e40bc25": {
+    "id": "lettering.fitness.outline.ok",
+    "decision": "change",
+    "en": "Every letter stands on its own and its counters stay open at {size} px.",
+    "es": "Cada letra se sostiene sola y sus contraformas siguen abiertas a {size} px.",
+    "note": "{size} was {TEXT_PX}."
+  },
+  "lettering:species/fitness.ts:593d695f": {
+    "id": "lettering.fitness.legibility.same",
+    "decision": "change",
+    "en": "A person reading could take them for the same letter: {pairs, list, quoted}",
+    "es": "Quien lee las tomaría por la misma letra: {pairs, list, quoted}",
+    "note": "{pairs} was {same}: pairs of letters such as a/o."
+  },
+  "lettering:species/fitness.ts:5d3aaf47": {
+    "id": "lettering.fitness.coverage.incomplete.fix",
+    "decision": "change",
+    "en": "They stay in “Letters to draw”, and you can’t export the typeface until they are all drawn.",
+    "es": "Quedan en «Letras por dibujar», y no podrás exportar la tipografía hasta que estén todos dibujados.",
+    "note": "About characters (masculine in Spanish)."
+  },
+  "lettering:species/fitness.ts:68069f41": {
+    "id": "lettering.fitness.legibility.label",
+    "decision": "keep",
+    "en": "Legibility",
+    "es": "Legibilidad",
+    "note": "Name of a check."
+  },
+  "lettering:species/fitness.ts:71f2a54a": {
+    "id": "lettering.fitness.coverage.incomplete",
+    "decision": "change",
+    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}}}",
+    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}}}",
+    "note": "Part of one message. {done} was {covered}; {letters} was {missing}, 40 at most; {hasMore} replaces {0}: yes when there are more than those; {total} as today. Latin Core is the name of a character set, not translated."
+  },
+  "lettering:species/fitness.ts:75b5d2d2": {
+    "id": "lettering.fitness.legibility.same.fix",
+    "decision": "change",
+    "en": "To tell them apart, lower “Contrast” or raise “Tips”.",
+    "es": "Para distinguirlas, baja «Contraste» o sube «Puntas».",
+    "note": "Names of the parameters of the liquid letters."
+  },
+  "lettering:species/fitness.ts:8dd7a633": {
+    "id": "lettering.fitness.outline.empty",
+    "decision": "change",
+    "en": "No ink on their own: {letters, list, quoted}",
+    "es": "Sin tinta por separado: {letters, list, quoted}",
+    "note": "Letters that disappear when they stand alone. {letters} was {empty}: single characters, printed as a list."
+  },
+  "lettering:species/fitness.ts:94ec2b29": {
+    "id": "lettering.fitness.coverage.label",
+    "decision": "keep",
+    "en": "Coverage",
+    "es": "Cobertura",
+    "note": "Name of a check: which characters there are."
+  },
+  "lettering:species/fitness.ts:9a15cc08": {
+    "id": "lettering.fitness.outline.thin",
+    "decision": "change",
+    "en": "A stroke so thin that it is lost at {size} px: {letters, list, quoted}. Fine for headlines.",
+    "es": "Un trazo tan fino que se pierde a {size} px: {letters, list, quoted}. Vale para titulares.",
+    "note": "{size} was {TEXT_PX}. {letters} was {thin}: single characters, printed as a list."
+  },
+  "lettering:species/fitness.ts:aa0db0bf": {
+    "id": "lettering.fitness.legibility.close",
+    "decision": "change",
+    "en": "They can be told apart, but look alike: {pairs, list, quoted}",
+    "es": "Se distinguen, pero se parecen: {pairs, list, quoted}",
+    "note": "{pairs} was {close}: pairs of letters such as a/o."
+  },
+  "lettering:species/fitness.ts:df316e17": {
+    "id": "lettering.fitness.coverage.incomplete",
+    "decision": "change",
+    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}}}",
+    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}}}",
+    "note": "Part of one message. {done} was {covered}; {letters} was {missing}, 40 at most; {hasMore} replaces {0}: yes when there are more than those; {total} as today. Latin Core is the name of a character set, not translated."
+  },
+  "lettering:species/fitness.ts:e494bb46": {
+    "id": "lettering.fitness.fileChecks.pending",
+    "decision": "change",
+    "en": "They run on the compiled font, in “Export”.",
+    "es": "Se comprueban con la fuente compilada, en «Exportar».",
+    "note": "They: OTS and Font Bakery."
+  },
+  "lettering:species/fitness.ts:e8b8a891": {
+    "id": "lettering.fitness.masters.label",
+    "decision": "change",
+    "en": "Compatible masters",
+    "es": "Másteres compatibles",
+    "note": "Name of a check."
+  },
+  "lettering:species/fitness.ts:eadafb22": {
+    "id": "lettering.fitness.coverage.basicMissing.fix",
+    "decision": "change",
+    "en": "Switch the piece to the new edition of its letters.",
+    "es": "Pasa la pieza a la edición nueva de sus letras.",
+    "note": "The button is lettering.edition.upgrade.label."
+  },
+  "lettering:species/fitness.ts:efad5704": {
+    "id": "lettering.fitness.outline.empty.fix",
+    "decision": "change",
+    "en": "Raise “Contrast”.",
+    "es": "Sube «Contraste».",
+    "note": "Name of lettering.liquid.contrast.label."
+  },
+  "lettering:species/fitness.ts:efb866f8": {
+    "id": "lettering.fitness.coverage.ok",
+    "decision": "keep",
+    "en": "Latin Core complete: {total} characters.",
+    "es": "Latin Core completo: {total} caracteres.",
+    "note": "{total} is always a large number, so it needs no plural. Latin Core is a name."
+  },
+  "lettering:species/fitness.ts:f37f1a11": {
+    "id": "lettering.fitness.outline.thin.fix",
+    "decision": "change",
+    "en": "For text, raise “Contrast”.",
+    "es": "Para texto, sube «Contraste».",
+    "note": "Name of lettering.liquid.contrast.label. In this parameter a low value is a thin, even stroke, and raising it adds ink."
+  },
+  "lettering:species/fitness.ts:f3eeff0e": {
+    "id": "lettering.fitness.outline.closed",
+    "decision": "change",
+    "en": "The counter closes up at {size} px: {letters, list, quoted}",
+    "es": "La contraforma se cierra a {size} px: {letters, list, quoted}",
+    "note": "{size} was {TEXT_PX}. {letters} was {blind}: single characters, printed as a list."
+  },
+  "lettering:species/forms.ts:077fe9c5": {
+    "id": "lettering.form.base.label",
+    "decision": "keep",
+    "en": "Base",
+    "es": "Base",
+    "note": "The normal glyph of the typeface, beside its alternates."
+  },
+  "lettering:species/forms.ts:38d84f44": {
+    "id": "lettering.form.sprout.label",
+    "decision": "keep",
+    "en": "Sprout {sprout}",
+    "es": "Brote {sprout}",
+    "note": "{sprout} was {0}: number from 1. For letters with a single skeleton."
+  },
+  "lettering:species/forms.ts:3dd1dd30": {
+    "id": "lettering.form.skeletonSprout.label",
+    "decision": "change",
+    "en": "{sprout, select, none {Skeleton {skeleton}} other {Skeleton {skeleton}, sprout {sprout}}}",
+    "es": "{sprout, select, none {Esqueleto {skeleton}} other {Esqueleto {skeleton}, brote {sprout}}}",
+    "note": "{skeleton} was {0} and {sprout} was {1}: numbers from 1. Sprout: one way of growing on that skeleton."
+  },
+  "lettering:species/forms.ts:c340b76a": {
+    "id": "lettering.form.current.label",
+    "decision": "change",
+    "en": "Current form",
+    "es": "Forma actual",
+    "note": "The one the letter has now, when it is none of the others in the strip."
+  },
+  "lettering:species/forms.ts:d46c21a0": {
+    "id": "lettering.form.number.label",
+    "decision": "keep",
+    "en": "Form {form}",
+    "es": "Forma {form}",
+    "note": "{form} was {0}: number from 1. Noun, a shape of the letter; not a form to fill in."
+  },
+  "lettering:species/index.ts:1b927842": {
+    "id": "lettering.edition.first.label",
+    "decision": "keep",
+    "en": "First edition",
+    "es": "Primera edición",
+    "note": "Of the drawing of the liquid letters."
+  },
+  "lettering:species/index.ts:1d784b43": {
+    "id": "lettering.organic.title",
+    "decision": "change",
+    "en": "{source, select, organic {Organic letters} other {Growth on the letters}}",
+    "es": "{source, select, organic {Letras orgánicas} other {Crecimiento sobre las letras}}",
+    "note": "Heading of a group of parameters. {source}: organic, or font when the letters come from a typeface, where “organic letters” would not be true; new: the code has to pass it.",
+    "kind": "heading"
+  },
+  "lettering:species/index.ts:4000ef56": {
+    "id": "lettering.letters.organic.label",
+    "decision": "change",
+    "en": "Organic",
+    "es": "Orgánicas",
+    "note": "Option of Letters. Descriptive label, translated; the id stays. Agrees with «letras»."
+  },
+  "lettering:species/index.ts:6393d6f6": {
+    "id": "lettering.liquid.title",
+    "decision": "change",
+    "en": "Liquid letters",
+    "es": "Letras líquidas",
+    "note": "Heading of a group of parameters.",
+    "kind": "heading"
+  },
+  "lettering:species/index.ts:6393d6f6~1": {
+    "id": "lettering.letters.liquid.label",
+    "decision": "change",
+    "en": "Liquid",
+    "es": "Líquidas",
+    "note": "Option of Letters. Descriptive label, translated; the id stays. Agrees with «letras». Also {species} in the brief of a typeface made from a piece."
+  },
+  "lettering:species/index.ts:65358f49": {
+    "id": "lettering.fitness.unavailable.organic.error",
+    "decision": "change",
+    "en": "Organic letters grow over the whole word, so they do not exist one by one. For a typeface of this kind, create a new one from Espina.",
+    "es": "Las letras orgánicas crecen sobre la palabra entera y no existen por separado. Para una tipografía de este tipo, crea una nueva a partir de Espina.",
+    "note": "Why the piece cannot become a typeface. Espina is a starting point, a proper name."
+  },
+  "lettering:species/index.ts:7f907ea1": {
+    "id": "lettering.edition.first.hint",
+    "decision": "change",
+    "en": "This piece keeps the letters it was made with. In this edition, “Difference between letters” only changes the heights.",
+    "es": "Esta pieza conserva las letras con las que se hizo. En esta edición, «Diferencia entre letras» solo cambia las alturas.",
+    "note": "The name in quotation marks is lettering.liquid.difference.label."
+  },
+  "lettering:species/index.ts:805d5e4d": {
+    "id": "lettering.fitness.unavailable.typeface.error",
+    "decision": "keep",
+    "en": "The letters of this piece already belong to a typeface.",
+    "es": "Las letras de esta pieza ya son de una tipografía.",
+    "note": "Why the piece cannot be converted."
+  },
+  "lettering:species/index.ts:9067ca31": {
+    "id": "lettering.edition.second.hint",
+    "decision": "change",
+    "en": "The same letters a–z, without ñ, accents, figures or punctuation. The new edition only adds those characters.",
+    "es": "Las mismas letras a–z, sin eñe, acentos, cifras ni puntuación. La edición nueva solo añade esos caracteres.",
+    "note": ""
+  },
+  "lettering:species/index.ts:b1a892ae": {
+    "id": "breeding.unavailable.typefaceLetters.error",
+    "decision": "change",
+    "en": "This piece takes its letters from a typeface that is already drawn. “Breeding” needs letters drawn here: under “Letters”, choose “Organic” or “Liquid”.",
+    "es": "Esta pieza toma sus letras de una tipografía ya dibujada. «Criadero» necesita letras que se dibujan aquí: en «Letras», elige «Orgánicas» o «Líquidas».",
+    "note": "The names in quotation marks are the control and its options."
+  },
+  "lettering:species/index.ts:e5a9d6d4": {
+    "id": "lettering.edition.second.label",
+    "decision": "keep",
+    "en": "Second edition",
+    "es": "Segunda edición",
+    "note": "Of the drawing of the liquid letters."
+  },
+  "lettering:species/index.ts:f00fca35": {
+    "id": "lettering.letters.typeface.label",
+    "decision": "change",
+    "en": "From a typeface",
+    "es": "De una tipografía",
+    "note": "Option of Letters. Descriptive label, translated; the id stays."
+  },
+  "lettering:species/project.ts:37531462": {
+    "id": "starts.fromPiece.brief.purpose",
+    "decision": "change",
+    "en": "Typeface made from the piece “{piece}” ({species}, seed {seed}).",
+    "es": "Tipografía nacida de la pieza «{piece}» ({species}, semilla {seed}).",
+    "note": "Written into the brief of the new project: save code `starts.fromPiece.brief.purpose` with {piece, species, seed}; render at display. For agents, in English. {piece} was {name}; {species} was {label}, from its id. No word of the sentence biases the variants, in either language. Agent-facing side: English only under the current rule."
+  },
+  "lettering:species/project.ts:59b18907": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:species/project.ts:8d4e4ef3": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:05747b5b": {
+    "id": "starts.espina.label",
+    "decision": "keep",
+    "en": "Espina",
+    "es": "Espina",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:094beb66": {
+    "id": "starts.didone.brief.purpose",
+    "decision": "change",
+    "en": "Covers and headlines",
+    "es": "Portadas y titulares",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:0e5f1628": {
+    "id": "starts.rounded.summary",
+    "decision": "change",
+    "en": "Even stroke and round terminals. For friendly brands and interfaces.",
+    "es": "Trazo parejo y terminales redondos. Para marcas amables e interfaces.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:10d9ba69": {
+    "id": "starts.humanist.brief.purpose",
+    "decision": "change",
+    "en": "Running text",
+    "es": "Texto corrido",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:1817fce1": {
+    "id": "starts.oldStyle.brief.purpose",
+    "decision": "change",
+    "en": "Books and press",
+    "es": "Libros y prensa",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:1cfa4e35": {
+    "id": "starts.condensed.summary",
+    "decision": "keep",
+    "en": "Narrow, tall and straight-sided. For posters, and for a lot of text in little space.",
+    "es": "Estrecha, alta y de costados rectos. Para carteles y mucha letra en poco sitio.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:2216470a": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:2216470a~1": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:2815d1e8": {
+    "id": "starts.neutral.label",
+    "decision": "keep",
+    "en": "Neutral sans",
+    "es": "Neutra",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:317825c7": {
+    "id": "starts.sigilo.summary",
+    "decision": "keep",
+    "en": "A single line that draws triangles and circles and runs through them.",
+    "es": "Una sola línea que dibuja triángulos y círculos y los atraviesa.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:372ea08c": {
+    "id": "starts.brief.useCase.text",
+    "decision": "keep",
+    "en": "text",
+    "es": "text",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:372ea08c~1": {
+    "id": "starts.brief.useCase.text",
+    "decision": "keep",
+    "en": "text",
+    "es": "text",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:372ea08c~2": {
+    "id": "starts.brief.useCase.text",
+    "decision": "keep",
+    "en": "text",
+    "es": "text",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:3783fb5f": {
+    "id": "starts.brief.keyword.classical",
+    "decision": "change",
+    "en": "classical",
+    "es": "clásica",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:3d4ca130": {
+    "id": "starts.brief.keyword.elegant",
+    "decision": "change",
+    "en": "elegant",
+    "es": "elegante",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:43302e8f": {
+    "id": "starts.orbita.summary",
+    "decision": "change",
+    "en": "The geometry of Prisma with rounded corners; easier to read.",
+    "es": "La geometría de Prisma con esquinas redondeadas; más legible.",
+    "note": "Prisma is a proper name. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:43a9f7c5": {
+    "id": "starts.brief.keyword.dramatic",
+    "decision": "change",
+    "en": "dramatic",
+    "es": "dramática",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:43aa7b3c": {
+    "id": "starts.osario.summary",
+    "decision": "keep",
+    "en": "Pierced bone, curved horns and long needles.",
+    "es": "Hueso calado, cuernos curvos y agujas largas.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:450e4f3d": {
+    "id": "starts.didone.label",
+    "decision": "keep",
+    "en": "Didone",
+    "es": "Didona",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:49761419": {
+    "id": "starts.oldStyle.summary",
+    "decision": "change",
+    "en": "Serifs joined to the stem by a curve, slanted stress and the contrast of a pen. For books and press.",
+    "es": "Serifas unidas al asta con una curva, modulación inclinada y contraste de pluma. Para libros y prensa.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:4cbf9373": {
+    "id": "starts.brief.keyword.warm",
+    "decision": "change",
+    "en": "warm",
+    "es": "cálida",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:4d8fce7d": {
+    "id": "starts.humanist.label",
+    "decision": "keep",
+    "en": "Humanist sans",
+    "es": "Humanista",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:4e937210": {
+    "id": "starts.rounded.brief.purpose",
+    "decision": "change",
+    "en": "Interfaces and brands",
+    "es": "Interfaz y marca",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:5536cde8": {
+    "id": "starts.brief.keyword.soft",
+    "decision": "change",
+    "en": "soft",
+    "es": "suave",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:5807dd60": {
+    "id": "starts.brief.useCase.logo",
+    "decision": "keep",
+    "en": "logo",
+    "es": "logo",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:59b18907": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:59b18907~1": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:59b18907~2": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:5cce0afc": {
+    "id": "starts.brief.keyword.open",
+    "decision": "change",
+    "en": "open",
+    "es": "abierta",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:636117b2": {
+    "id": "starts.brief.useCase.ui",
+    "decision": "keep",
+    "en": "ui",
+    "es": "ui",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:6cfad7bc": {
+    "id": "starts.blank.summary",
+    "decision": "change",
+    "en": "Nothing is drawn. You draw every letter; until then, those of a neutral sans stand in as placeholders.",
+    "es": "Nada dibujado. Cada letra la dibujas tú; hasta entonces, las de una sans neutra hacen de letras provisionales.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:6d22727b": {
+    "id": "starts.serif.narrowH.note",
+    "decision": "change",
+    "en": "Narrower from the start: its two thick stems make it look wider than the “O”.",
+    "es": "Más estrecha de partida: sus dos astas gruesas la ensanchan frente a la «O».",
+    "note": "Note on the glyph “H” of the starting points with serifs, saved in the new project: save code `starts.serif.narrowH.note`; render at display. persisted changed: it is saved in glyphEdits. Agent-facing side: English only under the current rule.",
+    "persisted": true
+  },
+  "lettering:starts.ts:7a5adf84": {
+    "id": "starts.blackletter.summary",
+    "decision": "change",
+    "en": "Broad-nib blackletter, with broken curves and diamond terminals.",
+    "es": "Gótica de pluma ancha, con curvas quebradas y terminales en diamante.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:7b6a42c5": {
+    "id": "starts.blackletter.label",
+    "decision": "keep",
+    "en": "Blackletter",
+    "es": "Fractura",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~1": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~2": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~3": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~4": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~5": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8180013c": {
+    "id": "starts.slab.summary",
+    "decision": "change",
+    "en": "Straight, firm serifs. For headlines with presence and editorial text.",
+    "es": "Serifas rectas y firmes. Para titulares con presencia y texto editorial.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:83d99590": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:854de5e9": {
+    "id": "starts.sigilo.label",
+    "decision": "keep",
+    "en": "Sigilo",
+    "es": "Sigilo",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:880fb2c9": {
+    "id": "starts.humanist.summary",
+    "decision": "change",
+    "en": "Sans with contrast, slanted stress and open shapes. For long reading.",
+    "es": "Sans con contraste, modulación inclinada y formas abiertas. Para lecturas largas.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:88e525a5": {
+    "id": "starts.blank.label",
+    "decision": "change",
+    "en": "Blank typeface",
+    "es": "Tipografía vacía",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8e06d1b7": {
+    "id": "starts.rounded.label",
+    "decision": "change",
+    "en": "Rounded sans",
+    "es": "Redondeada",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. «Redonda» is only the upright. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8edef709": {
+    "id": "starts.prisma.summary",
+    "decision": "keep",
+    "en": "Solid triangles and circles with thin cuts. Stencil axis.",
+    "es": "Triángulos y círculos macizos con cortes finos. Eje de esténcil.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:931593e1": {
+    "id": "starts.brief.keyword.direct",
+    "decision": "change",
+    "en": "direct",
+    "es": "directa",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:93e1771a": {
+    "id": "starts.didone.summary",
+    "decision": "change",
+    "en": "Extreme contrast, hairline serifs without a curve and ball terminals. For covers and large headlines.",
+    "es": "Contraste extremo, serifas de hilo sin curva y terminales en bola. Para portadas y titulares grandes.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:980a8caf": {
+    "id": "starts.brief.keyword.editorial",
+    "decision": "keep",
+    "en": "editorial",
+    "es": "editorial",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:980a8caf~1": {
+    "id": "starts.brief.useCase.editorial",
+    "decision": "keep",
+    "en": "editorial",
+    "es": "editorial",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:9f0b8459": {
+    "id": "starts.condensed.label",
+    "decision": "keep",
+    "en": "Condensed sans",
+    "es": "Condensada",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:a58b1ef1": {
+    "id": "starts.slab.brief.purpose",
+    "decision": "keep",
+    "en": "Editorial",
+    "es": "Editorial",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:a5a8978a": {
+    "id": "starts.brief.keyword.compact",
+    "decision": "change",
+    "en": "compact",
+    "es": "compacta",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:aa68c8ce": {
+    "id": "starts.brief.keyword.calm",
+    "decision": "change",
+    "en": "calm",
+    "es": "serena",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:b3104fce": {
+    "id": "starts.osario.label",
+    "decision": "keep",
+    "en": "Osario",
+    "es": "Osario",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:b6d4f63b": {
+    "id": "starts.brief.useCase.poster",
+    "decision": "keep",
+    "en": "poster",
+    "es": "poster",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:starts.ts:b8b9e012": {
+    "id": "starts.prisma.label",
+    "decision": "keep",
+    "en": "Prisma",
+    "es": "Prisma",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:bed3fabc": {
+    "id": "starts.oldStyle.label",
+    "decision": "keep",
+    "en": "Old-style serif",
+    "es": "Romana",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:c3c75fca": {
+    "id": "starts.neutral.summary",
+    "decision": "keep",
+    "en": "Clean sans, from Light to ExtraBold. For interfaces and running text.",
+    "es": "Sans limpia, de Light a ExtraBold. Para interfaces y texto corrido.",
+    "note": "Light and ExtraBold are names of styles, not translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:cb62ab18": {
+    "id": "starts.orbita.label",
+    "decision": "keep",
+    "en": "Órbita",
+    "es": "Órbita",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:cba2a396": {
+    "id": "starts.espina.summary",
+    "decision": "keep",
+    "en": "Living tissue: whips, branches and membranes. Growth axis.",
+    "es": "Tejido vivo: látigos, ramas y membranas. Eje de crecimiento.",
+    "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:d8865a6a": {
+    "id": "starts.brief.keyword.firm",
+    "decision": "change",
+    "en": "firm",
+    "es": "firme",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:e033aff4": {
+    "id": "starts.brief.keyword.friendly",
+    "decision": "change",
+    "en": "friendly",
+    "es": "amable",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:starts.ts:ea631551": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:ea631551~1": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:ea631551~2": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:ea631551~3": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:ea631551~4": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:f10466cf": {
+    "id": "starts.slab.label",
+    "decision": "keep",
+    "en": "Slab serif",
+    "es": "Egipcia",
+    "note": "Name of a starting point. Descriptive label, translated; the id stays. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:f787f48d": {
+    "id": "starts.condensed.brief.purpose",
+    "decision": "change",
+    "en": "Headlines and posters",
+    "es": "Titulares y carteles",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  }
+}

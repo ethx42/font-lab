@@ -1,0 +1,3601 @@
+{
+  "reviewer": "other-editor-user",
+  "pointOfView": "A daily user of another font editor (Glyphs first; FontLab and RoboFont well; FontForge in passing). A model playing this point of view: a stress test, not user research.",
+  "verdicts": [
+    {
+      "target": "P019",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: do my tools hide shortcuts too? FontLab reaches them from a named menu command, so a visible, named entry is the convention. I would look in the project menu before the status bar.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P020",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: is there a familiar place for this? The editors have no shareable state link, so only the mode itself can teach it. The Tester bar is right.",
+      "evidence": "interface-map.json item command.share; Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P030",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Right to take them out of the serif group, but «construction and ornament» is still two things, and the place is left open. As this reviewer I would look for cuts, webs and drips where effects on outlines live (the Filter menu in Glyphs), not under Shape. Cuts and stencil change how the letter is built; webs, branches and drips are added on top.",
+      "evidence": "https://handbook.glyphsapp.com/filters/; proposals.json P030 (place undecided)",
+      "counter": {
+        "en": "Shape (cuts, stencil); Ornament (webs, branches, drips, hooks)",
+        "es": "Forma (cortes, esténcil); Ornamento (telarañas, ramas, goteo, ganchos)"
+      },
+      "wouldAccept": "Any split where one group builds the letter and the other adds to it."
+    },
+    {
+      "target": "P031",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Out of spacing, yes; into Shape, no. In Glyphs the angle is the last of the master metrics, in one list with ascender, cap height, x-height and descender. That list is the lab's «Proportions» group. Shape holds squareness and aperture, where I would not look for an angle. (The rationale also overstates: Glyphs says the italic angle affects the sidebearing calculation, so it is not unrelated to spacing.)",
+      "evidence": "https://handbook.glyphsapp.com/masters/; interface-map.json item group.ritmo.knob.slant",
+      "counter": {
+        "en": "Slant, last in Proportions",
+        "es": "Inclinación, la última de Proporciones"
+      },
+      "wouldAccept": "Proportions; or Shape with evidence from another editor."
+    },
+    {
+      "target": "P046",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: would I look for overshoot elsewhere? In Glyphs overshoot is met as alignment zones beside each metric, so my first look is Proportions; but the zones record overshoot and this parameter creates it, so a group of its own misleads nobody. The Spanish name is missing.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "Optical corrections",
+        "es": "Correcciones ópticas"
+      },
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P050",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to defend the present place and could not. All three editors keep kerning in a window or mode of its own with a list of pairs: Window > Kerning in Glyphs, the Kerning panel in FontLab, the Kern Center in RoboFont. Condition: the side panel must be open when the mode opens.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/; https://robofont.com/documentation/reference/workspace/font-overview/kern-center/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P051",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "I would not look for the family name, designer, version or licence in Export. The three editors hold them in Font Info, a place of its own opened from the font overview or the File menu: Glyphs (File > Font Info, or the Info button top left), FontLab (File > Font Info, or the i icon in the Font window), RoboFont (Font Info button in the Font Overview toolbar). Export reads that data; it does not own it. The family field also renames the project, which nobody would do in an export screen.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-10-glyphs-fonts/; https://robofont.com/documentation/reference/workspace/font-overview/; interface-map.json item group.meta.family",
+      "counter": {
+        "en": "Font info…, in the project menu and the overview bar; Export links to each missing field",
+        "es": "Información de la fuente…, en el menú del proyecto y en la barra de la vista de glifos; Exportar enlaza cada dato que falta"
+      },
+      "wouldAccept": "A Font info place reachable from any mode, plus the links of P130."
+    },
+    {
+      "target": "P054",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: is there a convention against it? In FontLab the choice of which FontAudit tests run sits in the FontAudit panel itself, which supports putting the switch beside the checks.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P065",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Leaving «Color» is right. «Terminals, or the group for ornament» is two places, and the English is open. The engraving lines are cut into the outline, like the Hatch Outline filter in Glyphs: an effect, so with ornament. Whips lengthen stroke ends, so with terminals.",
+      "evidence": "https://handbook.glyphsapp.com/background/ (Hatch Outline named as a filter); proposals.json P065",
+      "counter": {
+        "en": "Whip in Terminals & serifs; Engraving in Ornament",
+        "es": "Látigo en Terminales y serifas; Grabado en Ornamento"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P085",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: does another tool put a per-glyph exception elsewhere? In Glyphs an intermediate layer or a metrics override is set on the glyph itself, but there the font-wide value is not on screen beside it. Here it is, so starting from the row is the shorter path.",
+      "evidence": "https://handbook.glyphsapp.com/intermediate-layers/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P091",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: would I miss the multiplier in the parameters? No. FontLab changes sidebearings for the whole font from its metrics commands, not from a design panel. It must appear in one place only, or «Spacing» names a mode, a group and a slider.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "wouldAccept": "The move, and then no «Spacing» group left in the parameters (see P032)."
+    },
+    {
+      "target": "P093",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to find a tool that relies on a mark between letters alone: none. Glyphs lists all pairs with search and sort; RoboFont shows a table. The list must show the total value of a pair, because the lab stores only the difference from the automatic value.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://robofont.com/documentation/reference/workspace/font-overview/kern-center/; packages/engine/src/project.ts:359",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P130",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: is a link enough? Yes if the fields live in Font info, where I expect them; then the link is what connects the two places.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; screenshot mode.release",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P131",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no editor I know has a reference point for warnings, so habit cannot place it. Beside the effects it governs is the only place that explains itself.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P140",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: do editors create documents from a list of open ones? No: a separate New command (File > New). A button beside the select matches.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P158",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing in the editors corresponds to agent proposals, so I have no habit to defend. One place, named by its content, beats two.",
+      "evidence": "interface-map.json finding F02",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P162",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: does showing only «Accept» have a precedent? Compare Fonts in Glyphs shows both outcomes side by side (Use Left / Use Right).",
+      "evidence": "https://handbook.glyphsapp.com/working-with-multiple-fonts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P176",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the editors have no trash for fonts (files are deleted in the system), so I would not know it exists unless it is always in the menu. That supports the move.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P001",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "English is right: it is the title of the chapter in the Glyphs handbook. The Spanish is not its partner: it hides half the mode, and leaves the word «kerning» unfindable. With the proposed Spanish labels, a search for «kerning» in the command palette matches no command, and what is left as the only result is «Pedir a un agente: kerning», which Enter runs.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/; apps/web/src/components/CommandPalette.tsx (score over label and sub; agent item appended when the query has more than 3 letters)",
+      "counter": {
+        "en": "Spacing & Kerning",
+        "es": "Espaciado y kerning"
+      },
+      "wouldAccept": "«Espaciado y kerning» on the tab, the shortcuts sheet and the palette."
+    },
+    {
+      "target": "P002",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs says Edit View and FontLab says Glyph window, but RoboFont uses exactly Glyph Editor, and I recognise it at once.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P003",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Font Overview» is RoboFont's own name, so I would find it. Two faults: the glossary reserves Font for the compiled file and forbids it for the design, so this tab breaks the draft's own rule; and in Spanish «Glifos» stays one word away from the column «Lista de glifos» next to it, which holds the same things.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/; https://handbook.glyphsapp.com/font-view/; glossary.json terms typeface, font (forbidden)",
+      "counter": {
+        "en": "Overview",
+        "es": "Vista general"
+      },
+      "wouldAccept": "Font Overview kept, if the glossary admits the exception in writing."
+    },
+    {
+      "target": "P004",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs calls the equivalent Text Preview and FontLab the Preview panel, so neither Tester nor Probador is a menu name I know. But a tab called Preview would clash with Live preview, and Tester explains itself.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-08-test-adjust/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P005",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried hard: File > Export (Cmd-E) in Glyphs, File > Export Font As (Cmd-E) in FontLab, Generate Font in RoboFont. Export is the majority. Note for the designer: in Glyphs an «Exports» tab is the list of instances; here nothing on the screen lists or chooses instances (see extras).",
+      "evidence": "https://handbook.glyphsapp.com/exports/; https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual); https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P006",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Dropping «Variations» is right: FontLab has a Variations panel with the axis sliders. But the Spanish is left empty, so the mode has no name in the language it ships in today.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-07-families-variation/; proposals.json P006 proposed.es null",
+      "counter": {
+        "en": "Explore",
+        "es": "Explorar"
+      },
+      "wouldAccept": "Any Spanish verb; not «Variaciones»."
+    },
+    {
+      "target": "P007",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no editor has a workspace for one-off words. The nearest is FontLab's Sketchboard, for artwork and text frames outside the glyph set, a brand-like name I would not search for here. Lettering says what it is. I would find it: it is a top-level switch.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html; screenshot mode.lettering",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P008",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Interpolated» does not separate the two cases: in Glyphs the named instances are themselves the interpolated ones («interpolated instances»). The word would label the unnamed position with a property the named ones share. The Spanish already says it right.",
+      "evidence": "https://handbook.glyphsapp.com/interpolation/; https://handbook.glyphsapp.com/exports/",
+      "counter": {
+        "en": "Between instances",
+        "es": "Entre instancias"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P009",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Both words already mean the version of the font. The metadata field is «Versión 1.000», and in Glyphs the Version field is written to the font as fontRevision. «Guardado · versión 1» at the foot and «Versión 1.000» in the metadata would be two numbers under one word on one screen, and I would believe that the counter goes into the file.",
+      "evidence": "https://handbook.glyphsapp.com/font/; screenshots mode.tester, panel.dna.open; interface-map.json items statusbar.saved, group.meta.version",
+      "counter": {
+        "en": "Saved (hint: save no. 17)",
+        "es": "Guardado (en la ayuda: guardado n.º 17)"
+      },
+      "wouldAccept": "No number in the bar; or a word that is neither version nor revision."
+    },
+    {
+      "target": "P010",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: in Glyphs the left column of Font View holds categories, not cells; but «Glyph List» is a RoboFont term for a list of the font's glyphs. Clear enough.",
+      "evidence": "https://handbook.glyphsapp.com/filtering/; https://robofont.com/documentation/reference/workspace/font-overview/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P011",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "FontLab uses Workspace for a saved arrangement of panels (Window > Workspaces). As a name heard only by assistive technology it does little harm, but it should not be printed.",
+      "evidence": "https://help.fontlab.com/fontlab/8/tutorials/calfonts/7.%20Families,%20Variations,%20Interpolations/7b-2c%20Making%20Instances/",
+      "counter": {
+        "en": "Typeface or lettering",
+        "es": "Tipografía o lettering"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P012",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried «Font», which is what every editor window says. RoboFont's glossary makes the same distinction as the draft (a font embodies a typeface), so I can follow it.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P013",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs has Family Name, Font Info and font files in the same senses. Nothing collides.",
+      "evidence": "https://handbook.glyphsapp.com/font/; https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P014",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs speaks of text mode and edit mode, FontLab of modes of the Glyph window. Same sense.",
+      "evidence": "https://handbook.glyphsapp.com/edit-view/; https://help.fontlab.com/fontlab/7/manual/Glyph-Window/ (FontLab 7 manual)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P016",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: «Weight» as the axis name is the convention, with the tag kept apart. One risk: many designers set the weight coordinate to the stem width, as the makers of Glyphs say; «Stem thickness 88» beside «Weight 400» separates them well.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs); https://handbook.glyphsapp.com/font/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P017",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "It merges two things my tools keep apart. The master buttons choose what I edit; the instance list and the slider choose what I preview. In Glyphs the first is in the toolbar (Cmd-1…9) and the second in the Preview area. If «the others are removed or linked» includes the master buttons, the difference between editing Bold and looking at 700 disappears.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (Previewing Masters; Previewing Interpolated Instances); interface-map.json items panel.dna.target, topbar.axis.instance, mode.glyph.strip",
+      "counter": {
+        "en": "One preview control (axis and instance), one master picker",
+        "es": "Un control para ver (eje e instancia) y otro para elegir el máster que editas"
+      },
+      "wouldAccept": "A text that keeps the master picker as a separate control."
+    },
+    {
+      "target": "P021",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Accept it as modal» is too easy. In FontLab the bare keys 1 to 5 are drawing tools (1 is the Contour tool): pressing 1 while drawing would throw me out of the editor into the Tester. In Glyphs a digit with Cmd changes the master.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Tools/ (FontLab 7 manual); https://handbook.glyphsapp.com/single-page/; apps/web/src/App.tsx:50",
+      "wouldAccept": "Bare digits ignored while the glyph canvas has focus, or a modifier added to them."
+    },
+    {
+      "target": "P023",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: my windows are titled with the file name; the family name is close enough.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P025",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs has none; FontLab names it Commands & Shortcuts, with the same type-to-run behaviour. Command palette is the wider name.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P026",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the Shortcuts settings of Glyphs and Commands & Shortcuts of FontLab use the same noun.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/; https://help.fontlab.com/fontlab/9/articles/commands-and-shortcuts/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P027",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "DNA has to go: none of my tools has it and I would skip the panel as decoration. But bare «Parameters» is taken. In Glyphs «Custom Parameters» (Spanish: «Parámetros personalizados») are key-value settings of the font, master or instance in Font Info: glyphOrder, vendorID, filters run at export. While this panel also holds Vendor ID, version and licence, I would read it as exactly that. The draft's own citation check notes the other sense and the proposal does not answer it. For the draft: Prototypo calls the values behind its sliders parameters.",
+      "evidence": "https://handbook.glyphsapp.com/custom-parameter-descriptions/; https://glyphs.uber.space/es/learn/creating-a-layered-color-font (Spanish tutorial by the makers of Glyphs); docs/copy-audit/glossary/citation-check.md:91; https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "counter": {
+        "en": "Design parameters",
+        "es": "Parámetros de diseño"
+      },
+      "wouldAccept": "The short form already in the glossary («Design parameters») as the visible title, with metadata and kerning moved out."
+    },
+    {
+      "target": "P028",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "«Stroke» trades one wrong word for another. In FontLab the Stroke panel belongs to the drawing tools (Pencil, Pen, Rapid), and in the lab itself Stroke / «Trazo» stays as the name of a tool (P074). The group holds stem, contrast and stress for the whole family; Glyphs calls the first of these Stems, in the Masters tab.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/ (table: Pen, Pencil, Rapid lead to the Stroke panel); https://handbook.glyphsapp.com/masters/; proposals.json P074",
+      "counter": {
+        "en": "Stems & contrast",
+        "es": "Astas y contraste"
+      },
+      "wouldAccept": "That, or Weight & contrast / «Peso y contraste»."
+    },
+    {
+      "target": "P029",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the editors do not group terminals and serifs because they are drawn, not set. Prototypo has a Serifs tab. The pair names both contents; no conflict.",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P032",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "After the moves the group would hold one slider called Spacing inside a group called Spacing, beside a mode called Spacing & Kerning, and P091 moves that slider to the mode anyway. A group of one that I would open only to find it repeated.",
+      "evidence": "proposals.json P031, P091; interface-map.json item group.ritmo",
+      "counter": {
+        "en": "(dissolve the group); the slider: Overall spacing",
+        "es": "(disolver el grupo); el control: Espaciado general"
+      },
+      "wouldAccept": "The first alternative of the proposal itself."
+    },
+    {
+      "target": "P033",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Stem is right, and it is what Glyphs calls it. The measure there is «stem widths», and the makers' Spanish tutorial says «ancho del asta». Thickness / «grosor» is understandable and avoids a clash with Width, so this is polish: let the hint carry the trade form.",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Stem thickness (hint: stem width, in font units)",
+        "es": "Grosor de asta (ayuda: ancho del asta, en unidades)"
+      },
+      "wouldAccept": "The proposal with that hint."
+    },
+    {
+      "target": "P034",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Overshoot is the English term of the Glyphs masters page. For a Spanish reader who learned the word in the tool, the hint should keep «overshoot» in brackets.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P037",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "My tools call non-destructive treatments of all outlines Filters. Skin is a fair product name, but nothing beside it says so; I would look for Filters and not find it.",
+      "evidence": "https://handbook.glyphsapp.com/filters/",
+      "counter": {
+        "en": "Skin, with the line «an effect over every letter; your drawing stays»",
+        "es": "Piel, con la frase «un efecto sobre todas las letras; tu dibujo no cambia»"
+      },
+      "wouldAccept": "The name kept, with the explanation visible (today it is)."
+    },
+    {
+      "target": "P038",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Three problems. My two main references say group (Glyphs, RoboFont), and only FontLab says class; the draft picks class in English and «grupo» in Spanish, so one feature has two models. «By class» promises classes I can open: nothing in the interface lists them or shows which class a letter is in. And On/Off here changes the font, while the kerning switch I know (the icon in Edit View) only changes the preview.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://robofont.com/documentation/reference/workspace/font-overview/groups-editor/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/; packages/engine/src/project.ts:74; interface-map.json item group.kerning.auto",
+      "counter": {
+        "en": "Automatic kerning: On / Off (hint: similar letters share a value, in kerning groups; this changes the exported font)",
+        "es": "Kerning automático: Sí / No (ayuda: las letras parecidas comparten valor, en grupos de kerning; cambia la fuente exportada)"
+      },
+      "wouldAccept": "No class or group in the label until the groups can be seen."
+    },
+    {
+      "target": "P039",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "I know the field only as vendor ID (vendorID in Glyphs). «Código de fundición» alone would make me hesitate, and other tools and the file checks print the English.",
+      "evidence": "https://handbook.glyphsapp.com/custom-parameter-descriptions/",
+      "counter": {
+        "en": "Vendor ID",
+        "es": "Código de fundición (Vendor ID)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P040",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs has the same field with the same 1.000 format. This one keeps the word; P009 must give it up.",
+      "evidence": "https://handbook.glyphsapp.com/font/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P044",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: «parameter» for the family and «adjustment» for one glyph do not collide with anything per glyph in Glyphs, where a component's own values are properties.",
+      "evidence": "https://handbook.glyphsapp.com/components/smart/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P047",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "I would look for Metrics, the heading over exactly these values in the Masters tab of Glyphs. Proportions is understandable because width is there too.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "Proportions (hint: vertical metrics and width)",
+        "es": "Proporciones (ayuda: medidas verticales y ancho)"
+      },
+      "wouldAccept": "The name kept, with «metrics» in the hint and in the palette."
+    },
+    {
+      "target": "P048",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs uses «shape» for paths and components, but not as a panel a user would confuse with this.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P049",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Kerning is the window name in Glyphs and the panel name in FontLab; the Spanish tutorial keeps the word.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P052",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "The proposal says neither study proposes a name; the tools do, unanimously: Font Info in Glyphs, FontLab and RoboFont, «Información de la fuente» in Spanish Glyphs. It is the first thing I would type in the palette, and it finds nothing. The data goes into the files, so «font» obeys the glossary.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-10-glyphs-fonts/; https://robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Font info",
+        "es": "Información de la fuente"
+      },
+      "wouldAccept": "«Font info» as the title, whatever its place."
+    },
+    {
+      "target": "P053",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no equivalent field in the editors; no familiar name is misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P059",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: master is the word in Glyphs and FontLab, and «máster / másteres» is what the Spanish Glyphs tutorial writes, so the accent is right too. The place is another matter (see extras).",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://help.fontlab.com/fontlab/8/tutorials/calfonts/7.%20Families,%20Variations,%20Interpolations/7b-2a%20Layers%20%26%20Masters%20Panel%20Basics/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P061",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the five names match the default metrics of Glyphs one for one.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P062",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs and RoboFont say only Width for a glyph, FontLab says advance width. «Advance width» is longer but separates the two uses the lab has on one screen.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/; https://robofont.com/documentation/reference/workspace/space-center/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P071",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Font Info data and master settings do not sit beside my preview or export; they open when asked. The note is right that a permanent panel is unfamiliar in Tester and Export.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; screenshot mode.release",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P072",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs marks a component as automatically aligned or not and FontLab has layers; neither has this scale. The four names say who owns the drawing. «Custom outline» is what I would call a normal glyph, which is good.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P073",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no familiar name is reused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P074",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "FontLab users will press B and expect the Brush, which also gives thickness to a drawn line, so key and idea match. The name Stroke is fine only if the group of P028 does not take it too.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Tools/ (FontLab 7 manual); https://help.fontlab.com/fontlab/8/whats-new/whats-new-02-draft-draw/",
+      "counter": {
+        "en": "Stroke",
+        "es": "Trazo"
+      },
+      "wouldAccept": "The name, once P028 changes."
+    },
+    {
+      "target": "P075",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "A familiar name for a different thing. In Glyphs every layer has a Background: an editable layer I enter with Cmd-B, send outlines to with Cmd-J and swap with the foreground. The lab's ghost is read-only, computed from the parameters, and Cmd-B here hides a column. As this reviewer I would press the shortcut, try to paste into it, and believe my reference is lost. The draft cites that same page only for its use in comparing.",
+      "evidence": "https://handbook.glyphsapp.com/background/; apps/web/src/App.tsx (mod+b toggles leftOpen); docs/copy-audit/glossary/research-en.md:948",
+      "counter": {
+        "en": "Parametric letter",
+        "es": "Letra paramétrica"
+      },
+      "wouldAccept": "Any name that says where the shape comes from; not Background, «Fondo», Mask or Guide."
+    },
+    {
+      "target": "P076",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: FontLab reports outline problems on the canvas, but nothing in the editors reports what a change made worse. A new thing with a new name.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P077",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Three of the five I know: Pen, Rectangle, Ellipse. «Move» is not one: V is the Select tool in Glyphs, and in RoboFont the Editing Tool; it selects first. «Sketch» misleads: next to drawing tools I expect a freehand pencil (and FontLab has a Sketchboard), while it only places an image to trace.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/; https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html; https://handbook.glyphsapp.com/edit-view/images/; interface-map.json item mode.glyph.tool.boceto",
+      "counter": {
+        "en": "Select; Pen; Rectangle; Ellipse; Background image",
+        "es": "Seleccionar; Pluma; Rectángulo; Elipse; Imagen de fondo"
+      },
+      "wouldAccept": "Select for V, and the word image in the last one."
+    },
+    {
+      "target": "P078",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "In Glyphs node is the on-curve point, handle the off-curve one, and point the umbrella for both; FontLab also says node. RoboFont says point. English «Point» is therefore correct but wider than what the lab means, and Spanish «Nodo» is narrower: the pair does not name the same set. If handles can be among the «selected points», point is right and «nodo» is wrong there.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (note on node, handle and point); https://help.fontlab.com/fontlab/9/articles/layers-and-masters/; https://glyphs.uber.space/es/learn/creating-a-layered-color-font (Spanish tutorial by the makers of Glyphs) «los dos nodos»; interface-map.json item mode.glyph.canvas.point",
+      "counter": {
+        "en": "Node (on the curve); Handle; Point for both",
+        "es": "Nodo (sobre la curva); Manejador; Punto para ambos"
+      },
+      "wouldAccept": "The Glyphs definition written into the glossary, in both languages."
+    },
+    {
+      "target": "P079",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: handle is universal in the English manuals. For the Spanish I opened no editor page that settles «manejador» against «tirador», so I rest on the draft's count.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P080",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "«Remove 3 moved points» says that three points will be deleted from the outline. In my tools removing or deleting a node changes the path. Here the nodes stay and go back to where the parameters put them.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/ (Deleting Nodes); interface-map.json item mode.glyph.hud.nodes («Resets the moved nodes»)",
+      "counter": {
+        "en": "Reset {N} moved points",
+        "es": "Devolver {N} nodos a su sitio"
+      },
+      "wouldAccept": "Any verb of return, used also for «Restablecer nodos» in the side panel, which does the same."
+    },
+    {
+      "target": "P081",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The research says the word «collides with nothing» and that no primary source has it. Both are wrong. In Glyphs Edit > Add Placeholder inserts a stand-in that mirrors the current glyph in the text, a tool for spacing. FontLab 9 does speak of «missing-glyph placeholders». So the word is defensible, but alone it is ambiguous to a Glyphs user, above all in the spacing text.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/ (Placeholder Glyphs); https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/; https://robofont.com/documentation/reference/workspace/font-overview/ (template glyphs); docs/copy-audit/glossary/research-en.md:950",
+      "counter": {
+        "en": "Not drawn yet (the state); missing-glyph placeholder (in full, in help)",
+        "es": "Sin dibujar (el estado); letra provisional (en la ayuda)"
+      },
+      "wouldAccept": "Placeholder kept, always with «missing» beside it, and the research note corrected."
+    },
+    {
+      "target": "P082",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Left / Right sidebearing is the Glyphs and FontLab term, and «espacio lateral izquierdo» is what the Spanish Glyphs tutorial writes. RoboFont says margin, a minority. Separating the value from the adjustment is essential: my fields hold the value.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs); https://robofont.com/documentation/reference/workspace/space-center/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P083",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: matches the Info box of the current glyph in Glyphs in content and role.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P086",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: FontAudit is the equivalent in FontLab and «checks outlines for technical irregularities», so Outline checks describes it exactly.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P087",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs calls the drawing area canvas in the same sense.",
+      "evidence": "https://handbook.glyphsapp.com/drawing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P088",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "The command I would look for is Reverse Contours (Glyphs, Path menu) or Reverse Contour (FontLab). «Reverse direction» is close; naming the object makes it findable.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual)",
+      "counter": {
+        "en": "Reverse contour",
+        "es": "Invertir el sentido del contorno"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P089",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Previous / Next Glyph are menu items with those words in FontLab and RoboFont.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/; https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P090",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "It should not stay a note. In Glyphs, clicking a master switches what I edit. Here I can click Bold in the strip, see Bold, move «Stem thickness» and change Regular, because the picker at the right did not move. The label of the strip («Ver en Bold») is only a tooltip.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (Previewing Masters); apps/web/src/modes/glyph/Strip.tsx (sets location only); interface-map.json item mode.glyph.strip",
+      "wouldAccept": "The strip moves both; or a visible «Viewing Bold · editing Regular» whenever they differ."
+    },
+    {
+      "target": "P092",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: spacing strings in a preview are common, and calling the sheet a proof separates looking from editing. The Space Center does both, so I may still click on it; the name tells me not to.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/space-center/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P095",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Autospacing is a command I look for: FontLab does it with one key or Font > Metrics > Auto Space. Its absence should be named, not only noted.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "counter": {
+        "en": "Auto space…",
+        "es": "Espaciar automáticamente…"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P097",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs shows selected, visible and total glyphs, and «current / total» per language. Saying what each count is of matches.",
+      "evidence": "https://handbook.glyphsapp.com/filtering/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P099",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyph > Remove Glyph is the Glyphs command, so Remove for glyphs is right.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P101",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the Text Preview of Glyphs also differs from the Edit View in who draws. Live preview and compiled font explain it better than my tools do.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P102",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: FontLab has tracking as a permanent change of metrics; here it touches only the sample. The mode makes that likely, the hint should say it.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P103",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no familiar name misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P105",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Compare Fonts in Glyphs is the same verb for two states side by side.",
+      "evidence": "https://handbook.glyphsapp.com/working-with-multiple-fonts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P112",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the editors have neither, so I cannot tell them apart by habit; two names for one job would cost me both.",
+      "evidence": "interface-map.json finding F11",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P113",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Neither «Evolve» nor «Criadero» is a word I would search for, and nothing in the editors helps. With «Explore» beside it, the two verbs do not say which contains the other.",
+      "evidence": "screenshot mode.criadero; Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "Breed variants",
+        "es": "Criadero de variantes"
+      },
+      "wouldAccept": "Either name, if the word variants is visible with it."
+    },
+    {
+      "target": "P120",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: interpolation in Glyphs is between masters along an axis; using another word for mixing two sets of parameters avoids a real confusion.",
+      "evidence": "https://handbook.glyphsapp.com/interpolation/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P125",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "English is fine. The Spanish is only «Comprobaciones» beside a card called «Comprobaciones del archivo»: one looks like the parent of the other. In FontLab, FontAudit covers outlines only, so the object must be named.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/; proposals.json P126; screenshot mode.release",
+      "counter": {
+        "en": "Design checks",
+        "es": "Comprobaciones del diseño"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P126",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: my editors do not validate the binary; people run Font Bakery apart. The hint must keep «OTS» and «Font Bakery», the names I would search for.",
+      "evidence": "apps/web/src/components/CommandPalette.tsx (command qa)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P129",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing equivalent, nothing misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P132",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: «Export» in Glyphs and FontLab produces exactly these files. The old card name hid the TTF.",
+      "evidence": "https://handbook.glyphsapp.com/exports/; https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P133",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: FontLab uses specimen for sample settings, the same idea.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P134",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: the Spanish Glyphs tutorial says «redondas», though «itálica» for the pair; «cursiva» is understood.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P135",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no equivalent; the title names the object whose settings follow, like Glyph {n}.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P137",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "«Línea base» cannot be the group: its first control is already called «Línea base» (Recta / Arco / Diagonal), and the group also holds tracking, first letter, case and mirror. To me the baseline is the metric at 0. The English is empty. Dropping «Trazado» is right: it is the Path menu of Spanish Glyphs.",
+      "evidence": "screenshot mode.lettering; https://handbook.glyphsapp.com/masters/; https://glyphs.uber.space/es/learn/creating-a-layered-color-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Layout",
+        "es": "Disposición"
+      },
+      "wouldAccept": "The third option listed in the proposal."
+    },
+    {
+      "target": "P138",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Artboard is clear. «Formato» is not its partner: a few centimetres away the piece exports SVG, PNG and PDF, and there «formato» is the file format, as in the export dialogs I use.",
+      "evidence": "screenshot mode.lettering; https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "counter": {
+        "en": "Artboard",
+        "es": "Tamaño y margen"
+      },
+      "wouldAccept": "The alternative listed in the proposal."
+    },
+    {
+      "target": "P139",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing in the editors claims the word piece.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P147",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Style in a font tool is a member of the family, so freeing it is right.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P155",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no familiar name misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P159",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing equivalent; nothing misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P163",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: one panel, one toggle is how sidebars work in Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/palette/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P096",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs itself has a plus button and a menu command for this, so two doors are tolerable; two visible at once are not needed.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P024",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: menu plus a button is normal in the editors; the same action twice in one menu is not.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P104",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no editor shows three states of the renderer.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P142",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The proposal keeps the name and leaves the split. In the inspector-based editors I know, what I choose and what adjusts it are in the same panel.",
+      "evidence": "interface-map.json items panel.lt.bar.finish, group.lt.acabado; https://handbook.glyphsapp.com/palette/",
+      "counter": {
+        "en": "Finish: chosen and adjusted in the side panel",
+        "es": "Acabado: se elige y se ajusta en el panel lateral"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P144",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: a bare number in my toolbars is a zoom or size value; «Seed 11» prevents that reading.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-display/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P145",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: a button whose effect depends on the selection exists in the editors for commands, not for opening a view.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P167",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried «Template»: in RoboFont template glyphs are the grey cells of what is not drawn yet, so avoiding the noun in the heading is right.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P168",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: a new file in Glyphs or RoboFont is simply New; «Blank typeface» is clear.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P174",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no equivalent in the editors; system wording.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P175",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: same as the system.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P177",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing to object.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P178",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Add Glyphs… is the Glyphs command. «Complete alphabet» has no equivalent, since adding missing glyphs in Glyphs is Generate, and that creates them from components, not from drawn letters. The dialog must say which letters it reads.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P173",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Create italic and Slant are separate here, as they should be. But in Glyphs an italic starts from the same angle field, so I would go to Slant first and stop there with an oblique. The proposal only says each should mention the other: make it a condition.",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://handbook.glyphsapp.com/palette/transformations/",
+      "wouldAccept": "A visible link from Slant to Create italic."
+    },
+    {
+      "target": "P106",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs uses Revert for files and backup layers; «Go back to the snapshot» is unambiguous.",
+      "evidence": "https://handbook.glyphsapp.com/palette/layers/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P056",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Revert to Saved is a File command in RoboFont for the whole font. Here it is one value, but the sense is the same and the row makes the scope clear.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P057",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Prototypo resets a slider to its default with a button of that name.",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P128",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: nothing equivalent; no familiar name misused.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P063",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: «axis» in my tools is the variation axis, so removing «eje» from this name takes away a real false friend.",
+      "evidence": "https://handbook.glyphsapp.com/interpolation/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P084",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no equivalent; the verb must match the one chosen in P080, since both return to the parameters.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P110",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: sample strings and sample text are the words of Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P127",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no severity scale in my editors to contradict.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "P146",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Weight is an axis or style name in the editors, so removing it from the pieces is right.",
+      "evidence": "https://handbook.glyphsapp.com/interpolation/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "menu.project.rowdelete",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P024.) One Delete in the menu is enough; I would look for it on the open typeface.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "menu.project.pair",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P024.) The italic is normally a second file or a pair of masters in my tools, so I would look in New or in the masters. The project menu is closest to New.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "menu.project.trash",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P176.) Always visible, as proposed.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "topbar.axis.slider",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P016, P017.) The place is good: FontLab too keeps axis sliders with a play button at hand, in its Variations panel. What I would miss is the word preview: at the top, beside the project name, it looks like a setting of the font.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-07-families-variation/",
+      "counter": {
+        "en": "Preview at: Weight 400",
+        "es": "Ver en: Peso 400"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "topbar.axis.instance",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P017.) Not a duplicate to remove: choosing an instance to preview is a pop-up in Glyphs, beside the preview. Keep it joined to the slider.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (Previewing Interpolated Instances)",
+      "counter": {
+        "en": "Preview instance",
+        "es": "Instancia que ves"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "topbar.agents",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P163.) Keep this one, drop the edge tab.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "flag.proposal.accept",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P162.) Accept and reject side by side.",
+      "evidence": "https://handbook.glyphsapp.com/working-with-multiple-fonts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "rail",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P010.) In the overview the same glyphs are shown twice, column and grid. In Glyphs the left column of that view filters the grid by category; that is what I would expect to click here.",
+      "evidence": "https://handbook.glyphsapp.com/filtering/; screenshot mode.glyphs",
+      "wouldAccept": "The column hidden or turned into category filters in the overview."
+    },
+    {
+      "target": "rail.add",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P096.) A plus at the glyph list is where Glyphs has it (Font View, bottom left).",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.any.reset",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P056, P057.) Always visible on changed rows would help; Prototypo shows its reset on hover too, so hover alone is not foreign.",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.color.knob.taper",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P065.) With terminals; I would not look under stems.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.color.knob.engrave",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P065.) With ornament, not with stems: hatching is a filter in Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/background/",
+      "counter": {
+        "en": "In Ornament",
+        "es": "En Ornamento"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.forma",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P046, P048.) Splitting the optical corrections out leaves a group I can predict.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.forma.knob.overshoot",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P046.) My first look is beside the heights, as with alignment zones; the second is «Optical corrections». Acceptable.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.remates.knob.cutWidth",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P030.) Out of terminals; Shape.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.remates.knob.stencil",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P030.) Out of terminals; Shape. A stencil bridge is a construction decision.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.remates.knob.web",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P030.) With ornament rather than Shape.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "In Ornament",
+        "es": "En Ornamento"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.remates.knob.webs",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P030, P067.) Beside the density control, wherever that goes.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "In Ornament",
+        "es": "En Ornamento"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.ritmo.knob.slant",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P031.) With the vertical metrics, where Glyphs has the italic angle.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "In Proportions",
+        "es": "En Proporciones"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.ritmo.knob.spacing",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P091.) In the spacing mode only.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.glyph.lsb",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "(See P082.) A label «Left sidebearing» with a 0 in the field tells a Glyphs, FontLab or RoboFont user that the letter has no side space. In those tools the field holds the value. Here it holds a difference and the real 67 is in small grey type elsewhere. The word adjustment must be in the visible label, with the resulting value beside it.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/; https://robofont.com/documentation/reference/workspace/space-center/; screenshots mode.glyph.points, mode.rhythm",
+      "counter": {
+        "en": "Left sidebearing 67 · adjustment +0",
+        "es": "Espacio lateral izquierdo 67 · ajuste +0"
+      },
+      "wouldAccept": "One field that shows and accepts the value; or both numbers together."
+    },
+    {
+      "target": "group.glyph.addparam",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P085.) From the parameter row.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.kerning",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P050.) To the spacing and kerning mode.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.kerning.clear",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P050, P093.) Beside the list of pairs, never without it: I would not erase what I cannot see.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.meta",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "(See P051.) Not in Export: in Font info, opened from the project menu and the overview.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-10-glyphs-fonts/; https://robofont.com/documentation/reference/workspace/font-overview/",
+      "counter": {
+        "en": "Font info…",
+        "es": "Información de la fuente…"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.meta.intent",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P054.) With the checks.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester.compare",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P105.) In the tester. I would also look for it in the glyph editor, where Glyphs shows backup layers behind the drawing.",
+      "evidence": "https://handbook.glyphsapp.com/palette/layers/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester.weight",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P017.) I would keep an axis control in the tester, beside the text it changes. Then the top bar one is the repeated one in this mode.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "One of the two, in the tester bar."
+    },
+    {
+      "target": "mode.glyphs.add",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P096.) Keep this one in the overview, hide the other there.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.grade",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P073.) Place is right: top of the canvas.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.note.want",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P076.) Both places are where the notice is read.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.canvas.margin",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P082.) Not a duplicate to remove. Dragging the sidebearing line is standard: RoboFont drags margins, FontLab shows the sidebearing lines.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/space-center/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.rhythm.kern",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P093.) The value should be readable at the pair. Glyphs colours kerned gaps (blue negative, yellow positive); here a gap at zero gives no sign that it can be edited.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/",
+      "counter": {
+        "en": "Kerning 0 (at every gap)",
+        "es": "Kerning 0 (en cada hueco)"
+      },
+      "wouldAccept": "A visible target at every gap plus the list."
+    },
+    {
+      "target": "mode.variations",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P006, P112.) No equivalent; one tool would do.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "card.review.warn",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P130.) Links to the fields in Font info.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "card.review.pin",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P131.) Near the effects.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.bar.piece",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P140.) A New button.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.bar.finish",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P142.) Choose and adjust in one panel.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "In the side panel",
+        "es": "En el panel lateral"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "panel.lt.bar.seed",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P144, P145.) Named and with one effect.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.state",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P009.) Drop «rev» without replacing it by «versión».",
+      "evidence": "https://handbook.glyphsapp.com/font/",
+      "counter": {
+        "en": "{name} · Saved",
+        "es": "{nombre} · Guardado"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.lt.propuestas",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P158.) One place.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.agents.tab",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P163.) Remove the edge tab.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.help",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P019.) Needs a title and a way out.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.help",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P019.) Name is fine.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/commands-and-shortcuts/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.share",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P020.) Move to the tester; keep the command too.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.compile",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P018.) On the indicator, as the map says; no proposal states the place. I know «Test Install» and Export as deliberate acts, not a background compile, so the word needs its result.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "counter": {
+        "en": "Update the compiled font",
+        "es": "Actualizar la fuente compilada"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "P018",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: my editors have no background compile to clash with. «Out of date» is also how Glyphs treats metrics keys (out of sync, with an update button), so an update action belongs on it.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "topbar",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P015.) Tried to find a familiar name that this contradicts: none. No name needed on screen.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "menu.project",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P023.) Tried to find a familiar name that this contradicts: none. Family name on the button.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "topbar.workspace",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P011.) Tried to find a familiar name that this contradicts: none. See the verdict there.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "topbar.axis",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P016.) Tried to find a familiar name that this contradicts: none. Axis name plus value, as in Glyphs axis fields.",
+      "evidence": "https://handbook.glyphsapp.com/font/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "modebar",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P014.) Tried to find a familiar name that this contradicts: none. Modes is a word of the editors.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Glyph-Window/ (FontLab 7 manual)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "statusbar",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P015.) Tried to find a familiar name that this contradicts: none. Unseen name.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "banner",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P015.) Tried to find a familiar name that this contradicts: none. Unseen name.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "flag.proposal",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P161.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.proporciones",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P047.) Tried to find a familiar name that this contradicts: none. Metrics in the hint.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.piel",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P037.) Tried to find a familiar name that this contradicts: none. With its sentence.",
+      "evidence": "https://handbook.glyphsapp.com/filters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.glyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P083.) Tried to find a familiar name that this contradicts: none. As the Info box.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester.section",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P103.) Tried to find a familiar name that this contradicts: none. Sheet is understandable; FontLab says content mode.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-08-test-adjust/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester.render",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P101, P103.) Tried to find a familiar name that this contradicts: none. Live preview / Compiled font.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.note",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P076.) Tried to find a familiar name that this contradicts: none. New thing, new name.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.tools",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P077.) Tried to find a familiar name that this contradicts: none. Tools / Herramientas is standard; the names inside are judged in P077.",
+      "evidence": "https://handbook.glyphsapp.com/drawing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.start",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P087.) Tried to find a familiar name that this contradicts: none. No equivalent: my editors open an empty layer.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.points",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P087.) Tried to find a familiar name that this contradicts: none. «Selected» is the word of the editors.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.canvas",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P087.) Tried to find a familiar name that this contradicts: none. Canvas in the same sense.",
+      "evidence": "https://handbook.glyphsapp.com/drawing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.criadero.compare",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P124.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "card.release",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P132.) Tried to find a familiar name that this contradicts: none. Export fonts.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "card.pair",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P134.) Tried to find a familiar name that this contradicts: none. Clear.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.empty",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P139.) Tried to find a familiar name that this contradicts: none. New piece.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.bar",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P139.) Tried to find a familiar name that this contradicts: none. No visible name needed.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.conflict",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P157.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "flag.ltproposal",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P161.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.rail",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P157.) Tried to find a familiar name that this contradicts: none. Letters of the piece: clear beside Glyph list.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt.stage",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P157.) Tried to find a familiar name that this contradicts: none. Unseen name.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.lt",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P135.) Tried to find a familiar name that this contradicts: none. Piece.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.lt.letter",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to find a familiar name that this contradicts: none. Letter, not glyph: right, since a piece holds occurrences, not font glyphs.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.lt.liquida",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P147.) Tried to find a familiar name that this contradicts: none. Name of the generator.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.lt.acabado",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P142.) Tried to find a familiar name that this contradicts: none. Name fine.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.agents",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P158, P159.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.agents.setup",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P159.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.agents.card",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P160.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.starts",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P167.) Tried to find a familiar name that this contradicts: none. Start from.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.delete",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P174.) Tried to find a familiar name that this contradicts: none. Move to Trash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.trash",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P175.) Tried to find a familiar name that this contradicts: none. Trash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.italic",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P173.) Tried to find a familiar name that this contradicts: none. Clear names.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "emptylab",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P177.) Tried to find a familiar name that this contradicts: none. Clear.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.complete",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P178.) Tried to find a familiar name that this contradicts: none. Must say what it reads.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.addglyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P178.) Tried to find a familiar name that this contradicts: none. Same words as the Glyphs menu. The naming scheme (a.ss01, f_i, a.sc) is the one I use.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.fitness",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P155.) Tried to find a familiar name that this contradicts: none. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "dialog.palette",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P025.) Tried to find a familiar name that this contradicts: none. See the search problem in the extras.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcuts",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P026.) Tried to find a familiar name that this contradicts: none. Clear.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/commands-and-shortcuts/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.release",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P005.) Tried to find a familiar name that this contradicts: none. Export.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P004.) Tried to find a familiar name that this contradicts: none. Tester.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P002.) Tried to find a familiar name that this contradicts: none. Glyph editor.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "panel.dna",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "(See P027, P051.) As placed today I would never find masters, metadata or kerning in a panel called DNA; with bare Parameters I would misread it as custom parameters.",
+      "evidence": "https://handbook.glyphsapp.com/custom-parameter-descriptions/; https://handbook.glyphsapp.com/font-info/",
+      "counter": {
+        "en": "Design parameters",
+        "es": "Parámetros de diseño"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.color",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "(See P028.) «Color» is a fill in FontLab and a label in Glyphs; «Stroke» is a tool. Neither says stems.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/; https://handbook.glyphsapp.com/glyph-display/; https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "Stems & contrast",
+        "es": "Astas y contraste"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.remates",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P029, P030.) Terminals & serifs once emptied of the rest.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.ritmo",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "(See P032.) Dissolve it.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/ (rhythm is what spacing achieves, not a control)",
+      "counter": {
+        "en": "(none)",
+        "es": "(ninguno)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyphs",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P003.) Overview.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/; https://handbook.glyphsapp.com/font-view/",
+      "counter": {
+        "en": "Overview",
+        "es": "Vista general"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph.sketch",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P077.) It adjusts an image: opacity and remove.",
+      "evidence": "https://handbook.glyphsapp.com/edit-view/images/",
+      "counter": {
+        "en": "Background image",
+        "es": "Imagen de fondo"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph.hud",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P075.) It is what Glyphs keeps in its View menu and RoboFont in Display options. The unnamed bar should be exposed so.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-display/; https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "counter": {
+        "en": "View",
+        "es": "Vista"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.rhythm",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P001.) The mode does both jobs in both languages.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://handbook.glyphsapp.com/spacing/",
+      "counter": {
+        "en": "Spacing & Kerning",
+        "es": "Espaciado y kerning"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "panel.criadero",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P113.) Needs the word variants.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "Breed variants",
+        "es": "Criadero de variantes"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "card.review",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P125.) Name the object in Spanish too.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "counter": {
+        "en": "Design checks",
+        "es": "Comprobaciones del diseño"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "card.qa",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "(See P126.) Keep the names of the two validators visible: people look for Font Bakery.",
+      "evidence": "screenshot mode.release",
+      "counter": {
+        "en": "File checks (OTS, Font Bakery)",
+        "es": "Comprobaciones del archivo (OTS, Font Bakery)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.lettering",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P007.) Found at once as a top-level switch.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.lt.trazado",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "(See P137.) Layout, not baseline.",
+      "evidence": "screenshot mode.lettering; https://glyphs.uber.space/es/learn/creating-a-layered-color-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Layout",
+        "es": "Disposición"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "group.lt.estilo",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "(See P147.) Style is a family member in font tools; the change is right.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "group.lt.lienzo",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "(See P138.) «Formato» is a file format beside SVG, PNG, PDF.",
+      "evidence": "screenshot mode.lettering",
+      "counter": {
+        "en": "Artboard",
+        "es": "Tamaño y margen"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "typeface",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. RoboFont's glossary draws the same line.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "font",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same source. Font Info stays correct, since it is data of the file.",
+      "evidence": "https://robofont.com/documentation/glossary/; https://handbook.glyphsapp.com/font-info/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "family",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Family Name in Glyphs, same sense.",
+      "evidence": "https://handbook.glyphsapp.com/font/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "style",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Glyphs uses style name for an instance.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "master",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same definition as Glyphs, except that here parameters make the drawing; «máster / másteres» matches the Spanish tutorial.",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "instance",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same as Glyphs and FontLab (Font Info > Instances). Glyphs lists them under Exports.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "design-axis",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Axes / «Ejes» in Font Info.",
+      "evidence": "https://handbook.glyphsapp.com/font/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "variable-static-font",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same terms.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "glyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "character-letter",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. RoboFont: you type a character and draw a glyph.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "upright",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash; the Spanish tutorial says «redondas».",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "italic",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. «Itálica» is also used in Spanish Glyphs; «cursiva» is understood.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "weight",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Axis name in Glyphs, «Peso» in its Spanish texts.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "x-height",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "cap-height",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "baseline",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same; so do not reuse it for a group (P137).",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "width",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Axis sense in Glyphs; the glyph sense is separated.",
+      "evidence": "https://handbook.glyphsapp.com/interpolation/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "spacing",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same as the RoboFont glossary for the activity. For the multiplier say overall spacing.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "kerning",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://robofont.com/documentation/glossary/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "kerning-pair",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "tracking",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab applies it to the font; say here that it touches only the sample.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "outline",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab contour, RoboFont contour, Glyphs path: contour is safe.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/layers-and-masters/; https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "handle",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same in Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "extreme-point",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab says extremum; Glyphs has an AddExtremes filter. Understood.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/; https://handbook.glyphsapp.com/custom-parameter-descriptions/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "anchor",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same in all; but nothing on screen shows them (extras).",
+      "evidence": "https://robofont.com/documentation/reference/workspace/glyph-editor/; https://handbook.glyphsapp.com/glyph-display/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "glyph-editor",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. RoboFont name.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "tester",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "preview",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same sense in Glyphs and FontLab.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-08-test-adjust/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "waterfall",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab name for the same sheet.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-08-test-adjust/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "specimen",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same sense.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "export",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/exports/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "live-preview",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "compiled-font",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. RoboFont says binary font for the generated file.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "undo",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "canvas",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/drawing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "snapshot",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. My nearest thing is a backup layer, per glyph; a whole-font snapshot is new and the word is apt.",
+      "evidence": "https://handbook.glyphsapp.com/palette/layers/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "revert-to-saved",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. RoboFont command, same words.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "reset-to-default",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Prototypo reset.",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "checks",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab audits outlines; checks is wider and plain.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "outline-checks",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontAudit's job exactly.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "lettering",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No editor has the workspace; nothing contradicts the word. FontLab's nearest is the Sketchboard.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "piece",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "alternate",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. The suffix scheme is mine. Spanish tutorial term not checked.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "ligature",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same naming scheme (f_i).",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "small-caps",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. The .sc suffix is the Glyphs example.",
+      "evidence": "https://handbook.glyphsapp.com/filtering/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "opentype-feature",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Glyphs has a Features tab; «Funciones» is also the unit title of a Spanish Glyphs course.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://www.domestika.org/es/courses/1200-introduccion-a-glyphs/course",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "parameter",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Prototypo calls the value behind a slider a parameter. The collision is with the panel title (P027).",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "adjustment",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "https://handbook.glyphsapp.com/components/smart/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "axis-position",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same reading as an axis coordinate.",
+      "evidence": "https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "drawing-grade",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "comparison-point",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "proportions-group",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. With metrics in the hint (P047).",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "blank-typeface",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "proof",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab speaks of a fixed proof to hand over, same sense.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/the-sketchboard/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "stress",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Drawing trait; not a field in the editors.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "contrast",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No field of that name in the editor pages read; Metaflop has a slider with it, according to the study of the draft.",
+      "evidence": "docs/copy-audit/glossary.json (term contrast)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "terminal",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Glyphs uses «terminals» the same way.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "serif",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "overshoot",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same (P034).",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "trash",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. System word.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "finish",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "ascender",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Ascender height» and «Descender depth» are longer than the labels I read (Ascender, Descender). The definition by depth is fine, but the number is negative on screen: «Descender −210» is the familiar form.",
+      "evidence": "https://handbook.glyphsapp.com/masters/; screenshot mode.glyph.points",
+      "counter": {
+        "en": "Ascender",
+        "es": "Ascendente"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "descender",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Same as ascender: «depth −210» is a double negative.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "Descender",
+        "es": "Descendente"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "advance-width",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab term; Glyphs and RoboFont shorten it to Width.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/; https://handbook.glyphsapp.com/spacing/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "sidebearing",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Right word in both languages, but one term covers the value and the adjustment. My fields always hold the value. Give the adjustment its own entry.",
+      "evidence": "https://handbook.glyphsapp.com/spacing/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Left / Right sidebearing; Sidebearing adjustment",
+        "es": "Espacio lateral izquierdo / derecho; ajuste del espacio lateral"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "spacing-mode",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Spanish must name kerning too (P001).",
+      "evidence": "https://handbook.glyphsapp.com/kerning/",
+      "counter": {
+        "en": "Spacing & Kerning",
+        "es": "Espaciado y kerning"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "kerning-class",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Glyphs and RoboFont say group; FontLab says class. The term forbids mixing the two words and then mixes them across languages. In addition «Left class» depends on the tool: FontLab names it by position in the pair, Glyphs by side of the glyph, so the first letter of a pair belongs to a «left class» in FontLab and to a right group in Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://robofont.com/documentation/reference/workspace/font-overview/groups-editor/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "counter": {
+        "en": "Kerning group; first / second side of the pair",
+        "es": "Grupo de kerning; primer / segundo lado del par"
+      },
+      "wouldAccept": "One noun in both languages, and sides named by position in the pair."
+    },
+    {
+      "target": "path",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Path is the Glyphs word and «Trazado» the title of its Spanish menu. English is left open.",
+      "evidence": "https://handbook.glyphsapp.com/drawing-paths/; https://glyphs.uber.space/es/learn/creating-a-layered-color-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Path",
+        "es": "Trazado"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "point",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Adopt the Glyphs definition: node, handle, point for both (P078).",
+      "evidence": "https://handbook.glyphsapp.com/single-page/",
+      "counter": {
+        "en": "Node; Handle; Point (both)",
+        "es": "Nodo; Manejador; Punto (ambos)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "component",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Same term as in all editors, but the lab shows the idea under another name («Toma su cuerpo de a») and the glossary says «not on screen».",
+      "evidence": "https://handbook.glyphsapp.com/components/smart/; interface-map.json item mode.glyph.base",
+      "counter": {
+        "en": "Base: a (component)",
+        "es": "Base: a (componente)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "skeleton-stroke",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Fine for the drawing; do not also use Stroke for the family group.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/",
+      "counter": {
+        "en": "Skeleton; Stroke",
+        "es": "Esqueleto; Trazo"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "stroke-group",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "See P028.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/; https://handbook.glyphsapp.com/masters/",
+      "counter": {
+        "en": "Stems & contrast",
+        "es": "Astas y contraste"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "stem-thickness",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Trade form in the hint: stem width / «ancho del asta».",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://glyphs.uber.space/es/learn/creating-a-variable-font (Spanish tutorial by the makers of Glyphs)",
+      "counter": {
+        "en": "Stem thickness (stem width)",
+        "es": "Grosor de asta (ancho del asta)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "slant",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Name fine and same in Glyphs; place it with the metrics (P031). The metric for italics is called Italic Angle there.",
+      "evidence": "https://handbook.glyphsapp.com/masters/; https://handbook.glyphsapp.com/palette/transformations/",
+      "counter": {
+        "en": "Slant",
+        "es": "Inclinación"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "vendor-id",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Leave the English field name visible in both languages.",
+      "evidence": "https://handbook.glyphsapp.com/custom-parameter-descriptions/",
+      "counter": {
+        "en": "Vendor ID",
+        "es": "Código de fundición (Vendor ID)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "background-letter",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Background is an editable layer in Glyphs (P075).",
+      "evidence": "https://handbook.glyphsapp.com/background/",
+      "counter": {
+        "en": "Parametric letter",
+        "es": "Letra paramétrica"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "placeholder-letter",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Placeholder is a spacing device in Glyphs, a missing glyph in FontLab 9 (P081).",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/",
+      "counter": {
+        "en": "Not drawn yet; missing-glyph placeholder",
+        "es": "Sin dibujar; letra provisional"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "glyph-overview",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "See P003.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/",
+      "counter": {
+        "en": "Overview",
+        "es": "Vista general"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "piece-frame",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Spanish still open; not «Formato» (P138).",
+      "evidence": "screenshot mode.lettering",
+      "counter": {
+        "en": "Artboard",
+        "es": "Tamaño y margen"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "revision",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Glyphs writes the Version field as fontRevision: both words mean the font version (P009).",
+      "evidence": "https://handbook.glyphsapp.com/font/",
+      "counter": {
+        "en": "Saved state",
+        "es": "Estado guardado"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "starting-point",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Template is a missing glyph's cell in RoboFont. Keep the noun out, as P167 does.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/font-overview/",
+      "counter": {
+        "en": "Start from…",
+        "es": "¿De qué parte tu tipografía?"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "explore-mode",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Spanish missing (P006).",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-07-families-variation/",
+      "counter": {
+        "en": "Explore",
+        "es": "Explorar"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "parameters-panel",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "Custom parameters (P027). In the laid-out case: I would not find «ADN», I would find «Design parameters».",
+      "evidence": "https://handbook.glyphsapp.com/custom-parameter-descriptions/; https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "counter": {
+        "en": "Design parameters",
+        "es": "Parámetros de diseño"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "skin",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Filters is the word I would look for (P037).",
+      "evidence": "https://handbook.glyphsapp.com/filters/",
+      "counter": {
+        "en": "Skin (an effect over every letter)",
+        "es": "Piel (un efecto sobre todas las letras)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "counter",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Same word in Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "terminals-serifs-group",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. See P029.",
+      "evidence": "https://devvv.prototypo.io/academy/making-changes-with-sliders",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "proposal",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent in the editors.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "proposals-place",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "notice",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. FontLab speaks of problems found by FontAudit; «aviso» is milder and does not clash. English is still open.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/font-audit/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "severity-scale",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. My editors have no such scale; plain words help.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "effects-of-change",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "aperture",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Drawing trait, no field in the editors.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "serif-kinds",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent list in the editors.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "curve-thickness",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. I would call it the horizontal and round stems; the label is understandable. Spanish is open.",
+      "evidence": "https://handbook.glyphsapp.com/masters/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "join-thickness",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No equivalent field.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "preset",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. General software word. Spanish is open.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "species",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Hidden, rightly: I would not know what it chooses.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "criadero",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Neither word says variants (P113).",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "Breed variants",
+        "es": "Criadero de variantes"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "generation-vocabulary",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Generation» sits near «Generate», which in RoboFont means producing the font file and in Glyphs creating missing glyphs. Add the noun.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/; https://handbook.glyphsapp.com/glyph-set/",
+      "counter": {
+        "en": "Round of variants",
+        "es": "Ronda de variantes"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "seed",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "randomize",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "apply-accept",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Apply is the usual word for a filter or a transformation in the editors.",
+      "evidence": "https://handbook.glyphsapp.com/palette/transformations/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "brief",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "intended-use",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "stroke-thickness-piece",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Different from the font weight, rightly.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "library",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it against the editors. Hiding it avoids a clash: a library in a font tool is a store of data (font.lib in RoboFont).",
+      "evidence": "https://robofont.com/documentation/reference/workspace/space-center/ (font lib key)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.palette",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Cmd-K is Clear Mask in FontLab 7 and unassigned in the Glyphs pages read. General software uses it for palettes.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.undo",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Same everywhere. Taking back the last pen point first is sensible.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.save",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Same.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.left",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "In Glyphs Cmd-B toggles the background layer, so as this reviewer I would press it by reflex; in FontLab 7 it breaks a contour. Here it hides a column. It loses nothing, but with P075 as drafted there would be a «Background» and a Cmd-B that has nothing to do with it.",
+      "evidence": "https://handbook.glyphsapp.com/background/; https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual); apps/web/src/App.tsx",
+      "wouldAccept": "Another key for the column, or no «Background» in the interface."
+    },
+    {
+      "target": "shortcut.agents",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Cmd-J is Selection to Background in Glyphs, Join in FontLab 7, Jump to glyph in RoboFont. Harmless, but the strongest loss is RoboFont's: I expect a glyph search and get a chat.",
+      "evidence": "https://handbook.glyphsapp.com/background/; https://help.fontlab.com/fontlab/7/manual/Keyboard-shortcuts/ (FontLab 7 manual); https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "Any free key."
+    },
+    {
+      "target": "shortcut.escape",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: in Glyphs Esc switches between text and edit; in FontLab it leaves the tool or closes the contour. Leaving the tool matches FontLab.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-02-draft-draw/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.modes",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Bare 1 to 5 are tools in FontLab (1 Contour, 2 Eraser, 3 Knife, 4 Guides, 5 Rapid); Cmd-1…9 are masters in Glyphs and Cmd-1…4 tools in RoboFont. One stray digit in the editor changes the whole screen, and I have no key for the thing digits do in Glyphs: change master.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Tools/ (FontLab 7 manual); https://handbook.glyphsapp.com/single-page/; https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "Digits off while drawing, and a key for the next and previous master (FontLab has Alt-comma and Alt-period)."
+    },
+    {
+      "target": "shortcut.search",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Same key and meaning as FontLab. Glyphs and RoboFont use Cmd-F, which the browser takes.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/; https://handbook.glyphsapp.com/filtering/; https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.step",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Glyphs uses Home and End; RoboFont Cmd-( and Cmd-); FontLab Cmd-[ and Cmd-] for the font, bare brackets for the text on screen. Bare brackets are close enough. Home and End as additions would cost nothing.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/; https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.help",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "No clash.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/commands-and-shortcuts/index.html",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.tools",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "V, P and O match (Glyphs select and draw, FontLab pen and ellipse). R is the Rotate tool in Glyphs and Quick Rotate in FontLab, whose rectangle is I; Glyphs has F for both shapes. B is FontLab's Brush, close to a stroke with thickness. R in this editor draws a rectangle where I expected to turn the selection, and there is no rotate at all.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; https://handbook.glyphsapp.com/drawing-paths/; https://help.fontlab.com/fontlab/7/manual/Tools/ (FontLab 7 manual); https://help.fontlab.com/fontlab/8/whats-new/whats-new-02-draft-draw/",
+      "wouldAccept": "R kept as in general drawing programs, with F accepted too and the absence of rotation admitted in the sheet."
+    },
+    {
+      "target": "shortcut.view",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried hard: Space held to preview and pan is what Glyphs and FontLab do; Cmd +, − and 0 are in Glyphs and RoboFont. The best match of the whole set.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-display/; https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/; https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.points",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Tab, arrows with Shift and Cmd-A match Glyphs. Two do not: Return on a selected node switches corner and smooth in Glyphs, and here does nothing; Delete removes the node in the current master there (Option for all), and here always in all masters.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; apps/web/src/modes/glyph/useKeys.ts; screenshot dialog.help",
+      "wouldAccept": "Return toggles corner and smooth; the Delete note stays in the sheet."
+    },
+    {
+      "target": "shortcut.clipboard",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Same.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.rhythm",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Option-arrow means two things. In RoboFont's Space Center it changes the left margin by 1; in Glyphs Control-arrow and Command-arrow change left and right sidebearings, and Option joins them for kerning. Here Option-arrow leaves the glyph for another one: I would press it to tighten the left side and find myself spacing a different letter, whose value the next plain arrow then changes.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/space-center/; https://handbook.glyphsapp.com/spacing/; https://handbook.glyphsapp.com/kerning/; apps/web/src/modes/Rhythm.tsx:92",
+      "wouldAccept": "Brackets for the glyph change here as elsewhere, and Option-arrow free or used for the other side."
+    },
+    {
+      "target": "shortcut.variations",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: no equivalent mode. R, I and B are tool keys elsewhere, but here nothing is drawn.",
+      "evidence": "https://help.fontlab.com/fontlab/7/manual/Tools/ (FontLab 7 manual)",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.criadero",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "shortcut.piece",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: Delete on a letter resets it instead of removing it; in every editor Delete removes. It loses only adjustments and undo brings them back, but the sheet should say reset.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; apps/web/src/modes/Lettering.tsx:342",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.mode",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "I search nouns: metrics, kerning, preview, font info. The palette matches only the visible label and its subtitle, so every mode name must be the term of the editors or carry it as a subtitle.",
+      "evidence": "apps/web/src/components/CommandPalette.tsx (score)",
+      "counter": {
+        "en": "Go to Spacing & Kerning (metrics, sidebearings)",
+        "es": "Ir a Espaciado y kerning (métricas, márgenes)"
+      },
+      "wouldAccept": "Hidden search words for each command."
+    },
+    {
+      "target": "command.undo",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Standard.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.redo",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Standard.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.save",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Standard.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/keyboard-shortcuts/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.theme",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Not a font term.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.agent",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. No equivalent.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.complete",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Judged in P178.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.add-glyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Glyphs says Add Glyphs….",
+      "evidence": "https://handbook.glyphsapp.com/glyph-set/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.new",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. New is the command everywhere.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.pair",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.delete",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.trash",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.open",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Open is the command everywhere.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/application-menu/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.glyph",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Like FontLab's quick find and RoboFont's Jump to Glyph.",
+      "evidence": "https://help.fontlab.com/fontlab/9/articles/navigating-the-glyph-window/; https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.skin-off",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. No clash.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.skin-again",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. Follows P115.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.instance",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried searching with the word of my editors. «View instance» says preview, not edit: right.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.snap",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Long; «compare» is the word I would type (Compare Fonts).",
+      "evidence": "https://handbook.glyphsapp.com/working-with-multiple-fonts/",
+      "counter": {
+        "en": "Compare: take a snapshot",
+        "es": "Comparar: tomar una instantánea"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "command.pin",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "I would never search for «pin» or «fijar»; nothing in the editors has it.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "Compare changes from here",
+        "es": "Comparar los cambios desde aquí"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "command.left",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: FontLab panel items also read Hide {panel}. It must follow P010.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-01-explore-prepare/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.qa",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Keep Font Bakery in the label: it is the only word I would type.",
+      "evidence": "apps/web/src/components/CommandPalette.tsx",
+      "counter": {
+        "en": "Run file checks (OTS, Font Bakery)",
+        "es": "Comprobar los archivos (OTS, Font Bakery)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "command.release",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Typing «exportar» today returns no command. The rename fixes it.",
+      "evidence": "https://handbook.glyphsapp.com/exports/; apps/web/src/components/CommandPalette.tsx",
+      "counter": {
+        "en": "Export fonts (TTF, WOFF2, CSS)",
+        "es": "Exportar fuentes (TTF, WOFF2, CSS)"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "command.target",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Edit master {X}: exactly the act I want. With a key it would be perfect.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.target-all",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried: in Glyphs several commands take Option to act on all masters, same phrase. Here it adds the same amount to each: say so in the subtitle.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "command.skin",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Dress in» is not a verb I would type; Apply is (P116).",
+      "evidence": "https://handbook.glyphsapp.com/filters/",
+      "counter": {
+        "en": "Apply skin: {name}…",
+        "es": "Aplicar piel: {nombre}…"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "command.ask",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "When nothing matches, this is the only and therefore selected result, and Enter launches an agent run with my word as the task. A Glyphs user who types «font info», «kerning», «métricas» or «exportar» hits exactly that, because none of them matches a command today. A failed search must not start work.",
+      "evidence": "apps/web/src/components/CommandPalette.tsx (agent item pushed when q has more than 3 letters; selection starts at 0); apps/web/src/lib/actions.ts:67 (runAgent posts at once); checked by running the palette's score function over its command labels",
+      "counter": {
+        "en": "No command found. Ask an agent: \"{text}\"…",
+        "es": "Ningún comando coincide. Pedir a un agente: «{texto}»…"
+      },
+      "wouldAccept": "The agent item never preselected, or a confirmation; plus search words for the terms of the editors."
+    }
+  ],
+  "extra": [
+    {
+      "target": "group.meta",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Place my tools have and the lab does not name: Font Info with tabs for font, masters, instances and features. Its parts here are in four places (parameters panel, top bar, palette, agents only), so a search for it fails.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-10-glyphs-fonts/; https://robofont.com/documentation/reference/workspace/font-overview/font-info-sheet/",
+      "counter": {
+        "en": "Font info",
+        "es": "Información de la fuente"
+      },
+      "wouldAccept": "One entry with that name, even if it only links to the parts."
+    },
+    {
+      "target": "panel.dna.target",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The most used control of a multiple-master font is inside a side panel, under its title. In Glyphs master buttons are in the window toolbar with Cmd-1…9; when the panel is about parameters I do not expect it to decide which master I draw in.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (Previewing Masters); screenshot mode.glyph.points",
+      "counter": {
+        "en": "Editing: Light / Regular / Bold / All, above the canvas",
+        "es": "Editas: Light / Regular / Bold / Todos, sobre el lienzo"
+      },
+      "wouldAccept": "The picker beside the mode bar, or a shortcut and a visible name on the canvas."
+    },
+    {
+      "target": "mode.rhythm.readout",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "Spacing and kerning here have one value for every master. In my tools both belong to the master («Font Masters hold your drawings, metrics and kerning»). With Regular lit in the picker I would believe that I am kerning Regular. The line for sidebearings says that it affects all masters; the line for a kerning pair does not.",
+      "evidence": "https://help.fontlab.com/fontlab/8/tutorials/calfonts/7.%20Families,%20Variations,%20Interpolations/7b-2a%20Layers%20%26%20Masters%20Panel%20Basics/; apps/web/src/modes/Rhythm.tsx:182-189; packages/engine/src/project.ts:74 (manual pairs: one number per pair)",
+      "counter": {
+        "en": "Kerning V · A: −12, in every master",
+        "es": "Kerning V · A: −12, en todos los másteres"
+      },
+      "wouldAccept": "«In every master» always visible in this mode, and the picker disabled or explained there."
+    },
+    {
+      "target": "mode.rhythm.kern",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The number under the pair is the manual part only; the pair's kerning is that plus the automatic value. In every kerning table the number is the kerning. A pair at −40 automatic shows just a dot, as if it had none.",
+      "evidence": "https://handbook.glyphsapp.com/kerning/; https://robofont.com/documentation/reference/workspace/font-overview/kern-center/; packages/engine/src/project.ts:359; apps/web/src/modes/Rhythm.tsx:184",
+      "counter": {
+        "en": "−40 (automatic) or −52 (−12 yours)",
+        "es": "−40 (automático) o −52 (−12 tuyo)"
+      },
+      "wouldAccept": "The total shown first."
+    },
+    {
+      "target": "mode.glyph.base",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Toma su cuerpo de a» is how the lab says that aacute uses a as a component. It is a link I follow every day and I would not recognise it: «cuerpo» is also type size.",
+      "evidence": "https://robofont.com/documentation/reference/workspace/glyph-editor/; https://handbook.glyphsapp.com/components/smart/; apps/web/src/modes/glyph/Grades.tsx:45",
+      "counter": {
+        "en": "Base glyph: a",
+        "es": "Glifo base: a"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph.hud.weights",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Otros pesos» shows the other masters behind. No proposal renames it, although P059 forbids weights for masters. In Glyphs they are the master layers.",
+      "evidence": "https://handbook.glyphsapp.com/palette/layers/; interface-map.json item mode.glyph.hud.weights",
+      "counter": {
+        "en": "Other masters",
+        "es": "Otros másteres"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph.points.segment",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Checked because no proposal covers it: line and curve segment are the terms of Glyphs.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.points.type",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Checked: Corner and Smooth are the two node types of Glyphs, and double click switches them here too.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.glyph.points.end",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "It sets how a stroke ends at this point; the family has the same choice as Terminal. FontLab and Glyphs users would call the control stroke end or cap.",
+      "evidence": "Habit, not evidence: no documentation page was opened for this point.",
+      "counter": {
+        "en": "Stroke end",
+        "es": "Final del trazo"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "modebar.compose",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Componer con esta fuente» on the bar of every mode: to compose is to set text, so I would click it to test the font. No proposal gives its new wording explicitly.",
+      "evidence": "interface-map.json item modebar.compose; proposals.json P007",
+      "counter": {
+        "en": "New lettering with this typeface",
+        "es": "Nueva pieza con esta tipografía"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.release",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "My export dialog asks which format, which instances and where to. Here one button writes everything; the screen should say so before I look for the options.",
+      "evidence": "https://handbook.glyphsapp.com/single-page/ (export dialog); screenshot mode.release",
+      "counter": {
+        "en": "Exports the variable font and every instance, as TTF and WOFF2",
+        "es": "Exporta la fuente variable y todas las instancias, en TTF y WOFF2"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "topbar.axis.instance",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Absence: instances can be chosen but nowhere added, named or removed in the interface. A list called Instance suggests that it is managed somewhere.",
+      "evidence": "https://handbook.glyphsapp.com/exports/; apps/web/src (instances are only read in TopBar and CommandPalette)",
+      "counter": {
+        "en": "(help) Instances are set by the starting point",
+        "es": "(ayuda) Las instancias vienen del punto de partida"
+      },
+      "wouldAccept": "A sentence, or the editor."
+    },
+    {
+      "target": "anchor",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Absence: no anchors on the canvas or anywhere else, and accents are placed by the engine. All three editors show them; say in the glyph editor that accents attach by themselves.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-display/; https://robofont.com/documentation/reference/workspace/glyph-editor/; no text of the web app mentions anchors (inventory search)",
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "opentype-feature",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Absence: the agents can set features and I cannot see them. My editors have a Features tab or editor. The add-glyph dialog explains suffixes, which is the only hint.",
+      "evidence": "https://handbook.glyphsapp.com/font-info/; https://robofont.com/documentation/reference/workspace/font-overview/; AGENTS.md (set_features)",
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Absences with no name on screen: rotate and scale, measurement, guides, layers. Low because no label promises them, except «Guía», which P075 and P081 remove.",
+      "evidence": "https://handbook.glyphsapp.com/editing-paths/; https://handbook.glyphsapp.com/guides/; https://robofont.com/documentation/reference/workspace/glyph-editor/",
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.glyph.hud.fill",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Checked: Fill Preview in Glyphs, same key (Space) as its temporary preview.",
+      "evidence": "https://handbook.glyphsapp.com/glyph-display/",
+      "wouldAccept": "The proposal as written."
+    },
+    {
+      "target": "mode.tester.presets",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Glyphs calls these sample strings / sample text, FontLab phrases. «Textos…» is vague; P110 fixes the field but gives no label for the list.",
+      "evidence": "https://handbook.glyphsapp.com/entering-text/; https://help.fontlab.com/fontlab/8/whats-new/whats-new-06-metrics-kerning/",
+      "counter": {
+        "en": "Sample texts…",
+        "es": "Textos de muestra…"
+      },
+      "wouldAccept": "The counter-proposal, or a cited reason to prefer the draft."
+    },
+    {
+      "target": "mode.tester.section.waterfall",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Checked: waterfall is FontLab's word; the makers' term survives in Spanish as «cascada» only by translation, but the sheet explains itself.",
+      "evidence": "https://help.fontlab.com/fontlab/8/whats-new/whats-new-08-test-adjust/",
+      "wouldAccept": "The proposal as written."
+    }
+  ],
+  "summary": "Covered: every move and flagged item, every mode, panel, group, shortcut and command, and all glossary terms. Item verdicts often repeat their proposal, so counts overstate separate objections. Conventions come from the manuals of Glyphs, FontLab (7 to 9; the tool-key table is from 7) and RoboFont; what I could not document is marked as habit. FontForge was not consulted. Strongest objections: (1) command.ask: a failed palette search leaves an agent launch selected. (2) P075: Background is an editable layer in Glyphs. (3) P009: version and revision both mean the font version. (4) mode.rhythm.readout and P090: which master is changed is unclear, and kerning applies to all. (5) P027: bare Parameters reads as Glyphs custom parameters; use Design parameters. Also P051 and P052: the three editors say Font Info, and none keeps it in Export. Laid-out cases: I would not find ADN; Lettering has no equivalent but I would find it. The proposals outside this remit (mostly agents, errors and generation wording) have no verdict here. Not judged: whether real users react so, the Spanish «manejador», ornament groups with no equivalent, and live behaviour (code and screenshots only)."
+}

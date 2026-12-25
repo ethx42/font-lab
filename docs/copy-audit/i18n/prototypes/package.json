@@ -1,0 +1,26 @@
+{
+  "name": "i18n-prototypes",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "i18next": "27.2.16",
+    "react-i18next": "18.0.4"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-message-format": "4.6.4",
+    "@inlang/plugin-m-function-matcher": "2.4.6",
+    "@inlang/cli": "3.9.1",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "i18next-cli": "1.99.2",
+    "oxlint": "1.99.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}
