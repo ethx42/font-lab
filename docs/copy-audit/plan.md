@@ -2,6 +2,8 @@
 
 This plan turns the audit of issue #34 into pull requests for issue #35. It is written for someone who has only that issue and the repository. Where it is silent, take the option that best meets the requirements of #35 and write down which one.
 
+The first half stands alone and is what issue #35 carries. The second half, below the line "Detail of PR 13 onwards", is only in this file, `docs/copy-audit/plan.md`: an issue holds 65,536 characters and the whole plan does not fit.
+
 ## What is decided
 
 1. Sentences move to a typed catalog of our own, in a new package, with no run-time dependency. A missing message, a wrong variable or a missing plural form fails `tsc`.
@@ -29,7 +31,6 @@ This plan turns the audit of issue #34 into pull requests for issue #35. It is w
 - `docs/copy-audit/browser-walk/README.md`: the script that opens every screen and records its texts. `docs/copy-audit/browser-walk/agent-surface.md`: what agents receive.
 - `docs/copy-audit/i18n/survey.md`, `docs/copy-audit/i18n/findings.md`, `docs/copy-audit/i18n/review.md`: the study of approaches and its review.
 - `docs/copy-audit/baseline/baseline.md`: performance today. Provisional.
-- `docs/copy-audit/plan.md`: this plan.
 - `docs/copy-audit/findability/results.md`: whether agents that read only the labels find a control by its name.
 
 ## Words used here
@@ -46,7 +47,7 @@ This plan turns the audit of issue #34 into pull requests for issue #35. It is w
 1. Read `AGENTS.md`, above all "Hard rules" and "Done means".
 2. Install: `bun install`, and `uv sync` inside `pipeline/`.
 3. On the `main` of that day, run `bun scripts/copy-audit/extract.ts`. It rewrites `inventory.json`, `extraction-summary.json` and `extraction.md` from the code.
-4. Run `bun scripts/copy-audit/extract.ts --strict`. It lists the texts with no decision and the decisions whose text is gone. Settle each one first: a new text needs an id, an English and a Spanish wording in the file of its package, in the same form as its neighbours.
+4. Run `bun scripts/copy-audit/extract.ts --strict`. It lists the texts with no decision and the decisions whose text is gone. At the last commit of the audit there are none. Settle each one first: a new text needs an id, an English and a Spanish wording in the file of its package, in the same form as its neighbours.
 5. Never edit `projects/`, touch the designer's running lab, or work on pull request #31, which is on hold.
 6. Retake the performance baseline on a quiet machine: `bun scripts/copy-audit/measure.ts`, about 70 minutes. The present one has one session of the three it needs and decides nothing.
 
@@ -83,7 +84,7 @@ These last two are tasks of every pull request and are not repeated in each list
 
 Eight places in the code read the Spanish sentences, or build them in a way no other language can follow: `B001` to `B006`, `B067` and `B068` in `docs/copy-audit/behaviour-findings.md`. The words on screen do not change in this part, except one «y» in PR 7 that should be «e».
 
-The tests of PR 1 to PR 5 were tried against the code of the audit's branch, in a throwaway copy: each fails today for the reason given and passes with the fix described. With the five fixes together, both type checks pass and `scripts/identity.ts` gives the same 34 fonts.
+The tests of PR 1 to PR 5 were tried against the code of the audit's branch, in a throwaway copy: each fails today for the reason given and passes with the fix described. With the five fixes together, both type checks pass and `scripts/identity.ts` gives the same 34 results.
 
 ## PR 1. Two remarks about a drawing are never taken for one
 
@@ -497,6 +498,102 @@ From here `inventory.json` and `decisions/` are the frozen record of the audit: 
 
 ---
 
+# PR 13 to PR 44, and what comes later
+
+One line each. The scope, files, tasks, checks and risks of every one are in `docs/copy-audit/plan.md`, below the line "Detail of PR 13 onwards". Read that section before starting any of them.
+
+| PR | Goal | Depends on |
+| --- | --- | --- |
+| | **Part 3. Texts move to the catalog, and the Spanish stays.** One recipe for all; a walk must show the same texts before and after | |
+| **PR 13** | The window: bars, glyph list, toasts, modes (229 rows of the inventory) | PR 11 |
+| **PR 14** | Command palette, new typeface, italic, saving and connection (221) | PR 11 |
+| **PR 15** | Parameters, skin, the selected glyph (166) | PR 11 |
+| **PR 16** | The glyph editor (210) | PR 11 |
+| **PR 17** | Grid of glyphs, completing an alphabet, spacing (117) | PR 11 |
+| **PR 18** | Variations and breeding (155) | PR 11 |
+| **PR 19** | The Tester (137) | PR 11 |
+| **PR 20** | Review, judgement and release (179) | PR 11 |
+| **PR 21** | Agents and proposals (130) | PR 11 |
+| **PR 22** | Lettering pieces (256) | PR 11 |
+| **PR 23** | The engine's judge, checks, remarks and problems (286) | PR 11 |
+| **PR 24** | The engine's parameters, spacing, completion and breeding (261) | PR 11 |
+| **PR 25** | The lettering package (310) | PR 11 |
+| **PR 26** | What the server and the pipeline say to people (254) | PR 11 |
+| **PR 27** | Starting points and presets (220) | PR 11 |
+| | **Part 4. English and the language setting** | |
+| **PR 28** | The English catalog; numbers, dates and lists follow the language | PR 13 to PR 27 |
+| **PR 29** | What the lab writes into projects and files is English | PR 4, PR 8, PR 28 |
+| **PR 30** | The language setting, tested and not yet offered; it saves or refuses before it reloads | PR 28 |
+| **PR 31** | Layouts hold text 40 % longer and either reading direction | PR 30 |
+| | **Part 5. The final Spanish words.** The findability test is the bar | |
+| **PR 32** | Bars, palette, dialogs, parameters, glyph list and glyph editor | PR 31 |
+| **PR 33** | Tester, exploring, review, export, agents and lettering | PR 32 |
+| **PR 34** | Checks, remarks, parameters, starting points and errors | PR 33 |
+| | **Part 6. Controls that move** | |
+| **PR 35** | Spacing and kerning in one place | PR 34 |
+| **PR 36** | Font info has a place of its own | PR 34 |
+| **PR 37** | Parameter groups hold what their name says | PR 6, PR 35 |
+| **PR 38** | One place for proposals | PR 34 |
+| **PR 39** | English is offered, and a new installation follows the browser | PR 35 to PR 38 |
+| | **Part 7. What agents receive** | |
+| **PR 40** | The lab's tools and errors speak English to agents | PR 26, PR 28, PR 39 |
+| **PR 41** | The MCP server and the lettering tools | PR 40 |
+| | **Part 8. The English codebase** | |
+| **PR 42** | Identifiers | PR 41 |
+| **PR 43** | File and folder names | PR 42 |
+| **PR 44** | Tests, documents, `AGENTS.md` and `README.md`; the work closes | PR 43 |
+
+The rows of Part 3, with the 53 of the trash in PR 10 and the 292 that only agents read (PR 40 and PR 41), add up to the 3,476 of the inventory.
+
+**L1 to L13** are the defects that are not about translation. They can start at any time, and **L1 to L3 can lose the designer's work, so they go first if there is someone free**: L1, a lettering piece is as safe as a typeface; L2, a failed release leaves the previous files; L3, the trash restores what was thrown away.
+
+# Gates of every pull request
+
+From #35 and from "Done means" in `AGENTS.md`:
+
+- It says how it meets each point of "Done means", with evidence, or says plainly which it does not meet.
+- `scripts/identity.ts` gives the same result: this work never alters a drawn letter.
+- Projects saved before the change open, save, undo and export.
+- A real browser walk, keyboard included, in every language that exists by then, with screenshots that were looked at.
+- A reviewer who did not write it tried to break it, and every finding is fixed or answered.
+- Renames are apart from behaviour.
+- First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with the 0.3 kB of PR 11. A "worse" is measured again before it is believed.
+- CI is green on ubuntu and windows. macOS is checked after merging.
+- No Spanish outside the Spanish catalog, sample texts, brand names and `README.es.md`. No personal data and no local path, because the repository is public.
+- Merge only with permission.
+
+# Questions for the owner
+
+None blocks the start. The recommendation applies unless the owner writes the sentence of the last column. The first pull request each one touches is in brackets.
+
+| | Question | Recommendation | To overrule, write |
+| --- | --- | --- | --- |
+| 1 | How much may the first visit grow? (PR 11) | 0.3 kB for the mechanism. Zero is not possible with correct plurals | "I accept 1 % now and 2 % with all sentences", for numbered ids; or "I accept 6 % and 10 %, no plugin", to drop PR 12 |
+| 2 | What does an existing installation show? (PR 39) | Spanish, and one notice | "Follow the browser for everyone" |
+| 3 | In what language are the starting brief and the default caption? (PR 29) | English. The audit's translator objects that they are the designer's own text (`docs/copy-audit/review/ties.md`, 12) | "These two texts are the designer's own" |
+| 4 | Is the panel called «Parámetros» or «ADN»? (PR 32) | «Parámetros», with «el ADN de tu tipografía» as subtitle | "I want the panel to have a character of its own" |
+| 5 | «Lettering» or «Rotulación»? (PR 33) | «Lettering», with «rotulación: logotipos y títulos» as subtitle | "The Spanish interface speaks Spanish" |
+| 6 | The joins knob runs backwards (PR 34) | Name it «Grosor en las uniones» / "Join thickness"; numbers stay | "Invert the control": a pull request of its own, with a tested migration |
+
+# What the audit did not check
+
+- **The per-language build on the real dashboard.** Its cost was measured on a test page. PR 12 is the first real proof.
+- **Dragging and typing** with any catalog.
+- **A solid performance baseline.** The present one has one session of three.
+- **People.** The reviewers and the readers of the findability test are agents. No designer has read the final names.
+- **The final wordings on screen.** They were judged as text, not in their place, and never for overflow.
+- **Systems.** Chrome on one Mac. Not Safari, Firefox, Windows, Linux, a 120 Hz screen or a real network.
+- **Languages other than Spanish and English**, and reading from right to left.
+- **Every way a logic can read a text.** Eight places were found by search and by reading. The last two turned up after the list seemed closed, so another is possible: the reviewer of every migration looks for one.
+- **PR 1 to PR 5 in a browser.** Their fixes were run as tests in a copy, never seen on screen, and are not in the repository.
+- **PR 6 onwards.** The files were read and the types of the catalog were tried in a small program. Nothing else was.
+
+---
+
+<!-- CUT HERE: what follows is not pasted into issue #35 -->
+
+# Detail of PR 13 onwards
+
 # Part 3. Texts move to the catalog, and the Spanish stays
 
 Fifteen pull requests with one recipe. The words on screen do not change, so the proof is that a walk shows the same texts before and after.
@@ -767,7 +864,7 @@ Nothing a person sees changes here. Source: `docs/copy-audit/spanish-in-code.md`
 
 ---
 
-# Later pull requests: defects that are not about translation
+# Later pull requests, L1 to L13: defects that are not about translation
 
 They come from `docs/copy-audit/behaviour-findings.md`, which has the evidence and what to do. They are not mixed with the work above and can start at any time. **L1 to L3 can lose the designer's work: do them first, before Part 3 if there is someone free.** Each begins with a test that fails and follows "Done means".
 
@@ -788,46 +885,3 @@ They come from `docs/copy-audit/behaviour-findings.md`, which has the evidence a
 | **L13** | Counts, duplicates and small inconsistencies | B058, B060, B061, B062, B063, B064, B066 |
 
 The others are in the plan above: B001 to B003 in PR 1 to PR 3, B067 in PR 4, B068 in PR 5, B004 to B006 in PR 6 to PR 8; B018 in PR 34, unless the owner prefers to invert the control; B021 in PR 38; B023 in PR 9 and PR 26; B047 in PR 21; B049 in the recipe of Part 3; B050, B051 and B053 in PR 28; B069 in Part 3 and Part 5; B071 in PR 24; B072 in PR 29. B065 was not confirmed and needs nothing.
-
----
-
-# Gates of every pull request
-
-From #35 and from "Done means" in `AGENTS.md`:
-
-- It says how it meets each point of "Done means", with evidence, or says plainly which it does not meet.
-- `scripts/identity.ts` gives the same result: this work never alters a drawn letter.
-- Projects saved before the change open, save, undo and export.
-- A real browser walk, keyboard included, in every language that exists by then, with screenshots that were looked at.
-- A reviewer who did not write it tried to break it, and every finding is fixed or answered.
-- Renames are apart from behaviour.
-- First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with the 0.3 kB of PR 11. A "worse" is measured again before it is believed.
-- CI is green on ubuntu and windows. macOS is checked after merging.
-- No Spanish outside the Spanish catalog, sample texts, brand names and `README.es.md`. No personal data and no local path, because the repository is public.
-- Merge only with permission.
-
-# Questions for the owner
-
-None blocks the start. The recommendation applies unless the owner writes the sentence of the last column. The first pull request each one touches is in brackets.
-
-| | Question | Recommendation | To overrule, write |
-| --- | --- | --- | --- |
-| 1 | How much may the first visit grow? (PR 11) | 0.3 kB for the mechanism. Zero is not possible with correct plurals | "I accept 1 % now and 2 % with all sentences", for numbered ids; or "I accept 6 % and 10 %, no plugin", to drop PR 12 |
-| 2 | What does an existing installation show? (PR 39) | Spanish, and one notice | "Follow the browser for everyone" |
-| 3 | In what language are the starting brief and the default caption? (PR 29) | English. The audit's translator objects that they are the designer's own text (`docs/copy-audit/review/ties.md`, 12) | "These two texts are the designer's own" |
-| 4 | Is the panel called «Parámetros» or «ADN»? (PR 32) | «Parámetros», with «el ADN de tu tipografía» as subtitle | "I want the panel to have a character of its own" |
-| 5 | «Lettering» or «Rotulación»? (PR 33) | «Lettering», with «rotulación: logotipos y títulos» as subtitle | "The Spanish interface speaks Spanish" |
-| 6 | The joins knob runs backwards (PR 34) | Name it «Grosor en las uniones» / "Join thickness"; numbers stay | "Invert the control": a pull request of its own, with a tested migration |
-
-# What the audit did not check
-
-- **The per-language build on the real dashboard.** Its cost was measured on a test page. PR 12 is the first real proof.
-- **Dragging and typing** with any catalog.
-- **A solid performance baseline.** The present one has one session of three.
-- **People.** The reviewers and the readers of the findability test are agents. No designer has read the final names.
-- **The final wordings on screen.** They were judged as text, not in their place, and never for overflow.
-- **Systems.** Chrome on one Mac. Not Safari, Firefox, Windows, Linux, a 120 Hz screen or a real network.
-- **Languages other than Spanish and English**, and reading from right to left.
-- **Every way a logic can read a text.** Eight places were found by search and by reading. The last two turned up after the list seemed closed, so another is possible: the reviewer of every migration looks for one.
-- **PR 1 to PR 5 in a browser.** Their fixes were run as tests in a copy, never seen on screen, and are not in the repository.
-- **PR 6 onwards.** The files were read and the types of the catalog were tried in a small program. Nothing else was.
