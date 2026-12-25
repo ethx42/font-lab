@@ -2,8 +2,8 @@
 
 The wording was written in seventeen slices. This pass made them one whole: one answer for each issue the slices reported, one id and one wording for each message, and notes that name things that exist. 267 entries changed, for these reasons (an entry can have more than one):
 
+- 78: one id for one text.
 - 77: quotation marks in lists.
-- 76: one id for one text.
 - 37: missing id.
 - 29: notes name ids that exist.
 - 22: one id, one wording.
@@ -13,7 +13,6 @@ The wording was written in seventeen slices. This pass made them one whole: one 
 - 4: glossary.
 - 3: valid message format.
 - 3: no part said twice.
-- 2: id-unify.
 - 2: same word as the control beside it.
 - 2: errors carry no codes.
 
