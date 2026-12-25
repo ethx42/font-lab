@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26465,
+    "literals": 26537,
     "text": 3549,
     "rows": 3508,
     "skipped": {
@@ -23,7 +23,7 @@
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1366,
+      "no-letters": 1367,
       "object-key": 390,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 6940,
+      "test-file": 7011,
       "type-position": 928,
       "url/path": 183
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 9227,
+      "literals": 9299,
       "text": 1923,
       "rows": 1875,
       "skipped": {
@@ -117,12 +117,12 @@
         "literal-union": 369,
         "locale-format": 24,
         "markup": 6,
-        "no-letters": 390,
+        "no-letters": 391,
         "object-key": 47,
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1447,
+        "test-file": 1518,
         "type-position": 280,
         "url/path": 45
       },
@@ -658,14 +658,14 @@
           }
         },
         "apps/web/src/lib/criadero-lettering.ts": {
-          "literals": 26,
+          "literals": 27,
           "text": 6,
           "rows": 6,
           "skipped": {
             "comparison-operand": 1,
             "import-specifier": 7,
             "literal-union": 4,
-            "no-letters": 5,
+            "no-letters": 6,
             "object-key": 1,
             "type-position": 1,
             "url/path": 1
@@ -893,15 +893,15 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 209,
+          "literals": 280,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 209
+            "test-file": 280
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 85,
+          "literals": 86,
           "text": 29,
           "rows": 29,
           "skipped": {
@@ -913,7 +913,7 @@
             "import-specifier": 7,
             "known-key": 2,
             "literal-union": 4,
-            "no-letters": 13,
+            "no-letters": 14,
             "string-operation": 1,
             "type-position": 9,
             "url/path": 1
@@ -1204,7 +1204,7 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 307,
+          "literals": 306,
           "text": 70,
           "rows": 67,
           "skipped": {
@@ -1218,7 +1218,7 @@
             "import-specifier": 12,
             "jsx-whitespace": 80,
             "literal-union": 14,
-            "no-letters": 10,
+            "no-letters": 9,
             "object-key": 7,
             "svg-path-data": 3,
             "type-position": 11,
@@ -4244,7 +4244,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1366,
+      "count": 1367,
       "samples": [
         "../../..",
         "",
@@ -4520,7 +4520,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 6940,
+      "count": 7011,
       "samples": [
         "bun:test",
         "node:fs",
