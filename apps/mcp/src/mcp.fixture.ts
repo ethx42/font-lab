@@ -69,7 +69,7 @@ export const startMcp = async (url: string, env: Record<string, string> = {}) =>
 /** What stands between the MCP server and the lab, and what it does with an answer of the lab (never of its health): `cut` closes without it, `half` in the middle of it, `page` puts its own error page in its place. */
 export type Fault = 'none' | 'cut' | 'half' | 'page'
 export const startGate = (to: string) => {
-  const gate = { fault: 'none' as Fault, times: Infinity, delay: 0, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
+  const gate = { fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
     hostname: '127.0.0.1', port: 0,
     socket: {
@@ -85,7 +85,7 @@ export const startGate = (to: string) => {
         if (isCall) gate.sent++
         const r = await fetch(`${to}${path}`, { method, headers, keepalive: false, ...(size > 0 && { body: new Uint8Array(body) }) }).catch(() => null)
         if (!r) return void s.end()
-        const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 ? gate.fault : 'none'
+        const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 && gate.only.test(path) ? gate.fault : 'none'
         if (isCall) await Bun.sleep(gate.delay)
         if (fault !== 'none') gate.times--
         if (fault === 'cut') return void s.end()
