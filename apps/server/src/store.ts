@@ -236,7 +236,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
     // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
-    const done = appliedIn(await history(prop.projectId), pid)
+    // one that cannot be read shows no save, which does not keep its proposal from being rejected
+    const done = await history(prop.projectId).then((saves) => appliedIn(saves, pid), (e) => { if (status === 'accepted') throw e; return undefined })
     const project = done !== undefined ? await get(prop.projectId) : status === 'accepted'
       ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }).catch((e) => {
           if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)

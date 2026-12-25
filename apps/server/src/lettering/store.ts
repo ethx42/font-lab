@@ -153,7 +153,9 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
       // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
-      const done = (await find(prop.projectId, prop.name)) ? appliedIn(await history(prop.projectId, prop.name), pid) : undefined
+      const look = async () => ((await find(prop.projectId, prop.name)) ? appliedIn(await history(prop.projectId, prop.name), pid) : undefined)
+      // one that cannot be read shows no save, which does not keep its proposal from being rejected
+      const done = await look().catch((e) => { if (status === 'accepted') throw e; return undefined })
       const update = done === undefined ? updateFor(pid) : () => get(prop.projectId, prop.name)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
       const saved = status === 'accepted' ? await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title }) : undefined

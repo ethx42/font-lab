@@ -84,9 +84,10 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
   })
 }
 
-const own = (id?: string) => id?.split('~')[1]
+// a line is listed as it is written, so what stands there may be anything
+const own = (id: unknown) => (typeof id === 'string' ? id.split('~')[1] : undefined)
 /** The revision that applied a proposal, if one did. Its project may have another id by now: what follows the ~ is the proposal's own. */
-export const appliedIn = (saves: HistoryEntry[], proposal: string) => saves.find((e) => e.proposal && own(e.proposal) === own(proposal))?.rev
+export const appliedIn = (saves: HistoryEntry[], proposal: string) => saves.find((e) => own(e.proposal) !== undefined && own(e.proposal) === own(proposal))?.rev
 
 /** One save, or undefined when there is none. A damaged file is not looked into here: whoever asked for it gets the error, or what the file says. */
 export const readSave = async (folder: string, rev: number) => {
