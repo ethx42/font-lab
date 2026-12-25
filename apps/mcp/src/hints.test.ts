@@ -57,3 +57,8 @@ test('a proposal adds and a build replaces; in auto mode a change replaces too, 
   expect(where(auto, false)).toEqual(['add_glyph', 'complete_alphabet', 'create_project', 'draw_glyph'])
   expect(Object.keys(auto).sort()).toEqual(Object.keys(propose).sort())
 }, 30_000)
+
+test('no tool says it reaches beyond the lab: a harness takes it that one does, unless it says not', async () => {
+  const tools = await (await connect()).tools()
+  expect(tools.filter((t) => t.annotations.openWorldHint !== false).map((t) => t.name)).toEqual([])
+}, 30_000)
