@@ -62,6 +62,7 @@ const EXACT: Record<string, string> = {
   'apps/server/src/draw.ts': 'Drawing tools',
   'apps/server/src/errors.ts': 'HTTP API',
   'apps/server/src/gate.ts': 'Project validation',
+  'apps/server/src/history.ts': 'HTTP API',
   'apps/server/src/index.ts': 'Server console',
   'apps/server/src/patch.ts': 'Accepting a proposal',
   'apps/server/src/release.ts': 'Release build and specimen page',

@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SourceSchema, newComposition, speciesOf, undrawn, type Composition, type Source } from '@lab/lettering'
+import { readJson, writeJson } from '../disk'
 import { badRequest } from '../errors'
 import type { Store } from '../store'
 
@@ -26,13 +27,13 @@ const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
 /** Characters to draw, per species: projects/_encargos/<species>.json (no project id starts with an underscore). */
 export const encargosOf = (store: Store) => {
   const dir = store.dir('_encargos'), file = (id: string) => join(dir, `${id}.json`)
-  const read = async (id: string): Promise<Stored> => ((f) => f.exists().then((ok) => (ok ? f.json() : {})))(Bun.file(file(id)))
+  const read = async (id: string): Promise<Stored> => (await readJson(file(id))) ?? {}
   const change = (id: string, fn: (all: Stored) => boolean) =>
     withLock(file(id), async () => {
       const all = await read(id)
       if (!fn(all)) return
       await mkdir(dir, { recursive: true })
-      await Bun.write(file(id), JSON.stringify(all, null, 2))
+      await writeJson(file(id), all)
     })
   const missing = async (c: Composition) => undrawn(c, await Promise.all(speciesOf(c).needs(c).map((f) => store.get(f.project))))
 

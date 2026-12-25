@@ -1,5 +1,6 @@
 import { mkdir, readdir, rename, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { flush, held, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
 
@@ -30,14 +31,22 @@ const move = async (from: string, to: string) => {
     try {
       return await rename(from, to)
     } catch (e) {
-      if (!['EPERM', 'EBUSY', 'EACCES'].includes((e as NodeJS.ErrnoException).code ?? '')) throw e
+      if (!held(e)) throw e
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')
       await Bun.sleep(100 * 2 ** i)
     }
   }
 }
 
-const jsonAt = (path: string) => Bun.file(path).json().catch(() => null)
+const jsonAt = (path: string) => readJson(path).catch(() => null)
+
+/** Sixteen at a time, and none left running when one fails. */
+const each = async (files: string[], fn: (file: string) => Promise<void>) => {
+  for (let i = 0; i < files.length; i += 16) {
+    const failed = (await Promise.allSettled(files.slice(i, i + 16).map(fn))).find((r) => r.status === 'rejected')
+    if (failed) throw failed.reason
+  }
+}
 
 /** Everything inside that names its own project takes the new id: the project and its past, its proposals, and the pieces set in its letters. */
 const relabel = async (dir: string, was: string[], id: string) => {
@@ -50,18 +59,20 @@ const relabel = async (dir: string, was: string[], id: string) => {
     : key === 'id' && own(v) ? `${id}${v.slice(own(v)!.length)}`
     : v
   // first, so that a try cut short is known by its id and finished by the next one
-  await Bun.write(join(dir, 'project.json'), JSON.stringify({ ...(await jsonAt(join(dir, 'project.json'))), id }, null, 2))
+  await writeJson(join(dir, 'project.json'), { ...(await jsonAt(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
   await rename(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
-  const files = [...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')]
-  for (const f of files) {
+  // hundreds of files, still in the trash if the power goes: a few at a time, and the disk is waited for once a folder, at the end
+  const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
+  await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
     const data = await jsonAt(f)
-    if (data) await Bun.write(f, JSON.stringify(fix(data), null, 2))
-  }
-  for (const f of (await readdir(join(dir, 'history')).catch(() => [] as string[])).filter((x) => x.endsWith('.json'))) {
+    if (data) await write(f, fix(data))
+  })
+  await each((await readdir(join(dir, 'history')).catch(() => [] as string[])).filter((x) => x.endsWith('.json')), async (f) => {
     const snap = await jsonAt(join(dir, 'history', f))
-    if (snap?.project) await Bun.write(join(dir, 'history', f), JSON.stringify({ ...snap, project: { ...snap.project, id } }, null, 2))
-  }
+    if (snap?.project) await write(join(dir, 'history', f), { ...snap, project: { ...snap.project, id } })
+  })
+  for (const f of folders) await flush(f)
 }
 
 /** The folder work of the bin; the store holds the locks. */

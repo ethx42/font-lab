@@ -6,6 +6,7 @@ import { z } from 'zod'
 import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
+import { readBytes } from './disk'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
@@ -268,11 +269,10 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const base = resolve(store.dir(id), 'build')
     const rel = decodeURIComponent(new URL(c.req.url).pathname.split('/build/').slice(1).join('/build/'))
     const full = resolve(base, rel)
-    const file = Bun.file(full)
     // whole and not as a stream: with one, Bun 1.3.10 stops listening to the processes that draw, and the next release never answers
-    const bytes = full.startsWith(base + sep) && (await file.exists()) ? await file.bytes().catch((e) => { if (e.code !== 'ENOENT') throw e }) : undefined
+    const bytes = full.startsWith(base + sep) ? await readBytes(full) : undefined
     if (!bytes) throw notFound('file')
-    return new Response(bytes, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
+    return new Response(bytes, { headers: { 'Content-Type': Bun.file(full).type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })
 
   return app

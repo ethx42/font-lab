@@ -1,7 +1,9 @@
-import { appendFile, mkdir, readdir } from 'node:fs/promises'
+import { mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound } from '../errors'
+import { readJson, writeJson } from '../disk'
+import { readHistory, readSave, saveWithHistory } from '../history'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
 import { encargosOf } from './encargos'
@@ -35,8 +37,6 @@ export const checkComposition = (raw: unknown) => {
   }
 }
 
-const json = (path: string, data: unknown) => Bun.write(path, JSON.stringify(data, null, 2))
-
 /**
  * Compositions live beside the font they may use: projects/<id>/lettering/<name>.json, with the same
  * history layout as projects (history/<name>/<rev>.json + index.jsonl) and their own proposals file.
@@ -60,8 +60,8 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
 
   const find = async (id: string, name: string): Promise<Composition | null> => {
     await check(id, name)
-    const f = Bun.file(file(id, name))
-    return (await f.exists()) ? checkComposition(await f.json()) : null
+    const c = await readJson(file(id, name))
+    return c === undefined ? null : checkComposition(c)
   }
 
   const get = async (id: string, name: string) => (await find(id, name)) ?? Promise.reject(notFound(`composition "${name}"`))
@@ -76,9 +76,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   const write = async (id: string, c: Composition, meta: SaveMeta) => {
     const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt! }
     await mkdir(histDir(id, c.name), { recursive: true })
-    await json(join(histDir(id, c.name), `${c.rev}.json`), { ...entry, composition: c })
-    await appendFile(join(histDir(id, c.name), 'index.jsonl'), JSON.stringify(entry) + '\n')
-    await json(file(id, c.name), c)
+    await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
     // the piece is saved either way: a note that fails is only a missing line in the list
     await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
     bus?.emit('lettering:updated', { projectId: id, name: c.name, rev: c.rev, author: meta.author, message: meta.message })
@@ -107,31 +105,29 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
-    await get(id, name)
-    const text = await Bun.file(join(histDir(id, name), 'index.jsonl')).text().catch(() => '')
-    return text.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as HistoryEntry).reverse()
+    const { rev = 0 } = await get(id, name)
+    return readHistory(histDir(id, name), rev, (fn) => store.using(id, () => withLock(`${id}/${name}`, fn)), store.readOnly)
   }
 
   const snapshot = async (id: string, name: string, rev: number): Promise<HistoryEntry & { composition: Composition }> => {
     await check(id, name)
-    const f = Bun.file(join(histDir(id, name), `${rev}.json`))
-    if (!Number.isInteger(rev) || !(await f.exists())) throw notFound(`rev ${rev} of "${name}"`)
-    return f.json()
+    const snap = await readSave(histDir(id, name), rev)
+    if (snap === undefined) throw notFound(`rev ${rev} of "${name}"`)
+    return snap
   }
 
   // ---- proposals: projects/<id>/lettering/proposals.json ---------------------------------------
   const proposalsFile = (id: string) => join(dir(id), 'proposals.json')
   const proposals = async (id: string): Promise<LetteringProposal[]> => {
     await check(id)
-    const f = Bun.file(proposalsFile(id))
-    return (await f.exists()) ? f.json() : []
+    return (await readJson(proposalsFile(id))) ?? []
   }
   const mutate = <T>(id: string, fn: (all: LetteringProposal[]) => T) =>
     store.using(id, () => withLock(`${id}:lettering-proposals`, async () => {
       const all = await proposals(id)
       const out = fn(all)
       await mkdir(dir(id), { recursive: true })
-      await json(proposalsFile(id), all)
+      await writeJson(proposalsFile(id), all)
       return out
     }))
 
