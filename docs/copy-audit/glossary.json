@@ -11822,10 +11822,10 @@
     "severity": "medium",
     "text": "English says “shapes every letter of the typeface”, but skins and pieces have parameters too; Spanish is right («un valor del diseño que puedes cambiar»)."
    },
-   "answer": "Pieces have parameters too, so the English is widened. What a skin has are its settings (see skin-settings).",
+   "answer": "Skins and pieces have parameters too, so the English is widened.",
    "decision": "amended",
    "logEntry": "L257",
-   "translatorNote": "Masculine in Spanish: «modificado».",
+   "translatorNote": "Masculine in Spanish: «modificado». What a skin has are settings / «ajustes», since the copy pass (see skin-settings).",
    "today": [
     {
      "name": "perillas",
@@ -15684,7 +15684,7 @@
     "severity": "high",
     "text": "The glossary itself was against it: the answer in Parameter says that skins have parameters too, and Ajuste forbade that word for a value of a skin. The Glyphs handbook also calls the values of a filter \"parameters\", and in Spanish «ajuste» is already what one letter has."
    },
-   "answer": "The term stands and the two entries were wrong: they are corrected here. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.",
+   "answer": "The term stands. The answer in Parameter is older than this ruling, and its note now says so; Ajuste no longer forbids the word for a skin. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.",
    "decision": "added",
    "logEntry": null,
    "translatorNote": "In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.",
@@ -15774,7 +15774,7 @@
     "text": "The entry said that \"slice\" is both the cut and the piece. In English the noun is only the piece. With one word for both, “Number of slices” is a false label: its own hint says that it counts cuts, and two cuts leave three slices."
    },
    "answer": "Conceded: the English was wrong. It now has two words, as the Spanish does: \"cut\" and \"slice\". The Spanish stands, and so does the name of the skin, which is what one sees. The labels “Number of slices” and “Slice angle” have to say cuts.",
-   "decision": "added; English amended",
+   "decision": "added",
    "logEntry": null,
    "translatorNote": "Two words in both languages: the cut, and the piece it leaves. The number and the angle are of the cuts; what shifts is the slice.",
    "today": [],

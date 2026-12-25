@@ -1627,8 +1627,8 @@ A value that shapes every letter of the typeface. Where: Parameters panel, messa
   - Avoid: perilla («perilla»: for the dictionary a control in much of Latin America but not in Spain, where it is first a small beard. It also names a physical part, not a value); potenciómetro («potenciómetro»: Korg in Spanish; hardware); mando; knob; «ajuste» para toda la familia.
   - Sources: [Gràffica](https://graffica.info/terminologia-tipografica-y-parametria/); [Gràffica](https://graffica.info/nueva-version-prototypo/); [ByFanzine](https://www.byfanzine.com/prototypo/); 6 more in the JSON. 
 - **Objection** (Translator, medium): English says “shapes every letter of the typeface”, but skins and pieces have parameters too; Spanish is right («un valor del diseño que puedes cambiar»).
-- **Answer.** Pieces have parameters too, so the English is widened. What a skin has are its settings (see skin-settings). [L257]
-- **For the translator.** Masculine in Spanish: «modificado».
+- **Answer.** Skins and pieces have parameters too, so the English is widened. [L257]
+- **For the translator.** Masculine in Spanish: «modificado». What a skin has are settings / «ajustes», since the copy pass (see skin-settings).
 - **Today:** «perillas» 40 on screen, 19 for agents; «parámetro» 3 on screen, 1 for agents; «ajuste» 6 on screen, 0 for agents.
 - **Pair** (as drafted): Same thing. Spanish allows «control» for the slider or button; English forbids "Control" and says Slider.
 - **Proposals:** P044, P178.
@@ -2088,7 +2088,7 @@ What a skin lets the person change, each with its value and its range. Where: Sk
   - Avoid: «parámetros» de una piel; «valores» como nombre.
   - Sources: [Adobe help in Spanish](https://helpx.adobe.com/es/photoshop/using/applying-smart-filters.html); [Rival](https://helpx.adobe.com/es/photoshop/using/layer-effects-styles.html). No source for «ajustes de la piel», which is the product's own; reason for the choice: «parámetro» is the value of the whole typeface, and «ajuste» with its owner beside it cannot be taken for the one of a letter.
 - **Objection** (Second reader of the copy pass, high): The glossary itself was against it: the answer in Parameter says that skins have parameters too, and Ajuste forbade that word for a value of a skin. The Glyphs handbook also calls the values of a filter "parameters", and in Spanish «ajuste» is already what one letter has.
-- **Answer.** The term stands and the two entries were wrong: they are corrected here. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.
+- **Answer.** The term stands. The answer in Parameter is older than this ruling, and its note now says so; Ajuste no longer forbids the word for a skin. A parameter belongs to the typeface and stays; these values go with the skin, a few lines below the parameters, so one word for both would hide what is lost on removing it. The clash in Spanish is real, so «ajustes» always goes with «de la piel», or beside the name of the skin.
 - **For the translator.** In Spanish always with its skin when a letter’s adjustments could be meant: «los ajustes de la piel». The agents’ field is still knobs.
 - **Pair**: Same thing. In English "settings" and "adjustments" are two words; in Spanish both are «ajustes», so the skin has to be named.
 
