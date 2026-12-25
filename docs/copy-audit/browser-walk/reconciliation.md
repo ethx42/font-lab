@@ -78,15 +78,15 @@ None.
 
 ## Inventory rows a person can meet
 
-3214 rows: 2753 seen, 461 not seen, 0 of them without a reason.
+3218 rows: 2753 seen, 465 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 151 |
 | needs-data | 95 |
+| log-only | 65 |
 | not-reached | 64 |
-| log-only | 62 |
-| needs-external-failure | 36 |
+| needs-external-failure | 37 |
 | needs-provider-key | 25 |
 | export-only | 21 |
 | unreachable | 6 |
@@ -99,7 +99,7 @@ None.
 | web | 1873 | 1771 | 102 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 383 | 303 | 80 | 0 |
-| server | 230 | 139 | 91 | 0 |
+| server | 234 | 139 | 95 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -137,8 +137,8 @@ None.
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Proposal card | 34 | 30 | 4 | 0 |
+| HTTP API | 33 | 18 | 15 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| HTTP API | 31 | 18 | 13 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Lettering mode, saving | 29 | 19 | 10 | 0 |
@@ -154,13 +154,13 @@ None.
 | Projects and history | 22 | 17 | 5 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
+| Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
 | Lettering API | 20 | 9 | 11 | 0 |
 | Tester samples | 20 | 18 | 2 | 0 |
 | Dashboard logic | 19 | 12 | 7 | 0 |
-| Drawing processes | 19 | 6 | 13 | 0 |
 | Refused edits | 19 | 16 | 3 | 0 |
 | Rhythm mode | 19 | 15 | 4 | 0 |
 | Server request errors | 19 | 6 | 13 | 0 |
@@ -271,7 +271,7 @@ None.
 | no control characters | packages/lettering/src/schema.ts:20 |
 | text is empty | packages/lettering/src/schema.ts:21 |
 
-#### log-only (62)
+#### log-only (65)
 
 | Text | Source |
 | --- | --- |
@@ -302,12 +302,15 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:240 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
+| [font-lab] history index: {0} | apps/server/src/history.ts:18 |
+| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:60 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
-| encargos: {0} | apps/server/src/lettering/store.ts:83 |
+| encargos: {0} | apps/server/src/lettering/store.ts:81 |
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:95 |
+| [{name}] output ended | apps/server/src/worker.ts:66 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
@@ -446,23 +449,23 @@ None.
 | {error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key. | apps/server/src/agent.ts:296 |
 | projectId and goal are required | apps/server/src/agent.ts:297 |
 | Anthropic API {status}: {message} | apps/server/src/agent.ts:317 |
-| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:57 |
-| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:77 |
-| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:85 |
-| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:86 |
-| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:87 |
-| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:88 |
-| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:89 |
-| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:90 |
-| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:91 |
+| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:58 |
+| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:78 |
+| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:86 |
+| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:87 |
+| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:88 |
+| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:89 |
+| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:90 |
+| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:91 |
+| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:92 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:99 |
-| Empieza en {label} | apps/server/src/app.ts:121 |
-| Edit | apps/server/src/app.ts:127 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:100 |
+| Empieza en {label} | apps/server/src/app.ts:122 |
+| Edit | apps/server/src/app.ts:128 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
 | Brief: {describeChange} | apps/server/src/tools.ts:181 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -495,7 +498,7 @@ None.
 | namespace | packages/lettering/src/sanitize.ts:61 |
 | unbalanced tags | packages/lettering/src/sanitize.ts:64 |
 
-#### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (11)
+#### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (12)
 
 | Text | Source |
 | --- | --- |
@@ -503,13 +506,14 @@ None.
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:80 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:96 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:105 |
-| {name} worker stopped | apps/server/src/worker.ts:113 |
-| Request abandoned | apps/server/src/worker.ts:116 |
-| {name} worker stopped | apps/server/src/worker.ts:126 |
-| {name} worker stopped | apps/server/src/worker.ts:127 |
+| {name} worker stopped | apps/server/src/worker.ts:67 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:95 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:111 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:120 |
+| {name} worker stopped | apps/server/src/worker.ts:128 |
+| Request abandoned | apps/server/src/worker.ts:131 |
+| {name} worker stopped | apps/server/src/worker.ts:141 |
+| {name} worker stopped | apps/server/src/worker.ts:142 |
 
 #### export-only (11)
 
@@ -577,14 +581,14 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:118 |
-| brief: {z} | apps/server/src/app.ts:119 |
-| project.id does not match the URL | apps/server/src/app.ts:129 |
-| with: a project id | apps/server/src/app.ts:138 |
-| trash entry "{entry}" | apps/server/src/app.ts:158 |
+| author: a short name | apps/server/src/app.ts:119 |
+| brief: {z} | apps/server/src/app.ts:120 |
+| project.id does not match the URL | apps/server/src/app.ts:130 |
+| with: a project id | apps/server/src/app.ts:139 |
+| trash entry "{entry}" | apps/server/src/app.ts:159 |
 | invalid project id "{base}" | apps/server/src/store.ts:102 |
-| trash entry "{entry}" | apps/server/src/trash.ts:87 |
-| trash entry "{entry}" | apps/server/src/trash.ts:96 |
+| trash entry "{entry}" | apps/server/src/trash.ts:98 |
+| trash entry "{entry}" | apps/server/src/trash.ts:107 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
@@ -683,15 +687,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| agent:claude | apps/server/src/app.ts:23 |
-| agent:claude-code | apps/server/src/app.ts:239 |
+| agent:claude | apps/server/src/app.ts:24 |
+| agent:claude-code | apps/server/src/app.ts:240 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:267 |
-| file | apps/server/src/app.ts:272 |
+| file | apps/server/src/app.ts:268 |
+| file | apps/server/src/app.ts:274 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1034,13 +1038,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:98 |
+| Todavía no: {checks} | apps/server/src/app.ts:99 |
 
 #### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:156 |
+| proposal already {status} | apps/server/src/lettering/store.ts:152 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
@@ -1070,25 +1074,25 @@ None.
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:232 |
+| changes what is drawn | apps/server/src/store.ts:230 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:238 |
+| proposal already {status} | apps/server/src/store.ts:236 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
 | Text | Source |
 | --- | --- |
-| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:34 |
+| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:35 |
 
 #### needs-external-failure: a folder that cannot be moved back from the trash (1)
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:88 |
+| not restored | apps/server/src/trash.ts:99 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 

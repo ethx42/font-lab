@@ -1080,6 +1080,16 @@
     "es": "",
     "note": "Only glue: {what} is now a whole message of its own (server.error.invalidInput, proposals.changeInvalid.error, server.error.trash.restoreInvalid) and {why} is its reason or its detail."
   },
+  "server:history.ts:908fd235": {
+    "id": "server.log.historyUnreadable",
+    "decision": "remove",
+    "note": "console output: a revision whose save and whose line are both damaged. Said once each. Stays in the code, in English"
+  },
+  "server:history.ts:c8d5afff": {
+    "id": "server.log.historyIndex",
+    "decision": "remove",
+    "note": "console output: the list of the history could not be written; the save itself is done. Stays in the code, in English"
+  },
   "server:index.ts:1976c4f5": {
     "id": "server.log.started",
     "decision": "change",
