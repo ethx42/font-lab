@@ -333,4 +333,31 @@ describe('python worker', () => {
     },
     240_000,
   )
+
+  // Proves the fix only on Bun 1.3.10, the version of CI: there, a file sent as a stream ends the pipe of a drawing process, and the
+  // release after a download waited 600 s. On 1.4.5 it passes without the fix. When CI changes version, see the note beside `bun-version` in ci.yml
+  test(
+    'a release answers after a file of another one is downloaded',
+    async () => {
+      await lab.store.create('Vecina', 'vecina')
+      const first: Release = await (await req('/api/projects/vecina/release', { json: {} })).json()
+      for (const { url } of first.files) expect((await (await req(url)).arrayBuffer()).byteLength).toBeGreaterThan(0)
+      const next = await Promise.race([(async () => (await req('/api/projects/demo/release', { json: {} })).status)(), Bun.sleep(60_000).then(() => 'no answer in 60 s')])
+      expect(next).toBe(200)
+    },
+    240_000,
+  )
+
+  test('a release file that is not there, or is a folder, is a 404; one that cannot be read is not', async () => {
+    const build = join(root, 'demo', 'build'), was = Bun.file
+    await Bun.write(join(build, 'static', 'held.ttf'), 'x')
+    expect([(await req('/files/demo/build/static/no.ttf')).status, (await req('/files/demo/build/static')).status, (await req('/files/demo/build/static/held.ttf')).status]).toEqual([404, 404, 200])
+    Bun.file = ((path: string) => Object.assign(was(path), String(path).endsWith('held.ttf') && { bytes: async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }) } })) as never
+    try {
+      expect((await req('/files/demo/build/static/held.ttf')).status).toBe(500)
+    } finally {
+      Bun.file = was
+      await rm(join(build, 'static', 'held.ttf'))
+    }
+  })
 })

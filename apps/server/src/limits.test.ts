@@ -6,6 +6,7 @@ import { DEFAULT_PARAMS, newProject, type Project } from '@lab/engine'
 import { LIQUID_START, STARTS, fromPiece, newComposition } from '@lab/lettering'
 import { createApp } from './app'
 import type { HttpError } from './errors'
+import { PIPELINE_DIR } from './config'
 import { checkProject } from './gate'
 import { drawIR, renderPng } from './ir'
 import { createLab } from './lab'
@@ -149,6 +150,31 @@ describe('a drawing that does not end', () => {
     one.abort()
     expect((await asked[1]).ttf.length).toBeGreaterThan(1000)
     await asked[0]
+  })
+  test('a process that stops talking without ending is replaced, and nobody waits for the limit', async () => {
+    // answers until it is told `mute`; then it closes its output and goes on living, which is what the lab sees when it loses the pipe of a process.
+    // in Python, because Bun 1.3.10 does not let a script close its own output; and not the python of .venv, which on Windows is a launcher that keeps the output open
+    const venv = join(PIPELINE_DIR, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+    const python = Bun.spawnSync([venv, '-c', 'import sys; print(sys._base_executable)']).stdout.toString().trim()
+    const talk = ['import json, os, sys', 'for line in sys.stdin:', '    job = json.loads(line)', "    if job['cmd'] == 'mute': os.close(1)", "    else: os.write(1, (json.dumps({'id': job['id'], 'ok': True, 'result': job['cmd']}) + '\\n').encode())"].join('\n')
+    const w = createWorker('mudo', { cmd: [python, '-u', '-c', talk] }), t0 = performance.now()
+    expect(await w.request('a')).toBe('a')
+    const lost = await w.request('mute', {}, 20_000).catch((e: Error) => e.message)
+    expect([lost, performance.now() - t0 < 10_000]).toEqual([expect.stringContaining('mudo'), true])
+    expect(await w.request('b')).toBe('b')
+    w.stop()
+  }, 40_000)
+  test('an output that breaks counts as one that ends', async () => {
+    const was = Bun.spawn, killed: string[] = []
+    Bun.spawn = (() => ({ stdin: { write: () => {}, flush: () => {} }, stdout: new ReadableStream({ start: (c) => void setTimeout(() => c.error(new Error('broken pipe')), 20) }), exited: new Promise(() => {}), kill: () => killed.push('killed') })) as never
+    try {
+      const w = createWorker('roto', { cmd: ['x'] }), t0 = performance.now()
+      const lost = await w.request('a', {}, 5000).catch((e: Error) => e.message)
+      expect([lost, performance.now() - t0 < 2000, killed]).toEqual([expect.stringContaining('roto'), true, ['killed']])
+      w.stop()
+    } finally {
+      Bun.spawn = was
+    }
   })
   test('previews, specimens and releases recover', async () => {
     const rows = [{ params: DEFAULT_PARAMS }]
