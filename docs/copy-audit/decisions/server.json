@@ -3437,5 +3437,14 @@
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
     "note": "{worker} = {name}, the name of the process, data (review log L773). The exit code goes in the detail. agent side: English only under the current rule"
+  },
+  "server:lettering/store.ts:bce8493c": {
+    "id": "lettering.proposal.pieceChanged.error",
+    "decision": "keep",
+    "en": "The piece has changed since you last saw it, so the proposal was not accepted. Look at it as it is now, and accept it again if you still want it.",
+    "es": "La pieza cambió desde la última vez que la viste, así que la propuesta no se aceptó. Mira cómo está ahora y acéptala otra vez si todavía te sirve.",
+    "note": "409 when the piece saved is not the one the designer had in view (L1, B009). The interface shows it as it comes, until PR 9 gives it a code. Accepting is only the designer’s, so no agent receives it. New wording, not seen by the reviewers.",
+    "kind": "error",
+    "audience": "person"
   }
 }

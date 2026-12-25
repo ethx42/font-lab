@@ -5081,7 +5081,7 @@
     "decision": "move",
     "en": "Accept “{title}”",
     "es": "Aceptar «{title}»",
-    "note": "Moves with its card to the Proposals panel; until that panel exists it stays in the panel of the piece (P158). {title} = title of the proposal (p.title). Visible label: Accept / Aceptar. L415: needs a description beside it, id `lettering.proposal.accept.hint`: Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it. / Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer."
+    "note": "Moves with its card to the Proposals panel; until that panel exists it stays in the panel of the piece (P158). {title} = title of the proposal (p.title). Visible label: Accept / Aceptar. Its description, always in view beside it, is lettering.proposal.accept.hint."
   },
   "web:components/LetteringInspector.tsx:9027cc5a": {
     "id": "lettering.letter.seed.value",
@@ -8162,9 +8162,9 @@
   "web:lib/lettering.ts:18f07d54": {
     "id": "lettering.proposal.accepted.toast",
     "decision": "change",
-    "en": "Proposal accepted. It replaced the whole piece, with any change you had not saved. This can’t be undone.",
-    "es": "Propuesta aceptada. Reemplazó la pieza entera, también los cambios que no habías guardado. No se puede deshacer.",
-    "note": "L415 decided the warning that goes before accepting, beside Accept; this says it once done (B009). When accepting saves first and can be undone, it ends after the first sentence."
+    "en": "Proposal accepted.",
+    "es": "Propuesta aceptada.",
+    "note": "Accepting saves first and can be undone since L1 (B009), so it ends after the first sentence, as this note asked. The hint beside Accept says what it replaces."
   },
   "web:lib/lettering.ts:19c2b7da": {
     "id": "lettering.save.failed.error",
@@ -8209,11 +8209,11 @@
     "note": "Developer console only; it stays in English in the code, outside the catalogs."
   },
   "web:lib/lettering.ts:52a3d6a7": {
-    "id": "lettering.proposal.arrived.toast",
+    "id": "lettering.remoteChange.toast",
     "decision": "change",
-    "en": "{hasAuthor, select, yes {{author} proposes a lettering change: {title}} other {An agent proposes a lettering change: {title}}}",
-    "es": "{hasAuthor, select, yes {{author} propone un cambio en el lettering: {title}} other {Un agente propone un cambio en el lettering: {title}}}",
-    "note": "Part of one message. L579. Placeholders: {hasAuthor} = whether the event names one; {author} = the name for the author id, from the catalog (L760); {title} = title of the proposal, written by the agent."
+    "en": "{hasAuthor, select, yes {{author} updated the piece (revision {revision}).} other {An agent updated the piece (revision {revision}).}}",
+    "es": "{hasAuthor, select, yes {{author} actualizó la pieza (revisión {revision}).} other {Un agente actualizó la pieza (revisión {revision}).}}",
+    "note": "part of one message. app.remoteChange.toast, said of a piece (L1, B008 and part of B025). {hasAuthor}: yes or no, chosen in code. {author}: name of who saved; the id designer needs a name from the catalog. {revision} is today’s {rev}. With the button Undo. New wording, not seen by the reviewers."
   },
   "web:lib/lettering.ts:5adac45b": {
     "id": "history.redone",
@@ -10320,7 +10320,7 @@
     "decision": "change",
     "en": "Use theirs",
     "es": "Usar lo suyo",
-    "note": "Accessible name: Use theirs: what the lab has / Usar lo suyo: lo que tiene el laboratorio. On a piece it cannot be undone today: the notice beside it says so."
+    "note": "Accessible name: Use theirs: what the lab has / Usar lo suyo: lo que tiene el laboratorio. On a piece it can be undone since L1; the notice beside it says so."
   },
   "web:modes/Lettering.tsx:418b8a55": {
     "id": "lettering.proposal.preview.status",
@@ -10437,9 +10437,9 @@
   "web:modes/Lettering.tsx:7541f2c7": {
     "id": "lettering.conflict.message",
     "decision": "change",
-    "en": "“{piece}” was changed elsewhere while you were editing (revision {revision}). If you use that one, you lose your unsaved changes and can’t undo it.",
-    "es": "«{piece}» se cambió en otro sitio mientras la editabas (revisión {revision}). Si usas esa, pierdes tus cambios sin guardar y no se puede deshacer.",
-    "note": "{piece} (today {name}) and {revision} (today {rev}, without grouping). True today: on a piece the choice empties undo (B008). When the plan keeps an undo step, the last words change. Name of the notice: “{piece}” changed in another place / «{piece}» cambió en otro sitio. New wording, not seen by the reviewers."
+    "en": "“{piece}” was changed elsewhere while you were editing (revision {revision}). If you use that one, you lose your unsaved changes, but you can undo it.",
+    "es": "«{piece}» se cambió en otro sitio mientras la editabas (revisión {revision}). Si usas esa, pierdes tus cambios sin guardar, pero se puede deshacer.",
+    "note": "{piece} (today {name}) and {revision} (today {rev}, without grouping). The choice is one undo step since L1 (B008); app.undo.hint says the limit. Name of the notice: “{piece}” changed in another place / «{piece}» cambió en otro sitio. New wording, not seen by the reviewers."
   },
   "web:modes/Lettering.tsx:79de8bdf": {
     "id": "lettering.export.pdfImage.description",
@@ -10495,7 +10495,7 @@
     "decision": "keep",
     "en": "Accept",
     "es": "Aceptar",
-    "note": "Verb. Accessible name: Accept “{title}” / Aceptar «{title}». On a piece it needs this warning in view until the plan changes the code (L415, B009): Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it. / Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer."
+    "note": "Verb. Accessible name: Accept “{title}” / Aceptar «{title}». Its description, always in view beside it, is lettering.proposal.accept.hint."
   },
   "web:modes/Lettering.tsx:8feba646": {
     "id": "lettering.export.svg.action",
@@ -13237,5 +13237,77 @@
     "en": "›",
     "es": "›",
     "note": "decorative arrow of a section that opens, drawn by CSS; not translated and hidden from screen readers"
+  },
+  "web:lib/lettering.ts:6153a527": {
+    "id": "history.labRevisionUsed",
+    "decision": "change",
+    "en": "Use the lab’s saved revision ({revision})",
+    "es": "Usar la revisión guardada en el laboratorio ({revision})",
+    "note": "name of an act in the undo list. {revision}: number of the revision (today {rev}). It can reach the history as the action of Undo: save code `history.labRevisionUsed` with {revision}; render at display; persisted changed for that reason. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
+    "persisted": true,
+    "audience": "both"
+  },
+  "web:lib/lettering.ts:0406fea9": {
+    "id": "history.remoteChange",
+    "decision": "change",
+    "en": "{hasAuthor, select, yes {Change by {author}} other {Change by an agent}}",
+    "es": "{hasAuthor, select, yes {Cambio de {author}} other {Cambio de un agente}}",
+    "note": "part of one message. {hasAuthor}: yes or no, chosen in code, in place of a word. {author}: name of who saved; the id designer needs a name from the catalog. It can reach the history as the action of Undo: save code `history.remoteChange` with {author}; render at display; persisted changed for that reason. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
+    "persisted": true,
+    "audience": "both"
+  },
+  "web:lib/lettering.ts:168fedf2": {
+    "id": "history.remoteChange",
+    "decision": "change",
+    "en": "{hasAuthor, select, yes {Change by {author}} other {Change by an agent}}",
+    "es": "{hasAuthor, select, yes {Cambio de {author}} other {Cambio de un agente}}",
+    "note": "part of one message. {hasAuthor}: yes or no, chosen in code, in place of a word. {author}: name of who saved; the id designer needs a name from the catalog. It can reach the history as the action of Undo: save code `history.remoteChange` with {author}; render at display; persisted changed for that reason. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
+    "persisted": true,
+    "audience": "both"
+  },
+  "web:lib/lettering.ts:26060e2b": {
+    "id": "app.undo.action",
+    "decision": "keep",
+    "en": "Undo",
+    "es": "Deshacer",
+    "note": "verb, a command"
+  },
+  "web:lib/lettering.ts:68a366eb": {
+    "id": "app.save.failed.newerRevision",
+    "decision": "change",
+    "en": "The lab has a newer revision.",
+    "es": "El laboratorio tiene una revisión más nueva.",
+    "note": "Same message as for a typeface: only when that revision could not be read either (L1, B008). A whole sentence, shown alone in the state of the piece."
+  },
+  "web:lib/lettering.ts:18a9c324": {
+    "id": "proposals.edit.accepted",
+    "decision": "change",
+    "en": "{hasTitle, select, yes {Accept: {title}} other {Accept a proposal}}",
+    "es": "{hasTitle, select, yes {Aceptar: {title}} other {Aceptar una propuesta}}",
+    "note": "Part of one message. L553. Label of the undo step; it can reach the history as the message of the next save. Save code proposals.edit.accepted with {title}; render at display. {title} is text of whoever proposed it. Placeholders: {hasTitle} = whether the proposal has a title. Override, persisted: the label of an undo step, or part of one, is saved as the message of the next save. Agent-facing: English only under the current rule; people read it in their language.",
+    "persisted": true
+  },
+  "web:lib/lettering.ts:52a3d6a7~1": {
+    "id": "lettering.proposal.arrived.toast",
+    "decision": "change",
+    "en": "{hasAuthor, select, yes {{author} proposes a lettering change: {title}} other {An agent proposes a lettering change: {title}}}",
+    "es": "{hasAuthor, select, yes {{author} propone un cambio en el lettering: {title}} other {Un agente propone un cambio en el lettering: {title}}}",
+    "note": "Part of one message. L579. Placeholders: {hasAuthor} = whether the event names one; {author} = the name for the author id, from the catalog (L760); {title} = title of the proposal, written by the agent."
+  },
+  "web:lib/lettering.ts:b11b6e31": {
+    "id": "lettering.remoteChange.toast",
+    "decision": "change",
+    "en": "{hasAuthor, select, yes {{author} updated the piece (revision {revision}).} other {An agent updated the piece (revision {revision}).}}",
+    "es": "{hasAuthor, select, yes {{author} actualizó la pieza (revisión {revision}).} other {Un agente actualizó la pieza (revisión {revision}).}}",
+    "note": "part of one message. app.remoteChange.toast, said of a piece (L1, B008 and part of B025). {hasAuthor}: yes or no, chosen in code. {author}: name of who saved; the id designer needs a name from the catalog. {revision} is today’s {rev}. With the button Undo. New wording, not seen by the reviewers."
+  },
+  "web:modes/Lettering.tsx:475b385f": {
+    "id": "lettering.proposal.accept.hint",
+    "decision": "keep",
+    "en": "Accepting replaces the whole piece, with anything you changed after this proposal.",
+    "es": "Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta.",
+    "note": "L415, without its last sentence (You can’t undo it), false since L1 (B009): accepting is one undo step, and app.undo.hint says the limit. Beside Accept, always in view; description of the button.",
+    "kind": "hint",
+    "surface": "Lettering mode"
   }
 }
