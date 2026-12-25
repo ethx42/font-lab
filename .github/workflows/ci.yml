@@ -34,7 +34,11 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.10 # local toolchain version; the repo has no packageManager, engines or .bun-version
+          # local toolchain version; the repo has no packageManager, engines or .bun-version
+          # 1.3.10 is the version that proves the test 'a release answers after a file of another one is downloaded' (server.test.ts):
+          # on 1.4.5 it passes without the fix too. To raise it, run that test on the new version with the fix taken out of the files route
+          # in app.ts: if it passes, the test proves nothing any more, so say so in its comment; keep the test and the fix
+          bun-version: 1.3.10
 
       - name: Cache Bun packages
         uses: actions/cache@v6
