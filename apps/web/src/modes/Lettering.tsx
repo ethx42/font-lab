@@ -352,6 +352,9 @@ const useKeys = () =>
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+/** Beside Accept, always in view: what accepting a proposal for a piece replaces. */
+export const AcceptNote = ({ id }: { id: string }) => <span id={id}>Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta.</span>
+
 export const Lettering = () => {
   const projectId = useStore((s) => s.project.id)
   const server = useStore((s) => s.server)
@@ -378,10 +381,10 @@ export const Lettering = () => {
       )}
       {pid && (
         <div className="proposal-flag" role="status">
-          <span className="grow">Propuesta de lettering de {prop?.author ?? 'un agente'}: {prop?.title ?? 'sin título'}</span>
+          <span className="grow">Propuesta de lettering de {prop?.author ?? 'un agente'}: {prop?.title ?? 'sin título'}<br /><AcceptNote id="accept-note" /></span>
           <button className="btn sm" onClick={() => useLettering.setState({ previewProposal: null })}>Salir</button>
           <button className="btn sm" disabled={readOnly} onClick={() => void rejectLetteringProposal(pid)}>Rechazar</button>
-          <button className="btn sm ai" disabled={readOnly} onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
+          <button className="btn sm ai" disabled={readOnly} aria-describedby="accept-note" onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
         </div>
       )}
       {criadero && !pid && working ? <Brood comp={working} /> : <LetteringView comp={comp} />}

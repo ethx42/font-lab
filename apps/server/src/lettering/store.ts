@@ -150,11 +150,16 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return found
   }
 
-  const resolve = async (pid: string, status: 'accepted' | 'rejected') =>
+  /** Accepting replaces the whole piece, so `seen` is the revision the designer has in view; without it, only the one it was proposed on will do. */
+  const resolve = async (pid: string, status: 'accepted' | 'rejected', seen?: number) =>
     (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
-      const saved = status === 'accepted' ? await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title }) : undefined
+      const saved = status === 'accepted' ? await update(prop.projectId, prop.name, (cur) => {
+        const have = cur?.rev ?? 0
+        if (have !== (seen ?? prop.baseRev)) throw new HttpError(409, 'La pieza cambió desde la última vez que la viste, así que la propuesta no se aceptó. Mira cómo está ahora y acéptala otra vez si todavía te sirve.', { rev: have })
+        return prop.composition
+      }, { author: prop.author, message: prop.title }) : undefined
       const resolved = await mutate(prop.projectId, (all) => {
         const x = all.find((y) => y.id === pid)!
         Object.assign(x, { status, resolvedAt: new Date().toISOString(), appliedRev: saved?.rev })

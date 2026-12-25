@@ -1,7 +1,7 @@
 import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
-import { setLetter, useViewComposition } from '../modes/Lettering'
+import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 import { Group } from './Inspector'
@@ -58,9 +58,9 @@ const Proposals = () => {
           <span style={{ display: 'flex', gap: 4 }}>
             <button className="btn sm" aria-pressed={pid === p.id} onClick={() => useLettering.setState({ previewProposal: pid === p.id ? null : p.id })} title="Ver en el lienzo"><Ic.Eye /></button>
             <button className="btn sm ghost icon" disabled={readOnly} onClick={() => void rejectLetteringProposal(p.id)} aria-label="Rechazar"><Ic.X /></button>
-            <button className="btn sm ai icon" disabled={readOnly} onClick={() => void acceptLetteringProposal(p.id)} aria-label="Aceptar"><Ic.Check /></button>
+            <button className="btn sm ai icon" disabled={readOnly} aria-describedby={`accept-note-${p.id}`} onClick={() => void acceptLetteringProposal(p.id)} aria-label="Aceptar"><Ic.Check /></button>
           </span>
-          <div className="hint" style={{ display: 'block' }}>{p.author} · {p.name}</div>
+          <div className="hint" style={{ display: 'block' }}>{p.author} · {p.name}<br /><AcceptNote id={`accept-note-${p.id}`} /></div>
         </div>
       ))}
     </Group>

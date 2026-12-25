@@ -190,13 +190,26 @@ export const openComposition = async (name: string) => {
   }
 }
 
+/** While a proposal is being accepted: its answer brings the piece, so the echo of that save is not adopted and no edit goes out over it. */
+let accepting = false
+
+/** Another piece in the place of the open one, as one undo step: undoing it makes the old one the piece again, and saves it. */
+const replacePiece = (next: Composition, label: string) => {
+  L.getState().endGesture()
+  const { comp, past } = L.getState()
+  L.setState({ comp: next, serverRev: next.rev ?? 0, past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
+}
+
 /** The open piece as someone else saved it. Only while the designer is not on it, checked again when the answer arrives: an edit made meanwhile stays, and its save reports the conflict. */
-const adoptSaved = async (name: string, rev: number) => {
+const adoptSaved = async (name: string, rev: number, author = '') => {
   const { projectId, comp } = L.getState()
-  const idle = () => ((s) => s.projectId === projectId && s.comp === comp && rev > s.serverRev && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
+  const idle = () => !accepting && ((s) => s.projectId === projectId && s.comp === comp && rev > s.serverRev && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
   if (!projectId || comp?.name !== name || !idle()) return
   const saved = await api.lettering.get(projectId, name).catch(() => null)
-  if (saved && idle()) L.setState({ comp: saved, serverRev: saved.rev ?? rev, past: [], future: [], selected: null, conflict: null, error: null, previewProposal: null })
+  if (!saved || !idle()) return
+  replacePiece({ ...saved, rev: saved.rev ?? rev }, `Cambio remoto (${author || 'agente'})`)
+  const undo = () => { if (L.getState().comp?.name === name) L.getState().undo() }
+  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${saved.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */
@@ -238,7 +251,7 @@ const sameContent = (a: Composition, b: Composition) => {
 export const saveLettering = async (attempt = 1) => {
   clearTimeout(retry)
   const s = L.getState()
-  if (!s.comp || !s.projectId || s.saving || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
+  if (!s.comp || !s.projectId || s.saving || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
   const sent = s.comp
   L.setState({ saving: true })
   const done = (rev: number) => {
@@ -260,7 +273,8 @@ export const saveLettering = async (attempt = 1) => {
       // a save that timed out here can still have landed: the server already holds exactly these changes
       if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1))
       logApi('error', 'save conflict', line)
-      return L.setState({ saving: false, conflict: remote })
+      const conflict = remote ?? L.getState().conflict
+      return L.setState({ saving: false, conflict, error: conflict ? null : 'Conflicto de revisión' })
     }
     const again = transient(e) && attempt <= SAVE_RETRY.max
     if (again) {
@@ -277,7 +291,7 @@ export const saveLettering = async (attempt = 1) => {
 export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   const { conflict, comp } = L.getState()
   if (!conflict || !comp) return
-  if (keep === 'theirs') return L.setState({ comp: conflict, serverRev: conflict.rev ?? 0, conflict: null, dirty: false, past: [], future: [] })
+  if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`)
   L.setState({ serverRev: conflict.rev ?? 0, conflict: null, dirty: true })
   void saveLettering()
 }
@@ -291,20 +305,41 @@ export const startLetteringAutosave = () => {
     const gestureEnded = !!prev.gestureStart && !s.gestureStart
     if ((s.comp === prev.comp && !gestureEnded) || !s.dirty || s.gestureStart || s.conflict) return
     clearTimeout(t)
-    t = setTimeout(() => void saveLettering(), 900)
+    t = setTimeout(() => resave(), 900)
   })
   return () => (stop(), ends.forEach((e) => window.removeEventListener(e, close)))
 }
 
+/** The piece on the table is not the one this proposal was made on: accepting replaces what changed since, too. */
+export const outdated = (p: LetteringProposal, s: Pick<LState, 'serverRev' | 'dirty'>) => s.dirty || s.serverRev !== p.baseRev
+
+/** Accepting is one undo step, over the piece as the designer has it: what is open is saved first, and the server refuses if that is no longer the saved one. */
 export const acceptLetteringProposal = async (pid: string) => {
+  const prop = L.getState().proposals.find((p) => p.id === pid)
+  if (!prop) return L.setState({ previewProposal: null })
+  if (!(await leavePiece())) return
+  if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
+    await openComposition(prop.name)
+    // nobody has looked at what was saved since: it is shown with the proposal over it, and the next click accepts
+    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return L.setState({ previewProposal: pid })
+  }
+  const { projectId, comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
+  // it could not be opened, and the error is already in view; or this is the second click
+  if (accepting || (!open && list.some((x) => x.name === prop.name))) return
+  accepting = true
   try {
-    const r = await api.lettering.accept(pid)
+    const { composition } = await api.lettering.accept(pid, open ? serverRev : 0), now = L.getState()
     toast('Propuesta de lettering aceptada.')
-    const { projectId } = L.getState()
-    if (projectId) await loadLettering(projectId)
-    if (r.composition) await openComposition(r.composition.name)
+    // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
+    const same = open ? now.comp?.name === prop.name && now.serverRev === serverRev : now.comp === comp && !now.dirty
+    if (now.projectId !== projectId || !same) return
+    if (!open) L.setState({ comp: null })
+    replacePiece(composition, `Aceptar: ${prop.title}`)
   } catch (e) {
     toast(errText(e), 'error')
+  } finally {
+    accepting = false
+    await catchUpLettering()
   }
 }
 
@@ -324,7 +359,7 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
   if (type.startsWith('lettering:proposal')) return void refreshProposals(s.projectId)
   if (type === 'lettering:updated') {
     void refreshList(s.projectId)
-    void adoptSaved(String(data.name), Number(data.rev))
+    void adoptSaved(String(data.name), Number(data.rev), String(data.author ?? ''))
   }
 }
 
@@ -332,6 +367,8 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
 export const catchUpLettering = async () => {
   const { projectId } = L.getState()
   if (!projectId) return
+  // edits that ran out of retries while the server was away
+  resave()
   void refreshProposals(projectId)
   const saved = (await refreshList(projectId))?.find((x) => x.name === L.getState().comp?.name)
   if (saved) await adoptSaved(saved.name, saved.rev)
