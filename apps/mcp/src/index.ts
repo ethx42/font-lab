@@ -38,7 +38,7 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 - To draw: ${DRAWING_ADVICE.join(' ')}
 - Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
 - Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode), except drawings, retouches and new glyphs, which are always proposals' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
-- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: make the same call again, with the same arguments, and read how the answer begins.
+- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects); only if it is not there, make the same call again with the same arguments.
 - Server: ${BASE}.`
 
 const SPECS: Record<string, ToolSpec> = { ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }
@@ -56,12 +56,12 @@ const lost = ({ name, effect }: Asked, { known, gone } = { known: false, gone: f
   `The answer to ${name} did not arrive: the connection to the lab was cut, or the lab went silent. ${
     effect === 'reads' ? 'It changes nothing: call it again.'
     : SPECS[name]?.builds ? 'Its files may be half made: call it again to have them whole.'
-    : known ? 'It may have been done all the same. Call it again with the same arguments: the lab knows this call and does not do it twice.'
+    : known ? `It may have been done all the same. Look with ${placesOf(name)} before anything else: if it is there, do not repeat it. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice.`
     : `The change may have been made all the same. Look with ${placesOf(name)} before you call it again: if it is there, do not repeat it.`
   }${gone ? ' The lab is not running now: ask the designer to start it first.' : ''}`
 /** Said before an answer that was owed. */
 const owed = (minutes: number, rev?: number) =>
-  `This answers the same call from ${Math.max(1, Math.round(minutes))} min ago, whose answer did not reach you.${rev === undefined ? '' : ` It is of rev ${rev}.`} The project may have changed since: call it again if you want it done anew.\n`
+  `This answers the same call from ${minutes < 1 ? 'less than a minute' : `${Math.round(minutes)} min`} ago, whose answer did not reach you.${rev === undefined ? '' : ` It is of rev ${rev}.`} The project may have changed since: call it again if you want it done anew.\n`
 
 const lab = createLabClient(BASE)
 const ask = (path: string, init: RequestInit | undefined, asked: Asked): Promise<Reply> => {
@@ -82,14 +82,14 @@ const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<O
   const r = await ask(path, init, asked)
   if (r.state !== 'answered') return { ok: false, error: r.state === 'offline' ? OFFLINE : lost(asked, r) }
   const { status, since, before } = r
-  let body: T & { error?: string; restarted?: boolean; done?: boolean; data?: { rev?: number } }
+  let body: T & { error?: string; restarted?: boolean; done?: boolean; data?: { rev?: number }; forgotten?: boolean }
   try {
     body = JSON.parse(new TextDecoder().decode(r.bytes))
   } catch {
     return { ok: false, error: status < 400 ? lost(asked) : `HTTP ${status}` }
   }
-  // the lab started again and cannot know: neither can we
-  if (body.restarted) return { ok: false, error: lost(asked) }
+  // the lab started again, or has forgotten so old a key, and cannot know: neither can we
+  if (body.restarted || body.forgotten) return { ok: false, error: lost(asked) }
   // a refusal did nothing, and what it refused may be right by now: it is not given back, the call is made anew
   if (since !== undefined && status >= 400 && status < 500 && !body.done) return api(path, asked, init)
   const note = since === undefined || body.done ? '' : owed(since, body.data?.rev)

@@ -89,14 +89,16 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const key = keyOf(c)
     if (!key) return next()
     if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
-    const { pathname, search } = new URL(c.req.url), print = `${c.req.method} ${pathname}${search} ${Bun.hash(await c.req.raw.clone().arrayBuffer())}`
+    // hashed: what is remembered of a key is small, however long its route
+    const { pathname, search } = new URL(c.req.url), print = `${Bun.hash(`${c.req.method} ${pathname}${search}`)} ${Bun.hash(await c.req.raw.clone().arrayBuffer())}`
     let first = false
-    const { status, type, bytes, before } = await lab.calls.once(key, print, c.req.header('x-lab-run'), async () => {
+    const { status, headers, bytes, before } = await lab.calls.once(key, print, c.req.header('x-lab-run'), async () => {
       first = true
       await next()
-      return { status: c.res.status, type: c.res.headers.get('content-type') ?? '', bytes: new Uint8Array(await c.res.clone().arrayBuffer()) }
+      // what was said about the answer goes with it; who may read it is said anew to each that asks
+      return { status: c.res.status, headers: [...c.res.headers].filter(([k]) => !/^(access-control-|vary$)/.test(k)), bytes: new Uint8Array(await c.res.clone().arrayBuffer()) }
     })
-    if (!first) return new Response(bytes, { status, headers: { 'Content-Type': type, ...(before && { 'Idempotent-Replayed': '1' }) } })
+    if (!first) return new Response(bytes, { status, headers: [...headers, ...(before ? [['Idempotent-Replayed', '1'] as [string, string]] : [])] })
   })
 
   app.onError((err, c) => {
