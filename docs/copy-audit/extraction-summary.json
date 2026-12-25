@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27235,
+    "literals": 27251,
     "text": 3586,
     "rows": 3545,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7603,
+      "test-file": 7619,
       "type-position": 947,
       "url/path": 184
     }
@@ -1985,7 +1985,7 @@
       }
     },
     "mcp": {
-      "literals": 522,
+      "literals": 538,
       "text": 44,
       "rows": 44,
       "skipped": {
@@ -1999,7 +1999,7 @@
         "no-letters": 23,
         "object-key": 1,
         "protocol-field": 5,
-        "test-file": 380,
+        "test-file": 396,
         "type-position": 3,
         "url/path": 11
       },
@@ -2039,11 +2039,11 @@
           }
         },
         "apps/mcp/src/lab.test.ts": {
-          "literals": 32,
+          "literals": 48,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 32
+            "test-file": 48
           }
         },
         "apps/mcp/src/lab.ts": {
@@ -4581,7 +4581,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7603,
+      "count": 7619,
       "samples": [
         "bun:test",
         "./mcp.fixture",
