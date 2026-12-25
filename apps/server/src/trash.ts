@@ -1,6 +1,6 @@
-import { mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { mkdir, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { flush, held, readJson, writeJson } from './disk'
+import { flush, held, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
 
@@ -29,7 +29,7 @@ const readEntry = (entry: string) => {
 const move = async (from: string, to: string) => {
   for (let i = 0; ; i++) {
     try {
-      return await rename(from, to)
+      return await moveInTurn(from, to)
     } catch (e) {
       if (!held(e)) throw e
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')
@@ -61,7 +61,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
   // first, so that a try cut short is known by its id and finished by the next one
   await writeJson(join(dir, 'project.json'), { ...(await jsonAt(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
-  await rename(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
+  await moveInTurn(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
   // hundreds of files, still in the trash if the power goes: a few at a time, and the disk is waited for once a folder, at the end
   const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
   await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
