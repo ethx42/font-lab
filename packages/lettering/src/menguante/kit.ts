@@ -111,7 +111,7 @@ export const bar = (kit: Kit, x0: number, x1: number, y: number, end: 'flat' | '
 export const corner = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r, tall = size, meets = false): Contour => {
   const { t, k } = kit, f = (p: Pt) => pt(x + sx * p.x, y + sy * p.y)
   const cut = quarter(pt(size, t), pt(t, tall), 'x', k).map(f) as Cubic
-  return shape(f(pt(0, 0)), ...(meets ? [f(pt(size + 6, 0)), f(pt(size + 6, t))] : [f(pt(size, 0))]), cut, f(pt(0, tall)))
+  return shape(f(pt(0, 0)), ...(meets ? [f(pt(size, 0)), f(pt(size + 6, t / 2)), f(pt(size + 6, t))] : [f(pt(size, 0))]), cut, f(pt(0, tall)))
 }
 /** How deep a part sinks into the one it grows from, so no seam shows between them. */
 const ROOT = 6
