@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, useFullRender, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -186,15 +186,10 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   )
 }
 
-type HeavyState = 'idle' | 'busy' | 'done' | 'local' | 'error'
-/** The last full render, so coming back to the tab shows it at once instead of asking the server again. */
-let lastHeavy: { key: string; blob: Blob } | null = null
 type Stats = { ms?: number; heavy: HeavyState }
 
 const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) => Stats) => void }) => {
   const live = useStore((s) => (comp.source.kind === 'font' && s.project.id === comp.source.project ? s.project : null))
-  const projectId = useStore((s) => s.project.id)
-  const server = useStore((s) => s.server)
   const selected = useLettering((s) => s.selected)
   const preview = useLettering((s) => !!s.previewProposal)
   const edit = useLettering((s) => s.edit)
@@ -203,44 +198,15 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   useEffect(() => useLettering.setState({ stage: local && 'letters' in local ? local : null }), [local])
   const fastUrl = useBlobUrl(local && 'svg' in local ? (local.pixels ?? local.svg) : null)
 
-  // heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
-  const key = renderKey(comp, fonts), twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
-  const [heavy, setHeavy] = useState(() => lastHeavy)
-  const [heavyState, setHeavyState] = useState<HeavyState>('idle')
+  const key = renderKey(comp, fonts)
   const wrapRef = useRef<HTMLDivElement>(null)
   const size = useSize(wrapRef)
   const fit = Math.min(size.w / comp.canvas.width, size.h / comp.canvas.height) || 0
   const pxWidth = Math.min(comp.canvas.width, Math.max(320, Math.round(comp.canvas.width * fit * (window.devicePixelRatio || 1))))
-  // re-render the heavy image only when the needed width changes by a 200 px step
-  const widthStep = Math.ceil(pxWidth / 200)
-  useEffect(() => {
-    if (!twoPass) return setHeavyState('idle')
-    if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
-    setHeavyState('busy')
-    const ctrl = new AbortController()
-    const t = setTimeout(async () => {
-      try {
-        if (server !== 'online') {
-          const src = sourceFor(comp, () => {})
-          const r = src && renderLocal(comp, src, false)
-          if (!r || 'error' in r) throw new Error('local')
-          setHeavy((lastHeavy = { key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) }))
-          return setHeavyState('local')
-        }
-        const { blob } = await api.lettering.render(projectId, { composition: comp, format: 'png', width: pxWidth }, ctrl.signal)
-        setHeavy((lastHeavy = { key, blob }))
-        setHeavyState('done')
-      } catch {
-        if (!ctrl.signal.aborted) setHeavyState('error')
-      }
-    }, 450)
-    return () => (clearTimeout(t), ctrl.abort())
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, server, projectId, widthStep])
+  const { heavy, heavyState, showHeavy } = useFullRender(comp, key, pxWidth)
   const heavyUrl = useBlobUrl(heavy?.blob ?? null)
   const ms = local && 'ms' in local ? local.ms : undefined
   useEffect(() => onStats((s) => (s.ms === ms && s.heavy === heavyState ? s : { ms, heavy: heavyState })), [ms, heavyState, onStats])
-  const showHeavy = !!heavy && heavy.key === key && twoPass
 
   // letter drag: canvas px → em in the letter's frame, with the scale frozen at gesture start
   const hitRef = useRef<SVGSVGElement>(null)

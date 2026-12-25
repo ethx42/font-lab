@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
@@ -488,6 +488,48 @@ export const useStageRender = (comp: Composition, live: unknown): [StageRender |
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   return [hit ?? last.current, fonts]
+}
+
+// ---- full render -------------------------------------------------------------------------------
+
+export type HeavyState = 'idle' | 'busy' | 'done' | 'local' | 'error'
+/** The last full render, so coming back to the tab shows it at once instead of asking the server again. */
+let lastHeavy: { key: string; blob: Blob } | null = null
+
+/** The stage's full render of the piece keyed `key`, `pxWidth` wide: the last image, how it is going and whether that image is this piece's.
+ * Heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser. */
+export const useFullRender = (comp: Composition, key: string, pxWidth: number) => {
+  const projectId = useStore((s) => s.project.id), server = useStore((s) => s.server)
+  const twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
+  const [heavy, setHeavy] = useState(() => lastHeavy)
+  const [heavyState, setHeavyState] = useState<HeavyState>('idle')
+  // re-render the heavy image only when the needed width changes by a 200 px step
+  const widthStep = Math.ceil(pxWidth / 200)
+  useEffect(() => {
+    if (!twoPass) return setHeavyState('idle')
+    if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
+    setHeavyState('busy')
+    const ctrl = new AbortController()
+    const t = setTimeout(async () => {
+      try {
+        if (server !== 'online') {
+          const src = sourceFor(comp, () => {})
+          const r = src && renderLocal(comp, src, false)
+          if (!r || 'error' in r) throw new Error('local')
+          setHeavy((lastHeavy = { key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) }))
+          return setHeavyState('local')
+        }
+        const { blob } = await api.lettering.render(projectId, { composition: comp, format: 'png', width: pxWidth }, ctrl.signal)
+        setHeavy((lastHeavy = { key, blob }))
+        setHeavyState('done')
+      } catch {
+        if (!ctrl.signal.aborted) setHeavyState('error')
+      }
+    }, 450)
+    return () => (clearTimeout(t), ctrl.abort())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, server, projectId, widthStep])
+  return { heavy, heavyState, showHeavy: !!heavy && heavy.key === key && twoPass }
 }
 
 /** What a render left out: every character that is not a space and got no letter, once each. */
