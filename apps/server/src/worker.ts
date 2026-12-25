@@ -63,7 +63,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     // one that is ending says why with its code
     if (proc === p && current) await Promise.race([p.exited, Bun.sleep(250)])
     if (proc !== p) return
-    console.error(`[${name}] output ended: restarting`)
+    console.error(`[${name}] output ended`)
     fail(new WorkerError(`${name} worker stopped`))
     kill()
     if (!stopped) pump()
