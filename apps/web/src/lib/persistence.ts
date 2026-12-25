@@ -167,6 +167,7 @@ const resume = async (id: string) => {
   try {
     const [projects, health, remote] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })]))
     const readOnly = !!health?.readOnly, mine = S.getState()
+    forgetFontsBut(projects)
     S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev, saved: sanitize(remote) } : {}) })
     if (!readOnly) stopEvents ??= startEvents()
     await (remote ? saveNow() : syncProjects())
@@ -187,6 +188,7 @@ export const boot = async (): Promise<void> => {
   try {
     const [list, health] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null)]))
     const readOnly = !!health?.readOnly
+    forgetFontsBut(list)
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
     const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
