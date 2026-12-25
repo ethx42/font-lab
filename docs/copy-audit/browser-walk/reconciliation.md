@@ -78,7 +78,7 @@ None.
 
 ## Inventory rows a person can meet
 
-3218 rows: 2753 seen, 465 not seen, 0 of them without a reason.
+3220 rows: 2753 seen, 467 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -86,7 +86,7 @@ None.
 | needs-data | 95 |
 | log-only | 65 |
 | not-reached | 64 |
-| needs-external-failure | 37 |
+| needs-external-failure | 39 |
 | needs-provider-key | 25 |
 | export-only | 21 |
 | unreachable | 6 |
@@ -99,7 +99,7 @@ None.
 | web | 1873 | 1771 | 102 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 383 | 303 | 80 | 0 |
-| server | 234 | 139 | 95 | 0 |
+| server | 236 | 139 | 97 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -150,15 +150,15 @@ None.
 | In-app agent | 24 | 8 | 16 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
+| Projects and history | 23 | 17 | 6 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
-| Projects and history | 22 | 17 | 5 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
 | Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
+| Lettering API | 21 | 9 | 12 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
-| Lettering API | 20 | 9 | 11 | 0 |
 | Tester samples | 20 | 18 | 2 | 0 |
 | Dashboard logic | 19 | 12 | 7 | 0 |
 | Refused edits | 19 | 16 | 3 | 0 |
@@ -302,8 +302,8 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:240 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] history index: {0} | apps/server/src/history.ts:18 |
-| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:60 |
+| [font-lab] history index: {0} | apps/server/src/history.ts:25 |
+| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:67 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
@@ -586,7 +586,7 @@ None.
 | project.id does not match the URL | apps/server/src/app.ts:130 |
 | with: a project id | apps/server/src/app.ts:139 |
 | trash entry "{entry}" | apps/server/src/app.ts:159 |
-| invalid project id "{base}" | apps/server/src/store.ts:102 |
+| invalid project id "{base}" | apps/server/src/store.ts:103 |
 | trash entry "{entry}" | apps/server/src/trash.ts:98 |
 | trash entry "{entry}" | apps/server/src/trash.ts:107 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
@@ -1044,7 +1044,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:152 |
+| proposal already {status} | apps/server/src/lettering/store.ts:158 |
+
+#### needs-external-failure: rejecting a lettering proposal that was applied when the lab stopped before noting it (1)
+
+| Text | Source |
+| --- | --- |
+| proposal already {status} | apps/server/src/lettering/store.ts:166 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
@@ -1062,25 +1068,31 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:118 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:119 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:120 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:121 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:230 |
+| changes what is drawn | apps/server/src/store.ts:231 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:236 |
+| proposal already {status} | apps/server/src/store.ts:237 |
+
+#### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
+
+| Text | Source |
+| --- | --- |
+| proposal already {status} | apps/server/src/store.ts:252 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
