@@ -737,3 +737,80 @@ test('a full render that failed while the lab was away is asked again when it is
     useStore.setState({ events: false })
   }
 }))
+
+/** A stage on screen, and how many times it has been drawn: once more each time it is told of a read. */
+const onStage = (comp: () => Composition) => {
+  let renders = 0
+  const stage = mount(() => (renders++, useStageRender(comp(), null)[1]?.map((f) => f.project.meta.family)))
+  return { ...stage, renders: () => renders }
+}
+
+test('a read someone asked for first without waiting to be told still tells the stage and the strip of forms', () => withMarea(async () => {
+  const stop = atOnce(), reads = held()
+  // the question the Criadero's button asks, before the stage is there
+  const asking = lettering.projectFor('marea')
+  const stage = onStage(() => ({ ...cartel, name: 'primero' })), other = onStage(() => ({ ...cartel, name: 'segundo' })), strip = mount(() => useForms(cartel, 0, null))
+  try {
+    await sleep(20)
+    const before = [stage.renders(), other.renders()]
+    expect([stage.got.last, other.got.last, strip.got.last.length]).toEqual([undefined, undefined, 0])
+    reads[0].give(marea)
+    await until(() => !!stage.got.last && !!other.got.last && strip.got.last.length > 0)
+    expect([stage.got.last, other.got.last]).toEqual([['Marea'], ['Marea']])
+    expect(strip.got.last.length).toBeGreaterThan(0)
+    expect((await asking)?.meta.family).toBe('Marea')
+    // told once each: drawn once for the typeface, and once more for the fast drawing
+    await sleep(20)
+    expect([stage.renders() - before[0], other.renders() - before[1], reads.length]).toEqual([2, 2, 1])
+  } finally {
+    // the last on screen is the first to leave: each puts the document back as it found it
+    await strip.unmount()
+    await other.unmount()
+    await stage.unmount()
+    stop()
+  }
+}))
+
+test('every caller waiting for a read that fails is told, once, and nothing is asked again', () => withMarea(async () => {
+  const reads = held()
+  void lettering.projectFor('marea')
+  const stage = onStage(() => cartel), other = onStage(() => cartel)
+  try {
+    await sleep(20)
+    const before = [stage.renders(), other.renders()]
+    reads[0].fail()
+    await sleep(20)
+    expect([stage.renders() - before[0], other.renders() - before[1], reads.length]).toEqual([1, 1, 1])
+    expect([stage.got.last, other.got.last]).toEqual([undefined, undefined])
+  } finally {
+    await other.unmount()
+    await stage.unmount()
+  }
+}))
+
+test('a caller that stopped waiting is not told: gone from the screen, on another piece, or its typeface out of the lab', () => withMarea(async (lab) => {
+  const reads = held()
+  let comp: Composition = cartel
+  // the one that leaves is the last on screen: each puts the document back as it found it
+  const changes = onStage(() => comp), stays = onStage(() => cartel), leaves = onStage(() => cartel)
+  try {
+    await sleep(20)
+    await leaves.unmount()
+    // another piece, of letters that need no typeface; the list is read again to draw it
+    comp = newComposition('alga', 'alga', { source: { kind: 'organic' } })
+    await syncProjects()
+    await sleep(20)
+    const left = leaves.renders(), changed = changes.renders()
+    lab.delete('marea')
+    await syncProjects()
+    await sleep(20)
+    const stayed = stays.renders(), moved = changes.renders()
+    reads[0].give(marea)
+    await sleep(20)
+    expect([leaves.renders(), changes.renders(), stays.renders()]).toEqual([left, moved, stayed])
+    expect([stays.got.last, moved - changed, reads.length]).toEqual([undefined, 1, 1])
+  } finally {
+    await stays.unmount()
+    await changes.unmount()
+  }
+}))
