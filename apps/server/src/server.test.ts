@@ -333,4 +333,52 @@ describe('python worker', () => {
     },
     240_000,
   )
+
+  // Proves the fix only on Bun 1.3.10, the version of CI: there, a file sent as a stream ends the pipe of a drawing process, and the
+  // release after a download waited 600 s. On 1.4.5 it passes without the fix. When CI changes version, see the note beside `bun-version` in ci.yml
+  test(
+    'a release answers after a file of another one is downloaded',
+    async () => {
+      await lab.store.create('Vecina', 'vecina')
+      const first: Release = await (await req('/api/projects/vecina/release', { json: {} })).json()
+      for (const { url } of first.files) expect((await (await req(url)).arrayBuffer()).byteLength).toBeGreaterThan(0)
+      const next = await Promise.race([(async () => (await req('/api/projects/demo/release', { json: {} })).status)(), Bun.sleep(60_000).then(() => 'no answer in 60 s')])
+      expect(next).toBe(200)
+    },
+    240_000,
+  )
+
+  test('a release file that is not there, or is a folder, is a 404; one that cannot be read is not', async () => {
+    const build = join(root, 'demo', 'build'), was = Bun.file
+    await Bun.write(join(build, 'static', 'held.ttf'), 'x')
+    expect([(await req('/files/demo/build/static/no.ttf')).status, (await req('/files/demo/build/static')).status, (await req('/files/demo/build/static/held.ttf')).status]).toEqual([404, 404, 200])
+    Bun.file = ((path: string) => Object.assign(was(path), String(path).endsWith('held.ttf') && { bytes: async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }) } })) as never
+    try {
+      expect((await req('/files/demo/build/static/held.ttf')).status).toBe(500)
+    } finally {
+      Bun.file = was
+      await rm(join(build, 'static', 'held.ttf'))
+    }
+  })
+
+  test('a release file that goes between being found and being read is a 404', async () => {
+    const was = Bun.file
+    // says it is there when it is not: the read that follows fails as it does for a file that has just gone
+    Bun.file = ((path: string) => Object.assign(was(path), String(path).endsWith('gone.ttf') && { exists: async () => true })) as never
+    try {
+      expect((await req('/files/demo/build/static/gone.ttf')).status).toBe(404)
+    } finally {
+      Bun.file = was
+    }
+  })
+
+  test('a file that is there but outside build/ is a 404, in a folder whose name starts the same too', async () => {
+    const beside = join(root, 'demo', 'build-old')
+    await Bun.write(join(beside, 'note.txt'), 'x')
+    try {
+      expect([await Bun.file(join(root, 'demo', 'project.json')).exists(), (await req('/files/demo/build/..%2Fproject.json')).status, (await req('/files/demo/build/..%2Fbuild-old%2Fnote.txt')).status]).toEqual([true, 404, 404])
+    } finally {
+      await rm(beside, { recursive: true })
+    }
+  })
 })

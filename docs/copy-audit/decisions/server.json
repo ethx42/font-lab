@@ -3396,6 +3396,13 @@
     "es": "No se pudo restaurar «{family}»: su archivo guardado tiene un problema. Sigue en la papelera, sin cambios.",
     "note": "Today a prefix, “not restored: {why}”, that checkProject completes. {family} = name in the Trash entry; {why} goes in the detail, marked lang=\"en\". Nobody is told to repair project.json by hand: that file is the server’s."
   },
+  "server:worker.ts:07852ace": {
+    "id": "server.log.worker.outputEnded",
+    "decision": "remove",
+    "en": "[{name}] output ended",
+    "es": "[{name}] output ended",
+    "note": "Console log of the server for developers: stays in the code, in English."
+  },
   "server:worker.ts:282f31d5": {
     "id": "server.error.worker.stopped",
     "decision": "change",
@@ -3443,21 +3450,28 @@
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
   },
   "server:worker.ts:beed361b~1": {
     "id": "server.error.worker.stopped",
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
   },
   "server:worker.ts:beed361b~2": {
     "id": "server.error.worker.stopped",
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
+  },
+  "server:worker.ts:beed361b~3": {
+    "id": "server.error.worker.stopped",
+    "decision": "change",
+    "en": "A lab process stopped ({worker}). Try again.",
+    "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
   },
   "server:worker.ts:fda9942b": {
     "id": "server.error.worker.stopped",
