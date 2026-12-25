@@ -158,13 +158,24 @@ test('a piece whose letters come from a typeface that is not in the lab: the ans
   expect(await tool(rpc, 'list_commissions', { letters: 'font-demo', project: 'espina' })).toEqual([`[project espina] project "demo" not found\nThe commissioned letters come from "demo", which is not in the lab. ${GONE}`, true])
 }), 30_000)
 
-test('a typeface misspelt in a new piece is not one that was deleted: the answer lists those there are', () => withLab(async ({ http, rpc }) => {
+test('a typeface the call itself names is not said to be deleted, on a new piece or on one that is there', () => withLab(async ({ http, rpc }) => {
   await http('POST', '/api/projects', { id: 'espina', family: 'Espina' })
-  const patch = { text: 'nano', source: { kind: 'font', project: 'espinna' } }
-  expect(await tool(rpc, 'compose_lettering', { name: 'nueva', patch, rationale: 'r', project: 'espina' })).toEqual([`[project espina] project "espinna" not found\nThe letters would come from "espinna", which is not in the lab.\nAvailable projects: espina`, true])
-  // the same call over a piece that is there keeps what is said of a piece
+  const source = { text: 'nano', source: { kind: 'font', project: 'espinna' } }, caption = { text: 'nano', source: { kind: 'liquid' }, liquid: { caption: { font: 'espinna' } } }
+  const said = [`[project espina] project "espinna" not found\nThe letters would come from "espinna", which is not in the lab.\nAvailable projects: espina`, true]
+  const asked = async (patch: object) => tool(rpc, 'compose_lettering', { name: 'nueva', patch, rationale: 'r', project: 'espina' })
+  expect(await asked(source)).toEqual(said)
+  expect(await asked(caption)).toEqual(said)
   expect((await http('PUT', '/api/projects/espina/lettering/nueva', { composition: newComposition('nueva', 'nano') })).status).toBe(200)
-  expect(await tool(rpc, 'compose_lettering', { name: 'nueva', patch, rationale: 'r', project: 'espina' })).toEqual([`[project espina] project "espinna" not found\nThis piece of "espina" takes its letters from "espinna", which is not in the lab. ${GONE}\nAvailable projects: espina`, true])
+  expect(await asked(source)).toEqual(said)
+  expect(await asked(caption)).toEqual(said)
+  expect(await tool(rpc, 'render_lettering', { name: 'nueva', patch: source, project: 'espina' })).toEqual(said)
+}), 30_000)
+
+test('a call that names no typeface, on a piece whose own is missing, says it is the piece that takes its letters from it', () => withLab(async ({ http, rpc }) => {
+  for (const [id, family] of [['demo', 'Lab Sans'], ['espina', 'Espina']]) await http('POST', '/api/projects', { id, family })
+  expect((await http('PUT', '/api/projects/espina/lettering/naswa', { composition: newComposition('naswa', 'nano', { source: { kind: 'font', project: 'demo' } }) })).status).toBe(200)
+  await http('DELETE', '/api/projects/demo')
+  expect(await tool(rpc, 'compose_lettering', { name: 'naswa', patch: { text: 'otra' }, rationale: 'r', project: 'espina' })).toEqual([`[project espina] project "demo" not found\nThis piece of "espina" takes its letters from "demo", which is not in the lab. ${GONE}\nAvailable projects: espina`, true])
 }), 30_000)
 
 test('an error that only quotes the sentence of a missing typeface gets nothing added to it', () => withLab(async ({ http, rpc }) => {

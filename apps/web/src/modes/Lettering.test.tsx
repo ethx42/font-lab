@@ -3,15 +3,17 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { newComposition, type Composition } from '@lab/lettering'
 import { createElement, type ReactElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { LetterRail } from '../components/LetterRail'
 import { api } from '../lib/api'
+import { useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { forgetFont, useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
-import { LetteringView } from './Lettering'
+import { Lettering, LetteringView } from './Lettering'
 
-const stores = [useStore, useLettering] as unknown as { getState: () => object; getInitialState: () => object; setState: (s: object, replace: true) => void }[]
+const stores = [useStore, useLettering, useCriadero] as unknown as { getState: () => object; getInitialState: () => object; setState: (s: object, replace: true) => void }[]
 const untouched = stores.map((s) => ({ state: s.getState(), initial: { ...s.getInitialState() } }))
 const { getProject } = api
 // no typeface is ever read here: the reads this file starts are dropped with it
@@ -83,3 +85,85 @@ test('nothing is called missing while the list is unread, nor of the open typefa
     expect(String(letteringKind(comp))).not.toContain('no está en el laboratorio')
   }
 })
+
+/** Just enough of a document for React to keep a tree in: the markup above is drawn once, this one stays and changes. */
+class Fake {
+  childNodes: Fake[] = []
+  parentNode: Fake | null = null
+  attributes: Record<string, string> = {}
+  style = { setProperty() {} }
+  nodeValue = ''
+  ownerDocument = { nodeType: 9, createElement: (tag: string) => new Fake(tag), createElementNS: (_: string, tag: string) => new Fake(tag), createTextNode: (text: string) => Object.assign(new Fake('#text', 3), { nodeValue: text }), addEventListener() {}, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
+  namespaceURI = 'http://www.w3.org/1999/xhtml'
+  nodeName: string
+  tagName: string
+  constructor(tag: string, readonly nodeType = 1) { this.nodeName = this.tagName = tag.toUpperCase() }
+  get firstChild() { return this.childNodes[0] ?? null }
+  get textContent(): string { return this.nodeType === 3 ? this.nodeValue : this.childNodes.length ? this.childNodes.map((c) => c.textContent).join('') : this.nodeValue }
+  set textContent(text: string) { this.childNodes = []; this.nodeValue = text }
+  get options() { return this.all('OPTION') }
+  all(tag: string): Fake[] { return this.childNodes.flatMap((c) => [...(c.nodeName === tag ? [c] : []), ...c.all(tag)]) }
+  appendChild(child: Fake) { return this.insertBefore(child, null) }
+  insertBefore(child: Fake, before: Fake | null) {
+    child.parentNode?.removeChild(child)
+    this.childNodes.splice(before ? this.childNodes.indexOf(before) : this.childNodes.length, 0, child)
+    child.parentNode = this
+    return child
+  }
+  removeChild(child: Fake) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child }
+  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value) }
+  removeAttribute(name: string) { delete this.attributes[name] }
+  addEventListener() {}
+  removeEventListener() {}
+}
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+/** `element` on screen, in the lab of `show`, for as long as `run` takes; `lists` is the lab telling of a new list. */
+const mounted = async (element: ReactElement, comp: Composition, listed: string[], run: (screen: Fake, lists: (ids: string[]) => Promise<void>) => Promise<void>) => {
+  show(comp, listed, createElement('p'))
+  const had = ['window', 'ResizeObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
+  Object.assign(globalThis, { window: { addEventListener() {}, removeEventListener() {} }, ResizeObserver: class { observe() {} disconnect() {} } })
+  const screen = new Fake('div'), root = createRoot(screen as never)
+  try {
+    root.render(element)
+    await sleep(20)
+    await run(screen, async (ids) => (useStore.setState({ projects: ids.map((id) => ({ id, family: id })) }), await sleep(20)))
+  } finally {
+    root.unmount()
+    await sleep(5)
+    for (const [name, was] of had) was ? Object.defineProperty(globalThis, name, was) : Reflect.deleteProperty(globalThis, name)
+  }
+}
+const DRAWN_ALREADY = 'Esta pieza toma sus letras de una fuente ya dibujada, y el Criadero cría letras que se dibujan aquí: Orgánico (pincel) o Líquida.'
+const mono: Composition = { ...lettered, finish: { ...lettered.finish, kind: 'mono' } }
+
+test('the Criadero button says why, and says the other thing when the list changes under it', () =>
+  mounted(createElement(LetteringView, { comp: mono }), mono, ['demo', 'espina'], async (screen, lists) => {
+    const says = () => screen.all('BUTTON').find((b) => b.textContent.trim() === 'Criadero')?.attributes.title
+    expect(says()).toBe(DRAWN_ALREADY)
+    await lists(['espina'])
+    expect(says()).toBe(SOURCE)
+    await lists(['demo', 'espina'])
+    expect(says()).toBe(DRAWN_ALREADY)
+  }))
+
+test('so does an open Criadero', () => {
+  useCriadero.setState({ open: 'lettering' })
+  return mounted(createElement(Lettering), mono, ['demo', 'espina'], async (screen, lists) => {
+    const says = () => screen.all('P').map((p) => p.textContent)
+    expect(says()).toEqual([DRAWN_ALREADY])
+    await lists(['espina'])
+    expect(says()).toEqual([SOURCE])
+    await lists(['demo', 'espina'])
+    expect(says()).toEqual([DRAWN_ALREADY])
+  })
+})
+
+test('the column of letters stops waiting when the typeface leaves the list, and waits again when it is back', () =>
+  mounted(createElement(LetterRail), mono, ['demo', 'espina'], async (screen, lists) => {
+    const waiting = () => screen.all('SPAN').filter((s) => s.attributes.class === 'skel').length
+    expect(waiting()).toBe(1)
+    await lists(['espina'])
+    expect(waiting()).toBe(0)
+    await lists(['demo', 'espina'])
+    expect(waiting()).toBe(1)
+  }))
