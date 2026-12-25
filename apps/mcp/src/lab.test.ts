@@ -15,13 +15,13 @@ afterAll(async () => {
 
 test.each<[Fault, string]>([['none', 'answered'], ['error', 'answered'], ['cut', 'lost'], ['half', 'lost'], ['page', 'lost']])('%s: %s', async (fault, state) => {
   gate.fault = fault
-  expect((await createLabClient(gate.url)('/api/projects')).state as string).toBe(state)
+  expect((await createLabClient(gate.url, { pauses: [10] })('/api/projects')).state as string).toBe(state)
 }, 30_000)
 
 // the limits themselves, in small: the same client with a beat of 50 ms and a silence of 300 ms
 const small = async (fetch: (req: Request) => Response | Promise<Response>, signal?: AbortSignal) => {
   const s = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch })
-  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50, silence: 300 })('/work', {}, { signal })
+  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50, silence: 300, pauses: [] })('/work', {}, { signal })
   s.stop(true)
   return r.state
 }
@@ -56,4 +56,9 @@ test('nothing in Bun ends it before: its own limit is off, in every request', as
   }
   expect(seen.length).toBeGreaterThanOrEqual(2)
   for (const init of seen) expect(init).toMatchObject({ timeout: false, keepalive: false })
+})
+test('it is said to be offline only when nothing was sent', async () => {
+  const s = Bun.listen({ hostname: '127.0.0.1', port: 0, socket: { data: (socket) => (socket.end(), void s.stop()) } }), send = createLabClient(`http://127.0.0.1:${s.port}`, { pauses: [50] })
+  expect(await send('/work')).toEqual({ state: 'lost', known: false, gone: true })
+  expect(await send('/work')).toEqual({ state: 'offline' })
 })
