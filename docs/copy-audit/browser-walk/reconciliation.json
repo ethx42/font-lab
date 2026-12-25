@@ -4164,7 +4164,7 @@
   {
    "key": "server:history.ts:c8d5afff",
    "text": "[font-lab] history index: {0}",
-   "at": "apps/server/src/history.ts:18",
+   "at": "apps/server/src/history.ts:23",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -4173,7 +4173,7 @@
   {
    "key": "server:history.ts:908fd235",
    "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:60",
+   "at": "apps/server/src/history.ts:67",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",

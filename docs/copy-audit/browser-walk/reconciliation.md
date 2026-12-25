@@ -302,8 +302,8 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:240 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] history index: {0} | apps/server/src/history.ts:18 |
-| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:60 |
+| [font-lab] history index: {0} | apps/server/src/history.ts:23 |
+| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:67 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |

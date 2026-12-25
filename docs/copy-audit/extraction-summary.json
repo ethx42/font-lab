@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26896,
+    "literals": 27084,
     "text": 3552,
     "rows": 3511,
     "skipped": {
-      "comparison-operand": 1609,
+      "comparison-operand": 1611,
       "css-class": 961,
       "css-value": 159,
       "dom-attribute": 217,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 97,
       "svg-path-data": 137,
-      "test-file": 7351,
+      "test-file": 7537,
       "type-position": 928,
       "url/path": 178
     }
@@ -1423,11 +1423,11 @@
       }
     },
     "server": {
-      "literals": 4758,
+      "literals": 4946,
       "text": 484,
       "rows": 491,
       "skipped": {
-        "comparison-operand": 142,
+        "comparison-operand": 144,
         "css-value": 24,
         "dom-event-name": 30,
         "env-variable": 9,
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 25,
         "svg-path-data": 4,
-        "test-file": 3023,
+        "test-file": 3209,
         "type-position": 72,
         "url/path": 123
       },
@@ -1539,19 +1539,19 @@
           }
         },
         "apps/server/src/disk.test.ts": {
-          "literals": 33,
+          "literals": 88,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 33
+            "test-file": 88
           }
         },
         "apps/server/src/disk.ts": {
-          "literals": 13,
+          "literals": 16,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 7,
+            "comparison-operand": 10,
             "identifier": 1,
             "import-specifier": 2,
             "literal-union": 2,
@@ -1559,11 +1559,11 @@
           }
         },
         "apps/server/src/documents.test.ts": {
-          "literals": 281,
+          "literals": 402,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 281
+            "test-file": 402
           }
         },
         "apps/server/src/draw.ts": {
@@ -1648,19 +1648,18 @@
           }
         },
         "apps/server/src/history.test.ts": {
-          "literals": 114,
+          "literals": 124,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 114
+            "test-file": 124
           }
         },
         "apps/server/src/history.ts": {
-          "literals": 16,
+          "literals": 15,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "comparison-operand": 1,
             "import-specifier": 3,
             "no-letters": 5,
             "string-operation": 1,
@@ -4260,7 +4259,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1609,
+      "count": 1611,
       "samples": [
         "http:",
         "https:",
@@ -4560,7 +4559,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7351,
+      "count": 7537,
       "samples": [
         "bun:test",
         "node:fs",
