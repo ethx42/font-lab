@@ -340,7 +340,8 @@ export const catchUpLettering = async () => {
 // ---- local render (fast path) -----------------------------------------------------------------
 
 const fonts = new Map<string, LetterSource>()
-const remote = new Map<string, Project | Promise<Project | null>>()
+/** Typefaces read for pieces: the copy, the read on its way, or null for one that failed. */
+const remote = new Map<string, Project | Promise<Project | null> | null>()
 
 /** Letter source for a composition; a font source uses the live (unsaved) project when it is the open one. */
 export const sourceFor = (comp: Composition, onReady: () => void): LetterSource | null => {
@@ -350,36 +351,44 @@ export const sourceFor = (comp: Composition, onReady: () => void): LetterSource 
 
 /** Read again the next time a piece needs it: a deleted typeface may come back, and another may have its id by then. */
 export const forgetFont = (id: string) => void remote.delete(id)
-/** Those that left the list; `projects` as the lab gives it. */
-export const forgetFontsBut = (projects: { id: string }[]) => { for (const id of [...remote.keys()]) if (!projects.some((p) => p.id === id)) forgetFont(id) }
+/** A failed read is kept, so that a change of the piece asks for nothing; this drops it and leaves a good copy. */
+export const forgetFailure = (id: string) => { if (remote.get(id) === null) forgetFont(id) }
+/** For each read of the list (`projects` as the lab gives it): drops every failure, and the copies of those that left it or that it dates otherwise. */
+export const forgetFontsBut = (projects: { id: string; updatedAt?: string }[]) => {
+  for (const [id, got] of remote) {
+    const listed = projects.find((p) => p.id === id)
+    if (!listed || got === null || (!(got instanceof Promise) && listed.updatedAt && listed.updatedAt !== got.updatedAt)) forgetFont(id)
+  }
+}
 
 const fetchProject = (id: string, onReady?: () => void) => {
-  // forgotten while it was on its way: it is not kept. A failure never is
+  // forgotten while it was on its way: neither the copy nor the failure is kept
   const mine = () => remote.get(id) === got
-  const got: Promise<Project | null> = api.getProject(id).then((x) => { if (mine()) remote.set(id, x); onReady?.(); return x }, () => { if (mine()) remote.delete(id); return null })
+  const got: Promise<Project | null> = api.getProject(id).then((x) => { if (mine()) remote.set(id, x); onReady?.(); return x }, () => { if (mine()) remote.set(id, null); return null })
   remote.set(id, got)
   return got
+}
+/** The one way to a typeface that is not open. One that is not in the list (in the trash, or erased) is never asked for. */
+const remoteOf = (id: string, onReady?: () => void) => {
+  const { projects } = useStore.getState()
+  if (projects.length && !projects.some((x) => x.id === id)) return null
+  const got = remote.get(id)
+  return got === undefined ? fetchProject(id, onReady) : got
 }
 /** A project for a caption or a font source: the open one as it is now, else the server's (null if it cannot be had). */
 export const projectFor = async (id: string): Promise<Project | null> => {
   const { project: live } = useStore.getState()
-  return live.id === id ? live : (remote.get(id) ?? fetchProject(id))
+  return live.id === id ? live : remoteOf(id)
 }
 
 /** The project behind a font source and the key of its letters (null while it loads; `onReady` then fires). */
 const fontProject = (id: string, location: Record<string, number> | undefined, onReady: () => void): { p: Project; key: string } | null => {
-  const { project: live, projects } = useStore.getState()
+  const { project: live } = useStore.getState()
   let p: Project | undefined
   if (live.id === id) p = live
   else {
-    // in the trash, or erased: asked for again when the list changes, not on every stroke
-    if (projects.length && !projects.some((x) => x.id === id)) return null
-    const got = remote.get(id)
-    if (!got) {
-      fetchProject(id, onReady)
-      return null
-    }
-    if (got instanceof Promise) return null
+    const got = remoteOf(id, onReady)
+    if (!got || got instanceof Promise) return null
     p = got
   }
   return { p, key: `${p.id}@${p.rev}@${p.updatedAt}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
@@ -435,6 +444,9 @@ export const fontsFor = (comp: Composition, onReady: () => void): FontData[] | n
   return got.some((f) => !f) ? null : (got as FontData[])
 }
 
+/** The key of a render: the piece and the keys of its typefaces, so that one that comes back or is replaced is drawn again. */
+export const renderKey = (comp: Composition, fonts: FontData[] | null) => `${fonts?.map((f) => f.key).join() ?? ''}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
+
 // renders kept across visits to the tab, keyed by content
 const stageCache = new Map<string, StageRender>()
 let stageWorker: Worker | null = null
@@ -460,12 +472,12 @@ const runStage = () => {
 }
 
 /** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
- * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. */
-export const useStageRender = (comp: Composition, live: unknown): StageRender | null => {
+ * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. With it, the fonts. */
+export const useStageRender = (comp: Composition, live: unknown): [StageRender | null, FontData[] | null] => {
   const [tick, bump] = useReducer((x: number) => x + 1, 0), projects = useStore((s) => s.projects)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick, projects])
-  const key = fonts && `${fonts.map((f) => f.key).join()}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
+  const key = fonts && renderKey(comp, fonts)
   const hit = key ? stageCache.get(key) : undefined
   const last = useRef<StageRender | null>(null)
   if (hit) last.current = hit
@@ -475,7 +487,7 @@ export const useStageRender = (comp: Composition, live: unknown): StageRender | 
     runStage()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  return hit ?? last.current
+  return [hit ?? last.current, fonts]
 }
 
 /** What a render left out: every character that is not a space and got no letter, once each. */

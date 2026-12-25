@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -17,7 +17,6 @@ import { letteringKind } from '../lib/criadero-lettering'
 const speciesValue = (id: string) => `:${id}`
 const finishes = Object.entries(FINISHES) as [Composition['finish']['kind'], (typeof FINISHES)['mono']][]
 const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
-const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
 
 /** The composition on screen: the working copy, or a lettering proposal being previewed. */
@@ -200,12 +199,12 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const preview = useLettering((s) => !!s.previewProposal)
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
-  const local = useStageRender(comp, live)
+  const [local, fonts] = useStageRender(comp, live)
   useEffect(() => useLettering.setState({ stage: local && 'letters' in local ? local : null }), [local])
   const fastUrl = useBlobUrl(local && 'svg' in local ? (local.pixels ?? local.svg) : null)
 
   // heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser
-  const key = keyOf(comp), twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
+  const key = renderKey(comp, fonts), twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
   const [heavy, setHeavy] = useState(() => lastHeavy)
   const [heavyState, setHeavyState] = useState<HeavyState>('idle')
   const wrapRef = useRef<HTMLDivElement>(null)
