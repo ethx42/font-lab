@@ -1,1 +1,184 @@
-{}
+{
+  "pipeline:pipeline/fontlab/compile.py:027f0b07": {
+    "id": "engine.style.thin.name",
+    "decision": "keep",
+    "en": "Thin",
+    "es": "Thin",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:0f7264cf": {
+    "id": "engine.style.extraLight.name",
+    "decision": "keep",
+    "en": "ExtraLight",
+    "es": "ExtraLight",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:1616e2e5": {
+    "id": "engine.style.italic.name",
+    "decision": "keep",
+    "en": "Italic",
+    "es": "Italic",
+    "note": "Subfamily name in the name table (nameID 2). Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:1616e2e5~1": {
+    "id": "engine.style.italic.name",
+    "decision": "keep",
+    "en": "Italic",
+    "es": "Italic",
+    "note": "Name of the ital axis or of its value in the STAT table. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:1616e2e5~2": {
+    "id": "engine.style.italic.name",
+    "decision": "keep",
+    "en": "Italic",
+    "es": "Italic",
+    "note": "Name of the ital axis or of its value in the STAT table. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:1616e2e5~3": {
+    "id": "engine.style.italic.name",
+    "decision": "keep",
+    "en": "Italic",
+    "es": "Italic",
+    "note": "Name of the ital axis or of its value in the STAT table. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:19e07430": {
+    "id": "engine.style.bold.name",
+    "decision": "keep",
+    "en": "Bold",
+    "es": "Bold",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:24abf27c": {
+    "id": "engine.style.semiBold.name",
+    "decision": "keep",
+    "en": "SemiBold",
+    "es": "SemiBold",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:396bd078": {
+    "id": "engine.style.roman.name",
+    "decision": "keep",
+    "en": "Roman",
+    "es": "Roman",
+    "note": "Name of the value 0 of the ital axis in the STAT table. Name written in the font: never translated, in any interface language. The interface says Upright / Redonda."
+  },
+  "pipeline:pipeline/fontlab/compile.py:3bb0a6e9": {
+    "id": "pipeline.features.include.error",
+    "decision": "change",
+    "en": "The OpenType features cannot use include(). Put the code of that file in its place.",
+    "es": "Las funciones OpenType no pueden usar include(). Pon en su lugar el código de ese archivo.",
+    "note": "The worker returns code `pipeline.features.include.error`, no data. include() is code. On the agent side: agent-facing: English only under the current rule."
+  },
+  "pipeline:pipeline/fontlab/compile.py:49b7a9d0": {
+    "id": "engine.style.extraBold.name",
+    "decision": "keep",
+    "en": "ExtraBold",
+    "es": "ExtraBold",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:69c0b815": {
+    "id": "engine.axis.weight.fontName",
+    "decision": "keep",
+    "en": "Weight",
+    "es": "Weight",
+    "note": "Name of the axis inside the font (STAT), always in English; the interface uses `engine.axis.weight.label`."
+  },
+  "pipeline:pipeline/fontlab/compile.py:72f30f87": {
+    "id": "pipeline.features.compile.error",
+    "decision": "change",
+    "en": "The OpenType features could not be compiled.",
+    "es": "Las funciones OpenType no se pueden compilar.",
+    "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {0}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
+  },
+  "pipeline:pipeline/fontlab/compile.py:7a4a5b08": {
+    "id": "pipeline.font.version",
+    "decision": "keep",
+    "en": "Version {version}",
+    "es": "Version {version}",
+    "note": "Written in the font (nameID 5): the format requires the word “Version” in English. {version} as it is (1.000)."
+  },
+  "pipeline:pipeline/fontlab/compile.py:8d4e4ef3": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~1": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~2": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Subfamily name in the name table (nameID 2). Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~3": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:a10a591a": {
+    "id": "",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Line of the log of the compiler (stderr). "
+  },
+  "pipeline:pipeline/fontlab/compile.py:a36ef8ab": {
+    "id": "engine.style.light.name",
+    "decision": "keep",
+    "en": "Light",
+    "es": "Light",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:b406fb57": {
+    "id": "engine.style.black.name",
+    "decision": "keep",
+    "en": "Black",
+    "es": "Black",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:c7da64d9": {
+    "id": "pipeline.font.copyright",
+    "decision": "keep",
+    "en": "Copyright {year} {designer}",
+    "es": "Copyright {year} {designer}",
+    "note": "Written in the font (nameID 0) when the project has no copyright of its own: English in every interface language. {year} without grouping."
+  },
+  "pipeline:pipeline/fontlab/compile.py:d404968e": {
+    "id": "engine.style.medium.name",
+    "decision": "keep",
+    "en": "Medium",
+    "es": "Medium",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "pipeline:pipeline/fontlab/compile.py:f3896098": {
+    "id": "pipeline.variable.noDefaultMaster.error",
+    "decision": "change",
+    "en": "The variable font was not compiled: no master is at the default position of its axes. Go back to an earlier revision.",
+    "es": "La fuente variable no se ha compilado: ningún máster está en la posición por defecto de sus ejes. Vuelve a una revisión anterior.",
+    "note": "The worker returns code `pipeline.variable.noDefaultMaster.error`, no data. Today an assertion, which arrives as “AssertionError: …”. On the agent side: agent-facing: English only under the current rule."
+  },
+  "pipeline:pipeline/fontlab/worker.py:3afe6767": {
+    "id": "",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Protocol between the server and its own worker: only a fault in the code can cause it. Stays in English in the log; people and agents read the general error of the server."
+  },
+  "pipeline:pipeline/fontlab/worker.py:a505269e": {
+    "id": "",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: the wrapper of any exception of Python. It goes to the log and to the detail; people and agents read the general error of the server."
+  }
+}
