@@ -863,6 +863,7 @@ test('a read someone asked for first without waiting to be told still tells the 
     expect(strip.got.last.length).toBeGreaterThan(0)
     expect((await asking)?.meta.family).toBe('Marea')
     // told once each: drawn once for the typeface, and once more for the fast drawing
+    await until(() => stage.renders() - before[0] >= 2 && other.renders() - before[1] >= 2)
     await sleep(20)
     expect([stage.renders() - before[0], other.renders() - before[1], reads.length]).toEqual([2, 2, 1])
   } finally {

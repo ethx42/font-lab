@@ -189,13 +189,19 @@ const dragged = async (run: (screen: Fake, lists: (ids: string[]) => Promise<voi
   api.getProject = async (id) => newProject(id, 'Lab Sans')
   forgetFont('demo')
   try {
-    await mounted(createElement(OnScreen), comp, ['demo', 'espina'], run)
+    await mounted(createElement(OnScreen), comp, ['demo', 'espina'], async (screen, lists) => (await drawnOn(screen), run(screen, lists)))
   } finally {
     Object.assign(globalThis, { Worker })
     Reflect.deleteProperty(globalThis, 'DOMPoint')
     api.getProject = read
   }
 }
+/** Until it is so, or for five seconds: what follows says which. A drawing takes as long as the machine takes. */
+const until = async (done: () => boolean) => {
+  for (const end = Date.now() + 5000; !done() && Date.now() < end; ) await sleep(5)
+}
+/** The letters are on the stage: there is something to take hold of. */
+const drawnOn = (screen: Fake) => until(() => screen.all('POLYGON').length > 0)
 const letter = () => useLettering.getState().comp!.letters[0]?.dx ?? 0
 const gesture = () => useLettering.getState().gestureStart
 
@@ -203,14 +209,14 @@ test('a drag cut short by the typeface leaving the lab is over: one step to undo
   dragged(async (screen, lists) => {
     on(screen.all('POLYGON')[0]).onPointerDown(pointer(0, 1))
     on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(10, 1))
-    await sleep(20)
     expect([letter(), gesture() !== null]).toEqual([0.1, true])
     // the drawing leaves the page: no release is heard
     await lists(['espina'])
+    await until(() => !screen.all('POLYGON').length)
     expect(screen.all('POLYGON')).toEqual([])
     expect([letter(), gesture(), useLettering.getState().past.length, useLettering.getState().dirty]).toEqual([0.1, null, 1, true])
     await lists(['demo', 'espina'])
-    await sleep(20)
+    await drawnOn(screen)
     on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(50, 0))
     on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!).onPointerMove(pointer(60, 1))
     expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])
@@ -221,7 +227,6 @@ test('a move with no button held is a release that was not heard: nothing moves,
     const hit = () => on(screen.all('SVG').find((n) => n.attributes.class === 'lt-hit')!)
     on(screen.all('POLYGON')[0]).onPointerDown(pointer(0, 1))
     hit().onPointerMove(pointer(10, 1))
-    await sleep(20)
     hit().onPointerMove(pointer(50, 0))
     hit().onPointerMove(pointer(60, 1))
     expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])

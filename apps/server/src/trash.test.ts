@@ -251,7 +251,10 @@ const denied = () => Object.assign(new Error('EACCES: permission denied, scandir
 test('a trash that cannot be read gives out no id: not to a new typeface, an italic, one from a piece or one that comes back', () => alone(async (store, root, listing) => {
   await store.create('Recta', 'recta')
   await store.create('Fuera', 'fuera')
-  const { entry } = await store.remove('fuera'), before = (await readdir(root)).sort()
+  const { entry } = await store.remove('fuera')
+  // its id has another owner now, so where it may come back depends on what the trash holds
+  await Bun.write(join(root, 'fuera', 'project.json'), JSON.stringify(newProject('fuera', 'Otra')))
+  const before = (await readdir(root)).sort()
   const errors = spyOn(console, 'error').mockImplementation(() => {})
   try {
     listing((path) => (path === join(root, '_papelera') ? denied() : undefined))
@@ -262,6 +265,49 @@ test('a trash that cannot be read gives out no id: not to a new typeface, an ita
     errors.mockRestore()
   }
 }))
+
+test('a typeface comes back under its own free id though the trash cannot be read', () => alone(async (store, root, listing) => {
+  await store.create('Vuelve', 'vuelve')
+  const { entry } = await store.remove('vuelve')
+  listing((path) => (path === join(root, '_papelera') ? denied() : undefined))
+  expect(await store.recover(entry).then((p) => p.id, (e) => [e.status, e.message])).toBe('vuelve')
+  expect((await store.get('vuelve')).meta.family).toBe('Vuelve')
+}))
+
+const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
+const busy = () => Object.assign(new Error('EMFILE: too many open files, scandir'), { code: 'EMFILE' })
+/** `demo` with work in it, and its file as it stands. */
+const worked = async (store: ReturnType<typeof createStore>, root: string) => {
+  await store.create('Demo')
+  const made = await store.get('demo')
+  await store.save({ ...made, kerning: { ...made.kerning, manual: { 'n o': -5 } } }, { author: 'designer', message: 'work' })
+  return { file: join(root, 'demo', 'project.json'), was: await Bun.file(join(root, 'demo', 'project.json')).text() }
+}
+
+test('a projects folder that could not be read, once, is not an empty one: nothing is listed, and nothing is written over', () => alone(async (store, root, listing) => {
+  const { file, was } = await worked(store, root), errors = spyOn(console, 'error').mockImplementation(() => {})
+  let failing = false
+  listing((path) => (path === root && failing ? ((failing = false), busy()) : undefined))
+  try {
+    for (const ask of [() => store.create('Demo'), () => store.list()]) {
+      failing = true
+      expect(await ask().then((done) => done, (e) => [e.status, e.message])).toEqual([503, UNLISTED])
+    }
+    expect(await Bun.file(file).text()).toBe(was)
+    expect(await readdir(root)).toEqual(['demo'])
+  } finally {
+    errors.mockRestore()
+  }
+}))
+
+test('a lab whose projects folder is not there yet makes its first typeface', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), store = createStore(join(root, 'projects'))
+  try {
+    expect([await store.list(), (await store.create('Primera')).id]).toEqual([[], 'primera'])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
 
 test('a lab with no trash yet gives ids as ever', () => alone(async (store) => {
   expect((await store.create('Primera')).id).toBe('primera')
@@ -282,6 +328,30 @@ test('a server that cannot read the trash starts, says so, and makes no first ty
     server.kill()
     await server.exited
     await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)
+
+test('a server that cannot read the projects folder starts, says so, and writes nothing over the typeface that is there', async () => {
+  const at = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), root = join(at, 'projects'), unreadable = join(at, 'unreadable.ts')
+  const { file, was } = await worked(createStore(root), root)
+  // the server is a process of its own: the listing of that one folder is made to fail in it
+  await Bun.write(unreadable, `import { mock } from 'bun:test'
+import * as fs from 'node:fs/promises'
+const real = fs.readdir as (...a: unknown[]) => Promise<string[]>, all = { ...fs }
+mock.module('node:fs/promises', () => ({ ...all, readdir: (path: string, ...rest: unknown[]) => path === ${JSON.stringify(root)} ? Promise.reject(Object.assign(new Error('EMFILE: too many open files'), { code: 'EMFILE' })) : real(path, ...rest) }))
+`)
+  const server = Bun.spawn([process.execPath, '--no-env-file', '--preload', unreadable, resolve(import.meta.dir, 'index.ts')], { env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', PORT: '0', FONTLAB_PROJECTS_DIR: root }, stdout: 'pipe', stderr: 'pipe' })
+  try {
+    const started = await server.stdout.getReader().read()
+    expect(new TextDecoder().decode(started.value)).toContain('Font Lab server on')
+    server.kill()
+    expect(await new Response(server.stderr).text()).toContain(`no first typeface: ${UNLISTED}`)
+    expect(await Bun.file(file).text()).toBe(was)
+    expect(await readdir(root)).toEqual(['demo'])
+  } finally {
+    server.kill()
+    await server.exited
+    await rm(at, { recursive: true, force: true })
   }
 }, 30_000)
 
