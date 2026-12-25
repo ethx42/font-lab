@@ -1,4 +1,4 @@
-import { mkdir, readdir } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
@@ -17,7 +17,7 @@ const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
 
-/** `readOnly`: the public demo, where reading a history writes nothing. */
+/** `readOnly`: the public demo, where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
 export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
@@ -79,8 +79,9 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const companion = async (id: string): Promise<{ project: Project; half: Half } | null> => {
     const own = await pairOf(id)
     if (!own) return null
-    for (const other of (await readdir(root)).filter((x) => validId(x) && x !== id)) {
-      const its = await pairOf(other), project = its?.id === own.id && its.half !== own.half && (await get(other).catch(() => null))
+    const others = (await readdir(root)).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
+    for (const [i, other] of others.entries()) {
+      const its = pairs[i], project = its?.id === own.id && its.half !== own.half && (await get(other).catch(() => null))
       if (project) return { project, half: its!.half }
     }
     return null
@@ -102,7 +103,6 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
     const made = checkProject(make(free, family))
-    await mkdir(join(dir(free), 'history'), { recursive: true })
     await before?.(free)
     return write(made, meta)
   }
@@ -168,7 +168,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       return write({ ...checkProject(project), rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
     }))
 
-  const history = async (id: string): Promise<HistoryEntry[]> => {
+  const historyOf = (readOnly: boolean) => async (id: string): Promise<HistoryEntry[]> => {
     const { rev } = await get(id)
     return readHistory(join(dir(id), 'history'), rev, (fn) => using(id, () => withLock(id, fn)), readOnly)
   }
@@ -249,7 +249,9 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return { proposal: resolved, project }
   }))
 
-  return { root, readOnly, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, erase, createItalic, link, companion, trashed: trash.list }
+  const history = historyOf(readOnly)
+  const own = { root, readOnly, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, erase, createItalic, link, companion, trashed: trash.list }
+  return { ...own, reader: { ...own, readOnly: true, history: historyOf(true) } }
 }
 
-export type Store = ReturnType<typeof createStore>
+export type Store = ReturnType<typeof createStore>['reader']

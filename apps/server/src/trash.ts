@@ -1,6 +1,6 @@
-import { mkdir, readdir, rm } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { flush, held, move as moveInTurn, readJson, writeJson } from './disk'
+import { flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { checkProject } from './gate'
 
@@ -62,7 +62,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
   await writeJson(join(dir, 'project.json'), { ...(await jsonAt(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
   await moveInTurn(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
-  // hundreds of files, still in the trash if the power goes: a few at a time, and the disk is waited for once a folder, at the end
+  // hundreds of files, a few at a time: each is on the disk before it takes its place, and their folders once, at the end, before any of it leaves the trash
   const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
   await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
     const data = await jsonAt(f)
@@ -88,7 +88,7 @@ export const trashOf = (root: string) => {
     (await Promise.all((await readdir(bin).catch(() => [] as string[])).map(describe))).filter((e): e is TrashEntry => !!e).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
   const put = async (id: string): Promise<TrashEntry> => {
     const entry = entryName(id, new Date())
-    await mkdir(bin, { recursive: true })
+    await makeFolder(bin)
     await move(join(root, id), join(bin, entry))
     return (await describe(entry))!
   }

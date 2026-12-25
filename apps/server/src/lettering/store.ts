@@ -1,4 +1,4 @@
-import { mkdir, readdir } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound } from '../errors'
@@ -75,7 +75,6 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
 
   const write = async (id: string, c: Composition, meta: SaveMeta) => {
     const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt! }
-    await mkdir(histDir(id, c.name), { recursive: true })
     await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
     // the piece is saved either way: a note that fails is only a missing line in the list
     await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
@@ -126,7 +125,6 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     store.using(id, () => withLock(`${id}:lettering-proposals`, async () => {
       const all = await proposals(id)
       const out = fn(all)
-      await mkdir(dir(id), { recursive: true })
       await writeJson(proposalsFile(id), all)
       return out
     }))
