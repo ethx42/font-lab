@@ -5,8 +5,11 @@
 export type Reply = { state: 'answered'; status: number; type: string; bytes: Uint8Array } | { state: 'offline' | 'lost' }
 export type Waiting = { signal?: AbortSignal; onBeat?: () => void }
 
-/** Every `beat` while a request is at work, the lab is asked whether it is there; it is given up only after `silence` without a word from it. */
-export const createLabClient = (base: string, { beat = 5_000, silence = 180_000 } = {}) => {
+/**
+ * Every `beat` while a request is at work, the lab is asked whether it is there; it is given up only after `silence` without a word from it.
+ * One check at a time, and each has `check`: one that hangs is left, so that another can be made.
+ */
+export const createLabClient = (base: string, { beat = 5_000, silence = 180_000, check = 30_000 } = {}) => {
   // keepalive off: on a connection used before, Bun's fetch sends a request again by itself when the lab closes it, a POST too
   // timeout off: its own is 5 minutes of silence, and a release or its checks can take longer
   const plain = { keepalive: false, timeout: false } as const
@@ -21,7 +24,7 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000 
       if (asking) return
       asking = true
       // one that takes long is an answer too; the error page of something in between is not
-      fetch(`${base}/api/health`, { ...plain, signal: AbortSignal.any([until, AbortSignal.timeout(silence)]) })
+      fetch(`${base}/api/health`, { ...plain, signal: AbortSignal.any([until, AbortSignal.timeout(Math.min(check, silence))]) })
         .then(async (r) => (await r.arrayBuffer(), r.status < 500 && (unheard = 0)), () => {})
         .finally(() => (asking = false))
     }, beat)
