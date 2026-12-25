@@ -118,7 +118,7 @@ What later pull requests are compared with. Source: `baseline/baseline.md`, comm
 | Typing in a lettering piece | 25.2 and 32.6 ms | 0.3 and 0.4 ms |
 | Typing in the command palette | 25.4 and 33 ms | 0.3 and 0.8 ms |
 
-**Its one limit.** The run has three sessions. The load average at the start of the first was 9.8 on 11 cores, and 2.6 for the other two, so the first session started on a machine that was still settling. The baseline is to be retaken on the machine and on the day the first pull request that it judges is measured. The bytes are exact. "Wide" means that the threshold is over a fifth of the value, so "the same" proves little.
+**Its one limit.** The run has three sessions. The load average at the start of the first was 9.8 on 11 cores, and 2.6 for the other two, so the first session started on a machine that was still settling. The file marks its own run provisional for that reason: do not use it to decide a merge. The baseline is to be retaken on the machine and on the day the first pull request that it judges is measured. The bytes are exact. "Wide" means that the threshold is over a fifth of the value, so "the same" proves little.
 
 The weight slider already misses a frame, before any of this work. That is defect B024 of `behaviour-findings.md`; internationalisation must not make it worse and does not have to fix it.
 

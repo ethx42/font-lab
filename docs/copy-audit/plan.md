@@ -900,7 +900,7 @@ The others are in the plan above: B001 to B003 in PR 1 to PR 3, B067 in PR 4, B0
 
 - **The per-language build on the real dashboard.** Its cost was measured on a test page. PR 12 is the first real proof.
 - **Dragging and typing** with any catalog.
-- **A performance baseline from a settled start.** The present one has three sessions, but the first began at a load average of 9.8 on 11 cores (2.6 for the other two).
+- **A performance baseline from a settled start.** The present one has three sessions, but the first began at a load average of 9.8 on 11 cores (2.6 for the other two). The file marks its own run provisional for that reason: do not use it to decide a merge.
 - **People.** The reviewers and the readers of the findability test are agents. No designer has read the final names.
 - **The final wordings on screen.** They were judged as text, not in their place, and never for overflow.
 - **Systems.** Chrome on one Mac. Not Safari, Firefox, Windows, Linux, a 120 Hz screen or a real network.
