@@ -404,7 +404,7 @@ const AUDIENCE: [file: RegExp, kinds: Kind[] | null, who: Audience][] = [
 export const audienceOf = (l: Lit, kind: Kind): Audience => kind === 'history-message' && !persistedOf(l, kind) ? 'person' : AUDIENCE.find(([f, k]) => f.test(l.file) && (!k || k.includes(kind)))![2]
 
 /** Labels of the undo stack that never leave the window; every other one can become the message of a saved revision. */
-const WINDOW_ONLY = /^call:(replaceProject|replacePiece|asSnapshot|stash)#/
+const WINDOW_ONLY = /^call:(replaceProject|asSnapshot|stash)#/
 export const persistedOf = (l: Lit, kind: Kind) => {
   if (kind === 'history-message') return !WINDOW_ONLY.test(l.sinks[0])
   if (kind === 'generated-project-data' || kind === 'export') return true
