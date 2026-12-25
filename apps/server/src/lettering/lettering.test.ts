@@ -1,15 +1,16 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { breedLitter, outerLibrary, registerLibrary, type Project } from '@lab/engine'
 import {
   LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicChild, organicGenomeBreed, organicProposal, organicRoot,
-  organicSource, renderSvg, rootGenome, tileComposition, type Composition,
+  organicSource, mergeComposition, renderSvg, rootGenome, tileComposition, type Composition,
 } from '@lab/lettering'
 import { createApp } from '../app'
 import { createLab } from '../lab'
 import { rasterWidth } from './raster'
+import * as render from './render'
 import { LETTERING_TOOL_SPECS } from './specs'
 
 let root: string
@@ -363,5 +364,128 @@ describe('encargos', () => {
     expect((await req('/api/encargos/..%2Fdemo')).status).toBe(400)
     expect((await req('/api/encargos/font')).status).toBe(400)
     expect(await list('organic')).toEqual([])
+  })
+})
+
+describe('an agent\'s change made while the piece is saved', () => {
+  const draw = render.renderComposition
+  let spy: { mockRestore: () => void } | undefined
+  afterEach(() => spy?.mockRestore())
+
+  /** Holds the first `n` drawings until `release`, so that a save lands while a tool draws, with no clock involved. */
+  const holdDrawings = (n = 1, later: typeof draw = draw) => {
+    let release!: () => void, arrived!: () => void, count = 0
+    const gate = new Promise<void>((r) => (release = r)), held = new Promise<void>((r) => (arrived = r))
+    spy = spyOn(render, 'renderComposition').mockImplementation(async (...args) => {
+      if (count >= n) return later(...args)
+      if (++count === n) arrived()
+      await gate
+      return draw(...args)
+    })
+    return { held, release }
+  }
+  const url = (name: string) => `/api/projects/demo/lettering/${name}`
+  const get = async (name: string): Promise<Composition> => (await req(url(name))).json()
+  const put = async (c: object): Promise<Composition> => (await req(url((c as Composition).name), { method: 'PUT', json: { composition: c } })).json()
+  const start = (name: string) => put(comp({ name }))
+  const picture = async (composition: Composition) => Buffer.from(await (await req('/api/projects/demo/lettering/render', { json: { composition, format: 'png', width: 1200 } })).arrayBuffer()).toString('base64')
+  /** Runs one tool and, while it draws its preview, does `meanwhile`. */
+  const during = async (meanwhile: () => Promise<unknown>, name: string, input: object, mode: 'propose' | 'auto') => {
+    const { held, release } = holdDrawings()
+    const answer = tool(name, { rationale: 'x', ...input }, mode)
+    await held
+    await meanwhile()
+    release()
+    const res = await answer
+    return { status: res.status, ...((await res.json()) as { text: string; error?: string; data: { rev: number; proposalId: string }; images: { data: string }[] }) }
+  }
+
+  test.each([
+    ['compose_lettering', 'vista-compose', { patch: { seed: 77 } }],
+    ['reroll_letter', 'vista-reroll', { index: 1 }],
+  ])('%s: the proposal is made on the revision it was drawn from, and accepting it blind is refused', async (name, piece, input) => {
+    const one = await start(piece)
+    const out = await during(() => put({ ...one, text: 'nueva' }), name, { name: piece, ...input }, 'propose')
+    const open = await (await req('/api/projects/demo/lettering/proposals?status=open')).json()
+    expect(open.find((p: { id: string }) => p.id === out.data.proposalId).baseRev).toBe(one.rev!)
+    const blind = await req(`/api/lettering-proposals/${out.data.proposalId}/accept`, { json: {} })
+    expect(blind.status).toBe(409)
+    expect((await get(piece)).text).toBe('nueva')
+  })
+
+  test('compose_lettering: a proposal for a new piece that somebody else creates meanwhile is made on nothing', async () => {
+    const out = await during(() => start('vista-nueva'), 'compose_lettering', { name: 'vista-nueva', patch: { text: 'sol' } }, 'propose')
+    const open = await (await req('/api/projects/demo/lettering/proposals?status=open')).json()
+    expect(open.find((p: { id: string }) => p.id === out.data.proposalId).baseRev).toBe(0)
+    expect((await req(`/api/lettering-proposals/${out.data.proposalId}/accept`, { json: {} })).status).toBe(409)
+    expect((await get('vista-nueva')).text).toBe('nasqa')
+  })
+
+  test.each([
+    ['compose_lettering', 'auto-compose', { patch: { style: { web: 0.77 } } }, (c: Composition) => c.style.web, 0.77],
+    ['reroll_letter', 'auto-reroll', { index: 1, seed: 111 }, (c: Composition) => c.letters[1]?.seed, 111],
+  ])('%s in auto: a save made while it draws is kept, with the tool\'s change on it', async (name, piece, input, read, want) => {
+    const one = await start(piece)
+    const out = await during(() => put({ ...one, text: 'nueva' }), name, { name: piece, ...input }, 'auto')
+    const saved = await get(piece)
+    expect([out.status, out.data.rev, saved.rev, saved.text, read(saved)]).toEqual([200, 3, 3, 'nueva', want])
+  })
+
+  test.each([
+    ['compose_lettering', 'vista-final', { patch: { style: { web: 0.77 } } }, { style: { web: 0.77 } }],
+    ['reroll_letter', 'vista-letra', { index: 1, seed: 111 }, { letters: [null, { seed: 111 }] }],
+  ])('%s in auto: the preview of a change made over a newer save shows the saved piece', async (name, piece, input, change) => {
+    const one = await start(piece)
+    let theirs!: Composition
+    const out = await during(async () => (theirs = await put({ ...one, text: 'sol' })), name, { name: piece, ...input }, 'auto')
+    const saved = await get(piece)
+    expect(out.images[0].data).toBe(await picture(mergeComposition(theirs, change)))
+    expect(out.images[0].data).toBe(await picture(saved))
+  })
+
+  test.each([
+    ['compose_lettering', 'dos-compose', [{ patch: { style: { chaos: 0.91 } } }, { patch: { style: { grow: 0.92 } } }], (c: Composition) => [c.style.chaos, c.style.grow], [0.91, 0.92]],
+    ['reroll_letter', 'dos-reroll', [{ index: 1, seed: 111 }, { index: 2, seed: 222 }], (c: Composition) => [c.letters[1]?.seed, c.letters[2]?.seed], [111, 222]],
+  ])('%s: two calls at once in auto keep both changes', async (name, piece, inputs, read, want) => {
+    await start(piece)
+    const { held, release } = holdDrawings(2)
+    const answers = inputs.map((input) => tool(name, { name: piece, rationale: 'x', ...input }, 'auto'))
+    await held
+    release()
+    expect((await Promise.all(answers)).map((r) => r.status)).toEqual([200, 200])
+    const saved = await get(piece)
+    expect([saved.rev, ...read(saved)]).toEqual([3, ...want])
+  })
+
+  test('compose_lettering in auto: a new piece that somebody else creates meanwhile gets the patch over theirs', async () => {
+    const out = await during(() => put(comp({ name: 'auto-nueva', text: 'suya' })), 'compose_lettering', { name: 'auto-nueva', patch: { text: 'mia', style: { web: 0.77 } } }, 'auto')
+    const saved = await get('auto-nueva')
+    // the patch names the text, so it wins; what it does not name stays as they saved it
+    expect([out.status, saved.rev, saved.text, saved.style.web, saved.canvas.width]).toEqual([200, 2, 'mia', 0.77, 400])
+    const other = await during(() => put(comp({ name: 'auto-otra', text: 'suya', seed: 41 })), 'compose_lettering', { name: 'auto-otra', patch: { text: 'mia' } }, 'auto')
+    expect([other.status, (await get('auto-otra')).seed]).toEqual([200, 41])
+  })
+
+  test('reroll_letter in auto: a letter the text no longer has is refused and nothing is written', async () => {
+    const one = await start('corta')
+    const out = await during(() => put({ ...one, text: 'no' }), 'reroll_letter', { name: 'corta', index: 4 }, 'auto')
+    expect([out.status, out.error]).toEqual([400, 'index 4 is past the end of "no"'])
+    expect((await get('corta')).rev).toBe(2)
+  })
+
+  test('auto: when the saved piece cannot be drawn again, the save stands and the answer says why', async () => {
+    const one = await start('sin-vista')
+    const broken = () => Promise.reject(new Error('out of ink'))
+    const { held, release } = holdDrawings(1, broken)
+    const answer = tool('compose_lettering', { name: 'sin-vista', patch: { style: { web: 0.77 } }, rationale: 'x' }, 'auto')
+    await held
+    await put({ ...one, text: 'sol' })
+    release()
+    const res = await answer, out = (await res.json()) as { text: string; data: { rev: number }; images: unknown[] }
+    const saved = await get('sin-vista')
+    expect([res.status, saved.rev, saved.text, saved.style.web]).toEqual([200, 3, 'sol', 0.77])
+    expect(out.text).toContain('Saved "sin-vista" as rev 3')
+    expect(out.text).toContain('The piece is saved, but its preview could not be drawn: out of ink')
+    expect([out.data.rev, out.images]).toEqual([3, []])
   })
 })
