@@ -4,6 +4,7 @@ import { compose, fontSource, formPiece, liquidSource, newComposition, parseComp
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
 import { SAVE_RETRY, acceptLetteringProposal, acceptNoteId, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
+import * as lettering from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -16,6 +17,9 @@ const until = async (done: () => boolean) => {
 // what fetch does with its signal: rejects with the abort reason, at once if it is already aborted
 const aborted = (signal?: AbortSignal) => new Promise<never>((_, reject) => (signal?.aborted ? reject(signal.reason) : signal?.addEventListener('abort', () => reject(signal.reason))))
 
+/** As if the last Accept were long ago. */
+const rested = () => Object.assign((lettering as { ACCEPT_HOLD?: { at: number } }).ACCEPT_HOLD ?? {}, { at: 0 })
+
 type Spy = { mock: { calls: unknown[][] }; mockClear: () => void; mockRestore: () => void }
 let log: Record<'error' | 'warn' | 'debug', Spy>
 const said = (level: keyof typeof log) => log[level].mock.calls.map((c) => String(c[0]))
@@ -25,6 +29,7 @@ beforeEach(() => {
   useStore.setState({ server: 'online', readOnly: false })
   useLettering.setState({ projectId: 'espina', list: [], proposals: [], comp: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
   SAVE_RETRY.ms = 5
+  rested()
 })
 afterEach(async () => {
   Object.assign(api.lettering, real)
@@ -407,6 +412,7 @@ test('a proposal for a piece that is not open: one that moved on is opened as sa
     setSystemTime()
   }
   // not changed since the proposal: one click
+  rested()
   useLettering.setState({ comp: piece, serverRev: 3, dirty: false, past: [], proposals: [{ id: 'espina~L3', name: 'otra', title: 'T', baseRev: 9, composition: other }] as never })
   await acceptLetteringProposal('espina~L3')
   expect([calls.at(-1), s().comp?.name, s().past.length]).toEqual(['accept over 9', 'otra', 1])
@@ -453,6 +459,7 @@ test('a proposal for a new piece leaves the open one alone if it is edited meanw
   expect([s().comp?.name, s().comp?.text, s().past.map((e) => e.comp.text)]).toEqual(['naswa', 'mientras', ['antes', 'araña']])
   await sleep(10)
   offer()
+  rested()
   meanwhile = () => {}
   await acceptLetteringProposal('espina~N1')
   expect([s().comp?.name, s().comp?.text, s().serverRev, s().past, s().future]).toEqual(['nueva', 'recién hecha', 1, [], []])
@@ -487,6 +494,46 @@ test('a proposal is not sent once another typeface has taken the place of its ow
   await acceptLetteringProposal('espina~L1')
   expect(calls.filter((c) => c.startsWith('accept'))).toEqual([])
   useLettering.setState({ projectId: 'espina', dirty: false, past: [], future: [] })
+})
+
+test('a double click whose second half lands on the next proposal accepts only the first', async () => {
+  const { calls, proposed } = proposing(async (rev) => ({ composition: { ...proposed, rev: (rev ?? 0) + 1 } }))
+  const b = { id: 'espina~B', name: piece.name, title: 'B', baseRev: 3, composition: proposed }, a = { ...b, id: 'espina~A', title: 'A' }
+  // the first one's row is gone once it is accepted
+  api.lettering.proposals = async () => [a] as never
+  useLettering.setState({ proposals: [b, a] as never })
+  const accepts = () => calls.filter((c) => c.startsWith('accept')), t0 = Date.now()
+  try {
+    setSystemTime(new Date(t0))
+    await acceptLetteringProposal('espina~B')
+    setSystemTime(new Date(t0 + 200))
+    await acceptLetteringProposal('espina~A')
+    expect(accepts()).toEqual(['accept over 3'])
+    setSystemTime(new Date(t0 + 1001))
+    await acceptLetteringProposal('espina~A')
+    expect(accepts()).toEqual(['accept over 3', 'accept over 4'])
+  } finally {
+    setSystemTime()
+  }
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('Accept while an accept is unanswered says nothing of a save that was not tried', async () => {
+  const s = () => useLettering.getState()
+  let answer = () => {}
+  const { calls, proposed } = proposing(() => new Promise((ok) => { answer = () => ok({ composition: { ...proposed, rev: 4 } }) }))
+  useStore.setState({ toasts: [] })
+  const going = acceptLetteringProposal('espina~L1')
+  await sleep(5)
+  s().edit('Texto', (c) => ({ ...c, text: 'mientras' }))
+  await acceptLetteringProposal('espina~L1')
+  const seen = [[...calls], useStore.getState().toasts.map((t) => t.text)]
+  // answered before the check: an accept left pending would hold the saves of the tests after this one
+  answer()
+  await going
+  await sleep(5)
+  expect(seen).toEqual([['accept over 3'], []])
+  useLettering.setState({ dirty: false, past: [], future: [] })
 })
 
 test('the note beside Accept is shown once, and only where a piece is replaced', () => {
@@ -527,6 +574,7 @@ test('another piece or typeface opened while the accept is on its way is not tou
   useLettering.setState({ dirty: false, past: [], future: [] })
 
   // the same name in another typeface
+  rested()
   proposing(async () => (useLettering.setState({ projectId: 'b', comp: { ...piece, text: 'de b' }, serverRev: 3, past: [] }), { composition: { ...piece, text: 'de a', rev: 4 } }))
   useLettering.setState({ comp: piece, serverRev: 3 })
   await acceptLetteringProposal('espina~L1')
