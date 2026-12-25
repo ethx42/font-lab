@@ -5470,11 +5470,11 @@
    "kind": "control",
    "label": {
     "today": "Cortes",
-    "en": "Number of slices",
+    "en": "Number of cuts",
     "es": "Número de tajos"
    },
    "accessibleName": {
-    "en": "Number of slices",
+    "en": "Number of cuts",
     "es": "Número de tajos"
    },
    "place": {
@@ -5493,11 +5493,11 @@
    "kind": "control",
    "label": {
     "today": "Ángulo",
-    "en": "Slice angle",
+    "en": "Cut angle",
     "es": "Ángulo de los tajos"
    },
    "accessibleName": {
-    "en": "Slice angle",
+    "en": "Cut angle",
     "es": "Ángulo de los tajos"
    },
    "place": {

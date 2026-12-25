@@ -142,8 +142,8 @@ The final name and place of every item of the interface: what to write, in both 
 | **R** | `group.piel.espinas.gancho` | Gancho | Spike curl | Curva de las púas | ADN › Piel › Gancho | the same | With the other settings of the skin Spikes, in view only while it is on. |
 | **R** | `group.piel.espinas.garras` | Garras | Sharpened ends | Puntas afiladas | ADN › Piel › Garras | the same | With the other settings of the skin Spikes, in view only while it is on. [hint: How far stroke ends are drawn to a point / Cuánto se afilan los extremos de los trazos] |
 | **R** | `group.piel.espinas.azar` | Azar | Irregularity | Irregularidad | ADN › Piel › Azar | the same | With the other settings of the skin Spikes, in view only while it is on. |
-| **R** | `group.piel.cortes.cortes` | Cortes | Number of slices | Número de tajos | ADN › Piel › Cortes | the same | With the other settings of the skin Slices, in view only while it is on. |
-| **R** | `group.piel.cortes.angulo` | Ángulo | Slice angle | Ángulo de los tajos | ADN › Piel › Ángulo | the same | With the other settings of the skin Slices, in view only while it is on. |
+| **R** | `group.piel.cortes.cortes` | Cortes | Number of cuts | Número de tajos | ADN › Piel › Cortes | the same | With the other settings of the skin Slices, in view only while it is on. |
+| **R** | `group.piel.cortes.angulo` | Ángulo | Cut angle | Ángulo de los tajos | ADN › Piel › Ángulo | the same | With the other settings of the skin Slices, in view only while it is on. |
 | **R** | `group.piel.cortes.hueco` | Hueco | Gap | Separación | ADN › Piel › Hueco | the same | With the other settings of the skin Slices, in view only while it is on. |
 | **R** | `group.piel.cortes.desliz` | Desliz | Offset | Desplazamiento | ADN › Piel › Desliz | the same | With the other settings of the skin Slices, in view only while it is on. [hint: How far every other slice shifts / Cuánto se desplaza una rebanada de cada dos] |
 | **R** | `group.piel.cortes.azar` | Azar | Irregularity | Irregularidad | ADN › Piel › Azar | the same | With the other settings of the skin Slices, in view only while it is on. |

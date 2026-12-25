@@ -1329,7 +1329,7 @@
   "lettering:skins/cortes.ts:9a2ef9eb~1": {
     "id": "parameters.skin.slices.number.label",
     "decision": "change",
-    "en": "Number of slices",
+    "en": "Number of cuts",
     "es": "Número de tajos",
     "note": "It sets the number of cuts that cross the letter. Agent-facing side: English only under the current rule."
   },
@@ -1343,7 +1343,7 @@
   "lettering:skins/cortes.ts:cd7e87a3": {
     "id": "parameters.skin.slices.angle.label",
     "decision": "change",
-    "en": "Slice angle",
+    "en": "Cut angle",
     "es": "Ángulo de los tajos",
     "note": "Agent-facing side: English only under the current rule."
   },
