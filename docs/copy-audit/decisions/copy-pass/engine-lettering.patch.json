@@ -1,0 +1,1094 @@
+{
+ "engine:accepted.ts:a723c1c1": {
+  "es": "{count, plural, one {La contraforma de «{glyph}» está cerrada.} other {# contraformas están cerradas.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:accepted.ts:cb15c747": {
+  "es": "{count, plural, one {La contraforma de «{glyph}» está cerrada.} other {# contraformas están cerradas.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:accepted.ts:e321983a": {
+  "es": "{count, plural, one {La contraforma de «{glyph}» está cerrada.} other {# contraformas están cerradas.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:accepted.ts:fea453f8": {
+  "es": "{count, plural, one {La contraforma de «{glyph}» está cerrada.} other {# contraformas están cerradas.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:accepted.ts:232ba220": {
+  "es": "{count, plural, one {{pair, list} tienen casi el mismo grosor.} other {# parejas de másteres tienen casi el mismo grosor.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:accepted.ts:6042a5c9": {
+  "es": "{count, plural, one {{pair, list} tienen casi el mismo grosor.} other {# parejas de másteres tienen casi el mismo grosor.}}",
+  "why": "Clipped with a comma; a whole sentence like the other notices",
+  "severity": "low"
+ },
+ "engine:breed-font.ts:18e42bac": {
+  "en": "{hasChanges, select, yes {It changes the whole typeface at once: the same amount in every master, and stem thickness in proportion to each ({master}: {changes}).} other {No parameter of {master} changes.}}",
+  "es": "{hasChanges, select, yes {Cambia la tipografía entera a la vez: lo mismo en cada máster, y el grosor del asta en proporción a cada uno ({master}: {changes}).} other {No cambia ningún parámetro de {master}.}}",
+  "why": "A family includes the paired italic, which does not change: it is the whole typeface (L474)",
+  "severity": "high"
+ },
+ "engine:breed-font.ts:a3fcfe3a": {
+  "en": "{hasChanges, select, yes {It changes the whole typeface at once: the same amount in every master, and stem thickness in proportion to each ({master}: {changes}).} other {No parameter of {master} changes.}}",
+  "es": "{hasChanges, select, yes {Cambia la tipografía entera a la vez: lo mismo en cada máster, y el grosor del asta en proporción a cada uno ({master}: {changes}).} other {No cambia ningún parámetro de {master}.}}",
+  "why": "A family includes the paired italic, which does not change: it is the whole typeface (L474)",
+  "severity": "high"
+ },
+ "engine:breed-font.ts:70b1e8b6": {
+  "en": "Letters kept fixed, with the same drawing: {glyphs, list, quoted}. Each has an adjustment that undoes the change; only their spacing follows the typeface.",
+  "es": "Letras que se quedan fijas, con el mismo dibujo: {glyphs, list, quoted}. Cada una lleva un ajuste propio que deshace el cambio; solo su espaciado sigue al de la tipografía.",
+  "why": "Not exactly as they were: the adjustment leaves the spacing out, so these letters follow the new overall spacing (breed-font.ts:9)",
+  "severity": "high"
+ },
+ "engine:breed-font.ts:710ed334": {
+  "en": "The adjustments each letter already had, manual kerning, font info and OpenType features stay as they were.",
+  "es": "Los ajustes que ya tenía cada letra, el kerning manual, la información de la fuente y las funciones OpenType quedan como estaban.",
+  "why": "False as written: the letters kept fixed get a new adjustment, and automatic kerning is worked out again",
+  "severity": "high"
+ },
+ "engine:breed-font.ts:1f5b1abe": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "engine:breed-font.ts:20f5a27a": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "lettering:breed-liquid.ts:20f5a27a": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "lettering:breed-liquid.ts:31da9a2d": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "lettering:breed-organic.ts:1f5b1abe": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "lettering:breed-organic.ts:20f5a27a": {
+  "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} (amount of change: {level})",
+  "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} (cuánto cambian: {level})",
+  "why": "“(Less)” alone does not say less of what: the level goes with the name of its control",
+  "severity": "medium"
+ },
+ "engine:checks.ts:6a4c1ded": {
+  "en": "Some letters lack their uppercase or lowercase",
+  "es": "Hay letras sin su mayúscula o su minúscula",
+  "why": "The two languages said different things, and neither said that a letter lacks its other case",
+  "severity": "medium"
+ },
+ "engine:checks.ts:0e176d58": {
+  "en": "Letters without their partner in the other case: {glyphs, list, quoted}. Text that changes case on a web page would break.",
+  "es": "Letras sin su pareja en mayúscula o minúscula: {glyphs, list, quoted}. Un texto que pase de unas a otras en una página web quedaría mal.",
+  "why": "“On a page” does not say a web page, and «caja» is trade jargon that the title no longer needs",
+  "severity": "low"
+ },
+ "engine:checks.ts:c417b9f7": {
+  "en": "Letters such as b and d are shorter than the capitals ({masters, list})",
+  "why": "“Lower than the capitals” can be read as position; the letters are shorter",
+  "severity": "low"
+ },
+ "engine:judge.ts:e2c1ac43": {
+  "en": "{change, select, worse {Letters such as b and d are shorter than the capitals. Raise Ascender.} other {Letters such as b and d are no longer shorter than the capitals.}}",
+  "why": "“Lower than the capitals” can be read as position; the letters are shorter",
+  "severity": "low",
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.ascender, change: worse|better}. L321. Ascender / Ascendentes is the parameter: use its label. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:judge.ts:e47e801d": {
+  "en": "{change, select, worse {Letters such as b and d are shorter than the capitals. Raise Ascender.} other {Letters such as b and d are no longer shorter than the capitals.}}",
+  "why": "“Lower than the capitals” can be read as position; the letters are shorter",
+  "severity": "low",
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.ascender, change: worse|better}. L321. Ascender / Ascendentes is the parameter: use its label. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:judge.ts:29e37a99": {
+  "en": "{change, select, worse {Lowercase letters are as tall as the capitals. Lower x-height.} other {Lowercase letters are shorter than the capitals again.}}",
+  "why": "“Lower than the capitals” can be read as position; the letters are shorter",
+  "severity": "low",
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.xHeight, change: worse|better}. L321. x-height / Altura de x is the parameter: use its label. As tall or taller. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:judge.ts:ac467dea": {
+  "en": "{change, select, worse {Lowercase letters are as tall as the capitals. Lower x-height.} other {Lowercase letters are shorter than the capitals again.}}",
+  "why": "“Lower than the capitals” can be read as position; the letters are shorter",
+  "severity": "low",
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.xHeight, change: worse|better}. L321. x-height / Altura de x is the parameter: use its label. As tall or taller. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:checks.ts:56a9aed5": {
+  "en": "{count, plural, one {{parameters, list} changes the structure of the letters, so it must be the same in every master.} other {{parameters, list} change the structure of the letters, so they must be the same in every master.}}",
+  "es": "{count, plural, one {{parameters, list} cambia la estructura de las letras: tiene que ser igual en todos los másteres.} other {{parameters, list} cambian la estructura de las letras: tienen que ser iguales en todos los másteres.}}",
+  "why": "The check compares the masters of one typeface, not the family: its paired italic may differ",
+  "severity": "high"
+ },
+ "engine:checks.ts:db752402": {
+  "es": "{count, plural, one {La estructura de «{glyph}» cambia de un máster a otro y no se pueden crear los estilos intermedios} other {La estructura de # letras cambia de un máster a otro y no se pueden crear los estilos intermedios}}",
+  "why": "«Hecha» agrees with a glyph whose noun is unknown; and “built” is the word of the parameter Construction",
+  "severity": "medium"
+ },
+ "engine:checks.ts:e10cfb9a": {
+  "en": "The variable font has not been checked against what you see on screen",
+  "es": "La fuente variable no se ha comparado con lo que ves en pantalla",
+  "why": "A font is not compared with “the screen” but with what is seen on it",
+  "severity": "low"
+ },
+ "engine:checks.ts:4333baea": {
+  "en": "{corners, select, missing {{axes, plural, one {With # axis and without a master at every corner} other {With # axes and without a master at every corner}}, the styles in between are not checked against what you see here. They may differ a lot.} other {{axes, plural, one {With # axis} other {With # axes}}, the styles in between are not checked against what you see here. They may differ a lot.}}",
+  "why": "“With # axes and no master at every corner” does not hold together in English",
+  "severity": "low"
+ },
+ "engine:checks.ts:9ff54f30": {
+  "en": "{corners, select, missing {{axes, plural, one {With # axis and without a master at every corner} other {With # axes and without a master at every corner}}, the styles in between are not checked against what you see here. They may differ a lot.} other {{axes, plural, one {With # axis} other {With # axes}}, the styles in between are not checked against what you see here. They may differ a lot.}}",
+  "why": "“With # axes and no master at every corner” does not hold together in English",
+  "severity": "low"
+ },
+ "engine:checks.ts:146fb250": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:1f6be1f3": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:5b8a763b": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:94078cac": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:95cb0bfd": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:b62411a0": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:dec79491": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:e79113f5": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:ecd17cc7": {
+  "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
+  "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
+  "why": "With both kinds the numbers were in brackets after a fixed plural: wrong at 1, and no count carried its noun",
+  "severity": "high"
+ },
+ "engine:checks.ts:77c49a4f": {
+  "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is “{name}”: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is “{name}”: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+  "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+  "why": "The name of a letter or a pair inside a sentence goes in quotation marks",
+  "severity": "medium"
+ },
+ "engine:checks.ts:ab7cab95": {
+  "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is “{name}”: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is “{name}”: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+  "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+  "why": "The name of a letter or a pair inside a sentence goes in quotation marks",
+  "severity": "medium"
+ },
+ "engine:checks.ts:be289bfd": {
+  "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is “{name}”: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is “{name}”: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+  "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+  "why": "The name of a letter or a pair inside a sentence goes in quotation marks",
+  "severity": "medium"
+ },
+ "engine:checks.ts:c28f0903": {
+  "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is “{name}”: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is “{name}”: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+  "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es «{name}»: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+  "why": "The name of a letter or a pair inside a sentence goes in quotation marks",
+  "severity": "medium"
+ },
+ "engine:checks.ts:474daad0": {
+  "en": "Check them in the styles in between of the exported font. Adding a master near that position fixes it.",
+  "es": "Compruébalo en los estilos intermedios de la fuente exportada. Añadir un máster cerca de esa posición lo resuelve.",
+  "why": "“Look at them at the styles” is not English, and the Spanish asked for a master closer, not for one more",
+  "severity": "medium"
+ },
+ "engine:checks.ts:5d8f0cc6": {
+  "en": "They may vanish when coordinates are rounded, and that breaks compatibility between masters: {glyphs, list, quoted}.",
+  "es": "Pueden desaparecer al redondear las coordenadas y romper la compatibilidad entre másteres: {glyphs, list, quoted}.",
+  "why": "Compatibility of what: it is between masters",
+  "severity": "low"
+ },
+ "engine:checks.ts:024840de": {
+  "en": "Move apart the points that almost coincide, or delete one of them.",
+  "why": "The verb was split from “apart” by seven words",
+  "severity": "low"
+ },
+ "engine:checks.ts:186634b0": {
+  "en": "Figures do not share one advance width ({masters, list})",
+  "es": "Las cifras no tienen el mismo ancho de avance ({masters, list})",
+  "why": "“Width” alone is forbidden for a glyph: it is the advance width",
+  "severity": "medium"
+ },
+ "engine:checks.ts:3db2d215": {
+  "es": "La I, la l y el 1 se confunden",
+  "why": "Spanish needs the articles, as in the check on O and 0",
+  "severity": "low"
+ },
+ "engine:checks.ts:4ccfc3e4": {
+  "en": "Same number of contours and almost the same size: {pairs, list}.",
+  "es": "Tienen el mismo número de contornos y casi el mismo tamaño: {pairs, list}.",
+  "why": "The code compares the number of contours, not the contours",
+  "severity": "medium"
+ },
+ "engine:checks.ts:3711d8a8": {
+  "es": "La c, la e, la a y la s se cierran en tamaños pequeños ({masters, list})",
+  "why": "Spanish needs the articles, as in the check on O and 0",
+  "severity": "low"
+ },
+ "engine:checks.ts:0fa4cf56": {
+  "es": "La altura de x es el {ratio, number, percent} de la altura de mayúsculas; lo habitual es entre el {min, number, percent} y el {max, number, percent} ({master})",
+  "why": "It is a share of the cap height, not of the capitals; and percentages take their article",
+  "severity": "medium"
+ },
+ "engine:checks.ts:10917f47": {
+  "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+  "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
+  "why": "«La retocaras» agrees with a glyph whose noun is unknown; and the English list ran into its verb",
+  "severity": "medium"
+ },
+ "engine:checks.ts:36e02bc4": {
+  "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+  "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
+  "why": "«La retocaras» agrees with a glyph whose noun is unknown; and the English list ran into its verb",
+  "severity": "medium"
+ },
+ "engine:checks.ts:5e164afc": {
+  "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+  "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
+  "why": "«La retocaras» agrees with a glyph whose noun is unknown; and the English list ran into its verb",
+  "severity": "medium"
+ },
+ "engine:checks.ts:79efea2a": {
+  "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+  "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
+  "why": "«La retocaras» agrees with a glyph whose noun is unknown; and the English list ran into its verb",
+  "severity": "medium"
+ },
+ "engine:checks.ts:7d684444": {
+  "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
+  "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
+  "why": "«La retocaras» agrees with a glyph whose noun is unknown; and the English list ran into its verb",
+  "severity": "medium"
+ },
+ "engine:checks.ts:e4bac062": {
+  "es": "{state, select, blank {{count, plural, one {El dibujo de «{glyph}» está vacío: no saldrá en la fuente} other {Los dibujos de # letras están vacíos: no saldrán en la fuente}}} other {{count, plural, one {El dibujo de «{glyph}» está vacío: no puedes exportar hasta que lo completes o lo quites} other {Los dibujos de # letras están vacíos: no puedes exportar hasta que los completes o los quites}}}}",
+  "why": "«Vacía» agrees with a glyph whose noun is unknown, and what is empty is the drawing",
+  "severity": "medium"
+ },
+ "engine:checks.ts:4755a7da": {
+  "en": "{more, plural, =0 {{notices}} one {{notices} # more letter has notices.} other {{notices} # more letters have notices.}}",
+  "es": "{more, plural, =0 {{notices}} one {{notices} Hay # letra más con avisos.} other {{notices} Hay # letras más con avisos.}}",
+  "why": "“There is 1 more letter” does not say more of what",
+  "severity": "low"
+ },
+ "engine:checks.ts:3aac31ca": {
+  "en": "Simplify the drawing or lower the values of the skin.",
+  "why": "“Setting” is forbidden; the Spanish already says values",
+  "severity": "medium"
+ },
+ "engine:complete/complete.ts:b6cbfd81": {
+  "en": "with “Bracketed” serifs, the parameters draw it whole, serifs and terminals included",
+  "es": "con las serifas en «Con curva», los parámetros la dibujan entera, con sus serifas y terminales",
+  "why": "«Con serifas con curva» does not read; the option goes in quotation marks",
+  "severity": "medium"
+ },
+ "engine:complete/parts.ts:20909c6f": {
+  "en": "in “{glyph}”, it isn’t clear what leaves the stem",
+  "why": "“Nothing can be seen leaving the stem” is a calque",
+  "severity": "low"
+ },
+ "engine:complete/recipes.ts:069066b0": {
+  "en": "two arches of “{glyph}”, with slightly narrower counters",
+  "es": "dos arcos de la «{glyph}», con las contraformas algo más estrechas",
+  "note": "Engine returns code complete.source.twoArches with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:06d72cd5": {
+  "en": "stem of “{glyph}”",
+  "es": "asta de la «{glyph}»",
+  "note": "Engine returns code complete.source.stemN with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:10a57a32": {
+  "en": "stem of “{glyph}” raised to the ascender",
+  "es": "asta de la «{glyph}» hasta las ascendentes",
+  "note": "Engine returns code complete.source.stemNAscender with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:22b7a9d7": {
+  "en": "stem of “{glyph}”; the dot comes from the parameters",
+  "es": "asta de la «{glyph}»; el punto sale de los parámetros",
+  "note": "Engine returns code complete.source.stemAndDot with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:d0c11769": {
+  "en": "stem of “{glyph}” and the start of its arch",
+  "es": "asta de la «{glyph}» y arranque de su arco",
+  "note": "Engine returns code complete.source.stemAndArchStart with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:e1884280": {
+  "en": "stem and arch of “{glyph}”, with the stem raised to the ascender",
+  "es": "asta y arco de la «{glyph}», con el asta hasta las ascendentes",
+  "note": "Engine returns code complete.source.stemToAscender with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:facc4413": {
+  "en": "stem and arch of “{glyph}”, turned upside down",
+  "es": "asta y arco de la «{glyph}», girados",
+  "note": "Engine returns code complete.source.turnedN with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:b2ada63d": {
+  "en": "ring of “o” and stem of “{glyph}”, joined as in “{glyph}”",
+  "es": "anillo de la «o» y asta de la «{glyph}», unidos como en la «{glyph}»",
+  "note": "Engine returns code complete.source.ringAndStem with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Same text for b, d, p and q. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:b2ada63d~1": {
+  "en": "ring of “o” and stem of “{glyph}”, joined as in “{glyph}”",
+  "es": "anillo de la «o» y asta de la «{glyph}», unidos como en la «{glyph}»",
+  "note": "Engine returns code complete.source.ringAndStem with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Same text for b, d, p and q. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:b2ada63d~2": {
+  "en": "ring of “o” and stem of “{glyph}”, joined as in “{glyph}”",
+  "es": "anillo de la «o» y asta de la «{glyph}», unidos como en la «{glyph}»",
+  "note": "Engine returns code complete.source.ringAndStem with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Same text for b, d, p and q. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:b2ada63d~3": {
+  "en": "ring of “o” and stem of “{glyph}”, joined as in “{glyph}”",
+  "es": "anillo de la «o» y asta de la «{glyph}», unidos como en la «{glyph}»",
+  "note": "Engine returns code complete.source.ringAndStem with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Same text for b, d, p and q. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:ff2b3638": {
+  "en": "stem and arch of “{glyph}”",
+  "es": "asta y arco de la «{glyph}»",
+  "note": "Engine returns code complete.source.stemArchOfH with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Says what the letter was made from. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:18c2a136": {
+  "en": "the join of “{glyph}” does not fit in the ring of “o”",
+  "es": "el arranque de la «{glyph}» no cabe en el anillo de la «o»",
+  "note": "Engine returns code complete.reason.bowl.joinTooBig with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Join / arranque: where the arch leaves the stem. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:3bd1d77c": {
+  "en": "the shoulder of “{glyph}” can’t be cut cleanly",
+  "es": "el hombro de la «{glyph}» no se deja cortar bien",
+  "note": "Engine returns code complete.reason.r.shoulderUncut with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:e9608184": {
+  "en": "the shoulder of “{glyph}” does not reach where “r” ends",
+  "es": "el hombro de la «{glyph}» no llega a donde termina la «r»",
+  "note": "Engine returns code complete.reason.r.shoulderShort with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Shoulder / hombro: the curve that leaves the stem. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:f1a509f5": {
+  "en": "the shoulder of “{glyph}” changes structure between masters",
+  "es": "el hombro de la «{glyph}» cambia de estructura entre másteres",
+  "note": "Engine returns code complete.reason.r.shoulderDiffers with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:complete/recipes.ts:d34e2932": {
+  "en": "the arch of “{glyph}” starts too thin to end an “r”",
+  "es": "el arco de la «{glyph}» arranca demasiado fino para terminar una «r»",
+  "note": "Engine returns code complete.reason.r.archThin with {glyph}. Shown small under the letter in Complete the alphabet and, in English, inside what complete_alphabet answers after a comma or colon: a clause with no capital and no period. Agent-facing side in English only under the current rule; people read it in their language. Placeholder added: {glyph}, the letter the arch was read from. It is n, but h or u when n does not serve (nName, complete.ts:98): today the text says n in every case.",
+  "why": "Says “n”, but the engine reads the arch from h or u when n does not serve: the message needs {glyph}",
+  "severity": "high"
+ },
+ "engine:drawing-lint.ts:e6fa611d": {
+  "note": "Engine returns notice cross with {contour, x, y}; notices of several masters are merged by id, kind and edge, never by their text (B001). L720. The sentence of L322 is about a missing point and went to engine.draw.notice.extrema. {x} and {y}: font units, today {n0} and {n02}. Agent-facing side in English only under the current rule; people read it in their language. {contour} counts from 0 in the engine: send contour + 1 to people; agents keep the index that get_outline gives.",
+  "why": "The engine counts contours from 0, so a person would read “Contour 0”; the note did not say so",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:efff1e32": {
+  "note": "Engine returns notice area with {contour}; notices of several masters are merged by id, kind and edge, never by their text (B001). L720. Agent-facing side in English only under the current rule; people read it in their language. {contour} counts from 0 in the engine: send contour + 1 to people; agents keep the index that get_outline gives.",
+  "why": "The engine counts contours from 0, so a person would read “Contour 0”; the note did not say so",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:4c8e9a4d": {
+  "en": "{kind, select, stem {Stem thickness: {values, list}; in “{letter}”: {reference, number}.} other {Thickness of the curved side: {values, list}; in “{letter}”: {reference, number}.}}",
+  "es": "{kind, select, stem {Grosor del asta: {values, list}; en «{letter}»: {reference, number}.} other {Grosor del lado curvo: {values, list}; en «{letter}»: {reference, number}.}}",
+  "why": "“Stem of 90” does not say that the number is a thickness",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:58e847bc": {
+  "en": "{kind, select, stem {Stem thickness: {values, list}; in “{letter}”: {reference, number}.} other {Thickness of the curved side: {values, list}; in “{letter}”: {reference, number}.}}",
+  "es": "{kind, select, stem {Grosor del asta: {values, list}; en «{letter}»: {reference, number}.} other {Grosor del lado curvo: {values, list}; en «{letter}»: {reference, number}.}}",
+  "why": "“Stem of 90” does not say that the number is a thickness",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:8f097d30": {
+  "en": "{kind, select, stem {Stem thickness: {values, list}; in “{letter}”: {reference, number}.} other {Thickness of the curved side: {values, list}; in “{letter}”: {reference, number}.}}",
+  "es": "{kind, select, stem {Grosor del asta: {values, list}; en «{letter}»: {reference, number}.} other {Grosor del lado curvo: {values, list}; en «{letter}»: {reference, number}.}}",
+  "why": "“Stem of 90” does not say that the number is a thickness",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:95cb0bfd": {
+  "en": "{kind, select, stem {Stem thickness: {values, list}; in “{letter}”: {reference, number}.} other {Thickness of the curved side: {values, list}; in “{letter}”: {reference, number}.}}",
+  "es": "{kind, select, stem {Grosor del asta: {values, list}; en «{letter}»: {reference, number}.} other {Grosor del lado curvo: {values, list}; en «{letter}»: {reference, number}.}}",
+  "why": "“Stem of 90” does not say that the number is a thickness",
+  "severity": "medium"
+ },
+ "engine:drawing-lint.ts:e0183b0b": {
+  "en": "The drawing runs from {bottom, number} to {top, number} and the line of text from {lineBottom, number} to {lineTop, number}: it may be cut off.",
+  "es": "El dibujo va de {bottom, number} a {top, number} y la línea de texto de {lineBottom, number} a {lineTop, number}: puede salir cortado.",
+  "why": "“The line” reads as a stroke: it is the line of text",
+  "severity": "medium"
+ },
+ "engine:judge.ts:4e16c8aa": {
+  "en": "{change, select, more {{place, select, size {{pair, list, quoted} look more alike at {size} px.} one {{pair, list, quoted} look more alike at {size} px in {master}.} other {{pair, list, quoted} look more alike, above all at {size} px in {master}.}}} other {{place, select, size {{pair, list, quoted} look less alike at {size} px.} one {{pair, list, quoted} look less alike at {size} px in {master}.} other {{pair, list, quoted} look less alike, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, more {{place, select, size {{pair, list, quoted} se parecen más a {size} px.} one {{pair, list, quoted} se parecen más a {size} px en {master}.} other {{pair, list, quoted} se parecen más, sobre todo a {size} px en {master}.}}} other {{place, select, size {{pair, list, quoted} se parecen menos a {size} px.} one {{pair, list, quoted} se parecen menos a {size} px en {master}.} other {{pair, list, quoted} se parecen menos, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:917ac709": {
+  "en": "{change, select, more {{place, select, size {{pair, list, quoted} look more alike at {size} px.} one {{pair, list, quoted} look more alike at {size} px in {master}.} other {{pair, list, quoted} look more alike, above all at {size} px in {master}.}}} other {{place, select, size {{pair, list, quoted} look less alike at {size} px.} one {{pair, list, quoted} look less alike at {size} px in {master}.} other {{pair, list, quoted} look less alike, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, more {{place, select, size {{pair, list, quoted} se parecen más a {size} px.} one {{pair, list, quoted} se parecen más a {size} px en {master}.} other {{pair, list, quoted} se parecen más, sobre todo a {size} px en {master}.}}} other {{place, select, size {{pair, list, quoted} se parecen menos a {size} px.} one {{pair, list, quoted} se parecen menos a {size} px en {master}.} other {{pair, list, quoted} se parecen menos, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:e29091cc": {
+  "en": "{change, select, more {{place, select, size {{pair, list, quoted} look more alike at {size} px.} one {{pair, list, quoted} look more alike at {size} px in {master}.} other {{pair, list, quoted} look more alike, above all at {size} px in {master}.}}} other {{place, select, size {{pair, list, quoted} look less alike at {size} px.} one {{pair, list, quoted} look less alike at {size} px in {master}.} other {{pair, list, quoted} look less alike, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, more {{place, select, size {{pair, list, quoted} se parecen más a {size} px.} one {{pair, list, quoted} se parecen más a {size} px en {master}.} other {{pair, list, quoted} se parecen más, sobre todo a {size} px en {master}.}}} other {{place, select, size {{pair, list, quoted} se parecen menos a {size} px.} one {{pair, list, quoted} se parecen menos a {size} px en {master}.} other {{pair, list, quoted} se parecen menos, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:708bf4e1": {
+  "en": "{change, select, closes {{place, select, size {The counter of “{glyph}” is closing up at {size} px.} one {The counter of “{glyph}” is closing up at {size} px in {master}.} other {The counter of “{glyph}” is closing up, above all at {size} px in {master}.}}} other {{place, select, size {The counter of “{glyph}” is opening up at {size} px.} one {The counter of “{glyph}” is opening up at {size} px in {master}.} other {The counter of “{glyph}” is opening up, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, closes {{place, select, size {La contraforma de «{glyph}» se cierra a {size} px.} one {La contraforma de «{glyph}» se cierra a {size} px en {master}.} other {La contraforma de «{glyph}» se cierra, sobre todo a {size} px en {master}.}}} other {{place, select, size {La contraforma de «{glyph}» se abre a {size} px.} one {La contraforma de «{glyph}» se abre a {size} px en {master}.} other {La contraforma de «{glyph}» se abre, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.counter` with {glyph, change: closes|opens, size, master}. L667, with its {where} written out as the same select as the pair message. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. Counter: the inside of a letter. Placeholders added: {change}, {glyph}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:8ce17593": {
+  "en": "{change, select, closes {{place, select, size {The counter of “{glyph}” is closing up at {size} px.} one {The counter of “{glyph}” is closing up at {size} px in {master}.} other {The counter of “{glyph}” is closing up, above all at {size} px in {master}.}}} other {{place, select, size {The counter of “{glyph}” is opening up at {size} px.} one {The counter of “{glyph}” is opening up at {size} px in {master}.} other {The counter of “{glyph}” is opening up, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, closes {{place, select, size {La contraforma de «{glyph}» se cierra a {size} px.} one {La contraforma de «{glyph}» se cierra a {size} px en {master}.} other {La contraforma de «{glyph}» se cierra, sobre todo a {size} px en {master}.}}} other {{place, select, size {La contraforma de «{glyph}» se abre a {size} px.} one {La contraforma de «{glyph}» se abre a {size} px en {master}.} other {La contraforma de «{glyph}» se abre, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.counter` with {glyph, change: closes|opens, size, master}. L667, with its {where} written out as the same select as the pair message. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. Counter: the inside of a letter. Placeholders added: {change}, {glyph}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:9b390298": {
+  "en": "{change, select, closes {{place, select, size {The counter of “{glyph}” is closing up at {size} px.} one {The counter of “{glyph}” is closing up at {size} px in {master}.} other {The counter of “{glyph}” is closing up, above all at {size} px in {master}.}}} other {{place, select, size {The counter of “{glyph}” is opening up at {size} px.} one {The counter of “{glyph}” is opening up at {size} px in {master}.} other {The counter of “{glyph}” is opening up, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, closes {{place, select, size {La contraforma de «{glyph}» se cierra a {size} px.} one {La contraforma de «{glyph}» se cierra a {size} px en {master}.} other {La contraforma de «{glyph}» se cierra, sobre todo a {size} px en {master}.}}} other {{place, select, size {La contraforma de «{glyph}» se abre a {size} px.} one {La contraforma de «{glyph}» se abre a {size} px en {master}.} other {La contraforma de «{glyph}» se abre, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.counter` with {glyph, change: closes|opens, size, master}. L667, with its {where} written out as the same select as the pair message. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. Counter: the inside of a letter. Placeholders added: {change}, {glyph}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:e321983a": {
+  "en": "{change, select, closes {{place, select, size {The counter of “{glyph}” is closing up at {size} px.} one {The counter of “{glyph}” is closing up at {size} px in {master}.} other {The counter of “{glyph}” is closing up, above all at {size} px in {master}.}}} other {{place, select, size {The counter of “{glyph}” is opening up at {size} px.} one {The counter of “{glyph}” is opening up at {size} px in {master}.} other {The counter of “{glyph}” is opening up, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, closes {{place, select, size {La contraforma de «{glyph}» se cierra a {size} px.} one {La contraforma de «{glyph}» se cierra a {size} px en {master}.} other {La contraforma de «{glyph}» se cierra, sobre todo a {size} px en {master}.}}} other {{place, select, size {La contraforma de «{glyph}» se abre a {size} px.} one {La contraforma de «{glyph}» se abre a {size} px en {master}.} other {La contraforma de «{glyph}» se abre, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.counter` with {glyph, change: closes|opens, size, master}. L667, with its {where} written out as the same select as the pair message. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. Counter: the inside of a letter. Placeholders added: {change}, {glyph}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:fea453f8": {
+  "en": "{change, select, closes {{place, select, size {The counter of “{glyph}” is closing up at {size} px.} one {The counter of “{glyph}” is closing up at {size} px in {master}.} other {The counter of “{glyph}” is closing up, above all at {size} px in {master}.}}} other {{place, select, size {The counter of “{glyph}” is opening up at {size} px.} one {The counter of “{glyph}” is opening up at {size} px in {master}.} other {The counter of “{glyph}” is opening up, above all at {size} px in {master}.}}}}",
+  "es": "{change, select, closes {{place, select, size {La contraforma de «{glyph}» se cierra a {size} px.} one {La contraforma de «{glyph}» se cierra a {size} px en {master}.} other {La contraforma de «{glyph}» se cierra, sobre todo a {size} px en {master}.}}} other {{place, select, size {La contraforma de «{glyph}» se abre a {size} px.} one {La contraforma de «{glyph}» se abre a {size} px en {master}.} other {La contraforma de «{glyph}» se abre, sobre todo a {size} px en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.counter` with {glyph, change: closes|opens, size, master}. L667, with its {where} written out as the same select as the pair message. {place}: size when the typeface has one master, one when a single master shows the change, other when several do. There is always a size. {size} in px; {master}: its name, sent only when several masters were read. Counter: the inside of a letter. Placeholders added: {change}, {glyph}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349)",
+  "severity": "high"
+ },
+ "engine:judge.ts:130f644f": {
+  "en": "{change, select, darker {{place, select, none {“{glyph}” looks darker than the other letters.} one {“{glyph}” looks darker than the other letters in {master}.} other {“{glyph}” looks darker than the other letters, above all in {master}.}}} lighter {{place, select, none {“{glyph}” looks lighter than the other letters.} one {“{glyph}” looks lighter than the other letters in {master}.} other {“{glyph}” looks lighter than the other letters, above all in {master}.}}} other {{place, select, none {“{glyph}” blends in better with the other letters.} one {“{glyph}” blends in better with the other letters in {master}.} other {“{glyph}” blends in better with the other letters, above all in {master}.}}}}",
+  "es": "{change, select, darker {{place, select, none {«{glyph}» queda más oscura que las demás letras.} one {«{glyph}» queda más oscura que las demás letras en {master}.} other {«{glyph}» queda más oscura que las demás letras, sobre todo en {master}.}}} lighter {{place, select, none {«{glyph}» queda más clara que las demás letras.} one {«{glyph}» queda más clara que las demás letras en {master}.} other {«{glyph}» queda más clara que las demás letras, sobre todo en {master}.}}} other {{place, select, none {«{glyph}» se acerca al gris de las demás letras.} one {«{glyph}» se acerca al gris de las demás letras en {master}.} other {«{glyph}» se acerca al gris de las demás letras, sobre todo en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.gray` with {glyph, change: darker|lighter|closer, master}. L668, plus the master that the code passes today and L668 left out; {place}: none when the typeface has one master, one when a single master shows the change, other when several do. Only lowercase letters a to z, so the feminine is safe. Lighter: a paler gray, not the style Light. Placeholders added: {change}, {glyph}, {master}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349); and “closer in gray” is not English",
+  "severity": "high"
+ },
+ "engine:judge.ts:7a8722ca": {
+  "en": "{change, select, darker {{place, select, none {“{glyph}” looks darker than the other letters.} one {“{glyph}” looks darker than the other letters in {master}.} other {“{glyph}” looks darker than the other letters, above all in {master}.}}} lighter {{place, select, none {“{glyph}” looks lighter than the other letters.} one {“{glyph}” looks lighter than the other letters in {master}.} other {“{glyph}” looks lighter than the other letters, above all in {master}.}}} other {{place, select, none {“{glyph}” blends in better with the other letters.} one {“{glyph}” blends in better with the other letters in {master}.} other {“{glyph}” blends in better with the other letters, above all in {master}.}}}}",
+  "es": "{change, select, darker {{place, select, none {«{glyph}» queda más oscura que las demás letras.} one {«{glyph}» queda más oscura que las demás letras en {master}.} other {«{glyph}» queda más oscura que las demás letras, sobre todo en {master}.}}} lighter {{place, select, none {«{glyph}» queda más clara que las demás letras.} one {«{glyph}» queda más clara que las demás letras en {master}.} other {«{glyph}» queda más clara que las demás letras, sobre todo en {master}.}}} other {{place, select, none {«{glyph}» se acerca al gris de las demás letras.} one {«{glyph}» se acerca al gris de las demás letras en {master}.} other {«{glyph}» se acerca al gris de las demás letras, sobre todo en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.gray` with {glyph, change: darker|lighter|closer, master}. L668, plus the master that the code passes today and L668 left out; {place}: none when the typeface has one master, one when a single master shows the change, other when several do. Only lowercase letters a to z, so the feminine is safe. Lighter: a paler gray, not the style Light. Placeholders added: {change}, {glyph}, {master}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349); and “closer in gray” is not English",
+  "severity": "high"
+ },
+ "engine:judge.ts:8ecb4f5a": {
+  "en": "{change, select, darker {{place, select, none {“{glyph}” looks darker than the other letters.} one {“{glyph}” looks darker than the other letters in {master}.} other {“{glyph}” looks darker than the other letters, above all in {master}.}}} lighter {{place, select, none {“{glyph}” looks lighter than the other letters.} one {“{glyph}” looks lighter than the other letters in {master}.} other {“{glyph}” looks lighter than the other letters, above all in {master}.}}} other {{place, select, none {“{glyph}” blends in better with the other letters.} one {“{glyph}” blends in better with the other letters in {master}.} other {“{glyph}” blends in better with the other letters, above all in {master}.}}}}",
+  "es": "{change, select, darker {{place, select, none {«{glyph}» queda más oscura que las demás letras.} one {«{glyph}» queda más oscura que las demás letras en {master}.} other {«{glyph}» queda más oscura que las demás letras, sobre todo en {master}.}}} lighter {{place, select, none {«{glyph}» queda más clara que las demás letras.} one {«{glyph}» queda más clara que las demás letras en {master}.} other {«{glyph}» queda más clara que las demás letras, sobre todo en {master}.}}} other {{place, select, none {«{glyph}» se acerca al gris de las demás letras.} one {«{glyph}» se acerca al gris de las demás letras en {master}.} other {«{glyph}» se acerca al gris de las demás letras, sobre todo en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.gray` with {glyph, change: darker|lighter|closer, master}. L668, plus the master that the code passes today and L668 left out; {place}: none when the typeface has one master, one when a single master shows the change, other when several do. Only lowercase letters a to z, so the feminine is safe. Lighter: a paler gray, not the style Light. Placeholders added: {change}, {glyph}, {master}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349); and “closer in gray” is not English",
+  "severity": "high"
+ },
+ "engine:judge.ts:f6dfe127": {
+  "en": "{change, select, darker {{place, select, none {“{glyph}” looks darker than the other letters.} one {“{glyph}” looks darker than the other letters in {master}.} other {“{glyph}” looks darker than the other letters, above all in {master}.}}} lighter {{place, select, none {“{glyph}” looks lighter than the other letters.} one {“{glyph}” looks lighter than the other letters in {master}.} other {“{glyph}” looks lighter than the other letters, above all in {master}.}}} other {{place, select, none {“{glyph}” blends in better with the other letters.} one {“{glyph}” blends in better with the other letters in {master}.} other {“{glyph}” blends in better with the other letters, above all in {master}.}}}}",
+  "es": "{change, select, darker {{place, select, none {«{glyph}» queda más oscura que las demás letras.} one {«{glyph}» queda más oscura que las demás letras en {master}.} other {«{glyph}» queda más oscura que las demás letras, sobre todo en {master}.}}} lighter {{place, select, none {«{glyph}» queda más clara que las demás letras.} one {«{glyph}» queda más clara que las demás letras en {master}.} other {«{glyph}» queda más clara que las demás letras, sobre todo en {master}.}}} other {{place, select, none {«{glyph}» se acerca al gris de las demás letras.} one {«{glyph}» se acerca al gris de las demás letras en {master}.} other {«{glyph}» se acerca al gris de las demás letras, sobre todo en {master}.}}}}",
+  "note": "Part of one message. Engine returns code `judge.gray` with {glyph, change: darker|lighter|closer, master}. L668, plus the master that the code passes today and L668 left out; {place}: none when the typeface has one master, one when a single master shows the change, other when several do. Only lowercase letters a to z, so the feminine is safe. Lighter: a paler gray, not the style Light. Placeholders added: {change}, {glyph}, {master}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "The tail was spliced onto the sentence, and “above all” was said even when only one place shows the change (judge.ts:349); and “closer in gray” is not English",
+  "severity": "high"
+ },
+ "engine:judge.ts:0f822507": {
+  "en": "{change, select, worse {{count, plural, one {# lowercase letter looks darker or lighter than the rest.} other {# lowercase letters look darker or lighter than the rest.}}} other {{count, plural, one {# lowercase letter blends in better.} other {# lowercase letters blend in better.}}}}",
+  "why": "“Stands out in gray” sounds like a color applied to the letter",
+  "severity": "medium",
+  "note": "Part of one message. Engine returns code `judge.gray.many` with {count, change: worse|better}. L674. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:judge.ts:ca49db23": {
+  "en": "{change, select, worse {{count, plural, one {# lowercase letter looks darker or lighter than the rest.} other {# lowercase letters look darker or lighter than the rest.}}} other {{count, plural, one {# lowercase letter blends in better.} other {# lowercase letters blend in better.}}}}",
+  "why": "“Stands out in gray” sounds like a color applied to the letter",
+  "severity": "medium",
+  "note": "Part of one message. Engine returns code `judge.gray.many` with {count, change: worse|better}. L674. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:judge.ts:e9cbe641": {
+  "en": "{change, select, worse {{count, plural, one {# lowercase letter looks darker or lighter than the rest.} other {# lowercase letters look darker or lighter than the rest.}}} other {{count, plural, one {# lowercase letter blends in better.} other {# lowercase letters blend in better.}}}}",
+  "why": "“Stands out in gray” sounds like a color applied to the letter",
+  "severity": "medium",
+  "note": "Part of one message. Engine returns code `judge.gray.many` with {count, change: worse|better}. L674. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:params.ts:12f0277f": {
+  "en": "Taller reads better at small sizes, as long as the ascenders still stand out",
+  "why": "The pair said different things: the Spanish gave the limit, the English only “up to a point”",
+  "severity": "low",
+  "note": "Hint of x-height. L840. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:params.ts:e3dd9188": {
+  "en": "0 = square join; 1 = wide curve",
+  "es": "0 = unión en ángulo; 1 = curva amplia",
+  "why": "«Apófige» was only in the Spanish, and Serifs already explains it",
+  "severity": "low",
+  "note": "Hint of Serif bracket. L286. Agent-facing side in English only under the current rule; people read it in their language."
+ },
+ "engine:params.ts:b4bd5356": {
+  "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `taper` does not change. In Osario this key is Needles / Agujas (L302, B019): show `parameters.skin.bone.needles.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts).",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:574147ab": {
+  "note": "Hint of Whip length. Whip: a long, thin stroke that grows from the letter. Not true in Osario: show `parameters.skin.bone.needles.hint` there. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:6ca51115": {
+  "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `branch` does not change. In Osario this key is Horns / Cuernos (L302, B019): show `parameters.skin.bone.horns.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts).",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:8db70dcd": {
+  "note": "Hint of Branch length. Second level: a branch that grows from another. Not true in Osario: show `parameters.skin.bone.horns.hint` there. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:b7acb79b": {
+  "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `web` does not change. Spider webs, not the internet. In Osario this key is Hollowness / Calado (L302, B019): show `parameters.skin.bone.hollowness.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts).",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:0ba6f10c": {
+  "note": "Hint of Web density.  Not true in Osario: show `parameters.skin.bone.hollowness.hint` there. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:4a3136e2": {
+  "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `engrave` does not change. In Osario this key is Barbs / Barbas (L302, B019): show `parameters.skin.bone.barbs.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts).",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:e57b5b0a": {
+  "note": "Hint of Engraved lines.  Not true in Osario: show `parameters.skin.bone.barbs.hint` there. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:03f782a9": {
+  "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `hook` does not change. In Osario this key is Horn curve / Curva del cuerno (L302, B019): show `parameters.skin.bone.hornCurve.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts).",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:67c73ff9": {
+  "note": "Hint of Hook curl.  Not true in Osario: show `parameters.skin.bone.hornCurve.hint` there. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key drives another thing, and the note pointed to a label and hint that no entry holds; now it names them",
+  "severity": "high"
+ },
+ "engine:params.ts:af06ce66": {
+  "note": "Hint of Irregularity. L840. In Osario show `parameters.skin.bone.irregularity.hint` instead: there it sets how even the vertebrae are (osario/draw.ts). Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "In Osario the key spaces the vertebrae and varies the cells; the hint of the skin Bone says it",
+  "severity": "medium"
+ },
+ "engine:problems.ts:ab050ecb": {
+  "en": "“{glyph}” has more than {max, plural, one {# contour} other {# contours}}. Draw it with fewer.",
+  "es": "«{glyph}» tiene más de {max, plural, one {# contorno} other {# contornos}}. Dibuja menos contornos.",
+  "why": "Said what happened and not what to do",
+  "severity": "medium"
+ },
+ "engine:problems.ts:db09d0bc": {
+  "en": "“{glyph}” has more than {max, plural, one {# point} other {# points}} in {master}. Draw it with fewer.",
+  "es": "«{glyph}» tiene más de {max, plural, one {# nodo} other {# nodos}} en {master}. Dibuja su contorno con menos nodos.",
+  "why": "Said what happened and not what to do",
+  "severity": "medium"
+ },
+ "engine:problems.ts:e5b2c3b0": {
+  "en": "“{glyph}” can’t be saved like this. Undo its last change, or try a different drawing.",
+  "es": "«{glyph}» no se puede guardar así. Deshaz su último cambio o prueba con otro dibujo.",
+  "why": "Said what happened and not what to do",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:0878572e": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:316edd9e": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:4fbe674d": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:a54e3a02": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:a979ef10~2": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:ae10803b": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:c410f56f": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:spacing/solve.ts:cffa50a3": {
+  "en": "{calibrated, select, yes {Each side moves toward the white that sides of its shape (straight, round, diagonal) have in professionally spaced fonts. One value for all masters.} other {Each side moves toward the white of the control letters. One value for all masters.}}",
+  "es": "{calibrated, select, yes {Cada lado se acerca al blanco que tienen los lados de su forma (rectos, redondos, diagonales) en fuentes con espaciado profesional. Un solo valor para todos los másteres.} other {Cada lado se acerca al blanco de las letras de control. Un solo valor para todos los másteres.}}",
+  "why": "The Spanish named the shapes and the English did not; and it is the sides that are compared, not the letters",
+  "severity": "medium"
+ },
+ "engine:styles/deco/presets.ts:0998ddb5": {
+  "es": "Unicase geométrica suavizada: esquinas redondeadas, cortes en arco de órbita y formas más legibles (e, d, h).",
+  "why": "The summary of the same starting point says «esquinas»: one word for one thing",
+  "severity": "low"
+ },
+ "lettering:skins/cortes.ts:f39cae53": {
+  "es": "Cortada con tajos diagonales a las mismas alturas en todo el alfabeto; una rebanada de cada dos se desplaza. Una fuente por máster.",
+  "why": "«Tajo» is the cut; what shifts is the slice between two cuts",
+  "severity": "medium"
+ },
+ "lettering:skins/cortes.ts:77cd51ee": {
+  "es": "Cuánto se desplaza una rebanada de cada dos",
+  "why": "«Tajo» is the cut; what shifts is the slice between two cuts",
+  "severity": "medium"
+ },
+ "engine:judge.ts:028c38b7": {
+  "note": "Engine returns code `leftOut.undrawable`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. The letters could not be built at all. Today it has the text of the next reason; two codes, two ids. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:028c38b7~1": {
+  "note": "Engine returns code `leftOut.broken`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. A letter with invalid coordinates, a contour without area or no advance width. The sentence of L841 filed under this row speaks of the counters: it is in engine.judge.leftOut.counters. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:0d9d649b": {
+  "note": "Engine returns code `leftOut.alike`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:121d2b84": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: incompatible, change: worse|better} and {glyphs, more}. Words of L320. {hasGlyphs}: no when it is a family-wide option (terminal, serifs, construction) that differs. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:240754a8": {
+  "note": "Engine returns code `leftOut.sameThickness`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. «pesos» meant masters. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:28eeb1ae": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: brokenOutline, change: worse|better} and {glyphs, more}. Contours without area or with invalid coordinates. L669’s example, an outline that crosses itself, is not checked here. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:31b0b35f": {
+  "note": "Part of one message. Engine returns code `judge.counter.many` with {count, change: closes|opens}. L673. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:31e1c049": {
+  "note": "Part of one message. Engine returns code `judge.counter.many` with {count, change: closes|opens}. L673. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:375eabfa": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.descender, change: worse|better}. Pattern of L321. Descender / Descendentes is the parameter: use its label. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:37a84683": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: noAdvance, change: worse|better} and {glyphs, more}. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4084a4e2": {
+  "note": "Part of one message. Engine returns code `judge.thickness` with {pair, change: closer|apart}. L671. {pair}: the names of two masters, as data; the list formatter joins them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4860073c": {
+  "note": "Part of one message. Engine returns code `judge.evenness` with {change: worse|better}. «pesan» leaves: Peso is only the axis. Gray: how dark the text looks, not a color. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4db3981f": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4ddaa7e2": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4e16c8aa~1": {
+  "note": "Part of one message. Engine returns code `judge.alike.many` with {count, change: more|less}. L672. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:4ea62af8": {
+  "note": "Engine returns code `leftOut.heights`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. Capitals above the ascenders, x-height at the capitals or descenders not below the baseline. L321 names the control to move: those sentences are in engine.judge.heights.*, because a variant left out has no control to move. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:60be5373": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: brokenOutline, change: worse|better} and {glyphs, more}. Contours without area or with invalid coordinates. L669’s example, an outline that crosses itself, is not checked here. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:60fb6e11": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: undrawable, change: worse|better}. The engine’s own error goes in the detail; no names are known. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:61e302ac": {
+  "note": "Engine returns code `leftOut.incompatible`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. «pesos» meant masters. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:6464a055": {
+  "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:6f1c45a0": {
+  "note": "Engine returns code `leftOut.fixedLetter`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. The fixed letter is lighter or darker than its new neighbors. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:77c1cfae": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: heights.descender, change: worse|better}. Pattern of L321. Descender / Descendentes is the parameter: use its label. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:8c386794": {
+  "note": "Part of one message. Engine returns code `judge.thickness` with {pair, change: closer|apart}. L671. {pair}: the names of two masters, as data; the list formatter joins them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:917ac709~1": {
+  "note": "Part of one message. Engine returns code `judge.alike.many` with {count, change: more|less}. L672. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:ae48600b": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: noAdvance, change: worse|better} and {glyphs, more}. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:b8d71f58": {
+  "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:bb5b1317": {
+  "note": "Engine returns code `leftOut.unevenGray`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. Gray: how dark the text looks, not a color. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:d1854cae": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:d1854cae~1": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:d79fe07f": {
+  "note": "Part of one message. Engine returns code `judge.alike.many` with {count, change: more|less}. L672. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:d8a039b7": {
+  "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:df316e17": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:df316e17~1": {
+  "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:e575fdef": {
+  "note": "Part of one message. Engine returns code `judge.counter.many` with {count, change: closes|opens}. L673. Several of one kind, said once; engine.judge.many.most follows it as a sentence of its own. {count} ← length. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:ef573d9b": {
+  "note": "Engine returns code `leftOut.counters`; the display adds the number. Item of the list {reasons} in breeding.set.short.message; {count} is the number of variants left out for it (rejected[].count), added by this message. From L841, as a list item. Counter: the inside of a letter. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:f818551a": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: undrawable, change: worse|better}. The engine’s own error goes in the detail; no names are known. One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:fc15459a": {
+  "note": "Part of one message. Engine returns code `judge.evenness` with {change: worse|better}. «pesan» leaves: Peso is only the axis. Gray: how dark the text looks, not a color. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:judge.ts:fe3a16fa": {
+  "note": "Part of one message. Engine returns code `judge.broken` with {problem: incompatible, change: worse|better} and {glyphs, more}. Words of L320. {hasGlyphs}: no when it is a family-wide option (terminal, serifs, construction) that differs. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:0323f0dd": {
+  "note": "Hint of Overall spacing. L091. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:065ab917": {
+  "note": "Hint of Join thickness. L035. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:18851d6b": {
+  "note": "Hint of Ascender. The subject is the ascenders. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:2637e9f7": {
+  "note": "Hint of Stem thickness. L840. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:2733261b": {
+  "note": "Hint of Web style. By counter and Classic are the options: use their labels. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:2e104804": {
+  "note": "Hint of Contrast. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:2e325794": {
+  "note": "Hint of Overshoot. L034. «redondas» here: round letters, not the upright. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:3e76619c": {
+  "note": "Hint of Stencil. L298. The tag STEN is not printed (L840). Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:4773e87d": {
+  "note": "Hint of Aperture. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:48759e4d": {
+  "note": "Hint of Width. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:4a5bdd73": {
+  "note": "Hint of Squareness. L840. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:5c56a720": {
+  "note": "Hint of Serif tip thickness. L840. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:5d9b3723": {
+  "note": "Hint of Stress angle. L063. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:6caf643f": {
+  "note": "Hint of Cut width. L298, B063. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:72da7683": {
+  "note": "Hint of Serif length. L285, B063: the hint of today was false. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:75408c37": {
+  "note": "Hint of Serifs. L041. Bracketed / Con curva is the option: use its label. Below: the parameter Serif bracket. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:767f59d2": {
+  "note": "Hint of Curve compensation. L036. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:7e127b10": {
+  "note": "Hint of Terminal. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:942c1331": {
+  "note": "Hint of Terminal cut. L840. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:964feaf4": {
+  "note": "Hint of Terminal shape. L840, fuller than the hint in the list of names. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:9c9c93da": {
+  "note": "Hint of Descender. L061 without the name in front: the label is beside it. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:9f73407f": {
+  "note": "Hint of Construction. Prisma, Órbita and Sigilo are starting points: names, never translated. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:a17c64d6": {
+  "note": "Hint of Serif thickness. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:b399a3f4": {
+  "note": "Hint of Drips. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:d3692dd3": {
+  "note": "Hint of Growth. L840 gives the second sentence; the ends of the scale are kept from today. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:d8ecc0f1": {
+  "note": "Hint of Slant. L840. Create italic / Crear cursiva is a command: use its label. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:df6a79ec": {
+  "note": "Hint of Swollen joins. L840. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:ecc2d288": {
+  "note": "Hint of Cap height. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:params.ts:ee5c2e50": {
+  "note": "Hint of Broken curves. Rotunda and textura: kinds of blackletter. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:skin.ts:6ecadb19": {
+  "note": "L727. Engine returns code `undressed.failed`; {message} is a JavaScript error and goes in the detail, never in the sentence. Shown on the letter and in the check of letters without a skin, so it is a sentence that stands alone. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ },
+ "engine:skin.ts:a9523678": {
+  "note": "Engine returns code `undressed.measures`: a coordinate, a height or a thickness is not a number, is zero or is far too large. Shown on the letter and in the check of letters without a skin, so it is a sentence that stands alone. Agent-facing side in English only under the current rule; people read it in their language.",
+  "why": "Agents get this text too (run_checks, or the table of parameters in agent.ts:56), and the note did not carry the mark",
+  "severity": "low"
+ }
+}

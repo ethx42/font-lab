@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Prototype</title>
+    <!--boot-->
+    <script>
+      // every text the title has had, with its time: a flash of another language or of ids would show here
+      window.__seen = []
+      new MutationObserver(() => {
+        const h = document.querySelector('h1')
+        if (h && h.textContent !== window.__seen.at(-1)?.text) window.__seen.push({ text: h.textContent, at: performance.now(), lang: document.documentElement.lang })
+      }).observe(document, { childList: true, subtree: true, characterData: true })
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entry.ts"></script>
+  </body>
+</html>

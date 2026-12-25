@@ -1,0 +1,10804 @@
+{
+ "date": "2026-12-24",
+ "machine": "Apple silicon laptop, other work running (load average 5 to 13)",
+ "tools": {
+  "bun": "1.3.10",
+  "node": "24.22.1",
+  "typescript": "7.1.2",
+  "vite": "8.4.6",
+  "@vitejs/plugin-react": "6.4.0",
+  "react": "19.3.1",
+  "headlessChromium": "161.0.8219.4",
+  "devtoolsChrome": "159"
+ },
+ "bundle": {
+  "chunks": {
+   "baseline": [
+    {
+     "file": "assets/index.js",
+     "raw": 306592,
+     "gzip": 96293,
+     "brotli": 83618,
+     "holds": {
+      "english": true,
+      "spanish": false
+     }
+    }
+   ],
+   "typed-catalog": [
+    {
+     "file": "assets/index.js",
+     "raw": 285799,
+     "gzip": 84770,
+     "brotli": 73367,
+     "holds": {
+      "english": false,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-en.js",
+     "raw": 112909,
+     "gzip": 41173,
+     "brotli": 35508,
+     "holds": {
+      "english": true,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-es.js",
+     "raw": 121542,
+     "gzip": 39772,
+     "brotli": 32997,
+     "holds": {
+      "english": false,
+      "spanish": true
+     }
+    }
+   ],
+   "typed-catalog-fn": [
+    {
+     "file": "assets/format.js",
+     "raw": 235,
+     "gzip": 178,
+     "brotli": 166,
+     "holds": {
+      "english": false,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/index.js",
+     "raw": 285644,
+     "gzip": 84726,
+     "brotli": 73335,
+     "holds": {
+      "english": false,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-en.js",
+     "raw": 117546,
+     "gzip": 41788,
+     "brotli": 35975,
+     "holds": {
+      "english": true,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-es.js",
+     "raw": 126707,
+     "gzip": 40388,
+     "brotli": 33506,
+     "holds": {
+      "english": false,
+      "spanish": true
+     }
+    }
+   ],
+   "i18next": [
+    {
+     "file": "assets/index.js",
+     "raw": 341701,
+     "gzip": 103144,
+     "brotli": 89594,
+     "holds": {
+      "english": false,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-en.js",
+     "raw": 101472,
+     "gzip": 39487,
+     "brotli": 33825,
+     "holds": {
+      "english": true,
+      "spanish": false
+     }
+    },
+    {
+     "file": "assets/locale-es.js",
+     "raw": 112309,
+     "gzip": 38676,
+     "brotli": 31889,
+     "holds": {
+      "english": false,
+      "spanish": true
+     }
+    }
+   ],
+   "paraglide": [
+    {
+     "file": "assets/index.js",
+     "raw": 493912,
+     "gzip": 139235,
+     "brotli": 114931,
+     "holds": {
+      "english": true,
+      "spanish": true
+     }
+    }
+   ],
+   "paraglide-per-locale": [
+    {
+     "file": "__paraglide/en-656e/assets/index.js",
+     "raw": 364301,
+     "gzip": 109219,
+     "brotli": 93885,
+     "holds": {
+      "english": true,
+      "spanish": false
+     }
+    },
+    {
+     "file": "__paraglide/es-6573/assets/index.js",
+     "raw": 373198,
+     "gzip": 106331,
+     "brotli": 90478,
+     "holds": {
+      "english": false,
+      "spanish": true
+     }
+    }
+   ]
+  },
+  "runtimeOverBaseline": {
+   "baseline": {
+    "raw": 0,
+    "gzip": 0,
+    "brotli": 0
+   },
+   "typed-catalog": {
+    "raw": 2232,
+    "gzip": 878,
+    "brotli": 902
+   },
+   "typed-catalog-fn": {
+    "raw": 2321,
+    "gzip": 916,
+    "brotli": 893
+   },
+   "i18next": {
+    "raw": 59677,
+    "gzip": 19031,
+    "brotli": 17103
+   },
+   "paraglide": {
+    "raw": 4961,
+    "gzip": 1848,
+    "brotli": 1673
+   }
+  }
+ },
+ "coldStart": {
+  "against": "baseline: the same page with the 1,600 texts in English inline; first run",
+  "runsEach": 15,
+  "builds": {
+   "paraglide | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 25.8,
+     "min": 23.5,
+     "p90": 44,
+     "max": 50.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 44,
+     "min": 40,
+     "p90": 68,
+     "max": 68,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog, no preload | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 28.1,
+     "min": 25.8,
+     "p90": 29.9,
+     "max": 30.1,
+     "n": 15
+    },
+    "fcp": {
+     "median": 52,
+     "min": 44,
+     "p90": 56,
+     "max": 56,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 284.3,
+     "min": 260,
+     "p90": 292.5,
+     "max": 293.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 352,
+     "min": 324,
+     "p90": 360,
+     "max": 360,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog-fn | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 261.6,
+     "min": 250.8,
+     "p90": 270.9,
+     "max": 271,
+     "n": 15
+    },
+    "fcp": {
+     "median": 324,
+     "min": 304,
+     "p90": 336,
+     "max": 340,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, format.js, locale-es.js",
+     "index.js, locale-es.js, format.js"
+    ]
+   },
+   "i18next, no preload | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 253,
+     "min": 247.5,
+     "p90": 255.9,
+     "max": 257,
+     "n": 15
+    },
+    "fcp": {
+     "median": 268,
+     "min": 264,
+     "p90": 272,
+     "max": 276,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide-per-locale | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 24,
+     "min": 21.4,
+     "p90": 26.5,
+     "max": 35,
+     "n": 15
+    },
+    "fcp": {
+     "median": 48,
+     "min": 44,
+     "p90": 52,
+     "max": 56,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 196.4,
+     "min": 193.9,
+     "p90": 201.1,
+     "max": 201.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 220,
+     "min": 212,
+     "p90": 224,
+     "max": 228,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "paraglide-per-locale | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 69,
+     "min": 61.3,
+     "p90": 72.9,
+     "max": 75.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 140,
+     "min": 116,
+     "p90": 160,
+     "max": 160,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog-fn | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 99.9,
+     "min": 86.9,
+     "p90": 109.4,
+     "max": 112.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 136,
+     "min": 120,
+     "p90": 156,
+     "max": 168,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js, format.js",
+     "index.js, format.js, locale-en.js"
+    ]
+   },
+   "typed-catalog, no preload | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 27.7,
+     "min": 25.2,
+     "p90": 31.7,
+     "max": 39.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 44,
+     "min": 40,
+     "p90": 60,
+     "max": 60,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide-per-locale | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 183.2,
+     "min": 177.1,
+     "p90": 189.5,
+     "max": 205.3,
+     "n": 15
+    },
+    "fcp": {
+     "median": 204,
+     "min": 196,
+     "p90": 212,
+     "max": 228,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "paraglide | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 243,
+     "min": 235.4,
+     "p90": 248.3,
+     "max": 248.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 296,
+     "min": 284,
+     "p90": 308,
+     "max": 308,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "paraglide-per-locale | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 24.1,
+     "min": 21.9,
+     "p90": 27.3,
+     "max": 30.5,
+     "n": 15
+    },
+    "fcp": {
+     "median": 44,
+     "min": 40,
+     "p90": 44,
+     "max": 48,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "paraglide | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 200.2,
+     "min": 196.5,
+     "p90": 203.9,
+     "max": 207.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 220,
+     "min": 216,
+     "p90": 232,
+     "max": 236,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 258.6,
+     "min": 248.7,
+     "p90": 276.2,
+     "max": 277.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 320,
+     "min": 304,
+     "p90": 344,
+     "max": 348,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 25.5,
+     "min": 24.4,
+     "p90": 30.9,
+     "max": 32.9,
+     "n": 15
+    },
+    "fcp": {
+     "median": 44,
+     "min": 40,
+     "p90": 48,
+     "max": 52,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "typed-catalog, no preload | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 98.3,
+     "min": 87.4,
+     "p90": 107.7,
+     "max": 110.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 140,
+     "min": 120,
+     "p90": 148,
+     "max": 148,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "typed-catalog, no preload | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 237.7,
+     "min": 229.9,
+     "p90": 240.1,
+     "max": 240.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 264,
+     "min": 256,
+     "p90": 268,
+     "max": 268,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next, no preload | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 31.2,
+     "min": 27.5,
+     "p90": 37.2,
+     "max": 45.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 52,
+     "min": 48,
+     "p90": 60,
+     "max": 76,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "paraglide-per-locale | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 66.4,
+     "min": 61.2,
+     "p90": 73.2,
+     "max": 74.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 112,
+     "min": 96,
+     "p90": 128,
+     "max": 132,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "i18next, no preload | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 310.8,
+     "min": 303.5,
+     "p90": 317.5,
+     "max": 322.3,
+     "n": 15
+    },
+    "fcp": {
+     "median": 368,
+     "min": 356,
+     "p90": 380,
+     "max": 392,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next, no preload | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 110.7,
+     "min": 99.5,
+     "p90": 131.6,
+     "max": 134,
+     "n": 15
+    },
+    "fcp": {
+     "median": 172,
+     "min": 156,
+     "p90": 200,
+     "max": 216,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog-fn | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 100.9,
+     "min": 89.8,
+     "p90": 114.2,
+     "max": 116.1,
+     "n": 15
+    },
+    "fcp": {
+     "median": 160,
+     "min": 144,
+     "p90": 180,
+     "max": 192,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js, format.js",
+     "index.js, format.js, locale-es.js"
+    ]
+   },
+   "i18next | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 208.1,
+     "min": 203.4,
+     "p90": 214,
+     "max": 218.5,
+     "n": 15
+    },
+    "fcp": {
+     "median": 232,
+     "min": 224,
+     "p90": 240,
+     "max": 244,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog-fn | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 200.9,
+     "min": 196.9,
+     "p90": 203.6,
+     "max": 207,
+     "n": 15
+    },
+    "fcp": {
+     "median": 216,
+     "min": 212,
+     "p90": 228,
+     "max": 228,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, format.js, locale-en.js",
+     "index.js, locale-en.js, format.js"
+    ]
+   },
+   "typed-catalog, no preload | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 239.9,
+     "min": 235.6,
+     "p90": 244.7,
+     "max": 244.9,
+     "n": 15
+    },
+    "fcp": {
+     "median": 264,
+     "min": 248,
+     "p90": 268,
+     "max": 268,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide-per-locale | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 223.5,
+     "min": 219.3,
+     "p90": 235,
+     "max": 236.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 276,
+     "min": 268,
+     "p90": 296,
+     "max": 300,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "baseline | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 42.5,
+     "min": 37.9,
+     "p90": 49.2,
+     "max": 53.3,
+     "n": 15
+    },
+    "fcp": {
+     "median": 88,
+     "min": 80,
+     "p90": 100,
+     "max": 100,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog-fn | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 261.5,
+     "min": 253.5,
+     "p90": 269.7,
+     "max": 276.5,
+     "n": 15
+    },
+    "fcp": {
+     "median": 300,
+     "min": 288,
+     "p90": 312,
+     "max": 316,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js, format.js",
+     "index.js, format.js, locale-en.js"
+    ]
+   },
+   "typed-catalog-fn | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 26,
+     "min": 24.5,
+     "p90": 28.5,
+     "max": 30,
+     "n": 15
+    },
+    "fcp": {
+     "median": 44,
+     "min": 40,
+     "p90": 48,
+     "max": 48,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, format.js, locale-en.js",
+     "index.js, locale-en.js, format.js"
+    ]
+   },
+   "i18next, no preload | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 30.8,
+     "min": 27.4,
+     "p90": 32.4,
+     "max": 41.1,
+     "n": 15
+    },
+    "fcp": {
+     "median": 48,
+     "min": 44,
+     "p90": 52,
+     "max": 64,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 72.6,
+     "min": 62.8,
+     "p90": 86.4,
+     "max": 86.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 148,
+     "min": 116,
+     "p90": 160,
+     "max": 160,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog, no preload | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 97.5,
+     "min": 90.5,
+     "p90": 104.2,
+     "max": 107.9,
+     "n": 15
+    },
+    "fcp": {
+     "median": 160,
+     "min": 144,
+     "p90": 172,
+     "max": 176,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog, no preload | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 289.2,
+     "min": 282.5,
+     "p90": 294.8,
+     "max": 298.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 348,
+     "min": 340,
+     "p90": 356,
+     "max": 360,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog-fn | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 197.8,
+     "min": 193.4,
+     "p90": 203.8,
+     "max": 207.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 220,
+     "min": 216,
+     "p90": 228,
+     "max": 236,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js, format.js",
+     "index.js, format.js, locale-es.js"
+    ]
+   },
+   "typed-catalog-fn | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 25.5,
+     "min": 24.6,
+     "p90": 30.1,
+     "max": 32.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 48,
+     "min": 44,
+     "p90": 52,
+     "max": 56,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js, format.js",
+     "index.js, format.js, locale-es.js"
+    ]
+   },
+   "i18next, no preload | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 315.1,
+     "min": 308.1,
+     "p90": 322.7,
+     "max": 331.1,
+     "n": 15
+    },
+    "fcp": {
+     "median": 352,
+     "min": 344,
+     "p90": 360,
+     "max": 372,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "i18next | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 107.5,
+     "min": 93.6,
+     "p90": 114.5,
+     "max": 124.9,
+     "n": 15
+    },
+    "fcp": {
+     "median": 144,
+     "min": 124,
+     "p90": 152,
+     "max": 168,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 26.2,
+     "min": 23.5,
+     "p90": 31,
+     "max": 31.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 48,
+     "min": 44,
+     "p90": 56,
+     "max": 60,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "i18next | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 108.9,
+     "min": 101,
+     "p90": 132.8,
+     "max": 135.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 168,
+     "min": 156,
+     "p90": 208,
+     "max": 208,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next, no preload | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 109.6,
+     "min": 97.3,
+     "p90": 122.8,
+     "max": 130.3,
+     "n": 15
+    },
+    "fcp": {
+     "median": 148,
+     "min": 132,
+     "p90": 168,
+     "max": 196,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "i18next | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 26.5,
+     "min": 24.3,
+     "p90": 32.5,
+     "max": 34.3,
+     "n": 15
+    },
+    "fcp": {
+     "median": 52,
+     "min": 48,
+     "p90": 56,
+     "max": 60,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 259.1,
+     "min": 250.3,
+     "p90": 264.5,
+     "max": 265.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 296,
+     "min": 284,
+     "p90": 308,
+     "max": 308,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "typed-catalog | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 198.4,
+     "min": 193.9,
+     "p90": 200.8,
+     "max": 202.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 212,
+     "min": 208,
+     "p90": 220,
+     "max": 220,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "baseline | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 164.8,
+     "min": 159.9,
+     "p90": 168.3,
+     "max": 169.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 184,
+     "min": 180,
+     "p90": 192,
+     "max": 192,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog | es | loopback | 4x": {
+    "firstTitle": {
+     "median": 94.1,
+     "min": 87.3,
+     "p90": 105,
+     "max": 108.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 152,
+     "min": 140,
+     "p90": 180,
+     "max": 184,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "typed-catalog | es | loopback | 1x": {
+    "firstTitle": {
+     "median": 26.6,
+     "min": 24.4,
+     "p90": 28.9,
+     "max": 29.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 52,
+     "min": 48,
+     "p90": 60,
+     "max": 60,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "i18next | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 279.1,
+     "min": 269.1,
+     "p90": 288.6,
+     "max": 302.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 320,
+     "min": 308,
+     "p90": 328,
+     "max": 348,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "baseline | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 13.9,
+     "min": 13,
+     "p90": 18.3,
+     "max": 18.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 32,
+     "min": 32,
+     "p90": 44,
+     "max": 44,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "paraglide | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 241,
+     "min": 235.7,
+     "p90": 249.8,
+     "max": 252.4,
+     "n": 15
+    },
+    "fcp": {
+     "median": 316,
+     "min": 304,
+     "p90": 328,
+     "max": 336,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog, no preload | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 289.4,
+     "min": 282.2,
+     "p90": 298.9,
+     "max": 300.5,
+     "n": 15
+    },
+    "fcp": {
+     "median": 328,
+     "min": 316,
+     "p90": 336,
+     "max": 340,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "i18next | en | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 208.5,
+     "min": 203.4,
+     "p90": 214.7,
+     "max": 214.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 228,
+     "min": 220,
+     "p90": 236,
+     "max": 236,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide-per-locale | es | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 217.8,
+     "min": 211.1,
+     "p90": 241.5,
+     "max": 258.2,
+     "n": 15
+    },
+    "fcp": {
+     "median": 292,
+     "min": 280,
+     "p90": 328,
+     "max": 340,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "i18next, no preload | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 253.2,
+     "min": 248.9,
+     "p90": 255.9,
+     "max": 257.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 272,
+     "min": 268,
+     "p90": 280,
+     "max": 280,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-es.js"
+    ]
+   },
+   "paraglide | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 75.2,
+     "min": 64.7,
+     "p90": 83.8,
+     "max": 84,
+     "n": 15
+    },
+    "fcp": {
+     "median": 128,
+     "min": 100,
+     "p90": 136,
+     "max": 144,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog | en | loopback | 4x": {
+    "firstTitle": {
+     "median": 94.5,
+     "min": 87.9,
+     "p90": 99.3,
+     "max": 103.7,
+     "n": 15
+    },
+    "fcp": {
+     "median": 132,
+     "min": 120,
+     "p90": 140,
+     "max": 144,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "baseline | en | 40 ms, 10 Mbit/s | 4x": {
+    "firstTitle": {
+     "median": 190.6,
+     "min": 180.2,
+     "p90": 195.3,
+     "max": 197.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 248,
+     "min": 228,
+     "p90": 252,
+     "max": 252,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "typed-catalog | en | loopback | 1x": {
+    "firstTitle": {
+     "median": 25.9,
+     "min": 23.6,
+     "p90": 26.9,
+     "max": 36.6,
+     "n": 15
+    },
+    "fcp": {
+     "median": 48,
+     "min": 40,
+     "p90": 52,
+     "max": 64,
+     "n": 15
+    },
+    "titlesSeen": [
+     "en: Chosen: Lab Sans"
+    ],
+    "files": [
+     "index.js, locale-en.js"
+    ]
+   },
+   "paraglide | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 200,
+     "min": 194,
+     "p90": 205.8,
+     "max": 207.8,
+     "n": 15
+    },
+    "fcp": {
+     "median": 224,
+     "min": 220,
+     "p90": 232,
+     "max": 236,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   },
+   "paraglide-per-locale | es | 40 ms, 10 Mbit/s | 1x": {
+    "firstTitle": {
+     "median": 180.4,
+     "min": 177.3,
+     "p90": 185.8,
+     "max": 186.1,
+     "n": 15
+    },
+    "fcp": {
+     "median": 204,
+     "min": 200,
+     "p90": 212,
+     "max": 212,
+     "n": 15
+    },
+    "titlesSeen": [
+     "es: Elegida: Lab Sans"
+    ],
+    "files": [
+     "index.js"
+    ]
+   }
+  }
+ },
+ "coldStartDevtoolsTraces": {
+  "runsEach": 1,
+  "traces": [
+   {
+    "build": "baseline",
+    "language": "en",
+    "cpu": "1x",
+    "lcpMs": 57,
+    "firstTitleMs": null,
+    "cls": 0
+   },
+   {
+    "build": "baseline",
+    "language": "en",
+    "cpu": "4x",
+    "lcpMs": 152,
+    "firstTitleMs": null,
+    "cls": 0
+   },
+   {
+    "build": "typed-catalog",
+    "language": "en",
+    "cpu": "1x",
+    "lcpMs": 69,
+    "firstTitleMs": 36.3,
+    "files": [
+     "index 73667 B",
+     "locale-en 35808 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "typed-catalog",
+    "language": "en",
+    "cpu": "4x",
+    "lcpMs": 198,
+    "firstTitleMs": 138.5,
+    "files": [
+     "index 73667 B",
+     "locale-en 35808 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "typed-catalog",
+    "language": "es",
+    "cpu": "4x",
+    "lcpMs": 412,
+    "firstTitleMs": 294.6,
+    "files": [
+     "index 73667 B",
+     "locale-es 33297 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "typed-catalog",
+    "language": "es",
+    "cpu": "1x",
+    "lcpMs": 92,
+    "firstTitleMs": 38.7,
+    "files": [
+     "index 73667 B",
+     "locale-es 33297 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "i18next",
+    "language": "en",
+    "cpu": "1x",
+    "lcpMs": 73,
+    "firstTitleMs": 43.4,
+    "files": [
+     "index 89894 B",
+     "locale-en 34125 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "i18next",
+    "language": "en",
+    "cpu": "4x",
+    "lcpMs": 202,
+    "firstTitleMs": 146.1,
+    "files": [
+     "index 89894 B",
+     "locale-en 34125 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "i18next",
+    "language": "es",
+    "cpu": "4x",
+    "lcpMs": 330,
+    "firstTitleMs": 232,
+    "files": [
+     "index 89894 B",
+     "locale-es 32189 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "i18next",
+    "language": "es",
+    "cpu": "1x",
+    "lcpMs": 91,
+    "firstTitleMs": 42.6,
+    "files": [
+     "index 89894 B",
+     "locale-es 32189 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide",
+    "language": "en",
+    "cpu": "1x",
+    "lcpMs": 85,
+    "firstTitleMs": 43.5,
+    "files": [
+     "index 115231 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide",
+    "language": "en",
+    "cpu": "4x",
+    "lcpMs": 188,
+    "firstTitleMs": 132.2,
+    "files": [
+     "index 115231 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide",
+    "language": "es",
+    "cpu": "4x",
+    "lcpMs": 214,
+    "firstTitleMs": 123.8,
+    "files": [
+     "index 115231 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide",
+    "language": "es",
+    "cpu": "1x",
+    "lcpMs": 89,
+    "firstTitleMs": 47.5,
+    "files": [
+     "index 115231 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide-per-locale",
+    "language": "en",
+    "cpu": "1x",
+    "lcpMs": 74,
+    "firstTitleMs": 41.5,
+    "files": [
+     "index 94185 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide-per-locale",
+    "language": "en",
+    "cpu": "4x",
+    "lcpMs": 287,
+    "firstTitleMs": 109.6,
+    "files": [
+     "index 94185 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide-per-locale",
+    "language": "es",
+    "cpu": "4x",
+    "lcpMs": 229,
+    "firstTitleMs": 135.6,
+    "files": [
+     "index 90778 B"
+    ],
+    "cls": 0
+   },
+   {
+    "build": "paraglide-per-locale",
+    "language": "es",
+    "cpu": "1x",
+    "lcpMs": 85,
+    "firstTitleMs": 39.7,
+    "files": [
+     "index 90778 B"
+    ],
+    "cls": 0
+   }
+  ]
+ },
+ "defaultLanguageVariants": {
+  "baseline | en | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 166.4,
+    "min": 160.9,
+    "max": 170.1,
+    "n": 15
+   },
+   "fcp": {
+    "median": 188,
+    "min": 184,
+    "max": 192,
+    "n": 15
+   }
+  },
+  "baseline | en | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 189.5,
+    "min": 180.6,
+    "max": 193,
+    "n": 15
+   },
+   "fcp": {
+    "median": 240,
+    "min": 228,
+    "max": 256,
+    "n": 15
+   }
+  },
+  "baseline | en | loopback | 1x": {
+   "firstTitle": {
+    "median": 16.1,
+    "min": 15.1,
+    "max": 17,
+    "n": 15
+   },
+   "fcp": {
+    "median": 40,
+    "min": 28,
+    "max": 44,
+    "n": 15
+   }
+  },
+  "baseline | en | loopback | 4x": {
+   "firstTitle": {
+    "median": 41.8,
+    "min": 39.5,
+    "max": 45.8,
+    "n": 15
+   },
+   "fcp": {
+    "median": 92,
+    "min": 72,
+    "max": 104,
+    "n": 15
+   }
+  },
+  "chunk | en | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 201,
+    "min": 194.9,
+    "max": 204.4,
+    "n": 15
+   },
+   "fcp": {
+    "median": 220,
+    "min": 212,
+    "max": 228,
+    "n": 15
+   }
+  },
+  "chunk | en | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 258.9,
+    "min": 254.9,
+    "max": 265.8,
+    "n": 15
+   },
+   "fcp": {
+    "median": 296,
+    "min": 288,
+    "max": 316,
+    "n": 15
+   }
+  },
+  "chunk | en | loopback | 1x": {
+   "firstTitle": {
+    "median": 27.3,
+    "min": 25.2,
+    "max": 31.7,
+    "n": 15
+   },
+   "fcp": {
+    "median": 44,
+    "min": 40,
+    "max": 56,
+    "n": 15
+   }
+  },
+  "chunk | en | loopback | 4x": {
+   "firstTitle": {
+    "median": 93.1,
+    "min": 88.3,
+    "max": 100,
+    "n": 15
+   },
+   "fcp": {
+    "median": 128,
+    "min": 124,
+    "max": 136,
+    "n": 15
+   }
+  },
+  "chunk | es | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 200.5,
+    "min": 195.8,
+    "max": 203.9,
+    "n": 15
+   },
+   "fcp": {
+    "median": 224,
+    "min": 216,
+    "max": 232,
+    "n": 15
+   }
+  },
+  "chunk | es | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 257,
+    "min": 250.7,
+    "max": 263.6,
+    "n": 15
+   },
+   "fcp": {
+    "median": 316,
+    "min": 304,
+    "max": 328,
+    "n": 15
+   }
+  },
+  "chunk | es | loopback | 1x": {
+   "firstTitle": {
+    "median": 27.6,
+    "min": 25.7,
+    "max": 30.1,
+    "n": 15
+   },
+   "fcp": {
+    "median": 48,
+    "min": 44,
+    "max": 60,
+    "n": 15
+   }
+  },
+  "chunk | es | loopback | 4x": {
+   "firstTitle": {
+    "median": 93.1,
+    "min": 85.9,
+    "max": 100.4,
+    "n": 15
+   },
+   "fcp": {
+    "median": 152,
+    "min": 140,
+    "max": 164,
+    "n": 15
+   }
+  },
+  "early | en | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 194.4,
+    "min": 188,
+    "max": 196.9,
+    "n": 15
+   },
+   "fcp": {
+    "median": 212,
+    "min": 208,
+    "max": 224,
+    "n": 15
+   }
+  },
+  "early | en | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 231.6,
+    "min": 221.7,
+    "max": 237,
+    "n": 15
+   },
+   "fcp": {
+    "median": 284,
+    "min": 264,
+    "max": 292,
+    "n": 15
+   }
+  },
+  "early | en | loopback | 1x": {
+   "firstTitle": {
+    "median": 21.7,
+    "min": 19.6,
+    "max": 23.6,
+    "n": 15
+   },
+   "fcp": {
+    "median": 44,
+    "min": 36,
+    "max": 48,
+    "n": 15
+   }
+  },
+  "early | en | loopback | 4x": {
+   "firstTitle": {
+    "median": 89.5,
+    "min": 73.9,
+    "max": 114.2,
+    "n": 15
+   },
+   "fcp": {
+    "median": 128,
+    "min": 120,
+    "max": 156,
+    "n": 15
+   }
+  },
+  "early | es | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 194.6,
+    "min": 190.8,
+    "max": 196.9,
+    "n": 15
+   },
+   "fcp": {
+    "median": 220,
+    "min": 216,
+    "max": 228,
+    "n": 15
+   }
+  },
+  "early | es | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 232.2,
+    "min": 227.5,
+    "max": 240.1,
+    "n": 15
+   },
+   "fcp": {
+    "median": 308,
+    "min": 296,
+    "max": 320,
+    "n": 15
+   }
+  },
+  "early | es | loopback | 1x": {
+   "firstTitle": {
+    "median": 21.1,
+    "min": 19.9,
+    "max": 25.8,
+    "n": 15
+   },
+   "fcp": {
+    "median": 48,
+    "min": 40,
+    "max": 56,
+    "n": 15
+   }
+  },
+  "early | es | loopback | 4x": {
+   "firstTitle": {
+    "median": 90.2,
+    "min": 82.1,
+    "max": 99.1,
+    "n": 15
+   },
+   "fcp": {
+    "median": 148,
+    "min": 140,
+    "max": 164,
+    "n": 15
+   }
+  },
+  "entry | en | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 190.4,
+    "min": 185.3,
+    "max": 198.7,
+    "n": 15
+   },
+   "fcp": {
+    "median": 208,
+    "min": 204,
+    "max": 224,
+    "n": 15
+   }
+  },
+  "entry | en | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 238,
+    "min": 234.1,
+    "max": 245.9,
+    "n": 15
+   },
+   "fcp": {
+    "median": 288,
+    "min": 280,
+    "max": 300,
+    "n": 15
+   }
+  },
+  "entry | en | loopback | 1x": {
+   "firstTitle": {
+    "median": 24.8,
+    "min": 22.5,
+    "max": 27.2,
+    "n": 15
+   },
+   "fcp": {
+    "median": 44,
+    "min": 40,
+    "max": 48,
+    "n": 15
+   }
+  },
+  "entry | en | loopback | 4x": {
+   "firstTitle": {
+    "median": 74.6,
+    "min": 69.7,
+    "max": 80,
+    "n": 15
+   },
+   "fcp": {
+    "median": 128,
+    "min": 116,
+    "max": 136,
+    "n": 15
+   }
+  },
+  "entry | es | 40 ms, 10 Mbit/s | 1x": {
+   "firstTitle": {
+    "median": 222.4,
+    "min": 219.1,
+    "max": 227.2,
+    "n": 15
+   },
+   "fcp": {
+    "median": 244,
+    "min": 240,
+    "max": 256,
+    "n": 15
+   }
+  },
+  "entry | es | 40 ms, 10 Mbit/s | 4x": {
+   "firstTitle": {
+    "median": 284.8,
+    "min": 278.9,
+    "max": 292.8,
+    "n": 15
+   },
+   "fcp": {
+    "median": 344,
+    "min": 336,
+    "max": 352,
+    "n": 15
+   }
+  },
+  "entry | es | loopback | 1x": {
+   "firstTitle": {
+    "median": 28.6,
+    "min": 26.9,
+    "max": 31.5,
+    "n": 15
+   },
+   "fcp": {
+    "median": 48,
+    "min": 48,
+    "max": 56,
+    "n": 15
+   }
+  },
+  "entry | es | loopback | 4x": {
+   "firstTitle": {
+    "median": 94.5,
+    "min": 89.8,
+    "max": 113.9,
+    "n": 15
+   },
+   "fcp": {
+    "median": 156,
+    "min": 144,
+    "max": 196,
+    "n": 15
+   }
+  }
+ },
+ "firstUseOfIntl": {
+  "pluralRules | 1x": {
+   "medianMs": 0.1,
+   "minMs": 0.1,
+   "maxMs": 0.3,
+   "n": 15
+  },
+  "numberFormat | 1x": {
+   "medianMs": 4.7,
+   "minMs": 4.6,
+   "maxMs": 4.9,
+   "n": 15
+  },
+  "again | 1x": {
+   "medianMs": 0,
+   "minMs": 0,
+   "maxMs": 0.1,
+   "n": 15
+  },
+  "pluralRules | 4x": {
+   "medianMs": 0.5,
+   "minMs": 0.2,
+   "maxMs": 0.9,
+   "n": 15
+  },
+  "numberFormat | 4x": {
+   "medianMs": 20.4,
+   "minMs": 17.4,
+   "maxMs": 21.5,
+   "n": 15
+  },
+  "again | 4x": {
+   "medianMs": 0.1,
+   "minMs": 0,
+   "maxMs": 0.8,
+   "n": 15
+  }
+ },
+ "viteDevServer": {
+  "baseline | en": {
+   "firstTitle": {
+    "median": 99.9,
+    "min": 61.2,
+    "max": 145.7,
+    "n": 10
+   },
+   "titles": [
+    "en: Chosen: Lab Sans"
+   ],
+   "requests": 15
+  },
+  "typed-catalog | change to Spanish, dev": {
+   "ms": 51.39999997615814,
+   "h1": "Elegida: Lab Sans",
+   "lang": "es"
+  },
+  "typed-catalog | en": {
+   "firstTitle": {
+    "median": 74.9,
+    "min": 64.6,
+    "max": 97.1,
+    "n": 10
+   },
+   "titles": [
+    "en: Chosen: Lab Sans"
+   ],
+   "requests": 31
+  },
+  "typed-catalog | es": {
+   "firstTitle": {
+    "median": 64.6,
+    "min": 61,
+    "max": 87.4,
+    "n": 10
+   },
+   "titles": [
+    "es: Elegida: Lab Sans"
+   ],
+   "requests": 31
+  },
+  "typed-catalog-fn | change to Spanish, dev": {
+   "ms": 25.600000023841858,
+   "h1": "Elegida: Lab Sans",
+   "lang": "es"
+  },
+  "typed-catalog-fn | en": {
+   "firstTitle": {
+    "median": 63,
+    "min": 61,
+    "max": 67,
+    "n": 10
+   },
+   "titles": [
+    "en: Chosen: Lab Sans"
+   ],
+   "requests": 31
+  },
+  "typed-catalog-fn | es": {
+   "firstTitle": {
+    "median": 65.9,
+    "min": 61.8,
+    "max": 90.4,
+    "n": 10
+   },
+   "titles": [
+    "es: Elegida: Lab Sans"
+   ],
+   "requests": 31
+  },
+  "i18next | change to Spanish, dev": {
+   "ms": 70.10000002384186,
+   "h1": "Elegida: Lab Sans",
+   "lang": "es"
+  },
+  "i18next | en": {
+   "firstTitle": {
+    "median": 72.6,
+    "min": 66,
+    "max": 138.6,
+    "n": 10
+   },
+   "titles": [
+    "en: Chosen: Lab Sans"
+   ],
+   "requests": 32
+  },
+  "i18next | es": {
+   "firstTitle": {
+    "median": 76.5,
+    "min": 68.3,
+    "max": 146.8,
+    "n": 10
+   },
+   "titles": [
+    "es: Elegida: Lab Sans"
+   ],
+   "requests": 32
+  },
+  "paraglide | change to Spanish, dev": {
+   "ms": 15,
+   "h1": "Elegida: Lab Sans",
+   "lang": "es"
+  },
+  "paraglide | en": {
+   "firstTitle": {
+    "median": 77.8,
+    "min": 69.7,
+    "max": 92,
+    "n": 10
+   },
+   "titles": [
+    "en: Chosen: Lab Sans"
+   ],
+   "requests": 21
+  },
+  "paraglide | es": {
+   "firstTitle": {
+    "median": 73.3,
+    "min": 69.9,
+    "max": 84.8,
+    "n": 10
+   },
+   "titles": [
+    "es: Elegida: Lab Sans"
+   ],
+   "requests": 21
+  }
+ },
+ "changeOfLanguage": {
+  "typed-catalog": {
+   "firstMs": 10.3,
+   "laterMedianMs": 0.3,
+   "sameAsEnglish": 0,
+   "of": 201,
+   "backToTheSame": true,
+   "sameAsAfterReload": "Elegida: Lab Sans"
+  },
+  "typed-catalog-fn": {
+   "firstMs": 12.4,
+   "laterMedianMs": 0.3,
+   "sameAsEnglish": 0,
+   "of": 201,
+   "backToTheSame": true,
+   "sameAsAfterReload": "Elegida: Lab Sans"
+  },
+  "i18next": {
+   "firstMs": 8,
+   "laterMedianMs": 2.5,
+   "sameAsEnglish": 0,
+   "of": 201,
+   "backToTheSame": true,
+   "sameAsAfterReload": "Elegida: Lab Sans"
+  },
+  "paraglide": {
+   "firstMs": 1.4,
+   "laterMedianMs": 0.3,
+   "sameAsEnglish": 0,
+   "of": 201,
+   "backToTheSame": true,
+   "sameAsAfterReload": "Elegida: Lab Sans"
+  }
+ },
+ "costInChromium": {
+  "baseline | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 1,
+     "min": 0,
+     "p90": 2,
+     "max": 3,
+     "n": 15
+    },
+    "plain": {
+     "median": 4,
+     "min": 3,
+     "p90": 5,
+     "max": 7,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 14,
+     "min": 13,
+     "p90": 16,
+     "max": 17,
+     "n": 15
+    },
+    "plural": {
+     "median": 6,
+     "min": 5,
+     "p90": 7,
+     "max": 7,
+     "n": 15
+    },
+    "numbers": {
+     "median": 13,
+     "min": 12,
+     "p90": 14,
+     "max": 14,
+     "n": 15
+    },
+    "select": {
+     "median": 4,
+     "min": 4,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.05,
+    "min": 0.05,
+    "p90": 0.06,
+    "max": 0.07,
+    "n": 25
+   }
+  },
+  "typed-catalog | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 14,
+     "min": 12,
+     "p90": 18,
+     "max": 21,
+     "n": 15
+    },
+    "plain": {
+     "median": 6,
+     "min": 5,
+     "p90": 7,
+     "max": 8,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 39,
+     "min": 38,
+     "p90": 41,
+     "max": 41,
+     "n": 15
+    },
+    "plural": {
+     "median": 287,
+     "min": 284,
+     "p90": 295,
+     "max": 296,
+     "n": 15
+    },
+    "numbers": {
+     "median": 341,
+     "min": 336,
+     "p90": 344,
+     "max": 347,
+     "n": 15
+    },
+    "select": {
+     "median": 10,
+     "min": 9,
+     "p90": 12,
+     "max": 14,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.06,
+    "min": 0.06,
+    "p90": 0.07,
+    "max": 0.08,
+    "n": 25
+   }
+  },
+  "typed-catalog | es": {
+   "nsPerCall": {
+    "title": {
+     "median": 14,
+     "min": 13,
+     "p90": 17,
+     "max": 21,
+     "n": 15
+    },
+    "plain": {
+     "median": 6,
+     "min": 5,
+     "p90": 7,
+     "max": 7,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 37,
+     "min": 35,
+     "p90": 42,
+     "max": 43,
+     "n": 15
+    },
+    "plural": {
+     "median": 341,
+     "min": 333,
+     "p90": 350,
+     "max": 358,
+     "n": 15
+    },
+    "numbers": {
+     "median": 361,
+     "min": 356,
+     "p90": 367,
+     "max": 378,
+     "n": 15
+    },
+    "select": {
+     "median": 10,
+     "min": 9,
+     "p90": 13,
+     "max": 14,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.07,
+    "min": 0.06,
+    "p90": 0.07,
+    "max": 0.08,
+    "n": 25
+   }
+  },
+  "typed-catalog-fn | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 9,
+     "min": 8,
+     "p90": 10,
+     "max": 15,
+     "n": 15
+    },
+    "plain": {
+     "median": 6,
+     "min": 5,
+     "p90": 7,
+     "max": 10,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 24,
+     "min": 23,
+     "p90": 28,
+     "max": 29,
+     "n": 15
+    },
+    "plural": {
+     "median": 292,
+     "min": 285,
+     "p90": 298,
+     "max": 307,
+     "n": 15
+    },
+    "numbers": {
+     "median": 326,
+     "min": 317,
+     "p90": 331,
+     "max": 340,
+     "n": 15
+    },
+    "select": {
+     "median": 9,
+     "min": 9,
+     "p90": 10,
+     "max": 12,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.07,
+    "min": 0.06,
+    "p90": 0.08,
+    "max": 0.09,
+    "n": 25
+   }
+  },
+  "typed-catalog-fn | es": {
+   "nsPerCall": {
+    "title": {
+     "median": 9,
+     "min": 7,
+     "p90": 11,
+     "max": 14,
+     "n": 15
+    },
+    "plain": {
+     "median": 6,
+     "min": 5,
+     "p90": 7,
+     "max": 8,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 24,
+     "min": 22,
+     "p90": 26,
+     "max": 28,
+     "n": 15
+    },
+    "plural": {
+     "median": 364,
+     "min": 354,
+     "p90": 370,
+     "max": 371,
+     "n": 15
+    },
+    "numbers": {
+     "median": 323,
+     "min": 317,
+     "p90": 326,
+     "max": 327,
+     "n": 15
+    },
+    "select": {
+     "median": 10,
+     "min": 8,
+     "p90": 10,
+     "max": 11,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.07,
+    "min": 0.06,
+    "p90": 0.08,
+    "max": 0.09,
+    "n": 25
+   }
+  },
+  "i18next | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 905,
+     "min": 899,
+     "p90": 929,
+     "max": 935,
+     "n": 15
+    },
+    "plain": {
+     "median": 580,
+     "min": 563,
+     "p90": 586,
+     "max": 590,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 1162,
+     "min": 1116,
+     "p90": 1181,
+     "max": 1224,
+     "n": 15
+    },
+    "plural": {
+     "median": 2113,
+     "min": 2096,
+     "p90": 2198,
+     "max": 2208,
+     "n": 15
+    },
+    "numbers": {
+     "median": 9803,
+     "min": 9482,
+     "p90": 9944,
+     "max": 9970,
+     "n": 15
+    },
+    "select": {
+     "median": 699,
+     "min": 683,
+     "p90": 709,
+     "max": 714,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.46,
+    "min": 0.45,
+    "p90": 0.48,
+    "max": 0.48,
+    "n": 25
+   }
+  },
+  "i18next | es": {
+   "nsPerCall": {
+    "title": {
+     "median": 918,
+     "min": 911,
+     "p90": 928,
+     "max": 929,
+     "n": 15
+    },
+    "plain": {
+     "median": 577,
+     "min": 569,
+     "p90": 583,
+     "max": 585,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 1133,
+     "min": 1094,
+     "p90": 1163,
+     "max": 1163,
+     "n": 15
+    },
+    "plural": {
+     "median": 2238,
+     "min": 2206,
+     "p90": 2299,
+     "max": 2423,
+     "n": 15
+    },
+    "numbers": {
+     "median": 9392,
+     "min": 9136,
+     "p90": 9640,
+     "max": 9930,
+     "n": 15
+    },
+    "select": {
+     "median": 706,
+     "min": 689,
+     "p90": 715,
+     "max": 750,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.46,
+    "min": 0.45,
+    "p90": 0.48,
+    "max": 0.49,
+    "n": 25
+   }
+  },
+  "paraglide | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 14,
+     "min": 13,
+     "p90": 16,
+     "max": 18,
+     "n": 15
+    },
+    "plain": {
+     "median": 15,
+     "min": 14,
+     "p90": 16,
+     "max": 17,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 29,
+     "min": 27,
+     "p90": 31,
+     "max": 32,
+     "n": 15
+    },
+    "plural": {
+     "median": 778,
+     "min": 770,
+     "p90": 794,
+     "max": 794,
+     "n": 15
+    },
+    "numbers": {
+     "median": 859,
+     "min": 833,
+     "p90": 937,
+     "max": 938,
+     "n": 15
+    },
+    "select": {
+     "median": 15,
+     "min": 14,
+     "p90": 17,
+     "max": 17,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.07,
+    "min": 0.07,
+    "p90": 0.08,
+    "max": 0.09,
+    "n": 25
+   }
+  },
+  "paraglide | es": {
+   "nsPerCall": {
+    "title": {
+     "median": 4,
+     "min": 2,
+     "p90": 4,
+     "max": 11,
+     "n": 15
+    },
+    "plain": {
+     "median": 4,
+     "min": 4,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 18,
+     "min": 17,
+     "p90": 19,
+     "max": 23,
+     "n": 15
+    },
+    "plural": {
+     "median": 858,
+     "min": 840,
+     "p90": 888,
+     "max": 894,
+     "n": 15
+    },
+    "numbers": {
+     "median": 830,
+     "min": 817,
+     "p90": 901,
+     "max": 913,
+     "n": 15
+    },
+    "select": {
+     "median": 5,
+     "min": 3,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.07,
+    "min": 0.06,
+    "p90": 0.08,
+    "max": 0.09,
+    "n": 25
+   }
+  },
+  "paraglide-per-locale | en": {
+   "nsPerCall": {
+    "title": {
+     "median": 3,
+     "min": 1,
+     "p90": 4,
+     "max": 5,
+     "n": 15
+    },
+    "plain": {
+     "median": 4,
+     "min": 3,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 18,
+     "min": 17,
+     "p90": 20,
+     "max": 21,
+     "n": 15
+    },
+    "plural": {
+     "median": 769,
+     "min": 752,
+     "p90": 775,
+     "max": 791,
+     "n": 15
+    },
+    "numbers": {
+     "median": 810,
+     "min": 803,
+     "p90": 822,
+     "max": 827,
+     "n": 15
+    },
+    "select": {
+     "median": 4,
+     "min": 3,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.06,
+    "min": 0.06,
+    "p90": 0.07,
+    "max": 0.1,
+    "n": 25
+   }
+  },
+  "paraglide-per-locale | es": {
+   "nsPerCall": {
+    "title": {
+     "median": 3,
+     "min": 2,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    },
+    "plain": {
+     "median": 4,
+     "min": 3,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    },
+    "twoVars": {
+     "median": 18,
+     "min": 16,
+     "p90": 20,
+     "max": 21,
+     "n": 15
+    },
+    "plural": {
+     "median": 831,
+     "min": 828,
+     "p90": 841,
+     "max": 842,
+     "n": 15
+    },
+    "numbers": {
+     "median": 838,
+     "min": 831,
+     "p90": 844,
+     "max": 847,
+     "n": 15
+    },
+    "select": {
+     "median": 4,
+     "min": 3,
+     "p90": 5,
+     "max": 5,
+     "n": 15
+    }
+   },
+   "rerender200ms": {
+    "median": 0.06,
+    "min": 0.06,
+    "p90": 0.08,
+    "max": 0.1,
+    "n": 25
+   }
+  }
+ },
+ "costInBun": {
+  "typed-catalog": {
+   "title": {
+    "median": 12,
+    "min": 9,
+    "max": 46,
+    "sink": true
+   },
+   "plain": {
+    "median": 1,
+    "min": 1,
+    "max": 43,
+    "sink": true
+   },
+   "twoVars": {
+    "median": 42,
+    "min": 38,
+    "max": 71,
+    "sink": true
+   },
+   "plural": {
+    "median": 416,
+    "min": 363,
+    "max": 563,
+    "sink": true
+   },
+   "numbers": {
+    "median": 487,
+    "min": 478,
+    "max": 512,
+    "sink": true
+   },
+   "select": {
+    "median": 17,
+    "min": 15,
+    "max": 19,
+    "sink": true
+   }
+  },
+  "typed-catalog-fn": {
+   "title": {
+    "median": 8,
+    "min": 7,
+    "max": 12,
+    "sink": true
+   },
+   "plain": {
+    "median": 7,
+    "min": 7,
+    "max": 7,
+    "sink": true
+   },
+   "twoVars": {
+    "median": 29,
+    "min": 26,
+    "max": 32,
+    "sink": true
+   },
+   "plural": {
+    "median": 386,
+    "min": 380,
+    "max": 426,
+    "sink": true
+   },
+   "numbers": {
+    "median": 438,
+    "min": 425,
+    "max": 474,
+    "sink": true
+   },
+   "select": {
+    "median": 6,
+    "min": 5,
+    "max": 6,
+    "sink": true
+   }
+  },
+  "i18next": {
+   "title": {
+    "median": 1068,
+    "min": 1002,
+    "max": 1714,
+    "sink": true
+   },
+   "plain": {
+    "median": 580,
+    "min": 558,
+    "max": 711,
+    "sink": true
+   },
+   "twoVars": {
+    "median": 1471,
+    "min": 1412,
+    "max": 2281,
+    "sink": true
+   },
+   "plural": {
+    "median": 4031,
+    "min": 3583,
+    "max": 5537,
+    "sink": true
+   },
+   "numbers": {
+    "median": 22285,
+    "min": 19430,
+    "max": 25215,
+    "sink": true
+   },
+   "select": {
+    "median": 2145,
+    "min": 1473,
+    "max": 3423,
+    "sink": true
+   }
+  },
+  "paraglide": {
+   "title": {
+    "median": 17,
+    "min": 15,
+    "max": 26,
+    "sink": true
+   },
+   "plain": {
+    "median": 57,
+    "min": 45,
+    "max": 93,
+    "sink": true
+   },
+   "twoVars": {
+    "median": 168,
+    "min": 150,
+    "max": 240,
+    "sink": true
+   },
+   "plural": {
+    "median": 1323,
+    "min": 984,
+    "max": 1638,
+    "sink": true
+   },
+   "numbers": {
+    "median": 1015,
+    "min": 946,
+    "max": 1159,
+    "sink": true
+   },
+   "select": {
+    "median": 13,
+    "min": 12,
+    "max": 33,
+    "sink": true
+   }
+  }
+ },
+ "tscWallTime": {
+  "baseline": {
+   "medianMs": 134,
+   "minMs": 119,
+   "maxMs": 173,
+   "n": 15
+  },
+  "typed-catalog": {
+   "medianMs": 220,
+   "minMs": 189,
+   "maxMs": 297,
+   "n": 15
+  },
+  "typed-catalog-fn": {
+   "medianMs": 181,
+   "minMs": 152,
+   "maxMs": 257,
+   "n": 15
+  },
+  "i18next": {
+   "medianMs": 383,
+   "minMs": 338,
+   "maxMs": 630,
+   "n": 15
+  },
+  "paraglide": {
+   "medianMs": 152,
+   "minMs": 138,
+   "maxMs": 178,
+   "n": 15
+  }
+ },
+ "typeSafety": [
+  {
+   "prototype": "typed-catalog",
+   "case": "key deleted in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'.\nsrc/locales/es/trash.ts(45,12): error TS2741: Property '\"trash.isBack\"' is missing in type '{ readonly \"trash.alreadyGone\": \"«{family}» ya no está en la papelera.\"; readonly \"trash.restoreFailed\": \"No se pudo recuperar «{family}»: {why}\"; readonly \"trash.moved\": \"«{family}» está en la papelera.\"; ... 35 more ...; readonly \"trash.outlivesTheWindow\": \"No hay ninguna tipografía\"; }' but required in type 'Translation<{ readonly \"trash.isBack\": \"“{family}” is back.\"; readonly \"trash.alreadyGone\": \"“{family}” is no longer in the trash.\"; readonly \"trash.restoreFailed\": \"Could not restore “{family}”: {why}\"; ... 36 more ...; readonly \"trash.outlivesTheWindow\": \"It outlives the window.\"; }>'.",
+   "user": "throws TypeError: m is not an Object. (evaluating '\"by\" in m')"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "key in Spanish that English does not have",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(7,3): error TS2353: Object literal may only specify known properties, and '\"trash.isBackk\"' does not exist in type 'Translation<{ readonly \"trash.isBack\": \"“{family}” is back.\"; readonly \"trash.alreadyGone\": \"“{family}” is no longer in the trash.\"; readonly \"trash.restoreFailed\": \"Could not restore “{family}”: {why}\"; ... 36 more ...; readonly \"trash.outlivesTheWindow\": \"It outlives the window.\"; }>'.\nsrc/locales/es/trash.ts(8,3): error TS1117: An object literal cannot have multiple properties with the same name.",
+   "user": "«Lab Sans» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "variable renamed in the Spanish message",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'.",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "variable left out of the Spanish message",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.isBack\"'.",
+   "user": "La fuente está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "plural form `other` forgotten in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.usesLetters\"'.\nsrc/locales/es/trash.ts(10,3): error TS2741: Property 'other' is missing in type '{ readonly one: \"Una pieza de otro proyecto usa sus letras y se quedará sin ellas\"; }' but required in type 'Plural'.\nsrc/runtime.ts(13,13): error TS2322: Type 'Promise<typeof import(\"typed-catalog/src/locales/locale-es\")>' is not assignable to type 'Promise<{ messages: Readonly<Record<string, Message>>; }>'.\n  Type 'typeof import(\"typed-catalog/src/locales/locale-es\")' is not assignable to type '{ messages: Readonly<Record<string, Message>>; }'.\n    Types of property 'messages' are incompatible.\n      Type '{ \"common.close\": \"Cerrar\"; \"common.open\": \"Abrir\"; \"common.undo\": \"Deshacer\"; \"common.chosen\": \"Elegida: {name}\"; \"common.foundryStagesDesign\": \"«{name}» ya está en el juego de caracteres.\"; ... 1594 more ...",
+   "user": "throws TypeError: undefined is not an object (evaluating 's.split')"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "plural form `many` (exact millions) absent in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "user": "1.000.000 piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "select case forgotten in Spanish",
+   "applied": true,
+   "tsc": "src/check.ts(5,14): error TS2322: Type 'true' is not assignable to type '\"trash.erased\"'.\nsrc/locales/es/trash.ts(11,33): error TS2741: Property '\"piece\"' is missing in type '{ readonly font: \"La fuente se ha borrado y no se puede recuperar\"; readonly project: \"El proyecto se ha borrado y no se puede recuperar\"; }' but required in type '{ readonly font: string; readonly piece: string; readonly project: string; }'.",
+   "user": "throws TypeError: undefined is not an object (evaluating 's.split')"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2561: Object literal may only specify known properties, but 'famly' does not exist in type 'Named<\"family\">'. Did you mean to write 'family'?",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: extra variable",
+   "applied": true,
+   "tsc": "src/probe.ts(2,61): error TS2353: Object literal may only specify known properties, and 'extra' does not exist in type 'Named<\"family\">'.",
+   "user": "«x» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: no variables given",
+   "applied": true,
+   "tsc": "src/probe.ts(2,28): error TS2554: Expected 2 arguments, but got 1.",
+   "user": "«{family}» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: number where text is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2322: Type 'number' is not assignable to type 'string'.",
+   "user": "«5» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: text where a number is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,71): error TS2322: Type 'string' is not assignable to type 'number'.",
+   "user": "Cobertura x: many/3"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: object where text is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2322: Type '{ a: number; }' is not assignable to type 'string'.",
+   "user": "«[object Object]» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: plural without count",
+   "applied": true,
+   "tsc": "src/probe.ts(2,51): error TS2741: Property 'count' is missing in type '{}' but required in type '{ count: number; }'.",
+   "user": "undefined piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "typed-catalog",
+   "case": "call: key that does not exist",
+   "applied": true,
+   "tsc": "src/probe.ts(2,30): error TS2345: Argument of type '\"trash.nope\"' is not assignable to parameter of type '\"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | \"common.addShiftToggles\" | \"common.adhesionText\" | \"common.afterTwoStays\" | \"common.agentRestoreLeaves\" | ... 1592 more ... | \"trash.windowsRefusesMove\"'.",
+   "user": "throws TypeError: m is not an Object. (evaluating '\"by\" in m')"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "key deleted in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(46,3): error TS2741: Property '\"trash.isBack\"' is missing in type '{ \"trash.alreadyGone\": (v: { family: string; }) => string; \"trash.restoreFailed\": (v: { family: string; why: string; }) => string; \"trash.moved\": (v: { family: string; }) => string; \"trash.usesLetters\": ...; ... 34 more ...; \"trash.outlivesTheWindow\": string; }' but required in type 'Translation<{ \"trash.isBack\": (v: { family: string; }) => string; \"trash.alreadyGone\": (v: { family: string; }) => string; \"trash.restoreFailed\": (v: { family: string; why: string; }) => string; \"trash.moved\": (v: ...) => string; ... 35 more ...; \"trash.outlivesTheWindow\": string; }>'.",
+   "user": "undefined"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "key in Spanish that English does not have",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(8,3): error TS2353: Object literal may only specify known properties, and '\"trash.isBackk\"' does not exist in type 'Translation<{ \"trash.isBack\": (v: { family: string; }) => string; \"trash.alreadyGone\": (v: { family: string; }) => string; \"trash.restoreFailed\": (v: { family: string; why: string; }) => string; \"trash.moved\": (v: ...) => string; ... 35 more ...; \"trash.outlivesTheWindow\": string; }>'.\nsrc/locales/es/trash.ts(8,21): error TS7006: Parameter 'v' implicitly has an 'any' type.\nsrc/locales/es/trash.ts(9,3): error TS1117: An object literal cannot have multiple properties with the same name.\nsrc/locales/es/trash.ts(9,21): error TS7006: Parameter 'v' implicitly has an 'any' type.",
+   "user": "«Lab Sans» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "variable renamed in the Spanish message",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(7,32): error TS2339: Property 'familia' does not exist on type '{ family: string; }'.",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "variable left out of the Spanish message",
+   "applied": true,
+   "tsc": "passes",
+   "user": "La fuente está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "plural form `other` forgotten in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(11,47): error TS2741: Property 'other' is missing in type '{ one: string; }' but required in type 'Forms'.",
+   "user": "undefined"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "plural form `many` (exact millions) absent in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "user": "1.000.000 piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "select case forgotten in Spanish",
+   "applied": true,
+   "tsc": "src/locales/es/trash.ts(12,39): error TS2741: Property 'piece' is missing in type '{ font: string; project: string; }' but required in type 'Record<\"font\" | \"piece\" | \"project\", string>'.",
+   "user": "undefined"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2561: Object literal may only specify known properties, but 'famly' does not exist in type '{ family: string; }'. Did you mean to write 'family'?",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: extra variable",
+   "applied": true,
+   "tsc": "src/probe.ts(2,61): error TS2353: Object literal may only specify known properties, and 'extra' does not exist in type '{ family: string; }'.",
+   "user": "«x» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: no variables given",
+   "applied": true,
+   "tsc": "src/probe.ts(2,28): error TS2554: Expected 2 arguments, but got 1.",
+   "user": "throws TypeError: undefined is not an object (evaluating 'v.family')"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: number where text is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2322: Type 'number' is not assignable to type 'string'.",
+   "user": "«5» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: text where a number is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,71): error TS2322: Type 'string' is not assignable to type 'number'.",
+   "user": "Cobertura x: NaN/3"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: object where text is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2322: Type '{ a: number; }' is not assignable to type 'string'.",
+   "user": "«[object Object]» está de vuelta."
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: plural without count",
+   "applied": true,
+   "tsc": "src/probe.ts(2,51): error TS2741: Property 'count' is missing in type '{}' but required in type '{ count: number; }'.",
+   "user": "NaN piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "typed-catalog-fn",
+   "case": "call: key that does not exist",
+   "applied": true,
+   "tsc": "src/probe.ts(2,30): error TS2345: Argument of type '\"trash.nope\"' is not assignable to parameter of type '\"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | \"common.addShiftToggles\" | \"common.adhesionText\" | \"common.afterTwoStays\" | \"common.agentRestoreLeaves\" | ... 1592 more ... | \"trash.windowsRefusesMove\"'.",
+   "user": "undefined"
+  },
+  {
+   "prototype": "i18next",
+   "case": "key deleted in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "fails: status (1): - es: [■■■■■■■■■■■■■■■■■■■■] 100% (1777/1778 keys)  — 1 identical to en, 1 absent / Error: Incomplete translations detected.\nlint (0): ✔ No issues found.",
+   "user": "trash.isBack"
+  },
+  {
+   "prototype": "i18next",
+   "case": "key in Spanish that English does not have",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "passes: status (0): \nlint (0): ✔ No issues found.",
+   "user": "«Lab Sans» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "variable renamed in the Spanish message",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "passes: status (0): \nlint (0): .cli/es/translation.json /   406: Warning: Placeholder mismatch: \"trash.isBack: missing {{family}}, unexpected {{familia}} (compared with \"en\")\" / ⚠ Linter found 1 potential issues.",
+   "user": "«{{familia}}» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "variable left out of the Spanish message",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "passes: status (0): \nlint (0): .cli/es/translation.json /   406: Warning: Placeholder mismatch: \"trash.isBack: missing {{family}} (compared with \"en\")\" / ⚠ Linter found 1 potential issues.",
+   "user": "La fuente está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "plural form `other` forgotten in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "fails: status (1): - es: [■■■■■■■■■■■■■■■■■■■■] 100% (1777/1778 keys)  — 1 identical to en, 1 absent / Error: Incomplete translations detected.\nlint (0): .cli/es/translation.json /   410: Warning: Placeholder mismatch: \"trash.usesLetters_one: missing {{count}} (compared with \"en\")\" / ⚠ Linter found 1 potential issues.",
+   "user": "trash.usesLetters"
+  },
+  {
+   "prototype": "i18next",
+   "case": "plural form `many` (exact millions) absent in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "passes: status (0): \nlint (0): ✔ No issues found.",
+   "user": "1.000.000 piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "i18next",
+   "case": "select case forgotten in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "fails: status (1): - es: [■■■■■■■■■■■■■■■■■■■■] 100% (1777/1778 keys)  — 1 identical to en, 1 absent / Error: Incomplete translations detected.\nlint (0): ✔ No issues found.",
+   "user": "trash.erased"
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"trash.isBack\", { famly: \"x\"; }]' is not assignable to parameter of type '[key: (\"trash.isBack\" | \"trash.isBack\"[]) & { 'pass these arguments as t() options': { family: string | number; }; }] | [key: string | string[], defaultValue: string] | [key: string | string[], options: { readonly famly: \"x\"; } & $Dictionary & ...] | ... | ...'.\n  Type '[\"trash.isBack\", { famly: \"x\"; }]' is not assignable to type '[key: string | string[], defaultValue: string] | [key: string | string[], options: { readonly famly: \"x\"; } & $Dictionary & { defaultValue: string; }] | [key: \"trash.isBack\" | \"trash.isBack\"[], options: Omit<...> & ... & ...]'.\n    Type '[\"trash.isBack\", { famly: \"x\"; }]' is not assignable to type '[key: \"trash.isBack\" | \"trash.isBack\"[], options: Omit<{ readonly famly: \"x\"; }, \"context\"> & { family: string | number; } & { context?: unk",
+   "ownCheck": "fails: status (0): \nlint (1): src/probe.ts /   3: Error: Interpolation issue: \"Interpolation parameter \"family\" was not provided\" /   3: Error: Interpolation issue: \"Parameter \"famly\" is not used in translation string\" / ✖ Linter found 2 potential issues.",
+   "user": "«{{family}}» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: extra variable",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "fails: status (0): \nlint (1): src/probe.ts /   3: Error: Interpolation issue: \"Parameter \"extra\" is not used in translation string\" / ✖ Linter found 1 potential issues.",
+   "user": "«x» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: no variables given",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"trash.isBack\"]' is not assignable to parameter of type '[key: (\"trash.isBack\" | \"trash.isBack\"[]) & { 'pass these arguments as t() options': { family: string | number; }; }] | [key: string | string[], defaultValue: never] | [key: string | string[], options: TOptionsBase & $Dictionary & ...] | ... | ...'.\n  Type '[\"trash.isBack\"]' is not assignable to type '[key: (\"trash.isBack\" | \"trash.isBack\"[]) & { 'pass these arguments as t() options': { family: string | number; }; }]'.\n    Type '\"trash.isBack\"' is not assignable to type '(\"trash.isBack\" | \"trash.isBack\"[]) & { 'pass these arguments as t() options': { family: string | number; }; }'.",
+   "ownCheck": "fails: status (0): \nlint (1): src/probe.ts /   3: Error: Interpolation issue: \"Interpolation parameter \"family\" was not provided\" / ✖ Linter found 1 potential issues.",
+   "user": "«{{family}}» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: number where text is expected",
+   "applied": true,
+   "tsc": "passes",
+   "ownCheck": "passes: status (0): \nlint (0): ✔ No issues found.",
+   "user": "«5» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: text where a number is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"engine.coverageTarget\", { charset: \"x\"; have: \"many\"; want: 3; }]' is not assignable to parameter of type '[key: (\"engine.coverageTarget\" | \"engine.coverageTarget\"[]) & { 'pass these arguments as t() options': { charset: string | number; } & { have: number; } & { want: number; }; }] | [key: string | ..., defaultValue: string] | ... | ... | ...'.\n  Type '[\"engine.coverageTarget\", { charset: \"x\"; have: \"many\"; want: 3; }]' is not assignable to type '[key: string | string[], defaultValue: string] | [key: string | string[], options: { readonly charset: \"x\"; readonly have: \"many\"; readonly want: 3; } & $Dictionary & { defaultValue: string; }] | [key: \"engine.coverageTarget\" | ..., options: never]'.\n    Type '[\"engine.coverageTarget\", { charset: \"x\"; have: \"many\"; want: 3; }]' is not assignable to type '[key: \"engine.coverageTarget\" | \"engi",
+   "ownCheck": "passes: status (0): \nlint (0): ✔ No issues found.",
+   "user": "Cobertura x: NaN/3"
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: object where text is expected",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"trash.isBack\", { family: { a: 1; }; }]' is not assignable to parameter of type '[key: (\"trash.isBack\" | \"trash.isBack\"[]) & { 'pass these arguments as t() options': { family: string | number; }; }] | [key: string | string[], defaultValue: string] | [key: string | string[], options: { readonly family: ...; } & $Dictionary & ...] | ... | ...'.\n  Type '[\"trash.isBack\", { family: { a: 1; }; }]' is not assignable to type '[key: string | string[], defaultValue: string] | [key: string | string[], options: { readonly family: { readonly a: 1; }; } & $Dictionary & { defaultValue: string; }] | [key: \"trash.isBack\" | \"trash.isBack\"[], options: Omit<...> & ... 1 more ... & ...]'.\n    Type '[\"trash.isBack\", { family: { a: 1; }; }]' is not assignable to type '[key: \"trash.isBack\" | \"trash.isBack\"[], options: Omit<{ readonly family: { readonly a: 1; ",
+   "ownCheck": "passes: status (0): \nlint (0): ✔ No issues found.",
+   "user": "«[object Object]» está de vuelta."
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: plural without count",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"trash.usesLetters\", {}]' is not assignable to parameter of type '[key: (\"trash.usesLetters\" | \"trash.usesLetters\"[]) & { 'pass these arguments as t() options': { count: number; }; }] | [key: string | string[], defaultValue: string] | [key: string | string[], options: $Dictionary & ...] | ... | ...'.\n  Type '[\"trash.usesLetters\", {}]' is not assignable to type '[key: string | string[], defaultValue: string] | [key: string | string[], options: $Dictionary & { defaultValue: string; }] | [key: \"trash.usesLetters\" | \"trash.usesLetters\"[], options: Omit<{}, \"context\"> & ... & ...]'.\n    Type '[\"trash.usesLetters\", {}]' is not assignable to type '[key: \"trash.usesLetters\" | \"trash.usesLetters\"[], options: Omit<{}, \"context\"> & { count: number; } & { context?: unknown; }]'.\n      Type at position 1 in source is not compatible with type at pos",
+   "ownCheck": "fails: status (1): - es: [■■■■■■■■■■■■■■■■■■■■] 100% (1778/1779 keys)  — 1 identical to en, 1 absent / ⚠ Primary language \"en\" is missing 1 key(s) that are used in code. / Error: Incomplete translations detected.\nlint (0): ✔ No issues found.",
+   "user": "trash.usesLetters"
+  },
+  {
+   "prototype": "i18next",
+   "case": "call: key that does not exist",
+   "applied": true,
+   "tsc": "src/probe.ts(3,30): error TS2345: Argument of type '[\"trash.nope\"]' is not assignable to parameter of type '[key: \"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | \"common.addShiftToggles\" | \"common.adhesionText\" | \"common.afterTwoStays\" | \"common.agentRestoreLeaves\" | ... 1786 more ... | TemplateStringsArray] | ... | ... | ... | ...'.\n  Type '[\"trash.nope\"]' is not assignable to type '[key: \"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | \"common.addShiftToggles\" | \"common.adhesionText\" | \"common.afterTwoStays\" | \"common.agentRestoreLeaves\" | ... 1786 more ... | TemplateStringsArray]'.\n    Type '\"trash.nope\"' is not assignable to type '\"common.accentBand\" | \"common.accents\" | \"common.addLinesThe\" | \"common.addShiftToggles\" | \"common.adhesionText\" | \"common.afterTwoStays\" | \"common.agentRestoreLeaves\" | ... 1786 more ... | TemplateStringsArray'.",
+   "ownCheck": "fails: status (1): - es: [■■■■■■■■■■■■■■■■■■■■] 100% (1778/1779 keys)  — 1 identical to en, 1 absent / ⚠ Primary language \"en\" is missing 1 key(s) that are used in code. / Error: Incomplete translations detected.\nlint (0): ✔ No issues found.",
+   "user": "trash.nope"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "key deleted in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\nmissing-translation (1)\n  trash_isBack  es  no translation\n\n1 finding",
+   "user": "“Lab Sans” is back."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "key in Spanish that English does not have",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1601 messages · locales en, es · 3 source files in src\n\nmissing-translation (1)\n  trash_isBackk  en  no translation\n\nunused-message (1)",
+   "user": "«Lab Sans» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "variable renamed in the Spanish message",
+   "applied": true,
+   "tsc": "src/calls.ts(12,26): error TS2741: Property 'familia' is missing in type '{ family: string; }' but required in type 'Trash_Isback1Inputs'.",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\nmissing-variable (1)\n  trash_isBack  es  missing {family}\n\nunknown-variable (1)",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "variable left out of the Spanish message",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\nmissing-variable (1)\n  trash_isBack  es  missing {family}\n\n1 finding",
+   "user": "La fuente está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "plural form `other` forgotten in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\nmissing-variant (1)\n  trash_usesLetters  es  no form for countPlural=*\n\n1 finding",
+   "user": "Una pieza de otro proyecto usa sus letras y se quedará sin ellas"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "plural form `many` (exact millions) absent in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\n✔ No findings.",
+   "user": "trash_usesLetters"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "select case forgotten in Spanish",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "fails: Checked project.inlang · 1600 messages · locales en, es · 3 source files in src\n\nmissing-variant (1)\n  trash_erased  es  no form for kind=piece\n\n1 finding",
+   "user": "El proyecto se ha borrado y no se puede recuperar"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: wrong variable name",
+   "applied": true,
+   "tsc": "src/probe.ts(2,45): error TS2561: Object literal may only specify known properties, but 'famly' does not exist in type 'Trash_Isback1Inputs'. Did you mean to write 'family'?",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: extra variable",
+   "applied": true,
+   "tsc": "src/probe.ts(2,58): error TS2353: Object literal may only specify known properties, and 'extra' does not exist in type 'Trash_Isback1Inputs'.",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "«x» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: no variables given",
+   "applied": true,
+   "tsc": "src/probe.ts(2,30): error TS2554: Expected 1-2 arguments, but got 0.",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "«undefined» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: number where text is expected",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "«5» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: text where a number is expected",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "Cobertura x: NaN/3"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: object where text is expected",
+   "applied": true,
+   "tsc": "passes",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "«[object Object]» está de vuelta."
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: plural without count",
+   "applied": true,
+   "tsc": "src/probe.ts(2,48): error TS2741: Property 'count' is missing in type '{}' but required in type 'Trash_Usesletters1Inputs'.",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "NaN piezas de otros proyectos usan sus letras y se quedarán sin ellas"
+  },
+  {
+   "prototype": "paraglide",
+   "case": "call: key that does not exist",
+   "applied": true,
+   "tsc": "src/probe.ts(2,30): error TS2551: Property 'trash_nope' does not exist on type 'typeof import(\"paraglide/src/paraglide/messages/_index\")'. Did you mean 'trash_none'?",
+   "compile": "passes",
+   "ownCheck": "passes: Checked project.inlang · 1600 messages · locales en, es · 4 source files in src\n\n✔ No findings.",
+   "user": "throws TypeError: m is not a function. (In 'm(void 0, { locale: \"es\" })', 'm' is undefined)"
+  }
+ ],
+ "weightOfIds": {
+  "as it is": {
+   "raw": 398708,
+   "gzip": 125943
+  },
+  "short ids": {
+   "raw": 335358,
+   "gzip": 107706
+  }
+ },
+ "againstHardcodedControl": {
+  "machineLoadAverage": "11 to 26",
+  "note": "control = prototypes/hardcoded, Spanish inline. titleLessControl, fcpLessControl and lessControl: difference of medians, with a 95 % bootstrap interval, ms",
+  "headlessChromium": "161.0.8219.4",
+  "runs": 25,
+  "titlesSeen": [
+   "es: Elegida: Lab Sans",
+   "en: Chosen: Lab Sans"
+  ],
+  "bytes": {
+   "control | es": {
+    "entry": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "firstVisitJs": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "firstVisitTransferBrotli": 80818,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": true,
+    "englishInEntry": false
+   },
+   "control again | es": {
+    "entry": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "firstVisitJs": {
+     "raw": 311599,
+     "gzip": 93781,
+     "brotli": 80341
+    },
+    "firstVisitTransferBrotli": 80818,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": true,
+    "englishInEntry": false
+   },
+   "inline English | en": {
+    "entry": {
+     "raw": 306592,
+     "gzip": 96915,
+     "brotli": 83952
+    },
+    "firstVisitJs": {
+     "raw": 306592,
+     "gzip": 96915,
+     "brotli": 83952
+    },
+    "firstVisitTransferBrotli": 84430,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": true
+   },
+   "typed: chunk, modulepreload | en": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73424
+    },
+    "firstVisitJs": {
+     "raw": 398708,
+     "gzip": 125930,
+     "brotli": 108932
+    },
+    "firstVisitTransferBrotli": 109433,
+    "files": [
+     "index.js",
+     "locale-en.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: chunk, modulepreload | es": {
+    "entry": {
+     "raw": 285799,
+     "gzip": 84757,
+     "brotli": 73424
+    },
+    "firstVisitJs": {
+     "raw": 407341,
+     "gzip": 124529,
+     "brotli": 106421
+    },
+    "firstVisitTransferBrotli": 106922,
+    "files": [
+     "index.js",
+     "locale-es.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: chunk, early import | en": {
+    "entry": {
+     "raw": 285825,
+     "gzip": 84774,
+     "brotli": 73465
+    },
+    "firstVisitJs": {
+     "raw": 398734,
+     "gzip": 125947,
+     "brotli": 108973
+    },
+    "firstVisitTransferBrotli": 109498,
+    "files": [
+     "index.js",
+     "locale-en.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: chunk, early import | es": {
+    "entry": {
+     "raw": 285825,
+     "gzip": 84774,
+     "brotli": 73465
+    },
+    "firstVisitJs": {
+     "raw": 407367,
+     "gzip": 124546,
+     "brotli": 106462
+    },
+    "firstVisitTransferBrotli": 106987,
+    "files": [
+     "index.js",
+     "locale-es.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: early import, no NumberFormat | en": {
+    "entry": {
+     "raw": 285816,
+     "gzip": 84774,
+     "brotli": 73500
+    },
+    "firstVisitJs": {
+     "raw": 398725,
+     "gzip": 125947,
+     "brotli": 109008
+    },
+    "firstVisitTransferBrotli": 109533,
+    "files": [
+     "index.js",
+     "locale-en.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: early import, no NumberFormat | es": {
+    "entry": {
+     "raw": 285816,
+     "gzip": 84774,
+     "brotli": 73500
+    },
+    "firstVisitJs": {
+     "raw": 407358,
+     "gzip": 124546,
+     "brotli": 106497
+    },
+    "firstVisitTransferBrotli": 107022,
+    "files": [
+     "index.js",
+     "locale-es.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed: English in the entry | en": {
+    "entry": {
+     "raw": 398678,
+     "gzip": 125807,
+     "brotli": 103221
+    },
+    "firstVisitJs": {
+     "raw": 398678,
+     "gzip": 125807,
+     "brotli": 103221
+    },
+    "firstVisitTransferBrotli": 103707,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": true
+   },
+   "typed: English in the entry | es": {
+    "entry": {
+     "raw": 398678,
+     "gzip": 125807,
+     "brotli": 103221
+    },
+    "firstVisitJs": {
+     "raw": 520220,
+     "gzip": 165579,
+     "brotli": 136218
+    },
+    "firstVisitTransferBrotli": 136704,
+    "files": [
+     "index.js",
+     "locale-es.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": true
+   },
+   "typed-fn: chunk, modulepreload | en": {
+    "entry": {
+     "raw": 285644,
+     "gzip": 84717,
+     "brotli": 73330
+    },
+    "firstVisitJs": {
+     "raw": 403425,
+     "gzip": 126683,
+     "brotli": 109471
+    },
+    "firstVisitTransferBrotli": 109991,
+    "files": [
+     "index.js",
+     "locale-en.js",
+     "format.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "typed-fn: chunk, modulepreload | es": {
+    "entry": {
+     "raw": 285644,
+     "gzip": 84717,
+     "brotli": 73330
+    },
+    "firstVisitJs": {
+     "raw": 412586,
+     "gzip": 125283,
+     "brotli": 107002
+    },
+    "firstVisitTransferBrotli": 107522,
+    "files": [
+     "index.js",
+     "locale-es.js",
+     "format.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "i18next: chunk, modulepreload | en": {
+    "entry": {
+     "raw": 341701,
+     "gzip": 103202,
+     "brotli": 89567
+    },
+    "firstVisitJs": {
+     "raw": 443173,
+     "gzip": 142689,
+     "brotli": 123392
+    },
+    "firstVisitTransferBrotli": 123892,
+    "files": [
+     "index.js",
+     "locale-en.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "i18next: chunk, modulepreload | es": {
+    "entry": {
+     "raw": 341701,
+     "gzip": 103202,
+     "brotli": 89567
+    },
+    "firstVisitJs": {
+     "raw": 454010,
+     "gzip": 141878,
+     "brotli": 121456
+    },
+    "firstVisitTransferBrotli": 121956,
+    "files": [
+     "index.js",
+     "locale-es.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": false
+   },
+   "paraglide | en": {
+    "entry": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "firstVisitJs": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "firstVisitTransferBrotli": 116376,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": true,
+    "englishInEntry": true
+   },
+   "paraglide | es": {
+    "entry": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "firstVisitJs": {
+     "raw": 493912,
+     "gzip": 140822,
+     "brotli": 115900
+    },
+    "firstVisitTransferBrotli": 116376,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": true,
+    "englishInEntry": true
+   },
+   "paraglide per-locale | en": {
+    "entry": {
+     "raw": 364301,
+     "gzip": 109136,
+     "brotli": 93802
+    },
+    "firstVisitJs": {
+     "raw": 364301,
+     "gzip": 109136,
+     "brotli": 93802
+    },
+    "firstVisitTransferBrotli": 94268,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": false,
+    "englishInEntry": true
+   },
+   "paraglide per-locale | es": {
+    "entry": {
+     "raw": 373198,
+     "gzip": 106256,
+     "brotli": 90309
+    },
+    "firstVisitJs": {
+     "raw": 373198,
+     "gzip": 106256,
+     "brotli": 90309
+    },
+    "firstVisitTransferBrotli": 90772,
+    "files": [
+     "index.js"
+    ],
+    "spanishInEntry": true,
+    "englishInEntry": false
+   }
+  },
+  "start": {
+   "control | es | loopback, 4x": {
+    "title": {
+     "median": 44.1,
+     "p10": 40.1,
+     "p90": 50.5,
+     "min": 38.7,
+     "max": 72.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0,
+     "low": -3.4,
+     "high": 3.5
+    },
+    "fcp": {
+     "median": 120,
+     "p10": 104,
+     "p90": 132,
+     "min": 96,
+     "max": 144,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -8,
+     "high": 8
+    }
+   },
+   "paraglide | en | loopback, 1x": {
+    "title": {
+     "median": 28.7,
+     "p10": 26.2,
+     "p90": 37,
+     "min": 25.1,
+     "max": 46.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 11.3,
+     "low": 9.5,
+     "high": 14.1
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 64,
+     "min": 44,
+     "max": 80,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 4,
+     "high": 12
+    }
+   },
+   "typed: chunk, early import | en | loopback, 4x": {
+    "title": {
+     "median": 91.7,
+     "p10": 79.4,
+     "p90": 101,
+     "min": 72.4,
+     "max": 104.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 47.6,
+     "low": 43.1,
+     "high": 51.4
+    },
+    "fcp": {
+     "median": 156,
+     "p10": 144,
+     "p90": 168,
+     "min": 140,
+     "max": 180,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 32,
+     "high": 48
+    }
+   },
+   "paraglide per-locale | en | loopback, 1x": {
+    "title": {
+     "median": 26.9,
+     "p10": 24.4,
+     "p90": 31.1,
+     "min": 23.9,
+     "max": 52.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 9.5,
+     "low": 6.9,
+     "high": 11.3
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 60,
+     "min": 48,
+     "max": 76,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 8
+    }
+   },
+   "paraglide | en | 40 ms, 1x": {
+    "title": {
+     "median": 204.4,
+     "p10": 199.5,
+     "p90": 208.1,
+     "min": 198,
+     "max": 212.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 38.8,
+     "low": 36.1,
+     "high": 41
+    },
+    "fcp": {
+     "median": 228,
+     "p10": 224,
+     "p90": 236,
+     "min": 220,
+     "max": 240,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 32,
+     "low": 32,
+     "high": 40
+    }
+   },
+   "typed: early import, no NumberFormat | es | 40 ms, 1x": {
+    "title": {
+     "median": 189.2,
+     "p10": 187,
+     "p90": 190.9,
+     "min": 184.5,
+     "max": 192.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 23.6,
+     "low": 22,
+     "high": 25.4
+    },
+    "fcp": {
+     "median": 216,
+     "p10": 212,
+     "p90": 220,
+     "min": 208,
+     "max": 228,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 20,
+     "low": 20,
+     "high": 24
+    }
+   },
+   "typed-fn: chunk, modulepreload | es | loopback, 4x": {
+    "title": {
+     "median": 96.4,
+     "p10": 90.9,
+     "p90": 104.5,
+     "min": 90.4,
+     "max": 120.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 52.3,
+     "low": 47.9,
+     "high": 58.3
+    },
+    "fcp": {
+     "median": 160,
+     "p10": 148,
+     "p90": 176,
+     "min": 148,
+     "max": 192,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 40,
+     "low": 32,
+     "high": 52
+    }
+   },
+   "paraglide per-locale | es | loopback, 4x": {
+    "title": {
+     "median": 72.4,
+     "p10": 65.5,
+     "p90": 87.8,
+     "min": 63.3,
+     "max": 106.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 28.3,
+     "low": 23.4,
+     "high": 34
+    },
+    "fcp": {
+     "median": 152,
+     "p10": 136,
+     "p90": 176,
+     "min": 124,
+     "max": 204,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 32,
+     "low": 24,
+     "high": 48
+    }
+   },
+   "control again | es | loopback, 1x": {
+    "title": {
+     "median": 17.2,
+     "p10": 15.3,
+     "p90": 21.2,
+     "min": 14.4,
+     "max": 29.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": -0.2,
+     "low": -1.8,
+     "high": 1.2
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 36,
+     "p90": 52,
+     "min": 36,
+     "max": 84,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -8,
+     "high": 4
+    }
+   },
+   "typed-fn: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": {
+     "median": 265.6,
+     "p10": 256.9,
+     "p90": 272.5,
+     "min": 255.2,
+     "max": 278.1,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 76.2,
+     "low": 72.6,
+     "high": 80.3
+    },
+    "fcp": {
+     "median": 328,
+     "p10": 316,
+     "p90": 344,
+     "min": 312,
+     "max": 356,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 60,
+     "low": 56,
+     "high": 68
+    }
+   },
+   "i18next: chunk, modulepreload | en | loopback, 4x": {
+    "title": {
+     "median": 107.5,
+     "p10": 99.8,
+     "p90": 115.1,
+     "min": 96.9,
+     "max": 133.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 63.4,
+     "low": 57.8,
+     "high": 68.6
+    },
+    "fcp": {
+     "median": 168,
+     "p10": 156,
+     "p90": 180,
+     "min": 156,
+     "max": 208,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 48,
+     "low": 40,
+     "high": 56
+    }
+   },
+   "control again | es | 40 ms, 1x": {
+    "title": {
+     "median": 165.1,
+     "p10": 162.8,
+     "p90": 169.2,
+     "min": 160.7,
+     "max": 172.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": -0.5,
+     "low": -2.4,
+     "high": 1.7
+    },
+    "fcp": {
+     "median": 196,
+     "p10": 188,
+     "p90": 196,
+     "min": 184,
+     "max": 220,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "paraglide | es | 40 ms, 1x": {
+    "title": {
+     "median": 205.2,
+     "p10": 199.7,
+     "p90": 211.1,
+     "min": 198.8,
+     "max": 220.1,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 39.6,
+     "low": 35.9,
+     "high": 41.8
+    },
+    "fcp": {
+     "median": 232,
+     "p10": 224,
+     "p90": 236,
+     "min": 224,
+     "max": 260,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 32,
+     "high": 40
+    }
+   },
+   "typed: chunk, early import | en | loopback, 1x": {
+    "title": {
+     "median": 22.3,
+     "p10": 20.4,
+     "p90": 25.9,
+     "min": 19.4,
+     "max": 38.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 4.9,
+     "low": 3.3,
+     "high": 6
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 40,
+     "p90": 56,
+     "min": 40,
+     "max": 72,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "typed: chunk, modulepreload | en | loopback, 4x": {
+    "title": {
+     "median": 95.4,
+     "p10": 89.7,
+     "p90": 107.5,
+     "min": 85.7,
+     "max": 132.1,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 51.3,
+     "low": 47.1,
+     "high": 57.4
+    },
+    "fcp": {
+     "median": 156,
+     "p10": 148,
+     "p90": 180,
+     "min": 140,
+     "max": 204,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 32,
+     "high": 48
+    }
+   },
+   "paraglide | en | loopback, 4x": {
+    "title": {
+     "median": 74.9,
+     "p10": 70.5,
+     "p90": 83.5,
+     "min": 68.1,
+     "max": 96.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 30.8,
+     "low": 27.8,
+     "high": 33.5
+    },
+    "fcp": {
+     "median": 148,
+     "p10": 136,
+     "p90": 164,
+     "min": 124,
+     "max": 176,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 28,
+     "low": 24,
+     "high": 36
+    }
+   },
+   "control | es | 40 ms, 4x": {
+    "title": {
+     "median": 189.4,
+     "p10": 183,
+     "p90": 192.5,
+     "min": 182.2,
+     "max": 196.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0,
+     "low": -1.8,
+     "high": 2.1
+    },
+    "fcp": {
+     "median": 268,
+     "p10": 256,
+     "p90": 276,
+     "min": 252,
+     "max": 288,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "typed: early import, no NumberFormat | en | loopback, 1x": {
+    "title": {
+     "median": 17.3,
+     "p10": 15.8,
+     "p90": 25.1,
+     "min": 15.6,
+     "max": 69.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": -0.1,
+     "low": -1.7,
+     "high": 1.8
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 40,
+     "p90": 56,
+     "min": 36,
+     "max": 104,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "typed: chunk, early import | es | 40 ms, 4x": {
+    "title": {
+     "median": 235.1,
+     "p10": 227.8,
+     "p90": 240.4,
+     "min": 226.7,
+     "max": 265.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 45.7,
+     "low": 42.6,
+     "high": 48.5
+    },
+    "fcp": {
+     "median": 316,
+     "p10": 300,
+     "p90": 332,
+     "min": 300,
+     "max": 356,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 48,
+     "low": 40,
+     "high": 52
+    }
+   },
+   "paraglide per-locale | es | 40 ms, 4x": {
+    "title": {
+     "median": 223.4,
+     "p10": 218.7,
+     "p90": 233,
+     "min": 213.4,
+     "max": 242.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 34,
+     "low": 32,
+     "high": 37.5
+    },
+    "fcp": {
+     "median": 304,
+     "p10": 292,
+     "p90": 316,
+     "min": 284,
+     "max": 340,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 28,
+     "high": 40
+    }
+   },
+   "typed: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": {
+     "median": 259.1,
+     "p10": 251.7,
+     "p90": 269.7,
+     "min": 250.5,
+     "max": 272.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 69.7,
+     "low": 66.7,
+     "high": 74.2
+    },
+    "fcp": {
+     "median": 324,
+     "p10": 312,
+     "p90": 340,
+     "min": 308,
+     "max": 364,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 56,
+     "low": 48,
+     "high": 68
+    }
+   },
+   "i18next: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": {
+     "median": 212.6,
+     "p10": 208.4,
+     "p90": 215.1,
+     "min": 207.9,
+     "max": 217.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 47,
+     "low": 44.2,
+     "high": 48.7
+    },
+    "fcp": {
+     "median": 236,
+     "p10": 232,
+     "p90": 240,
+     "min": 232,
+     "max": 244,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 40,
+     "low": 40,
+     "high": 44
+    }
+   },
+   "i18next: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": {
+     "median": 285.7,
+     "p10": 274.4,
+     "p90": 293.8,
+     "min": 274.1,
+     "max": 300.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 96.3,
+     "low": 91,
+     "high": 100.4
+    },
+    "fcp": {
+     "median": 352,
+     "p10": 332,
+     "p90": 364,
+     "min": 332,
+     "max": 384,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 84,
+     "low": 76,
+     "high": 88
+    }
+   },
+   "typed: chunk, modulepreload | es | loopback, 4x": {
+    "title": {
+     "median": 96.3,
+     "p10": 91.7,
+     "p90": 105.7,
+     "min": 90,
+     "max": 111.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 52.2,
+     "low": 47.7,
+     "high": 57.4
+    },
+    "fcp": {
+     "median": 160,
+     "p10": 152,
+     "p90": 180,
+     "min": 144,
+     "max": 208,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 40,
+     "low": 32,
+     "high": 52
+    }
+   },
+   "control | es | loopback, 1x": {
+    "title": {
+     "median": 17.4,
+     "p10": 15.8,
+     "p90": 20.2,
+     "min": 14.9,
+     "max": 24.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0,
+     "low": -1.6,
+     "high": 1.6
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 40,
+     "p90": 52,
+     "min": 36,
+     "max": 56,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "i18next: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": {
+     "median": 289.6,
+     "p10": 276.8,
+     "p90": 294.4,
+     "min": 271,
+     "max": 301.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 100.2,
+     "low": 97.3,
+     "high": 103.2
+    },
+    "fcp": {
+     "median": 352,
+     "p10": 336,
+     "p90": 368,
+     "min": 332,
+     "max": 376,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 84,
+     "low": 80,
+     "high": 88
+    }
+   },
+   "paraglide | es | loopback, 4x": {
+    "title": {
+     "median": 74.2,
+     "p10": 69.5,
+     "p90": 80.4,
+     "min": 67.8,
+     "max": 89.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 30.1,
+     "low": 26.7,
+     "high": 34.1
+    },
+    "fcp": {
+     "median": 156,
+     "p10": 140,
+     "p90": 172,
+     "min": 136,
+     "max": 188,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 28,
+     "high": 44
+    }
+   },
+   "typed: early import, no NumberFormat | en | loopback, 4x": {
+    "title": {
+     "median": 71.7,
+     "p10": 65.6,
+     "p90": 76.1,
+     "min": 53.2,
+     "max": 107.1,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 27.6,
+     "low": 24.4,
+     "high": 30.1
+    },
+    "fcp": {
+     "median": 132,
+     "p10": 124,
+     "p90": 152,
+     "min": 120,
+     "max": 172,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 12,
+     "low": 8,
+     "high": 20
+    }
+   },
+   "typed: chunk, early import | es | 40 ms, 1x": {
+    "title": {
+     "median": 194.4,
+     "p10": 189.9,
+     "p90": 196.9,
+     "min": 189.2,
+     "max": 216.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 28.8,
+     "low": 26.7,
+     "high": 30.8
+    },
+    "fcp": {
+     "median": 220,
+     "p10": 216,
+     "p90": 228,
+     "min": 212,
+     "max": 248,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 20,
+     "high": 28
+    }
+   },
+   "typed-fn: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": {
+     "median": 203.1,
+     "p10": 200.5,
+     "p90": 206.6,
+     "min": 199.5,
+     "max": 208.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 37.5,
+     "low": 35.7,
+     "high": 40.3
+    },
+    "fcp": {
+     "median": 228,
+     "p10": 220,
+     "p90": 232,
+     "min": 220,
+     "max": 240,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 32,
+     "low": 32,
+     "high": 40
+    }
+   },
+   "typed-fn: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": {
+     "median": 267.6,
+     "p10": 259.2,
+     "p90": 274.7,
+     "min": 257.5,
+     "max": 278.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 78.2,
+     "low": 75.1,
+     "high": 83
+    },
+    "fcp": {
+     "median": 328,
+     "p10": 316,
+     "p90": 340,
+     "min": 312,
+     "max": 348,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 60,
+     "low": 52,
+     "high": 64
+    }
+   },
+   "inline English | en | 40 ms, 4x": {
+    "title": {
+     "median": 192,
+     "p10": 185.7,
+     "p90": 199,
+     "min": 182.4,
+     "max": 207,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 2.6,
+     "low": 0.4,
+     "high": 4.4
+    },
+    "fcp": {
+     "median": 268,
+     "p10": 260,
+     "p90": 288,
+     "min": 252,
+     "max": 300,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -8,
+     "high": 4
+    }
+   },
+   "paraglide per-locale | en | 40 ms, 4x": {
+    "title": {
+     "median": 227.1,
+     "p10": 222.1,
+     "p90": 234.9,
+     "min": 220.5,
+     "max": 247.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 37.7,
+     "low": 34.3,
+     "high": 39.8
+    },
+    "fcp": {
+     "median": 304,
+     "p10": 296,
+     "p90": 316,
+     "min": 292,
+     "max": 336,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 32,
+     "high": 40
+    }
+   },
+   "typed-fn: chunk, modulepreload | en | loopback, 1x": {
+    "title": {
+     "median": 29.6,
+     "p10": 27,
+     "p90": 35.7,
+     "min": 25.9,
+     "max": 42.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 12.2,
+     "low": 10,
+     "high": 13.9
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 64,
+     "min": 44,
+     "max": 76,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 12
+    }
+   },
+   "typed: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": {
+     "median": 200.2,
+     "p10": 197.6,
+     "p90": 204.7,
+     "min": 195.7,
+     "max": 210.1,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 34.6,
+     "low": 33.2,
+     "high": 36.9
+    },
+    "fcp": {
+     "median": 224,
+     "p10": 220,
+     "p90": 228,
+     "min": 220,
+     "max": 232,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 28,
+     "low": 24,
+     "high": 36
+    }
+   },
+   "paraglide per-locale | es | 40 ms, 1x": {
+    "title": {
+     "median": 181.8,
+     "p10": 177.3,
+     "p90": 186.5,
+     "min": 176.3,
+     "max": 192.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 16.2,
+     "low": 13.8,
+     "high": 19.4
+    },
+    "fcp": {
+     "median": 208,
+     "p10": 204,
+     "p90": 212,
+     "min": 200,
+     "max": 220,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 12,
+     "low": 8,
+     "high": 16
+    }
+   },
+   "control | es | 40 ms, 1x": {
+    "title": {
+     "median": 165.6,
+     "p10": 162.8,
+     "p90": 167.8,
+     "min": 161.5,
+     "max": 171.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0,
+     "low": -2.3,
+     "high": 2.3
+    },
+    "fcp": {
+     "median": 196,
+     "p10": 188,
+     "p90": 200,
+     "min": 188,
+     "max": 204,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "typed: English in the entry | en | 40 ms, 1x": {
+    "title": {
+     "median": 191.5,
+     "p10": 189.8,
+     "p90": 195.2,
+     "min": 187.5,
+     "max": 198.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 25.9,
+     "low": 24.2,
+     "high": 27.9
+    },
+    "fcp": {
+     "median": 216,
+     "p10": 212,
+     "p90": 228,
+     "min": 208,
+     "max": 228,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 20,
+     "low": 20,
+     "high": 28
+    }
+   },
+   "paraglide | es | loopback, 1x": {
+    "title": {
+     "median": 30.3,
+     "p10": 26,
+     "p90": 38.4,
+     "min": 25.3,
+     "max": 52.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 12.9,
+     "low": 10.6,
+     "high": 16.6
+    },
+    "fcp": {
+     "median": 56,
+     "p10": 48,
+     "p90": 64,
+     "min": 48,
+     "max": 84,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 8,
+     "low": 4,
+     "high": 16
+    }
+   },
+   "typed: early import, no NumberFormat | es | loopback, 4x": {
+    "title": {
+     "median": 72,
+     "p10": 64.4,
+     "p90": 80.2,
+     "min": 57.3,
+     "max": 93.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 27.9,
+     "low": 24.2,
+     "high": 31.8
+    },
+    "fcp": {
+     "median": 140,
+     "p10": 128,
+     "p90": 152,
+     "min": 128,
+     "max": 180,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 20,
+     "low": 12,
+     "high": 24
+    }
+   },
+   "control again | es | 40 ms, 4x": {
+    "title": {
+     "median": 189.3,
+     "p10": 185.5,
+     "p90": 196.1,
+     "min": 180,
+     "max": 197,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": -0.1,
+     "low": -1.9,
+     "high": 2.8
+    },
+    "fcp": {
+     "median": 268,
+     "p10": 256,
+     "p90": 284,
+     "min": 252,
+     "max": 312,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "typed: chunk, modulepreload | en | loopback, 1x": {
+    "title": {
+     "median": 28.4,
+     "p10": 26.7,
+     "p90": 32.4,
+     "min": 26,
+     "max": 37.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 11,
+     "low": 9.6,
+     "high": 12.3
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 64,
+     "min": 44,
+     "max": 72,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 12
+    }
+   },
+   "paraglide per-locale | en | 40 ms, 1x": {
+    "title": {
+     "median": 184.9,
+     "p10": 180.6,
+     "p90": 188.1,
+     "min": 180.1,
+     "max": 203.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 19.3,
+     "low": 17.3,
+     "high": 21.3
+    },
+    "fcp": {
+     "median": 208,
+     "p10": 204,
+     "p90": 216,
+     "min": 204,
+     "max": 240,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 12,
+     "low": 12,
+     "high": 20
+    }
+   },
+   "control again | es | loopback, 4x": {
+    "title": {
+     "median": 46.7,
+     "p10": 42.2,
+     "p90": 54.6,
+     "min": 41.3,
+     "max": 63,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 2.6,
+     "low": -1.4,
+     "high": 5.8
+    },
+    "fcp": {
+     "median": 120,
+     "p10": 104,
+     "p90": 132,
+     "min": 100,
+     "max": 144,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -4,
+     "high": 12
+    }
+   },
+   "typed: chunk, early import | en | 40 ms, 1x": {
+    "title": {
+     "median": 194.4,
+     "p10": 191.5,
+     "p90": 197,
+     "min": 189.9,
+     "max": 199.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 28.8,
+     "low": 27,
+     "high": 31.3
+    },
+    "fcp": {
+     "median": 220,
+     "p10": 216,
+     "p90": 224,
+     "min": 212,
+     "max": 236,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 20,
+     "high": 28
+    }
+   },
+   "typed: English in the entry | es | 40 ms, 1x": {
+    "title": {
+     "median": 223.7,
+     "p10": 220.4,
+     "p90": 226.8,
+     "min": 218.9,
+     "max": 234.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 58.1,
+     "low": 55.9,
+     "high": 60.2
+    },
+    "fcp": {
+     "median": 248,
+     "p10": 240,
+     "p90": 256,
+     "min": 240,
+     "max": 272,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 52,
+     "low": 48,
+     "high": 56
+    }
+   },
+   "paraglide | es | 40 ms, 4x": {
+    "title": {
+     "median": 244,
+     "p10": 239.4,
+     "p90": 252.7,
+     "min": 239,
+     "max": 264.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 54.6,
+     "low": 53.1,
+     "high": 58.7
+    },
+    "fcp": {
+     "median": 320,
+     "p10": 312,
+     "p90": 344,
+     "min": 312,
+     "max": 352,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 52,
+     "low": 48,
+     "high": 56
+    }
+   },
+   "typed: English in the entry | en | loopback, 4x": {
+    "title": {
+     "median": 76.4,
+     "p10": 72.1,
+     "p90": 82.7,
+     "min": 71.9,
+     "max": 85.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 32.3,
+     "low": 29.2,
+     "high": 36.9
+    },
+    "fcp": {
+     "median": 152,
+     "p10": 144,
+     "p90": 164,
+     "min": 140,
+     "max": 180,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 32,
+     "low": 28,
+     "high": 44
+    }
+   },
+   "typed: early import, no NumberFormat | en | 40 ms, 4x": {
+    "title": {
+     "median": 212.9,
+     "p10": 208,
+     "p90": 221.4,
+     "min": 206.1,
+     "max": 225.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 23.5,
+     "low": 22.1,
+     "high": 28.3
+    },
+    "fcp": {
+     "median": 292,
+     "p10": 280,
+     "p90": 300,
+     "min": 276,
+     "max": 312,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 16,
+     "high": 28
+    }
+   },
+   "inline English | en | loopback, 4x": {
+    "title": {
+     "median": 43.3,
+     "p10": 39,
+     "p90": 47.2,
+     "min": 38.6,
+     "max": 56,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": -0.8,
+     "low": -4.6,
+     "high": 1.5
+    },
+    "fcp": {
+     "median": 120,
+     "p10": 100,
+     "p90": 128,
+     "min": 96,
+     "max": 148,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": -8,
+     "high": 4
+    }
+   },
+   "paraglide per-locale | es | loopback, 1x": {
+    "title": {
+     "median": 26.8,
+     "p10": 24.4,
+     "p90": 34.2,
+     "min": 23.6,
+     "max": 51.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 9.4,
+     "low": 7.3,
+     "high": 11.5
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 60,
+     "min": 44,
+     "max": 88,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 8
+    }
+   },
+   "i18next: chunk, modulepreload | es | loopback, 1x": {
+    "title": {
+     "median": 28.9,
+     "p10": 27.6,
+     "p90": 34.4,
+     "min": 26.2,
+     "max": 41.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 11.5,
+     "low": 9.9,
+     "high": 13.2
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 60,
+     "min": 48,
+     "max": 72,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 4,
+     "high": 12
+    }
+   },
+   "typed: chunk, early import | es | loopback, 4x": {
+    "title": {
+     "median": 92.2,
+     "p10": 83.6,
+     "p90": 98.2,
+     "min": 78.6,
+     "max": 104.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 48.1,
+     "low": 44.3,
+     "high": 50.8
+    },
+    "fcp": {
+     "median": 156,
+     "p10": 148,
+     "p90": 168,
+     "min": 144,
+     "max": 188,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 32,
+     "high": 44
+    }
+   },
+   "typed: chunk, early import | en | 40 ms, 4x": {
+    "title": {
+     "median": 236.9,
+     "p10": 230.2,
+     "p90": 241.3,
+     "min": 227,
+     "max": 243.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 47.5,
+     "low": 44.2,
+     "high": 49.4
+    },
+    "fcp": {
+     "median": 316,
+     "p10": 304,
+     "p90": 324,
+     "min": 300,
+     "max": 336,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 48,
+     "low": 40,
+     "high": 52
+    }
+   },
+   "typed: early import, no NumberFormat | es | loopback, 1x": {
+    "title": {
+     "median": 17.4,
+     "p10": 16,
+     "p90": 18.8,
+     "min": 14.8,
+     "max": 21.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0,
+     "low": -1.9,
+     "high": 0.8
+    },
+    "fcp": {
+     "median": 44,
+     "p10": 44,
+     "p90": 48,
+     "min": 36,
+     "max": 52,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": -4,
+     "low": -4,
+     "high": 4
+    }
+   },
+   "i18next: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": {
+     "median": 210.7,
+     "p10": 206,
+     "p90": 215.1,
+     "min": 205.4,
+     "max": 221.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 45.1,
+     "low": 41.8,
+     "high": 47.5
+    },
+    "fcp": {
+     "median": 236,
+     "p10": 228,
+     "p90": 240,
+     "min": 228,
+     "max": 252,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 40,
+     "low": 36,
+     "high": 44
+    }
+   },
+   "typed: English in the entry | en | loopback, 1x": {
+    "title": {
+     "median": 25.4,
+     "p10": 22.8,
+     "p90": 26.7,
+     "min": 22.5,
+     "max": 35.4,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 8,
+     "low": 5.8,
+     "high": 9
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 44,
+     "p90": 60,
+     "min": 40,
+     "max": 84,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": 0,
+     "high": 8
+    }
+   },
+   "i18next: chunk, modulepreload | es | loopback, 4x": {
+    "title": {
+     "median": 109.2,
+     "p10": 101.8,
+     "p90": 119.3,
+     "min": 97.6,
+     "max": 128.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 65.1,
+     "low": 60.5,
+     "high": 70.4
+    },
+    "fcp": {
+     "median": 176,
+     "p10": 160,
+     "p90": 192,
+     "min": 152,
+     "max": 200,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 56,
+     "low": 44,
+     "high": 64
+    }
+   },
+   "typed: chunk, modulepreload | es | loopback, 1x": {
+    "title": {
+     "median": 29.1,
+     "p10": 26.8,
+     "p90": 33.8,
+     "min": 26.1,
+     "max": 35.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 11.7,
+     "low": 9.4,
+     "high": 12.7
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 64,
+     "min": 48,
+     "max": 64,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 12
+    }
+   },
+   "typed: early import, no NumberFormat | es | 40 ms, 4x": {
+    "title": {
+     "median": 212.9,
+     "p10": 208,
+     "p90": 218,
+     "min": 205.5,
+     "max": 232.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 23.5,
+     "low": 20.6,
+     "high": 25.6
+    },
+    "fcp": {
+     "median": 292,
+     "p10": 284,
+     "p90": 304,
+     "min": 280,
+     "max": 324,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 16,
+     "high": 28
+    }
+   },
+   "i18next: chunk, modulepreload | en | loopback, 1x": {
+    "title": {
+     "median": 29.8,
+     "p10": 26.9,
+     "p90": 32.5,
+     "min": 26,
+     "max": 46.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 12.4,
+     "low": 10.1,
+     "high": 13.9
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 60,
+     "min": 44,
+     "max": 80,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 4,
+     "high": 12
+    }
+   },
+   "typed: English in the entry | es | loopback, 4x": {
+    "title": {
+     "median": 101.8,
+     "p10": 90.9,
+     "p90": 107.7,
+     "min": 90.4,
+     "max": 109.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 57.7,
+     "low": 51.9,
+     "high": 61.6
+    },
+    "fcp": {
+     "median": 168,
+     "p10": 148,
+     "p90": 180,
+     "min": 144,
+     "max": 208,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 48,
+     "low": 40,
+     "high": 56
+    }
+   },
+   "paraglide | en | 40 ms, 4x": {
+    "title": {
+     "median": 247,
+     "p10": 240.3,
+     "p90": 254.2,
+     "min": 234.9,
+     "max": 273.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 57.6,
+     "low": 54.1,
+     "high": 61.8
+    },
+    "fcp": {
+     "median": 324,
+     "p10": 312,
+     "p90": 336,
+     "min": 304,
+     "max": 364,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 56,
+     "low": 52,
+     "high": 60
+    }
+   },
+   "paraglide per-locale | en | loopback, 4x": {
+    "title": {
+     "median": 70.4,
+     "p10": 67,
+     "p90": 78.5,
+     "min": 63.7,
+     "max": 96.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 26.3,
+     "low": 23.1,
+     "high": 30.7
+    },
+    "fcp": {
+     "median": 144,
+     "p10": 128,
+     "p90": 160,
+     "min": 120,
+     "max": 180,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 20,
+     "high": 36
+    }
+   },
+   "typed: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": {
+     "median": 260.5,
+     "p10": 254.5,
+     "p90": 271.3,
+     "min": 253.9,
+     "max": 284.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 71.1,
+     "low": 68.2,
+     "high": 75.6
+    },
+    "fcp": {
+     "median": 324,
+     "p10": 312,
+     "p90": 336,
+     "min": 308,
+     "max": 364,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 56,
+     "low": 48,
+     "high": 60
+    }
+   },
+   "inline English | en | loopback, 1x": {
+    "title": {
+     "median": 17.6,
+     "p10": 15.3,
+     "p90": 20.5,
+     "min": 15,
+     "max": 25,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 0.2,
+     "low": -1.9,
+     "high": 1.4
+    },
+    "fcp": {
+     "median": 44,
+     "p10": 36,
+     "p90": 52,
+     "min": 36,
+     "max": 52,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": -4,
+     "low": -8,
+     "high": 0
+    }
+   },
+   "typed-fn: chunk, modulepreload | es | loopback, 1x": {
+    "title": {
+     "median": 28.8,
+     "p10": 27.3,
+     "p90": 31.4,
+     "min": 26.7,
+     "max": 35.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 11.4,
+     "low": 9.5,
+     "high": 12.7
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 56,
+     "min": 48,
+     "max": 72,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 0,
+     "high": 8
+    }
+   },
+   "typed: chunk, early import | es | loopback, 1x": {
+    "title": {
+     "median": 22.4,
+     "p10": 20.6,
+     "p90": 26.8,
+     "min": 19.9,
+     "max": 32.7,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 5,
+     "low": 3.3,
+     "high": 7
+    },
+    "fcp": {
+     "median": 48,
+     "p10": 44,
+     "p90": 60,
+     "min": 44,
+     "max": 64,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": 0,
+     "high": 8
+    }
+   },
+   "typed: English in the entry | es | loopback, 1x": {
+    "title": {
+     "median": 29.8,
+     "p10": 27.2,
+     "p90": 33.7,
+     "min": 25.3,
+     "max": 39.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 12.4,
+     "low": 10.6,
+     "high": 14.4
+    },
+    "fcp": {
+     "median": 52,
+     "p10": 48,
+     "p90": 68,
+     "min": 48,
+     "max": 72,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 4,
+     "low": 4,
+     "high": 12
+    }
+   },
+   "typed: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": {
+     "median": 200.1,
+     "p10": 195.7,
+     "p90": 203.8,
+     "min": 195.2,
+     "max": 208.8,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 34.5,
+     "low": 32.7,
+     "high": 36.6
+    },
+    "fcp": {
+     "median": 220,
+     "p10": 220,
+     "p90": 228,
+     "min": 216,
+     "max": 232,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 24,
+     "low": 24,
+     "high": 32
+    }
+   },
+   "typed-fn: chunk, modulepreload | en | loopback, 4x": {
+    "title": {
+     "median": 94.4,
+     "p10": 91,
+     "p90": 103.8,
+     "min": 89.8,
+     "max": 111.5,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 50.3,
+     "low": 47.2,
+     "high": 54.3
+    },
+    "fcp": {
+     "median": 156,
+     "p10": 148,
+     "p90": 168,
+     "min": 144,
+     "max": 180,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 36,
+     "low": 28,
+     "high": 44
+    }
+   },
+   "typed: early import, no NumberFormat | en | 40 ms, 1x": {
+    "title": {
+     "median": 190,
+     "p10": 185.5,
+     "p90": 192.1,
+     "min": 184.7,
+     "max": 195.9,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 24.4,
+     "low": 22.4,
+     "high": 26.6
+    },
+    "fcp": {
+     "median": 216,
+     "p10": 208,
+     "p90": 220,
+     "min": 208,
+     "max": 228,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 20,
+     "low": 16,
+     "high": 28
+    }
+   },
+   "typed: English in the entry | en | 40 ms, 4x": {
+    "title": {
+     "median": 239.7,
+     "p10": 233.3,
+     "p90": 246.4,
+     "min": 230.2,
+     "max": 256.3,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 50.3,
+     "low": 48.9,
+     "high": 53.7
+    },
+    "fcp": {
+     "median": 316,
+     "p10": 300,
+     "p90": 328,
+     "min": 300,
+     "max": 348,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 48,
+     "low": 44,
+     "high": 52
+    }
+   },
+   "typed: English in the entry | es | 40 ms, 4x": {
+    "title": {
+     "median": 286.8,
+     "p10": 278.9,
+     "p90": 293.3,
+     "min": 276,
+     "max": 299.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 97.4,
+     "low": 94.2,
+     "high": 101.2
+    },
+    "fcp": {
+     "median": 352,
+     "p10": 340,
+     "p90": 364,
+     "min": 332,
+     "max": 372,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 84,
+     "low": 76,
+     "high": 92
+    }
+   },
+   "typed-fn: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": {
+     "median": 201.2,
+     "p10": 198.4,
+     "p90": 203.6,
+     "min": 195,
+     "max": 206.6,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 35.6,
+     "low": 33.9,
+     "high": 38.4
+    },
+    "fcp": {
+     "median": 228,
+     "p10": 220,
+     "p90": 232,
+     "min": 216,
+     "max": 236,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 32,
+     "low": 28,
+     "high": 36
+    }
+   },
+   "inline English | en | 40 ms, 1x": {
+    "title": {
+     "median": 169.6,
+     "p10": 166.4,
+     "p90": 171.7,
+     "min": 164.9,
+     "max": 174.2,
+     "n": 25
+    },
+    "titleLessControl": {
+     "ms": 4,
+     "low": 1.8,
+     "high": 5.9
+    },
+    "fcp": {
+     "median": 196,
+     "p10": 192,
+     "p90": 204,
+     "min": 188,
+     "max": 212,
+     "n": 25
+    },
+    "fcpLessControl": {
+     "ms": 0,
+     "low": 0,
+     "high": 4
+    }
+   }
+  },
+  "rerender200": {
+   "typed: chunk, modulepreload | en": {
+    "ms": {
+     "median": 0.073,
+     "p10": 0.066,
+     "p90": 0.08,
+     "min": 0.062,
+     "max": 0.105,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.017,
+     "low": 0.013,
+     "high": 0.021
+    }
+   },
+   "typed: early import, no NumberFormat | es": {
+    "ms": {
+     "median": 0.071,
+     "p10": 0.063,
+     "p90": 0.076,
+     "min": 0.061,
+     "max": 0.078,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.015,
+     "low": 0.009,
+     "high": 0.018
+    }
+   },
+   "control | es": {
+    "ms": {
+     "median": 0.056,
+     "p10": 0.051,
+     "p90": 0.066,
+     "min": 0.05,
+     "max": 0.121,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0,
+     "low": -0.004,
+     "high": 0.004
+    }
+   },
+   "typed-fn: chunk, modulepreload | es": {
+    "ms": {
+     "median": 0.08,
+     "p10": 0.072,
+     "p90": 0.087,
+     "min": 0.069,
+     "max": 0.094,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.025,
+     "low": 0.02,
+     "high": 0.028
+    }
+   },
+   "typed-fn: chunk, modulepreload | en": {
+    "ms": {
+     "median": 0.076,
+     "p10": 0.068,
+     "p90": 0.08,
+     "min": 0.066,
+     "max": 0.083,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.02,
+     "low": 0.015,
+     "high": 0.022
+    }
+   },
+   "typed: chunk, early import | en": {
+    "ms": {
+     "median": 0.076,
+     "p10": 0.067,
+     "p90": 0.084,
+     "min": 0.067,
+     "max": 0.143,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.02,
+     "low": 0.015,
+     "high": 0.022
+    }
+   },
+   "control again | es": {
+    "ms": {
+     "median": 0.056,
+     "p10": 0.051,
+     "p90": 0.066,
+     "min": 0.049,
+     "max": 0.074,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.001,
+     "low": -0.004,
+     "high": 0.003
+    }
+   },
+   "typed: English in the entry | en": {
+    "ms": {
+     "median": 0.072,
+     "p10": 0.065,
+     "p90": 0.078,
+     "min": 0.064,
+     "max": 0.08,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.017,
+     "low": 0.012,
+     "high": 0.02
+    }
+   },
+   "i18next: chunk, modulepreload | es": {
+    "ms": {
+     "median": 0.583,
+     "p10": 0.556,
+     "p90": 0.62,
+     "min": 0.536,
+     "max": 0.669,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.527,
+     "low": 0.518,
+     "high": 0.531
+    }
+   },
+   "typed: English in the entry | es": {
+    "ms": {
+     "median": 0.075,
+     "p10": 0.066,
+     "p90": 0.08,
+     "min": 0.064,
+     "max": 0.121,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.019,
+     "low": 0.014,
+     "high": 0.022
+    }
+   },
+   "paraglide per-locale | es": {
+    "ms": {
+     "median": 0.086,
+     "p10": 0.073,
+     "p90": 0.105,
+     "min": 0.07,
+     "max": 0.11,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.03,
+     "low": 0.02,
+     "high": 0.034
+    }
+   },
+   "typed: chunk, modulepreload | es": {
+    "ms": {
+     "median": 0.076,
+     "p10": 0.068,
+     "p90": 0.084,
+     "min": 0.066,
+     "max": 0.095,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.02,
+     "low": 0.015,
+     "high": 0.024
+    }
+   },
+   "typed: chunk, early import | es": {
+    "ms": {
+     "median": 0.077,
+     "p10": 0.068,
+     "p90": 0.083,
+     "min": 0.068,
+     "max": 0.115,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.022,
+     "low": 0.016,
+     "high": 0.025
+    }
+   },
+   "paraglide | es": {
+    "ms": {
+     "median": 0.087,
+     "p10": 0.072,
+     "p90": 0.099,
+     "min": 0.07,
+     "max": 0.107,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.032,
+     "low": 0.02,
+     "high": 0.036
+    }
+   },
+   "typed: early import, no NumberFormat | en": {
+    "ms": {
+     "median": 0.071,
+     "p10": 0.063,
+     "p90": 0.079,
+     "min": 0.061,
+     "max": 0.148,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.015,
+     "low": 0.01,
+     "high": 0.017
+    }
+   },
+   "paraglide | en": {
+    "ms": {
+     "median": 0.092,
+     "p10": 0.075,
+     "p90": 0.1,
+     "min": 0.073,
+     "max": 0.134,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.036,
+     "low": 0.029,
+     "high": 0.04
+    }
+   },
+   "inline English | en": {
+    "ms": {
+     "median": 0.057,
+     "p10": 0.053,
+     "p90": 0.065,
+     "min": 0.051,
+     "max": 0.069,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.001,
+     "low": -0.003,
+     "high": 0.003
+    }
+   },
+   "i18next: chunk, modulepreload | en": {
+    "ms": {
+     "median": 0.567,
+     "p10": 0.533,
+     "p90": 0.597,
+     "min": 0.515,
+     "max": 0.642,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.511,
+     "low": 0.5,
+     "high": 0.522
+    }
+   },
+   "paraglide per-locale | en": {
+    "ms": {
+     "median": 0.085,
+     "p10": 0.071,
+     "p90": 0.103,
+     "min": 0.068,
+     "max": 0.137,
+     "n": 40
+    },
+    "lessControl": {
+     "ms": 0.029,
+     "low": 0.02,
+     "high": 0.037
+    }
+   }
+  },
+  "samples": {
+   "control | es | loopback, 4x": {
+    "title": [
+     72.4,
+     49.7,
+     40.3,
+     48.6,
+     50.5,
+     43.5,
+     41.9,
+     39.5,
+     46.3,
+     43.2,
+     42.8,
+     43,
+     42.5,
+     52.1,
+     48.8,
+     40.1,
+     44.9,
+     44.5,
+     38.7,
+     46.8,
+     42.1,
+     46.4,
+     42.4,
+     54,
+     44.1
+    ],
+    "fcp": [
+     140,
+     132,
+     132,
+     116,
+     108,
+     120,
+     112,
+     116,
+     120,
+     120,
+     116,
+     104,
+     104,
+     132,
+     132,
+     124,
+     116,
+     124,
+     96,
+     124,
+     116,
+     124,
+     108,
+     144,
+     120
+    ]
+   },
+   "paraglide | en | loopback, 1x": {
+    "title": [
+     46.7,
+     25.7,
+     32,
+     31.3,
+     28,
+     39.6,
+     27.7,
+     28.1,
+     27.7,
+     37,
+     27.4,
+     28.4,
+     28.7,
+     34.4,
+     28.8,
+     28.1,
+     32,
+     26.8,
+     28,
+     29.4,
+     33.9,
+     29.6,
+     42.9,
+     26.2,
+     25.1
+    ],
+    "fcp": [
+     72,
+     52,
+     56,
+     56,
+     52,
+     64,
+     52,
+     52,
+     52,
+     64,
+     56,
+     48,
+     52,
+     60,
+     52,
+     52,
+     56,
+     52,
+     48,
+     52,
+     60,
+     48,
+     80,
+     44,
+     48
+    ]
+   },
+   "typed: chunk, early import | en | loopback, 4x": {
+    "title": [
+     101.8,
+     92.3,
+     81.8,
+     98.9,
+     90.2,
+     79.4,
+     89.4,
+     85.5,
+     96.8,
+     101,
+     104.3,
+     93.5,
+     85.1,
+     91.7,
+     99.1,
+     90.5,
+     89.3,
+     72.4,
+     94.2,
+     95.9,
+     101.4,
+     77.8,
+     93.4,
+     85.1,
+     90
+    ],
+    "fcp": [
+     168,
+     148,
+     152,
+     168,
+     180,
+     156,
+     148,
+     168,
+     156,
+     164,
+     168,
+     156,
+     172,
+     152,
+     156,
+     148,
+     144,
+     140,
+     160,
+     160,
+     172,
+     144,
+     168,
+     164,
+     148
+    ]
+   },
+   "paraglide per-locale | en | loopback, 1x": {
+    "title": [
+     29.9,
+     31.1,
+     26.7,
+     31.1,
+     26.9,
+     27.2,
+     24.8,
+     25.4,
+     25.1,
+     24.7,
+     25.2,
+     28,
+     28.5,
+     24.8,
+     28.1,
+     24.2,
+     24.9,
+     30.5,
+     26.1,
+     34.2,
+     27.9,
+     35.9,
+     52.7,
+     23.9,
+     24.4
+    ],
+    "fcp": [
+     56,
+     60,
+     52,
+     56,
+     52,
+     52,
+     48,
+     52,
+     48,
+     48,
+     48,
+     48,
+     52,
+     48,
+     56,
+     48,
+     48,
+     56,
+     52,
+     60,
+     52,
+     72,
+     76,
+     52,
+     48
+    ]
+   },
+   "paraglide | en | 40 ms, 1x": {
+    "title": [
+     205,
+     203.7,
+     208,
+     207.6,
+     208.1,
+     202.5,
+     201.2,
+     198,
+     212.5,
+     204.4,
+     201.4,
+     205,
+     200,
+     199.5,
+     201.7,
+     203.6,
+     202.8,
+     204.8,
+     205.5,
+     206.4,
+     201.3,
+     212.6,
+     199,
+     208.4,
+     206.3
+    ],
+    "fcp": [
+     232,
+     228,
+     236,
+     232,
+     236,
+     228,
+     228,
+     220,
+     240,
+     232,
+     228,
+     236,
+     220,
+     224,
+     228,
+     228,
+     224,
+     228,
+     228,
+     232,
+     224,
+     236,
+     224,
+     236,
+     228
+    ]
+   },
+   "typed: early import, no NumberFormat | es | 40 ms, 1x": {
+    "title": [
+     184.5,
+     189.6,
+     187.4,
+     192,
+     186.8,
+     189.1,
+     189.8,
+     189.2,
+     187,
+     187.2,
+     190.5,
+     190.9,
+     188.4,
+     189.9,
+     189.3,
+     189.6,
+     187.9,
+     189.1,
+     187.3,
+     192,
+     188.2,
+     187.3,
+     192.9,
+     190.9,
+     189.9
+    ],
+    "fcp": [
+     208,
+     216,
+     212,
+     220,
+     212,
+     212,
+     216,
+     216,
+     216,
+     216,
+     216,
+     228,
+     216,
+     216,
+     216,
+     216,
+     220,
+     212,
+     208,
+     216,
+     212,
+     212,
+     224,
+     220,
+     220
+    ]
+   },
+   "typed-fn: chunk, modulepreload | es | loopback, 4x": {
+    "title": [
+     103,
+     113.5,
+     92.9,
+     101.3,
+     104.4,
+     96.4,
+     94,
+     91.9,
+     94.3,
+     90.4,
+     93.3,
+     95.1,
+     99,
+     94.3,
+     100.6,
+     92.6,
+     103.4,
+     102.8,
+     94,
+     104.5,
+     120.2,
+     100.9,
+     107.2,
+     90.9,
+     90.6
+    ],
+    "fcp": [
+     172,
+     184,
+     160,
+     176,
+     168,
+     160,
+     152,
+     148,
+     152,
+     148,
+     152,
+     156,
+     160,
+     152,
+     164,
+     152,
+     164,
+     172,
+     152,
+     172,
+     192,
+     172,
+     176,
+     148,
+     152
+    ]
+   },
+   "paraglide per-locale | es | loopback, 4x": {
+    "title": [
+     80.1,
+     76.5,
+     85.6,
+     69.4,
+     87.8,
+     85.6,
+     70,
+     72.4,
+     73.6,
+     63.3,
+     73.8,
+     66,
+     96.1,
+     71,
+     67.7,
+     66.3,
+     73.3,
+     67.5,
+     67.9,
+     69.8,
+     78.8,
+     93.1,
+     106.9,
+     64.1,
+     65.5
+    ],
+    "fcp": [
+     164,
+     160,
+     180,
+     148,
+     172,
+     176,
+     148,
+     136,
+     156,
+     132,
+     152,
+     124,
+     180,
+     156,
+     144,
+     140,
+     164,
+     144,
+     144,
+     152,
+     168,
+     176,
+     204,
+     136,
+     136
+    ]
+   },
+   "control again | es | loopback, 1x": {
+    "title": [
+     16.9,
+     18.4,
+     21.2,
+     29.8,
+     18.3,
+     16.3,
+     24.8,
+     15.3,
+     17,
+     15.3,
+     18.8,
+     19.2,
+     16.6,
+     15.3,
+     14.4,
+     16.9,
+     17.2,
+     18.2,
+     17.2,
+     18,
+     16.3,
+     21.7,
+     18.1,
+     14.6,
+     16.8
+    ],
+    "fcp": [
+     48,
+     40,
+     48,
+     72,
+     48,
+     48,
+     84,
+     44,
+     40,
+     48,
+     52,
+     48,
+     40,
+     36,
+     36,
+     44,
+     44,
+     40,
+     48,
+     40,
+     36,
+     48,
+     52,
+     40,
+     48
+    ]
+   },
+   "typed-fn: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": [
+     266.7,
+     272.4,
+     265.6,
+     265.6,
+     273.5,
+     270.7,
+     256.9,
+     258.9,
+     265.3,
+     265.4,
+     262.1,
+     266.6,
+     257,
+     275.1,
+     263,
+     260.7,
+     256.2,
+     260.9,
+     269.7,
+     272.5,
+     270.1,
+     265.9,
+     278.1,
+     255.2,
+     261.9
+    ],
+    "fcp": [
+     332,
+     340,
+     328,
+     332,
+     340,
+     340,
+     316,
+     324,
+     328,
+     344,
+     324,
+     352,
+     316,
+     348,
+     324,
+     324,
+     312,
+     324,
+     336,
+     336,
+     328,
+     332,
+     356,
+     324,
+     324
+    ]
+   },
+   "i18next: chunk, modulepreload | en | loopback, 4x": {
+    "title": [
+     110,
+     108.8,
+     133.2,
+     114.7,
+     107.5,
+     114.5,
+     104.1,
+     118,
+     105.1,
+     105.1,
+     110.9,
+     101.4,
+     99.8,
+     100.6,
+     101.4,
+     100.8,
+     107.4,
+     108.3,
+     113.6,
+     96.9,
+     115.1,
+     113.5,
+     122.7,
+     99.8,
+     97.2
+    ],
+    "fcp": [
+     168,
+     168,
+     208,
+     176,
+     168,
+     180,
+     160,
+     188,
+     164,
+     164,
+     172,
+     156,
+     156,
+     156,
+     156,
+     160,
+     168,
+     172,
+     176,
+     176,
+     172,
+     176,
+     204,
+     156,
+     156
+    ]
+   },
+   "control again | es | 40 ms, 1x": {
+    "title": [
+     167.2,
+     167.1,
+     165.7,
+     165.1,
+     168.3,
+     165.7,
+     164.2,
+     163.8,
+     163.1,
+     162.8,
+     165.2,
+     163.1,
+     169.2,
+     169.6,
+     160.7,
+     163,
+     161.4,
+     164.4,
+     164.4,
+     171,
+     164,
+     172.4,
+     166.9,
+     166.2,
+     164.6
+    ],
+    "fcp": [
+     192,
+     192,
+     192,
+     188,
+     200,
+     196,
+     184,
+     196,
+     196,
+     192,
+     196,
+     196,
+     192,
+     196,
+     192,
+     196,
+     192,
+     192,
+     196,
+     200,
+     188,
+     220,
+     196,
+     196,
+     192
+    ]
+   },
+   "paraglide | es | 40 ms, 1x": {
+    "title": [
+     205,
+     199.9,
+     211.3,
+     205.4,
+     208.9,
+     204.2,
+     211.1,
+     206.3,
+     200.8,
+     204.6,
+     199.9,
+     199.7,
+     220.1,
+     202.3,
+     205.8,
+     198.8,
+     205.6,
+     208.8,
+     199.3,
+     208.6,
+     200.8,
+     205.2,
+     214.8,
+     206.6,
+     200.7
+    ],
+    "fcp": [
+     236,
+     224,
+     236,
+     232,
+     232,
+     232,
+     248,
+     232,
+     228,
+     236,
+     224,
+     224,
+     260,
+     224,
+     232,
+     224,
+     232,
+     236,
+     224,
+     236,
+     224,
+     232,
+     244,
+     232,
+     224
+    ]
+   },
+   "typed: chunk, early import | en | loopback, 1x": {
+    "title": [
+     23.2,
+     29.6,
+     25.9,
+     23.3,
+     23.3,
+     25.1,
+     21.2,
+     22.8,
+     20.4,
+     28,
+     20.5,
+     19.4,
+     21.3,
+     21.4,
+     22.6,
+     22.1,
+     22,
+     21.7,
+     21.8,
+     22.6,
+     25.5,
+     38.8,
+     22.3,
+     20.2,
+     21
+    ],
+    "fcp": [
+     48,
+     56,
+     48,
+     48,
+     48,
+     52,
+     48,
+     48,
+     40,
+     64,
+     44,
+     40,
+     48,
+     52,
+     48,
+     44,
+     48,
+     44,
+     40,
+     52,
+     56,
+     72,
+     48,
+     52,
+     48
+    ]
+   },
+   "typed: chunk, modulepreload | en | loopback, 4x": {
+    "title": [
+     94.1,
+     95.4,
+     90.3,
+     97.3,
+     99.8,
+     100.2,
+     101.7,
+     93.4,
+     122.5,
+     92,
+     90.3,
+     104.2,
+     107.5,
+     93.2,
+     89.7,
+     89.8,
+     92.5,
+     88,
+     99.7,
+     94.3,
+     102,
+     107.3,
+     132.1,
+     111.2,
+     85.7
+    ],
+    "fcp": [
+     156,
+     156,
+     148,
+     164,
+     164,
+     168,
+     168,
+     152,
+     180,
+     156,
+     148,
+     180,
+     192,
+     152,
+     148,
+     148,
+     156,
+     148,
+     164,
+     156,
+     168,
+     180,
+     204,
+     188,
+     140
+    ]
+   },
+   "paraglide | en | loopback, 4x": {
+    "title": [
+     72.8,
+     83.5,
+     91.8,
+     79,
+     74.9,
+     70.5,
+     72,
+     75.6,
+     76.7,
+     75,
+     74.4,
+     70.6,
+     70.7,
+     74.9,
+     74.1,
+     83.3,
+     68.9,
+     72,
+     74.2,
+     78.4,
+     96.9,
+     81.2,
+     94,
+     75.3,
+     68.1
+    ],
+    "fcp": [
+     152,
+     164,
+     176,
+     148,
+     152,
+     140,
+     148,
+     156,
+     148,
+     136,
+     156,
+     144,
+     140,
+     148,
+     152,
+     156,
+     140,
+     148,
+     148,
+     152,
+     172,
+     164,
+     156,
+     136,
+     124
+    ]
+   },
+   "control | es | 40 ms, 4x": {
+    "title": [
+     188,
+     195.8,
+     191.6,
+     189.5,
+     189.4,
+     188.2,
+     192.5,
+     188.4,
+     192.8,
+     183.1,
+     182.2,
+     182.2,
+     185.5,
+     186,
+     189.4,
+     183,
+     189.5,
+     190,
+     191.7,
+     184.2,
+     192.2,
+     188.8,
+     190.4,
+     196.9,
+     187.7
+    ],
+    "fcp": [
+     268,
+     284,
+     272,
+     268,
+     268,
+     268,
+     272,
+     268,
+     288,
+     256,
+     256,
+     252,
+     256,
+     268,
+     276,
+     256,
+     268,
+     272,
+     272,
+     260,
+     272,
+     264,
+     264,
+     288,
+     268
+    ]
+   },
+   "typed: early import, no NumberFormat | en | loopback, 1x": {
+    "title": [
+     16.8,
+     69.8,
+     17.4,
+     20.2,
+     16.9,
+     18.1,
+     17,
+     16.3,
+     25.1,
+     15.8,
+     20.9,
+     16.6,
+     15.6,
+     16.1,
+     17.3,
+     16.7,
+     16.4,
+     16.8,
+     17.4,
+     20.1,
+     28.6,
+     17.3,
+     23.9,
+     38.2,
+     15.6
+    ],
+    "fcp": [
+     36,
+     104,
+     52,
+     48,
+     48,
+     52,
+     48,
+     48,
+     64,
+     44,
+     40,
+     44,
+     44,
+     40,
+     40,
+     48,
+     40,
+     48,
+     48,
+     48,
+     56,
+     40,
+     48,
+     68,
+     44
+    ]
+   },
+   "typed: chunk, early import | es | 40 ms, 4x": {
+    "title": [
+     236.5,
+     235.4,
+     233.7,
+     238,
+     236.1,
+     235.1,
+     237.2,
+     229.3,
+     234.4,
+     233.2,
+     240.4,
+     228.7,
+     226.7,
+     237.1,
+     231.3,
+     231,
+     226.8,
+     229.1,
+     242.8,
+     236.7,
+     238,
+     254.5,
+     265.2,
+     234.4,
+     227.8
+    ],
+    "fcp": [
+     324,
+     316,
+     316,
+     320,
+     320,
+     312,
+     316,
+     312,
+     312,
+     312,
+     324,
+     300,
+     300,
+     328,
+     312,
+     312,
+     300,
+     304,
+     332,
+     320,
+     332,
+     352,
+     356,
+     308,
+     300
+    ]
+   },
+   "paraglide per-locale | es | 40 ms, 4x": {
+    "title": [
+     225.9,
+     237.9,
+     233,
+     223.4,
+     226.2,
+     222.7,
+     213.4,
+     219.4,
+     226.1,
+     223.7,
+     219.7,
+     222.9,
+     223.7,
+     217,
+     223.3,
+     221.7,
+     221.4,
+     220.8,
+     218.7,
+     225.4,
+     220.8,
+     228.9,
+     233.7,
+     242.2,
+     229.6
+    ],
+    "fcp": [
+     300,
+     320,
+     320,
+     304,
+     312,
+     300,
+     284,
+     292,
+     304,
+     304,
+     292,
+     296,
+     308,
+     292,
+     304,
+     296,
+     296,
+     316,
+     300,
+     304,
+     296,
+     308,
+     308,
+     340,
+     304
+    ]
+   },
+   "typed: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": [
+     268.2,
+     270.7,
+     261,
+     254.5,
+     269.7,
+     262.4,
+     256.1,
+     259.5,
+     250.5,
+     251.7,
+     265.3,
+     255,
+     262.6,
+     251.4,
+     259.1,
+     256.3,
+     251.7,
+     257.6,
+     258.3,
+     256,
+     272.3,
+     266.1,
+     271.6,
+     259.4,
+     256.4
+    ],
+    "fcp": [
+     336,
+     340,
+     328,
+     316,
+     340,
+     332,
+     316,
+     320,
+     332,
+     308,
+     336,
+     316,
+     324,
+     308,
+     324,
+     316,
+     312,
+     316,
+     336,
+     316,
+     352,
+     336,
+     364,
+     324,
+     316
+    ]
+   },
+   "i18next: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": [
+     213.4,
+     210.6,
+     209.1,
+     215.4,
+     210.1,
+     208.4,
+     213.2,
+     211.3,
+     213,
+     208.1,
+     208.9,
+     212.6,
+     212.6,
+     217.4,
+     215.1,
+     216.2,
+     208.9,
+     209.1,
+     213.1,
+     213.7,
+     212.9,
+     211.3,
+     213.9,
+     210,
+     207.9
+    ],
+    "fcp": [
+     240,
+     236,
+     232,
+     240,
+     236,
+     236,
+     236,
+     240,
+     236,
+     232,
+     232,
+     236,
+     236,
+     244,
+     240,
+     240,
+     232,
+     232,
+     236,
+     240,
+     236,
+     236,
+     236,
+     232,
+     232
+    ]
+   },
+   "i18next: chunk, modulepreload | es | 40 ms, 4x": {
+    "title": [
+     300.8,
+     283.4,
+     285.8,
+     289.2,
+     287.9,
+     299.2,
+     280.4,
+     288.8,
+     274.4,
+     285.7,
+     274.4,
+     281.5,
+     276.2,
+     298.5,
+     278.3,
+     280.8,
+     293.8,
+     286.3,
+     289.6,
+     274.1,
+     284.5,
+     278.5,
+     291,
+     291.7,
+     277.1
+    ],
+    "fcp": [
+     384,
+     344,
+     352,
+     352,
+     348,
+     364,
+     368,
+     356,
+     332,
+     352,
+     356,
+     340,
+     332,
+     372,
+     340,
+     348,
+     360,
+     352,
+     360,
+     352,
+     344,
+     340,
+     356,
+     360,
+     332
+    ]
+   },
+   "typed: chunk, modulepreload | es | loopback, 4x": {
+    "title": [
+     110.2,
+     92,
+     104.6,
+     91.7,
+     96.3,
+     96.9,
+     92.6,
+     90,
+     90.6,
+     92.2,
+     111.7,
+     105.7,
+     95.8,
+     95.8,
+     93.2,
+     97.8,
+     93.4,
+     99.9,
+     94,
+     100.4,
+     103.6,
+     102,
+     108,
+     92.3,
+     101.9
+    ],
+    "fcp": [
+     192,
+     156,
+     176,
+     156,
+     160,
+     164,
+     152,
+     156,
+     144,
+     152,
+     180,
+     180,
+     152,
+     160,
+     156,
+     160,
+     156,
+     164,
+     156,
+     164,
+     172,
+     208,
+     180,
+     156,
+     172
+    ]
+   },
+   "control | es | loopback, 1x": {
+    "title": [
+     17.3,
+     22.7,
+     18.4,
+     18.3,
+     18.6,
+     14.9,
+     16.3,
+     16.6,
+     23.6,
+     17.4,
+     16.8,
+     15.5,
+     24.5,
+     16.1,
+     17.2,
+     20.2,
+     19.3,
+     18.3,
+     16.4,
+     16.3,
+     19.7,
+     16.9,
+     18.7,
+     19.4,
+     15.8
+    ],
+    "fcp": [
+     48,
+     56,
+     52,
+     52,
+     44,
+     44,
+     52,
+     44,
+     56,
+     40,
+     44,
+     36,
+     52,
+     52,
+     44,
+     52,
+     48,
+     40,
+     48,
+     44,
+     48,
+     48,
+     48,
+     40,
+     36
+    ]
+   },
+   "i18next: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": [
+     296.6,
+     292.2,
+     284.1,
+     289.8,
+     294.4,
+     271,
+     286.1,
+     278.6,
+     290.7,
+     288,
+     291.2,
+     291.5,
+     301.3,
+     288.4,
+     289.6,
+     291.8,
+     277.7,
+     272.6,
+     284.6,
+     292.3,
+     276.8,
+     287.2,
+     301.1,
+     293.1,
+     289.4
+    ],
+    "fcp": [
+     364,
+     356,
+     344,
+     352,
+     372,
+     348,
+     344,
+     340,
+     352,
+     348,
+     348,
+     352,
+     368,
+     356,
+     352,
+     360,
+     336,
+     332,
+     348,
+     360,
+     336,
+     376,
+     376,
+     356,
+     348
+    ]
+   },
+   "paraglide | es | loopback, 4x": {
+    "title": [
+     84,
+     69.5,
+     72,
+     77.1,
+     80.4,
+     80.3,
+     69,
+     75.2,
+     73.5,
+     71.9,
+     67.8,
+     74.3,
+     72.6,
+     74.2,
+     69.8,
+     73.1,
+     78.9,
+     74.1,
+     75.8,
+     78.8,
+     71.1,
+     79.6,
+     89.2,
+     89.4,
+     72.3
+    ],
+    "fcp": [
+     176,
+     136,
+     148,
+     160,
+     160,
+     160,
+     140,
+     152,
+     152,
+     160,
+     136,
+     160,
+     152,
+     156,
+     144,
+     148,
+     172,
+     164,
+     152,
+     160,
+     144,
+     188,
+     176,
+     172,
+     148
+    ]
+   },
+   "typed: early import, no NumberFormat | en | loopback, 4x": {
+    "title": [
+     65.6,
+     62.5,
+     71.7,
+     76.1,
+     73.1,
+     69.1,
+     53.2,
+     70.4,
+     72.5,
+     72.5,
+     66.2,
+     70.4,
+     74.5,
+     74.4,
+     74.3,
+     68.7,
+     70.7,
+     71.4,
+     75.1,
+     107.1,
+     94.7,
+     70.9,
+     90.9,
+     72.7,
+     66
+    ],
+    "fcp": [
+     152,
+     148,
+     132,
+     136,
+     132,
+     128,
+     124,
+     136,
+     132,
+     136,
+     124,
+     132,
+     132,
+     132,
+     136,
+     124,
+     128,
+     128,
+     136,
+     172,
+     156,
+     124,
+     160,
+     128,
+     120
+    ]
+   },
+   "typed: chunk, early import | es | 40 ms, 1x": {
+    "title": [
+     196.4,
+     196,
+     216.4,
+     192.3,
+     193.3,
+     194.8,
+     191.8,
+     196.1,
+     193.2,
+     192,
+     195.6,
+     194.8,
+     189.8,
+     195.5,
+     189.2,
+     194.8,
+     193.5,
+     194.4,
+     192.4,
+     189.9,
+     197,
+     203.3,
+     194,
+     191.5,
+     196.9
+    ],
+    "fcp": [
+     224,
+     220,
+     248,
+     216,
+     216,
+     220,
+     228,
+     220,
+     220,
+     216,
+     220,
+     216,
+     212,
+     220,
+     212,
+     220,
+     216,
+     220,
+     216,
+     224,
+     228,
+     236,
+     224,
+     216,
+     224
+    ]
+   },
+   "typed-fn: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": [
+     208.4,
+     207.2,
+     204.3,
+     206,
+     205,
+     202.5,
+     200.7,
+     200.1,
+     199.5,
+     204.3,
+     201.7,
+     203.1,
+     204.2,
+     206.6,
+     202.1,
+     201.4,
+     202.1,
+     200.5,
+     202,
+     200.8,
+     203.1,
+     204.4,
+     205.2,
+     207.7,
+     205.1
+    ],
+    "fcp": [
+     228,
+     228,
+     224,
+     224,
+     232,
+     232,
+     228,
+     228,
+     220,
+     232,
+     220,
+     232,
+     232,
+     240,
+     220,
+     228,
+     228,
+     220,
+     228,
+     220,
+     224,
+     236,
+     232,
+     228,
+     232
+    ]
+   },
+   "typed-fn: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": [
+     272.4,
+     274.6,
+     269.7,
+     269,
+     265.5,
+     278.4,
+     264.5,
+     262.6,
+     261.1,
+     272.4,
+     264.9,
+     274.7,
+     259.7,
+     275.4,
+     268.9,
+     268.4,
+     258.5,
+     266.4,
+     257.5,
+     266.5,
+     278.9,
+     274.5,
+     267.6,
+     259.2,
+     259.4
+    ],
+    "fcp": [
+     336,
+     340,
+     328,
+     332,
+     332,
+     348,
+     320,
+     320,
+     320,
+     332,
+     324,
+     340,
+     316,
+     344,
+     328,
+     328,
+     316,
+     324,
+     316,
+     328,
+     348,
+     336,
+     332,
+     316,
+     312
+    ]
+   },
+   "inline English | en | 40 ms, 4x": {
+    "title": [
+     188.1,
+     192.1,
+     193.3,
+     192.3,
+     192,
+     184.5,
+     190.4,
+     207,
+     195.8,
+     198.5,
+     185.7,
+     190.7,
+     199,
+     186.1,
+     192,
+     190,
+     186.8,
+     190,
+     192.3,
+     201.5,
+     187.6,
+     193,
+     191.4,
+     199.8,
+     182.4
+    ],
+    "fcp": [
+     264,
+     264,
+     272,
+     272,
+     268,
+     256,
+     264,
+     300,
+     288,
+     288,
+     260,
+     264,
+     284,
+     260,
+     268,
+     264,
+     260,
+     260,
+     272,
+     300,
+     260,
+     268,
+     276,
+     276,
+     252
+    ]
+   },
+   "paraglide per-locale | en | 40 ms, 4x": {
+    "title": [
+     227.5,
+     223.2,
+     232.3,
+     227.2,
+     230.1,
+     223.7,
+     221.4,
+     227.8,
+     223.1,
+     229.1,
+     223.5,
+     222.1,
+     224.7,
+     227.1,
+     222.4,
+     220.5,
+     226,
+     225.8,
+     227.3,
+     232.3,
+     223.7,
+     234.9,
+     241,
+     247.8,
+     235.1
+    ],
+    "fcp": [
+     316,
+     296,
+     312,
+     304,
+     308,
+     296,
+     296,
+     304,
+     292,
+     308,
+     304,
+     300,
+     296,
+     304,
+     296,
+     292,
+     304,
+     300,
+     308,
+     316,
+     300,
+     316,
+     328,
+     336,
+     308
+    ]
+   },
+   "typed-fn: chunk, modulepreload | en | loopback, 1x": {
+    "title": [
+     30.8,
+     31.9,
+     33.6,
+     29.5,
+     35.7,
+     28,
+     27.7,
+     27.4,
+     25.9,
+     29.6,
+     26.1,
+     27,
+     40.1,
+     34.8,
+     28.6,
+     30.2,
+     27,
+     28.1,
+     30.6,
+     34,
+     28.3,
+     42.7,
+     38.4,
+     30,
+     29.3
+    ],
+    "fcp": [
+     56,
+     52,
+     56,
+     52,
+     56,
+     52,
+     48,
+     48,
+     44,
+     56,
+     44,
+     48,
+     76,
+     64,
+     52,
+     52,
+     48,
+     48,
+     52,
+     56,
+     48,
+     68,
+     72,
+     48,
+     56
+    ]
+   },
+   "typed: chunk, modulepreload | en | 40 ms, 1x": {
+    "title": [
+     200.1,
+     203.2,
+     199.5,
+     197.6,
+     205.4,
+     200.2,
+     195.7,
+     199.4,
+     200.6,
+     202.7,
+     202.9,
+     200,
+     199.5,
+     205.3,
+     201.3,
+     197.9,
+     201.5,
+     201.3,
+     200.6,
+     198.5,
+     200.1,
+     197.5,
+     204.7,
+     210.1,
+     199.5
+    ],
+    "fcp": [
+     228,
+     228,
+     220,
+     224,
+     228,
+     228,
+     220,
+     220,
+     228,
+     228,
+     224,
+     220,
+     224,
+     228,
+     220,
+     220,
+     228,
+     220,
+     224,
+     220,
+     220,
+     224,
+     228,
+     232,
+     228
+    ]
+   },
+   "paraglide per-locale | es | 40 ms, 1x": {
+    "title": [
+     186,
+     183.4,
+     182.9,
+     179.5,
+     183.6,
+     183.4,
+     177.3,
+     179.1,
+     186.5,
+     185.2,
+     185.4,
+     177.3,
+     192.8,
+     180.4,
+     179.5,
+     181.3,
+     176.3,
+     180.3,
+     180.4,
+     178.6,
+     177.8,
+     188.3,
+     186.7,
+     181.8,
+     183.4
+    ],
+    "fcp": [
+     212,
+     208,
+     208,
+     204,
+     216,
+     208,
+     200,
+     204,
+     212,
+     212,
+     208,
+     204,
+     220,
+     204,
+     204,
+     208,
+     200,
+     208,
+     204,
+     204,
+     204,
+     216,
+     212,
+     204,
+     208
+    ]
+   },
+   "control | es | 40 ms, 1x": {
+    "title": [
+     165.7,
+     170.5,
+     167,
+     164.5,
+     167,
+     166.8,
+     163.9,
+     165.4,
+     167.8,
+     163.1,
+     163.1,
+     163.8,
+     164,
+     165.7,
+     164,
+     161.5,
+     161.6,
+     165.6,
+     164.4,
+     171.6,
+     167.5,
+     166.4,
+     169.7,
+     167.5,
+     162.8
+    ],
+    "fcp": [
+     188,
+     204,
+     200,
+     192,
+     192,
+     188,
+     188,
+     200,
+     196,
+     196,
+     196,
+     188,
+     196,
+     196,
+     188,
+     196,
+     192,
+     196,
+     192,
+     204,
+     200,
+     192,
+     204,
+     192,
+     192
+    ]
+   },
+   "typed: English in the entry | en | 40 ms, 1x": {
+    "title": [
+     187.5,
+     192.1,
+     190.1,
+     194.2,
+     195.2,
+     190.3,
+     191.2,
+     192.4,
+     189.8,
+     191.6,
+     190.2,
+     193.6,
+     190.8,
+     190,
+     192.1,
+     192,
+     190.2,
+     192.9,
+     191,
+     190,
+     197.3,
+     189.8,
+     196.2,
+     198.6,
+     191.5
+    ],
+    "fcp": [
+     208,
+     228,
+     212,
+     220,
+     220,
+     212,
+     216,
+     228,
+     216,
+     224,
+     212,
+     228,
+     216,
+     212,
+     216,
+     216,
+     212,
+     224,
+     216,
+     220,
+     220,
+     220,
+     220,
+     228,
+     216
+    ]
+   },
+   "paraglide | es | loopback, 1x": {
+    "title": [
+     32.5,
+     34.5,
+     30.5,
+     29.7,
+     29.6,
+     27.6,
+     36.2,
+     30.2,
+     38.4,
+     35.7,
+     35,
+     25.3,
+     30.3,
+     27,
+     26.9,
+     28.5,
+     28.9,
+     26,
+     28.9,
+     30.5,
+     52.3,
+     51.2,
+     38.5,
+     33.5,
+     25.5
+    ],
+    "fcp": [
+     60,
+     64,
+     56,
+     52,
+     56,
+     48,
+     60,
+     56,
+     64,
+     60,
+     56,
+     52,
+     64,
+     52,
+     52,
+     52,
+     52,
+     48,
+     52,
+     56,
+     84,
+     80,
+     68,
+     60,
+     48
+    ]
+   },
+   "typed: early import, no NumberFormat | es | loopback, 4x": {
+    "title": [
+     83.8,
+     80.2,
+     79.9,
+     83.5,
+     57.3,
+     65.5,
+     70.2,
+     58.1,
+     73.6,
+     76.3,
+     72,
+     69.8,
+     74.6,
+     74.8,
+     76.5,
+     70.5,
+     73.8,
+     70.3,
+     76.8,
+     71.4,
+     64.4,
+     70.9,
+     64.4,
+     93.2,
+     68.9
+    ],
+    "fcp": [
+     152,
+     160,
+     148,
+     152,
+     140,
+     152,
+     128,
+     140,
+     140,
+     136,
+     136,
+     128,
+     132,
+     136,
+     136,
+     132,
+     136,
+     128,
+     140,
+     136,
+     152,
+     168,
+     140,
+     180,
+     128
+    ]
+   },
+   "control again | es | 40 ms, 4x": {
+    "title": [
+     196.7,
+     188,
+     196.1,
+     189.3,
+     188,
+     186,
+     191,
+     185.5,
+     185.9,
+     189.9,
+     189.2,
+     197,
+     190,
+     192.6,
+     187.6,
+     180,
+     197,
+     187,
+     191.3,
+     192.6,
+     190.3,
+     192.2,
+     180.1,
+     187.8,
+     187.6
+    ],
+    "fcp": [
+     284,
+     268,
+     280,
+     264,
+     264,
+     268,
+     292,
+     260,
+     256,
+     292,
+     268,
+     280,
+     268,
+     264,
+     264,
+     256,
+     312,
+     272,
+     272,
+     268,
+     280,
+     272,
+     252,
+     260,
+     264
+    ]
+   },
+   "typed: chunk, modulepreload | en | loopback, 1x": {
+    "title": [
+     29.2,
+     28.7,
+     26.9,
+     30.8,
+     35.6,
+     30.1,
+     28.2,
+     28.4,
+     28.4,
+     28,
+     28.2,
+     26.7,
+     26,
+     28.2,
+     29.3,
+     26.6,
+     27.6,
+     29.5,
+     27.9,
+     27.6,
+     36.5,
+     32.4,
+     37.5,
+     29.7,
+     26.8
+    ],
+    "fcp": [
+     60,
+     48,
+     52,
+     52,
+     64,
+     60,
+     52,
+     60,
+     48,
+     52,
+     48,
+     56,
+     48,
+     48,
+     64,
+     48,
+     48,
+     52,
+     48,
+     48,
+     68,
+     56,
+     72,
+     56,
+     44
+    ]
+   },
+   "paraglide per-locale | en | 40 ms, 1x": {
+    "title": [
+     192.5,
+     183.7,
+     184.3,
+     188.8,
+     180.1,
+     180.2,
+     183.3,
+     182.2,
+     187.6,
+     186.1,
+     186.4,
+     186.9,
+     185.3,
+     185,
+     184.9,
+     182,
+     181.4,
+     184.6,
+     185.8,
+     180.6,
+     185.4,
+     203.5,
+     188.1,
+     181.2,
+     183.9
+    ],
+    "fcp": [
+     216,
+     212,
+     212,
+     216,
+     204,
+     208,
+     208,
+     208,
+     220,
+     208,
+     216,
+     212,
+     216,
+     212,
+     208,
+     204,
+     204,
+     208,
+     208,
+     204,
+     216,
+     240,
+     212,
+     204,
+     208
+    ]
+   },
+   "control again | es | loopback, 4x": {
+    "title": [
+     57.6,
+     42,
+     46.6,
+     49.1,
+     46.5,
+     43.1,
+     41.3,
+     46.7,
+     49.1,
+     48.1,
+     50,
+     42.6,
+     63,
+     56.8,
+     42.2,
+     48.4,
+     42.9,
+     42.6,
+     43.4,
+     46.7,
+     49,
+     53.5,
+     44.7,
+     54.6,
+     44.9
+    ],
+    "fcp": [
+     144,
+     120,
+     132,
+     132,
+     108,
+     124,
+     100,
+     128,
+     128,
+     128,
+     120,
+     120,
+     140,
+     132,
+     120,
+     112,
+     104,
+     120,
+     104,
+     112,
+     120,
+     124,
+     128,
+     140,
+     120
+    ]
+   },
+   "typed: chunk, early import | en | 40 ms, 1x": {
+    "title": [
+     194.3,
+     194.4,
+     197,
+     195.9,
+     193.2,
+     199.5,
+     189.9,
+     191.5,
+     196.5,
+     192.4,
+     193.3,
+     192.8,
+     195.7,
+     191.4,
+     196.2,
+     195.3,
+     192.9,
+     193.9,
+     197.2,
+     193.4,
+     196.7,
+     194.8,
+     192.5,
+     197.7,
+     195.8
+    ],
+    "fcp": [
+     224,
+     220,
+     220,
+     216,
+     216,
+     228,
+     212,
+     216,
+     220,
+     220,
+     212,
+     216,
+     220,
+     216,
+     224,
+     216,
+     216,
+     216,
+     216,
+     216,
+     224,
+     224,
+     220,
+     236,
+     220
+    ]
+   },
+   "typed: English in the entry | es | 40 ms, 1x": {
+    "title": [
+     221.3,
+     226.6,
+     223.7,
+     223,
+     225.9,
+     220.4,
+     221.8,
+     219,
+     225,
+     226.8,
+     221.5,
+     224.6,
+     221.7,
+     221.9,
+     223.1,
+     223.8,
+     222.3,
+     222.2,
+     224.4,
+     224.1,
+     230.7,
+     227,
+     226,
+     234.6,
+     218.9
+    ],
+    "fcp": [
+     260,
+     248,
+     244,
+     244,
+     252,
+     240,
+     244,
+     240,
+     248,
+     248,
+     244,
+     244,
+     248,
+     248,
+     248,
+     248,
+     248,
+     248,
+     248,
+     244,
+     272,
+     252,
+     256,
+     256,
+     240
+    ]
+   },
+   "paraglide | es | 40 ms, 4x": {
+    "title": [
+     247.5,
+     247.1,
+     256.9,
+     244,
+     247.1,
+     250.7,
+     239.6,
+     246.2,
+     241.3,
+     239.1,
+     245.7,
+     249.5,
+     243.9,
+     241.7,
+     242.5,
+     241.2,
+     242.9,
+     246.7,
+     239,
+     243.5,
+     257.1,
+     264.6,
+     252.7,
+     243.1,
+     239.4
+    ],
+    "fcp": [
+     328,
+     328,
+     344,
+     320,
+     324,
+     324,
+     312,
+     320,
+     316,
+     312,
+     320,
+     336,
+     320,
+     320,
+     320,
+     316,
+     316,
+     324,
+     316,
+     320,
+     348,
+     352,
+     348,
+     312,
+     316
+    ]
+   },
+   "typed: English in the entry | en | loopback, 4x": {
+    "title": [
+     82.5,
+     81.1,
+     75.6,
+     74.4,
+     75.9,
+     77.7,
+     72.6,
+     71.9,
+     77.5,
+     72.1,
+     72.4,
+     76.4,
+     74.9,
+     83.8,
+     82,
+     83.5,
+     72.1,
+     76,
+     74.5,
+     80,
+     85.7,
+     76.7,
+     82.7,
+     81,
+     72.5
+    ],
+    "fcp": [
+     164,
+     160,
+     152,
+     152,
+     152,
+     160,
+     148,
+     144,
+     152,
+     148,
+     140,
+     156,
+     152,
+     172,
+     160,
+     180,
+     144,
+     148,
+     152,
+     160,
+     164,
+     148,
+     164,
+     164,
+     148
+    ]
+   },
+   "typed: early import, no NumberFormat | en | 40 ms, 4x": {
+    "title": [
+     224.5,
+     216.3,
+     208,
+     212.9,
+     212.8,
+     210.2,
+     219.9,
+     211,
+     225.7,
+     220.7,
+     206.1,
+     207,
+     218.2,
+     208.4,
+     212.9,
+     211,
+     211.5,
+     215,
+     215.4,
+     221.4,
+     212.6,
+     217.2,
+     222.8,
+     212.2,
+     212.4
+    ],
+    "fcp": [
+     308,
+     292,
+     284,
+     292,
+     292,
+     288,
+     312,
+     284,
+     308,
+     296,
+     276,
+     276,
+     300,
+     288,
+     296,
+     284,
+     280,
+     292,
+     292,
+     284,
+     288,
+     296,
+     300,
+     284,
+     284
+    ]
+   },
+   "inline English | en | loopback, 4x": {
+    "title": [
+     44,
+     54.8,
+     54.9,
+     46.4,
+     43.3,
+     44.8,
+     42.9,
+     39,
+     46.8,
+     40.9,
+     43.5,
+     41,
+     38.6,
+     41.5,
+     44,
+     39.8,
+     38.7,
+     40.5,
+     46.8,
+     44.9,
+     41.5,
+     56,
+     47.2,
+     42.8,
+     41.7
+    ],
+    "fcp": [
+     112,
+     144,
+     136,
+     124,
+     124,
+     120,
+     100,
+     108,
+     128,
+     116,
+     120,
+     116,
+     96,
+     124,
+     116,
+     96,
+     108,
+     120,
+     128,
+     120,
+     112,
+     148,
+     128,
+     100,
+     112
+    ]
+   },
+   "paraglide per-locale | es | loopback, 1x": {
+    "title": [
+     38.5,
+     36.5,
+     26.8,
+     27.2,
+     28.8,
+     25.8,
+     26,
+     26.9,
+     29.9,
+     28.8,
+     25.7,
+     24.5,
+     34.2,
+     23.6,
+     25.6,
+     23.8,
+     25.3,
+     24.6,
+     24.9,
+     26.6,
+     27.2,
+     28.9,
+     51.2,
+     28.8,
+     24.4
+    ],
+    "fcp": [
+     64,
+     64,
+     52,
+     52,
+     52,
+     52,
+     48,
+     52,
+     56,
+     52,
+     52,
+     48,
+     60,
+     52,
+     48,
+     48,
+     48,
+     48,
+     44,
+     52,
+     48,
+     52,
+     88,
+     48,
+     44
+    ]
+   },
+   "i18next: chunk, modulepreload | es | loopback, 1x": {
+    "title": [
+     35.7,
+     28.5,
+     29.2,
+     28,
+     30.4,
+     28,
+     27.8,
+     27.6,
+     30.8,
+     34.4,
+     28.5,
+     26.2,
+     30.6,
+     26.9,
+     28.2,
+     27.9,
+     28.3,
+     28.6,
+     29,
+     41.8,
+     34.2,
+     29.9,
+     41.6,
+     34.1,
+     28.9
+    ],
+    "fcp": [
+     60,
+     56,
+     56,
+     52,
+     56,
+     48,
+     52,
+     52,
+     56,
+     56,
+     52,
+     48,
+     56,
+     52,
+     48,
+     52,
+     52,
+     52,
+     52,
+     68,
+     64,
+     52,
+     72,
+     56,
+     60
+    ]
+   },
+   "typed: chunk, early import | es | loopback, 4x": {
+    "title": [
+     85.4,
+     96.7,
+     83.6,
+     101.5,
+     78.6,
+     79,
+     91.8,
+     104.4,
+     98.2,
+     87.8,
+     85.8,
+     95.4,
+     96.6,
+     91.4,
+     89.2,
+     93.3,
+     92.7,
+     93.8,
+     93.2,
+     98.9,
+     94.4,
+     91.1,
+     88.2,
+     89.8,
+     92.2
+    ],
+    "fcp": [
+     168,
+     160,
+     172,
+     168,
+     160,
+     156,
+     152,
+     168,
+     160,
+     144,
+     144,
+     156,
+     160,
+     156,
+     152,
+     152,
+     156,
+     156,
+     156,
+     160,
+     160,
+     180,
+     188,
+     148,
+     152
+    ]
+   },
+   "typed: chunk, early import | en | 40 ms, 4x": {
+    "title": [
+     230.2,
+     241.5,
+     239.6,
+     243.3,
+     237.5,
+     237.7,
+     232.7,
+     227,
+     237.1,
+     232.6,
+     234.8,
+     243.5,
+     235.4,
+     230.8,
+     236.9,
+     232.4,
+     237.7,
+     234.7,
+     234.2,
+     237.4,
+     241.3,
+     228.6,
+     237.4,
+     240.6,
+     233.3
+    ],
+    "fcp": [
+     312,
+     324,
+     316,
+     328,
+     320,
+     316,
+     308,
+     300,
+     316,
+     308,
+     312,
+     320,
+     316,
+     304,
+     320,
+     304,
+     316,
+     308,
+     308,
+     320,
+     324,
+     300,
+     324,
+     336,
+     308
+    ]
+   },
+   "typed: early import, no NumberFormat | es | loopback, 1x": {
+    "title": [
+     18.1,
+     16.1,
+     17.4,
+     17.5,
+     16.4,
+     18.4,
+     19.7,
+     16.6,
+     16,
+     21.7,
+     16.8,
+     16.8,
+     17.5,
+     15.6,
+     16.1,
+     17.5,
+     17.8,
+     18.8,
+     16.8,
+     16.2,
+     14.8,
+     16,
+     18.2,
+     17.6,
+     19.6
+    ],
+    "fcp": [
+     48,
+     40,
+     48,
+     52,
+     48,
+     48,
+     52,
+     48,
+     48,
+     48,
+     44,
+     44,
+     48,
+     44,
+     44,
+     44,
+     44,
+     44,
+     36,
+     44,
+     48,
+     44,
+     44,
+     44,
+     52
+    ]
+   },
+   "i18next: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": [
+     208.2,
+     212.2,
+     215.6,
+     214,
+     207.6,
+     212.6,
+     212,
+     213.6,
+     211.1,
+     207.4,
+     210.7,
+     206.3,
+     209.3,
+     208.7,
+     205.7,
+     211.6,
+     206,
+     205.4,
+     207.8,
+     215.1,
+     208,
+     207.3,
+     221.4,
+     216.1,
+     211.5
+    ],
+    "fcp": [
+     232,
+     236,
+     240,
+     236,
+     228,
+     240,
+     236,
+     240,
+     236,
+     232,
+     236,
+     232,
+     236,
+     232,
+     228,
+     236,
+     228,
+     232,
+     232,
+     240,
+     232,
+     232,
+     252,
+     248,
+     236
+    ]
+   },
+   "typed: English in the entry | en | loopback, 1x": {
+    "title": [
+     26.2,
+     24.9,
+     28.3,
+     25.9,
+     25.2,
+     25.8,
+     24,
+     25.8,
+     22.8,
+     22.6,
+     25.4,
+     26.7,
+     32,
+     25.8,
+     26.1,
+     23.7,
+     23.9,
+     24.1,
+     24.4,
+     26.6,
+     24.1,
+     23.8,
+     35.4,
+     22.5,
+     25.7
+    ],
+    "fcp": [
+     56,
+     52,
+     48,
+     48,
+     52,
+     56,
+     48,
+     60,
+     44,
+     40,
+     48,
+     52,
+     84,
+     48,
+     52,
+     48,
+     44,
+     48,
+     48,
+     60,
+     48,
+     48,
+     60,
+     52,
+     48
+    ]
+   },
+   "i18next: chunk, modulepreload | es | loopback, 4x": {
+    "title": [
+     113.6,
+     126.6,
+     110.3,
+     112.4,
+     119.3,
+     122.8,
+     106.3,
+     106.8,
+     105.4,
+     114.7,
+     97.6,
+     101.8,
+     106.9,
+     109.2,
+     111.6,
+     105.7,
+     107.7,
+     98.9,
+     106.5,
+     128.7,
+     116.8,
+     118.1,
+     106.3,
+     114.6,
+     105.2
+    ],
+    "fcp": [
+     184,
+     196,
+     176,
+     192,
+     184,
+     192,
+     164,
+     168,
+     168,
+     176,
+     152,
+     160,
+     168,
+     168,
+     176,
+     164,
+     172,
+     160,
+     168,
+     200,
+     180,
+     184,
+     200,
+     180,
+     164
+    ]
+   },
+   "typed: chunk, modulepreload | es | loopback, 1x": {
+    "title": [
+     30,
+     33.8,
+     29.1,
+     34.8,
+     31.5,
+     29.9,
+     26.1,
+     26.8,
+     28.6,
+     27,
+     33.5,
+     26.8,
+     34.9,
+     28.1,
+     35.2,
+     27.1,
+     28,
+     26.5,
+     29.2,
+     29.1,
+     31.1,
+     29.1,
+     27.9,
+     27.6,
+     27.4
+    ],
+    "fcp": [
+     52,
+     64,
+     48,
+     60,
+     64,
+     52,
+     52,
+     48,
+     52,
+     48,
+     64,
+     48,
+     64,
+     48,
+     64,
+     48,
+     48,
+     48,
+     56,
+     52,
+     60,
+     56,
+     48,
+     48,
+     48
+    ]
+   },
+   "typed: early import, no NumberFormat | es | 40 ms, 4x": {
+    "title": [
+     214,
+     221,
+     218,
+     211.1,
+     213.3,
+     212.3,
+     208,
+     213.4,
+     213.5,
+     206.1,
+     214.4,
+     209.2,
+     215.2,
+     213.3,
+     209.6,
+     210.1,
+     208.2,
+     208.5,
+     212.2,
+     216.4,
+     210,
+     223.5,
+     232.9,
+     205.5,
+     212.9
+    ],
+    "fcp": [
+     296,
+     312,
+     296,
+     292,
+     292,
+     296,
+     280,
+     292,
+     300,
+     284,
+     288,
+     284,
+     292,
+     292,
+     284,
+     284,
+     284,
+     288,
+     292,
+     304,
+     284,
+     304,
+     324,
+     280,
+     284
+    ]
+   },
+   "i18next: chunk, modulepreload | en | loopback, 1x": {
+    "title": [
+     32.5,
+     31.9,
+     34.9,
+     29.8,
+     32.4,
+     29.9,
+     28.4,
+     30.9,
+     28,
+     26.4,
+     26.9,
+     31.3,
+     28.4,
+     28.8,
+     28,
+     29,
+     28,
+     31.3,
+     30.7,
+     30.4,
+     46.8,
+     29,
+     41,
+     26,
+     28.1
+    ],
+    "fcp": [
+     68,
+     56,
+     60,
+     48,
+     56,
+     56,
+     52,
+     56,
+     52,
+     48,
+     44,
+     52,
+     52,
+     52,
+     52,
+     52,
+     52,
+     56,
+     56,
+     56,
+     80,
+     52,
+     68,
+     48,
+     52
+    ]
+   },
+   "typed: English in the entry | es | loopback, 4x": {
+    "title": [
+     108.2,
+     106.3,
+     101.9,
+     98.3,
+     109.5,
+     104.8,
+     93.1,
+     90.4,
+     90.9,
+     100.5,
+     90.5,
+     98.6,
+     94,
+     107.7,
+     96.7,
+     101.8,
+     96.4,
+     103.5,
+     106,
+     107.3,
+     96.9,
+     107.9,
+     104.8,
+     104.4,
+     93.1
+    ],
+    "fcp": [
+     176,
+     172,
+     168,
+     156,
+     180,
+     184,
+     148,
+     148,
+     148,
+     176,
+     144,
+     164,
+     156,
+     180,
+     160,
+     164,
+     164,
+     176,
+     168,
+     172,
+     160,
+     184,
+     176,
+     208,
+     152
+    ]
+   },
+   "paraglide | en | 40 ms, 4x": {
+    "title": [
+     251.2,
+     254.2,
+     247.5,
+     255,
+     248.5,
+     251.6,
+     243.7,
+     266.5,
+     239.3,
+     243.3,
+     240.8,
+     240.9,
+     253.4,
+     245.8,
+     247.3,
+     240.3,
+     234.9,
+     241.2,
+     247,
+     243.8,
+     251.5,
+     250.2,
+     273.6,
+     244.8,
+     243.5
+    ],
+    "fcp": [
+     340,
+     336,
+     324,
+     336,
+     328,
+     328,
+     316,
+     340,
+     324,
+     316,
+     316,
+     312,
+     332,
+     324,
+     328,
+     312,
+     304,
+     312,
+     324,
+     328,
+     332,
+     324,
+     364,
+     324,
+     320
+    ]
+   },
+   "paraglide per-locale | en | loopback, 4x": {
+    "title": [
+     96.8,
+     78.5,
+     70.3,
+     68.1,
+     77,
+     65.8,
+     70.7,
+     68.5,
+     70.4,
+     67,
+     93.9,
+     76.9,
+     76.5,
+     71.5,
+     63.7,
+     71.7,
+     67.1,
+     69.6,
+     68.7,
+     73.5,
+     69.7,
+     78.9,
+     76.4,
+     68.3,
+     67.1
+    ],
+    "fcp": [
+     180,
+     156,
+     144,
+     128,
+     156,
+     136,
+     144,
+     144,
+     148,
+     140,
+     176,
+     152,
+     160,
+     148,
+     120,
+     148,
+     140,
+     144,
+     144,
+     156,
+     128,
+     164,
+     160,
+     136,
+     140
+    ]
+   },
+   "typed: chunk, modulepreload | en | 40 ms, 4x": {
+    "title": [
+     271.3,
+     264.6,
+     265.1,
+     255.1,
+     259.9,
+     264.4,
+     259.8,
+     261.6,
+     257.5,
+     254.6,
+     253.9,
+     260.5,
+     254.5,
+     256.3,
+     263.3,
+     255.3,
+     265.7,
+     259.6,
+     272.4,
+     264.8,
+     254,
+     284.3,
+     274.2,
+     261.4,
+     258.1
+    ],
+    "fcp": [
+     336,
+     328,
+     324,
+     316,
+     324,
+     328,
+     316,
+     328,
+     316,
+     312,
+     312,
+     320,
+     312,
+     316,
+     316,
+     312,
+     328,
+     328,
+     340,
+     324,
+     308,
+     364,
+     344,
+     324,
+     316
+    ]
+   },
+   "inline English | en | loopback, 1x": {
+    "title": [
+     16.8,
+     20.4,
+     17.7,
+     16.8,
+     16.5,
+     24.6,
+     20.1,
+     15.3,
+     16.8,
+     16.1,
+     15.5,
+     15.9,
+     15.1,
+     15,
+     20.5,
+     17.6,
+     20.3,
+     18.3,
+     17.6,
+     25,
+     21.8,
+     18.3,
+     18.5,
+     15.6,
+     16.3
+    ],
+    "fcp": [
+     40,
+     44,
+     48,
+     36,
+     52,
+     52,
+     40,
+     44,
+     44,
+     44,
+     44,
+     48,
+     44,
+     36,
+     44,
+     36,
+     44,
+     44,
+     52,
+     48,
+     52,
+     44,
+     48,
+     44,
+     40
+    ]
+   },
+   "typed-fn: chunk, modulepreload | es | loopback, 1x": {
+    "title": [
+     31.4,
+     35,
+     28.8,
+     30.5,
+     29.5,
+     31.1,
+     27.6,
+     29,
+     29.6,
+     28.9,
+     27,
+     31.5,
+     30.1,
+     27.9,
+     26.7,
+     28.2,
+     30.3,
+     27.5,
+     27.9,
+     27.7,
+     28.1,
+     27.3,
+     35.6,
+     27.5,
+     27.5
+    ],
+    "fcp": [
+     60,
+     56,
+     52,
+     60,
+     52,
+     52,
+     56,
+     52,
+     52,
+     48,
+     48,
+     56,
+     52,
+     48,
+     48,
+     48,
+     52,
+     48,
+     48,
+     48,
+     56,
+     48,
+     72,
+     52,
+     52
+    ]
+   },
+   "typed: chunk, early import | es | loopback, 1x": {
+    "title": [
+     28.1,
+     22.3,
+     30.6,
+     23.8,
+     22.4,
+     26.8,
+     21.5,
+     21.7,
+     26.1,
+     21.3,
+     25.3,
+     20.5,
+     21.2,
+     22.2,
+     20.6,
+     21.4,
+     21.3,
+     22.6,
+     21.9,
+     25,
+     26.1,
+     22.4,
+     32.7,
+     22.9,
+     19.9
+    ],
+    "fcp": [
+     60,
+     52,
+     60,
+     48,
+     48,
+     52,
+     52,
+     48,
+     48,
+     52,
+     56,
+     48,
+     44,
+     44,
+     52,
+     44,
+     44,
+     48,
+     44,
+     56,
+     60,
+     48,
+     64,
+     52,
+     48
+    ]
+   },
+   "typed: English in the entry | es | loopback, 1x": {
+    "title": [
+     27.1,
+     38.4,
+     33.7,
+     30.6,
+     31.6,
+     29.7,
+     33.1,
+     29,
+     29.8,
+     32.2,
+     25.3,
+     28.1,
+     30,
+     27.2,
+     27.7,
+     28.1,
+     28.2,
+     31,
+     29.2,
+     32.3,
+     39.8,
+     28.3,
+     35.5,
+     31.6,
+     29.4
+    ],
+    "fcp": [
+     52,
+     72,
+     60,
+     52,
+     52,
+     52,
+     56,
+     52,
+     56,
+     52,
+     52,
+     48,
+     56,
+     52,
+     56,
+     52,
+     52,
+     60,
+     48,
+     68,
+     72,
+     48,
+     68,
+     56,
+     52
+    ]
+   },
+   "typed: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": [
+     199.3,
+     195.4,
+     203.8,
+     201.9,
+     201.9,
+     199.3,
+     200.7,
+     204.5,
+     200.7,
+     196.8,
+     195.2,
+     199.5,
+     202.7,
+     199,
+     197.2,
+     200.1,
+     195.7,
+     199.2,
+     200.8,
+     201.1,
+     199.1,
+     199.5,
+     208.8,
+     206.1,
+     200.1
+    ],
+    "fcp": [
+     220,
+     224,
+     228,
+     232,
+     224,
+     220,
+     228,
+     228,
+     224,
+     220,
+     216,
+     220,
+     228,
+     220,
+     220,
+     220,
+     220,
+     220,
+     220,
+     224,
+     228,
+     220,
+     232,
+     232,
+     220
+    ]
+   },
+   "typed-fn: chunk, modulepreload | en | loopback, 4x": {
+    "title": [
+     97.2,
+     111.5,
+     99.4,
+     92.7,
+     97.5,
+     89.9,
+     93.6,
+     93.9,
+     105.3,
+     92.6,
+     94.2,
+     94.4,
+     104.7,
+     92.9,
+     92,
+     91.8,
+     103.8,
+     93.1,
+     99.9,
+     96.3,
+     91,
+     97.7,
+     96.3,
+     102.7,
+     89.8
+    ],
+    "fcp": [
+     160,
+     176,
+     164,
+     148,
+     160,
+     144,
+     152,
+     156,
+     180,
+     164,
+     152,
+     148,
+     168,
+     152,
+     148,
+     148,
+     176,
+     152,
+     160,
+     152,
+     148,
+     160,
+     168,
+     164,
+     148
+    ]
+   },
+   "typed: early import, no NumberFormat | en | 40 ms, 1x": {
+    "title": [
+     189.3,
+     187.3,
+     192.1,
+     191.4,
+     191.3,
+     190,
+     185.5,
+     191,
+     191.7,
+     192.5,
+     190.3,
+     188.1,
+     188.7,
+     184.7,
+     186.8,
+     188.1,
+     186.8,
+     185.5,
+     190.8,
+     188.2,
+     191.5,
+     195.3,
+     195.9,
+     191,
+     189.5
+    ],
+    "fcp": [
+     220,
+     224,
+     220,
+     224,
+     216,
+     220,
+     208,
+     220,
+     212,
+     220,
+     216,
+     212,
+     216,
+     212,
+     208,
+     212,
+     212,
+     208,
+     216,
+     220,
+     212,
+     228,
+     220,
+     216,
+     212
+    ]
+   },
+   "typed: English in the entry | en | 40 ms, 4x": {
+    "title": [
+     239.7,
+     240.4,
+     245.2,
+     238.7,
+     239.2,
+     238.9,
+     230.2,
+     243.7,
+     244.4,
+     233.3,
+     242.5,
+     241.6,
+     236.6,
+     235.2,
+     256.3,
+     239.3,
+     237.9,
+     238.4,
+     246.4,
+     241.1,
+     239.7,
+     249.3,
+     251,
+     232.4,
+     233.3
+    ],
+    "fcp": [
+     312,
+     320,
+     328,
+     320,
+     316,
+     316,
+     304,
+     324,
+     328,
+     300,
+     316,
+     320,
+     312,
+     312,
+     332,
+     316,
+     312,
+     312,
+     328,
+     320,
+     316,
+     332,
+     348,
+     300,
+     300
+    ]
+   },
+   "typed: English in the entry | es | 40 ms, 4x": {
+    "title": [
+     288.3,
+     299.2,
+     288.7,
+     293.2,
+     295,
+     286.1,
+     286.9,
+     291.4,
+     293.1,
+     278.4,
+     283.4,
+     280.3,
+     294.9,
+     276,
+     278.9,
+     282.3,
+     286.8,
+     283.7,
+     290,
+     285.9,
+     289.5,
+     282.6,
+     293.3,
+     284.7,
+     282.9
+    ],
+    "fcp": [
+     352,
+     372,
+     356,
+     360,
+     360,
+     356,
+     348,
+     368,
+     360,
+     336,
+     344,
+     340,
+     372,
+     332,
+     340,
+     340,
+     352,
+     344,
+     348,
+     348,
+     360,
+     340,
+     364,
+     352,
+     340
+    ]
+   },
+   "typed-fn: chunk, modulepreload | es | 40 ms, 1x": {
+    "title": [
+     202.2,
+     201.2,
+     202.9,
+     205.1,
+     201.6,
+     199.4,
+     198.4,
+     199.5,
+     203,
+     203.6,
+     200.9,
+     199.4,
+     198.6,
+     204.2,
+     199.6,
+     203.1,
+     202.5,
+     195,
+     200.8,
+     198.4,
+     203,
+     199.5,
+     201,
+     206.6,
+     203.5
+    ],
+    "fcp": [
+     232,
+     224,
+     236,
+     236,
+     228,
+     232,
+     228,
+     220,
+     228,
+     228,
+     220,
+     220,
+     228,
+     232,
+     224,
+     232,
+     224,
+     216,
+     224,
+     220,
+     224,
+     220,
+     232,
+     228,
+     228
+    ]
+   },
+   "inline English | en | 40 ms, 1x": {
+    "title": [
+     172.9,
+     171.1,
+     170.1,
+     170.5,
+     166.8,
+     169,
+     169.7,
+     165.4,
+     172.5,
+     167.7,
+     166.4,
+     169.6,
+     170.1,
+     168.7,
+     171.6,
+     164.9,
+     168,
+     169.9,
+     168.5,
+     166.4,
+     167.2,
+     174.2,
+     171.7,
+     170.1,
+     167.5
+    ],
+    "fcp": [
+     212,
+     204,
+     204,
+     196,
+     196,
+     196,
+     196,
+     188,
+     204,
+     192,
+     196,
+     200,
+     192,
+     192,
+     200,
+     200,
+     192,
+     196,
+     196,
+     196,
+     196,
+     200,
+     192,
+     196,
+     188
+    ]
+   }
+  }
+ },
+ "pluralCategories": {
+  "Bun 1.3.10": {
+   "es": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "many",
+    "1500000": "other",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "en": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "one",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "pl": {
+    "0": "many",
+    "1": "one",
+    "2": "few",
+    "1000": "many",
+    "1000000": "many",
+    "1500000": "many",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "few",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "ja": {
+    "0": "other",
+    "1": "other",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "other"
+    ],
+    "1.5": "other"
+   }
+  },
+  "Headless Chromium 161.0.8219.4": {
+   "es": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "many",
+    "1500000": "other",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "en": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "one",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "pl": {
+    "0": "many",
+    "1": "one",
+    "2": "few",
+    "1000": "many",
+    "1000000": "many",
+    "1500000": "many",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "few",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "ja": {
+    "0": "other",
+    "1": "other",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "other"
+    ],
+    "1.5": "other"
+   }
+  },
+  "Google Chrome 159.0.8154.113": {
+   "es": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "many",
+    "1500000": "other",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "en": {
+    "0": "other",
+    "1": "one",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "one",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "pl": {
+    "0": "many",
+    "1": "one",
+    "2": "few",
+    "1000": "many",
+    "1000000": "many",
+    "1500000": "many",
+    "2000000": "many",
+    "categories": [
+     "one",
+     "few",
+     "many",
+     "other"
+    ],
+    "1.5": "other"
+   },
+   "ja": {
+    "0": "other",
+    "1": "other",
+    "2": "other",
+    "1000": "other",
+    "1000000": "other",
+    "1500000": "other",
+    "2000000": "other",
+    "categories": [
+     "other"
+    ],
+    "1.5": "other"
+   }
+  }
+ }
+}

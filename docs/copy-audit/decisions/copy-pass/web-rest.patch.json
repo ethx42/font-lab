@@ -1,0 +1,376 @@
+{
+  "web:lib/criadero-fuente.ts:d1309533": {
+    "en": "Keeping “{char}” fixed also keeps the thickness, serifs, terminals and heights of the whole typeface.",
+    "es": "Al dejar fija la «{char}» también se quedan fijos el grosor, las serifas, los terminales y las alturas de toda la tipografía.",
+    "why": "The lock freezes these values in the whole typeface, not only in that letter (B042); “its” said the letter",
+    "severity": "high"
+  },
+  "web:lib/criadero-fuente.ts:d88760da": {
+    "en": "Keep “{char}” as it is: its shape passes unchanged to every variant, in every master, and its spacing follows the typeface.",
+    "es": "Dejar «{char}» como está: su forma pasa igual a todas las variantes, en todos los másteres, y su espaciado sigue a la tipografía.",
+    "why": "A family is a group of styles; what the spacing follows is this typeface",
+    "severity": "high"
+  },
+  "web:lib/criadero-fuente.ts:59af5743": {
+    "en": "Refine: each parameter changes by up to {steps, plural, one {# visible step} other {# visible steps}}; serifs and terminals don’t change.",
+    "why": "“Serifs and terminals stay” reads unfinished",
+    "severity": "low"
+  },
+  "web:lib/criadero-fuente.ts:05ee1e68": {
+    "en": "Some changes don’t show with these serifs and terminals.",
+    "es": "Hay cambios que no se ven con estas serifas y estos terminales.",
+    "why": "The code tests serifs as well as terminals, as the hint of the same mark says",
+    "severity": "medium"
+  },
+  "web:lib/criadero-fuente.ts:4f7ec745": {
+    "en": "Your typeface changed meanwhile, so no proposal was created. Here is a new set, made from the typeface as it is now.",
+    "why": "“Made from how it is now” is a calque",
+    "severity": "low"
+  },
+  "web:lib/criadero-fuente.ts:4f7ec745~1": {
+    "en": "Your typeface changed meanwhile, so nothing was applied. Here is a new set, made from the typeface as it is now.",
+    "why": "“Made from how it is now” is a calque",
+    "severity": "low"
+  },
+  "web:lib/criadero-lettering.ts:57e37f56": {
+    "en": "The proposal was for “{piece}”, but another piece is open now, so it was not created. Open “{piece}” and create the proposal again.",
+    "es": "La propuesta era para «{piece}», pero ahora hay otra pieza abierta, así que no se creó. Abre «{piece}» y crea otra vez la propuesta.",
+    "why": "“Save it” pointed at the piece, and the button is Create a proposal; the next step was not clear",
+    "severity": "medium"
+  },
+  "web:modes/Criadero.tsx:b728b2e6": {
+    "en": "{hasReasons, select, yes {Fewer variants came out: {reasons, list}. Try another set or another amount of change.} other {Fewer variants came out: there are no others that look different enough. Try another set or another amount of change.}}",
+    "es": "{hasReasons, select, yes {Salieron menos variantes: {reasons, list}. Prueba con otra camada o con otro valor en «Cuánto cambian».} other {Salieron menos variantes: no hay más que se distingan lo suficiente. Prueba con otra camada o con otro valor en «Cuánto cambian».}}",
+    "why": "«Otra cantidad de cambio» is a calque, and the control is Cuánto cambian; “no more different ones” is not native",
+    "severity": "medium"
+  },
+  "web:modes/Criadero.tsx:bd27e073": {
+    "en": "{hasReasons, select, yes {Fewer variants came out: {reasons, list}. Try another set or another amount of change.} other {Fewer variants came out: there are no others that look different enough. Try another set or another amount of change.}}",
+    "es": "{hasReasons, select, yes {Salieron menos variantes: {reasons, list}. Prueba con otra camada o con otro valor en «Cuánto cambian».} other {Salieron menos variantes: no hay más que se distingan lo suficiente. Prueba con otra camada o con otro valor en «Cuánto cambian».}}",
+    "why": "«Otra cantidad de cambio» is a calque, and the control is Cuánto cambian; “no more different ones” is not native",
+    "severity": "medium"
+  },
+  "web:modes/Criadero.tsx:b77922a3": {
+    "en": "Pick one variant, or two to cross them, and create a new set. Keys: 1 to 9 pick, ⇧ adds the second parent, ↵ creates the set.",
+    "es": "Elige una variante, o dos para cruzarlas, y crea una camada nueva. Teclas: del 1 al 9 eligen, ⇧ añade el segundo padre, ↵ crea la camada.",
+    "why": "Two at most can be picked; “the ones you like” / «las que te gusten» promised more",
+    "severity": "medium"
+  },
+  "web:modes/Criadero.tsx:37f2017b": {
+    "en": "{canApply, select, yes {Variant {number} selected. Press ↵ to grow a new set from it, or apply it (you can undo it).} other {Variant {number} selected. Press ↵ to grow a new set from it, or create a proposal with it.}}",
+    "es": "{canApply, select, yes {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o aplícala (se puede deshacer).} other {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o crea una propuesta con ella.}}",
+    "why": "The button beside it is Create a proposal, not Save",
+    "severity": "low"
+  },
+  "web:modes/Criadero.tsx:3a4f271c": {
+    "en": "{canApply, select, yes {Variant {number} selected. Press ↵ to grow a new set from it, or apply it (you can undo it).} other {Variant {number} selected. Press ↵ to grow a new set from it, or create a proposal with it.}}",
+    "es": "{canApply, select, yes {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o aplícala (se puede deshacer).} other {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o crea una propuesta con ella.}}",
+    "why": "The button beside it is Create a proposal, not Save",
+    "severity": "low"
+  },
+  "web:modes/Criadero.tsx:bc7ec934": {
+    "en": "{canApply, select, yes {Variant {number} selected. Press ↵ to grow a new set from it, or apply it (you can undo it).} other {Variant {number} selected. Press ↵ to grow a new set from it, or create a proposal with it.}}",
+    "es": "{canApply, select, yes {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o aplícala (se puede deshacer).} other {Elegiste la variante {number}. Pulsa ↵ para sacar de ella una camada nueva, o crea una propuesta con ella.}}",
+    "why": "The button beside it is Create a proposal, not Save",
+    "severity": "low"
+  },
+  "web:modes/Criadero.tsx:64344ea8": {
+    "en": "Couldn’t make this set of variants. Try another set at random.",
+    "why": "“Couldn’t”, as in the other errors",
+    "severity": "low"
+  },
+  "web:lib/sketch.ts:eb0b9312": {
+    "en": "Couldn’t save the background image in this browser.",
+    "why": "“Couldn’t”, as in the other errors",
+    "severity": "low"
+  },
+  "web:lib/persistence.ts:57673eec": {
+    "en": "Your latest work on “{family}” couldn’t be saved in the lab. It is among its snapshots in this browser, which keep only the last 20.",
+    "why": "“Couldn’t”, as in the other errors",
+    "severity": "low"
+  },
+  "web:lib/persistence.ts:aa47d2b1": {
+    "en": "“{family}” can’t be closed: your latest work is not saved in the lab or in this browser. Download a copy first.",
+    "why": "Contraction, as in the other errors",
+    "severity": "low"
+  },
+  "web:lib/drawing.ts:7067a409": {
+    "en": "“{glyph}” is now your own drawing. Of the parameters, only “Slant” and “Overall spacing” still change it.",
+    "es": "«{glyph}» ya es dibujo tuyo. De los parámetros, solo la cambian «Inclinación» y «Espaciado general».",
+    "why": "The sidebearing adjustments and the kerning still act on it: the limit is only about parameters",
+    "severity": "medium"
+  },
+  "web:lib/drawing.ts:96f09eb3": {
+    "en": "Your exact drawing, one per master. Of the parameters, only “Slant” and “Overall spacing” still change it.",
+    "es": "Tu dibujo exacto, uno por máster. De los parámetros, solo lo cambian «Inclinación» y «Espaciado general».",
+    "why": "The limit is only about parameters",
+    "severity": "medium"
+  },
+  "web:lib/drawing.ts:72b18e58": {
+    "en": "{from, select, strokes {“{glyph}” now has a custom outline, identical to what its strokes drew.} other {“{glyph}” now has a custom outline, just as it looked.}}",
+    "why": "“The same as its strokes gave” is a calque",
+    "severity": "medium"
+  },
+  "web:lib/drawing.ts:9f5a40cf": {
+    "en": "{from, select, strokes {“{glyph}” now has a custom outline, identical to what its strokes drew.} other {“{glyph}” now has a custom outline, just as it looked.}}",
+    "why": "“The same as its strokes gave” is a calque",
+    "severity": "medium"
+  },
+  "web:modes/glyph/Grades.tsx:2eb61c67": {
+    "en": "{mode, select, skeleton {Start from scratch: draw the skeleton over the placeholder.} other {Start from scratch: draw the outline over the placeholder.}}",
+    "why": "The term is Placeholder, a noun",
+    "severity": "low"
+  },
+  "web:modes/glyph/Grades.tsx:44fefeef": {
+    "en": "{mode, select, skeleton {Start from scratch: draw the skeleton over the placeholder.} other {Start from scratch: draw the outline over the placeholder.}}",
+    "why": "The term is Placeholder, a noun",
+    "severity": "low"
+  },
+  "web:modes/glyph/Grades.tsx:7e0face1": {
+    "en": "{mode, select, skeleton {Start from scratch: draw the skeleton over the placeholder.} other {Start from scratch: draw the outline over the placeholder.}}",
+    "why": "The term is Placeholder, a noun",
+    "severity": "low"
+  },
+  "web:modes/glyph/Tools.tsx:4dc3a302": {
+    "en": "Shows the skeleton from the parameters; you can drag its points too",
+    "es": "Muestra el esqueleto de los parámetros; sus nodos también se arrastran",
+    "why": "“Its points move too” sounds as if they moved by themselves: the person can drag them",
+    "severity": "medium"
+  },
+  "web:lib/lettering.ts:b85e282c": {
+    "en": "Couldn’t load the pieces. {reason}",
+    "es": "No se pudieron cargar las piezas. {reason}",
+    "why": "What fails is the list of pieces of the typeface",
+    "severity": "medium"
+  },
+  "web:lib/persistence.ts:0137e654": {
+    "en": "The agent stopped because of an error. Press “Start” to try again.",
+    "es": "El agente se detuvo por un error. Pulsa «Empezar» para intentarlo de nuevo.",
+    "why": "A control named in a sentence goes in quotation marks, as “Save” does",
+    "severity": "low"
+  },
+  "web:lib/proposals.ts:bc8dd45a": {
+    "en": "Left sidebearing, adjustment: {from} → {to}",
+    "es": "Espacio lateral izquierdo, ajuste: {from} → {to}",
+    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {from} and {to} are today’s {fmt} and {fmt2}: adjustments in units. Heard: Left sidebearing, adjustment: was {from}, now {to} / Espacio lateral izquierdo, ajuste: antes {from}, ahora {to}",
+    "why": "lsb and rsb of a glyph edit are adjustments added to the sidebearing, not its value",
+    "severity": "high"
+  },
+  "web:lib/proposals.ts:d067feaf": {
+    "en": "Right sidebearing, adjustment: {from} → {to}",
+    "es": "Espacio lateral derecho, ajuste: {from} → {to}",
+    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {from} and {to} are today’s {fmt} and {fmt2}: adjustments in units. Heard: Right sidebearing, adjustment: was {from}, now {to} / Espacio lateral derecho, ajuste: antes {from}, ahora {to}",
+    "why": "lsb and rsb of a glyph edit are adjustments added to the sidebearing, not its value",
+    "severity": "high"
+  },
+  "web:lib/proposals.ts:ff4339d6": {
+    "en": "Moved skeleton points: {from} before, {to} now",
+    "why": "“Points: was” does not agree",
+    "severity": "low"
+  },
+  "web:lib/proposals.ts:489550c4": {
+    "en": "{skin}: seed",
+    "es": "{skin}: semilla",
+    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {skin}: name of the skin from the catalog (today {name}). The values beside it are its seeds, printed as they are",
+    "id": "proposals.change.skinSeed.label",
+    "why": "The values are the seeds of the skin; Variant is only a result of Explore and Breeding",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:8a7eb1fd": {
+    "en": "No variable font: you get one font per master ({masters, list}).",
+    "why": "“Comes out” is a calque of «sale»",
+    "severity": "low"
+  },
+  "web:lib/skin.ts:8d053bdd": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:8eb40734": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:9223b212": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:984697fc": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:a8c82843": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:ca629f05": {
+    "en": "{cause, select, ownSkin {The {skin} skin draws each master in its own way.} mateItalic {The skin of its italic draws each master in its own way.} other {The skin of its upright draws each master in its own way.}} So the export has one TTF and one WOFF2 per master ({masters, list}), with their Latin subsets, and no variable font.{both, select, yes { The other typeface of the family won’t have one either.} other {}} The styles in between are shown here but are not in the files.",
+    "es": "{cause, select, ownSkin {La piel {skin} dibuja cada máster a su manera.} mateItalic {La piel de su cursiva dibuja cada máster a su manera.} other {La piel de su redonda dibuja cada máster a su manera.}} Por eso se exportan un TTF y un WOFF2 por máster ({masters, list}), con sus subconjuntos latinos, y ninguna fuente variable.{both, select, yes { Tampoco la tendrá la otra tipografía de la familia.} other {}} Los estilos intermedios se ven aquí, pero no salen en los archivos.",
+    "why": "«Mitad» is forbidden for the upright or the italic; the message also left two spaces when {both} was empty",
+    "severity": "high"
+  },
+  "web:lib/skin.ts:570be2e6": {
+    "en": "Skin removed, with its settings. Your letters look as they did without it.",
+    "es": "Piel quitada, con sus valores. Tus letras se ven como eran sin ella.",
+    "why": "Most letters were not drawn by the person: they come from the parameters",
+    "severity": "medium"
+  },
+  "web:lib/store.ts:ed8b9e35": {
+    "en": "{scope, select, all {{parameter}: {value}, in every master} shifted {{parameter}: {value} in the default master; the others change by the same amount} other {{parameter}: {value}, in {master}}}",
+    "es": "{scope, select, all {{parameter}: {value}, en todos los másteres} shifted {{parameter}: {value} en el máster por defecto; los demás cambian lo mismo} other {{parameter}: {value}, en {master}}}",
+    "note": "part of one message, of which the inventory only has this piece: the label of setParam in lib/store.ts, «{parameter} → {value} ({who})». {scope}: all (a parameter with options, one value for the whole typeface), shifted (a number changed with All: each master gets the same amount added) or one; {value}: a number printed by the locale or the name of an option; {master}: a name written in the font. save code `history.parameterChanged` with {parameter, value, scope, master}; render at display. kind and persisted changed: it is saved in the history. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
+    "why": "With All, the value is that of the default master and the others move by the same amount, so “in every master” was false for them (B043)",
+    "severity": "high"
+  },
+  "web:lib/store.ts:a979ef10": {
+    "en": "Kerning {first} · {second}: {value, number, ::sign-except-zero}",
+    "es": "Kerning {first} · {second}: {value, number, ::sign-except-zero}",
+    "why": "At 0 the pair is removed and the sign gave “+0”; today’s code prints 0",
+    "severity": "low"
+  },
+  "web:lib/store.ts:fac82f09": {
+    "en": "Kerning {first} · {second}: {value, number, ::sign-except-zero}",
+    "es": "Kerning {first} · {second}: {value, number, ::sign-except-zero}",
+    "why": "At 0 the pair is removed and the sign gave “+0”; today’s code prints 0",
+    "severity": "low"
+  },
+  "web:modes/Lettering.tsx:ca5b732a": {
+    "en": "To export a piece with the Silver or Chrome finish, the lab has to be connected. Connect it and try again, or choose another finish and save an SVG.",
+    "why": "“A piece … needs the lab to be connected to export it” is not a native sentence",
+    "severity": "medium"
+  },
+  "web:modes/Lettering.tsx:602a8cf6": {
+    "en": "Letter {position}: moved",
+    "es": "Letra {position}: movida",
+    "why": "The other lines of a letter say what happened: shuffled, adjustments removed",
+    "severity": "low"
+  },
+  "web:modes/Lettering.tsx:7f4553e6": {
+    "en": "Letter {position}: moved",
+    "es": "Letra {position}: movida",
+    "why": "The other lines of a letter say what happened: shuffled, adjustments removed",
+    "severity": "low"
+  },
+  "web:modes/Lettering.tsx:7f4553e6~1": {
+    "en": "Letter {position}: moved",
+    "es": "Letra {position}: movida",
+    "why": "The other lines of a letter say what happened: shuffled, adjustments removed",
+    "severity": "low"
+  },
+  "web:modes/Release.tsx:165764e2": {
+    "en": "<b>One case is missing.</b> {count, plural, one {This letter is not drawn, so the one in the other case appears instead: {examples, list}.} other {These # letters are not drawn, so the ones in the other case appear instead: {examples, list}.}}",
+    "why": "What is typed is the missing letter; what appears is the one in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:286662a4": {
+    "en": "<b>One case is missing.</b> {count, plural, one {This letter is not drawn, so the one in the other case appears instead: {examples, list}.} other {These # letters are not drawn, so the ones in the other case appear instead: {examples, list}.}}",
+    "why": "What is typed is the missing letter; what appears is the one in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:60b1d264": {
+    "en": "<b>One case is missing.</b> {count, plural, one {This letter is not drawn, so the one in the other case appears instead: {examples, list}.} other {These # letters are not drawn, so the ones in the other case appear instead: {examples, list}.}}",
+    "why": "What is typed is the missing letter; what appears is the one in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:cbfd8e18": {
+    "en": "<b>One case is missing.</b> {count, plural, one {This letter is not drawn, so the one in the other case appears instead: {examples, list}.} other {These # letters are not drawn, so the ones in the other case appear instead: {examples, list}.}}",
+    "why": "What is typed is the missing letter; what appears is the one in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:2c6cf10a": {
+    "es": "Solo lectura (demostración pública): aquí no puedes exportar ni comprobar los archivos. Las comprobaciones del diseño sí funcionan.",
+    "why": "The same place is «demostración pública» in the other message",
+    "severity": "low"
+  },
+  "web:modes/Release.tsx:4eb119d6": {
+    "en": "Exporting and file checks need the lab to be connected. Start it with <code>bun run dev</code>. Design checks work in the meantime.",
+    "es": "Para exportar y comprobar los archivos hace falta conexión con el laboratorio. Arráncalo con <code>bun run dev</code>. Mientras tanto, las comprobaciones del diseño sí funcionan.",
+    "why": "What needs the lab here is the export; compile is forbidden for it",
+    "severity": "high"
+  },
+  "web:modes/Release.tsx:5829bc74": {
+    "en": "Exporting and file checks need the lab to be connected. Start it with <code>bun run dev</code>. Design checks work in the meantime.",
+    "es": "Para exportar y comprobar los archivos hace falta conexión con el laboratorio. Arráncalo con <code>bun run dev</code>. Mientras tanto, las comprobaciones del diseño sí funcionan.",
+    "why": "What needs the lab here is the export; compile is forbidden for it",
+    "severity": "high"
+  },
+  "web:modes/Release.tsx:82fba57d": {
+    "en": "Exporting and file checks need the lab to be connected. Start it with <code>bun run dev</code>. Design checks work in the meantime.",
+    "es": "Para exportar y comprobar los archivos hace falta conexión con el laboratorio. Arráncalo con <code>bun run dev</code>. Mientras tanto, las comprobaciones del diseño sí funcionan.",
+    "why": "What needs the lab here is the export; compile is forbidden for it",
+    "severity": "high"
+  },
+  "web:modes/Release.tsx:33f70ef6": {
+    "es": "{stale, select, yes {Desactualizadas · {when, time}} other {{when, time}}}",
+    "why": "It stands under Comprobaciones, feminine plural",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:d33ae011": {
+    "es": "{stale, select, yes {Desactualizadas · {when, time}} other {{when, time}}}",
+    "why": "It stands under Comprobaciones, feminine plural",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:0c3a5e08": {
+    "es": "{stale, select, yes {Desactualizados · Revisión {revision}} other {Revisión {revision}}}",
+    "why": "It stands under Archivos de fuente, masculine plural; Revisión as in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Release.tsx:d33ae011~1": {
+    "es": "{stale, select, yes {Desactualizados · Revisión {revision}} other {Revisión {revision}}}",
+    "why": "It stands under Archivos de fuente, masculine plural; Revisión as in the other case",
+    "severity": "medium"
+  },
+  "web:modes/Rhythm.tsx:64352a08": {
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "why": "{value} is the adjustment, not the sidebearing",
+    "severity": "high"
+  },
+  "web:modes/Rhythm.tsx:93a2a4d8": {
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "why": "{value} is the adjustment, not the sidebearing",
+    "severity": "high"
+  },
+  "web:modes/Tester.tsx:3bf1b1d8": {
+    "en": "Some letters come from another font: {letters, list, quoted}",
+    "es": "Algunas letras son de otra fuente: {letters, list, quoted}",
+    "why": "Letters in a sentence are quoted, and a list goes through the list format",
+    "severity": "medium"
+  },
+  "web:modes/Tester.tsx:d8865584": {
+    "en": "Some letters come from another font: {letters, list, quoted}",
+    "es": "Algunas letras son de otra fuente: {letters, list, quoted}",
+    "why": "Letters in a sentence are quoted, and a list goes through the list format",
+    "severity": "medium"
+  },
+  "web:modes/Variations.tsx:bdc9da0d": {
+    "en": "{what, select, blend {Blend at {ratio, number, percent} applied.} other {Variant applied.}} {mod}Z to undo.",
+    "es": "{what, select, blend {Mezcla al {ratio, number, percent} aplicada.} other {Variante aplicada.}} {mod}Z para deshacer.",
+    "note": "part of one message. {what}: blend or variant, an id; {ratio}: 0 to 1, as in history.blendApplied; both replace {label}, the history message; {mod} (today {0}): ⌘ or Ctrl, printed by one formatter for each system",
+    "why": "It spliced an undo label in the infinitive («Aplicar variante.») where the notice says that it is done",
+    "severity": "medium"
+  },
+  "web:modes/Variations.tsx:be52121e": {
+    "en": "{what, select, blend {Blend at {ratio, number, percent} applied.} other {Variant applied.}} {mod}Z to undo.",
+    "es": "{what, select, blend {Mezcla al {ratio, number, percent} aplicada.} other {Variante aplicada.}} {mod}Z para deshacer.",
+    "note": "part of one message. {what}: blend or variant, an id; {ratio}: 0 to 1, as in history.blendApplied; both replace {label}, the history message; {mod} (today {0}): ⌘ or Ctrl, printed by one formatter for each system",
+    "why": "It spliced an undo label in the infinitive («Aplicar variante.») where the notice says that it is done",
+    "severity": "medium"
+  },
+  "web:modes/glyph/Canvas.tsx:8e012fd8": {
+    "en": "Canvas, “{glyph}”",
+    "es": "Lienzo de «{glyph}»",
+    "note": "{glyph} replaces {name}. The keys leave the name and become its description, glyphEditor.canvas.keys.description (L087): ↵ selects a point, Tab goes to the next one, and the arrow keys move it / ↵ elige un nodo, Tab pasa al siguiente y las flechas lo mueven",
+    "why": "The accessible name still carried the keys, which its own note moves to the description",
+    "severity": "medium"
+  }
+}

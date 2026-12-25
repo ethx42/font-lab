@@ -1,0 +1,1021 @@
+{
+  "reviewer": "destructive-actions",
+  "pointOfView": "A sceptic of destructive actions: does the text say exactly what is lost, whether it can be undone, and does the code keep that promise?",
+  "verdicts": [
+    {
+      "target": "web:components/Trash.tsx:a19a6599, web:components/Trash.tsx:92276f6a, web:components/Trash.tsx:c1360712, web:components/Trash.tsx:469f28aa",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: delete a typeface. Today: «{X}» pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras. The folder part is true: I deleted and restored one and the two folders were identical. What it leaves out: the undo steps and the pinned comparison point are gone even after pressing Deshacer in the toast (undo 1 to 0, pin true to false; the browser snapshot stayed). «Cuando quieras» also stops being true once anybody erases the entry. The button says Eliminar while the text says papelera.",
+      "evidence": "Own lab, delete and Deshacer on Quebrada; screenshots delete-one.png, delete-toast.png. components/Trash.tsx:119,128; lib/persistence.ts:319 (dropReferences). monday.com states the limit of its trash in the trash itself: https://refero.design/pages/a4a64af0-7f36-4899-8387-c480f34f2a4a",
+      "counter": {
+        "en": "Move “{X}” to the Trash? Its history, proposals and pieces go with it, and you can restore it until you delete it forever. Undo steps from this session are lost. [Cancel] [Move to Trash]",
+        "es": "¿Mover «{X}» a la papelera? Se va con su historial, sus propuestas y sus piezas, y puedes restaurarla mientras no la elimines para siempre. Los pasos de Deshacer de esta sesión se pierden. [Cancelar] [Mover a la papelera]"
+      },
+      "wouldAccept": "The counter text, or keeping undo and the pinned point across delete and Deshacer; then only the button needs to change."
+    },
+    {
+      "target": "web:components/Trash.tsx:030ec455",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Today: «Una pieza de otro proyecto usa sus letras y se quedará sin ellas mientras esté en la papelera». «Mientras» promises that restoring brings the letters back. It does not when another typeface has taken the id meanwhile: the original returns as demo-2, the piece keeps pointing at demo, and draws with the letters of the impostor.",
+      "evidence": "Own lab: delete demo (used by «naswa» in Espina), create a new typeface with id demo, restore: the entry comes back as demo-2, used by nobody. apps/server/src/trash.ts:83-91 (relabel).",
+      "counter": {
+        "en": "A piece in another project uses its letters and will lose them until you restore it. If you create another typeface with the same name first, the piece will use that one.",
+        "es": "Una pieza de otro proyecto usa sus letras y no las tendrá hasta que la restaures. Si antes creas otra tipografía con el mismo nombre, la pieza usará esa."
+      },
+      "wouldAccept": "Behaviour fix that makes today's text true: never hand out an id that a trash entry holds, or relink the pieces on restore."
+    },
+    {
+      "target": "web:components/Trash.tsx:cd8228db, web:components/Trash.tsx:870238e0",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: delete one half of a pair. The choice Las dos / Solo la redonda / Solo la cursiva is clear and the default (both) is the widest one; nobody is told that it is the default because the pair is a family. «Su cursiva se queda, y saldrá sola en el release hasta que recuperes esta» is correct but written as jargon. With both chosen, the result arrives as two toasts with two Deshacer, so undoing «the deletion» takes two clicks and one click leaves half a family.",
+      "evidence": "Own lab, Lab Sans with its italic: delete-both.png, delete-half.png, delete-both-toasts.png. components/Trash.tsx:49,115-121",
+      "counter": {
+        "en": "Its italic stays and will be exported on its own until you restore this one. / One toast: “Lab Sans, upright and italic, are in the Trash. [Undo]”",
+        "es": "Su cursiva se queda y se exportará sola hasta que restaures esta. / Un solo aviso: «Lab Sans, redonda y cursiva, están en la papelera. [Deshacer]»"
+      },
+      "wouldAccept": "One toast whose Undo restores everything that the one click deleted."
+    },
+    {
+      "target": "web:components/Trash.tsx:e2e18e5a, web:components/Trash.tsx:26060e2b",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Success message «{X}» está en la papelera. + Deshacer. True, and it works. But it lives 9 s, and nothing after that says where to go; the Papelera entry appears in the menu only then.",
+      "evidence": "Own lab, delete-toast.png; components/Trash.tsx:49; components/TopBar.tsx (Papelera only when the count is over 0)",
+      "counter": {
+        "en": "“{X}” is in the Trash. [Undo]  Later: project menu, Trash.",
+        "es": "«{X}» está en la papelera. [Deshacer]  Más tarde: menú de tipografías, Papelera."
+      },
+      "wouldAccept": "P176 (Trash always in the menu) alone is enough."
+    },
+    {
+      "target": "web:components/Trash.tsx:50aab517, web:components/Trash.tsx:ffa177d2",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Failure message of delete: «No se pudo eliminar: Failed to fetch». When the reply is lost after the server has moved the folder, the text says it could not delete while the typeface is already in the trash; the dialog stays open offering Eliminar again, and a toast behind it says that it «se eliminó desde otra ventana». Three statements, two false. The reason is also raw browser English.",
+      "evidence": "Own lab: DELETE answered 200 on the server, reply dropped; /api/trash held the entry while the dialog said it failed. delete-replylost.png, delete-noserver.png; components/Trash.tsx (catch of remove)",
+      "counter": {
+        "en": "No answer from the lab, so we can't tell whether “{X}” was moved. Check the Trash before trying again. [Open Trash]",
+        "es": "El laboratorio no respondió y no sabemos si «{X}» llegó a la papelera. Míralo antes de volver a intentarlo. [Abrir la papelera]"
+      },
+      "wouldAccept": "Behaviour fix: on a network error, read the project list and the trash and say which of the two happened; keep «No se pudo eliminar» only for an answer that refuses."
+    },
+    {
+      "target": "web:components/Trash.tsx:0daec73b, web:components/Trash.tsx:24de869e, web:components/Trash.tsx:c2623866, web:components/Trash.tsx:8fb25386",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: erase one for good. «se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer». Two false parts. (1) If the removal fails, the server swallows the error: the entry leaves the list and the files stay on disk with the suffix .borrando, never shown again. (2) The browser snapshots survive: a new typeface with the same name is born with «Instantánea 13:14» of the erased one, whole design included. Whoever erases for confidentiality is told something untrue; whoever erases by mistake is told there is no way back when one exists.",
+      "evidence": "Own lab, two tries. Through the Trash dialog, with one file locked on purpose (macOS immutable flag): the list showed it as gone, folder *.borrando still on disk. Through the API: erased Quebrada and created another: rev 0 with a snapshot of the old one (library fractura, slant 13), ghost-snapshot.png. apps/server/src/trash.ts:94-99 (rm().catch(() => {})); apps/web/src/lib/copies.ts:64 (deleting drops only ref/ and abierta/); the dialog only calls api.erase (components/Trash.tsx:140-161), nothing clears snap/",
+      "counter": {
+        "en": "Delete “{X}” forever? Its files, history, proposals and pieces are deleted from this computer. This can't be undone. / If files remain: “{X}” is no longer in the Trash, but some of its files could not be deleted: {folder}.",
+        "es": "¿Eliminar «{X}» para siempre? Se borran de este equipo sus archivos, su historial, sus propuestas y sus piezas. No se puede deshacer. / Si queda algo: «{X}» ya no está en la papelera, pero no se pudieron borrar algunos archivos: {folder}."
+      },
+      "wouldAccept": "Behaviour fix that makes today's text true: report a failed rm, and drop snap/<project>/ in the browser when an entry is erased."
+    },
+    {
+      "target": "web:components/Trash.tsx:d1712c4e",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to break «se quedará sin ellas para siempre»: with the id free, the piece does lose its letters for good and the dialog names piece and project. It also appears when emptying. The case it misses is the impostor id: then no warning is shown at all (see the extra on /uses).",
+      "evidence": "Own lab, empty-trash.png («naswa» en Espina). Fibery also names the dependants in its dialog: https://refero.design/pages/4750bf5b-674f-453c-ba0c-2459ef935244",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Trash.tsx:da0939c2, web:components/Trash.tsx:496f87c5, web:components/Trash.tsx:39c6eeea, web:components/Trash.tsx:a4c57758",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: empty the trash. The count and the list are good before the click. After a half failure they lie: with 5 entries, 4 left the trash and 1 was refused, and the dialog still said «Estas 5 tipografías se borran del disco…», listed the five and offered «Eliminar las 5 para siempre». The only new thing was a line, «Otro programa tiene abierta la carpeta del proyecto…», without the name of the typeface. Nothing said that four were already gone, irreversibly. Someone who then cancels believes that the five are safe.",
+      "evidence": "Own lab, through the dialog, with one entry folder locked on purpose (macOS immutable flag): empty-partial.png; after Cancelar the bin listed only Sigilo Display. components/Trash.tsx:145-181 (gone keeps the first list)",
+      "counter": {
+        "en": "4 typefaces were deleted forever. “Sigilo Display” is still in the Trash: another program has its folder open. Close it and try again. [Close] [Delete “Sigilo Display” forever]",
+        "es": "Se eliminaron 4 tipografías para siempre. «Sigilo Display» sigue en la papelera: otro programa tiene abierta su carpeta. Ciérralo y vuelve a intentarlo. [Cerrar] [Eliminar «Sigilo Display» para siempre]"
+      },
+      "wouldAccept": "Render heading, list and button from what is left, and say what was done. The first screen is right as it is; Skiff also counts in the button, Delete all (4): https://refero.design/pages/cf2cf7cb-ba84-4df7-b132-7e98cf6060da"
+    },
+    {
+      "target": "server:trash.ts:40b75433",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The refusal «Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.» does not say which project (it matters when emptying several) and states one cause as a fact: my refusal came from a locked folder, with no program open.",
+      "evidence": "Own lab, empty-partial.png; apps/server/src/trash.ts",
+      "counter": {
+        "en": "The folder of “{X}” can't be moved. Another program may have it open, or it may be locked. Close or unlock it and try again.",
+        "es": "No se puede mover la carpeta de «{X}». Puede que otro programa la tenga abierta o que esté bloqueada. Ciérralo o desbloquéala y vuelve a intentarlo."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Trash.tsx:6ec2488b, web:components/Trash.tsx:78d7c1e2, web:components/Trash.tsx:663fc76c",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: restore from the trash. «{family}» está de vuelta. says the same when it came back under another id, as a second typeface with the same name. The menu then shows two «Quebrada» told apart only by a small quebrada / quebrada-2, and links, pieces and agents that used the old id now reach the other one.",
+      "evidence": "Own lab through the interface: toast «Quebrada» está de vuelta.; two-quebradas.png. components/Trash.tsx:30",
+      "counter": {
+        "en": "“{X}” is back as {id}, because another typeface is already using {oldId}. Pieces that used it now use the other one. [Open]",
+        "es": "«{X}» está de vuelta como {id}, porque otra tipografía ya usa {oldId}. Las piezas que la usaban ahora usan esa otra. [Abrir]"
+      },
+      "wouldAccept": "Today's text is fine when the id does not change. Behaviour fix: reserve the ids in the trash."
+    },
+    {
+      "target": "web:components/Trash.tsx:9e35aed0, web:components/Trash.tsx:82eb17e2, web:components/Trash.tsx:19c6c292",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried the messages of the bin for an entry that somebody else already restored or erased, and the empty bin: they state facts and lose nothing. Read in code, not provoked with two windows.",
+      "evidence": "components/Trash.tsx",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "server:store.ts:e4316065",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Refusing to delete during a release is right, the words are not: «bórralo después» uses a third verb for the button Eliminar, and «Espera a que termine» can be long. A release that got stuck in my lab blocked deletion for minutes with no way to cancel it.",
+      "evidence": "Own lab: DELETE answered 409 with this text while a release hung. apps/server/src/store.ts:133",
+      "counter": {
+        "en": "You can't delete “{X}” yet: its fonts are being exported or checked. Try again when it finishes.",
+        "es": "Todavía no puedes eliminar «{X}»: se están exportando o comprobando sus fuentes. Inténtalo cuando termine."
+      },
+      "wouldAccept": "The counter text plus a way to stop the export."
+    },
+    {
+      "target": "web:lib/persistence.ts:4924d6ab, web:lib/persistence.ts:3ef06a62, web:lib/persistence.ts:d145d2d5",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose work when another window deletes the open typeface: the text says where it is, and when there is unsaved work it says that it exists only here and offers it. Correct when the deletion does come from another window; the false case is covered under «No se pudo eliminar».",
+      "evidence": "lib/persistence.ts:315-321; own lab saw the first message",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Italic.tsx:d389cb8e, web:components/Italic.tsx:88ffd9aa",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to find a silent loss in «Su {half} está en la papelera. Si creas otra, la de la papelera quedará suelta.»: it says the consequence before the act and offers the way back. Only the verb must follow P175.",
+      "evidence": "components/Italic.tsx",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/ParamRow.tsx:1d3af036, web:components/ParamRow.tsx:71850922, web:components/ParamRow.tsx:c338691b, web:components/Inspector.tsx:5999d717, web:components/Inspector.tsx:810a5a58",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: reset a parameter. The dot says «Modificado respecto a la última versión guardada», the tick «Guardado: 500», the button «Volver a 500 (guardado)», the footer «Restablecer vuelve al valor guardado». All four are false: with 503 already saved as rev 17, they still offered 500. The value is the one the typeface had when it was opened (or last replaced from outside). A person who trusts the word presses it to drop the last try and also throws away the value saved before it.",
+      "evidence": "Own lab, saved-vs-open.png: status bar «Guardado · rev 17» beside «Guardado: 500». lib/store.ts:265-275 (baseline); lib/persistence.ts:41-60 (adopt is the only place that sets it)",
+      "counter": {
+        "en": "Changed since you opened it / Back to 500, as when you opened it / When opened: 500",
+        "es": "Cambiado desde que la abriste / Volver a 500, como al abrirla / Al abrirla: 500"
+      },
+      "wouldAccept": "The wording. Making today's wording true (moving the baseline at every save) would be worse: autosave runs after 0.9 s, so the button would almost always do nothing."
+    },
+    {
+      "target": "web:components/Chrome.tsx:29e736d7, web:components/Chrome.tsx:7a7b93d2, web:components/Chrome.tsx:37d76c7f, web:components/Chrome.tsx:fd3c9984",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "Action: resolve a conflict on a typeface. The banner is good at who and how much («{author} guardó la rev N… 1 diferencia con tu copia»), silent on the price of each button. «Usar la del servidor» discards your last changes and «Mantener la mía» replaces what the other person saved, for everybody; that one is the coloured button, in the same words that sound harmless. Undo does work after the first (530 came back with Cmd Z), and nobody says so. No toast after either.",
+      "evidence": "Own lab, conflict.png: theirs 480, Cmd Z back to 530; mine saved rev 23 over rev 22. components/Chrome.tsx:17-30; lib/persistence.ts:324-335",
+      "counter": {
+        "en": "{author} saved while you were editing: 1 difference from yours. [Use theirs] (discards your last changes; you can undo it) [Replace with mine] (theirs stays only in the history)",
+        "es": "{author} guardó mientras editabas: 1 diferencia con lo tuyo. [Usar lo suyo] (descarta tus últimos cambios; se puede deshacer) [Reemplazar por lo mío] (lo suyo queda solo en el historial)"
+      },
+      "wouldAccept": "Consequences visible beside each button, not in a tooltip, and a toast with Undo after the choice."
+    },
+    {
+      "target": "web:modes/Lettering.tsx:7541f2c7, web:modes/Lettering.tsx:37d76c7f, web:modes/Lettering.tsx:fd3c9984",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Same two buttons on a lettering piece, opposite consequence. After «Usar la del servidor» the unsaved text was gone, undo went from 2 to 0 steps and Cmd Z did nothing; no message. Someone who learnt on a typeface that this can be undone loses work here with the same label.",
+      "evidence": "Own lab, lettering-conflict.png; lib/lettering.ts:277 (past and future set to [])",
+      "counter": {
+        "en": "Someone saved this piece while you were editing (revision {N}). [Use theirs] Your unsaved changes and undo steps are lost. [Replace with mine] Theirs is overwritten.",
+        "es": "Alguien guardó esta pieza mientras la editabas (versión {N}). [Usar la suya] Pierdes tus cambios sin guardar y los pasos de Deshacer. [Reemplazar por la mía] La suya se sobrescribe."
+      },
+      "wouldAccept": "Behaviour fix: push the choice as an undo step, as the typeface store does; then both texts can be one."
+    },
+    {
+      "target": "web:components/Chrome.tsx:07a27532, web:components/Chrome.tsx:a0a36f6c, web:components/Chrome.tsx:8cb2228d, web:components/Chrome.tsx:781f47f7, web:components/Chrome.tsx:f074829c, web:lib/persistence.ts:07a27532, web:lib/persistence.ts:551473ce",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to break «Volver a lo último guardado / Se puede deshacer» and «Deshacer solo «x»»: here «guardado» is the real saved state and the step is undoable. Two flaws of place: «Se puede deshacer» is only a tooltip, and the same word means another thing in the parameter rows.",
+      "evidence": "lib/persistence.ts:259-266; components/Chrome.tsx:32-50 (read in code)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Chrome.tsx:b2775ed4",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "The offline banner promises «los cambios se guardan en este navegador». True for a typeface, false for a lettering piece, which has no browser copy at all.",
+      "evidence": "components/Chrome.tsx; lib/copies.ts keeps typefaces only; own lab: unsaved piece edit gone after reload, no copy found.",
+      "counter": {
+        "en": "No connection to the lab. Changes to the typeface are kept in this browser; changes to a lettering piece are not: don't close this window.",
+        "es": "Sin conexión con el laboratorio. Los cambios de la tipografía se guardan en este navegador; los de una pieza de lettering, no: no cierres esta ventana."
+      },
+      "wouldAccept": "Behaviour fix: keep a local copy of pieces too. Then today's text is true."
+    },
+    {
+      "target": "web:lib/lettering.ts:8e146be7, web:lib/lettering.ts:877534ab, web:components/LetteringInspector.tsx:e62b0709",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: close or reload with an unsaved piece. «Los cambios siguen sin guardar; pulsa Guardar para reintentar» and «Reintentando…» suggest that waiting is safe. Reloading asked nothing and the edit was gone afterwards, without a word. The typeface does ask in the same case.",
+      "evidence": "Own lab with saves answering 500: no leave dialog, edit lost; lettering-unsaved.png. lib/persistence.ts:422 looks only at the typeface store",
+      "counter": {
+        "en": "Couldn't save the piece: {why}. Your changes exist only in this window; don't close or reload it. [Try again]",
+        "es": "No se pudo guardar la pieza: {why}. Tus cambios solo están en esta ventana: no la cierres ni la recargues. [Reintentar]"
+      },
+      "wouldAccept": "The text at once; and, as behaviour, the same leave prompt and browser copy that a typeface has."
+    },
+    {
+      "target": "web:lib/lettering.ts:1de32308",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to leave a piece with unsaved changes for another one: the lab refuses and says that it stays open so nothing is lost. Honest. (In read-only mode the guard is off; see the extra.)",
+      "evidence": "lib/lettering.ts:146",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:lib/persistence.ts:2271883b",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "Action: reconnect after working offline with no matching typeface. «Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.» is a 9 second toast that reads as an ultimatum: miss it and it is lost. In fact a snapshot was put aside, but under an id that no screen opens, so neither the threat nor the safety is told.",
+      "evidence": "lib/persistence.ts:153-162 (read in code, not provoked)",
+      "counter": {
+        "en": "What you made offline doesn't belong to any typeface in the lab. Choose what to do: [Create a typeface with it] [Download] [Discard]",
+        "es": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Elige qué hacer con ello: [Crear una tipografía] [Descargar] [Descartar]"
+      },
+      "wouldAccept": "A banner that stays until the person chooses. Threads also makes the choice explicit, Save / Don't save / Cancel: https://refero.design/pages/2e51957b-563f-42bb-b56a-a469067f173d"
+    },
+    {
+      "target": "web:lib/persistence.ts:df3eb6e5, web:lib/persistence.ts:bc1584ef, web:lib/persistence.ts:57673eec",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester.» is true today, not for long: only 20 snapshots are kept per typeface and the oldest is dropped without a word, recovered work included. They also live in this browser only.",
+      "evidence": "lib/copies.ts:47-51; lib/store.ts (takeSnapshot, limit 20)",
+      "counter": {
+        "en": "Changes from {hour} were never saved. They are in this browser's snapshots. [Restore them]",
+        "es": "Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas de este navegador. [Recuperarlos]"
+      },
+      "wouldAccept": "Behaviour fix: never drop a «Sin guardar» snapshot by the limit."
+    },
+    {
+      "target": "web:lib/persistence.ts:81f7e272, web:lib/persistence.ts:0406fea9",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried the silent overwrite by another author: with nothing unsaved, the new state comes in with «{author} actualizó el proyecto (rev {rev}).» and Deshacer. Seen live. It says who, and it can be taken back.",
+      "evidence": "Own lab, release-failed.png shows the toast",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:a71d6fea, web:components/AgentPanel.tsx:6b1fb898, web:components/AgentPanel.tsx:c68e05de",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: accept a proposal that restores an old revision. The card says «Sin cambios respecto al estado actual.» and offers «Ver en lienzo», which shows today's design. Accepting then replaced the whole typeface: x-height 420 to 520, weight 60 to 52; in another try even the library changed. The sentence written for this case («Restaura una revisión anterior…») never appears. This is the largest change an agent can propose, announced as none.",
+      "evidence": "Own lab, restore tool on two typefaces: restore-card.png, restore-blind-preview.png, restore-blind-accepted.png. apps/web/src/lib/proposals.ts:50,89 (patch.restore is ignored, so before equals after); components/AgentPanel.tsx:70-71",
+      "counter": {
+        "en": "Goes back to revision {N}, of {date}. It replaces the whole typeface: parameters, letters, spacing and kerning. The current state stays in the history.",
+        "es": "Vuelve a la versión {N}, del {date}. Reemplaza toda la tipografía: parámetros, letras, espaciado y kerning. El estado actual queda en el historial."
+      },
+      "wouldAccept": "Behaviour fix: load that revision, show its differences and preview it. Until then the sentence must be shown and the preview button disabled. Lemni at least warns on a rollback, All updates will be rolled back: https://refero.design/pages/cbea0f12-5087-480d-808d-20a0cd850ce4"
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:2b004c12, web:components/AgentPanel.tsx:1d237f6e, web:lib/actions.ts:62fbb321, web:lib/actions.ts:a2c2a654",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: reject a proposal. One click, no question, no toast, no undo, and final: accepting it later answers «proposal already rejected». The card disappears at once into «Ver resueltas (1)», which has no actions. Nothing in the button or after it says that it cannot be taken back.",
+      "evidence": "Own lab, interface and API; apps/server/src/store.ts:238; components/AgentPanel.tsx:81",
+      "counter": {
+        "en": "Reject. Then: “Proposal rejected. [Undo]”",
+        "es": "Rechazar. Después: «Propuesta rechazada. [Deshacer]»"
+      },
+      "wouldAccept": "Behaviour fix: let a rejected proposal be reopened. A dialog before each rejection would be out of proportion."
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:8f9f7399",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: accept a proposal on a typeface. It saves and makes one undo step, both good, but there is no message at all; the card vanishes and only the undo tooltip knows. Undo dies on reload, so the way back is short and unsaid. Failures repeat server English («No se pudo aceptar: proposal already …»).",
+      "evidence": "Own lab: undo label «Aceptar: Restore rev 0», empty toast area. lib/actions.ts:95-120",
+      "counter": {
+        "en": "“{title}” is now in your typeface. [Undo] / Couldn't accept it: someone already accepted or rejected this proposal.",
+        "es": "«{title}» ya está en tu tipografía. [Deshacer] / No se pudo aceptar: esta propuesta ya se aceptó o se rechazó."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:lib/lettering.ts:18f07d54, web:modes/Lettering.tsx:8f9f7399, web:components/LetteringInspector.tsx:8f9f7399",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: accept a proposal on a piece. «Propuesta de lettering aceptada.» hides three losses: the unsaved edit was discarded (text «horas» became «nasqa»), all undo steps went, and a newer revision saved by somebody else was overwritten, because the proposal writes the whole piece as it was when it was made. The same verb on a typeface saves first and can be undone.",
+      "evidence": "Own lab, lettering-proposals.png, lettering-accepted.png; lib/lettering.ts:299-309; apps/server/src/lettering/store.ts:153-166 (no check of baseRev)",
+      "counter": {
+        "en": "Accept: replaces the whole piece, with the changes you made after this proposal. / Accepted. [Undo]",
+        "es": "Aceptar: reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. / Aceptada. [Deshacer]"
+      },
+      "wouldAccept": "Behaviour fix: save first, keep undo, and warn when the piece moved on since baseRev."
+    },
+    {
+      "target": "web:components/LetteringInspector.tsx:2b004c12, web:modes/Lettering.tsx:2b004c12",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "Reject and accept of a piece's proposals in the inspector are two bare icons, a cross and a tick side by side, without a tooltip. A cross on a card reads as close or hide; here it rejects for good.",
+      "evidence": "lettering-proposals.png; components/LetteringInspector.tsx:60-61 (aria-label only)",
+      "counter": {
+        "en": "[Reject] [Accept] as words",
+        "es": "[Rechazar] [Aceptar] con palabras"
+      },
+      "wouldAccept": "Words, as on the canvas flag. Same undo as asked for the typeface."
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:2c0cfe33, web:components/AgentPanel.tsx:89f9fa43, web:components/AgentPanel.tsx:6ae1c778",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Autónomo: Aplica cambios directamente como nuevas revisiones» is only a tooltip, and incomplete: drawings still arrive as proposals, and the revisions it mentions cannot be opened from the lab.",
+      "evidence": "components/AgentPanel.tsx:195; AGENTS.md, Hard rules; no component calls api.history or api.restore (lib/api.ts:158-159)",
+      "counter": {
+        "en": "Without asking. Visible note: “Changes your typeface without asking. New drawings still wait for you. Undo works until you reload.”",
+        "es": "Sin preguntar. Nota visible: «Cambia tu tipografía sin preguntarte. Los dibujos nuevos siguen esperando tu decisión. Puedes deshacer mientras no recargues.»"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Inspector.tsx:fb9e22f6",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: «Quitar todos los ajustes de {glyph}». Not all, and not the same for every letter: a letter made by the parameters loses parameters, side adjustments and moved points; a drawn one loses only the parameters. Drawing, retouch and note always stay. No toast; undoable.",
+      "evidence": "components/Inspector.tsx:216",
+      "counter": {
+        "en": "Remove adjustments from “{n}”. Hint: Clears its parameters, side spacing and moved points; the drawing, retouch and note stay. (Drawn letter: Clears its parameters only.)",
+        "es": "Quitar los ajustes de «{n}». Ayuda: Quita sus parámetros, espacios laterales y nodos movidos; el dibujo, el retoque y la nota se quedan. (Letra dibujada: Quita solo sus parámetros.)"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Inspector.tsx:de1b04a5, web:modes/glyph/Tools.tsx:93e5d4d2",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose something with «Restablecer nodos»: it clears the moved points and one Cmd Z brings them back. The twin in the view bar, «3 nodos», is the one that hides the action; P080 covers it.",
+      "evidence": "components/Inspector.tsx:200; modes/glyph/Tools.tsx:122",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Inspector.tsx:a38a5e31",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: «Borrar {N} pares manuales». It clears the whole table of hand-set pairs in one click with no toast, while removing one drawing does show one. With one pair it reads «Borrar 1 pares manuales».",
+      "evidence": "Own lab: button text and empty toast area; undo label «Borrar kerning manual». components/Inspector.tsx:241",
+      "counter": {
+        "en": "Remove 1 manual pair / Remove all {N} manual pairs. Then: “{N} kerning pairs removed. [Undo]”",
+        "es": "Quitar 1 par manual / Quitar los {N} pares manuales. Después: «Se quitaron {N} pares de kerning. [Deshacer]»"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/GlyphsGrid.tsx:e7f79268, web:modes/GlyphsGrid.tsx:c4a12d95",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Action: remove a glyph that you added. «{X}» ya no está en la fuente. + Deshacer is good, but its drawing and adjustments go too, in every weight, and the text does not say it. Its hand-set kerning pairs are left behind in the table, also unsaid.",
+      "evidence": "modes/GlyphsGrid.tsx:32-36 (read in code: glyphEdits and extra are cleared, kerning.manual is not)",
+      "counter": {
+        "en": "“{x}” is no longer in the font, and its drawing is gone. [Undo]",
+        "es": "«{x}» ya no está en la fuente, ni su dibujo. [Deshacer]"
+      },
+      "wouldAccept": "The counter text, and either dropping its kerning pairs with it or saying that they stay."
+    },
+    {
+      "target": "web:modes/GlyphsGrid.tsx:aef5c60c, web:modes/GlyphsGrid.tsx:b6b786b1",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose a drawing with «Dejar «x» sin dibujar»: the button appears only when the letter has none, and the letter just goes back to being a guide.",
+      "evidence": "modes/GlyphsGrid.tsx:61-62",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:lib/drawing.ts:23ffd485",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The toast «{name}» queda sin dibujar. comes after the last stroke or contour was deleted. It states the result, not the loss, unlike its sisters.",
+      "evidence": "lib/drawing.ts:110-111",
+      "counter": {
+        "en": "“{n}” has no drawing now: you deleted its last contour. [Undo]",
+        "es": "«{n}» se queda sin dibujo: borraste su último contorno. [Deshacer]"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/LetteringInspector.tsx:8ac06e2e, web:components/LetteringInspector.tsx:feeedb94, web:components/LetteringInspector.tsx:7b1ad991, web:modes/Lettering.tsx:feeedb94",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Action: reset a letter of a piece, also with Backspace. One key that seems to delete the letter removes its settings, with no toast. Undoable while the piece stays open.",
+      "evidence": "modes/Lettering.tsx:342; components/LetteringInspector.tsx:238",
+      "counter": {
+        "en": "Reset this letter (Backspace). Then: “Letter {n} is back to the piece's settings. [Undo]”",
+        "es": "Restablecer esta letra (⌫). Después: «La letra {n} vuelve a los ajustes de la pieza. [Deshacer]»"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:lib/drawing.ts:afa58591, web:lib/drawing.ts:3de1ac6a, web:lib/drawing.ts:72b18e58, web:lib/drawing.ts:217960ac",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried the four ways between grades: each toast says what goes and how much («n» vuelve a las perillas: se quita su contorno (3 dibujos, uno por peso).) and carries Deshacer, which works. This is the pattern to copy everywhere else; only «perillas» depends on the terms.",
+      "evidence": "Own lab, grade-back.png; lib/drawing.ts:69-173",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/glyph/Tools.tsx:be78bcf6",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "Action: remove the background sketch. «Quitar», beside «Listo», deletes the image from the browser at once: no toast, no undo («Nada que deshacer»). It looks like «put the tool away». Dropping another image replaces the first in the same silence.",
+      "evidence": "Own lab: sketch null, empty toast area; modes/glyph/Tools.tsx:56; lib/sketch.ts:33-37",
+      "counter": {
+        "en": "Delete sketch. Then: “Sketch deleted. [Undo]”",
+        "es": "Eliminar boceto. Después: «Boceto eliminado. [Deshacer]»"
+      },
+      "wouldAccept": "An undo toast that keeps the image until it closes."
+    },
+    {
+      "target": "web:modes/glyph/Tools.tsx:8e31095b, web:modes/glyph/Tools.tsx:d7b82b21",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to delete points and strokes: they join the ordinary undo steps, so no message is owed.",
+      "evidence": "modes/glyph/Tools.tsx:98; lib/drawing.ts (read in code)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/SkinSection.tsx:0dcd9cfb, web:components/SkinSection.tsx:c19f7a84, web:lib/skin.ts:570be2e6, web:lib/skin.ts:c27b872b",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Actions: take a skin off, or put on another. The toasts reassure about the letters («Las letras quedan como las dibujaste») and omit what is lost: the settings and the seed of the previous skin. Putting the same one on again starts from zero. Undo works.",
+      "evidence": "lib/skin.ts:45-52; own lab for the first toast",
+      "counter": {
+        "en": "Skin removed, with its settings. Your letters are as you drew them. [Undo]",
+        "es": "Piel quitada, con sus ajustes. Tus letras quedan como las dibujaste. [Deshacer]"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/Tester.tsx:fd8fe561, web:modes/Tester.tsx:fd70ad08, web:modes/Tester.tsx:659df4d2",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose the present by going back to a snapshot: it replaces the design, says «Se puede deshacer», and it is so. The label is covered by P106.",
+      "evidence": "modes/Tester.tsx:280-281",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:lib/judge.ts:bdace13c, web:lib/judge.ts:2b1e8f9d, web:lib/judge.ts:26060e2b",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried moving and releasing the comparison point: the toast says what it compares with now and has Deshacer. Nothing of the design changes.",
+      "evidence": "lib/judge.ts:122-140 (read in code)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/Variations.tsx:be52121e, web:modes/Criadero.tsx:bc7ec934, web:modes/Criadero.tsx:8f180c32",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried applying a variant over the current design: it says so and names the way back. What the Criadero drops silently is in the extras.",
+      "evidence": "modes/Variations.tsx:75; lib/criadero.ts",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Encargos.tsx:d51e20c7, web:components/Encargos.tsx:f6b09bc6",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to discard an order for a letter: reversible with the same click, and the hint explains it.",
+      "evidence": "components/Encargos.tsx (read in code)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/Release.tsx:541d8701, web:modes/Release.tsx:d95e4819, web:modes/Release.tsx:43d9e92d, web:components/CommandPalette.tsx:4542dbf9",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "Action: generate the release again. The previous files are deleted before the new ones are made, and no text says so. With a mistake in the features, the build failed and the folder was left empty: a file that answered 200 answered 404 afterwards. After a reload the button says «Generar release», as if there were none, while the old files are on disk. «Si no hay release, se genera antes» also hides that the check replaces one of an older revision.",
+      "evidence": "Own lab: build folder with six entries, then empty after the refusal; apps/server/src/release.ts:207-208 (rm before drawing), :259",
+      "counter": {
+        "en": "Export again. Hint: Replaces the previous files. / Couldn't export: {why}. The previous files were deleted; fix this and export again.",
+        "es": "Exportar de nuevo. Ayuda: Reemplaza los archivos anteriores. / No se pudo exportar: {why}. Los archivos anteriores se borraron; corrígelo y vuelve a exportar."
+      },
+      "wouldAccept": "Behaviour fix: build in a new folder and swap it only when it succeeds. Then the error can say that the previous files are still there."
+    },
+    {
+      "target": "P005",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Exportar» is the right verb, and it raises the stakes: in every editor exporting adds files where you choose; here it deletes the previous set first, and leaves none if it fails.",
+      "evidence": "Own lab (empty build folder); apps/server/src/release.ts:208",
+      "counter": {
+        "en": "Export; the button says “Export” the first time and “Replace exported fonts” after",
+        "es": "Exportar; el botón dice «Exportar» la primera vez y «Reemplazar las fuentes exportadas» después"
+      },
+      "wouldAccept": "The rename once a failed export keeps the previous files, or with the hint above."
+    },
+    {
+      "target": "P132",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Same objection as P005: «Exportar fuentes» on a card that replaces the last set without saying it.",
+      "evidence": "release-failed2.png; apps/server/src/release.ts:208",
+      "counter": {
+        "en": "Export fonts (replaces the {date} files)",
+        "es": "Exportar fuentes (reemplaza las del {date})"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P009",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "A number is a promise of a door. No screen opens, compares or restores a revision, so «versión {N}» tells the designer that there is a way back that only an agent can walk. «versión» also collides with the Versión field of the font (P040).",
+      "evidence": "No component uses api.history or api.restore (lib/api.ts:158-159). Miro and Typefully show version numbers or dates where they can be opened: https://refero.design/pages/bec9a1f2-8537-4052-b694-8bb35592575f, https://refero.design/pages/ce6fa2dc-56de-475f-aef5-54dcb5f6a1c7",
+      "counter": {
+        "en": "Saved",
+        "es": "Guardado"
+      },
+      "wouldAccept": "The number once a history screen exists, as «revisión {N}» / Revision {N}."
+    },
+    {
+      "target": "P040",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to confuse it with the saved state: it only clashes if P009 takes «versión». With «Guardado» alone it is unambiguous.",
+      "evidence": "proposals.json P009, P040",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P024",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to find a case that one entry cannot reach: the row icon and the dialog cover the pair and each half.",
+      "evidence": "menu.png, delete-half.png",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P056",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "The premise is wrong: this button does not return to what is saved. «Volver a lo guardado» would fix the lie into the visible label. In my lab it would have undone a change already saved.",
+      "evidence": "saved-vs-open.png; lib/store.ts:265-275",
+      "counter": {
+        "en": "Back to {v}, as when you opened it",
+        "es": "Volver a {v}, como al abrirla"
+      },
+      "wouldAccept": "«Volver a lo guardado» only for the banner button, where it is true."
+    },
+    {
+      "target": "P057",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Fine for skins and pieces. In the parameter rows «Restablecer» must not survive beside it, because there it returns to the opening value.",
+      "evidence": "components/ParamRow.tsx:74; components/SkinSection.tsx",
+      "counter": {
+        "en": "Reset to default (skins and pieces only)",
+        "es": "Restablecer (solo en pieles y piezas)"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P058",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "Announcing it better is right; the sentence itself is false and should not be exposed as it is.",
+      "evidence": "saved-vs-open.png",
+      "counter": {
+        "en": "Changed since you opened it",
+        "es": "Cambiado desde que la abriste"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P080",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Better than a bare count. The reason given is inexact: it removes moved points, not a retouch, which is another thing in this editor.",
+      "evidence": "modes/glyph/Tools.tsx:122 (nudges: [])",
+      "counter": {
+        "en": "Remove {N} moved points",
+        "es": "Quitar {N} nodos movidos"
+      },
+      "wouldAccept": "The wording as proposed, with the reason corrected and a singular form."
+    },
+    {
+      "target": "P084",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Too narrow for a letter that is not drawn: there it also clears the side adjustments and the moved points, so spacing set by hand goes under a label about parameters. Exact only for a drawn letter.",
+      "evidence": "components/Inspector.tsx:216",
+      "counter": {
+        "en": "Remove adjustments from “{n}”, with the hint of the Inspector verdict",
+        "es": "Quitar los ajustes de «{n}», con la ayuda del veredicto del inspector"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P099",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Good families of verbs, missing the distinction that matters: whether there is a way back. Reserve «Eliminar para siempre» for the final one, «Mover a la papelera» for the reversible one, and never use bare «Eliminar» on a button.",
+      "evidence": "components/Trash.tsx:128,174; server text «bórralo»",
+      "counter": {
+        "en": "Move to Trash; Delete forever; Remove; Clear",
+        "es": "Mover a la papelera; Eliminar para siempre; Quitar; Borrar"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P105",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Instantánea» sounds like a safety copy and is weaker: browser only, 20 at most, oldest dropped silently.",
+      "evidence": "lib/copies.ts:47-51",
+      "counter": {
+        "en": "Take snapshot. Hint: Kept in this browser; the last 20.",
+        "es": "Hacer instantánea. Ayuda: Se guarda en este navegador; las 20 últimas."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P106",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to read it as adding something: «Volver a» says that the present is replaced, and undo works.",
+      "evidence": "modes/Tester.tsx:280-281",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P115",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Otra variante» sounds additive and it replaces: the seed you liked is gone but for undo.",
+      "evidence": "lib/skin.ts:53",
+      "counter": {
+        "en": "Randomize",
+        "es": "Cambiar al azar"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P116",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Aplicar» for a skin is right if it says what it replaces when one is already on.",
+      "evidence": "lib/skin.ts:45-47",
+      "counter": {
+        "en": "Apply {skin} / Replace {old} with {skin}",
+        "es": "Aplicar {skin} / Cambiar {old} por {skin}"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P123",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Right only when both kinds of proposal are in one place; those of a piece wait in the inspector of the piece.",
+      "evidence": "components/LetteringInspector.tsx:60",
+      "counter": {
+        "en": "Propose. Nothing changes until you accept it.",
+        "es": "Proponer. Nada cambia hasta que la aceptes."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P128",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose the previous point by marking a new one: undo in the toast brings it back. Note that deleting the typeface and undoing it does lose it.",
+      "evidence": "lib/judge.ts:122-140; own lab",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P155",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to find damage to the piece: converting reads it and creates a new typeface; the piece stays.",
+      "evidence": "components/FitnessPanel.tsx (read in code)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P158",
+      "verdict": "amend",
+      "severity": "high",
+      "objection": "One panel before one behaviour is dangerous: accepting on a typeface saves first and can be undone; accepting on a piece discards unsaved work and all undo. Side by side, the same button would have two prices.",
+      "evidence": "lib/actions.ts:95-120 against lib/lettering.ts:299-309; own lab",
+      "counter": {
+        "en": "Proposals",
+        "es": "Propuestas"
+      },
+      "wouldAccept": "The merge after accepting a piece saves first and can be undone."
+    },
+    {
+      "target": "P160",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "The word is right. The titles that agents and the server write are not in the language of the interface («Restore rev 0»).",
+      "evidence": "restore-card.png; apps/server/src/tools.ts:370",
+      "counter": {
+        "en": "Proposal: Go back to revision {N}",
+        "es": "Propuesta: Volver a la versión {N}"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P161",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "For a restore proposal the canvas shows the current design under «Vista previa de la propuesta». The better the label, the stronger the false reassurance.",
+      "evidence": "restore-blind-preview.png; lib/proposals.ts:89",
+      "counter": {
+        "en": "This proposal can't be previewed: it goes back to revision {N}.",
+        "es": "Esta propuesta no se puede ver antes: vuelve a la versión {N}."
+      },
+      "wouldAccept": "The label once restores are previewed for real."
+    },
+    {
+      "target": "P162",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "It adds a second, faster place for the only final action of the family that has no question, no toast and no undo, on a flag without the reasons or the list of changes.",
+      "evidence": "Own lab: «proposal already rejected»; components/AgentPanel.tsx:81",
+      "counter": {
+        "en": "Leave [Accept] [Close preview]; reject from the card",
+        "es": "Dejar [Aceptar] [Salir de la vista previa]; rechazar desde la tarjeta"
+      },
+      "wouldAccept": "The button once a rejection can be undone."
+    },
+    {
+      "target": "P164",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Escribir sin preguntar» promises more than it does: drawings still ask. It also needs its way back in sight.",
+      "evidence": "AGENTS.md, Hard rules",
+      "counter": {
+        "en": "Apply without asking (except drawings)",
+        "es": "Aplicar sin preguntar (salvo los dibujos)"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P169",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Para siempre» is plainer than «definitivamente» and already in the product; the change gains nothing. The action, though, must earn either: files may stay and snapshots do.",
+      "evidence": "apps/server/src/trash.ts:94-99. monday says Delete permanently, Wrike Delete file forever?: https://refero.design/pages/61d86481-b526-45c8-949b-69df444159b4",
+      "counter": {
+        "en": "Delete forever",
+        "es": "Eliminar para siempre"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P174",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Right verb. The risk noted (it may hide the effect on pieces) is real, so the button may soften only if the notice about pieces stays above it, in every case, the taken id included.",
+      "evidence": "delete-both.png; apps/server/src/app.ts:155-160",
+      "counter": {
+        "en": "Move to Trash",
+        "es": "Mover a la papelera"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "P175",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Restaurar» suggests everything as it was: false when the id was taken, and undo and the comparison point never return.",
+      "evidence": "two-quebradas.png; apps/server/src/trash.ts:83-91",
+      "counter": {
+        "en": "Trash; Restore",
+        "es": "Papelera; Restaurar"
+      },
+      "wouldAccept": "The words, with the toast that tells a changed id."
+    },
+    {
+      "target": "P176",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to see harm in an always visible empty bin: none; it answers «can I get it back?» before deleting.",
+      "evidence": "menu.png",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "revision",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "“Every change is saved as a revision. You can go back to any of them.” and «la lista de versiones, para volver a una anterior»: the designer cannot. No list, no way back; only an agent can propose it, and its card says that nothing changes.",
+      "evidence": "lib/api.ts:158-159 unused; restore-card.png",
+      "counter": {
+        "en": "Every save is kept as a revision. Today only an agent can bring one back, as a proposal.",
+        "es": "Cada guardado queda como una versión. Hoy solo un agente puede recuperar una, como propuesta."
+      },
+      "wouldAccept": "A history screen for the designer."
+    },
+    {
+      "target": "revert-to-saved",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "The definition is right for the banner and false for the parameter rows, which the term is meant to name.",
+      "evidence": "saved-vs-open.png",
+      "counter": {
+        "en": "Split: Revert to saved (banner); Back to the opening value (parameter)",
+        "es": "Separar: volver a lo guardado (aviso); volver al valor de apertura (parámetro)"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "reset-to-default",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried it on skins: the knob returns to the default of the skin and the label gives the value.",
+      "evidence": "components/SkinSection.tsx (Volver a {default}, el valor de la piel)",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "trash",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "«Puedes restaurarlas hasta que la vacíes» misses that each one can also be erased alone, and that a restored one may come back as another id.",
+      "evidence": "bin.png; two-quebradas.png",
+      "counter": {
+        "en": "Typefaces you delete wait here until you restore them or delete them forever.",
+        "es": "Aquí esperan las tipografías que eliminas hasta que las restaures o las elimines para siempre."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "proposal",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "The definition should say that rejecting is final while it is so.",
+      "evidence": "Own lab",
+      "counter": {
+        "en": "A change that waits for your decision. Rejecting it is final.",
+        "es": "Cambio que espera tu decisión. Si lo rechazas, no se puede recuperar."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "undo",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Missing the limits that surprise: it empties on reload, on changing typeface or piece, and when an agent saves a piece.",
+      "evidence": "Own lab: 6 steps before reload, 0 after; lib/lettering.ts (adoptSaved)",
+      "counter": {
+        "en": "Takes back your last change. It lasts until you reload or open something else.",
+        "es": "Anula tu último cambio. Dura hasta que recargas o abres otra cosa."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "snapshot",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Say where it lives and that it is limited; today it is also where recovered work ends.",
+      "evidence": "lib/copies.ts:47-51",
+      "counter": {
+        "en": "A copy of the design to compare with. Kept in this browser, the last 20.",
+        "es": "Copia del diseño para comparar. Se guarda en este navegador, las 20 últimas."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "apply-accept",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Aceptar: das por buena una propuesta» omits that it saves at once, and that on a piece it replaces everything.",
+      "evidence": "lib/actions.ts:95-120",
+      "counter": {
+        "en": "Accept: the proposal changes your typeface and is saved.",
+        "es": "Aceptar: la propuesta cambia tu tipografía y se guarda."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "export",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Add that each export replaces the last one.",
+      "evidence": "apps/server/src/release.ts:208",
+      "counter": {
+        "en": "Export makes the font files and replaces the previous ones.",
+        "es": "Exportar crea los archivos de fuente y reemplaza los anteriores."
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "seed",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Tried to lose a seed: undo returns it and the number is visible.",
+      "evidence": "lib/skin.ts:53; components/LetteringInspector.tsx",
+      "wouldAccept": "The counter-proposal."
+    }
+  ],
+  "extra": [
+    {
+      "target": "web:components/Trash.tsx:030ec455, web:components/Trash.tsx:d1712c4e",
+      "verdict": "refute",
+      "severity": "high",
+      "objection": "When another typeface has the id of the deleted one, the lab answers that no piece uses it, so erasing for good shows no warning although the piece was drawn with it.",
+      "evidence": "Own lab: uses [«naswa»] before, [] after creating the impostor; apps/server/src/app.ts:159",
+      "counter": {
+        "en": "A piece was made with these letters: “{piece}” in {project}. Now it uses another typeface with the same name.",
+        "es": "Una pieza se hizo con estas letras: «{piece}» en {project}. Ahora usa otra tipografía con el mismo nombre."
+      },
+      "wouldAccept": "Behaviour fix: reserved ids."
+    },
+    {
+      "target": "panel.lt.bar.piece",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Pieces cannot be deleted or renamed from the lab. The dialog of a typeface speaks of «sus piezas», so somebody will look for how to delete one and find no answer.",
+      "evidence": "No such action in modes/Lettering.tsx or the inspector",
+      "wouldAccept": "Delete piece with the same trash, or a sentence that says it is not possible yet."
+    },
+    {
+      "target": "web:modes/Release.tsx:541d8701, web:modes/Release.tsx:d95e4819",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "A slow export tells half the truth: «El servidor no respondió en 180 s». By code, the page gives up at 180 s while the server keeps working for up to 600 s; meanwhile other exports wait behind it, deleting the typeface is refused, and the previous files are already gone. The text suggests that it is over and nothing happened.",
+      "evidence": "lib/api.ts:171 (180000) against apps/server/src/ir.ts (release: 600_000); apps/server/src/release.ts:208. Observed in two lab sessions as exports that never finished; cause unknown and possibly the environment, a heavily loaded machine shared with other labs",
+      "counter": {
+        "en": "The export is taking longer than usual and may still be running in the lab. The previous files are no longer available. [Keep waiting] [Stop]",
+        "es": "La exportación tarda más de lo normal y puede que siga en marcha en el laboratorio. Los archivos anteriores ya no están. [Seguir esperando] [Detener]"
+      },
+      "wouldAccept": "The same limit on both sides and a way to stop it. Repeating the case on an idle machine would tell whether the hang is a defect of its own."
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:f3b22578",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "«Limpiar» clears the activity log of the agents for good, beside things that do have undo. Small loss, unclear object.",
+      "evidence": "components/AgentPanel.tsx:227",
+      "counter": {
+        "en": "Clear activity",
+        "es": "Vaciar la actividad"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/Criadero.tsx:b7934c93, web:modes/Criadero.tsx:0d011e18",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Breeding from an earlier generation drops the later ones without a word, and a new random litter clears the chosen parents. Sessions live in memory, the last eight. The designer may lose a branch that took many choices.",
+      "evidence": "lib/criadero.ts (breed: later generations are dropped), read in code",
+      "counter": {
+        "en": "Breed from here? Generations {a} to {b} will be discarded.",
+        "es": "¿Criar desde aquí? Se descartarán las camadas {a} a {b}."
+      },
+      "wouldAccept": "Better than a question: a toast with Undo."
+    },
+    {
+      "target": "web:components/AgentPanel.tsx:dc1b35a3, web:lib/persistence.ts:297ee07a",
+      "verdict": "refute",
+      "severity": "medium",
+      "objection": "Read-only mode promises «tus cambios se quedan en este navegador». Pieces are not kept: changing to another one drops the edits, because the guard lets you go when nothing can be saved.",
+      "evidence": "lib/lettering.ts:146 (leavePiece), read in code, not run in read-only mode",
+      "counter": {
+        "en": "Read only: changes to the typeface stay in this browser. Changes to pieces are lost when you leave them.",
+        "es": "Solo lectura: los cambios de la tipografía se quedan en este navegador. Los de las piezas se pierden al salir de ellas."
+      },
+      "wouldAccept": "A browser copy of pieces."
+    },
+    {
+      "target": "web:components/TopBar.tsx:c4b9fbb9",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "Many messages lean on «Se puede deshacer» or a 9 s toast. The undo button is truthful about the next step, but nothing says that all steps vanish on reload or on changing typeface.",
+      "evidence": "Own lab: 6 steps, then «Nada que deshacer» after reload",
+      "wouldAccept": "Keeping undo per typeface in the browser, or saying once «hasta que recargues» where «Se puede deshacer» is promised."
+    },
+    {
+      "target": "panel.lt.bar.piece",
+      "verdict": "amend",
+      "severity": "medium",
+      "objection": "When an agent saves a piece you have open, the new state comes in and the undo steps go without a message; a typeface does show who and offers Deshacer.",
+      "evidence": "lib/lettering.ts (adoptSaved), read in code",
+      "counter": {
+        "en": "{author} updated “{piece}”. [Undo]",
+        "es": "{author} actualizó «{piece}». [Deshacer]"
+      },
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:components/Trash.tsx:469f28aa, web:components/Trash.tsx:cd8228db",
+      "verdict": "accept",
+      "severity": "low",
+      "objection": "Reverse case: is a dialog needed when a delete can be undone? Tried to call it excessive: it also carries the pair choice and the pieces affected, Cancelar has the focus, and undo steps are really lost. Proportionate. I found no other question asked where nothing is lost.",
+      "evidence": "delete-one.png, delete-both.png; focus read as Cancelar in the erase dialog",
+      "wouldAccept": "The counter-proposal."
+    },
+    {
+      "target": "web:modes/glyph/Tools.tsx:be78bcf6",
+      "verdict": "amend",
+      "severity": "low",
+      "objection": "Dropping a second sketch replaces the first with no notice.",
+      "evidence": "lib/sketch.ts (read in code)",
+      "counter": {
+        "en": "Sketch replaced. [Undo]",
+        "es": "Boceto reemplazado. [Deshacer]"
+      },
+      "wouldAccept": "The counter-proposal."
+    }
+  ],
+  "summary": "Covered every action that removes, replaces, resets or overwrites that I found in the code and inventory, 27 proposals and 10 terms. The main ones ran in a throwaway lab, with disk and API compared; items marked \"read in code\" did not. Strongest objections: (1) a proposal that restores an old revision is announced as «Sin cambios respecto al estado actual» and replaces the whole typeface; (2) accepting a piece's proposal, taking the server's copy or reloading loses unsaved work and undo, unsaid; (3) «guardado» in the parameter rows is the value at opening, so P056 would cement an error; (4) «se borra del disco» hides failed removals and surviving browser snapshots, and a half-emptied trash still says «Estas 5»; (5) rejecting is final and unannounced, so P162 should wait. Good models: the drawing toasts and the typeface undo after a conflict. Not judged: read-only mode live, two real windows, real file locks (mine were simulated on macOS), why some exports hung on a loaded machine, and how real designers read any of this: these are the reactions of a model playing a sceptic. Product references come from screenshots in a design library and are evidence, not rules."
+}

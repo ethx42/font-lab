@@ -1,0 +1,19 @@
+# written by the scripts here
+bun.lock
+results
+.cli
+.small
+.break
+.variants
+dist-*
+.ids
+/*/index.html
+!/shared/index.html
+calls.ts
+paraglide/messages
+paraglide/project.inlang
+paraglide/src/paraglide
+**/src/locales/en
+**/src/locales/es
+**/src/locales/locale-en.ts
+**/src/locales/locale-es.ts

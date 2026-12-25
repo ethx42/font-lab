@@ -1,0 +1,270 @@
+{
+  "mcp:index.ts:01ff3fbd": {
+    "id": "mcp.tool.createProject.param.start",
+    "decision": "change",
+    "en": "Id of the starting point, from list_starts",
+    "es": "Id del punto de partida, de list_starts",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:041c8339": {
+    "id": "mcp.tool.modeNote",
+    "decision": "change",
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:1f65d500": {
+    "id": "mcp.tool.listStarts.result.item",
+    "decision": "change",
+    "en": "{id} · {use} · {note} (library {library}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}; masters {masters, list})",
+    "es": "{id} · {use} · {note} (biblioteca {library}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}; másteres {masters, list})",
+    "note": "one line of the list (review log L844). {use} and {note} are the English entries of the catalog, not the Spanish gallery texts of today. {axisCount} = number of axes; 0 replaces the word “none”. {axes} and {masters} are lists of ids. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:1fc85368": {
+    "id": "engine.library.sans.data",
+    "decision": "remove",
+    "en": "sans",
+    "es": "sans",
+    "note": "Id of the default library: data, not a message; it goes into the message as {library}."
+  },
+  "mcp:index.ts:1fc85368~1": {
+    "id": "engine.library.sans.data",
+    "decision": "remove",
+    "en": "sans",
+    "es": "sans",
+    "note": "Id of the default library: data, not a message; it goes into the message as {library}."
+  },
+  "mcp:index.ts:26fd62fa": {
+    "id": "mcp.tool.useProject.result.axis",
+    "decision": "keep",
+    "en": "{tag} {min}–{max}",
+    "es": "{tag} {min}–{max}",
+    "note": "Axis tag and its range: data, not translated; numbers without grouping. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:2dcf6778": {
+    "id": "mcp.error.noExplanation",
+    "decision": "change",
+    "en": "The lab answered with an error and no explanation (HTTP {status}). Try again; if it happens again, tell the designer to look at the server log.",
+    "es": "El laboratorio respondió con un error y sin explicación (HTTP {status}). Inténtalo de nuevo; si se repite, dile a quien diseña que mire el registro del servidor.",
+    "note": "{status} = the HTTP status code, printed as it is. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:2dcf6778~1": {
+    "id": "mcp.error.noExplanation",
+    "decision": "change",
+    "en": "The lab answered with an error and no explanation (HTTP {status}). Try again; if it happens again, tell the designer to look at the server log.",
+    "es": "El laboratorio respondió con un error y sin explicación (HTTP {status}). Inténtalo de nuevo; si se repite, dile a quien diseña que mire el registro del servidor.",
+    "note": "{status} = the HTTP status code, printed as it is. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:3f449c24": {
+    "id": "mcp.error.offline",
+    "decision": "change",
+    "en": "The Font Lab server does not answer at {url}. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "es": "El servidor de Font Lab no responde en {url}. Pide a quien diseña que lo arranque con `bun run dev` (o `bun run server`) desde la raíz del repositorio del laboratorio, y vuelve a llamar a la herramienta. No arranques una segunda copia.",
+    "note": "{url} = {BASE}. Today’s text tells the agent to start the server; AGENTS.md says to ask the user. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:4dd3c128": {
+    "id": "server.prompt.modeRule",
+    "decision": "change",
+    "en": "{mode, select, auto {Changes apply at once as new revisions, except drawings, retouches and new glyphs, which are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
+    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
+    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:5d8dfab7": {
+    "id": "mcp.error.url.invalid",
+    "decision": "change",
+    "en": "FONTLAB_URL is “{url}”, which is not an http or https address. Use one such as http://127.0.0.1:4317 in the MCP configuration of your agent, and restart the agent.",
+    "es": "FONTLAB_URL es «{url}», que no es una dirección http o https. Usa una como http://127.0.0.1:4317 en la configuración MCP de tu agente y reinicia el agente.",
+    "note": "{url} = {BASE}. Printed on stderr before any agent connects: the reader is whoever set up the MCP server, so the audience is a person. Lines on stderr stay in English.",
+    "audience": "person"
+  },
+  "mcp:index.ts:61a94c28": {
+    "id": "mcp.tool.listStarts.description",
+    "decision": "change",
+    "en": "List the starting points for a new typeface (id, intended use, what it is like, library, axes and masters), from text faces to experimental ones. Pass up to four ids in \"draw\" to see them set in your text before you choose. Creates nothing.",
+    "es": "Lista los puntos de partida para una tipografía nueva (id, uso previsto, cómo es, biblioteca, ejes y másteres), de las de texto a las experimentales. Pasa hasta cuatro ids en \"draw\" para verlos con tu texto antes de elegir. No crea nada.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:70494e31": {
+    "id": "mcp.error.url.remote",
+    "decision": "change",
+    "en": "FONTLAB_URL points to {origin}, which is not this computer. Anyone who reaches a lab can change it, because its API has no login. To use a remote lab anyway, set FONTLAB_ALLOW_REMOTE=1 in the MCP configuration of your agent and restart it.",
+    "es": "FONTLAB_URL apunta a {origin}, que no es este equipo. Cualquiera que llegue a un laboratorio puede cambiarlo, porque su API no pide identificación. Si aun así quieres usar un laboratorio remoto, pon FONTLAB_ALLOW_REMOTE=1 en la configuración MCP de tu agente y reinícialo.",
+    "note": "Printed on stderr before any agent connects: the reader is whoever set up the MCP server, so the audience is a person. Lines on stderr stay in English.",
+    "audience": "person"
+  },
+  "mcp:index.ts:71f8e797": {
+    "id": "mcp.tool.useProject.result",
+    "decision": "change",
+    "en": "Active typeface: {id} (“{family}”, library {library}, revision {rev}; masters {masters, list}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}).",
+    "es": "Tipografía activa: {id} («{family}», biblioteca {library}, revisión {rev}; másteres {masters, list}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}).",
+    "note": "part of one message. {axisCount} = number of axes; 0 replaces the word “none”. {axes} = items of mcp.tool.useProject.result.axis. {library} is an id. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {masters}, {rev}."
+  },
+  "mcp:index.ts:71f8e797~1": {
+    "id": "mcp.tool.listStarts.result.item",
+    "decision": "change",
+    "en": "{id} · {use} · {note} (library {library}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}; masters {masters, list})",
+    "es": "{id} · {use} · {note} (biblioteca {library}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}; másteres {masters, list})",
+    "note": "one line of the list (review log L844). {use} and {note} are the English entries of the catalog, not the Spanish gallery texts of today. {axisCount} = number of axes; 0 replaces the word “none”. {axes} and {masters} are lists of ids. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:843bfd0a": {
+    "id": "mcp.tool.param.project",
+    "decision": "change",
+    "en": "Project id of the typeface to work on (default: the active one; see list_projects and use_project)",
+    "es": "Id del proyecto de la tipografía sobre la que se trabaja (si falta, la activa; consulta list_projects y use_project)",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:926ad41d": {
+    "id": "mcp.tool.createProject.param.family",
+    "decision": "change",
+    "en": "Family name: letters, digits, spaces, hyphens, periods and underscores, 64 characters at most",
+    "es": "Nombre de la familia: letras, cifras, espacios, guiones, puntos y guiones bajos, 64 caracteres como máximo",
+    "note": "The limits are said here because a bad name answers with validator output today (B056). agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:9811a9b5": {
+    "id": "mcp.tool.listProjects.description",
+    "decision": "change",
+    "en": "List the typefaces in the lab (each one is a project: id, family, revision) and mark the active one.",
+    "es": "Lista las tipografías del laboratorio (cada una es un proyecto: id, familia, revisión) y marca la activa.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:9babf64e": {
+    "id": "mcp.tool.listProjects.result.legend",
+    "decision": "change",
+    "en": "(* = active typeface; change it with use_project)",
+    "es": "(* = tipografía activa; cámbiala con use_project)",
+    "note": "Last line, a message of its own; the line break before it is layout. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:a1a37de4": {
+    "id": "mcp.tool.createProject.description",
+    "decision": "change",
+    "en": "Create a typeface (a new project) from a starting point and make it the active one. It never touches existing typefaces: if the name is already used, the new one gets another id. Only when the designer asked for a new typeface.",
+    "es": "Crea una tipografía (un proyecto nuevo) desde un punto de partida y la deja activa. Nunca toca las que ya existen: si el nombre ya se usa, la nueva recibe otro id. Solo cuando quien diseña haya pedido una tipografía nueva.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:a436788a": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
+    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:a757b00e": {
+    "id": "mcp.log.prefix",
+    "decision": "remove",
+    "en": "font-lab MCP: {refused}",
+    "es": "font-lab MCP: {refused}",
+    "note": "Prefix of a line on stderr that names the program: log only; the sentence is mcp.error.url.invalid or mcp.error.url.remote."
+  },
+  "mcp:index.ts:b00f0ef5": {
+    "id": "mcp.tool.listStarts.param.text",
+    "decision": "change",
+    "en": "Text to draw the starting points with, e.g. the name the typeface is for",
+    "es": "Texto con el que se dibujan los puntos de partida; por ejemplo, el nombre para el que se hace la tipografía",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:b7aa03fd": {
+    "id": "mcp.instructions",
+    "decision": "change",
+    "en": "Font Lab: a parametric type design lab. The designer keeps authorship; you speed up the foundry work. Read AGENTS.md in the lab repo for roles and rules.\n- Typefaces: each one is a project. list_projects shows them, and use_project changes the active one for this session (it edits no file). Every tool that works on a typeface also takes an optional \"project\". Active at start: \"{active}\".\n- New typefaces: list_starts shows the starting points (and draws them, if you ask for up to four), and create_project starts one. Create one only when the designer asks for a new typeface.\n- Look before you judge: call render_specimen (or generate_variations) and study the image before you propose changes to shapes, spacing or kerning, and render your proposals ('{'\"proposalId\": \"…\"'}') to verify them.\n- Glyphs come from a parametric engine: change parameters, adjustments of one glyph, kerning, font info and OpenType features through the tools. The designer may also draw letters, and so may you, with draw_glyph, add_glyph and complete_alphabet (the rest of the alphabet from n o H O): always as a proposal, whatever the mode. Never write project files by hand. Lettering pieces never store geometry.\n- To draw: {drawingAdvice}\n- Lettering (logos and titles drawn as one piece, e.g. “nasqa”): list_lettering, compose_lettering (the patch is merged section by section), reroll_letter, render_lettering, export_lettering. Always look at the image you get back before the next change.\n- {modeRule} Give a rationale that cites what you saw.\n- Server: {url}.",
+    "es": "Font Lab: un laboratorio paramétrico de diseño de tipografías. Quien diseña conserva la autoría; tú aceleras el trabajo de la fundición. Lee AGENTS.md en el repositorio del laboratorio para conocer los roles y las reglas.\n- Tipografías: cada una es un proyecto. list_projects las muestra y use_project cambia la activa en esta sesión (no edita ningún archivo). Todas las herramientas que trabajan sobre una tipografía admiten también un \"project\" opcional. Activa al empezar: \"{active}\".\n- Tipografías nuevas: list_starts muestra los puntos de partida (y los dibuja, si pides hasta cuatro) y create_project empieza una. Créala solo cuando quien diseña pida una tipografía nueva.\n- Mira antes de juzgar: llama a render_specimen (o a generate_variations) y estudia la imagen antes de proponer cambios de forma, espaciado o kerning, y dibuja tus propuestas ('{'\"proposalId\": \"…\"'}') para comprobarlas.\n- Los glifos salen de un motor paramétrico: cambia los parámetros, los ajustes de un glifo, el kerning, la información de la fuente y las funciones OpenType con las herramientas. Quien diseña también puede dibujar letras, y tú también, con draw_glyph, add_glyph y complete_alphabet (el resto del alfabeto a partir de n o H O): siempre como propuesta, en cualquier modo. Nunca escribas a mano los archivos del proyecto. Las piezas de lettering nunca guardan geometría.\n- Para dibujar: {drawingAdvice}\n- Lettering (logotipos y títulos dibujados como una sola pieza, por ejemplo «nasqa»): list_lettering, compose_lettering (el cambio se combina sección por sección), reroll_letter, render_lettering, export_lettering. Mira siempre la imagen que recibes antes del siguiente cambio.\n- {modeRule} Da una justificación que cite lo que viste.\n- Servidor: {url}.",
+    "note": "Placeholders: {drawingAdvice} = the five messages server.prompt.drawing.*, whole sentences ({DRAWING_ADVICE} today); {modeRule} = server.prompt.modeRule, a whole sentence ({0} today); {url} = {BASE}. “nasqa” is a sample name. index.test.ts checks three of its phrases: Active at start, create proposals, Server. Literal braces are quoted for ICU: '{' and '}'. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:b8ff645d": {
+    "id": "mcp.tool.useProject.error.available",
+    "decision": "change",
+    "en": "Projects in the lab: {ids, list}",
+    "es": "Proyectos del laboratorio: {ids, list}",
+    "note": "Second line, after the error that says the project does not exist. {ids} = {body}. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:d603343e": {
+    "id": "mcp.tool.modeNote",
+    "decision": "change",
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:d88c0897": {
+    "id": "mcp.tool.useProject.description",
+    "decision": "change",
+    "en": "Make a typeface (project) the active one for the rest of this session: tools called without \"project\" work on it. Edits no file.",
+    "es": "Hace que una tipografía (proyecto) sea la activa durante el resto de esta sesión: las herramientas que se llamen sin \"project\" trabajan sobre ella. No edita ningún archivo.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:dbb2d519": {
+    "id": "mcp.tool.modeNote",
+    "decision": "change",
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:df58248c": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
+    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {rev}."
+  },
+  "mcp:index.ts:e03b8a87": {
+    "id": "mcp.tool.createProject.result",
+    "decision": "change",
+    "en": "Created, and now the active typeface: {id} (“{family}”, library {library}). Look at it with render_specimen, then propose changes.",
+    "es": "Creada, y ahora es la tipografía activa: {id} («{family}», biblioteca {library}). Mírala con render_specimen y después propón cambios.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:e54e12bf": {
+    "id": "server.prompt.modeRule",
+    "decision": "change",
+    "en": "{mode, select, auto {Changes apply at once as new revisions, except drawings, retouches and new glyphs, which are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
+    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
+    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:e953a5b3": {
+    "id": "mcp.tool.listStarts.result.notDrawn",
+    "decision": "change",
+    "en": "Could not draw: {failed, list}. The list above is complete; call the tool again to try the images.",
+    "es": "No se pudieron dibujar: {failed, list}. La lista de arriba está completa; vuelve a llamar a la herramienta para probar con las imágenes.",
+    "note": "Last line, a message of its own; the line break before it is layout. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:ec2f8f08": {
+    "id": "mcp.tool.createProject.param.brief",
+    "decision": "change",
+    "en": "Brief: what the typeface is for, in the designer’s words",
+    "es": "Brief: para qué es la tipografía, con las palabras de quien diseña",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:ed15fee0": {
+    "id": "mcp.tool.useProject.result",
+    "decision": "change",
+    "en": "Active typeface: {id} (“{family}”, library {library}, revision {rev}; masters {masters, list}; {axisCount, plural, =0 {no axes} one {axis {axes, list}} other {axes {axes, list}}}).",
+    "es": "Tipografía activa: {id} («{family}», biblioteca {library}, revisión {rev}; másteres {masters, list}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}).",
+    "note": "part of one message. {axisCount} = number of axes; 0 replaces the word “none”. {axes} = items of mcp.tool.useProject.result.axis. {library} is an id. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:efebeb03": {
+    "id": "mcp.result.errorInProject",
+    "decision": "change",
+    "en": "[project {project}] {error}",
+    "es": "[proyecto {project}] {error}",
+    "note": "Frame that names the typeface a failed call was for. {project} = {projectId}; {error} is a whole message. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:f04e1b5b": {
+    "id": "mcp.tool.listStarts.error.unknown",
+    "decision": "change",
+    "en": "Not a starting point: {unknown, list}. The ids are: {ids, list}.",
+    "es": "No es un punto de partida: {unknown, list}. Los ids son: {ids, list}.",
+    "note": "{ids} = {body}. {unknown} can hold several ids. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:f66fe0e1": {
+    "id": "app.author.id.data",
+    "decision": "remove",
+    "en": "agent:mcp",
+    "es": "agent:mcp",
+    "note": "An author id, compared by the code and saved as it is: data, not a message. Where a person reads it, show the label app.author.label: You, Agent ({role}) or Agent over MCP / Tú, Agente ({role}) o Agente por MCP (review log L760)."
+  },
+  "mcp:index.ts:f935b01d": {
+    "id": "mcp.tool.useProject.param.project",
+    "decision": "change",
+    "en": "Project id, from list_projects",
+    "es": "Id del proyecto, de list_projects",
+    "note": "agent-facing: English only under the current rule"
+  }
+}
