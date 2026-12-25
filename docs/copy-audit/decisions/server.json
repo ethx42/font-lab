@@ -516,6 +516,13 @@
     "es": "El parámetro de consulta {field} debe ser JSON válido.",
     "note": "part of one message. query parameter of a URL, not a design parameter. {field}: name of the field, never translated: locations or params (today {what})"
   },
+  "server:calls.ts:454da6ae": {
+    "id": "server.error.key.forgotten",
+    "decision": "keep",
+    "en": "This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again.",
+    "es": "Esto se vuelve a enviar y el laboratorio ya no conserva claves tan antiguas como puede ser la suya, así que puede que ya se hiciera. Mira el proyecto antes de volver a enviarlo.",
+    "note": "The MCP server says mcp.error.lost in its place. agent-facing: English only under the current rule"
+  },
   "server:calls.ts:98daba36": {
     "id": "server.error.key.otherRequest",
     "decision": "change",

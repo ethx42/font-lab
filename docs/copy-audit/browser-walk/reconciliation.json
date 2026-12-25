@@ -37,10 +37,10 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3234,
+  "rows": 3235,
   "seen": 2758,
   "unseenBy": {
-   "agent-only-path": 158,
+   "agent-only-path": 159,
    "needs-data": 99,
    "not-reached": 64,
    "log-only": 63,
@@ -3993,7 +3993,7 @@
   {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:121",
+   "at": "apps/server/src/app.ts:123",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4002,7 +4002,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:122",
+   "at": "apps/server/src/app.ts:124",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4011,7 +4011,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:141",
+   "at": "apps/server/src/app.ts:143",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4020,7 +4020,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:142",
+   "at": "apps/server/src/app.ts:144",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4029,7 +4029,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:144",
+   "at": "apps/server/src/app.ts:146",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4038,7 +4038,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:150",
+   "at": "apps/server/src/app.ts:152",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4047,7 +4047,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:152",
+   "at": "apps/server/src/app.ts:154",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4056,7 +4056,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:161",
+   "at": "apps/server/src/app.ts:163",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4065,7 +4065,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:181",
+   "at": "apps/server/src/app.ts:183",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4074,7 +4074,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:262",
+   "at": "apps/server/src/app.ts:264",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4083,7 +4083,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:290",
+   "at": "apps/server/src/app.ts:292",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4092,7 +4092,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:297",
+   "at": "apps/server/src/app.ts:299",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4101,7 +4101,7 @@
   {
    "key": "server:calls.ts:ab9f305f",
    "text": "This was already done, and its answer is no longer kept. Look at the project before you send it again.",
-   "at": "apps/server/src/calls.ts:16",
+   "at": "apps/server/src/calls.ts:28",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4110,7 +4110,7 @@
   {
    "key": "server:calls.ts:98daba36",
    "text": "This Idempotency-Key belongs to another request",
-   "at": "apps/server/src/calls.ts:37",
+   "at": "apps/server/src/calls.ts:49",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4119,7 +4119,16 @@
   {
    "key": "server:calls.ts:d725068e",
    "text": "The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again.",
-   "at": "apps/server/src/calls.ts:39",
+   "at": "apps/server/src/calls.ts:51",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
+   "key": "server:calls.ts:454da6ae",
+   "text": "This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again.",
+   "at": "apps/server/src/calls.ts:53",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -31213,7 +31222,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:106",
+   "at": "apps/server/src/app.ts:108",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31224,7 +31233,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:118",
+   "at": "apps/server/src/app.ts:120",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31236,7 +31245,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:130",
+   "at": "apps/server/src/app.ts:132",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31247,7 +31256,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:137",
+   "at": "apps/server/src/app.ts:139",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31262,7 +31271,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:139",
+   "at": "apps/server/src/app.ts:141",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31273,7 +31282,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:140",
+   "at": "apps/server/src/app.ts:142",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31284,7 +31293,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:150",
+   "at": "apps/server/src/app.ts:152",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31299,7 +31308,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:151",
+   "at": "apps/server/src/app.ts:153",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31310,7 +31319,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:193",
+   "at": "apps/server/src/app.ts:195",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31321,7 +31330,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:223",
+   "at": "apps/server/src/app.ts:225",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31332,7 +31341,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:229",
+   "at": "apps/server/src/app.ts:231",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31343,7 +31352,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:261",
+   "at": "apps/server/src/app.ts:263",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",

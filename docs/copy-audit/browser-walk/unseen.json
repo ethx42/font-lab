@@ -120,6 +120,7 @@
  "server:app.ts:e06d5331": "not-reached: author name when a request brings none, never printed as such",
  "server:app.ts:e70a29f7": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",
  "server:app.ts:fd334feb": "not-reached: author name when a request brings none, never printed as such",
+ "server:calls.ts:454da6ae": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none",
  "server:calls.ts:98daba36": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none",
  "server:calls.ts:ab9f305f": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none",
  "server:calls.ts:d725068e": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none",

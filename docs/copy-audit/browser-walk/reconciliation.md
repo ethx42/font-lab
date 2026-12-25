@@ -78,11 +78,11 @@ None.
 
 ## Inventory rows a person can meet
 
-3234 rows: 2758 seen, 476 not seen, 0 of them without a reason.
+3235 rows: 2758 seen, 477 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 158 |
+| agent-only-path | 159 |
 | needs-data | 99 |
 | not-reached | 64 |
 | log-only | 63 |
@@ -99,7 +99,7 @@ None.
 | web | 1885 | 1778 | 107 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 384 | 303 | 81 | 0 |
-| server | 237 | 137 | 100 | 0 |
+| server | 238 | 137 | 101 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -147,7 +147,7 @@ None.
 | Release build and specimen page | 28 | 24 | 4 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
-| Drawing processes | 24 | 6 | 18 | 0 |
+| Drawing processes | 25 | 6 | 19 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
@@ -463,9 +463,9 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:122 |
-| Empieza en {label} | apps/server/src/app.ts:144 |
-| Edit | apps/server/src/app.ts:150 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:124 |
+| Empieza en {label} | apps/server/src/app.ts:146 |
+| Edit | apps/server/src/app.ts:152 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
 | Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -581,11 +581,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:141 |
-| brief: {z} | apps/server/src/app.ts:142 |
-| project.id does not match the URL | apps/server/src/app.ts:152 |
-| with: a project id | apps/server/src/app.ts:161 |
-| trash entry "{entry}" | apps/server/src/app.ts:181 |
+| author: a short name | apps/server/src/app.ts:143 |
+| brief: {z} | apps/server/src/app.ts:144 |
+| project.id does not match the URL | apps/server/src/app.ts:154 |
+| with: a project id | apps/server/src/app.ts:163 |
+| trash entry "{entry}" | apps/server/src/app.ts:183 |
 | invalid project id "{base}" | apps/server/src/store.ts:102 |
 | trash entry "{entry}" | apps/server/src/trash.ts:87 |
 | trash entry "{entry}" | apps/server/src/trash.ts:96 |
@@ -628,6 +628,17 @@ None.
 | Hay trazos rotos | packages/engine/src/judge.ts:302 |
 | Los trazos rotos se arreglan | packages/engine/src/judge.ts:302 |
 
+#### agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none (6)
+
+| Text | Source |
+| --- | --- |
+| Request body too large | apps/server/src/app.ts:86 |
+| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:91 |
+| This was already done, and its answer is no longer kept. Look at the project before you send it again. | apps/server/src/calls.ts:28 |
+| This Idempotency-Key belongs to another request | apps/server/src/calls.ts:49 |
+| The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:51 |
+| This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:53 |
+
 #### not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit (5)
 
 | Text | Source |
@@ -637,16 +648,6 @@ None.
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
 | nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
-
-#### agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none (5)
-
-| Text | Source |
-| --- | --- |
-| Request body too large | apps/server/src/app.ts:86 |
-| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:91 |
-| This was already done, and its answer is no longer kept. Look at the project before you send it again. | apps/server/src/calls.ts:16 |
-| This Idempotency-Key belongs to another request | apps/server/src/calls.ts:37 |
-| The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:39 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -698,14 +699,14 @@ None.
 | Text | Source |
 | --- | --- |
 | agent:claude | apps/server/src/app.ts:25 |
-| agent:claude-code | apps/server/src/app.ts:262 |
+| agent:claude-code | apps/server/src/app.ts:264 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:290 |
-| file | apps/server/src/app.ts:297 |
+| file | apps/server/src/app.ts:292 |
+| file | apps/server/src/app.ts:299 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1078,7 +1079,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:121 |
+| Todavía no: {checks} | apps/server/src/app.ts:123 |
 
 #### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
 

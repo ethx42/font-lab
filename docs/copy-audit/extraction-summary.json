@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27486,
-    "text": 3595,
-    "rows": 3554,
+    "literals": 27626,
+    "text": 3598,
+    "rows": 3557,
     "skipped": {
       "comparison-operand": 1626,
       "css-class": 961,
@@ -19,12 +19,12 @@
       "import-specifier": 1399,
       "jsx-whitespace": 1548,
       "known-key": 53,
-      "literal-union": 2998,
+      "literal-union": 2999,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
       "no-letters": 1382,
-      "object-key": 393,
+      "object-key": 391,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 11,
@@ -35,24 +35,24 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7820,
+      "test-file": 7958,
       "type-position": 947,
       "url/path": 187
     }
   },
   "inventory": {
-    "rows": 3554,
+    "rows": 3557,
     "byPackage": {
       "engine": 699,
       "lettering": 384,
-      "mcp": 48,
+      "mcp": 50,
       "pipeline": 26,
-      "server": 511,
+      "server": 512,
       "web": 1886
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 172,
+      "agent-result": 174,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 190,
@@ -60,7 +60,7 @@
       "description": 166,
       "document-title": 1,
       "empty-state": 5,
-      "error": 356,
+      "error": 357,
       "export": 40,
       "generated-project-data": 168,
       "heading": 32,
@@ -80,12 +80,12 @@
       "warning": 7
     },
     "byAudience": {
-      "agent": 320,
-      "both": 1278,
+      "agent": 322,
+      "both": 1279,
       "person": 1956
     },
     "byLanguage": {
-      "en": 785,
+      "en": 788,
       "es": 2467,
       "mixed": 8,
       "neutral": 294
@@ -93,8 +93,8 @@
     "persisted": 523,
     "logicReads": 236,
     "plural": 91,
-    "fragment": 488,
-    "withVariables": 963
+    "fragment": 490,
+    "withVariables": 965
   },
   "packages": {
     "web": {
@@ -1423,9 +1423,9 @@
       }
     },
     "server": {
-      "literals": 4596,
-      "text": 504,
-      "rows": 511,
+      "literals": 4659,
+      "text": 505,
+      "rows": 512,
       "skipped": {
         "comparison-operand": 149,
         "css-value": 24,
@@ -1440,14 +1440,14 @@
         "markup": 25,
         "model-id": 5,
         "no-letters": 259,
-        "object-key": 36,
+        "object-key": 34,
         "process-argument": 11,
         "protocol-field": 27,
         "seed-name": 1,
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 2819,
+        "test-file": 2883,
         "type-position": 82,
         "url/path": 130
       },
@@ -1487,7 +1487,7 @@
           }
         },
         "apps/server/src/app.ts": {
-          "literals": 203,
+          "literals": 201,
           "text": 32,
           "rows": 32,
           "skipped": {
@@ -1499,23 +1499,23 @@
             "known-key": 2,
             "literal-union": 30,
             "no-letters": 10,
-            "object-key": 17,
+            "object-key": 15,
             "string-operation": 3,
             "url/path": 43
           }
         },
         "apps/server/src/calls.test.ts": {
-          "literals": 92,
+          "literals": 156,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 92
+            "test-file": 156
           }
         },
         "apps/server/src/calls.ts": {
-          "literals": 4,
-          "text": 3,
-          "rows": 3,
+          "literals": 5,
+          "text": 4,
+          "rows": 4,
           "skipped": {
             "import-specifier": 1
           }
@@ -2001,9 +2001,9 @@
       }
     },
     "mcp": {
-      "literals": 662,
-      "text": 48,
-      "rows": 48,
+      "literals": 739,
+      "text": 50,
+      "rows": 50,
       "skipped": {
         "comparison-operand": 16,
         "css-value": 1,
@@ -2012,11 +2012,11 @@
         "identifier": 16,
         "import-specifier": 7,
         "known-key": 1,
-        "literal-union": 13,
+        "literal-union": 14,
         "no-letters": 27,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 505,
+        "test-file": 579,
         "type-position": 3,
         "url/path": 12
       },
@@ -2038,9 +2038,9 @@
           }
         },
         "apps/mcp/src/index.ts": {
-          "literals": 138,
-          "text": 48,
-          "rows": 48,
+          "literals": 140,
+          "text": 50,
+          "rows": 50,
           "skipped": {
             "comparison-operand": 14,
             "css-value": 1,
@@ -2064,14 +2064,14 @@
           }
         },
         "apps/mcp/src/lab.ts": {
-          "literals": 19,
+          "literals": 20,
           "text": 0,
           "rows": 0,
           "skipped": {
             "comparison-operand": 2,
             "dom-event-name": 1,
             "identifier": 3,
-            "literal-union": 4,
+            "literal-union": 5,
             "no-letters": 3,
             "object-key": 2,
             "type-position": 3,
@@ -2095,11 +2095,11 @@
           }
         },
         "apps/mcp/src/once.test.ts": {
-          "literals": 102,
+          "literals": 176,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 102
+            "test-file": 176
           }
         },
         "apps/mcp/src/resend.test.ts": {
@@ -4298,7 +4298,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 393,
+      "count": 391,
       "samples": [
         "Content-Type",
         "Idempotency-Key",
@@ -4478,7 +4478,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 2998,
+      "count": 2999,
       "samples": [
         "base64",
         "reads",
@@ -4608,7 +4608,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7820,
+      "count": 7958,
       "samples": [
         "bun:test",
         "./mcp.fixture",
@@ -4711,7 +4711,7 @@
   "logicReaders": [
     {
       "file": "apps/server/src/app.ts",
-      "line": 143,
+      "line": 145,
       "how": "the use of a starting point becomes the intent of the new project",
       "rows": 9
     },
