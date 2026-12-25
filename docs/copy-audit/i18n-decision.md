@@ -70,7 +70,7 @@ On the real dashboard, only weight was taken, from builds that were never opened
 The review found fifteen problems. Those that change the decision:
 
 - The study concluded that nobody can meet "not worse beyond the noise". It had found that ids were the cost, and did not try removing them at build. The per-language build meets it to within 0.1 kB.
-- It missed that 201 of the 1,850 dashboard texts taken in that build are read when their module loads (`i18n/review.md`, "Texts read before the language is there"). With a run-time catalog they throw an error unless the messages are loaded before the rest of the application.
+- It missed that 201 of the dashboard's 1,850 texts in `.ts` and `.tsx` files are read when their module loads (`i18n/review.md`, "Texts read before the language is there"). With a run-time catalog they throw an error unless the messages are loaded before the rest of the application.
 - Its control had another layout, which flattered every candidate by 0.9 kB, and up to 1.8 kB with as many areas as the product has.
 - It judged i18next too harshly on types: its check for a wrong variable in a translation can be set to fail.
 - It called Paraglide's per-locale build experimental only; Paraglide's own page also recommends it for shipping one language.
@@ -110,10 +110,10 @@ What later pull requests are compared with. Source: `baseline/baseline.md`, comm
 | Everything a first visit downloads | 591,380 bytes | exact |
 | First letters on screen, cold load | 224 ms | 58.5 ms (wide) |
 | Script time until then | 103 ms | 2.1 ms |
-| First letters, dev server, cold | 452 ms | see the file |
+| First letters, dev server, cold | 452 ms | 242 ms (wide) |
 | Dragging a point: work per frame, 95th percentile | 4 ms; no late frames | 0.6 ms |
 | Dragging the weight slider: the same | 18.4 ms; 9.6 % of frames late | 0.2 ms; 4.6 points |
-| Dragging a margin: the same | 6.6 ms; no late frames | see the file |
+| Dragging a margin: the same | 6.6 ms; no late frames | 2.3 ms (wide); 1 point |
 | Typing in the Tester: key to screen, median and 95th percentile | 25.4 and 32.9 ms | 0.8 and 0.3 ms |
 | Typing in a lettering piece | 25.3 and 33 ms | 0.7 and 1.1 ms |
 | Typing in the command palette | 25.5 and 32.7 ms | 1 and 1.4 ms |
@@ -151,7 +151,7 @@ A trial for this document typed a message as a string, a plural or a choice whos
 
 - **One file**, `packages/copy/src/languages/<code>.ts`, with every message, and **one registration** in `packages/copy/src/languages.ts`: its code, its own name, its reading direction and the plural forms it needs. English and Spanish split that file by area because people edit them; a new language may do the same or stay whole.
 - **The type check** names every message that is missing, has other variables or lacks a plural form.
-- **The build** makes one more folder. In the prototype two languages take about 7 seconds instead of 3.5 (`i18n/review.md`, "What each variant does and asks"). Readers of the other languages download nothing more.
+- **The build** makes one more folder. The dashboard builds in about 3.5 seconds today, so two languages take about 7 (`i18n/review.md`, "What each variant does and asks"). Readers of the other languages download nothing more.
 - **CI** builds it and compares every compiled sentence with the formatter's.
 - **People** still have to judge the wording, look at the layouts and, for a language read from right to left, look at every screen.
 

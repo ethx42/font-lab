@@ -12,6 +12,8 @@ Defects that are not wording, merged from the audit reports for the implementati
 | B004 | The Spanish parameter group names are also the identifiers that gather the parameters and name the saved locks. | logic-reads-text | blocks i18n | confirmed in code |
 | B005 | The engine composes people's sentences with Spanish grammar functions (article by gender, y/e, «de el» to «del», hand plurals), one of which is already wrong. | logic-reads-text | blocks i18n | confirmed in code |
 | B006 | Sentences are saved as data: undo labels, history messages, proposal titles, snapshot names and the description of a font born from a piece. | logic-reads-text | blocks i18n | confirmed in code |
+| B067 | The brief of three starting points would match a word search in English that it misses in Spanish, so translating it changes the variations. | logic-reads-text | blocks i18n | confirmed in code |
+| B068 | Pasting and drawing are told apart by comparing the word that also goes into the undo label. | logic-reads-text | blocks i18n | confirmed in code |
 | B007 | A lettering piece has no browser copy and no leave warning: reload after a failed save, read-only mode or going offline loses the edits, while two texts promise they are safe. | lost-work | high | confirmed in code |
 | B008 | «Usar la del servidor» on a piece conflict discards the edits and empties undo, while on a typeface it can be undone. | lost-work | high | confirmed in code |
 | B009 | Accepting a lettering proposal does not save first, empties undo and overwrites any newer revision with the whole piece as it was when proposed. | lost-work | high | confirmed in code |
@@ -61,6 +63,8 @@ Defects that are not wording, merged from the audit reports for the implementati
 | B053 | Relative times can read «hace 60 min» or «hace 24 h», and «Hay cambios de las {hour}» receives a date after twelve hours («de las 24 dic»). | other | medium | confirmed in code |
 | B054 | solve_spacing with unknown masters answers «Internal server error»; a list that is only partly unknown is silently narrowed. | agent-tool-contract | medium | confirmed in code |
 | B055 | set_kerning accepts glyph names that do not exist and set_features accepts include() although its description forbids it; only a later check or the release compiler refuses. | agent-tool-contract | medium | confirmed in code |
+| B069 | The messages as decided need data that the code does not pass today. | other | medium | confirmed in code |
+| B070 | A check of Font Bakery that breaks is added to the failures of the font. | text-promises-more-than-code | medium | confirmed in code |
 | B056 | A non-JSON body answers «projectId is required»; render_lettering's schema does not require name or proposalId; list_commissions ignores an unknown project; a bad family name answers validator output; «not found» names no listing tool; «unknown letters» lists none; restore and compose_lettering report an unknown project confusingly. | agent-tool-contract | low | confirmed in code |
 | B057 | Tool results carry only text and images: the data of a tool (proposal rationales, render URLs) is dropped. | agent-tool-contract | low | confirmed in code |
 | B058 | The glyph column, the grid and the review count different sets (305/305, 307, 290/351), and «dibujados» includes automatic letters while the completion dialog means drawn by hand. | other | low | confirmed in code |
@@ -72,6 +76,8 @@ Defects that are not wording, merged from the audit reports for the implementati
 | B064 | The sample interface in the Tester adds unnamed or unmarked buttons and navigation, most modes have no heading, letters on the piece stage cannot take focus, and sample words lead many button names. | accessibility | low | confirmed; one part not checkable |
 | B065 | The number under a kerning pair was reported to be only the manual part. | other | low | not confirmed |
 | B066 | Tracking is entered in per mille in the Tester and in parts of the em in a piece. | other | low | confirmed in code |
+| B071 | A script reads an English sentence of the spacing engine to write its sheet. | logic-reads-text | low | confirmed in code |
+| B072 | The description of Quebrada says 12° and the typeface starts at 13°. | text-promises-more-than-code | low | confirmed in code |
 
 ## Claims the code did not bear out
 
@@ -158,6 +164,33 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Seen by: inventory logicReaders; translator reviewer; agent-surface.md (Spanish values agents send or read).
 - What to do: Keep the ids as they are on disk and in tool contracts, and give each a label from the catalog. Style names stay English in the font and on screen. Never translate these in place.
 
+### B067 The brief of three starting points would match a word search in English that it misses in Spanish, so translating it changes the variations.
+
+- Severity: blocks i18n. «geométrica» has an accent and does not match /geometr/; “geometric” does. A new typeface from Prisma, Órbita or Sigilo would get squarer, lower-contrast variations just because its brief is in English.
+- Area: server: generate_variations
+- Evidence: `apps/server/src/tools.ts:93`, `apps/server/src/tools.ts:108`, `packages/engine/src/styles/deco/presets.ts:93`
+- Code check: confirmed in code: the twelve patterns were run over the texts of the starting briefs in both wordings; only this keyword changes its result.
+- Seen by: settling pass of the decisions, with B048.
+- What to do: Bias from ids (the starting point, the intent) and not from the words of a brief that the lab wrote. If the search stays for what the designer writes (B048), decide whether these three should have the bias and compare their variations before and after.
+
+### B068 Pasting and drawing are told apart by comparing the word that also goes into the undo label.
+
+- Severity: blocks i18n. Translating the label of one side only makes a failed paste say that nothing was drawn. One test reads the sentence (limits.test.ts:55), so it has to change with it.
+- Area: dashboard: Glyph editor
+- Evidence: `apps/web/src/lib/drawing.ts:122`, `apps/web/src/lib/drawing.ts:126`, `apps/web/src/lib/drawing.ts:329`, `apps/web/src/lib/drawing.ts:338`
+- Code check: confirmed in code: addPaths compares label === 'pegar' and prints the same label in the undo message.
+- Seen by: settling pass of the decisions.
+- What to do: Pass an id for the action (paste, draw, shape) and let the message come from it.
+
+### B071 A script reads an English sentence of the spacing engine to write its sheet.
+
+- Severity: low. Only the sheet of a development script; if the sentence changes, the sheet shows the English words and nothing fails.
+- Area: scripts
+- Evidence: `scripts/spacing.ts:153`, `packages/engine/src/spacing/solve.ts:379`, `packages/engine/src/spacing/solve.ts:388`
+- Code check: confirmed in code: it replaces « (other side)» inside limitPair.
+- Seen by: settling pass of the decisions.
+- What to do: Return the pair and the side as data; both the script and the messages engine.spacing.side.* print them.
+
 ## text-promises-more-than-code
 
 ### B011 «Eliminar para siempre» swallows a failed removal and leaves the browser snapshots, which a new typeface with the same id inherits.
@@ -236,6 +269,24 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Code check: confirmed in code.
 - Seen by: interface-map F28 and flags.
 - What to do: Name the composition switch for key 7, say what is kept, and label the slider with the axis name.
+
+### B070 A check of Font Bakery that breaks is added to the failures of the font.
+
+- Severity: medium. ERROR means that the check could not run. Counted as a failure, it tells the designer to fix a font that may have nothing wrong.
+- Area: dashboard: Export
+- Evidence: `apps/web/src/modes/Release.tsx:126`
+- Code check: confirmed in code: FAIL, FATAL and ERROR go into one sum.
+- Seen by: settling pass of the decisions (L641).
+- What to do: Count FAIL and FATAL as failures and ERROR apart, as export.fileChecks.summary does ({fails}, {broken}). A release with a check that did not run is still not ready.
+
+### B072 The description of Quebrada says 12° and the typeface starts at 13°.
+
+- Severity: low. The description is copied into every typeface that starts from it and into the font.
+- Area: engine: starting points
+- Evidence: `packages/engine/src/styles/fractura/presets.ts:35`, `packages/engine/src/styles/fractura/presets.ts:15`
+- Code check: confirmed in code: slant is 13.
+- Seen by: settling pass of the decisions.
+- What to do: The final wording already says 13° (starts.fractura.description). Typefaces saved with the old sentence keep it: they are the designer's files.
 
 ## lost-work
 
@@ -713,3 +764,16 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Code check: confirmed in code.
 - Seen by: interface-map F16 area; P109.
 - What to do: Use one unit on screen for both; saved values stay as they are.
+
+### B069 The messages as decided need data that the code does not pass today.
+
+- Severity: medium. Until the data arrives those messages cannot be shown as written; the notes of each entry name its placeholders.
+- Area: dashboard, server, engine
+- Evidence: `apps/web/src/components/Trash.tsx:49`, `apps/web/src/modes/Tester.tsx:267`, `packages/engine/src/drawing-lint.ts:113`, `apps/server/src/trash.ts:34`, `apps/web/src/modes/glyph/Tools.tsx:91`, `apps/web/src/components/ParamRow.tsx:29`, `apps/web/src/components/Inspector.tsx:153`, `packages/engine/src/checks.ts:287`
+- Code check: confirmed in code.
+- Seen by: the notes of the decisions.
+- What to do:
+  - Dashboard: one toast when both halves of a family go to the Trash ({both}); the letters that come from another font in the Tester ({letters}); the reason beside the disabled serif option, as its own message; whether a value is compared with the one on opening or with the default (the row of a parameter serves typefaces, pieces and skins); {parameter} and {glyph} in the accessible names of the Parameters panel, and {count} in its resets; {action} after a failed save in the italic dialog; {base} for a composite glyph; {canSaveSvg} for the finishes that need the lab; {source} in the heading of the letters of a piece; {space} in Breeding (typeface or piece); the position of an undrawn letter of a piece.
+  - Engine: {side} for a missing extreme point; the place, the master and the count that the judge puts in its sentences today; a notice about a letter with {glyph}, {notice} and how many more; .notdef apart from the spaces.
+  - Server: {family} in the errors of the Trash and of a typeface being exported; the trial case of render_specimen; the state of a proposal that could not be accepted; {file} when what is missing is a file.
+  - Tests that assert the wording of today and have to assert the code and the data: apps/server/src/server.test.ts, compare.test.ts, new-skin.test.ts and limits.test.ts, apps/mcp/src/index.test.ts.

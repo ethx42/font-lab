@@ -3255,7 +3255,7 @@
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and needs a message of its own."
+    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and takes spacing.history.sidebearingChanged."
   },
   "web:components/Inspector.tsx:4ab4a496": {
     "id": "spacing.kerning.strength.label",
@@ -3283,7 +3283,7 @@
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and needs a message of its own."
+    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and takes spacing.history.sidebearingChanged."
   },
   "web:components/Inspector.tsx:5999d717": {
     "id": "parameters.value.backToOpening.label",
@@ -6287,7 +6287,7 @@
     "decision": "change",
     "en": "Move “{family}” to Trash…",
     "es": "Mover «{family}» a la papelera…",
-    "note": "{family} was {titleOf}. The code adds « cursiva» to the family for an italic: that name needs a message of its own. Icon button of one row; a dialog follows."
+    "note": "{family} was {titleOf}. The code adds « cursiva» to the family for an italic: that name is projects.italic.name. Icon button of one row; a dialog follows."
   },
   "web:components/TopBar.tsx:f18578a0": {
     "id": "projects.menu.moveOpenToTrash.label",

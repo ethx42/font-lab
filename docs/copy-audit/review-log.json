@@ -1359,7 +1359,7 @@
    "answer": "All six states get words, each with its noun so that it makes sense alone. \"Preview matches the font file\" is friendlier but false while the letters shown come from the live preview. The result must reach a status region that exists before its text.",
    "decision": "amended",
    "final": {
-    "en": "Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only",
+    "en": "Font compiled; Font out of date; Compiling the font…; Couldn’t compile the font; Font not compiled; Live preview only",
     "es": "Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo"
    },
    "basis": "EN counted six states; A11, ES and TR on the missing noun",
@@ -4103,7 +4103,7 @@
    "final": {
     "en": "Handle",
     "es": "Manejador",
-    "place": "The tool's hint and the messages; the tool itself is Select (P077)"
+    "place": "The tool’s hint and the messages; the tool itself is Select (P077)"
    },
    "basis": "EN; four accept",
    "status": "decided",
@@ -7544,7 +7544,7 @@
     "en": "Preview of the proposal: {title}",
     "es": "Vista previa de la propuesta: {title}",
     "line": {
-     "en": "For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface.",
+     "en": "For one that restores a revision: This proposal can’t be previewed: it goes back to revision {revision} and replaces the whole typeface.",
      "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
     }
    },
@@ -13070,7 +13070,7 @@
    "answer": "Conceded: these sentences are for agents and must stay as they are for them. A person gets one sentence that says what was kept and what to do. It must not promise that the work is safe unless the lab knows it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "The lab couldn't use this drawing of “{glyph}” and nothing changed. Undo your last change to the letter and try again. / Something failed inside the lab. Try again; if it happens again, download a copy.",
+    "en": "The lab couldn’t use this drawing of “{glyph}” and nothing changed. Undo your last change to the letter and try again. / Something failed inside the lab. Try again; if it happens again, download a copy.",
     "es": "El laboratorio no pudo usar este dibujo de «{glyph}» y no ha cambiado nada. Deshaz el último cambio en la letra e inténtalo de nuevo. / Algo falló dentro del laboratorio. Inténtalo de nuevo; si se repite, descarga una copia."
    },
    "basis": "1ST; TR on codes",
@@ -13310,7 +13310,7 @@
    "answer": "Conceded: the same button that can be undone on a typeface empties undo on a piece. The plan must keep an undo step. Until then the text says the loss. The translator’s placeholders and plural forms apply to this text.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "“{name}” was changed elsewhere while you were editing (revision {n}). If you use that one, you lose your unsaved changes and can't undo it.",
+    "en": "“{name}” was changed elsewhere while you were editing (revision {n}). If you use that one, you lose your unsaved changes and can’t undo it.",
     "es": "«{name}» se cambió en otro sitio mientras la editabas (revisión {n}). Si usas esa, pierdes tus cambios sin guardar y no se puede deshacer."
    },
    "basis": "lettering.ts:280 opened; DES and 1ST converge",
@@ -13376,7 +13376,7 @@
    "answer": "Conceded: the promise is true for a typeface only. The plan must keep a browser copy of pieces too. Until then the notice must say so, and port numbers and commands leave it. That pieces have no copy was tried by the reviewer; the code read here shows a guard on closing for typefaces alone.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "The lab is not connected. Changes to the typeface are kept in this browser; changes to a piece are not, so don't close it. You can't export or use the agents until it is back.",
+    "en": "The lab is not connected. Changes to the typeface are kept in this browser; changes to a piece are not, so don’t close it. You can’t export or use the agents until it is back.",
     "es": "El laboratorio no está conectado. Los cambios de la tipografía se guardan en este navegador; los de una pieza, no: no la cierres. Hasta que vuelva no podrás exportar ni usar los agentes."
    },
    "basis": "persistence.ts:424 opened; DES and 1ST",
@@ -13799,7 +13799,7 @@
    "answer": "Conceded: a refusal must offer something, and the internal noun is not shown (P070).",
    "decision": "amended",
    "final": {
-    "en": "This typeface can't make an italic by itself. You can lean its letters with Slant, which gives an oblique.",
+    "en": "This typeface can’t make an italic by itself. You can lean its letters with Slant, which gives an oblique.",
     "es": "Esta tipografía no puede crear una cursiva por sí sola. Puedes inclinar sus letras con «Inclinación», que da una oblicua."
    },
    "basis": "1ST; P070, P173",
@@ -13861,7 +13861,7 @@
    "answer": "Conceded, with the plural form and a way to see which.",
    "decision": "amended",
    "final": {
-    "en": "{n} characters are missing. You can export, but they won't be in the font. See which",
+    "en": "{n} characters are missing. You can export, but they won’t be in the font. See which",
     "es": "Faltan {n} caracteres. Puedes exportar, pero no estarán en la fuente. Ver cuáles"
    },
    "basis": "1ST; P097",
@@ -13987,7 +13987,7 @@
    "answer": "Conceded, with the term for whoever looks it up.",
    "decision": "amended",
    "final": {
-    "en": "“{glyph}” reaches into the next letter (negative sidebearing). That is normal in f and j; elsewhere, check that they don't touch.",
+    "en": "“{glyph}” reaches into the next letter (negative sidebearing). That is normal in f and j; elsewhere, check that they don’t touch.",
     "es": "«{glyph}» se mete en el espacio de la letra vecina (espacio lateral negativo). En la f y la j es normal; en las demás, mira que no se toquen."
    },
    "basis": "1ST; P082",
@@ -14079,7 +14079,7 @@
    "answer": "Conceded: that nothing was deleted goes first.",
    "decision": "amended",
    "final": {
-    "en": "Your retouches to “{glyph}” are kept, but don't show because the letter changed underneath. They come back if you undo {parameter}.",
+    "en": "Your retouches to “{glyph}” are kept, but don’t show because the letter changed underneath. They come back if you undo {parameter}.",
     "es": "Tus retoques de «{glyph}» se conservan, pero no se ven porque la letra cambió por debajo. Vuelven si deshaces {parameter}."
    },
    "basis": "1ST",
@@ -14107,7 +14107,7 @@
    "answer": "Conceded: the limits are internal; what one needs is which letters stay out and what will come out.",
    "decision": "amended",
    "final": {
-    "en": "This skin doesn't work on “{glyph}”: too much detail. It is exported without the skin.",
+    "en": "This skin doesn’t work on “{glyph}”: too much detail. It is exported without the skin.",
     "es": "Esta piel no funciona en «{glyph}»: tiene demasiado detalle. Se exporta sin piel."
    },
    "basis": "1ST",
@@ -14366,7 +14366,7 @@
    "answer": "Conceded: a verb with its article, and what happened to the work.",
    "decision": "amended",
    "final": {
-    "en": "Couldn't compile the font. Your typeface has not changed. Try again.",
+    "en": "Couldn’t compile the font. Your typeface has not changed. Try again.",
     "es": "No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo."
    },
    "basis": "1ST; TR",
@@ -14571,7 +14571,7 @@
    "answer": "Conceded: it must say what could be lost.",
    "decision": "amended",
    "final": {
-    "en": "We couldn't check whether any piece uses these letters. If one does, it will lose them.",
+    "en": "We couldn’t check whether any piece uses these letters. If one does, it will lose them.",
     "es": "No hemos podido comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas."
    },
    "basis": "1ST",
@@ -14637,7 +14637,7 @@
    "answer": "Conceded: a private metaphor in a message.",
    "decision": "amended",
    "final": {
-    "en": "Some changes don't show with these terminals.",
+    "en": "Some changes don’t show with these terminals.",
     "es": "Hay cambios que no se ven con estos terminales."
    },
    "basis": "1ST",
@@ -15248,7 +15248,7 @@
    "answer": "Conceded: a disabled button cannot take focus, so its tooltip reaches nobody who uses the keyboard. The plan must show the reason as text beside the button, or keep the button focusable and explain on use.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Read-only: you can't accept proposals / Read-only: you can't convert it / You need the lab to convert it / Read-only: the piece won't be saved / Pick a single variant to apply it",
+    "en": "Read-only: you can’t accept proposals / Read-only: you can’t convert it / You need the lab to convert it / Read-only: the piece won’t be saved / Pick a single variant to apply it",
     "es": "Solo lectura: no puedes aceptar propuestas / Solo lectura: no se puede convertir / Hace falta el laboratorio para convertirla / Solo lectura: la pieza no se guardará / Elige una sola variante para aplicarla"
    },
    "basis": "A11; WCAG 2.1.1",
@@ -15310,7 +15310,7 @@
    "answer": "Conceded, and it must be text in view, since it changes what the screen can be trusted for.",
    "decision": "amended",
    "final": {
-    "en": "Changes made elsewhere won't appear until you reopen the typeface",
+    "en": "Changes made elsewhere won’t appear until you reopen the typeface",
     "es": "Los cambios hechos en otro sitio no aparecerán hasta que vuelvas a abrir la tipografía"
    },
    "basis": "A11",
@@ -15412,7 +15412,7 @@
    "answer": "Conceded: a state cannot be the name of the button that retries.",
    "decision": "amended",
    "final": {
-    "en": "Couldn't compare. Try again",
+    "en": "Couldn’t compare. Try again",
     "es": "No se pudo comparar. Reintentar"
    },
    "basis": "A11",
@@ -16382,7 +16382,7 @@
    "answer": "Conceded: «mientras» promises that restoring brings the letters back, and it does not when another typeface has taken the id.",
    "decision": "amended",
    "final": {
-    "en": "A piece in another typeface uses its letters and won't have them until you restore it. If another typeface takes its name first, the piece will use that one.",
+    "en": "A piece in another typeface uses its letters and won’t have them until you restore it. If another typeface takes its name first, the piece will use that one.",
     "es": "Una pieza de otra tipografía usa sus letras y no las tendrá hasta que la restaures. Si antes otra tipografía toma su nombre, la pieza usará esa."
    },
    "basis": "DES; trash.ts and Trash.tsx opened",
@@ -16487,7 +16487,7 @@
    "answer": "Conceded: if the disk refuses, the server hides the error and the text still says it is gone. The plan must report the failure. Correction: a later erase does retry what was left behind. The text says what is deleted and where. That snapshots survive in the browser is the reviewer's test, not checked here. The translator’s placeholders and plural forms apply to this text.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Delete “{family}” forever? Its history, proposals and pieces are deleted from this computer. This can't be undone.",
+    "en": "Delete “{family}” forever? Its history, proposals and pieces are deleted from this computer. This can’t be undone.",
     "es": "¿Eliminar «{family}» para siempre? Se borran de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer."
    },
    "basis": "trash.ts erase opened",
@@ -16543,7 +16543,7 @@
    "answer": "Conceded: it must say which one, and offer the cause as a possibility.",
    "decision": "amended",
    "final": {
-    "en": "The folder of “{family}” can't be moved. Another program may have it open. Close it and try again.",
+    "en": "The folder of “{family}” can’t be moved. Another program may have it open. Close it and try again.",
     "es": "No se puede mover la carpeta de «{family}». Puede que otro programa la tenga abierta. Ciérralo y vuelve a intentarlo."
    },
    "basis": "DES",
@@ -16571,7 +16571,7 @@
    "answer": "Conceded: «bórralo» is a third verb for one action.",
    "decision": "amended",
    "final": {
-    "en": "You can't move “{family}” to the Trash yet: its fonts are being exported or checked. Try again when it finishes.",
+    "en": "You can’t move “{family}” to the Trash yet: its fonts are being exported or checked. Try again when it finishes.",
     "es": "Todavía no puedes mover «{family}» a la papelera: se están exportando o comprobando sus fuentes. Inténtalo cuando termine."
    },
    "basis": "store.ts:133 opened; P099",
@@ -16627,7 +16627,7 @@
    "answer": "Conceded: \"press Save to try again\" suggests that waiting is safe, and closing asks nothing. The plan must warn before closing.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Couldn't save the piece: {reason}. Your changes exist only in this window: don't close or reload it. Try again",
+    "en": "Couldn’t save the piece: {reason}. Your changes exist only in this window: don’t close or reload it. Try again",
     "es": "No se pudo guardar la pieza: {reason}. Tus cambios solo están en esta ventana: no la cierres ni la recargues. Reintentar"
    },
    "basis": "DES reproduced it",
@@ -16655,7 +16655,7 @@
    "answer": "Conceded: the only offer to save work cannot live in a message that disappears. The plan must keep it until answered.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "What you made offline doesn't belong to any typeface in the lab. Create a typeface with it / Download it / Discard it",
+    "en": "What you made offline doesn’t belong to any typeface in the lab. Create a typeface with it / Download it / Discard it",
     "es": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Crear una tipografía con ello / Descargarlo / Descartarlo"
    },
    "basis": "DES",
@@ -16711,7 +16711,7 @@
    "answer": "Conceded: accepting on a piece drops unsaved edits and undo. The plan must save first and leave one undo step, as on a typeface (P158).",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Accepting replaces the whole piece, with anything you changed after this proposal. You can't undo it.",
+    "en": "Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it.",
     "es": "Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer."
    },
    "basis": "lettering.ts:299-306 opened",
@@ -16837,7 +16837,7 @@
    "answer": "Conceded: «Quitar» beside «Listo» looks like putting a tool away, and the image goes with no way back. The plan must add undo. The verb stays Remove, with its object, by the rule of P099; the reviewer's bare «Eliminar» would break it.",
    "decision": "recorded for the plan",
    "final": {
-    "en": "Remove the background image. This can't be undone.",
+    "en": "Remove the background image. This can’t be undone.",
     "es": "Quitar la imagen de fondo. No se puede deshacer."
    },
    "basis": "DES tried it; P099",
@@ -16957,7 +16957,7 @@
    "decidedBy": "clerk",
    "settled": {
     "ids": [],
-    "why": "This message has no row in the inventory: today the code says nothing of it. The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md."
+    "why": "This message has no row in the inventory: today a slow export shows the general message of a call that took too long (app.error.timeout). The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md."
    }
   },
   {
@@ -22383,7 +22383,7 @@
    "answer": "Conceded: the plural is made by hand; the message carries its plural forms; the same message is written in several places; it becomes one key for each role.",
    "decision": "amended",
    "final": {
-    "en": "Pick a single variant to create a proposal / You can't create a proposal while the lab is not connected / Read-only / Pick a single variant to apply it",
+    "en": "Pick a single variant to create a proposal / You can’t create a proposal while the lab is not connected / Read-only / Pick a single variant to apply it",
     "es": "Elige una sola variante para crear una propuesta / Sin conexión con el laboratorio no se puede crear una propuesta / Solo lectura / Elige una sola variante para aplicarla"
    },
    "basis": "The translator’s reading of the source line; the terms decided in this log",
@@ -27631,7 +27631,7 @@
     "en": "LETTERING · LIQUID LETTERS",
     "es": null,
     "use": {
-     "en": "One text in English for every interface language. The question is the owner's: see ruling 12.",
+     "en": "One text in English for every interface language. The question is the owner’s: see ruling 12.",
      "es": "Un solo texto, en inglés, en cualquier idioma de la interfaz. La pregunta es de la persona dueña del producto: ver la decisión 12."
     }
    },
@@ -27667,7 +27667,7 @@
     "en": "Uses: Books and press. Keywords: classical, calm.",
     "es": null,
     "use": {
-     "en": "One text in English for every interface language. The question is the owner's: see ruling 12.",
+     "en": "One text in English for every interface language. The question is the owner’s: see ruling 12.",
      "es": "Un solo texto, en inglés, en cualquier idioma de la interfaz. La pregunta es de la persona dueña del producto: ver la decisión 12."
     }
    },
@@ -31604,7 +31604,7 @@
      "evidence": "apps/web/src/modes/GlyphsGrid.tsx:61 «Vuelve a ser solo guía»; browser walk, rendered.json, state blank-canvas",
      "from": "web:modes/GlyphsGrid.tsx:6a0a4d38",
      "final": {
-      "en": "Back to a placeholder: it won't be in the font",
+      "en": "Back to a placeholder: it won’t be in the font",
       "es": "Vuelve a ser provisional: no saldrá en la fuente"
      }
     },

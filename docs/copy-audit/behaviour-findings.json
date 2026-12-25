@@ -1168,6 +1168,105 @@
    "codeCheck": "confirmed in code.",
    "seenBy": "interface-map F16 area; P109.",
    "whatToDo": "Use one unit on screen for both; saved values stay as they are."
+  },
+  {
+   "id": "B067",
+   "title": "The brief of three starting points would match a word search in English that it misses in Spanish, so translating it changes the variations.",
+   "area": "server: generate_variations",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "«geométrica» has an accent and does not match /geometr/; “geometric” does. A new typeface from Prisma, Órbita or Sigilo would get squarer, lower-contrast variations just because its brief is in English.",
+   "evidence": [
+    "apps/server/src/tools.ts:93",
+    "apps/server/src/tools.ts:108",
+    "packages/engine/src/styles/deco/presets.ts:93"
+   ],
+   "codeCheck": "confirmed in code: the twelve patterns were run over the texts of the starting briefs in both wordings; only this keyword changes its result.",
+   "seenBy": "settling pass of the decisions, with B048.",
+   "whatToDo": "Bias from ids (the starting point, the intent) and not from the words of a brief that the lab wrote. If the search stays for what the designer writes (B048), decide whether these three should have the bias and compare their variations before and after."
+  },
+  {
+   "id": "B068",
+   "title": "Pasting and drawing are told apart by comparing the word that also goes into the undo label.",
+   "area": "dashboard: Glyph editor",
+   "kind": "logic-reads-text",
+   "severity": "blocks i18n",
+   "severityWhy": "Translating the label of one side only makes a failed paste say that nothing was drawn. One test reads the sentence (limits.test.ts:55), so it has to change with it.",
+   "evidence": [
+    "apps/web/src/lib/drawing.ts:122",
+    "apps/web/src/lib/drawing.ts:126",
+    "apps/web/src/lib/drawing.ts:329",
+    "apps/web/src/lib/drawing.ts:338"
+   ],
+   "codeCheck": "confirmed in code: addPaths compares label === 'pegar' and prints the same label in the undo message.",
+   "seenBy": "settling pass of the decisions.",
+   "whatToDo": "Pass an id for the action (paste, draw, shape) and let the message come from it."
+  },
+  {
+   "id": "B069",
+   "title": "The messages as decided need data that the code does not pass today.",
+   "area": "dashboard, server, engine",
+   "kind": "other",
+   "severity": "medium",
+   "severityWhy": "Until the data arrives those messages cannot be shown as written; the notes of each entry name its placeholders.",
+   "evidence": [
+    "apps/web/src/components/Trash.tsx:49",
+    "apps/web/src/modes/Tester.tsx:267",
+    "packages/engine/src/drawing-lint.ts:113",
+    "apps/server/src/trash.ts:34",
+    "apps/web/src/modes/glyph/Tools.tsx:91",
+    "apps/web/src/components/ParamRow.tsx:29",
+    "apps/web/src/components/Inspector.tsx:153",
+    "packages/engine/src/checks.ts:287"
+   ],
+   "codeCheck": "confirmed in code.",
+   "seenBy": "the notes of the decisions.",
+   "whatToDo": "Dashboard: one toast when both halves of a family go to the Trash ({both}); the letters that come from another font in the Tester ({letters}); the reason beside the disabled serif option, as its own message; whether a value is compared with the one on opening or with the default (the row of a parameter serves typefaces, pieces and skins); {parameter} and {glyph} in the accessible names of the Parameters panel, and {count} in its resets; {action} after a failed save in the italic dialog; {base} for a composite glyph; {canSaveSvg} for the finishes that need the lab; {source} in the heading of the letters of a piece; {space} in Breeding (typeface or piece); the position of an undrawn letter of a piece.\nEngine: {side} for a missing extreme point; the place, the master and the count that the judge puts in its sentences today; a notice about a letter with {glyph}, {notice} and how many more; .notdef apart from the spaces.\nServer: {family} in the errors of the Trash and of a typeface being exported; the trial case of render_specimen; the state of a proposal that could not be accepted; {file} when what is missing is a file.\nTests that assert the wording of today and have to assert the code and the data: apps/server/src/server.test.ts, compare.test.ts, new-skin.test.ts and limits.test.ts, apps/mcp/src/index.test.ts."
+  },
+  {
+   "id": "B070",
+   "title": "A check of Font Bakery that breaks is added to the failures of the font.",
+   "area": "dashboard: Export",
+   "kind": "text-promises-more-than-code",
+   "severity": "medium",
+   "severityWhy": "ERROR means that the check could not run. Counted as a failure, it tells the designer to fix a font that may have nothing wrong.",
+   "evidence": [
+    "apps/web/src/modes/Release.tsx:126"
+   ],
+   "codeCheck": "confirmed in code: FAIL, FATAL and ERROR go into one sum.",
+   "seenBy": "settling pass of the decisions (L641).",
+   "whatToDo": "Count FAIL and FATAL as failures and ERROR apart, as export.fileChecks.summary does ({fails}, {broken}). A release with a check that did not run is still not ready."
+  },
+  {
+   "id": "B071",
+   "title": "A script reads an English sentence of the spacing engine to write its sheet.",
+   "area": "scripts",
+   "kind": "logic-reads-text",
+   "severity": "low",
+   "severityWhy": "Only the sheet of a development script; if the sentence changes, the sheet shows the English words and nothing fails.",
+   "evidence": [
+    "scripts/spacing.ts:153",
+    "packages/engine/src/spacing/solve.ts:379",
+    "packages/engine/src/spacing/solve.ts:388"
+   ],
+   "codeCheck": "confirmed in code: it replaces « (other side)» inside limitPair.",
+   "seenBy": "settling pass of the decisions.",
+   "whatToDo": "Return the pair and the side as data; both the script and the messages engine.spacing.side.* print them."
+  },
+  {
+   "id": "B072",
+   "title": "The description of Quebrada says 12° and the typeface starts at 13°.",
+   "area": "engine: starting points",
+   "kind": "text-promises-more-than-code",
+   "severity": "low",
+   "severityWhy": "The description is copied into every typeface that starts from it and into the font.",
+   "evidence": [
+    "packages/engine/src/styles/fractura/presets.ts:35",
+    "packages/engine/src/styles/fractura/presets.ts:15"
+   ],
+   "codeCheck": "confirmed in code: slant is 13.",
+   "seenBy": "settling pass of the decisions.",
+   "whatToDo": "The final wording already says 13° (starts.fractura.description). Typefaces saved with the old sentence keep it: they are the designer's files."
   }
  ]
 }

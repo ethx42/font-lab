@@ -328,7 +328,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** The merge went one step too far. Seeing a position and choosing what to edit are two things in every editor, and moving weight beside the text is the commonest test, so the tester keeps its slider, linked.
 - **Decision: amended**. Basis: ED (Glyphs separates them), EN and ES converge.
 
-#### L018 · `P018` · Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local → Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only / Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo
+#### L018 · `P018` · Fuente real · {KB} · {ms} / Desactualizada / Compilando / Error de compilación / Sin compilar / Motor local → Font compiled; Font out of date; Compiling the font…; Couldn’t compile the font; Font not compiled; Live preview only / Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo
 
 - Type designer (Spanish), low: «Compilando» is honest, but «Desactualizada» alone does not say what.
 - Type designer (English), low: Good words, incomplete set: today there are six states and three are named. "Compile error" is the one that must not be left to the translator.
@@ -422,7 +422,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: it must say that a copy exists and how to go on.
 - **Decision: amended**. Basis: 1ST.
 
-#### L314 · `web:components/Chrome.tsx:b2775ed4` · Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor ( → The lab is not connected. Changes to the typeface are kept in this browser; changes to a piece are not, so don't close it. You can't export or use the agents until it is back. / El laboratorio no está conectado. Los cambios de la tipografía se guardan en este navegador; los de una pieza, no: no la cierres. Hasta que vuelva no podrás exportar ni usar los agentes.
+#### L314 · `web:components/Chrome.tsx:b2775ed4` · Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor ( → The lab is not connected. Changes to the typeface are kept in this browser; changes to a piece are not, so don’t close it. You can’t export or use the agents until it is back. / El laboratorio no está conectado. Los cambios de la tipografía se guardan en este navegador; los de una pieza, no: no la cierres. Hasta que vuelva no podrás exportar ni usar los agentes.
 
 - Destructive actions, high: The offline banner promises «los cambios se guardan en este navegador». True for a typeface, false for a lettering piece, which has no browser copy at all.
 - First-time user, high: Working without the server (3 texts; the verdict is for the pattern). «Sin servidor en :4317. Trabajas con el motor local… Fuente real, QA, release y agentes necesitan el servidor (bun run dev)». A port, an engine and a command. The one sentence I need, that my changes are kept, is in the middle.
@@ -479,7 +479,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: two buttons on the page say only «Detener», and one stops an agent.
 - **Decision: amended**. Basis: A11.
 
-#### L369 · `web:App.tsx:65f1c87d` · Solo lectura — demo pública → Read-only: you can't accept proposals / Read-only: you can't convert it / You need the lab to convert it / Read-only: the piece won't be saved / Pick a single variant to apply it / Solo lectura: no puedes aceptar propuestas / Solo lectura: no se puede convertir / Hace falta el laboratorio para convertirla / Solo lectura: la pieza no se guardará / Elige una sola variante para aplicarla
+#### L369 · `web:App.tsx:65f1c87d` · Solo lectura — demo pública → Read-only: you can’t accept proposals / Read-only: you can’t convert it / You need the lab to convert it / Read-only: the piece won’t be saved / Pick a single variant to apply it / Solo lectura: no puedes aceptar propuestas / Solo lectura: no se puede convertir / Hace falta el laboratorio para convertirla / Solo lectura: la pieza no se guardará / Elige una sola variante para aplicarla
 
 - Also: `web:components/FitnessPanel.tsx:60d9d7ca`, `web:components/FitnessPanel.tsx:86518786`, `web:modes/Lettering.tsx:e2c60c0c`, `panel.criadero.apply`
 - Accessibility, medium: The reason why «Aceptar» is disabled lives only in the tooltip of a disabled button, which the keyboard cannot reach.
@@ -496,7 +496,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the acronym of a protocol tells a designer nothing.
 - **Decision: amended**. Basis: A11.
 
-#### L371 · `web:components/Chrome.tsx:300f7b04` · Sin canal de eventos → Changes made elsewhere won't appear until you reopen the typeface / Los cambios hechos en otro sitio no aparecerán hasta que vuelvas a abrir la tipografía
+#### L371 · `web:components/Chrome.tsx:300f7b04` · Sin canal de eventos → Changes made elsewhere won’t appear until you reopen the typeface / Los cambios hechos en otro sitio no aparecerán hasta que vuelvas a abrir la tipografía
 
 - Accessibility, medium: «Sin canal de eventos» is the only place that says that other people's changes will not arrive, and it is not reachable by keyboard.
 - **Answer.** Conceded, and it must be text in view, since it changes what the screen can be trusted for.
@@ -1736,7 +1736,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: DES.
 - **Settled.** Two rows: a stroke and a contour. Messages: `glyphEditor.empty.lastContour.toast`, `glyphEditor.empty.lastStroke.toast`.
 
-#### L419 · `web:modes/glyph/Tools.tsx:be78bcf6` · Quitar → Remove the background image. This can't be undone. / Quitar la imagen de fondo. No se puede deshacer.
+#### L419 · `web:modes/glyph/Tools.tsx:be78bcf6` · Quitar → Remove the background image. This can’t be undone. / Quitar la imagen de fondo. No se puede deshacer.
 
 - Destructive actions, medium: Action: remove the background sketch. «Quitar», beside «Listo», deletes the image from the browser at once: no toast, no undo («Nada que deshacer»). It looks like «put the tool away». Dropping another image replaces the first in the same silence.
 - **Answer.** Conceded: «Quitar» beside «Listo» looks like putting a tool away, and the image goes with no way back. The plan must add undo. The verb stays Remove, with its object, by the rule of P099; the reviewer's bare «Eliminar» would break it.
@@ -2509,7 +2509,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 
 ### Labels, messages and behavior
 
-#### L305 · `engine:breed.ts:0b940a0a` · a litter needs one or two parents → The lab couldn't use this drawing of “{glyph}” and nothing changed. Undo your last change to the letter and try again. / Something failed inside the lab. Try again; if it happens again, download a copy. / El laboratorio no pudo usar este dibujo de «{glyph}» y no ha cambiado nada. Deshaz el último cambio en la letra e inténtalo de nuevo. / Algo falló dentro del laboratorio. Inténtalo de nuevo; si se repite, descarga una copia.
+#### L305 · `engine:breed.ts:0b940a0a` · a litter needs one or two parents → The lab couldn’t use this drawing of “{glyph}” and nothing changed. Undo your last change to the letter and try again. / Something failed inside the lab. Try again; if it happens again, download a copy. / El laboratorio no pudo usar este dibujo de «{glyph}» y no ha cambiado nada. Deshaz el último cambio en la letra e inténtalo de nuevo. / Algo falló dentro del laboratorio. Inténtalo de nuevo; si se repite, descarga una copia.
 
 - Also: `web:lib/judge.ts:9a4b1d1e`
 - First-time user, high: Drawing and validation refusals written for agents (79 texts; the verdict is for the pattern). «masters differ in structure, so weights cannot interpolate», «stroke {i} must be exactly one subpath». Correct for an agent. The inventory marks them `both`, and any that reaches a toast is unreadable: I do not know which letter, whether it was saved, or what to do. I verified the route by which server messages reach the screen, not that each of these does.
@@ -2538,7 +2538,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: one short instruction, once for the whole group and not on every tile. The first line is the one that serves a newcomer.
 - **Decision: amended**. Basis: A11 and 1ST converge.
 
-#### L351 · `web:lib/criadero-fuente.ts:05ee1e68` · genes dormidos → Some changes don't show with these terminals. / Hay cambios que no se ven con estos terminales.
+#### L351 · `web:lib/criadero-fuente.ts:05ee1e68` · genes dormidos → Some changes don’t show with these terminals. / Hay cambios que no se ven con estos terminales.
 
 - First-time user, medium: «genes dormidos»: the metaphor at its worst. No proposal mentions it (checked against P112–P124).
 - **Answer.** Conceded: a private metaphor in a message.
@@ -2664,7 +2664,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: one sentence with the names of the variants (P114).
 - **Decision: amended**. Basis: The translator’s reading of the source line; the terms decided in this log.
 
-#### L617 · `web:modes/Criadero.tsx:fe30da1a` · Elige una sola para guardarla / Sin servidor: no se puede proponer / Solo lectura / Elige una sola para aplicarla → Pick a single variant to create a proposal / You can't create a proposal while the lab is not connected / Read-only / Pick a single variant to apply it / Elige una sola variante para crear una propuesta / Sin conexión con el laboratorio no se puede crear una propuesta / Solo lectura / Elige una sola variante para aplicarla
+#### L617 · `web:modes/Criadero.tsx:fe30da1a` · Elige una sola para guardarla / Sin servidor: no se puede proponer / Solo lectura / Elige una sola para aplicarla → Pick a single variant to create a proposal / You can’t create a proposal while the lab is not connected / Read-only / Pick a single variant to apply it / Elige una sola variante para crear una propuesta / Sin conexión con el laboratorio no se puede crear una propuesta / Solo lectura / Elige una sola variante para aplicarla
 
 - Translator, medium: Whole sentences: the plural mark is a false alarm (the count chooses a reason). «una sola» has no noun.
 - **Answer.** Conceded: the plural is made by hand; the message carries its plural forms; the same message is written in several places; it becomes one key for each role.
@@ -2891,7 +2891,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: 1ST; P061.
 - **Settled.** The control to move is named where there is one; a variant left out has none. Messages: `engine.judge.leftOut.heights`, `engine.judge.heights.xHeight.message`, `engine.judge.heights.ascender.message`, `engine.check.metrics.xheight.title`, `engine.check.metrics.ascender.title`.
 
-#### L328 · `engine:checks.ts:46c9db4a` · Por dibujar: {length} letras o cifras básicas → {n} characters are missing. You can export, but they won't be in the font. See which / Faltan {n} caracteres. Puedes exportar, pero no estarán en la fuente. Ver cuáles
+#### L328 · `engine:checks.ts:46c9db4a` · Por dibujar: {length} letras o cifras básicas → {n} characters are missing. You can export, but they won’t be in the font. See which / Faltan {n} caracteres. Puedes exportar, pero no estarán en la fuente. Ver cuáles
 
 - First-time user, medium: Missing characters (13 texts; the verdict is for the pattern). «Cobertura latin-core: 290/351», «alfanuméricos ASCII sin glifo», «Mapeo de caja incompleto», «Completa el set o cambia el charset». The question I have: can I write my language with this?
 - **Answer.** Conceded, with the plural form and a way to see which.
@@ -2917,7 +2917,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: 1ST.
 - **Settled.** Two checks, two messages. Messages: `engine.check.geometry.nan.title`, `engine.check.drawing.empty.title`.
 
-#### L332 · `engine:checks.ts:b6eef289` · Márgenes laterales negativos → “{glyph}” reaches into the next letter (negative sidebearing). That is normal in f and j; elsewhere, check that they don't touch. / «{glyph}» se mete en el espacio de la letra vecina (espacio lateral negativo). En la f y la j es normal; en las demás, mira que no se toquen.
+#### L332 · `engine:checks.ts:b6eef289` · Márgenes laterales negativos → “{glyph}” reaches into the next letter (negative sidebearing). That is normal in f and j; elsewhere, check that they don’t touch. / «{glyph}» se mete en el espacio de la letra vecina (espacio lateral negativo). En la f y la j es normal; en las demás, mira que no se toquen.
 
 - First-time user, medium: Negative side space (3 texts; the verdict is for the pattern). «Márgenes laterales negativos. Válido en f/j o diagonales, sospechoso en el resto. Ajusta lsb/rsb del glifo en el modo Ritmo.» Can it be ignored? «Suspicious» and codes.
 - **Answer.** Conceded, with the term for whoever looks it up.
@@ -2936,13 +2936,13 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the last line of today's text is the good one and goes first.
 - **Decision: amended**. Basis: 1ST.
 
-#### L335 · `engine:checks.ts:3deabd70` · Retoques en pausa: {list} → Your retouches to “{glyph}” are kept, but don't show because the letter changed underneath. They come back if you undo {parameter}. / Tus retoques de «{glyph}» se conservan, pero no se ven porque la letra cambió por debajo. Vuelven si deshaces {parameter}.
+#### L335 · `engine:checks.ts:3deabd70` · Retoques en pausa: {list} → Your retouches to “{glyph}” are kept, but don’t show because the letter changed underneath. They come back if you undo {parameter}. / Tus retoques de «{glyph}» se conservan, pero no se ven porque la letra cambió por debajo. Vuelven si deshaces {parameter}.
 
 - First-time user, medium: Paused retouches (6 texts; the verdict is for the pattern). «Retoques en pausa»: my work is on hold? «No se ha borrado nada» is what I need and it comes last.
 - **Answer.** Conceded: that nothing was deleted goes first.
 - **Decision: amended**. Basis: 1ST.
 
-#### L336 · `engine:checks.ts:27d910d9` · Letras sin piel: {length} → This skin doesn't work on “{glyph}”: too much detail. It is exported without the skin. / Esta piel no funciona en «{glyph}»: tiene demasiado detalle. Se exporta sin piel.
+#### L336 · `engine:checks.ts:27d910d9` · Letras sin piel: {length} → This skin doesn’t work on “{glyph}”: too much detail. It is exported without the skin. / Esta piel no funciona en «{glyph}»: tiene demasiado detalle. Se exporta sin piel.
 
 - First-time user, medium: Letters a skin cannot dress (18 texts; the verdict is for the pattern). «más de {edges} tramos de contorno», «un esqueleto demasiado largo para el hueso» sounds like a joke. «Salen como están dibujadas» is the useful part. «una fuente por peso, sin eje variable» means nothing to me.
 - **Answer.** Conceded: the limits are internal; what one needs is which letters stay out and what will come out.
@@ -2991,7 +2991,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: recorded for the plan**. Basis: A11.
 - **Settled.** For a proposal the comparison is with the typeface as it is now, not as it was. Messages: `review.effects.comparing.status`.
 
-#### L374 · `web:components/Judge.tsx:a503bb18` · No se pudo comparar con cómo estaba: no sabemos si algo empeoró. Clic para reintentar → Couldn't compare. Try again / No se pudo comparar. Reintentar
+#### L374 · `web:components/Judge.tsx:a503bb18` · No se pudo comparar con cómo estaba: no sabemos si algo empeoró. Clic para reintentar → Couldn’t compare. Try again / No se pudo comparar. Reintentar
 
 - Accessibility, medium: «Sin comparar» is a state used as a button name; that it retries is only here, and speaks of a click.
 - **Answer.** Conceded: a state cannot be the name of the button that retries.
@@ -3014,7 +3014,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - Destructive actions, medium: A slow export tells half the truth: «El servidor no respondió en 180 s». By code, the page gives up at 180 s while the server keeps working for up to 600 s; meanwhile other exports wait behind it, deleting the typeface is refused, and the previous files are already gone. The text suggests that it is over and nothing happened.
 - **Answer.** Conceded: the page gives up at 180 s and the server goes on for up to 600. The plan must ask the server for the state.
 - **Decision: recorded for the plan**. Basis: api.ts:171 and ir.ts:10 opened.
-- **Settled.** This message has no row in the inventory: today the code says nothing of it. The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md.
+- **Settled.** This message has no row in the inventory: today a slow export shows the general message of a call that took too long (app.error.timeout). The rows cited are the button “Export fonts”. It is among the new messages in decisions/settled.md.
 
 #### L498 · `web:components/Judge.tsx:5b4fc4b5` · Deja de avisar{0}. Queda en Release, por si cambias de idea; vuelve solo si empeora / de {length} casos a la vez, no solo de esta letra → {count, plural, =1 {Stops this notice.} other {Stops the notice for all # cases, not only this letter.}} It stays listed in Export in case you change your mind, and comes back if things get worse. / {count, plural, =1 {Deja de avisar.} other {Deja de avisar de los # casos, no solo de esta letra.}} Queda anotado en Exportar por si cambias de idea, y el aviso vuelve si la cosa empeora.
 
@@ -3803,7 +3803,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the advice must use the names on the screen. The translator’s placeholders and plural forms apply to this text.
 - **Decision: amended**. Basis: 1ST.
 
-#### L312 · `web:modes/Lettering.tsx:7541f2c7, web:modes/Lettering.tsx:37d76c7f, web:modes/Lettering.tsx:fd3c9984` · El servidor tiene la rev {rev} de “{name}”, que no incluye tus últimos cambios. / Usar la del servidor / Mantener la mía → “{name}” was changed elsewhere while you were editing (revision {n}). If you use that one, you lose your unsaved changes and can't undo it. / «{name}» se cambió en otro sitio mientras la editabas (revisión {n}). Si usas esa, pierdes tus cambios sin guardar y no se puede deshacer.
+#### L312 · `web:modes/Lettering.tsx:7541f2c7, web:modes/Lettering.tsx:37d76c7f, web:modes/Lettering.tsx:fd3c9984` · El servidor tiene la rev {rev} de “{name}”, que no incluye tus últimos cambios. / Usar la del servidor / Mantener la mía → “{name}” was changed elsewhere while you were editing (revision {n}). If you use that one, you lose your unsaved changes and can’t undo it. / «{name}» se cambió en otro sitio mientras la editabas (revisión {n}). Si usas esa, pierdes tus cambios sin guardar y no se puede deshacer.
 
 - Also: `web:modes/Lettering.tsx:7541f2c7`
 - Destructive actions, high: Same two buttons on a lettering piece, opposite consequence. After «Usar la del servidor» the unsaved text was gone, undo went from 2 to 0 steps and Cmd Z did nothing; no message. Someone who learnt on a typeface that this can be undone loses work here with the same label.
@@ -3847,13 +3847,13 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: in “nasqa” two buttons have the same name.
 - **Decision: amended**. Basis: A11.
 
-#### L412 · `web:lib/lettering.ts:8e146be7, web:lib/lettering.ts:877534ab, web:components/LetteringInspector.tsx:e62b0709` · No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar. / No se pudo guardar: {why}. Reintentando… / sin guardar → Couldn't save the piece: {reason}. Your changes exist only in this window: don't close or reload it. Try again / No se pudo guardar la pieza: {reason}. Tus cambios solo están en esta ventana: no la cierres ni la recargues. Reintentar
+#### L412 · `web:lib/lettering.ts:8e146be7, web:lib/lettering.ts:877534ab, web:components/LetteringInspector.tsx:e62b0709` · No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar. / No se pudo guardar: {why}. Reintentando… / sin guardar → Couldn’t save the piece: {reason}. Your changes exist only in this window: don’t close or reload it. Try again / No se pudo guardar la pieza: {reason}. Tus cambios solo están en esta ventana: no la cierres ni la recargues. Reintentar
 
 - Destructive actions, high: Action: close or reload with an unsaved piece. «Los cambios siguen sin guardar; pulsa Guardar para reintentar» and «Reintentando…» suggest that waiting is safe. Reloading asked nothing and the edit was gone afterwards, without a word. The typeface does ask in the same case.
 - **Answer.** Conceded: "press Save to try again" suggests that waiting is safe, and closing asks nothing. The plan must warn before closing.
 - **Decision: recorded for the plan**. Basis: DES reproduced it.
 
-#### L415 · `web:lib/lettering.ts:18f07d54, web:modes/Lettering.tsx:8f9f7399, web:components/LetteringInspector.tsx:8f9f7399` · Propuesta de lettering aceptada. / Aceptar → Accepting replaces the whole piece, with anything you changed after this proposal. You can't undo it. / Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer.
+#### L415 · `web:lib/lettering.ts:18f07d54, web:modes/Lettering.tsx:8f9f7399, web:components/LetteringInspector.tsx:8f9f7399` · Propuesta de lettering aceptada. / Aceptar → Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it. / Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer.
 
 - Destructive actions, high: Action: accept a proposal on a piece. «Propuesta de lettering aceptada.» hides three losses: the unsaved edit was discarded (text «horas» became «nasqa»), all undo steps went, and a newer revision saved by somebody else was overwritten, because the proposal writes the whole piece as it was when it was made. The same verb on a typeface saves first and can be undone.
 - **Answer.** Conceded: accepting on a piece drops unsaved edits and undo. The plan must save first and leave one undo step, as on a typeface (P158).
@@ -4595,7 +4595,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: the common case goes first and the list of codes to the help.
 - **Decision: amended**. Basis: 1ST.
 
-#### L326 · `engine:italic.ts:3ef6d6ef` · La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. → This typeface can't make an italic by itself. You can lean its letters with Slant, which gives an oblique. / Esta tipografía no puede crear una cursiva por sí sola. Puedes inclinar sus letras con «Inclinación», que da una oblicua.
+#### L326 · `engine:italic.ts:3ef6d6ef` · La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. → This typeface can’t make an italic by itself. You can lean its letters with Slant, which gives an oblique. / Esta tipografía no puede crear una cursiva por sí sola. Puedes inclinar sus letras con «Inclinación», que da una oblicua.
 
 - First-time user, medium: No italic for this typeface (2 texts; the verdict is for the pattern). «Esta usa otra biblioteca, sin formas cursivas». A library? It says why but not what I can do.
 - **Answer.** Conceded: a refusal must offer something, and the internal noun is not shown (P070).
@@ -4615,7 +4615,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: 1ST; P099.
 - **Settled.** The words of names.md, in use for the same control: the letters are chosen, not marked. Messages: `glyphs.complete.selectAll.button`, `glyphs.complete.selectNone.button`.
 
-#### L349 · `web:components/Trash.tsx:5a6b0f3f` · No se pudo comprobar si otras piezas usan sus letras. → We couldn't check whether any piece uses these letters. If one does, it will lose them. / No hemos podido comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas.
+#### L349 · `web:components/Trash.tsx:5a6b0f3f` · No se pudo comprobar si otras piezas usan sus letras. → We couldn’t check whether any piece uses these letters. If one does, it will lose them. / No hemos podido comprobar si alguna pieza usa estas letras. Si alguna las usa, se quedará sin ellas.
 
 - First-time user, medium: «No se pudo comprobar si otras piezas usan sus letras.» In grey, just before I erase for good. It does not say what could happen.
 - **Answer.** Conceded: it must say what could be lost.
@@ -4636,7 +4636,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: a working button must keep a name.
 - **Decision: recorded for the plan**. Basis: A11.
 
-#### L404 · `web:components/Trash.tsx:030ec455` · mientras esté en la papelera → A piece in another typeface uses its letters and won't have them until you restore it. If another typeface takes its name first, the piece will use that one. / Una pieza de otra tipografía usa sus letras y no las tendrá hasta que la restaures. Si antes otra tipografía toma su nombre, la pieza usará esa.
+#### L404 · `web:components/Trash.tsx:030ec455` · mientras esté en la papelera → A piece in another typeface uses its letters and won’t have them until you restore it. If another typeface takes its name first, the piece will use that one. / Una pieza de otra tipografía usa sus letras y no las tendrá hasta que la restaures. Si antes otra tipografía toma su nombre, la pieza usará esa.
 
 - Destructive actions, high: Today: «Una pieza de otro proyecto usa sus letras y se quedará sin ellas mientras esté en la papelera». «Mientras» promises that restoring brings the letters back. It does not when another typeface has taken the id meanwhile: the original returns as demo-2, the piece keeps pointing at demo, and draws with the letters of the impostor.
 - **Answer.** Conceded: «mientras» promises that restoring brings the letters back, and it does not when another typeface has taken the id.
@@ -4656,7 +4656,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: amended**. Basis: DES reproduced it.
 - **Settled.** The wording fitted only the move without an answer. Moving and deleting each have their message, with the cause. Messages: `trash.moveFailed.error`, `trash.eraseFailed.error`.
 
-#### L407 · `web:components/Trash.tsx:0daec73b, web:components/Trash.tsx:24de869e, web:components/Trash.tsx:c2623866, web:components/Trash.tsx:8fb25386` · se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer. / Eliminar «{titleOf}» para siempre… / Eliminar para siempre… / Eliminar para siempre → Delete “{family}” forever? Its history, proposals and pieces are deleted from this computer. This can't be undone. / ¿Eliminar «{family}» para siempre? Se borran de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.
+#### L407 · `web:components/Trash.tsx:0daec73b, web:components/Trash.tsx:24de869e, web:components/Trash.tsx:c2623866, web:components/Trash.tsx:8fb25386` · se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer. / Eliminar «{titleOf}» para siempre… / Eliminar para siempre… / Eliminar para siempre → Delete “{family}” forever? Its history, proposals and pieces are deleted from this computer. This can’t be undone. / ¿Eliminar «{family}» para siempre? Se borran de este equipo su historial, sus propuestas y sus piezas. No se puede deshacer.
 
 - Destructive actions, high: Action: erase one for good. «se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer». Two false parts. (1) If the removal fails, the server swallows the error: the entry leaves the list and the files stay on disk with the suffix .borrando, never shown again. (2) The browser snapshots survive: a new typeface with the same name is born with «Instantánea 13:14» of the erased one, whole design included. Whoever erases for confidentiality is told something untrue; whoever erases by mistake is told there is no way back when one exists.
 - Translator, medium (on `web:components/Trash.tsx:aafdc74b`): Built from `«{titleOf}»` + `se borra del disco con su historial, sus propuesta` + `Estas {length} tipografías se borran del disco con`: the plural is decided in code for two forms only; one sentence is cut at each element, so its order cannot change; pieces are joined in the order of Spanish.
@@ -4669,7 +4669,7 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Answer.** Conceded: after a half failure the dialog still counts the original list. The plan must count again and say which one stayed.
 - **Decision: recorded for the plan**. Basis: Trash.tsx opened (gone is kept).
 
-#### L409 · `server:trash.ts:40b75433` · Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. → The folder of “{family}” can't be moved. Another program may have it open. Close it and try again. / No se puede mover la carpeta de «{family}». Puede que otro programa la tenga abierta. Ciérralo y vuelve a intentarlo.
+#### L409 · `server:trash.ts:40b75433` · Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. → The folder of “{family}” can’t be moved. Another program may have it open. Close it and try again. / No se puede mover la carpeta de «{family}». Puede que otro programa la tenga abierta. Ciérralo y vuelve a intentarlo.
 
 - Destructive actions, medium: The refusal «Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.» does not say which project (it matters when emptying several) and states one cause as a fact: my refusal came from a locked folder, with no program open.
 - **Answer.** Conceded: it must say which one, and offer the cause as a possibility.
@@ -5680,19 +5680,19 @@ Number · `target` · today → final (English / Spanish). An entry can add a hi
 - **Decision: recorded for the plan**. Basis: store.ts:313 and copies.ts opened.
 - **Settled.** “Recover them” / «Recuperarlos» stays: the glossary replaces that verb only for the Trash, and here nothing was deleted, it was never saved. Messages: `tester.snapshot.unsavedFound.toast`, `tester.snapshot.unsavedFound.action`.
 
-#### L343 · `web:lib/api.ts:3d6ec53a` · Compilación falló ({status}) → Couldn't compile the font. Your typeface has not changed. Try again. / No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo.
+#### L343 · `web:lib/api.ts:3d6ec53a` · Compilación falló ({status}) → Couldn’t compile the font. Your typeface has not changed. Try again. / No se pudo compilar la fuente. Tu tipografía no ha cambiado. Inténtalo de nuevo.
 
 - First-time user, medium: Compiling or drawing failed (2 texts; the verdict is for the pattern). «Compilación falló (500)», «Render falló (503)»: a verb with no article and a number.
 - **Answer.** Conceded: a verb with its article, and what happened to the work.
 - **Decision: amended**. Basis: 1ST; TR.
 
-#### L410 · `server:store.ts:e4316065` · Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después. → You can't move “{family}” to the Trash yet: its fonts are being exported or checked. Try again when it finishes. / Todavía no puedes mover «{family}» a la papelera: se están exportando o comprobando sus fuentes. Inténtalo cuando termine.
+#### L410 · `server:store.ts:e4316065` · Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después. → You can’t move “{family}” to the Trash yet: its fonts are being exported or checked. Try again when it finishes. / Todavía no puedes mover «{family}» a la papelera: se están exportando o comprobando sus fuentes. Inténtalo cuando termine.
 
 - Destructive actions, medium: Refusing to delete during a release is right, the words are not: «bórralo después» uses a third verb for the button Eliminar, and «Espera a que termine» can be long. A release that got stuck in my lab blocked deletion for minutes with no way to cancel it.
 - **Answer.** Conceded: «bórralo» is a third verb for one action.
 - **Decision: amended**. Basis: store.ts:133 opened; P099.
 
-#### L413 · `web:lib/persistence.ts:2271883b` · Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo. → What you made offline doesn't belong to any typeface in the lab. Create a typeface with it / Download it / Discard it / Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Crear una tipografía con ello / Descargarlo / Descartarlo
+#### L413 · `web:lib/persistence.ts:2271883b` · Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo. → What you made offline doesn’t belong to any typeface in the lab. Create a typeface with it / Download it / Discard it / Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Crear una tipografía con ello / Descargarlo / Descartarlo
 
 - Destructive actions, high: Action: reconnect after working offline with no matching typeface. «Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.» is a 9 second toast that reads as an ultimatum: miss it and it is lost. In fact a snapshot was put aside, but under an id that no screen opens, so neither the threat nor the safety is told.
 - **Answer.** Conceded: the only offer to save work cannot live in a message that disappears. The plan must keep it until answered.
