@@ -3415,21 +3415,35 @@
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
   },
   "server:worker.ts:beed361b~1": {
     "id": "server.error.worker.stopped",
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
   },
   "server:worker.ts:beed361b~2": {
     "id": "server.error.worker.stopped",
     "decision": "change",
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
-    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the three places that say it. agent side: English only under the current rule"
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
+  },
+  "server:worker.ts:beed361b~3": {
+    "id": "server.error.worker.stopped",
+    "decision": "change",
+    "en": "A lab process stopped ({worker}). Try again.",
+    "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
+    "note": "{worker} = {name}, the name of the process, data (review log L773). One key for the four places that say it. agent side: English only under the current rule"
+  },
+  "server:worker.ts:ca495813": {
+    "id": "server.log.worker.outputEnded",
+    "decision": "remove",
+    "en": "[{name}] output ended: restarting",
+    "es": "[{name}] output ended: restarting",
+    "note": "Console log of the server for developers: stays in the code, in English."
   },
   "server:worker.ts:fda9942b": {
     "id": "server.error.worker.stopped",
