@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26537,
+    "literals": 26549,
     "text": 3549,
     "rows": 3508,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7011,
+      "test-file": 7023,
       "type-position": 928,
       "url/path": 183
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 9299,
+      "literals": 9311,
       "text": 1923,
       "rows": 1875,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1518,
+        "test-file": 1530,
         "type-position": 280,
         "url/path": 45
       },
@@ -893,11 +893,11 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 280,
+          "literals": 292,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 280
+            "test-file": 292
           }
         },
         "apps/web/src/lib/lettering.ts": {
@@ -4520,7 +4520,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7011,
+      "count": 7023,
       "samples": [
         "bun:test",
         "node:fs",
@@ -4713,7 +4713,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 343,
+      "line": 345,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },
