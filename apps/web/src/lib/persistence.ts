@@ -149,6 +149,20 @@ export const goOffline = async (reason?: string) => {
   }, 2500)
 }
 
+// Lists may answer in another order than they were asked for, and an older one must not undo what a newer one told.
+let listsAsked = 0, listApplied = 0
+/** Taken as a list is asked for. It takes the answer: false, and nothing is done, when one asked for later is already in; else what
+ * was read of typeface copies under the older list is dropped, and the caller publishes this one. */
+const listTurn = () => {
+  const turn = ++listsAsked
+  return (list: { id: string; updatedAt?: string }[]) => {
+    if (turn < listApplied) return false
+    listApplied = turn
+    forgetFontsBut(list)
+    return true
+  }
+}
+
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
 export const reconnect = async () => {
   letGo()
@@ -165,9 +179,9 @@ export const reconnect = async () => {
 const resume = async (id: string) => {
   S.setState({ server: 'connecting' })
   try {
-    const [projects, health, remote] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })]))
-    const readOnly = !!health?.readOnly, mine = S.getState()
-    forgetFontsBut(projects)
+    let take!: ReturnType<typeof listTurn>
+    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
+    const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev, saved: sanitize(remote) } : {}) })
     if (!readOnly) stopEvents ??= startEvents()
     await (remote ? saveNow() : syncProjects())
@@ -186,9 +200,9 @@ export const boot = async (): Promise<void> => {
   if (S.getState().dirty && S.getState().project.id !== 'local') return resume(S.getState().project.id)
   S.setState({ server: 'connecting' })
   try {
-    const [list, health] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null)]))
-    const readOnly = !!health?.readOnly
-    forgetFontsBut(list)
+    let take!: ReturnType<typeof listTurn>
+    const [answered, health] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null)])))
+    const readOnly = !!health?.readOnly, list = take(answered) ? answered : S.getState().projects
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
     const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
@@ -303,9 +317,8 @@ export const openAnother = async (id: string) => {
 
 /** The list again, after typefaces came or went elsewhere. The open one may be among them. */
 export const syncProjects = async () => {
-  const list = await api.listProjects().catch(() => null)
-  if (!list) return
-  forgetFontsBut(list)
+  const take = listTurn(), list = await api.listProjects().catch(() => null)
+  if (!list || !take(list)) return
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return

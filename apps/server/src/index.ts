@@ -1,9 +1,15 @@
 import { createApp } from './app'
 import { HOST, PORT, READONLY } from './config'
+import { HttpError } from './errors'
 import { createLab } from './lab'
 
 const lab = createLab()
-if (!READONLY && !(await lab.store.list()).length) await lab.store.create('Lab Sans', 'demo')
+// a refusal of the lab (a trash it cannot read) is said and the server starts all the same: the typefaces can wait
+if (!READONLY && !(await lab.store.list()).length)
+  await lab.store.create('Lab Sans', 'demo').catch((e) => {
+    if (!(e instanceof HttpError)) throw e
+    console.error(`[font-lab] no first typeface: ${e.message}`)
+  })
 const app = createApp(lab)
 
 /** SSE, releases and QA can stay silent for minutes, and a drawing until its own limit (DRAW_LIMITS), whose answer has to arrive: no idle timeout on those. */

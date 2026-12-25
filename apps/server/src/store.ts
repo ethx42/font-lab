@@ -72,7 +72,11 @@ export const createStore = (root: string, bus?: Bus) => {
   const freeId = async (base: string, back = false) => {
     const here = new Set(await readdir(root).catch(() => [] as string[])), held = await trash.ids()
     if (!here.has(base) && (back || !held.has(base))) return base
-    return Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !here.has(x) && !held.has(x))!
+    // the folders are finite, so one is free; the base gives up more room only for a number of four figures or more
+    for (let n = 2; ; n++) {
+      const tail = `-${n}`, x = `${base.slice(0, Math.min(60, 64 - tail.length))}${tail}`
+      if (!here.has(x) && !held.has(x)) return x
+    }
   }
 
   // ---- an upright and its italic: each folder holds the token they share, so the link outlives new names, ids and revisions ----
@@ -105,6 +109,8 @@ export const createStore = (root: string, bus?: Bus) => {
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
     const made = checkProject(make(free, family))
+    // one the lab could not open would be written and never seen again
+    if (!validId(made.id)) throw new HttpError(400, `invalid project id "${made.id}"`)
     await mkdir(join(dir(free), 'history'), { recursive: true })
     await before?.(free)
     return write(made, meta)

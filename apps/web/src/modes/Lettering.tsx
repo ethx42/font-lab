@@ -241,6 +241,8 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d) return
+    // no button is held: the release happened where it was not heard
+    if (!e.buttons) return onUp()
     const p = toCanvas(e)
     const wx = (p.x - d.x) / d.unit, wy = (p.y - d.y) / d.unit
     if (!d.moved && Math.hypot(wx, wy) < 0.004) return
@@ -253,6 +255,8 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
     if (drag.current?.moved) endGesture('Mover letra')
     drag.current = null
   }
+  // the message takes the drawing's place, and the release with it: what was dragged so far is one edit, as after a release
+  useEffect(() => { if (lack) onUp() }, [lack?.id])
 
   const W = comp.canvas.width, H = comp.canvas.height
   return (

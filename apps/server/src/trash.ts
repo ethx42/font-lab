@@ -76,7 +76,15 @@ export const trashOf = (root: string) => {
   const list = async () =>
     (await Promise.all((await readdir(bin).catch(() => [] as string[])).map(describe))).filter((e): e is TrashEntry => !!e).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
   /** The ids waiting here for their typeface to come back. From the folder names alone: no file is opened, and what cannot be read keeps its id. */
-  const ids = async () => new Set((await readdir(bin).catch(() => [] as string[])).flatMap((entry) => readEntry(entry)?.id ?? []))
+  const ids = async () => {
+    // only a trash that is not there is an empty one: not knowing what it holds, no id is safe to give
+    const names = await readdir(bin).catch((e: NodeJS.ErrnoException) => {
+      if (e.code === 'ENOENT') return [] as string[]
+      console.error(`[font-lab] ${bin}: ${e.message}`)
+      throw new HttpError(503, 'The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.')
+    })
+    return new Set(names.flatMap((entry) => readEntry(entry)?.id ?? []))
+  }
   const put = async (id: string): Promise<TrashEntry> => {
     const entry = entryName(id, new Date())
     await mkdir(bin, { recursive: true })
