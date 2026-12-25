@@ -29,3 +29,13 @@ test('a read whose answer is lost is asked for once', async () => {
   await mcp.call('list_projects')
   expect(gate.sent).toBe(1)
 }, 30_000)
+// an image is asked for by a line of its own, which leaves a connection to be used again if it does not say otherwise
+test('an image whose answer is lost is asked for once', async () => {
+  gate.fault = 'none'
+  expect((await mcp.call('list_starts', { draw: ['neutra'] })).images).toBe(1)
+  Object.assign(gate, { fault: 'cut', only: /render\.png/, sent: 0 })
+  gate.times = Infinity
+  expect((await mcp.call('list_starts', { draw: ['neutra'] })).images).toBe(0)
+  // the list of starts and one image
+  expect(gate.sent).toBe(2)
+}, 30_000)
