@@ -41,9 +41,9 @@
   "seen": 2764,
   "unseenBy": {
    "agent-only-path": 152,
-   "needs-data": 102,
+   "needs-data": 103,
    "log-only": 66,
-   "not-reached": 65,
+   "not-reached": 64,
    "needs-external-failure": 42,
    "needs-provider-key": 25,
    "export-only": 21,
@@ -3385,7 +3385,7 @@
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
-   "reason": "not-reached: fallback for a proposal with no author; the server always names one"
+   "reason": "needs-data: someone else saving the open piece while this window was not receiving events, so the save is picked up with no author"
   },
   {
    "key": "web:lib/lettering.ts:5ca40061",
