@@ -1614,6 +1614,13 @@
     "es": "La propuesta «{proposalId}» es del proyecto «{projectId}». Usa ese proyecto o una propuesta de este.",
     "note": "one message for every file that says it (L844)"
   },
+  "server:names.ts:8840a917": {
+    "id": "server.log.folderUnreadable",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
   "server:patch.ts:063510af": {
     "id": "server.error.masterUnknown",
     "decision": "change",
@@ -2649,6 +2656,13 @@
     "es": "Volver a la revisión {rev}",
     "note": "Saved: code `project.restored` with {rev}; said when shown (review log L742). The same words as the title of the proposal, which is another key."
   },
+  "server:store.ts:9eb3433f": {
+    "id": "server.error.projects.unreadable",
+    "decision": "change",
+    "en": "The projects folder can’t be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.",
+    "es": "No se puede leer la carpeta de proyectos, así que no se puede listar ni crear ninguna tipografía sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer esa carpeta y vuelve a intentarlo.",
+    "note": "given by listing the typefaces, and by creating or restoring one; the server also writes it at start instead of making the first typeface"
+  },
   "server:store.ts:a889144d": {
     "id": "projects.history.italicCreated",
     "decision": "change",
@@ -3367,13 +3381,6 @@
     "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
     "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = trash. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. {id} is today’s {entry}: show the name of the typeface when it is known. People only: no tool reaches the Trash."
-  },
-  "server:trash.ts:39fb3a96": {
-    "id": "server.log.trashUnreadable",
-    "decision": "remove",
-    "en": "",
-    "es": "",
-    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:trash.ts:40b75433": {
     "id": "server.error.trash.folderLocked",

@@ -1,6 +1,6 @@
 # Decisions: the final wording of every text
 
-One file per package. Each key is a key of `../inventory.json` and each entry decides one of its 3,522 rows. `bun scripts/copy-audit/extract.ts --strict` fails when a row has no decision or a decision has no row. The terms and names come from `../names.json`; `settled.md` tells how the disagreements were resolved, and `copy-pass/README.md` what the last reading of every text changed.
+One file per package. Each key is a key of `../inventory.json` and each entry decides one of its 3,523 rows. `bun scripts/copy-audit/extract.ts --strict` fails when a row has no decision or a decision has no row. The terms and names come from `../names.json`; `settled.md` tells how the disagreements were resolved, and `copy-pass/README.md` what the last reading of every text changed.
 
 ## An entry
 
@@ -45,7 +45,7 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 | `engine.style` | Names of styles and forms of terminals and serifs | 27 |
 | `engine.axis` | Axes | 7 |
 | `engine.library`, `engine.feature`, `engine.project`, `engine.dev` | Libraries, OpenType features, a new project, developer output | 8 |
-| `server.error` | Errors of the server | 80 |
+| `server.error` | Errors of the server | 81 |
 | `server.tool` | Tools for agents: names, parameters, results | 188 |
 | `server.prompt` | Instructions for the agents of the lab | 16 |
 | `server.log`, `server.internal` | Console and internal text | 10 |
@@ -63,7 +63,7 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 
 ## Agents and saved texts
 
-- “agent-facing: English only under the current rule” in a note: an agent receives the text, and today's rule is that agents receive English. The Spanish is there for the day the rule changes, and for the 1,271 rows that a person reads too. 1,118 rows carry the mark, some of them in other words (“agent side: English only”). 298 are only for agents.
+- “agent-facing: English only under the current rule” in a note: an agent receives the text, and today's rule is that agents receive English. The Spanish is there for the day the rule changes, and for the 1,272 rows that a person reads too. 1,118 rows carry the mark, some of them in other words (“agent side: English only”). 298 are only for agents.
 - A saved text (521 rows) is saved as a code with its data and is written out when it is shown, in the language of whoever reads it. The code is the id of the message. The note names the data. What is copied into a font or a brief is saved in English. Nothing already saved is rewritten.
 
 ## Counts
@@ -71,12 +71,12 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
 | web | 496 | 1,162 | 99 | 121 | 1,878 |
-| server | 43 | 429 | 0 | 21 | 493 |
+| server | 43 | 430 | 0 | 21 | 494 |
 | mcp | 1 | 38 | 0 | 4 | 43 |
 | engine | 127 | 513 | 4 | 55 | 699 |
 | lettering | 106 | 272 | 0 | 5 | 383 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | 793 | 2,417 | 103 | 209 | 3,522 |
+| **All** | 793 | 2,418 | 103 | 209 | 3,523 |
 
 - 2,475 distinct ids. 2,388 have a wording for the catalog; the other 87 belong only to removed rows.
 - 205 messages gather 680 rows that were pieces of a sentence. 254 more ids are used by several rows with the same text.
