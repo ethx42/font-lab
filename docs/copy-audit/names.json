@@ -6802,12 +6802,12 @@
    "kind": "indicator",
    "label": {
     "today": "Mostrando fuente real / Mostrando motor / Fuente real (con sustituciones) / Motor (la fuente real no cubre esta sección) / A/B con motor",
-    "en": "Some letters come from another font: {letters}",
-    "es": "Algunas letras son de otra fuente: {letters}"
+    "en": "Some letters come from another font: {letters, list, quoted}",
+    "es": "Algunas letras son de otra fuente: {letters, list, quoted}"
    },
    "accessibleName": {
-    "en": "Some letters come from another font: {letters}",
-    "es": "Algunas letras son de otra fuente: {letters}"
+    "en": "Some letters come from another font: {letters, list, quoted}",
+    "es": "Algunas letras son de otra fuente: {letters, list, quoted}"
    },
    "place": {
     "today": "Tester › Mostrando fuente real / Mostrando motor / Fuente real (con sustituciones) / Motor (la fuente real no cubre esta sección) / A/B con motor",

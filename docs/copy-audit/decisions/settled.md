@@ -203,7 +203,7 @@ Not missed: «{family} cursiva» (`apps/web/src/lib/pair.ts:5`) has its row and 
 
 - False for what the control does: the strip under the letter says “View in {master}”, since it also names the masters not in view; `shortcut.modes` covers several keys, so it is “Go to a mode”; Forms of “{char}” says which letter of the piece it is, as a piece can repeat one; the two halves of a family start with the words in view.
 - The readout of the Glyph editor uses the bar of the interface. The apostrophes are typographic.
-- Sixteen names were missing and have a section, Other names: the groups of the command palette, the verdicts and states of the conversion check, the intensity of Flat color, the side panel of Spacing & kerning and `mix`.
+- Sixteen names were missing and have a section, Other names: the groups of the command palette, the verdicts and states of the conversion check, the intensity of Flat color, the side panel of Spacing & kerning and `mix`. The copy pass added five more, the labels of Osario.
 - Two rules say more: axes that a person names are shown as written, and lists get their marks from the format.
 
 `review-log.json` and `review-log.md`: the settled entries carry the final wording, the ids and the reason; the objections and answers are as they were. A wording listed under L840 to L846 that no longer agreed with the decisions was replaced.
