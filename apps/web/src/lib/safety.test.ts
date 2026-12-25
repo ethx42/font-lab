@@ -1199,6 +1199,26 @@ test('renaming is not repeated for ever: after as many tries as a save gets, it 
 
 // ---------- what the rename and the answers never do ----------
 
+test('the hold also follows a «Recuperar» that could not be kept', () => withPiece(async () => {
+  await alsoSaved('otra')
+  api.lettering.put = refused.put
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' }, 2)
+  copyOf('a/otra/muerta', { name: 'otra', text: 'de otra' }, 1)
+  await loadLettering('a')
+  const get = api.lettering.get, held = gate()
+  api.lettering.get = async (p, name) => { api.lettering.get = get; await held.pass(); return get(p, name) }
+  full()
+  const recovering = recoverLeft(lt().left[0]!)
+  await held.asked
+  // more than a second goes by before the offer leaves and the next one shows
+  rested()
+  held.open()
+  await recovering
+  await discardLeft(lt().left[0]!)
+  expect([lt().comp?.text, offers(), texts()]).toEqual(['perdida', ['a/otra: de otra'], ['logo/muerta: perdida', 'otra/muerta: de otra']])
+}))
+
 /** The server answers the first save when told to. */
 const slowSave = () => {
   const { put } = api.lettering, held = gate()
