@@ -1,0 +1,854 @@
+{
+  "note": "Answer key of the findability test: never show it to a test-taker (tasks-es.json and tasks-en.json hold only the questions). `direct` marks the most direct places; `in` limits a target to one condition; `audit` says what the audit did to the most direct targets; `control` is true when their words and their whole path are the same before and after in Spanish. `reason` is `changes` of interface-map.json.",
+  "tasks": [
+    {
+      "id": "t01",
+      "about": "one letter in one master",
+      "audit": "renamed",
+      "control": false,
+      "en": "In the heaviest version the H is too broad, but in the others it is fine: slim it down there.",
+      "es": "En la versión más negra la H es demasiado ancha, pero en las demás está bien: adelgázala ahí.",
+      "targets": [
+        {
+          "id": "mode.glyph.grade.contorno",
+          "direct": true,
+          "reason": "Own outline, one per master; only slant and spacing reach it.",
+          "note": "The only way to change one letter in one master: adjustments and retouches of a letter reach every master."
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "about": "family",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "The O looks smaller than the H beside it: let the round ones poke out a little more above and below.",
+      "es": "La O parece más pequeña que la H de al lado: deja que las redondas asomen un poco más por arriba y por abajo.",
+      "targets": [
+        {
+          "id": "group.forma.knob.overshoot",
+          "direct": true,
+          "reason": "How far curves pass the x-height, cap height and baseline, as a share of the height."
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "about": "pair",
+      "audit": "renamed",
+      "control": false,
+      "en": "There is a hole between the A and the V: bring those two closer together.",
+      "es": "Hay un hueco entre la A y la V: acerca esas dos.",
+      "targets": [
+        {
+          "id": "mode.rhythm.kern",
+          "direct": true,
+          "reason": "Dragging or arrow keys set the manual kerning of the pair, on top of the class kerning."
+        },
+        {
+          "id": "mode.rhythm.canvas",
+          "reason": "The line itself, focused to use the keys; it holds the bands and the kerning handles below."
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "Give every letter little feet.",
+      "es": "Ponles piececitos a todas las letras.",
+      "targets": [
+        {
+          "id": "group.remates.knob.serif",
+          "direct": true,
+          "reason": "Chooses no serif, slab or bracketed serif for the whole family."
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "about": "view",
+      "audit": "unchanged",
+      "control": false,
+      "en": "See how a long passage reads when it is printed tiny.",
+      "es": "Mira cómo se lee un pasaje largo impreso en diminuto.",
+      "targets": [
+        {
+          "id": "mode.tester.section.paragraphs",
+          "direct": true,
+          "reason": "Fixed paragraphs at 22, 15 and 11 px."
+        },
+        {
+          "id": "mode.tester.section.text",
+          "reason": "The typed text at a free size and at 48, 24 and 14 px."
+        },
+        {
+          "id": "mode.tester.size",
+          "reason": "Size of the sample."
+        },
+        {
+          "id": "mode.tester.section.waterfall",
+          "reason": "The same text at fixed sizes."
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "Get something you can install on your computer and use in other programs.",
+      "es": "Consigue algo que puedas instalar en tu ordenador y usar en otros programas.",
+      "targets": [
+        {
+          "id": "card.release.build",
+          "direct": true,
+          "reason": "Writes variable and static files, subsets, CSS and a specimen on the server."
+        },
+        {
+          "id": "card.release",
+          "reason": "Builds the font files."
+        },
+        {
+          "id": "card.release.files",
+          "reason": "Files with their sizes."
+        },
+        {
+          "id": "command.release",
+          "reason": "Goes to Release and builds."
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "about": "one letter",
+      "audit": "unchanged",
+      "control": true,
+      "en": "You said yes to what the assistant did to the g, and now you regret it: go back.",
+      "es": "Dijiste que sí a lo que hizo el asistente con la g y ahora te arrepientes: da marcha atrás.",
+      "targets": [
+        {
+          "id": "topbar.undo",
+          "direct": true,
+          "reason": "Undoes the last edit of the typeface, or of the piece in the lettering workspace."
+        },
+        {
+          "id": "command.undo",
+          "reason": "Undoes."
+        }
+      ]
+    },
+    {
+      "id": "t08",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "This project went nowhere: get rid of it.",
+      "es": "Este proyecto no va a ninguna parte: deshazte de él.",
+      "targets": [
+        {
+          "id": "menu.project.delete",
+          "direct": true,
+          "reason": "Asks before moving the open typeface to the trash."
+        },
+        {
+          "id": "menu.project.rowdelete",
+          "reason": "Asks before moving that typeface to the trash."
+        },
+        {
+          "id": "dialog.delete",
+          "reason": "Asks before moving a typeface to the trash and lists the pieces that use it."
+        },
+        {
+          "id": "dialog.delete.go",
+          "reason": "Moves it to the trash; can be undone."
+        },
+        {
+          "id": "command.delete",
+          "reason": "Asks before deleting the open one."
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "Last week you threw out one of your designs by mistake: bring it back.",
+      "es": "La semana pasada tiraste por error uno de tus diseños: tráelo de vuelta.",
+      "targets": [
+        {
+          "id": "dialog.trash.restore",
+          "direct": true,
+          "reason": "Brings the typeface back."
+        },
+        {
+          "id": "dialog.trash",
+          "reason": "Deleted typefaces."
+        },
+        {
+          "id": "menu.project.trash",
+          "reason": "Opens the trash."
+        },
+        {
+          "id": "command.trash",
+          "reason": "Opens the trash."
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "about": "piece",
+      "audit": "renamed+new",
+      "control": false,
+      "en": "Make a logo out of a single word.",
+      "es": "Haz un logotipo a partir de una sola palabra.",
+      "targets": [
+        {
+          "id": "modebar.compose",
+          "direct": true,
+          "reason": "Opens the new-piece form with this typeface as its letters."
+        },
+        {
+          "id": "new.piece.new",
+          "direct": true,
+          "onlyAfter": true,
+          "reason": "A command is not one of the pieces of a list (P140). (new control: its reason in names.json)"
+        },
+        {
+          "id": "panel.lt.empty.create",
+          "direct": true,
+          "reason": "Creates the piece."
+        },
+        {
+          "id": "panel.lt.empty",
+          "reason": "Form for a new piece."
+        },
+        {
+          "id": "topbar.workspace.piece",
+          "reason": "Opens the one-off pieces (mode 7)."
+        },
+        {
+          "id": "mode.lettering",
+          "reason": "One-off pieces made with the letters of a font or of a species."
+        },
+        {
+          "id": "panel.lt.bar.piece",
+          "in": "before",
+          "reason": "Opens another piece or the form for a new one."
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "about": "family",
+      "audit": "moved",
+      "control": false,
+      "en": "Make the whole alphabet lean a few degrees to the right.",
+      "es": "Haz que el alfabeto entero se tumbe unos grados hacia la derecha.",
+      "targets": [
+        {
+          "id": "group.ritmo.knob.slant",
+          "direct": true,
+          "reason": "Slants every letter, in degrees; it also leans own outlines."
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "about": "family",
+      "audit": "unchanged",
+      "control": false,
+      "en": "Make the fine strokes finer and leave the heavy ones alone.",
+      "es": "Afina los trazos finos sin tocar los gruesos.",
+      "targets": [
+        {
+          "id": "group.color.knob.contrast",
+          "direct": true,
+          "reason": "Difference between thick and thin strokes: thin = thick x (1 - value)."
+        }
+      ]
+    },
+    {
+      "id": "t13",
+      "about": "family",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "Decide what it will be called and sign it as yours.",
+      "es": "Decide cómo se va a llamar y fírmala como tuya.",
+      "targets": [
+        {
+          "id": "group.meta",
+          "direct": true,
+          "reason": "Name, author, licence and purpose of the family."
+        },
+        {
+          "id": "group.meta.family",
+          "direct": true,
+          "reason": "Renames the family; also the name of the project in the menu."
+        },
+        {
+          "id": "group.meta.designer",
+          "direct": true,
+          "reason": "Stores the name of the designer."
+        },
+        {
+          "id": "new.panel.fontinfo",
+          "onlyAfter": true,
+          "reason": "The way into Font info (P051). (new control: its reason in names.json)"
+        }
+      ]
+    },
+    {
+      "id": "t14",
+      "about": "family",
+      "audit": "unchanged",
+      "control": true,
+      "en": "You have an idea for posters: begin another design, apart from the one that is open.",
+      "es": "Tienes una idea para carteles: empieza otro diseño, aparte del que tienes abierto.",
+      "targets": [
+        {
+          "id": "menu.project.new",
+          "direct": true,
+          "reason": "Opens the starting-points gallery."
+        },
+        {
+          "id": "dialog.starts",
+          "reason": "Gallery of starting points; creates a typeface."
+        },
+        {
+          "id": "dialog.starts.create",
+          "reason": "Creates the typeface and opens it."
+        },
+        {
+          "id": "command.new",
+          "reason": "Opens the gallery."
+        }
+      ]
+    },
+    {
+      "id": "t15",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "You have drawn a handful of letters: have the lab make the rest.",
+      "es": "Has hecho a mano unas pocas letras: que el laboratorio haga las demás.",
+      "targets": [
+        {
+          "id": "mode.glyphs.complete",
+          "direct": true,
+          "reason": "Opens the dialog that builds the missing letters from the drawn ones."
+        },
+        {
+          "id": "dialog.complete",
+          "reason": "Builds the missing letters from the drawn ones and lets the designer choose."
+        },
+        {
+          "id": "dialog.complete.go",
+          "reason": "Writes the chosen letters in the font."
+        },
+        {
+          "id": "command.complete",
+          "reason": "Opens that dialog."
+        }
+      ]
+    },
+    {
+      "id": "t16",
+      "about": "view",
+      "audit": "renamed",
+      "control": false,
+      "en": "You are about to try something risky: freeze today's state, so that later you can put both side by side.",
+      "es": "Vas a probar algo arriesgado: congela el estado de hoy, para poder poner después los dos lado a lado.",
+      "targets": [
+        {
+          "id": "mode.tester.snapshot",
+          "direct": true,
+          "reason": "Keeps the current state in this browser and compares against it."
+        },
+        {
+          "id": "mode.tester.compare",
+          "reason": "Shows a kept snapshot beside the current font."
+        },
+        {
+          "id": "command.snap",
+          "reason": "Keeps the state and opens the Tester comparing with it."
+        }
+      ]
+    },
+    {
+      "id": "t17",
+      "about": "family",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "Everything looks cramped: let more air in around all the letters at once.",
+      "es": "Todo se ve apretado: deja entrar más aire alrededor de todas las letras a la vez.",
+      "targets": [
+        {
+          "id": "group.ritmo.knob.spacing",
+          "direct": true,
+          "reason": "Multiplies the side margins of every letter."
+        }
+      ]
+    },
+    {
+      "id": "t18",
+      "about": "family",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "Let the lab take care of awkward couples such as Ty or Wa, so that you need not touch them one by one.",
+      "es": "Que el laboratorio se ocupe de las parejas difíciles, como Ty o Wa, sin que las toques una a una.",
+      "targets": [
+        {
+          "id": "group.kerning.auto",
+          "direct": true,
+          "reason": "Turns class kerning on or off."
+        },
+        {
+          "id": "group.kerning",
+          "reason": "Automatic kerning of the family."
+        }
+      ]
+    },
+    {
+      "id": "t19",
+      "about": "one letter",
+      "audit": "renamed",
+      "control": false,
+      "en": "The l bumps into whatever comes before it: give it more air there. The rest of the alphabet is fine.",
+      "es": "La l choca con lo que tiene antes: dale más aire ahí. El resto del alfabeto está bien.",
+      "targets": [
+        {
+          "id": "group.glyph.lsb",
+          "direct": true,
+          "reason": "Adds units to the left margin of the letter in every master."
+        },
+        {
+          "id": "mode.rhythm.band",
+          "direct": true,
+          "reason": "Dragging or arrow keys change the left or right margin of that letter in every master."
+        },
+        {
+          "id": "mode.rhythm.canvas",
+          "reason": "The line itself, focused to use the keys; it holds the bands and the kerning handles below."
+        },
+        {
+          "id": "mode.glyph.canvas.margin",
+          "reason": "Dragging a side line changes the margin of the letter."
+        },
+        {
+          "id": "group.glyph.left",
+          "reason": "Air at the left of a drawn letter."
+        }
+      ]
+    },
+    {
+      "id": "t20",
+      "about": "one letter",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "The m is too broad next to the others: slim it down in every version, and leave the other letters alone.",
+      "es": "La m es demasiado ancha al lado de las otras: estréchala en cada versión, sin tocar las demás letras.",
+      "targets": [
+        {
+          "id": "group.glyph.addparam",
+          "direct": true,
+          "reason": "Gives this letter its own delta of a family knob."
+        },
+        {
+          "id": "group.glyph.delta",
+          "reason": "Adds a delta to one knob for this letter only."
+        }
+      ]
+    },
+    {
+      "id": "t21",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "Find out whether anything is still wrong before you hand it to a client.",
+      "es": "Averigua si queda algo mal antes de entregársela a un cliente.",
+      "targets": [
+        {
+          "id": "card.review",
+          "direct": true,
+          "reason": "What the lab found in the family: static checks, changes since the reference and metadata."
+        },
+        {
+          "id": "card.qa.run",
+          "direct": true,
+          "reason": "Builds if needed and runs both validators (minutes)."
+        },
+        {
+          "id": "card.qa",
+          "reason": "OTS and Font Bakery on the built files."
+        },
+        {
+          "id": "command.qa",
+          "reason": "Goes to Release and runs QA."
+        }
+      ]
+    },
+    {
+      "id": "t22",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "You like it but want surprises: let the lab suggest several relatives of what you have, and stay with one.",
+      "es": "Te gusta, pero quieres sorpresas: que el laboratorio te enseñe unas cuantas parientes de lo que tienes, y quédate con una.",
+      "targets": [
+        {
+          "id": "mode.variations",
+          "direct": true,
+          "reason": "Random relatives of the family, to apply, interpolate or cross."
+        },
+        {
+          "id": "mode.variations.reroll",
+          "reason": "Draws eight other variations."
+        },
+        {
+          "id": "mode.variations.criadero",
+          "reason": "Enters the breeding view."
+        },
+        {
+          "id": "mode.variations.apply",
+          "reason": "Writes the parameters of the chosen variation in every master, undoable."
+        },
+        {
+          "id": "panel.criadero",
+          "reason": "Breeds generations of children of the typeface or of the piece; opened from «Variaciones» and from a piece."
+        },
+        {
+          "id": "panel.criadero.breed",
+          "reason": "Breeds the chosen one, or crosses two."
+        },
+        {
+          "id": "panel.criadero.apply",
+          "reason": "Changes the typeface or the piece to the chosen child in one undoable step."
+        }
+      ]
+    },
+    {
+      "id": "t23",
+      "about": "one master",
+      "audit": "renamed",
+      "control": false,
+      "en": "From now on, whatever you touch should affect the thinnest version and leave the others as they are.",
+      "es": "A partir de ahora, lo que toques debe afectar a la versión más fina y dejar las otras como están.",
+      "targets": [
+        {
+          "id": "panel.dna.target",
+          "direct": true,
+          "reason": "Chooses which master the knobs write; naming one also moves the shown position there."
+        },
+        {
+          "id": "command.target",
+          "reason": "Points the knobs at a master and moves there."
+        }
+      ]
+    },
+    {
+      "id": "t24",
+      "about": "view",
+      "audit": "renamed",
+      "control": false,
+      "en": "Look at it halfway between the thinnest and the heaviest, without altering anything.",
+      "es": "Mírala a medio camino entre la más fina y la más negra, sin alterar nada.",
+      "targets": [
+        {
+          "id": "topbar.axis.slider",
+          "direct": true,
+          "reason": "Moves the shown position along the axis (location); no master changes."
+        },
+        {
+          "id": "topbar.axis",
+          "reason": "The design-space position everything is shown at."
+        },
+        {
+          "id": "topbar.axis.value",
+          "reason": "Types the axis position."
+        },
+        {
+          "id": "topbar.axis.instance",
+          "reason": "Jumps to the position of a named instance."
+        },
+        {
+          "id": "topbar.axis.play",
+          "reason": "Sweeps the axis back and forth until stopped."
+        },
+        {
+          "id": "mode.tester.weight",
+          "reason": "Moves the shown position along the first axis; same state as the axis in the top bar."
+        },
+        {
+          "id": "command.instance",
+          "reason": "Moves the shown position."
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "about": "family",
+      "audit": "moved",
+      "control": false,
+      "en": "The assistant left a suggestion waiting: say yes to it.",
+      "es": "El asistente te dejó una sugerencia esperando: dile que sí.",
+      "targets": [
+        {
+          "id": "panel.agents.card.accept",
+          "direct": true,
+          "reason": "Applies it as one undoable step."
+        },
+        {
+          "id": "panel.agents.card",
+          "reason": "One proposal: who, why, what changes and what gets worse or better."
+        },
+        {
+          "id": "panel.agents.card.view",
+          "reason": "Previews the proposal on the canvas."
+        },
+        {
+          "id": "new.panel.proposals",
+          "onlyAfter": true,
+          "reason": "Every proposal, of the typeface or of the piece in view, with its author (P158). Recorded for the plan. (new control: its reason in names.json)"
+        },
+        {
+          "id": "topbar.agents",
+          "in": "before",
+          "reason": "Opens the panel with the agent and the proposals of the typeface."
+        },
+        {
+          "id": "panel.agents",
+          "in": "before",
+          "reason": "Launches the built-in agent and holds the proposals of the typeface."
+        },
+        {
+          "id": "panel.agents.tab",
+          "in": "before",
+          "reason": "Vertical tab at the right edge that opens the panel while it is closed."
+        },
+        {
+          "id": "command.agent",
+          "in": "before",
+          "reason": "Opens or closes the panel."
+        },
+        {
+          "id": "flag.proposal.accept",
+          "reason": "Applies the proposal as one undoable step."
+        }
+      ]
+    },
+    {
+      "id": "t26",
+      "about": "one letter",
+      "audit": "renamed",
+      "control": false,
+      "en": "You do not like the g the lab came up with: throw it out and make it yourself, placing every node.",
+      "es": "No te gusta la g que hizo el laboratorio: descártala y hazla tú, punto a punto.",
+      "targets": [
+        {
+          "id": "mode.glyph.tool.pluma",
+          "direct": true,
+          "reason": "Draws an outline. Key P."
+        },
+        {
+          "id": "mode.glyph.grade.contorno",
+          "direct": true,
+          "reason": "Own outline, one per master; only slant and spacing reach it."
+        }
+      ]
+    },
+    {
+      "id": "t27",
+      "about": "family",
+      "audit": "renamed",
+      "control": false,
+      "en": "Cover all the letters with a decorative effect that leaves what is underneath intact.",
+      "es": "Cubre todas las letras con un efecto decorativo que deje intacto lo que hay debajo.",
+      "targets": [
+        {
+          "id": "group.piel.card",
+          "direct": true,
+          "reason": "Chooses a skin to look at; nothing is applied until «Poner»."
+        },
+        {
+          "id": "group.piel",
+          "reason": "A finish over every letter that keeps the drawing underneath."
+        },
+        {
+          "id": "group.piel.apply",
+          "reason": "Puts the chosen skin on the family."
+        },
+        {
+          "id": "command.skin",
+          "reason": "Opens the skins with that one chosen."
+        }
+      ]
+    },
+    {
+      "id": "t28",
+      "about": "family",
+      "audit": "moved",
+      "control": false,
+      "en": "Throughout the alphabet, the letters should look as if they were melting: longer trickles.",
+      "es": "En todo el alfabeto, las letras deben parecer derretidas: que chorreen más.",
+      "targets": [
+        {
+          "id": "group.remates.knob.drip",
+          "direct": true,
+          "reason": "Length of drips and size of their bulbs."
+        }
+      ]
+    },
+    {
+      "id": "t29",
+      "about": "piece",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "Make the logo look like polished metal.",
+      "es": "Haz que el logotipo parezca de metal pulido.",
+      "targets": [
+        {
+          "id": "panel.lt.bar.finish",
+          "direct": true,
+          "reason": "Chooses the finish."
+        },
+        {
+          "id": "group.lt.acabado",
+          "reason": "Adjusts the finish chosen in the bar."
+        }
+      ]
+    },
+    {
+      "id": "t30",
+      "about": "one letter of a piece",
+      "audit": "renamed",
+      "control": false,
+      "en": "One letter of the logo came out ugly: let luck give you a different one and leave the rest.",
+      "es": "Una letra del logotipo salió fea: que la suerte te dé una distinta y deje igual las demás.",
+      "targets": [
+        {
+          "id": "group.lt.letter.seed",
+          "direct": true,
+          "reason": "New seed for this letter only."
+        }
+      ]
+    },
+    {
+      "id": "t31",
+      "about": "one letter",
+      "audit": "unchanged",
+      "control": true,
+      "en": "The currency sign you need is missing: put it in.",
+      "es": "Falta el signo de moneda que necesitas: inclúyelo.",
+      "targets": [
+        {
+          "id": "mode.glyphs.add",
+          "direct": true,
+          "reason": "Opens the add-glyph dialog."
+        },
+        {
+          "id": "rail.add",
+          "reason": "Opens the add-glyph dialog."
+        },
+        {
+          "id": "dialog.addglyph",
+          "reason": "Adds an alternate, a ligature or a character."
+        },
+        {
+          "id": "dialog.addglyph.go",
+          "reason": "Adds it."
+        },
+        {
+          "id": "command.add-glyph",
+          "reason": "Opens that dialog."
+        }
+      ]
+    },
+    {
+      "id": "t32",
+      "about": "view",
+      "audit": "new",
+      "control": false,
+      "en": "Find out how to do things without the mouse.",
+      "es": "Averigua cómo hacer las cosas sin el ratón.",
+      "targets": [
+        {
+          "id": "new.statusbar.shortcuts",
+          "direct": true,
+          "onlyAfter": true,
+          "reason": "Until now only a key opened that sheet (P019). (new control: its reason in names.json)"
+        },
+        {
+          "id": "command.help",
+          "direct": true,
+          "reason": "Opens the shortcut sheet."
+        },
+        {
+          "id": "dialog.help",
+          "reason": "Lists the shortcuts."
+        }
+      ]
+    },
+    {
+      "id": "t33",
+      "about": "view",
+      "audit": "renamed+new",
+      "control": false,
+      "en": "Send a colleague an address that opens exactly what you have on screen, sentence included.",
+      "es": "Mándale a un colega una dirección que abra justo lo que tienes en pantalla, con su frase.",
+      "targets": [
+        {
+          "id": "new.tester.share",
+          "direct": true,
+          "onlyAfter": true,
+          "reason": "The link keeps the text and the size of this bar (P020). (new control: its reason in names.json)"
+        },
+        {
+          "id": "command.share",
+          "direct": true,
+          "reason": "Copies an address with the text, size and position of the Tester."
+        }
+      ]
+    },
+    {
+      "id": "t34",
+      "about": "family",
+      "audit": "renamed+moved",
+      "control": false,
+      "en": "The lab will not stop complaining that it reads badly: tell it this one is only for posters.",
+      "es": "El laboratorio no para de quejarse de que se lee mal: dile que esta es solo para carteles.",
+      "targets": [
+        {
+          "id": "group.meta.intent",
+          "direct": true,
+          "reason": "Sets brief.intent, which decides how strict the checks are."
+        },
+        {
+          "id": "card.review.want",
+          "reason": "Silences a notice; stored in the project."
+        }
+      ]
+    },
+    {
+      "id": "t35",
+      "about": "view",
+      "audit": "renamed",
+      "control": false,
+      "en": "See your sentence with exactly what other people will get, not with the quick drawing of the lab.",
+      "es": "Mira tu frase con lo mismo que recibirán los demás, no con el dibujo rápido del laboratorio.",
+      "targets": [
+        {
+          "id": "mode.tester.render.font",
+          "direct": true,
+          "reason": "Always the compiled font, with system letters for what is missing."
+        },
+        {
+          "id": "mode.tester.render",
+          "reason": "Chooses who draws the sample: the engine or the compiled file."
+        }
+      ]
+    }
+  ]
+}

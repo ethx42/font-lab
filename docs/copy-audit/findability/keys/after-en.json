@@ -1,0 +1,4732 @@
+{
+  "Q94": {
+    "items": [
+      "new.skip"
+    ],
+    "label": "Skip to canvas",
+    "path": "Skip to canvas",
+    "area": "Q94",
+    "onScreen": true
+  },
+  "G62": {
+    "items": [
+      "topbar"
+    ],
+    "label": "(top bar, no name)",
+    "path": "(top bar, no name)",
+    "area": "G62",
+    "onScreen": false
+  },
+  "U67": {
+    "items": [
+      "topbar.left"
+    ],
+    "label": "Glyph list",
+    "path": "(top bar, no name) › Glyph list",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G45": {
+    "items": [
+      "menu.project"
+    ],
+    "label": "Lab Sans",
+    "path": "(top bar, no name) › Lab Sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "L89": {
+    "items": [
+      "menu.project.open"
+    ],
+    "label": "Lab Sans",
+    "path": "(top bar, no name) › Lab Sans › Lab Sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "C90": {
+    "items": [
+      "menu.project.half"
+    ],
+    "label": "Upright / Italic",
+    "path": "(top bar, no name) › Lab Sans › Upright / Italic",
+    "area": "G62",
+    "onScreen": true
+  },
+  "E75": {
+    "items": [
+      "menu.project.rowdelete"
+    ],
+    "label": "Move “Lab Sans” to Trash…",
+    "path": "(top bar, no name) › Lab Sans › Move “Lab Sans” to Trash…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "H91": {
+    "items": [
+      "menu.project.pair"
+    ],
+    "label": "Create italic… / Pair with its upright… / Open italic / Open upright",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N48": {
+    "items": [
+      "dialog.italic"
+    ],
+    "label": "Create italic / Pair with its upright",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright",
+    "area": "G62",
+    "onScreen": true
+  },
+  "U29": {
+    "items": [
+      "dialog.italic.restore"
+    ],
+    "label": "Restore it",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Restore it",
+    "area": "G62",
+    "onScreen": true
+  },
+  "T88": {
+    "items": [
+      "dialog.italic.other"
+    ],
+    "label": "Already have its italic? Pair them / Its upright is",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Already have its italic? Pair them / Its upright is",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G70": {
+    "items": [
+      "dialog.italic.join"
+    ],
+    "label": "Pair",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Pair",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D98": {
+    "items": [
+      "dialog.italic.close"
+    ],
+    "label": "Close",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Close",
+    "area": "G62",
+    "onScreen": true
+  },
+  "E12": {
+    "items": [
+      "dialog.italic.cancel"
+    ],
+    "label": "Cancel",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Cancel",
+    "area": "G62",
+    "onScreen": true
+  },
+  "F70": {
+    "items": [
+      "dialog.italic.create"
+    ],
+    "label": "Create italic",
+    "path": "(top bar, no name) › Lab Sans › Create italic… / Pair with its upright… / Open italic / Open upright › Create italic / Pair with its upright › Create italic",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Z75": {
+    "items": [
+      "menu.project.new"
+    ],
+    "label": "New typeface…",
+    "path": "(top bar, no name) › Lab Sans › New typeface…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "P56": {
+    "items": [
+      "dialog.starts"
+    ],
+    "label": "What does your typeface start from?",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from?",
+    "area": "G62",
+    "onScreen": true
+  },
+  "R24": {
+    "items": [
+      "dialog.starts.sample"
+    ],
+    "label": "Sample word",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Sample word",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J14": {
+    "items": [
+      "dialog.starts.section"
+    ],
+    "label": "From scratch / For text / For display / Experimental",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › From scratch / For text / For display / Experimental",
+    "area": "G62",
+    "onScreen": true
+  },
+  "P81": {
+    "items": [
+      "dialog.starts.lienzo"
+    ],
+    "label": "Blank typeface",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Blank typeface",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D24": {
+    "items": [
+      "dialog.starts.neutra"
+    ],
+    "label": "Neutral sans",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Neutral sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Z66": {
+    "items": [
+      "dialog.starts.humanista"
+    ],
+    "label": "Humanist sans",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Humanist sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D66": {
+    "items": [
+      "dialog.starts.redonda"
+    ],
+    "label": "Rounded sans",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Rounded sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "L78": {
+    "items": [
+      "dialog.starts.egipcia"
+    ],
+    "label": "Slab serif",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Slab serif",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N57": {
+    "items": [
+      "dialog.starts.romana"
+    ],
+    "label": "Old-style serif",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Old-style serif",
+    "area": "G62",
+    "onScreen": true
+  },
+  "S84": {
+    "items": [
+      "dialog.starts.didona"
+    ],
+    "label": "Didone",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Didone",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D59": {
+    "items": [
+      "dialog.starts.condensada"
+    ],
+    "label": "Condensed sans",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Condensed sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V87": {
+    "items": [
+      "dialog.starts.prisma"
+    ],
+    "label": "Prisma",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Prisma",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G88": {
+    "items": [
+      "dialog.starts.orbita"
+    ],
+    "label": "Órbita",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Órbita",
+    "area": "G62",
+    "onScreen": true
+  },
+  "W46": {
+    "items": [
+      "dialog.starts.sigilo"
+    ],
+    "label": "Sigilo",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Sigilo",
+    "area": "G62",
+    "onScreen": true
+  },
+  "F47": {
+    "items": [
+      "dialog.starts.fractura"
+    ],
+    "label": "Blackletter",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Blackletter",
+    "area": "G62",
+    "onScreen": true
+  },
+  "K14": {
+    "items": [
+      "dialog.starts.espina"
+    ],
+    "label": "Espina",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Espina",
+    "area": "G62",
+    "onScreen": true
+  },
+  "E89": {
+    "items": [
+      "dialog.starts.osario"
+    ],
+    "label": "Osario",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Osario",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J64": {
+    "items": [
+      "dialog.starts.family"
+    ],
+    "label": "Family name",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Family name",
+    "area": "G62",
+    "onScreen": false
+  },
+  "N13": {
+    "items": [
+      "dialog.starts.purpose"
+    ],
+    "label": "What is this typeface for?",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › What is this typeface for?",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N64": {
+    "items": [
+      "dialog.starts.create"
+    ],
+    "label": "Create “Lab Sans”",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Create “Lab Sans”",
+    "area": "G62",
+    "onScreen": true
+  },
+  "H58": {
+    "items": [
+      "dialog.starts.close"
+    ],
+    "label": "Close",
+    "path": "(top bar, no name) › Lab Sans › New typeface… › What does your typeface start from? › Close",
+    "area": "G62",
+    "onScreen": true
+  },
+  "U69": {
+    "items": [
+      "new.panel.fontinfo",
+      "group.meta"
+    ],
+    "label": "Font info…",
+    "path": "(top bar, no name) › Lab Sans › Font info…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Z88": {
+    "items": [
+      "group.meta.intent"
+    ],
+    "label": "Intended use: Text / Display / Experimental",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Intended use: Text / Display / Experimental",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G89": {
+    "items": [
+      "new.fontinfo.brief"
+    ],
+    "label": "What is this typeface for?",
+    "path": "(top bar, no name) › Lab Sans › Font info… › What is this typeface for?",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D82": {
+    "items": [
+      "group.meta.family"
+    ],
+    "label": "Family name",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Family name",
+    "area": "G62",
+    "onScreen": true
+  },
+  "H80": {
+    "items": [
+      "group.meta.designer"
+    ],
+    "label": "Designer",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Designer",
+    "area": "G62",
+    "onScreen": true
+  },
+  "K32": {
+    "items": [
+      "group.meta.vendor"
+    ],
+    "label": "Vendor ID",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Vendor ID",
+    "area": "G62",
+    "onScreen": true
+  },
+  "M84": {
+    "items": [
+      "group.meta.version"
+    ],
+    "label": "Version",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Version",
+    "area": "G62",
+    "onScreen": true
+  },
+  "S75": {
+    "items": [
+      "group.meta.license"
+    ],
+    "label": "License",
+    "path": "(top bar, no name) › Lab Sans › Font info… › License",
+    "area": "G62",
+    "onScreen": true
+  },
+  "K55": {
+    "items": [
+      "group.meta.licenseUrl"
+    ],
+    "label": "License URL",
+    "path": "(top bar, no name) › Lab Sans › Font info… › License URL",
+    "area": "G62",
+    "onScreen": true
+  },
+  "A97": {
+    "items": [
+      "group.meta.description"
+    ],
+    "label": "Description",
+    "path": "(top bar, no name) › Lab Sans › Font info… › Description",
+    "area": "G62",
+    "onScreen": true
+  },
+  "E93": {
+    "items": [
+      "menu.project.delete"
+    ],
+    "label": "Move to Trash…",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "M23": {
+    "items": [
+      "dialog.delete"
+    ],
+    "label": "Move “Lab Sans” to Trash",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash… › Move “Lab Sans” to Trash",
+    "area": "G62",
+    "onScreen": true
+  },
+  "C46": {
+    "items": [
+      "dialog.delete.half"
+    ],
+    "label": "Both / Only the upright / Only the italic",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash… › Move “Lab Sans” to Trash › Both / Only the upright / Only the italic",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J71": {
+    "items": [
+      "dialog.delete.close"
+    ],
+    "label": "Close",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash… › Move “Lab Sans” to Trash › Close",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G52": {
+    "items": [
+      "dialog.delete.cancel"
+    ],
+    "label": "Cancel",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash… › Move “Lab Sans” to Trash › Cancel",
+    "area": "G62",
+    "onScreen": true
+  },
+  "F55": {
+    "items": [
+      "dialog.delete.go"
+    ],
+    "label": "Move “Lab Sans” to Trash",
+    "path": "(top bar, no name) › Lab Sans › Move to Trash… › Move “Lab Sans” to Trash › Move “Lab Sans” to Trash",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V72": {
+    "items": [
+      "menu.project.trash"
+    ],
+    "label": "Trash (3)",
+    "path": "(top bar, no name) › Lab Sans › Trash (3)",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G65": {
+    "items": [
+      "dialog.trash"
+    ],
+    "label": "Trash",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D64": {
+    "items": [
+      "dialog.trash.close"
+    ],
+    "label": "Close",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Close",
+    "area": "G62",
+    "onScreen": true
+  },
+  "E85": {
+    "items": [
+      "dialog.trash.restore"
+    ],
+    "label": "Restore",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Restore",
+    "area": "G62",
+    "onScreen": true
+  },
+  "F61": {
+    "items": [
+      "dialog.trash.erase"
+    ],
+    "label": "Delete forever…",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Delete forever…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V67": {
+    "items": [
+      "dialog.trash.empty"
+    ],
+    "label": "Empty Trash…",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Empty Trash…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V61": {
+    "items": [
+      "dialog.trash.confirm"
+    ],
+    "label": "Delete “Lab Sans” forever / Delete all 3 forever",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Delete “Lab Sans” forever / Delete all 3 forever",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V28": {
+    "items": [
+      "dialog.trash.cancel"
+    ],
+    "label": "Cancel",
+    "path": "(top bar, no name) › Lab Sans › Trash (3) › Trash › Cancel",
+    "area": "G62",
+    "onScreen": true
+  },
+  "X34": {
+    "items": [
+      "topbar.workspace"
+    ],
+    "label": "Workspace",
+    "path": "(top bar, no name) › Workspace",
+    "area": "G62",
+    "onScreen": false
+  },
+  "U63": {
+    "items": [
+      "topbar.workspace.type"
+    ],
+    "label": "Typeface",
+    "path": "(top bar, no name) › Workspace › Typeface",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N70": {
+    "items": [
+      "topbar.workspace.piece"
+    ],
+    "label": "Lettering",
+    "path": "(top bar, no name) › Workspace › Lettering",
+    "area": "G62",
+    "onScreen": true
+  },
+  "H29": {
+    "items": [
+      "topbar.axis"
+    ],
+    "label": "Weight",
+    "path": "(top bar, no name) › Weight",
+    "area": "G62",
+    "onScreen": false
+  },
+  "T58": {
+    "items": [
+      "topbar.axis.play"
+    ],
+    "label": "Animate Weight axis",
+    "path": "(top bar, no name) › Weight › Animate Weight axis",
+    "area": "G62",
+    "onScreen": true
+  },
+  "M92": {
+    "items": [
+      "topbar.axis.slider"
+    ],
+    "label": "Weight",
+    "path": "(top bar, no name) › Weight › Weight",
+    "area": "G62",
+    "onScreen": false
+  },
+  "C81": {
+    "items": [
+      "topbar.axis.marks"
+    ],
+    "label": "Master Regular · 400",
+    "path": "(top bar, no name) › Weight › Master Regular · 400",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D48": {
+    "items": [
+      "topbar.axis.instance"
+    ],
+    "label": "Instance",
+    "path": "(top bar, no name) › Weight › Instance",
+    "area": "G62",
+    "onScreen": false
+  },
+  "M52": {
+    "items": [
+      "topbar.axis.value"
+    ],
+    "label": "Weight, value",
+    "path": "(top bar, no name) › Weight › Weight, value",
+    "area": "G62",
+    "onScreen": false
+  },
+  "L99": {
+    "items": [
+      "topbar.compile"
+    ],
+    "label": "Font compiled / Font out of date / Compiling the font… / Couldn't compile the font / Font not compiled / Live preview only",
+    "path": "(top bar, no name) › Font compiled / Font out of date / Compiling the font… / Couldn't compile the font / Font not compiled / Live preview only",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Y98": {
+    "items": [
+      "topbar.readonly"
+    ],
+    "label": "Read-only",
+    "path": "(top bar, no name) › Read-only",
+    "area": "G62",
+    "onScreen": true
+  },
+  "X37": {
+    "items": [
+      "topbar.palette"
+    ],
+    "label": "Commands, glyphs, modes…",
+    "path": "(top bar, no name) › Commands, glyphs, modes…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Z80": {
+    "items": [
+      "dialog.palette"
+    ],
+    "label": "Command palette",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette",
+    "area": "G62",
+    "onScreen": true
+  },
+  "R54": {
+    "items": [
+      "command.mode"
+    ],
+    "label": "Go to: (mode)",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Go to: (mode)",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V16": {
+    "items": [
+      "command.undo"
+    ],
+    "label": "Undo",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Undo",
+    "area": "G62",
+    "onScreen": true
+  },
+  "A84": {
+    "items": [
+      "command.redo"
+    ],
+    "label": "Redo",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Redo",
+    "area": "G62",
+    "onScreen": true
+  },
+  "K58": {
+    "items": [
+      "command.save"
+    ],
+    "label": "Save now",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Save now",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Y44": {
+    "items": [
+      "command.snap"
+    ],
+    "label": "Take snapshot",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Take snapshot",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J62": {
+    "items": [
+      "command.pin"
+    ],
+    "label": "Compare from now on",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Compare from now on",
+    "area": "G62",
+    "onScreen": true
+  },
+  "V99": {
+    "items": [
+      "command.theme"
+    ],
+    "label": "Light theme / Dark theme",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Light theme / Dark theme",
+    "area": "G62",
+    "onScreen": true
+  },
+  "C13": {
+    "items": [
+      "command.left"
+    ],
+    "label": "Hide glyph list / Show glyph list",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Hide glyph list / Show glyph list",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Z84": {
+    "items": [
+      "command.agent"
+    ],
+    "label": "Show agents / Hide agents",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Show agents / Hide agents",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J57": {
+    "items": [
+      "command.help"
+    ],
+    "label": "Keyboard shortcuts",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Keyboard shortcuts",
+    "area": "G62",
+    "onScreen": true
+  },
+  "H31": {
+    "items": [
+      "command.share"
+    ],
+    "label": "Copy link to this view",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Copy link to this view",
+    "area": "G62",
+    "onScreen": true
+  },
+  "W40": {
+    "items": [
+      "command.compile"
+    ],
+    "label": "Compile the font now",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Compile the font now",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G12": {
+    "items": [
+      "command.qa"
+    ],
+    "label": "Check the files",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Check the files",
+    "area": "G62",
+    "onScreen": true
+  },
+  "U97": {
+    "items": [
+      "command.release"
+    ],
+    "label": "Export fonts",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Export fonts",
+    "area": "G62",
+    "onScreen": true
+  },
+  "K36": {
+    "items": [
+      "command.target-all"
+    ],
+    "label": "Edit all masters at once",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Edit all masters at once",
+    "area": "G62",
+    "onScreen": true
+  },
+  "U43": {
+    "items": [
+      "command.target"
+    ],
+    "label": "Edit master Regular",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Edit master Regular",
+    "area": "G62",
+    "onScreen": true
+  },
+  "U33": {
+    "items": [
+      "command.instance"
+    ],
+    "label": "Show instance Medium",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Show instance Medium",
+    "area": "G62",
+    "onScreen": true
+  },
+  "C71": {
+    "items": [
+      "command.skin"
+    ],
+    "label": "Apply skin: (skin)… / Adjust skin: (skin)",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Apply skin: (skin)… / Adjust skin: (skin)",
+    "area": "G62",
+    "onScreen": true
+  },
+  "A85": {
+    "items": [
+      "command.skin-off"
+    ],
+    "label": "Remove skin",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Remove skin",
+    "area": "G62",
+    "onScreen": true
+  },
+  "B33": {
+    "items": [
+      "command.skin-again"
+    ],
+    "label": "Shuffle the skin",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Shuffle the skin",
+    "area": "G62",
+    "onScreen": true
+  },
+  "D96": {
+    "items": [
+      "command.complete"
+    ],
+    "label": "Complete the alphabet…",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Complete the alphabet…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "Q56": {
+    "items": [
+      "command.add-glyph"
+    ],
+    "label": "Add glyph…",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Add glyph…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "C40": {
+    "items": [
+      "command.new"
+    ],
+    "label": "New typeface…",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › New typeface…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "G35": {
+    "items": [
+      "command.pair"
+    ],
+    "label": "Create italic… / Pair with its upright… / Open italic / Open upright",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Create italic… / Pair with its upright… / Open italic / Open upright",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N92": {
+    "items": [
+      "command.delete"
+    ],
+    "label": "Move to Trash…",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Move to Trash…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "X87": {
+    "items": [
+      "command.trash"
+    ],
+    "label": "Trash (3)",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Trash (3)",
+    "area": "G62",
+    "onScreen": true
+  },
+  "X90": {
+    "items": [
+      "command.open"
+    ],
+    "label": "Open: Lab Sans",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Open: Lab Sans",
+    "area": "G62",
+    "onScreen": true
+  },
+  "N93": {
+    "items": [
+      "command.glyph"
+    ],
+    "label": "n",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › n",
+    "area": "G62",
+    "onScreen": false
+  },
+  "H71": {
+    "items": [
+      "command.ask"
+    ],
+    "label": "Ask an agent: “(text)”…",
+    "path": "(top bar, no name) › Commands, glyphs, modes… › Command palette › Ask an agent: “(text)”…",
+    "area": "G62",
+    "onScreen": true
+  },
+  "P89": {
+    "items": [
+      "topbar.undo"
+    ],
+    "label": "Undo",
+    "path": "(top bar, no name) › Undo",
+    "area": "G62",
+    "onScreen": true
+  },
+  "F43": {
+    "items": [
+      "topbar.redo"
+    ],
+    "label": "Redo",
+    "path": "(top bar, no name) › Redo",
+    "area": "G62",
+    "onScreen": true
+  },
+  "T55": {
+    "items": [
+      "topbar.theme"
+    ],
+    "label": "Light theme / Dark theme",
+    "path": "(top bar, no name) › Light theme / Dark theme",
+    "area": "G62",
+    "onScreen": true
+  },
+  "J94": {
+    "items": [
+      "topbar.agents"
+    ],
+    "label": "Agents",
+    "path": "(top bar, no name) › Agents",
+    "area": "G62",
+    "onScreen": true
+  },
+  "A73": {
+    "items": [
+      "banner"
+    ],
+    "label": "(notice under the top bar, no name)",
+    "path": "(notice under the top bar, no name)",
+    "area": "A73",
+    "onScreen": false
+  },
+  "P64": {
+    "items": [
+      "banner.theirs"
+    ],
+    "label": "Use theirs",
+    "path": "(notice under the top bar, no name) › Use theirs",
+    "area": "A73",
+    "onScreen": true
+  },
+  "H61": {
+    "items": [
+      "banner.mine"
+    ],
+    "label": "Keep mine",
+    "path": "(notice under the top bar, no name) › Keep mine",
+    "area": "A73",
+    "onScreen": true
+  },
+  "R36": {
+    "items": [
+      "banner.copy"
+    ],
+    "label": "Download a copy",
+    "path": "(notice under the top bar, no name) › Download a copy",
+    "area": "A73",
+    "onScreen": true
+  },
+  "Z76": {
+    "items": [
+      "banner.retry"
+    ],
+    "label": "Try again",
+    "path": "(notice under the top bar, no name) › Try again",
+    "area": "A73",
+    "onScreen": true
+  },
+  "L62": {
+    "items": [
+      "banner.back"
+    ],
+    "label": "Revert to saved",
+    "path": "(notice under the top bar, no name) › Revert to saved",
+    "area": "A73",
+    "onScreen": true
+  },
+  "N20": {
+    "items": [
+      "banner.undoletters"
+    ],
+    "label": "Undo only “n”",
+    "path": "(notice under the top bar, no name) › Undo only “n”",
+    "area": "A73",
+    "onScreen": true
+  },
+  "U14": {
+    "items": [
+      "modebar"
+    ],
+    "label": "Modes",
+    "path": "Modes",
+    "area": "U14",
+    "onScreen": false
+  },
+  "D90": {
+    "items": [
+      "modebar.compose"
+    ],
+    "label": "New piece with this typeface",
+    "path": "Modes › New piece with this typeface",
+    "area": "U14",
+    "onScreen": true
+  },
+  "X51": {
+    "items": [
+      "rail"
+    ],
+    "label": "Glyph list",
+    "path": "Glyph list",
+    "area": "X51",
+    "onScreen": true
+  },
+  "J65": {
+    "items": [
+      "rail.search"
+    ],
+    "label": "Search glyphs",
+    "path": "Glyph list › Search glyphs",
+    "area": "X51",
+    "onScreen": true
+  },
+  "X78": {
+    "items": [
+      "rail.add"
+    ],
+    "label": "Add glyph…",
+    "path": "Glyph list › Add glyph…",
+    "area": "X51",
+    "onScreen": true
+  },
+  "U19": {
+    "items": [
+      "rail.coverage"
+    ],
+    "label": "305 of 305 glyphs ready",
+    "path": "Glyph list › 305 of 305 glyphs ready",
+    "area": "X51",
+    "onScreen": true
+  },
+  "P20": {
+    "items": [
+      "rail.category"
+    ],
+    "label": "Uppercase / Lowercase / Figures / Punctuation / Symbols / Accented / Spaces",
+    "path": "Glyph list › Uppercase / Lowercase / Figures / Punctuation / Symbols / Accented / Spaces",
+    "area": "X51",
+    "onScreen": true
+  },
+  "G58": {
+    "items": [
+      "rail.cell"
+    ],
+    "label": "n",
+    "path": "Glyph list › n",
+    "area": "X51",
+    "onScreen": false
+  },
+  "T65": {
+    "items": [
+      "rail.notices"
+    ],
+    "label": "Show only letters with notices",
+    "path": "Glyph list › Show only letters with notices",
+    "area": "X51",
+    "onScreen": false
+  },
+  "T22": {
+    "items": [
+      "rail.mark"
+    ],
+    "label": "With adjustments / Retouched / Custom skeleton / Custom outline",
+    "path": "Glyph list › With adjustments / Retouched / Custom skeleton / Custom outline",
+    "area": "X51",
+    "onScreen": true
+  },
+  "M56": {
+    "items": [
+      "mode.tester"
+    ],
+    "label": "Tester",
+    "path": "Tester",
+    "area": "M56",
+    "onScreen": true
+  },
+  "N79": {
+    "items": [
+      "mode.tester.section"
+    ],
+    "label": "Sheet",
+    "path": "Tester › Sheet",
+    "area": "M56",
+    "onScreen": false
+  },
+  "K48": {
+    "items": [
+      "mode.tester.section.text"
+    ],
+    "label": "Text",
+    "path": "Tester › Sheet › Text",
+    "area": "M56",
+    "onScreen": true
+  },
+  "E60": {
+    "items": [
+      "mode.tester.section.waterfall"
+    ],
+    "label": "Waterfall",
+    "path": "Tester › Sheet › Waterfall",
+    "area": "M56",
+    "onScreen": true
+  },
+  "X21": {
+    "items": [
+      "mode.tester.section.paragraphs"
+    ],
+    "label": "Paragraphs",
+    "path": "Tester › Sheet › Paragraphs",
+    "area": "M56",
+    "onScreen": true
+  },
+  "Y88": {
+    "items": [
+      "mode.tester.section.ui"
+    ],
+    "label": "Interface",
+    "path": "Tester › Sheet › Interface",
+    "area": "M56",
+    "onScreen": true
+  },
+  "T53": {
+    "items": [
+      "mode.tester.section.spacing"
+    ],
+    "label": "Spacing",
+    "path": "Tester › Sheet › Spacing",
+    "area": "M56",
+    "onScreen": true
+  },
+  "B72": {
+    "items": [
+      "mode.tester.render"
+    ],
+    "label": "Font shown",
+    "path": "Tester › Font shown",
+    "area": "M56",
+    "onScreen": false
+  },
+  "C41": {
+    "items": [
+      "mode.tester.render.auto"
+    ],
+    "label": "Automatic",
+    "path": "Tester › Font shown › Automatic",
+    "area": "M56",
+    "onScreen": true
+  },
+  "Z46": {
+    "items": [
+      "mode.tester.render.engine"
+    ],
+    "label": "Live preview",
+    "path": "Tester › Font shown › Live preview",
+    "area": "M56",
+    "onScreen": true
+  },
+  "R34": {
+    "items": [
+      "mode.tester.render.font"
+    ],
+    "label": "Compiled font",
+    "path": "Tester › Font shown › Compiled font",
+    "area": "M56",
+    "onScreen": true
+  },
+  "M30": {
+    "items": [
+      "mode.tester.compare"
+    ],
+    "label": "A/B with the snapshot",
+    "path": "Tester › A/B with the snapshot",
+    "area": "M56",
+    "onScreen": true
+  },
+  "U82": {
+    "items": [
+      "mode.tester.recover"
+    ],
+    "label": "Go back to the snapshot",
+    "path": "Tester › Go back to the snapshot",
+    "area": "M56",
+    "onScreen": true
+  },
+  "F33": {
+    "items": [
+      "mode.tester.snapshot"
+    ],
+    "label": "Take snapshot",
+    "path": "Tester › Take snapshot",
+    "area": "M56",
+    "onScreen": true
+  },
+  "U50": {
+    "items": [
+      "mode.tester.text"
+    ],
+    "label": "Sample text",
+    "path": "Tester › Sample text",
+    "area": "M56",
+    "onScreen": true
+  },
+  "Q99": {
+    "items": [
+      "mode.tester.presets"
+    ],
+    "label": "Sample texts…",
+    "path": "Tester › Sample texts…",
+    "area": "M56",
+    "onScreen": true
+  },
+  "S32": {
+    "items": [
+      "mode.tester.size"
+    ],
+    "label": "Size",
+    "path": "Tester › Size",
+    "area": "M56",
+    "onScreen": true
+  },
+  "H27": {
+    "items": [
+      "mode.tester.leading"
+    ],
+    "label": "Line height",
+    "path": "Tester › Line height",
+    "area": "M56",
+    "onScreen": true
+  },
+  "K76": {
+    "items": [
+      "mode.tester.weight"
+    ],
+    "label": "Weight",
+    "path": "Tester › Weight",
+    "area": "M56",
+    "onScreen": true
+  },
+  "L18": {
+    "items": [
+      "mode.tester.tracking"
+    ],
+    "label": "Tracking",
+    "path": "Tester › Tracking",
+    "area": "M56",
+    "onScreen": true
+  },
+  "W20": {
+    "items": [
+      "mode.tester.missing"
+    ],
+    "label": "Show characters without a drawing",
+    "path": "Tester › Show characters without a drawing",
+    "area": "M56",
+    "onScreen": true
+  },
+  "G34": {
+    "items": [
+      "mode.tester.lang"
+    ],
+    "label": "Sample language: Spanish / English / Multilingual",
+    "path": "Tester › Sample language: Spanish / English / Multilingual",
+    "area": "M56",
+    "onScreen": true
+  },
+  "S57": {
+    "items": [
+      "mode.tester.adhesion"
+    ],
+    "label": "Other words",
+    "path": "Tester › Other words",
+    "area": "M56",
+    "onScreen": true
+  },
+  "A51": {
+    "items": [
+      "new.tester.share"
+    ],
+    "label": "Copy link to this view",
+    "path": "Tester › Copy link to this view",
+    "area": "M56",
+    "onScreen": true
+  },
+  "R72": {
+    "items": [
+      "mode.glyphs"
+    ],
+    "label": "Glyphs",
+    "path": "Glyphs",
+    "area": "R72",
+    "onScreen": true
+  },
+  "B58": {
+    "items": [
+      "mode.glyphs.count"
+    ],
+    "label": "307 glyphs",
+    "path": "Glyphs › 307 glyphs",
+    "area": "R72",
+    "onScreen": true
+  },
+  "R31": {
+    "items": [
+      "mode.glyphs.complete"
+    ],
+    "label": "Complete the alphabet…",
+    "path": "Glyphs › Complete the alphabet…",
+    "area": "R72",
+    "onScreen": true
+  },
+  "H45": {
+    "items": [
+      "dialog.complete"
+    ],
+    "label": "Complete the alphabet",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet",
+    "area": "R72",
+    "onScreen": true
+  },
+  "Q47": {
+    "items": [
+      "dialog.complete.first"
+    ],
+    "label": "Draw first: n o H O",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Draw first: n o H O",
+    "area": "R72",
+    "onScreen": true
+  },
+  "A14": {
+    "items": [
+      "dialog.complete.weight"
+    ],
+    "label": "Master to review: Light, Regular, Bold",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Master to review: Light, Regular, Bold",
+    "area": "R72",
+    "onScreen": false
+  },
+  "G93": {
+    "items": [
+      "dialog.complete.tile"
+    ],
+    "label": "n: drawn / n: from parts / n: from the parameters",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › n: drawn / n: from parts / n: from the parameters",
+    "area": "R72",
+    "onScreen": true
+  },
+  "U57": {
+    "items": [
+      "dialog.complete.all"
+    ],
+    "label": "Select none / Select all",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Select none / Select all",
+    "area": "R72",
+    "onScreen": true
+  },
+  "L23": {
+    "items": [
+      "dialog.complete.cancel"
+    ],
+    "label": "Cancel",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Cancel",
+    "area": "R72",
+    "onScreen": true
+  },
+  "S21": {
+    "items": [
+      "dialog.complete.go"
+    ],
+    "label": "Add 3 letters",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Add 3 letters",
+    "area": "R72",
+    "onScreen": true
+  },
+  "T84": {
+    "items": [
+      "dialog.complete.close"
+    ],
+    "label": "Close",
+    "path": "Glyphs › Complete the alphabet… › Complete the alphabet › Close",
+    "area": "R72",
+    "onScreen": true
+  },
+  "A34": {
+    "items": [
+      "mode.glyphs.add"
+    ],
+    "label": "Add glyph…",
+    "path": "Glyphs › Add glyph…",
+    "area": "R72",
+    "onScreen": true
+  },
+  "H54": {
+    "items": [
+      "dialog.addglyph"
+    ],
+    "label": "Add glyph",
+    "path": "Glyphs › Add glyph… › Add glyph",
+    "area": "R72",
+    "onScreen": true
+  },
+  "Z68": {
+    "items": [
+      "dialog.addglyph.name"
+    ],
+    "label": "Name",
+    "path": "Glyphs › Add glyph… › Add glyph › Name",
+    "area": "R72",
+    "onScreen": true
+  },
+  "R88": {
+    "items": [
+      "dialog.addglyph.char"
+    ],
+    "label": "Character",
+    "path": "Glyphs › Add glyph… › Add glyph › Character",
+    "area": "R72",
+    "onScreen": true
+  },
+  "B65": {
+    "items": [
+      "dialog.addglyph.kind"
+    ],
+    "label": "Kind",
+    "path": "Glyphs › Add glyph… › Add glyph › Kind",
+    "area": "R72",
+    "onScreen": true
+  },
+  "V74": {
+    "items": [
+      "dialog.addglyph.copy"
+    ],
+    "label": "Start from a copy of “a”",
+    "path": "Glyphs › Add glyph… › Add glyph › Start from a copy of “a”",
+    "area": "R72",
+    "onScreen": true
+  },
+  "Q40": {
+    "items": [
+      "dialog.addglyph.go"
+    ],
+    "label": "Add “n”",
+    "path": "Glyphs › Add glyph… › Add glyph › Add “n”",
+    "area": "R72",
+    "onScreen": true
+  },
+  "F36": {
+    "items": [
+      "dialog.addglyph.close"
+    ],
+    "label": "Close",
+    "path": "Glyphs › Add glyph… › Add glyph › Close",
+    "area": "R72",
+    "onScreen": true
+  },
+  "W72": {
+    "items": [
+      "mode.glyphs.keep"
+    ],
+    "label": "Keep “n”",
+    "path": "Glyphs › Keep “n”",
+    "area": "R72",
+    "onScreen": true
+  },
+  "N78": {
+    "items": [
+      "mode.glyphs.drop"
+    ],
+    "label": "Leave “n” undrawn",
+    "path": "Glyphs › Leave “n” undrawn",
+    "area": "R72",
+    "onScreen": true
+  },
+  "H67": {
+    "items": [
+      "mode.glyphs.remove"
+    ],
+    "label": "Remove “n”",
+    "path": "Glyphs › Remove “n”",
+    "area": "R72",
+    "onScreen": true
+  },
+  "V43": {
+    "items": [
+      "mode.glyphs.readout"
+    ],
+    "label": "n · advance width 574 · left 67 · right 67",
+    "path": "Glyphs › n · advance width 574 · left 67 · right 67",
+    "area": "R72",
+    "onScreen": true
+  },
+  "M35": {
+    "items": [
+      "mode.glyphs.margins"
+    ],
+    "label": "Show sidebearings",
+    "path": "Glyphs › Show sidebearings",
+    "area": "R72",
+    "onScreen": true
+  },
+  "D17": {
+    "items": [
+      "mode.glyphs.size"
+    ],
+    "label": "Cell size",
+    "path": "Glyphs › Cell size",
+    "area": "R72",
+    "onScreen": true
+  },
+  "J45": {
+    "items": [
+      "mode.glyphs.keepall"
+    ],
+    "label": "Keep the remaining placeholders",
+    "path": "Glyphs › Keep the remaining placeholders",
+    "area": "R72",
+    "onScreen": true
+  },
+  "P47": {
+    "items": [
+      "mode.glyphs.cells"
+    ],
+    "label": "n 574",
+    "path": "Glyphs › n 574",
+    "area": "R72",
+    "onScreen": false
+  },
+  "J95": {
+    "items": [
+      "mode.glyph"
+    ],
+    "label": "Glyph editor",
+    "path": "Glyph editor",
+    "area": "J95",
+    "onScreen": true
+  },
+  "A69": {
+    "items": [
+      "mode.glyph.grade"
+    ],
+    "label": "How this letter is made",
+    "path": "Glyph editor › How this letter is made",
+    "area": "J95",
+    "onScreen": false
+  },
+  "E41": {
+    "items": [
+      "mode.glyph.grade.perillas"
+    ],
+    "label": "Parametric",
+    "path": "Glyph editor › How this letter is made › Parametric",
+    "area": "J95",
+    "onScreen": true
+  },
+  "U60": {
+    "items": [
+      "mode.glyph.grade.retoque"
+    ],
+    "label": "Retouched",
+    "path": "Glyph editor › How this letter is made › Retouched",
+    "area": "J95",
+    "onScreen": true
+  },
+  "D88": {
+    "items": [
+      "mode.glyph.grade.trazo"
+    ],
+    "label": "Custom skeleton",
+    "path": "Glyph editor › How this letter is made › Custom skeleton",
+    "area": "J95",
+    "onScreen": true
+  },
+  "K31": {
+    "items": [
+      "mode.glyph.grade.contorno"
+    ],
+    "label": "Custom outline",
+    "path": "Glyph editor › How this letter is made › Custom outline",
+    "area": "J95",
+    "onScreen": true
+  },
+  "Z47": {
+    "items": [
+      "mode.glyph.readout"
+    ],
+    "label": "advance width 574 · 67 / 67",
+    "path": "Glyph editor › advance width 574 · 67 / 67",
+    "area": "J95",
+    "onScreen": true
+  },
+  "G47": {
+    "items": [
+      "mode.glyph.prev"
+    ],
+    "label": "[",
+    "path": "Glyph editor › [",
+    "area": "J95",
+    "onScreen": true
+  },
+  "P45": {
+    "items": [
+      "mode.glyph.next"
+    ],
+    "label": "]",
+    "path": "Glyph editor › ]",
+    "area": "J95",
+    "onScreen": true
+  },
+  "U77": {
+    "items": [
+      "mode.glyph.base"
+    ],
+    "label": "Base glyph: a",
+    "path": "Glyph editor › Base glyph: a",
+    "area": "J95",
+    "onScreen": true
+  },
+  "D14": {
+    "items": [
+      "mode.glyph.paused"
+    ],
+    "label": "Retouch on hold",
+    "path": "Glyph editor › Retouch on hold",
+    "area": "J95",
+    "onScreen": true
+  },
+  "F68": {
+    "items": [
+      "panel.note"
+    ],
+    "label": "Effects of the changes on “n”",
+    "path": "Glyph editor › Effects of the changes on “n”",
+    "area": "J95",
+    "onScreen": true
+  },
+  "F53": {
+    "items": [
+      "panel.note.want"
+    ],
+    "label": "Keep it this way / Notify me again",
+    "path": "Glyph editor › Effects of the changes on “n” › Keep it this way / Notify me again",
+    "area": "J95",
+    "onScreen": true
+  },
+  "E81": {
+    "items": [
+      "panel.note.page"
+    ],
+    "label": "Previous notice / Next notice",
+    "path": "Glyph editor › Effects of the changes on “n” › Previous notice / Next notice",
+    "area": "J95",
+    "onScreen": true
+  },
+  "W49": {
+    "items": [
+      "panel.note.goto"
+    ],
+    "label": "Go to “n”",
+    "path": "Glyph editor › Effects of the changes on “n” › Go to “n”",
+    "area": "J95",
+    "onScreen": true
+  },
+  "T79": {
+    "items": [
+      "card.review.reference"
+    ],
+    "label": "Compared with: when you opened it / Compared with: 10:24",
+    "path": "Glyph editor › Effects of the changes on “n” › Compared with: when you opened it / Compared with: 10:24",
+    "area": "J95",
+    "onScreen": true
+  },
+  "A81": {
+    "items": [
+      "card.review.pin"
+    ],
+    "label": "Compare from now on",
+    "path": "Glyph editor › Effects of the changes on “n” › Compare from now on",
+    "area": "J95",
+    "onScreen": true
+  },
+  "P18": {
+    "items": [
+      "card.review.unpin"
+    ],
+    "label": "Compare with when you opened it",
+    "path": "Glyph editor › Effects of the changes on “n” › Compare with when you opened it",
+    "area": "J95",
+    "onScreen": true
+  },
+  "M85": {
+    "items": [
+      "mode.glyph.tools"
+    ],
+    "label": "Drawing tools",
+    "path": "Glyph editor › Drawing tools",
+    "area": "J95",
+    "onScreen": false
+  },
+  "F93": {
+    "items": [
+      "mode.glyph.tool.mover"
+    ],
+    "label": "Select",
+    "path": "Glyph editor › Drawing tools › Select",
+    "area": "J95",
+    "onScreen": true
+  },
+  "L53": {
+    "items": [
+      "mode.glyph.tool.pluma"
+    ],
+    "label": "Pen",
+    "path": "Glyph editor › Drawing tools › Pen",
+    "area": "J95",
+    "onScreen": true
+  },
+  "K24": {
+    "items": [
+      "mode.glyph.tool.trazo"
+    ],
+    "label": "Stroke",
+    "path": "Glyph editor › Drawing tools › Stroke",
+    "area": "J95",
+    "onScreen": true
+  },
+  "V19": {
+    "items": [
+      "mode.glyph.tool.rect"
+    ],
+    "label": "Rectangle",
+    "path": "Glyph editor › Drawing tools › Rectangle",
+    "area": "J95",
+    "onScreen": true
+  },
+  "F85": {
+    "items": [
+      "mode.glyph.tool.elipse"
+    ],
+    "label": "Ellipse",
+    "path": "Glyph editor › Drawing tools › Ellipse",
+    "area": "J95",
+    "onScreen": true
+  },
+  "V51": {
+    "items": [
+      "mode.glyph.tool.boceto"
+    ],
+    "label": "Background image",
+    "path": "Glyph editor › Drawing tools › Background image",
+    "area": "J95",
+    "onScreen": true
+  },
+  "B78": {
+    "items": [
+      "mode.glyph.sketch"
+    ],
+    "label": "Background image options",
+    "path": "Glyph editor › Background image options",
+    "area": "J95",
+    "onScreen": true
+  },
+  "Y41": {
+    "items": [
+      "mode.glyph.sketch.opacity"
+    ],
+    "label": "Opacity",
+    "path": "Glyph editor › Background image options › Opacity",
+    "area": "J95",
+    "onScreen": true
+  },
+  "S38": {
+    "items": [
+      "mode.glyph.sketch.remove"
+    ],
+    "label": "Remove",
+    "path": "Glyph editor › Background image options › Remove",
+    "area": "J95",
+    "onScreen": true
+  },
+  "S82": {
+    "items": [
+      "mode.glyph.sketch.done"
+    ],
+    "label": "Done",
+    "path": "Glyph editor › Background image options › Done",
+    "area": "J95",
+    "onScreen": true
+  },
+  "F10": {
+    "items": [
+      "mode.glyph.start"
+    ],
+    "label": "Start drawing “n”",
+    "path": "Glyph editor › Start drawing “n”",
+    "area": "J95",
+    "onScreen": true
+  },
+  "W33": {
+    "items": [
+      "mode.glyph.start.draw"
+    ],
+    "label": "Draw the outline",
+    "path": "Glyph editor › Start drawing “n” › Draw the outline",
+    "area": "J95",
+    "onScreen": true
+  },
+  "Z40": {
+    "items": [
+      "mode.glyph.start.strokes"
+    ],
+    "label": "Draw the skeleton",
+    "path": "Glyph editor › Start drawing “n” › Draw the skeleton",
+    "area": "J95",
+    "onScreen": true
+  },
+  "N77": {
+    "items": [
+      "mode.glyph.start.keep"
+    ],
+    "label": "Keep the placeholder",
+    "path": "Glyph editor › Start drawing “n” › Keep the placeholder",
+    "area": "J95",
+    "onScreen": true
+  },
+  "R61": {
+    "items": [
+      "mode.glyph.points"
+    ],
+    "label": "Selected points",
+    "path": "Glyph editor › Selected points",
+    "area": "J95",
+    "onScreen": true
+  },
+  "J54": {
+    "items": [
+      "mode.glyph.points.type"
+    ],
+    "label": "Corner / Smooth",
+    "path": "Glyph editor › Selected points › Corner / Smooth",
+    "area": "J95",
+    "onScreen": true
+  },
+  "T23": {
+    "items": [
+      "mode.glyph.points.segment"
+    ],
+    "label": "Line / Curve",
+    "path": "Glyph editor › Selected points › Line / Curve",
+    "area": "J95",
+    "onScreen": true
+  },
+  "M17": {
+    "items": [
+      "mode.glyph.points.width"
+    ],
+    "label": "Thickness ×1",
+    "path": "Glyph editor › Selected points › Thickness ×1",
+    "area": "J95",
+    "onScreen": true
+  },
+  "M68": {
+    "items": [
+      "mode.glyph.points.end"
+    ],
+    "label": "Stroke end: Automatic / Flat / Round / Serif / Left serif / Right serif",
+    "path": "Glyph editor › Selected points › Stroke end: Automatic / Flat / Round / Serif / Left serif / Right serif",
+    "area": "J95",
+    "onScreen": true
+  },
+  "N83": {
+    "items": [
+      "mode.glyph.points.fliph"
+    ],
+    "label": "Flip horizontally",
+    "path": "Glyph editor › Selected points › Flip horizontally",
+    "area": "J95",
+    "onScreen": true
+  },
+  "L77": {
+    "items": [
+      "mode.glyph.points.flipv"
+    ],
+    "label": "Flip vertically",
+    "path": "Glyph editor › Selected points › Flip vertically",
+    "area": "J95",
+    "onScreen": true
+  },
+  "W87": {
+    "items": [
+      "mode.glyph.points.reverse"
+    ],
+    "label": "Reverse direction",
+    "path": "Glyph editor › Selected points › Reverse direction",
+    "area": "J95",
+    "onScreen": true
+  },
+  "R89": {
+    "items": [
+      "mode.glyph.points.erase"
+    ],
+    "label": "Delete",
+    "path": "Glyph editor › Selected points › Delete",
+    "area": "J95",
+    "onScreen": true
+  },
+  "P40": {
+    "items": [
+      "mode.glyph.canvas"
+    ],
+    "label": "Canvas, “n”",
+    "path": "Glyph editor › Canvas, “n”",
+    "area": "J95",
+    "onScreen": false
+  },
+  "Z58": {
+    "items": [
+      "mode.glyph.canvas.point"
+    ],
+    "label": "Point 1 of 24, corner",
+    "path": "Glyph editor › Canvas, “n” › Point 1 of 24, corner",
+    "area": "J95",
+    "onScreen": false
+  },
+  "R73": {
+    "items": [
+      "mode.glyph.canvas.margin"
+    ],
+    "label": "Left sidebearing / Right sidebearing",
+    "path": "Glyph editor › Canvas, “n” › Left sidebearing / Right sidebearing",
+    "area": "J95",
+    "onScreen": false
+  },
+  "K13": {
+    "items": [
+      "mode.glyph.canvas.metrics"
+    ],
+    "label": "Ascender / Cap height / x-height / Baseline / Descender",
+    "path": "Glyph editor › Canvas, “n” › Ascender / Cap height / x-height / Baseline / Descender",
+    "area": "J95",
+    "onScreen": true
+  },
+  "A83": {
+    "items": [
+      "mode.glyph.hud"
+    ],
+    "label": "Letter view",
+    "path": "Glyph editor › Letter view",
+    "area": "J95",
+    "onScreen": false
+  },
+  "V70": {
+    "items": [
+      "mode.glyph.hud.out"
+    ],
+    "label": "−",
+    "path": "Glyph editor › Letter view › −",
+    "area": "J95",
+    "onScreen": true
+  },
+  "D10": {
+    "items": [
+      "mode.glyph.hud.in"
+    ],
+    "label": "+",
+    "path": "Glyph editor › Letter view › +",
+    "area": "J95",
+    "onScreen": true
+  },
+  "W66": {
+    "items": [
+      "mode.glyph.hud.fit"
+    ],
+    "label": "Fit",
+    "path": "Glyph editor › Letter view › Fit",
+    "area": "J95",
+    "onScreen": true
+  },
+  "P11": {
+    "items": [
+      "mode.glyph.hud.fill"
+    ],
+    "label": "Filled",
+    "path": "Glyph editor › Letter view › Filled",
+    "area": "J95",
+    "onScreen": true
+  },
+  "U55": {
+    "items": [
+      "mode.glyph.hud.bones"
+    ],
+    "label": "Skeleton",
+    "path": "Glyph editor › Letter view › Skeleton",
+    "area": "J95",
+    "onScreen": true
+  },
+  "J38": {
+    "items": [
+      "mode.glyph.hud.guide"
+    ],
+    "label": "Show parametric letter",
+    "path": "Glyph editor › Letter view › Show parametric letter",
+    "area": "J95",
+    "onScreen": true
+  },
+  "C35": {
+    "items": [
+      "mode.glyph.hud.weights"
+    ],
+    "label": "Other masters",
+    "path": "Glyph editor › Letter view › Other masters",
+    "area": "J95",
+    "onScreen": true
+  },
+  "W29": {
+    "items": [
+      "mode.glyph.hud.skin"
+    ],
+    "label": "Skin",
+    "path": "Glyph editor › Letter view › Skin",
+    "area": "J95",
+    "onScreen": true
+  },
+  "J87": {
+    "items": [
+      "mode.glyph.hud.nodes"
+    ],
+    "label": "Reset 3 moved points",
+    "path": "Glyph editor › Letter view › Reset 3 moved points",
+    "area": "J95",
+    "onScreen": true
+  },
+  "V15": {
+    "items": [
+      "mode.glyph.strip"
+    ],
+    "label": "Light Regular Bold",
+    "path": "Glyph editor › Light Regular Bold",
+    "area": "J95",
+    "onScreen": false
+  },
+  "P54": {
+    "items": [
+      "mode.rhythm"
+    ],
+    "label": "Spacing & kerning",
+    "path": "Spacing & kerning",
+    "area": "P54",
+    "onScreen": true
+  },
+  "X20": {
+    "items": [
+      "mode.rhythm.text"
+    ],
+    "label": "Spacing text",
+    "path": "Spacing & kerning › Spacing text",
+    "area": "P54",
+    "onScreen": true
+  },
+  "F18": {
+    "items": [
+      "mode.rhythm.context"
+    ],
+    "label": "Text around “n”",
+    "path": "Spacing & kerning › Text around “n”",
+    "area": "P54",
+    "onScreen": true
+  },
+  "D60": {
+    "items": [
+      "mode.rhythm.size"
+    ],
+    "label": "Text size",
+    "path": "Spacing & kerning › Text size",
+    "area": "P54",
+    "onScreen": true
+  },
+  "L67": {
+    "items": [
+      "mode.rhythm.canvas"
+    ],
+    "label": "Spacing & kerning. Tab goes to the next target; the arrow keys adjust.",
+    "path": "Spacing & kerning › Spacing & kerning. Tab goes to the next target; the arrow keys adjust.",
+    "area": "P54",
+    "onScreen": false
+  },
+  "B99": {
+    "items": [
+      "mode.rhythm.band"
+    ],
+    "label": "Left sidebearing of “n”, 67 / Right sidebearing of “n”, 67",
+    "path": "Spacing & kerning › Left sidebearing of “n”, 67 / Right sidebearing of “n”, 67",
+    "area": "P54",
+    "onScreen": false
+  },
+  "Y16": {
+    "items": [
+      "mode.rhythm.kern"
+    ],
+    "label": "Kerning of “T” and “o”, −20",
+    "path": "Spacing & kerning › Kerning of “T” and “o”, −20",
+    "area": "P54",
+    "onScreen": false
+  },
+  "X29": {
+    "items": [
+      "mode.rhythm.controls"
+    ],
+    "label": "Control lines: HOHOH / nonon",
+    "path": "Spacing & kerning › Control lines: HOHOH / nonon",
+    "area": "P54",
+    "onScreen": true
+  },
+  "Z97": {
+    "items": [
+      "side.rhythm"
+    ],
+    "label": "(side panel, no name)",
+    "path": "Spacing & kerning › (side panel, no name)",
+    "area": "P54",
+    "onScreen": false
+  },
+  "Q41": {
+    "items": [
+      "group.ritmo.knob.spacing"
+    ],
+    "label": "Overall spacing",
+    "path": "Spacing & kerning › (side panel, no name) › Overall spacing",
+    "area": "P54",
+    "onScreen": true
+  },
+  "A24": {
+    "items": [
+      "group.kerning"
+    ],
+    "label": "Kerning",
+    "path": "Spacing & kerning › (side panel, no name) › Kerning",
+    "area": "P54",
+    "onScreen": true
+  },
+  "J52": {
+    "items": [
+      "group.kerning.auto"
+    ],
+    "label": "Automatic kerning: On / Off",
+    "path": "Spacing & kerning › (side panel, no name) › Kerning › Automatic kerning: On / Off",
+    "area": "P54",
+    "onScreen": true
+  },
+  "X84": {
+    "items": [
+      "group.kerning.strength"
+    ],
+    "label": "Strength of automatic kerning",
+    "path": "Spacing & kerning › (side panel, no name) › Kerning › Strength of automatic kerning",
+    "area": "P54",
+    "onScreen": true
+  },
+  "U95": {
+    "items": [
+      "group.kerning.clear"
+    ],
+    "label": "Remove 3 manual pairs",
+    "path": "Spacing & kerning › (side panel, no name) › Kerning › Remove 3 manual pairs",
+    "area": "P54",
+    "onScreen": true
+  },
+  "R17": {
+    "items": [
+      "new.rhythm.pairs"
+    ],
+    "label": "Kerning pairs",
+    "path": "Spacing & kerning › (side panel, no name) › Kerning pairs",
+    "area": "P54",
+    "onScreen": true
+  },
+  "J50": {
+    "items": [
+      "mode.variations"
+    ],
+    "label": "Explore",
+    "path": "Explore",
+    "area": "J50",
+    "onScreen": true
+  },
+  "H30": {
+    "items": [
+      "mode.variations.reroll"
+    ],
+    "label": "Another set at random",
+    "path": "Explore › Another set at random",
+    "area": "J50",
+    "onScreen": true
+  },
+  "E32": {
+    "items": [
+      "mode.variations.amount"
+    ],
+    "label": "Amount of change",
+    "path": "Explore › Amount of change",
+    "area": "J50",
+    "onScreen": true
+  },
+  "K10": {
+    "items": [
+      "mode.variations.groups"
+    ],
+    "label": "What may change: Proportions / Thickness & contrast / Shape / Optical corrections / Serifs & terminals / Ornament / Overall spacing",
+    "path": "Explore › What may change: Proportions / Thickness & contrast / Shape / Optical corrections / Serifs & terminals / Ornament / Overall spacing",
+    "area": "J50",
+    "onScreen": true
+  },
+  "W77": {
+    "items": [
+      "mode.variations.text"
+    ],
+    "label": "Sample text",
+    "path": "Explore › Sample text",
+    "area": "J50",
+    "onScreen": false
+  },
+  "R28": {
+    "items": [
+      "mode.variations.seed"
+    ],
+    "label": "Seed 11",
+    "path": "Explore › Seed 11",
+    "area": "J50",
+    "onScreen": true
+  },
+  "B76": {
+    "items": [
+      "mode.variations.criadero"
+    ],
+    "label": "Breeding",
+    "path": "Explore › Breeding",
+    "area": "J50",
+    "onScreen": true
+  },
+  "V23": {
+    "items": [
+      "panel.criadero"
+    ],
+    "label": "Breeding",
+    "path": "Explore › Breeding › Breeding",
+    "area": "J50",
+    "onScreen": true
+  },
+  "R80": {
+    "items": [
+      "panel.criadero.exit"
+    ],
+    "label": "Exit",
+    "path": "Explore › Breeding › Breeding › Exit",
+    "area": "J50",
+    "onScreen": true
+  },
+  "A75": {
+    "items": [
+      "panel.criadero.gens"
+    ],
+    "label": "G1",
+    "path": "Explore › Breeding › Breeding › G1",
+    "area": "J50",
+    "onScreen": true
+  },
+  "S49": {
+    "items": [
+      "panel.criadero.back"
+    ],
+    "label": "Previous generation",
+    "path": "Explore › Breeding › Breeding › Previous generation",
+    "area": "J50",
+    "onScreen": true
+  },
+  "G11": {
+    "items": [
+      "panel.criadero.level"
+    ],
+    "label": "Amount of change: Less / Medium / More",
+    "path": "Explore › Breeding › Breeding › Amount of change: Less / Medium / More",
+    "area": "J50",
+    "onScreen": true
+  },
+  "T25": {
+    "items": [
+      "panel.criadero.locks"
+    ],
+    "label": "What stays fixed: Proportions, Thickness & contrast, Shape, Optical corrections, Serifs & terminals, Ornament, Overall spacing, n, o",
+    "path": "Explore › Breeding › Breeding › What stays fixed: Proportions, Thickness & contrast, Shape, Optical corrections, Serifs & terminals, Ornament, Overall spacing, n, o",
+    "area": "J50",
+    "onScreen": true
+  },
+  "E31": {
+    "items": [
+      "panel.criadero.reroll"
+    ],
+    "label": "Another set at random",
+    "path": "Explore › Breeding › Breeding › Another set at random",
+    "area": "J50",
+    "onScreen": true
+  },
+  "G74": {
+    "items": [
+      "panel.criadero.text"
+    ],
+    "label": "Sample text",
+    "path": "Explore › Breeding › Breeding › Sample text",
+    "area": "J50",
+    "onScreen": false
+  },
+  "D23": {
+    "items": [
+      "panel.criadero.breed"
+    ],
+    "label": "New set from your picks",
+    "path": "Explore › Breeding › Breeding › New set from your picks",
+    "area": "J50",
+    "onScreen": true
+  },
+  "H99": {
+    "items": [
+      "panel.criadero.apply"
+    ],
+    "label": "Apply",
+    "path": "Explore › Breeding › Breeding › Apply",
+    "area": "J50",
+    "onScreen": true
+  },
+  "T56": {
+    "items": [
+      "panel.criadero.propose"
+    ],
+    "label": "Create a proposal",
+    "path": "Explore › Breeding › Breeding › Create a proposal",
+    "area": "J50",
+    "onScreen": true
+  },
+  "S15": {
+    "items": [
+      "panel.criadero.tile"
+    ],
+    "label": "Current / Variant 2",
+    "path": "Explore › Breeding › Breeding › Current / Variant 2",
+    "area": "J50",
+    "onScreen": true
+  },
+  "Q48": {
+    "items": [
+      "panel.criadero.zoom"
+    ],
+    "label": "Enlarge variant 2 beside its parent",
+    "path": "Explore › Breeding › Breeding › Enlarge variant 2 beside its parent",
+    "area": "J50",
+    "onScreen": true
+  },
+  "H19": {
+    "items": [
+      "dialog.criadero.compare"
+    ],
+    "label": "Variant 2 beside its parent",
+    "path": "Explore › Breeding › Breeding › Enlarge variant 2 beside its parent › Variant 2 beside its parent",
+    "area": "J50",
+    "onScreen": true
+  },
+  "F49": {
+    "items": [
+      "dialog.criadero.compare.view"
+    ],
+    "label": "Side by side / One in place of the other",
+    "path": "Explore › Breeding › Breeding › Enlarge variant 2 beside its parent › Variant 2 beside its parent › Side by side / One in place of the other",
+    "area": "J50",
+    "onScreen": true
+  },
+  "L51": {
+    "items": [
+      "dialog.criadero.compare.flip"
+    ],
+    "label": "Showing: Current",
+    "path": "Explore › Breeding › Breeding › Enlarge variant 2 beside its parent › Variant 2 beside its parent › Showing: Current",
+    "area": "J50",
+    "onScreen": true
+  },
+  "F57": {
+    "items": [
+      "dialog.criadero.compare.close"
+    ],
+    "label": "Close",
+    "path": "Explore › Breeding › Breeding › Enlarge variant 2 beside its parent › Variant 2 beside its parent › Close",
+    "area": "J50",
+    "onScreen": true
+  },
+  "Q92": {
+    "items": [
+      "mode.variations.apply"
+    ],
+    "label": "Apply",
+    "path": "Explore › Apply",
+    "area": "J50",
+    "onScreen": true
+  },
+  "K20": {
+    "items": [
+      "mode.variations.interp"
+    ],
+    "label": "Blend",
+    "path": "Explore › Blend",
+    "area": "J50",
+    "onScreen": true
+  },
+  "F60": {
+    "items": [
+      "mode.variations.cross"
+    ],
+    "label": "Cross",
+    "path": "Explore › Cross",
+    "area": "J50",
+    "onScreen": true
+  },
+  "N15": {
+    "items": [
+      "mode.variations.tile"
+    ],
+    "label": "Current design / (changes)",
+    "path": "Explore › Current design / (changes)",
+    "area": "J50",
+    "onScreen": true
+  },
+  "C12": {
+    "items": [
+      "mode.release"
+    ],
+    "label": "Export",
+    "path": "Export",
+    "area": "C12",
+    "onScreen": true
+  },
+  "R38": {
+    "items": [
+      "card.review"
+    ],
+    "label": "Design checks",
+    "path": "Export › Design checks",
+    "area": "C12",
+    "onScreen": true
+  },
+  "Y12": {
+    "items": [
+      "card.review.block"
+    ],
+    "label": "Blocks export",
+    "path": "Export › Design checks › Blocks export",
+    "area": "C12",
+    "onScreen": true
+  },
+  "M81": {
+    "items": [
+      "card.review.warn"
+    ],
+    "label": "Worth a look",
+    "path": "Export › Design checks › Worth a look",
+    "area": "C12",
+    "onScreen": true
+  },
+  "B74": {
+    "items": [
+      "card.review.quiet"
+    ],
+    "label": "Kept this way",
+    "path": "Export › Design checks › Kept this way",
+    "area": "C12",
+    "onScreen": true
+  },
+  "Y13": {
+    "items": [
+      "card.review.info"
+    ],
+    "label": "For your information",
+    "path": "Export › Design checks › For your information",
+    "area": "C12",
+    "onScreen": true
+  },
+  "H85": {
+    "items": [
+      "card.review.ok"
+    ],
+    "label": "OK",
+    "path": "Export › Design checks › OK",
+    "area": "C12",
+    "onScreen": true
+  },
+  "Z99": {
+    "items": [
+      "card.review.retry"
+    ],
+    "label": "Try again",
+    "path": "Export › Design checks › Try again",
+    "area": "C12",
+    "onScreen": true
+  },
+  "X30": {
+    "items": [
+      "card.review.want"
+    ],
+    "label": "Keep it this way",
+    "path": "Export › Design checks › Keep it this way",
+    "area": "C12",
+    "onScreen": true
+  },
+  "M18": {
+    "items": [
+      "card.review.watch"
+    ],
+    "label": "Notify me again",
+    "path": "Export › Design checks › Notify me again",
+    "area": "C12",
+    "onScreen": true
+  },
+  "C87": {
+    "items": [
+      "card.review.letter"
+    ],
+    "label": "Go to “n”",
+    "path": "Export › Design checks › Go to “n”",
+    "area": "C12",
+    "onScreen": true
+  },
+  "Y14": {
+    "items": [
+      "card.review.reference"
+    ],
+    "label": "Compared with: when you opened it / Compared with: 10:24",
+    "path": "Export › Design checks › Compared with: when you opened it / Compared with: 10:24",
+    "area": "C12",
+    "onScreen": true
+  },
+  "Z25": {
+    "items": [
+      "card.review.pin"
+    ],
+    "label": "Compare from now on",
+    "path": "Export › Design checks › Compare from now on",
+    "area": "C12",
+    "onScreen": true
+  },
+  "S96": {
+    "items": [
+      "card.review.unpin"
+    ],
+    "label": "Compare with when you opened it",
+    "path": "Export › Design checks › Compare with when you opened it",
+    "area": "C12",
+    "onScreen": true
+  },
+  "M65": {
+    "items": [
+      "new.review.field"
+    ],
+    "label": "Go to “License”",
+    "path": "Export › Design checks › Go to “License”",
+    "area": "C12",
+    "onScreen": true
+  },
+  "F91": {
+    "items": [
+      "card.qa"
+    ],
+    "label": "File checks",
+    "path": "Export › File checks",
+    "area": "C12",
+    "onScreen": true
+  },
+  "F44": {
+    "items": [
+      "card.qa.run"
+    ],
+    "label": "Check the files",
+    "path": "Export › File checks › Check the files",
+    "area": "C12",
+    "onScreen": true
+  },
+  "A58": {
+    "items": [
+      "card.qa.group"
+    ],
+    "label": "Font Bakery · Universal",
+    "path": "Export › File checks › Font Bakery · Universal",
+    "area": "C12",
+    "onScreen": true
+  },
+  "E23": {
+    "items": [
+      "card.qa.fix"
+    ],
+    "label": "Ask an agent to fix it",
+    "path": "Export › File checks › Ask an agent to fix it",
+    "area": "C12",
+    "onScreen": true
+  },
+  "S12": {
+    "items": [
+      "card.release"
+    ],
+    "label": "Font files",
+    "path": "Export › Font files",
+    "area": "C12",
+    "onScreen": true
+  },
+  "E43": {
+    "items": [
+      "card.release.build"
+    ],
+    "label": "Export fonts",
+    "path": "Export › Font files › Export fonts",
+    "area": "C12",
+    "onScreen": true
+  },
+  "D13": {
+    "items": [
+      "card.release.files"
+    ],
+    "label": "LabSans.woff2, 38 KB",
+    "path": "Export › Font files › LabSans.woff2, 38 KB",
+    "area": "C12",
+    "onScreen": false
+  },
+  "F96": {
+    "items": [
+      "card.release.css"
+    ],
+    "label": "Copy the CSS for a website",
+    "path": "Export › Font files › Copy the CSS for a website",
+    "area": "C12",
+    "onScreen": true
+  },
+  "M28": {
+    "items": [
+      "card.release.specimen"
+    ],
+    "label": "Open specimen",
+    "path": "Export › Font files › Open specimen",
+    "area": "C12",
+    "onScreen": true
+  },
+  "F58": {
+    "items": [
+      "card.pair"
+    ],
+    "label": "Upright and italic",
+    "path": "Export › Upright and italic",
+    "area": "C12",
+    "onScreen": true
+  },
+  "G53": {
+    "items": [
+      "card.pair.go"
+    ],
+    "label": "Create italic… / Pair with its upright… / Open italic / Open upright",
+    "path": "Export › Upright and italic › Create italic… / Pair with its upright… / Open italic / Open upright",
+    "area": "C12",
+    "onScreen": true
+  },
+  "F14": {
+    "items": [
+      "panel.dna"
+    ],
+    "label": "Parameters",
+    "path": "Parameters",
+    "area": "F14",
+    "onScreen": true
+  },
+  "H51": {
+    "items": [
+      "panel.dna.target"
+    ],
+    "label": "Master to edit: Light, Regular, Bold, All",
+    "path": "Parameters › Master to edit: Light, Regular, Bold, All",
+    "area": "F14",
+    "onScreen": false
+  },
+  "X36": {
+    "items": [
+      "group.any.modified"
+    ],
+    "label": "Changed since you opened it (it was 400)",
+    "path": "Parameters › Changed since you opened it (it was 400)",
+    "area": "F14",
+    "onScreen": false
+  },
+  "U71": {
+    "items": [
+      "group.any.value"
+    ],
+    "label": "(parameter), exact value",
+    "path": "Parameters › (parameter), exact value",
+    "area": "F14",
+    "onScreen": false
+  },
+  "P26": {
+    "items": [
+      "group.any.reset"
+    ],
+    "label": "(parameter): back to 400, as when you opened it",
+    "path": "Parameters › (parameter): back to 400, as when you opened it",
+    "area": "F14",
+    "onScreen": true
+  },
+  "E22": {
+    "items": [
+      "group.glyph.addparam"
+    ],
+    "label": "Adjust in “n” only",
+    "path": "Parameters › Adjust in “n” only",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D84": {
+    "items": [
+      "group.any.experimental"
+    ],
+    "label": "Experimental",
+    "path": "Parameters › Experimental",
+    "area": "F14",
+    "onScreen": true
+  },
+  "S51": {
+    "items": [
+      "group.proporciones"
+    ],
+    "label": "Proportions",
+    "path": "Parameters › Proportions",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V50": {
+    "items": [
+      "group.proporciones.knob.xHeight"
+    ],
+    "label": "x-height",
+    "path": "Parameters › Proportions › x-height",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D35": {
+    "items": [
+      "group.proporciones.knob.capHeight"
+    ],
+    "label": "Cap height",
+    "path": "Parameters › Proportions › Cap height",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N30": {
+    "items": [
+      "group.proporciones.knob.ascender"
+    ],
+    "label": "Ascender",
+    "path": "Parameters › Proportions › Ascender",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Q30": {
+    "items": [
+      "group.proporciones.knob.descender"
+    ],
+    "label": "Descender",
+    "path": "Parameters › Proportions › Descender",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B62": {
+    "items": [
+      "group.proporciones.knob.width"
+    ],
+    "label": "Width",
+    "path": "Parameters › Proportions › Width",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N17": {
+    "items": [
+      "group.color"
+    ],
+    "label": "Thickness & contrast",
+    "path": "Parameters › Thickness & contrast",
+    "area": "F14",
+    "onScreen": true
+  },
+  "H88": {
+    "items": [
+      "group.color.knob.weight"
+    ],
+    "label": "Stem thickness",
+    "path": "Parameters › Thickness & contrast › Stem thickness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Y34": {
+    "items": [
+      "group.color.knob.contrast"
+    ],
+    "label": "Contrast",
+    "path": "Parameters › Thickness & contrast › Contrast",
+    "area": "F14",
+    "onScreen": true
+  },
+  "K95": {
+    "items": [
+      "group.color.knob.stress"
+    ],
+    "label": "Stress angle",
+    "path": "Parameters › Thickness & contrast › Stress angle",
+    "area": "F14",
+    "onScreen": true
+  },
+  "W75": {
+    "items": [
+      "group.color.knob.swell"
+    ],
+    "label": "Swollen joins",
+    "path": "Parameters › Thickness & contrast › Swollen joins",
+    "area": "F14",
+    "onScreen": true
+  },
+  "U65": {
+    "items": [
+      "group.forma"
+    ],
+    "label": "Shape",
+    "path": "Parameters › Shape",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B56": {
+    "items": [
+      "group.forma.knob.squareness"
+    ],
+    "label": "Squareness",
+    "path": "Parameters › Shape › Squareness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "F37": {
+    "items": [
+      "group.forma.knob.aperture"
+    ],
+    "label": "Aperture",
+    "path": "Parameters › Shape › Aperture",
+    "area": "F14",
+    "onScreen": true
+  },
+  "M20": {
+    "items": [
+      "group.forma.knob.construction"
+    ],
+    "label": "Construction",
+    "path": "Parameters › Shape › Construction",
+    "area": "F14",
+    "onScreen": true
+  },
+  "W80": {
+    "items": [
+      "group.forma.knob.fracture"
+    ],
+    "label": "Broken curves",
+    "path": "Parameters › Shape › Broken curves",
+    "area": "F14",
+    "onScreen": true
+  },
+  "H36": {
+    "items": [
+      "group.forma.knob.grow"
+    ],
+    "label": "Growth",
+    "path": "Parameters › Shape › Growth",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N73": {
+    "items": [
+      "group.forma.knob.chaos"
+    ],
+    "label": "Irregularity",
+    "path": "Parameters › Shape › Irregularity",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R16": {
+    "items": [
+      "group.remates.knob.cutWidth"
+    ],
+    "label": "Cut width",
+    "path": "Parameters › Shape › Cut width",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R51": {
+    "items": [
+      "group.remates.knob.stencil"
+    ],
+    "label": "Stencil",
+    "path": "Parameters › Shape › Stencil",
+    "area": "F14",
+    "onScreen": true
+  },
+  "M21": {
+    "items": [
+      "group.ritmo.knob.slant"
+    ],
+    "label": "Slant",
+    "path": "Parameters › Shape › Slant",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V81": {
+    "items": [
+      "new.group.optical"
+    ],
+    "label": "Optical corrections",
+    "path": "Parameters › Optical corrections",
+    "area": "F14",
+    "onScreen": true
+  },
+  "K34": {
+    "items": [
+      "group.forma.knob.overshoot"
+    ],
+    "label": "Overshoot",
+    "path": "Parameters › Optical corrections › Overshoot",
+    "area": "F14",
+    "onScreen": true
+  },
+  "S37": {
+    "items": [
+      "group.forma.knob.joinThin"
+    ],
+    "label": "Join thickness",
+    "path": "Parameters › Optical corrections › Join thickness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "L54": {
+    "items": [
+      "group.forma.knob.roundComp"
+    ],
+    "label": "Curve compensation",
+    "path": "Parameters › Optical corrections › Curve compensation",
+    "area": "F14",
+    "onScreen": true
+  },
+  "X89": {
+    "items": [
+      "group.remates"
+    ],
+    "label": "Serifs & terminals",
+    "path": "Parameters › Serifs & terminals",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Z10": {
+    "items": [
+      "group.remates.knob.terminal"
+    ],
+    "label": "Terminal: Flat / Round",
+    "path": "Parameters › Serifs & terminals › Terminal: Flat / Round",
+    "area": "F14",
+    "onScreen": true
+  },
+  "M67": {
+    "items": [
+      "group.remates.knob.terminalCut"
+    ],
+    "label": "Terminal cut",
+    "path": "Parameters › Serifs & terminals › Terminal cut",
+    "area": "F14",
+    "onScreen": true
+  },
+  "J13": {
+    "items": [
+      "group.remates.knob.serif"
+    ],
+    "label": "Serifs: None / Slab / Bracketed",
+    "path": "Parameters › Serifs & terminals › Serifs: None / Slab / Bracketed",
+    "area": "F14",
+    "onScreen": true
+  },
+  "G96": {
+    "items": [
+      "group.remates.knob.serifLength"
+    ],
+    "label": "Serif length",
+    "path": "Parameters › Serifs & terminals › Serif length",
+    "area": "F14",
+    "onScreen": true
+  },
+  "A12": {
+    "items": [
+      "group.remates.knob.serifWeight"
+    ],
+    "label": "Serif thickness",
+    "path": "Parameters › Serifs & terminals › Serif thickness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V52": {
+    "items": [
+      "group.remates.knob.serifBracket"
+    ],
+    "label": "Serif bracket",
+    "path": "Parameters › Serifs & terminals › Serif bracket",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R48": {
+    "items": [
+      "group.remates.knob.serifTip"
+    ],
+    "label": "Serif tip thickness",
+    "path": "Parameters › Serifs & terminals › Serif tip thickness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Z81": {
+    "items": [
+      "group.remates.knob.ball"
+    ],
+    "label": "Terminal shape",
+    "path": "Parameters › Serifs & terminals › Terminal shape",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D83": {
+    "items": [
+      "new.group.ornament"
+    ],
+    "label": "Ornament",
+    "path": "Parameters › Ornament",
+    "area": "F14",
+    "onScreen": true
+  },
+  "C25": {
+    "items": [
+      "group.color.knob.taper"
+    ],
+    "label": "Whip length",
+    "path": "Parameters › Ornament › Whip length",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R63": {
+    "items": [
+      "group.color.knob.engrave"
+    ],
+    "label": "Engraved lines",
+    "path": "Parameters › Ornament › Engraved lines",
+    "area": "F14",
+    "onScreen": true
+  },
+  "L60": {
+    "items": [
+      "group.remates.knob.branch"
+    ],
+    "label": "Branch length",
+    "path": "Parameters › Ornament › Branch length",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B98": {
+    "items": [
+      "group.remates.knob.web"
+    ],
+    "label": "Web density",
+    "path": "Parameters › Ornament › Web density",
+    "area": "F14",
+    "onScreen": true
+  },
+  "T74": {
+    "items": [
+      "group.remates.knob.webs"
+    ],
+    "label": "Web style: By counter, Classic",
+    "path": "Parameters › Ornament › Web style: By counter, Classic",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Q61": {
+    "items": [
+      "group.remates.knob.drip"
+    ],
+    "label": "Drips",
+    "path": "Parameters › Ornament › Drips",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B35": {
+    "items": [
+      "group.remates.knob.hook"
+    ],
+    "label": "Hook curl",
+    "path": "Parameters › Ornament › Hook curl",
+    "area": "F14",
+    "onScreen": true
+  },
+  "K62": {
+    "items": [
+      "group.piel"
+    ],
+    "label": "Skin",
+    "path": "Parameters › Skin",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Q16": {
+    "items": [
+      "group.piel.card"
+    ],
+    "label": "No skin / Facets / Slices / Echo / Spikes / Bone",
+    "path": "Parameters › Skin › No skin / Facets / Slices / Echo / Spikes / Bone",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R47": {
+    "items": [
+      "group.piel.apply"
+    ],
+    "label": "Apply (skin) / Replace (other skin) with (skin)",
+    "path": "Parameters › Skin › Apply (skin) / Replace (other skin) with (skin)",
+    "area": "F14",
+    "onScreen": true
+  },
+  "J17": {
+    "items": [
+      "group.piel.reroll"
+    ],
+    "label": "Shuffle the skin",
+    "path": "Parameters › Skin › Shuffle the skin",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D92": {
+    "items": [
+      "group.piel.off"
+    ],
+    "label": "Remove skin",
+    "path": "Parameters › Skin › Remove skin",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N51": {
+    "items": [
+      "group.piel.espinas.densidad"
+    ],
+    "label": "Spike density",
+    "path": "Parameters › Skin › Spike density",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Y20": {
+    "items": [
+      "group.piel.espinas.largo"
+    ],
+    "label": "Spike length",
+    "path": "Parameters › Skin › Spike length",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Y80": {
+    "items": [
+      "group.piel.espinas.gancho"
+    ],
+    "label": "Spike curl",
+    "path": "Parameters › Skin › Spike curl",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B28": {
+    "items": [
+      "group.piel.espinas.garras"
+    ],
+    "label": "Sharpened ends",
+    "path": "Parameters › Skin › Sharpened ends",
+    "area": "F14",
+    "onScreen": true
+  },
+  "B85": {
+    "items": [
+      "group.piel.espinas.azar"
+    ],
+    "label": "Irregularity",
+    "path": "Parameters › Skin › Irregularity",
+    "area": "F14",
+    "onScreen": true
+  },
+  "P43": {
+    "items": [
+      "group.piel.cortes.cortes"
+    ],
+    "label": "Number of slices",
+    "path": "Parameters › Skin › Number of slices",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D86": {
+    "items": [
+      "group.piel.cortes.angulo"
+    ],
+    "label": "Slice angle",
+    "path": "Parameters › Skin › Slice angle",
+    "area": "F14",
+    "onScreen": true
+  },
+  "F97": {
+    "items": [
+      "group.piel.cortes.hueco"
+    ],
+    "label": "Gap",
+    "path": "Parameters › Skin › Gap",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Q19": {
+    "items": [
+      "group.piel.cortes.desliz"
+    ],
+    "label": "Offset",
+    "path": "Parameters › Skin › Offset",
+    "area": "F14",
+    "onScreen": true
+  },
+  "K39": {
+    "items": [
+      "group.piel.cortes.azar"
+    ],
+    "label": "Irregularity",
+    "path": "Parameters › Skin › Irregularity",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R82": {
+    "items": [
+      "group.piel.facetas.filo"
+    ],
+    "label": "Facet shape",
+    "path": "Parameters › Skin › Facet shape",
+    "area": "F14",
+    "onScreen": true
+  },
+  "C27": {
+    "items": [
+      "group.piel.facetas.bisel"
+    ],
+    "label": "Bevel",
+    "path": "Parameters › Skin › Bevel",
+    "area": "F14",
+    "onScreen": true
+  },
+  "G81": {
+    "items": [
+      "group.piel.facetas.pulso"
+    ],
+    "label": "Hand-cut",
+    "path": "Parameters › Skin › Hand-cut",
+    "area": "F14",
+    "onScreen": true
+  },
+  "F21": {
+    "items": [
+      "group.piel.eco.anillos"
+    ],
+    "label": "Rings",
+    "path": "Parameters › Skin › Rings",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N66": {
+    "items": [
+      "group.piel.eco.aire"
+    ],
+    "label": "Ring spacing",
+    "path": "Parameters › Skin › Ring spacing",
+    "area": "F14",
+    "onScreen": true
+  },
+  "W86": {
+    "items": [
+      "group.piel.eco.grosor"
+    ],
+    "label": "Ring thickness",
+    "path": "Parameters › Skin › Ring thickness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V98": {
+    "items": [
+      "group.piel.eco.caida"
+    ],
+    "label": "Ring evenness",
+    "path": "Parameters › Skin › Ring evenness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D73": {
+    "items": [
+      "group.piel.eco.surco"
+    ],
+    "label": "Inline",
+    "path": "Parameters › Skin › Inline",
+    "area": "F14",
+    "onScreen": true
+  },
+  "A63": {
+    "items": [
+      "group.piel.hueso.calado"
+    ],
+    "label": "Hollowness",
+    "path": "Parameters › Skin › Hollowness",
+    "area": "F14",
+    "onScreen": true
+  },
+  "Z20": {
+    "items": [
+      "group.piel.hueso.cuernos"
+    ],
+    "label": "Horns",
+    "path": "Parameters › Skin › Horns",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V41": {
+    "items": [
+      "group.piel.hueso.agujas"
+    ],
+    "label": "Needles",
+    "path": "Parameters › Skin › Needles",
+    "area": "F14",
+    "onScreen": true
+  },
+  "R21": {
+    "items": [
+      "group.piel.hueso.gancho"
+    ],
+    "label": "Horn curve",
+    "path": "Parameters › Skin › Horn curve",
+    "area": "F14",
+    "onScreen": true
+  },
+  "N28": {
+    "items": [
+      "group.piel.hueso.barbas"
+    ],
+    "label": "Barbs",
+    "path": "Parameters › Skin › Barbs",
+    "area": "F14",
+    "onScreen": true
+  },
+  "W28": {
+    "items": [
+      "group.piel.hueso.azar"
+    ],
+    "label": "Irregularity",
+    "path": "Parameters › Skin › Irregularity",
+    "area": "F14",
+    "onScreen": true
+  },
+  "C21": {
+    "items": [
+      "group.glyph"
+    ],
+    "label": "Glyph n",
+    "path": "Parameters › Glyph n",
+    "area": "F14",
+    "onScreen": true
+  },
+  "K84": {
+    "items": [
+      "group.glyph.coords"
+    ],
+    "label": "X / Y",
+    "path": "Parameters › Glyph n › X / Y",
+    "area": "F14",
+    "onScreen": true
+  },
+  "A42": {
+    "items": [
+      "group.glyph.advance"
+    ],
+    "label": "Advance width",
+    "path": "Parameters › Glyph n › Advance width",
+    "area": "F14",
+    "onScreen": true
+  },
+  "P80": {
+    "items": [
+      "group.glyph.left"
+    ],
+    "label": "Left",
+    "path": "Parameters › Glyph n › Left",
+    "area": "F14",
+    "onScreen": true
+  },
+  "J53": {
+    "items": [
+      "group.glyph.right"
+    ],
+    "label": "Right",
+    "path": "Parameters › Glyph n › Right",
+    "area": "F14",
+    "onScreen": true
+  },
+  "V10": {
+    "items": [
+      "group.glyph.notes"
+    ],
+    "label": "Drawing notices",
+    "path": "Parameters › Glyph n › Drawing notices",
+    "area": "F14",
+    "onScreen": true
+  },
+  "F75": {
+    "items": [
+      "group.glyph.lsb"
+    ],
+    "label": "Left sidebearing, adjustment",
+    "path": "Parameters › Glyph n › Left sidebearing, adjustment",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D40": {
+    "items": [
+      "group.glyph.rsb"
+    ],
+    "label": "Right sidebearing, adjustment",
+    "path": "Parameters › Glyph n › Right sidebearing, adjustment",
+    "area": "F14",
+    "onScreen": true
+  },
+  "D80": {
+    "items": [
+      "group.glyph.delta"
+    ],
+    "label": "Adjustment of (parameter)",
+    "path": "Parameters › Glyph n › Adjustment of (parameter)",
+    "area": "F14",
+    "onScreen": true
+  },
+  "W84": {
+    "items": [
+      "group.glyph.nodes"
+    ],
+    "label": "Reset 3 moved points",
+    "path": "Parameters › Glyph n › Reset 3 moved points",
+    "area": "F14",
+    "onScreen": true
+  },
+  "L70": {
+    "items": [
+      "group.glyph.note"
+    ],
+    "label": "Note on “n” (agents read it too)",
+    "path": "Parameters › Glyph n › Note on “n” (agents read it too)",
+    "area": "F14",
+    "onScreen": true
+  },
+  "S18": {
+    "items": [
+      "group.glyph.clear"
+    ],
+    "label": "Remove all adjustments of “n” / Remove the parameter adjustments of “n”",
+    "path": "Parameters › Glyph n › Remove all adjustments of “n” / Remove the parameter adjustments of “n”",
+    "area": "F14",
+    "onScreen": true
+  },
+  "X72": {
+    "items": [
+      "panel.agents"
+    ],
+    "label": "Agents",
+    "path": "Agents",
+    "area": "X72",
+    "onScreen": true
+  },
+  "T17": {
+    "items": [
+      "panel.agents.state"
+    ],
+    "label": "Working… / Not connected / Read-only / Not set up / Ready",
+    "path": "Agents › Working… / Not connected / Read-only / Not set up / Ready",
+    "area": "X72",
+    "onScreen": true
+  },
+  "K15": {
+    "items": [
+      "panel.agents.close"
+    ],
+    "label": "Close",
+    "path": "Agents › Close",
+    "area": "X72",
+    "onScreen": true
+  },
+  "U75": {
+    "items": [
+      "panel.agents.goal"
+    ],
+    "label": "Goal, for example “easier to read at 12 px without losing character”",
+    "path": "Agents › Goal, for example “easier to read at 12 px without losing character”",
+    "area": "X72",
+    "onScreen": true
+  },
+  "N94": {
+    "items": [
+      "panel.agents.role"
+    ],
+    "label": "Art direction / Exploration / Drawing / Spacing & kerning / Engineering / Checks",
+    "path": "Agents › Art direction / Exploration / Drawing / Spacing & kerning / Engineering / Checks",
+    "area": "X72",
+    "onScreen": true
+  },
+  "W68": {
+    "items": [
+      "panel.agents.mode"
+    ],
+    "label": "Propose / Apply without asking",
+    "path": "Agents › Propose / Apply without asking",
+    "area": "X72",
+    "onScreen": true
+  },
+  "V93": {
+    "items": [
+      "panel.agents.run"
+    ],
+    "label": "Start",
+    "path": "Agents › Start",
+    "area": "X72",
+    "onScreen": true
+  },
+  "P79": {
+    "items": [
+      "panel.agents.stop"
+    ],
+    "label": "Stop",
+    "path": "Agents › Stop",
+    "area": "X72",
+    "onScreen": true
+  },
+  "H81": {
+    "items": [
+      "panel.agents.setup"
+    ],
+    "label": "The built-in agent is not set up",
+    "path": "Agents › The built-in agent is not set up",
+    "area": "X72",
+    "onScreen": true
+  },
+  "N43": {
+    "items": [
+      "panel.agents.setup.copy"
+    ],
+    "label": "Copy command",
+    "path": "Agents › The built-in agent is not set up › Copy command",
+    "area": "X72",
+    "onScreen": true
+  },
+  "H72": {
+    "items": [
+      "panel.agents.clear"
+    ],
+    "label": "Clear activity",
+    "path": "Agents › Clear activity",
+    "area": "X72",
+    "onScreen": true
+  },
+  "B48": {
+    "items": [
+      "new.panel.proposals",
+      "group.lt.propuestas"
+    ],
+    "label": "Proposals",
+    "path": "Proposals",
+    "area": "B48",
+    "onScreen": true
+  },
+  "E37": {
+    "items": [
+      "panel.agents.empty"
+    ],
+    "label": "No proposals waiting",
+    "path": "Proposals › No proposals waiting",
+    "area": "B48",
+    "onScreen": true
+  },
+  "X85": {
+    "items": [
+      "panel.agents.card"
+    ],
+    "label": "Proposal: (title)",
+    "path": "Proposals › Proposal: (title)",
+    "area": "B48",
+    "onScreen": false
+  },
+  "B21": {
+    "items": [
+      "panel.agents.card.view",
+      "group.lt.propuestas.view"
+    ],
+    "label": "See on canvas / Close preview",
+    "path": "Proposals › Proposal: (title) › See on canvas / Close preview",
+    "area": "B48",
+    "onScreen": true
+  },
+  "Y57": {
+    "items": [
+      "panel.agents.card.reject",
+      "group.lt.propuestas.reject"
+    ],
+    "label": "Reject",
+    "path": "Proposals › Proposal: (title) › Reject",
+    "area": "B48",
+    "onScreen": true
+  },
+  "B46": {
+    "items": [
+      "panel.agents.card.accept",
+      "group.lt.propuestas.accept"
+    ],
+    "label": "Accept",
+    "path": "Proposals › Proposal: (title) › Accept",
+    "area": "B48",
+    "onScreen": true
+  },
+  "F34": {
+    "items": [
+      "panel.agents.card.letter"
+    ],
+    "label": "See “n” on canvas: Before / After / Not drawn / Does not exist yet",
+    "path": "Proposals › Proposal: (title) › See “n” on canvas: Before / After / Not drawn / Does not exist yet",
+    "area": "B48",
+    "onScreen": true
+  },
+  "B14": {
+    "items": [
+      "panel.agents.card.effects"
+    ],
+    "label": "Worse / Better",
+    "path": "Proposals › Proposal: (title) › Worse / Better",
+    "area": "B48",
+    "onScreen": true
+  },
+  "K64": {
+    "items": [
+      "panel.agents.done"
+    ],
+    "label": "Show 3 resolved proposals / Hide 3 resolved proposals",
+    "path": "Proposals › Show 3 resolved proposals / Hide 3 resolved proposals",
+    "area": "B48",
+    "onScreen": true
+  },
+  "J86": {
+    "items": [
+      "flag.proposal"
+    ],
+    "label": "Preview of the proposal: (title)",
+    "path": "Preview of the proposal: (title)",
+    "area": "J86",
+    "onScreen": true
+  },
+  "F73": {
+    "items": [
+      "flag.proposal.exit"
+    ],
+    "label": "Close preview",
+    "path": "Preview of the proposal: (title) › Close preview",
+    "area": "J86",
+    "onScreen": true
+  },
+  "G55": {
+    "items": [
+      "flag.proposal.accept"
+    ],
+    "label": "Accept",
+    "path": "Preview of the proposal: (title) › Accept",
+    "area": "J86",
+    "onScreen": true
+  },
+  "S81": {
+    "items": [
+      "statusbar"
+    ],
+    "label": "(bar at the foot, no name)",
+    "path": "(bar at the foot, no name)",
+    "area": "S81",
+    "onScreen": false
+  },
+  "P78": {
+    "items": [
+      "statusbar.saved"
+    ],
+    "label": "Saved / Saving… / Not saved",
+    "path": "(bar at the foot, no name) › Saved / Saving… / Not saved",
+    "area": "S81",
+    "onScreen": true
+  },
+  "B83": {
+    "items": [
+      "statusbar.save"
+    ],
+    "label": "Save",
+    "path": "(bar at the foot, no name) › Save",
+    "area": "S81",
+    "onScreen": true
+  },
+  "Z92": {
+    "items": [
+      "statusbar.server"
+    ],
+    "label": "Connected / Connected, no live updates / Not connected / Connecting…",
+    "path": "(bar at the foot, no name) › Connected / Connected, no live updates / Not connected / Connecting…",
+    "area": "S81",
+    "onScreen": true
+  },
+  "P90": {
+    "items": [
+      "new.statusbar.shortcuts"
+    ],
+    "label": "Keyboard shortcuts",
+    "path": "(bar at the foot, no name) › Keyboard shortcuts",
+    "area": "S81",
+    "onScreen": true
+  },
+  "A98": {
+    "items": [
+      "dialog.help"
+    ],
+    "label": "Keyboard shortcuts",
+    "path": "(bar at the foot, no name) › Keyboard shortcuts › Keyboard shortcuts",
+    "area": "S81",
+    "onScreen": true
+  },
+  "U31": {
+    "items": [
+      "mode.lettering"
+    ],
+    "label": "Lettering",
+    "path": "Lettering",
+    "area": "U31",
+    "onScreen": true
+  },
+  "U96": {
+    "items": [
+      "panel.lt.empty"
+    ],
+    "label": "New piece / New piece with “Lab Sans”",
+    "path": "Lettering › New piece / New piece with “Lab Sans”",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J49": {
+    "items": [
+      "panel.lt.empty.name"
+    ],
+    "label": "Piece name",
+    "path": "Lettering › New piece / New piece with “Lab Sans” › Piece name",
+    "area": "U31",
+    "onScreen": false
+  },
+  "N61": {
+    "items": [
+      "panel.lt.empty.text"
+    ],
+    "label": "Text of the piece",
+    "path": "Lettering › New piece / New piece with “Lab Sans” › Text of the piece",
+    "area": "U31",
+    "onScreen": false
+  },
+  "P10": {
+    "items": [
+      "panel.lt.empty.create"
+    ],
+    "label": "Create",
+    "path": "Lettering › New piece / New piece with “Lab Sans” › Create",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Z41": {
+    "items": [
+      "panel.lt.empty.cancel"
+    ],
+    "label": "Cancel",
+    "path": "Lettering › New piece / New piece with “Lab Sans” › Cancel",
+    "area": "U31",
+    "onScreen": true
+  },
+  "P60": {
+    "items": [
+      "panel.lt.bar"
+    ],
+    "label": "(bar over the canvas, no name)",
+    "path": "Lettering › (bar over the canvas, no name)",
+    "area": "U31",
+    "onScreen": false
+  },
+  "Q57": {
+    "items": [
+      "panel.lt.bar.piece"
+    ],
+    "label": "nube",
+    "path": "Lettering › (bar over the canvas, no name) › nube",
+    "area": "U31",
+    "onScreen": false
+  },
+  "H32": {
+    "items": [
+      "new.piece.new"
+    ],
+    "label": "New piece",
+    "path": "Lettering › (bar over the canvas, no name) › New piece",
+    "area": "U31",
+    "onScreen": true
+  },
+  "V68": {
+    "items": [
+      "panel.lt.bar.text"
+    ],
+    "label": "Text of the piece",
+    "path": "Lettering › (bar over the canvas, no name) › Text of the piece",
+    "area": "U31",
+    "onScreen": false
+  },
+  "U21": {
+    "items": [
+      "panel.lt.bar.source"
+    ],
+    "label": "Letters: From a typeface / Organic / Liquid",
+    "path": "Lettering › (bar over the canvas, no name) › Letters: From a typeface / Organic / Liquid",
+    "area": "U31",
+    "onScreen": true
+  },
+  "G16": {
+    "items": [
+      "panel.lt.bar.opentype"
+    ],
+    "label": "Open the typeface",
+    "path": "Lettering › (bar over the canvas, no name) › Open the typeface",
+    "area": "U31",
+    "onScreen": true
+  },
+  "N18": {
+    "items": [
+      "panel.lt.bar.seed"
+    ],
+    "label": "Shuffle the piece (seed 11)",
+    "path": "Lettering › (bar over the canvas, no name) › Shuffle the piece (seed 11)",
+    "area": "U31",
+    "onScreen": false
+  },
+  "H77": {
+    "items": [
+      "panel.lt.bar.criadero"
+    ],
+    "label": "Breeding",
+    "path": "Lettering › (bar over the canvas, no name) › Breeding",
+    "area": "U31",
+    "onScreen": true
+  },
+  "M37": {
+    "items": [
+      "new.piece.breed"
+    ],
+    "label": "Breed variants (seed 11)",
+    "path": "Lettering › (bar over the canvas, no name) › Breed variants (seed 11)",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Y77": {
+    "items": [
+      "panel.lt.bar.convert"
+    ],
+    "label": "Convert to typeface…",
+    "path": "Lettering › (bar over the canvas, no name) › Convert to typeface…",
+    "area": "U31",
+    "onScreen": true
+  },
+  "H63": {
+    "items": [
+      "dialog.fitness"
+    ],
+    "label": "Can it be a typeface?",
+    "path": "Lettering › (bar over the canvas, no name) › Convert to typeface… › Can it be a typeface?",
+    "area": "U31",
+    "onScreen": true
+  },
+  "C16": {
+    "items": [
+      "dialog.fitness.name"
+    ],
+    "label": "Family name",
+    "path": "Lettering › (bar over the canvas, no name) › Convert to typeface… › Can it be a typeface? › Family name",
+    "area": "U31",
+    "onScreen": true
+  },
+  "S63": {
+    "items": [
+      "dialog.fitness.go"
+    ],
+    "label": "Convert to typeface",
+    "path": "Lettering › (bar over the canvas, no name) › Convert to typeface… › Can it be a typeface? › Convert to typeface",
+    "area": "U31",
+    "onScreen": true
+  },
+  "X98": {
+    "items": [
+      "dialog.fitness.close"
+    ],
+    "label": "Close",
+    "path": "Lettering › (bar over the canvas, no name) › Convert to typeface… › Can it be a typeface? › Close",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W41": {
+    "items": [
+      "panel.lt.bar.heavy"
+    ],
+    "label": "Final image ready / Drawing the final image… / Couldn't draw the final image",
+    "path": "Lettering › (bar over the canvas, no name) › Final image ready / Drawing the final image… / Couldn't draw the final image",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Z96": {
+    "items": [
+      "panel.lt.bar.export"
+    ],
+    "label": "Export SVG / Export PNG / Export PDF",
+    "path": "Lettering › (bar over the canvas, no name) › Export SVG / Export PNG / Export PDF",
+    "area": "U31",
+    "onScreen": true
+  },
+  "S85": {
+    "items": [
+      "panel.lt.conflict"
+    ],
+    "label": "“nube” changed in another place",
+    "path": "Lettering › “nube” changed in another place",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J27": {
+    "items": [
+      "panel.lt.conflict.theirs"
+    ],
+    "label": "Use theirs",
+    "path": "Lettering › “nube” changed in another place › Use theirs",
+    "area": "U31",
+    "onScreen": true
+  },
+  "R42": {
+    "items": [
+      "panel.lt.conflict.mine"
+    ],
+    "label": "Keep mine",
+    "path": "Lettering › “nube” changed in another place › Keep mine",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F54": {
+    "items": [
+      "panel.lt.nobrood"
+    ],
+    "label": "Back to the canvas",
+    "path": "Lettering › Back to the canvas",
+    "area": "U31",
+    "onScreen": true
+  },
+  "T36": {
+    "items": [
+      "panel.lt.missing"
+    ],
+    "label": "Not drawn yet: ñ. They are not in the piece or in its exports.",
+    "path": "Lettering › Not drawn yet: ñ. They are not in the piece or in its exports.",
+    "area": "U31",
+    "onScreen": true
+  },
+  "T41": {
+    "items": [
+      "flag.ltproposal"
+    ],
+    "label": "Preview of the proposal by (author): (title)",
+    "path": "Lettering › Preview of the proposal by (author): (title)",
+    "area": "U31",
+    "onScreen": true
+  },
+  "S14": {
+    "items": [
+      "flag.ltproposal.exit"
+    ],
+    "label": "Close preview",
+    "path": "Lettering › Preview of the proposal by (author): (title) › Close preview",
+    "area": "U31",
+    "onScreen": true
+  },
+  "B23": {
+    "items": [
+      "flag.ltproposal.reject"
+    ],
+    "label": "Reject",
+    "path": "Lettering › Preview of the proposal by (author): (title) › Reject",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F42": {
+    "items": [
+      "flag.ltproposal.accept"
+    ],
+    "label": "Accept",
+    "path": "Lettering › Preview of the proposal by (author): (title) › Accept",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W76": {
+    "items": [
+      "panel.lt.rail"
+    ],
+    "label": "Letters of the piece",
+    "path": "Lettering › Letters of the piece",
+    "area": "U31",
+    "onScreen": false
+  },
+  "H52": {
+    "items": [
+      "panel.lt.rail.letter"
+    ],
+    "label": "n",
+    "path": "Lettering › Letters of the piece › n",
+    "area": "U31",
+    "onScreen": false
+  },
+  "S83": {
+    "items": [
+      "panel.lt.rail.form"
+    ],
+    "label": "Forms of “n”: Skeleton 1 / Sprout 1 / Form 1 / Base",
+    "path": "Lettering › Letters of the piece › Forms of “n”: Skeleton 1 / Sprout 1 / Form 1 / Base",
+    "area": "U31",
+    "onScreen": true
+  },
+  "G28": {
+    "items": [
+      "panel.lt.rail.orders"
+    ],
+    "label": "Letters to draw",
+    "path": "Lettering › Letters of the piece › Letters to draw",
+    "area": "U31",
+    "onScreen": true
+  },
+  "C55": {
+    "items": [
+      "panel.lt.stage"
+    ],
+    "label": "Piece “nube”",
+    "path": "Lettering › Piece “nube”",
+    "area": "U31",
+    "onScreen": false
+  },
+  "N39": {
+    "items": [
+      "panel.lt.stage.letter"
+    ],
+    "label": "n, letter 1",
+    "path": "Lettering › Piece “nube” › n, letter 1",
+    "area": "U31",
+    "onScreen": false
+  },
+  "Q83": {
+    "items": [
+      "panel.lt"
+    ],
+    "label": "Piece",
+    "path": "Lettering › Piece",
+    "area": "U31",
+    "onScreen": true
+  },
+  "R70": {
+    "items": [
+      "panel.lt.state"
+    ],
+    "label": "nube · Saved / nube · Saving… / nube · Not saved",
+    "path": "Lettering › Piece › nube · Saved / nube · Saving… / nube · Not saved",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J76": {
+    "items": [
+      "group.lt.letter"
+    ],
+    "label": "Letter 1 · “n”",
+    "path": "Lettering › Piece › Letter 1 · “n”",
+    "area": "U31",
+    "onScreen": true
+  },
+  "E26": {
+    "items": [
+      "group.lt.letter.seed"
+    ],
+    "label": "Shuffle this letter",
+    "path": "Lettering › Piece › Letter 1 · “n” › Shuffle this letter",
+    "area": "U31",
+    "onScreen": true
+  },
+  "N80": {
+    "items": [
+      "group.lt.letter.reset"
+    ],
+    "label": "Remove all adjustments of this letter",
+    "path": "Lettering › Piece › Letter 1 · “n” › Remove all adjustments of this letter",
+    "area": "U31",
+    "onScreen": false
+  },
+  "P70": {
+    "items": [
+      "group.lt.letter.scale"
+    ],
+    "label": "Scale",
+    "path": "Lettering › Piece › Letter 1 · “n” › Scale",
+    "area": "U31",
+    "onScreen": true
+  },
+  "B59": {
+    "items": [
+      "group.lt.letter.rotate"
+    ],
+    "label": "Rotation",
+    "path": "Lettering › Piece › Letter 1 · “n” › Rotation",
+    "area": "U31",
+    "onScreen": true
+  },
+  "L59": {
+    "items": [
+      "group.lt.letter.dx"
+    ],
+    "label": "Move X",
+    "path": "Lettering › Piece › Letter 1 · “n” › Move X",
+    "area": "U31",
+    "onScreen": true
+  },
+  "P41": {
+    "items": [
+      "group.lt.letter.dy"
+    ],
+    "label": "Move Y",
+    "path": "Lettering › Piece › Letter 1 · “n” › Move Y",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q93": {
+    "items": [
+      "group.lt.letter.grow"
+    ],
+    "label": "Growth of this letter",
+    "path": "Lettering › Piece › Letter 1 · “n” › Growth of this letter",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Y91": {
+    "items": [
+      "group.lt.letter.web"
+    ],
+    "label": "Webs of this letter",
+    "path": "Lettering › Piece › Letter 1 · “n” › Webs of this letter",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W31": {
+    "items": [
+      "group.lt.trazado"
+    ],
+    "label": "Layout",
+    "path": "Lettering › Piece › Layout",
+    "area": "U31",
+    "onScreen": true
+  },
+  "S68": {
+    "items": [
+      "group.lt.trazado.path"
+    ],
+    "label": "Baseline: Straight / Arc / Diagonal",
+    "path": "Lettering › Piece › Layout › Baseline: Straight / Arc / Diagonal",
+    "area": "U31",
+    "onScreen": true
+  },
+  "P75": {
+    "items": [
+      "group.lt.trazado.bend"
+    ],
+    "label": "Curvature",
+    "path": "Lettering › Piece › Layout › Curvature",
+    "area": "U31",
+    "onScreen": true
+  },
+  "C26": {
+    "items": [
+      "group.lt.trazado.angle"
+    ],
+    "label": "Angle",
+    "path": "Lettering › Piece › Layout › Angle",
+    "area": "U31",
+    "onScreen": true
+  },
+  "K53": {
+    "items": [
+      "group.lt.trazado.tracking"
+    ],
+    "label": "Tracking",
+    "path": "Lettering › Piece › Layout › Tracking",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Z26": {
+    "items": [
+      "group.lt.trazado.lead"
+    ],
+    "label": "First letter size",
+    "path": "Lettering › Piece › Layout › First letter size",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F69": {
+    "items": [
+      "group.lt.trazado.case"
+    ],
+    "label": "Letter case: As typed / abc / ABC",
+    "path": "Lettering › Piece › Layout › Letter case: As typed / abc / ABC",
+    "area": "U31",
+    "onScreen": true
+  },
+  "T95": {
+    "items": [
+      "group.lt.trazado.mirror"
+    ],
+    "label": "Mirror: Off / On",
+    "path": "Lettering › Piece › Layout › Mirror: Off / On",
+    "area": "U31",
+    "onScreen": true
+  },
+  "G13": {
+    "items": [
+      "group.lt.estilo"
+    ],
+    "label": "Organic letters",
+    "path": "Lettering › Piece › Organic letters",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W59": {
+    "items": [
+      "group.lt.estilo.grow"
+    ],
+    "label": "Growth of the piece",
+    "path": "Lettering › Piece › Organic letters › Growth of the piece",
+    "area": "U31",
+    "onScreen": true
+  },
+  "S80": {
+    "items": [
+      "group.lt.estilo.interlock"
+    ],
+    "label": "Type of link",
+    "path": "Lettering › Piece › Organic letters › Type of link",
+    "area": "U31",
+    "onScreen": true
+  },
+  "N60": {
+    "items": [
+      "group.lt.estilo.symmetry"
+    ],
+    "label": "Paired branches",
+    "path": "Lettering › Piece › Organic letters › Paired branches",
+    "area": "U31",
+    "onScreen": true
+  },
+  "T45": {
+    "items": [
+      "group.lt.estilo.chaos"
+    ],
+    "label": "Irregularity",
+    "path": "Lettering › Piece › Organic letters › Irregularity",
+    "area": "U31",
+    "onScreen": true
+  },
+  "R95": {
+    "items": [
+      "group.lt.estilo.weight"
+    ],
+    "label": "Stroke thickness",
+    "path": "Lettering › Piece › Organic letters › Stroke thickness",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Z83": {
+    "items": [
+      "group.lt.estilo.whip"
+    ],
+    "label": "Whip length",
+    "path": "Lettering › Piece › Organic letters › Whip length",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Y67": {
+    "items": [
+      "group.lt.estilo.swell"
+    ],
+    "label": "Swollen joins",
+    "path": "Lettering › Piece › Organic letters › Swollen joins",
+    "area": "U31",
+    "onScreen": true
+  },
+  "T98": {
+    "items": [
+      "group.lt.estilo.web"
+    ],
+    "label": "Web density",
+    "path": "Lettering › Piece › Organic letters › Web density",
+    "area": "U31",
+    "onScreen": true
+  },
+  "M70": {
+    "items": [
+      "group.lt.estilo.drip"
+    ],
+    "label": "Drips",
+    "path": "Lettering › Piece › Organic letters › Drips",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J37": {
+    "items": [
+      "group.lt.estilo.hook"
+    ],
+    "label": "Hook curl",
+    "path": "Lettering › Piece › Organic letters › Hook curl",
+    "area": "U31",
+    "onScreen": true
+  },
+  "E64": {
+    "items": [
+      "group.lt.estilo.sigils"
+    ],
+    "label": "Sigils",
+    "path": "Lettering › Piece › Organic letters › Sigils",
+    "area": "U31",
+    "onScreen": true
+  },
+  "P94": {
+    "items": [
+      "group.lt.estilo.silk"
+    ],
+    "label": "Web variety",
+    "path": "Lettering › Piece › Organic letters › Web variety",
+    "area": "U31",
+    "onScreen": true
+  },
+  "N50": {
+    "items": [
+      "group.lt.estilo.field"
+    ],
+    "label": "Clear counters",
+    "path": "Lettering › Piece › Organic letters › Clear counters",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W54": {
+    "items": [
+      "group.lt.estilo.reach"
+    ],
+    "label": "Reach",
+    "path": "Lettering › Piece › Organic letters › Reach",
+    "area": "U31",
+    "onScreen": true
+  },
+  "H83": {
+    "items": [
+      "group.lt.estilo.noise"
+    ],
+    "label": "Natural tremor",
+    "path": "Lettering › Piece › Organic letters › Natural tremor",
+    "area": "U31",
+    "onScreen": true
+  },
+  "L40": {
+    "items": [
+      "group.lt.liquida"
+    ],
+    "label": "Liquid letters",
+    "path": "Lettering › Piece › Liquid letters",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F51": {
+    "items": [
+      "group.lt.liquida.presets"
+    ],
+    "label": "Presets: Balanced / Thread / Mercury / Sway / Spikes / Melted",
+    "path": "Lettering › Piece › Liquid letters › Presets: Balanced / Thread / Mercury / Sway / Spikes / Melted",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J81": {
+    "items": [
+      "group.lt.liquida.upgrade"
+    ],
+    "label": "Switch to the new edition",
+    "path": "Lettering › Piece › Liquid letters › Switch to the new edition",
+    "area": "U31",
+    "onScreen": true
+  },
+  "M71": {
+    "items": [
+      "group.lt.liquida.tension"
+    ],
+    "label": "Contrast",
+    "path": "Lettering › Piece › Liquid letters › Contrast",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q80": {
+    "items": [
+      "group.lt.liquida.tips"
+    ],
+    "label": "Tips",
+    "path": "Lettering › Piece › Liquid letters › Tips",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q65": {
+    "items": [
+      "group.lt.liquida.lean"
+    ],
+    "label": "Slant",
+    "path": "Lettering › Piece › Liquid letters › Slant",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W19": {
+    "items": [
+      "group.lt.liquida.extend"
+    ],
+    "label": "Width",
+    "path": "Lettering › Piece › Liquid letters › Width",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F19": {
+    "items": [
+      "group.lt.liquida.entries"
+    ],
+    "label": "Swashes",
+    "path": "Lettering › Piece › Liquid letters › Swashes",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q70": {
+    "items": [
+      "group.lt.liquida.fusion"
+    ],
+    "label": "Letter fusion",
+    "path": "Lettering › Piece › Liquid letters › Letter fusion",
+    "area": "U31",
+    "onScreen": true
+  },
+  "U99": {
+    "items": [
+      "group.lt.liquida.overlap"
+    ],
+    "label": "Overlap",
+    "path": "Lettering › Piece › Liquid letters › Overlap",
+    "area": "U31",
+    "onScreen": true
+  },
+  "C67": {
+    "items": [
+      "group.lt.liquida.rhythm"
+    ],
+    "label": "Difference between letters",
+    "path": "Lettering › Piece › Liquid letters › Difference between letters",
+    "area": "U31",
+    "onScreen": true
+  },
+  "V83": {
+    "items": [
+      "group.lt.liquida.caption"
+    ],
+    "label": "Caption: Without caption / With caption",
+    "path": "Lettering › Piece › Liquid letters › Caption: Without caption / With caption",
+    "area": "U31",
+    "onScreen": true
+  },
+  "L28": {
+    "items": [
+      "group.lt.liquida.caption.lead"
+    ],
+    "label": "Lead-in",
+    "path": "Lettering › Piece › Liquid letters › Lead-in",
+    "area": "U31",
+    "onScreen": true
+  },
+  "A82": {
+    "items": [
+      "group.lt.liquida.caption.line1"
+    ],
+    "label": "Line 1",
+    "path": "Lettering › Piece › Liquid letters › Line 1",
+    "area": "U31",
+    "onScreen": true
+  },
+  "E16": {
+    "items": [
+      "group.lt.liquida.caption.line2"
+    ],
+    "label": "Line 2",
+    "path": "Lettering › Piece › Liquid letters › Line 2",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q79": {
+    "items": [
+      "group.lt.acabado"
+    ],
+    "label": "Finish",
+    "path": "Lettering › Piece › Finish",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W35": {
+    "items": [
+      "panel.lt.bar.finish"
+    ],
+    "label": "Finish: Flat color / Engraved / Silver / Chrome / Liquid chrome",
+    "path": "Lettering › Piece › Finish › Finish: Flat color / Engraved / Silver / Chrome / Liquid chrome",
+    "area": "U31",
+    "onScreen": true
+  },
+  "E10": {
+    "items": [
+      "group.lt.acabado.intensity"
+    ],
+    "label": "Line density / Finish contrast / Shine / Black reflections",
+    "path": "Lettering › Piece › Finish › Line density / Finish contrast / Shine / Black reflections",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Z64": {
+    "items": [
+      "group.lt.acabado.grain"
+    ],
+    "label": "Grain",
+    "path": "Lettering › Piece › Finish › Grain",
+    "area": "U31",
+    "onScreen": true
+  },
+  "H43": {
+    "items": [
+      "group.lt.acabado.fusion"
+    ],
+    "label": "Finish fusion",
+    "path": "Lettering › Piece › Finish › Finish fusion",
+    "area": "U31",
+    "onScreen": true
+  },
+  "J22": {
+    "items": [
+      "group.lt.acabado.inflate"
+    ],
+    "label": "Inflation",
+    "path": "Lettering › Piece › Finish › Inflation",
+    "area": "U31",
+    "onScreen": true
+  },
+  "R23": {
+    "items": [
+      "group.lt.acabado.blacks"
+    ],
+    "label": "Shadow mass",
+    "path": "Lettering › Piece › Finish › Shadow mass",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W45": {
+    "items": [
+      "group.lt.acabado.dryness"
+    ],
+    "label": "Worn edges",
+    "path": "Lettering › Piece › Finish › Worn edges",
+    "area": "U31",
+    "onScreen": true
+  },
+  "F15": {
+    "items": [
+      "group.lt.acabado.variation"
+    ],
+    "label": "Light drift",
+    "path": "Lettering › Piece › Finish › Light drift",
+    "area": "U31",
+    "onScreen": true
+  },
+  "M73": {
+    "items": [
+      "group.lt.acabado.env"
+    ],
+    "label": "Surroundings: Horizon / Studio / Windows",
+    "path": "Lettering › Piece › Finish › Surroundings: Horizon / Studio / Windows",
+    "area": "U31",
+    "onScreen": true
+  },
+  "M14": {
+    "items": [
+      "group.lt.acabado.tones"
+    ],
+    "label": "Tones: 2 / 3",
+    "path": "Lettering › Piece › Finish › Tones: 2 / 3",
+    "area": "U31",
+    "onScreen": true
+  },
+  "K60": {
+    "items": [
+      "group.lt.acabado.ink"
+    ],
+    "label": "Ink",
+    "path": "Lettering › Piece › Finish › Ink",
+    "area": "U31",
+    "onScreen": true
+  },
+  "R90": {
+    "items": [
+      "group.lt.acabado.background"
+    ],
+    "label": "Background color",
+    "path": "Lettering › Piece › Finish › Background color",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q33": {
+    "items": [
+      "group.lt.lienzo"
+    ],
+    "label": "Artboard",
+    "path": "Lettering › Piece › Artboard",
+    "area": "U31",
+    "onScreen": true
+  },
+  "Q24": {
+    "items": [
+      "group.lt.lienzo.width"
+    ],
+    "label": "Width in px",
+    "path": "Lettering › Piece › Artboard › Width in px",
+    "area": "U31",
+    "onScreen": true
+  },
+  "D46": {
+    "items": [
+      "group.lt.lienzo.height"
+    ],
+    "label": "Height in px",
+    "path": "Lettering › Piece › Artboard › Height in px",
+    "area": "U31",
+    "onScreen": true
+  },
+  "W50": {
+    "items": [
+      "group.lt.lienzo.padding"
+    ],
+    "label": "Margin",
+    "path": "Lettering › Piece › Artboard › Margin",
+    "area": "U31",
+    "onScreen": true
+  },
+  "A96": {
+    "items": [
+      "emptylab"
+    ],
+    "label": "No typefaces yet",
+    "path": "No typefaces yet",
+    "area": "A96",
+    "onScreen": true
+  }
+}
