@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26683,
+    "literals": 26696,
     "text": 3553,
     "rows": 3512,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 64,
       "identifier": 608,
-      "import-specifier": 1392,
+      "import-specifier": 1391,
       "jsx-whitespace": 1548,
       "known-key": 54,
       "literal-union": 2980,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7147,
+      "test-file": 7161,
       "type-position": 928,
       "url/path": 183
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 9339,
+      "literals": 9352,
       "text": 1923,
       "rows": 1875,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 32,
         "identifier": 265,
-        "import-specifier": 500,
+        "import-specifier": 499,
         "jsx-whitespace": 1548,
         "known-key": 24,
         "literal-union": 369,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1556,
+        "test-file": 1570,
         "type-position": 280,
         "url/path": 45
       },
@@ -802,12 +802,12 @@
           }
         },
         "apps/web/src/lib/forms.ts": {
-          "literals": 13,
+          "literals": 12,
           "text": 0,
           "rows": 0,
           "skipped": {
             "identifier": 1,
-            "import-specifier": 4,
+            "import-specifier": 3,
             "literal-union": 1,
             "no-letters": 4,
             "object-key": 1,
@@ -893,11 +893,11 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 318,
+          "literals": 332,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 318
+            "test-file": 332
           }
         },
         "apps/web/src/lib/lettering.ts": {
@@ -4191,7 +4191,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1392,
+      "count": 1391,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4521,7 +4521,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7147,
+      "count": 7161,
       "samples": [
         "bun:test",
         "node:fs",
