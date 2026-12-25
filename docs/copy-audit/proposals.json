@@ -1,4 +1,12 @@
 {
+ "status": "final",
+ "counts": {
+  "accepted": 38,
+  "amended": 105,
+  "replaced": 15,
+  "withdrawn": 2,
+  "recorded for the plan": 18
+ },
  "proposals": [
   {
    "id": "P001",
@@ -53,7 +61,15 @@
     }
    ],
    "risk": "Bare «Espaciado» would name the mode, the parameter and the tester sheet at once, and hides that pairs are kerned here.",
-   "confidence": "high against «Ritmo»; medium on the Spanish wording"
+   "confidence": "high against «Ritmo»; medium on the Spanish wording",
+   "outcome": "amended",
+   "final": {
+    "en": "Spacing & kerning",
+    "es": "Espaciado y kerning"
+   },
+   "answer": "Conceded. Bare «Espaciado» would name the mode, a group, a slider and a proof sheet, and it hides half of what the mode does; the English already names both halves.",
+   "decidedBy": "clerk",
+   "logEntry": "L001"
   },
   {
    "id": "P002",
@@ -106,7 +122,20 @@
     }
    ],
    "risk": "Longest tab of the bar; neither Spanish source uses «Editor de glifo», the pair is the study's own.",
-   "confidence": "high that the pair must differ; medium on the words"
+   "confidence": "high that the pair must differ; medium on the words",
+   "outcome": "accepted",
+   "final": {
+    "en": "Glyph editor",
+    "es": "Editor de glifo",
+    "short": {
+     "en": "Editor",
+     "es": "Editor"
+    }
+   },
+   "answer": "The two neighbours must differ and that holds. With ruling 3 the grid is Glyphs / «Glifos», so the editor takes its full name in both languages, and bare «Editor» is only its short form where the tab is narrow. \"Draw\" / «Dibujar» would be false for the parametric letters that are only adjusted here, and \"Glyph\" / «Glifo» brings back the one-letter difference (F10).",
+   "decidedBy": "clerk",
+   "ruling": 3,
+   "logEntry": "L002"
   },
   {
    "id": "P003",
@@ -152,7 +181,16 @@
     }
    ],
    "risk": "The two languages stop being partners, and the left column would keep the same Spanish name.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Glyphs",
+    "es": "Glifos"
+   },
+   "answer": "\"Font overview\" is dropped by everyone who tested it against the glossary: Font is the compiled file here. What remained open was whether the two languages must be literal partners. Settled by ruling 3 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 3,
+   "logEntry": "L003"
   },
   {
    "id": "P004",
@@ -198,7 +236,16 @@
     }
    ],
    "risk": "A «probador» is first a fitting room; the two sources are small and neither is a Spanish-language foundry.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Tester",
+    "es": "Pruebas"
+   },
+   "answer": "«Probador» does mean fitting room first. It also has two sources and leaves «prueba» free for each sheet inside the mode; «Pruebas» is the better trade word but would name the mode and its sheets. Settled by ruling 4 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 4,
+   "logEntry": "L004"
   },
   {
    "id": "P005",
@@ -244,7 +291,23 @@
     }
    ],
    "risk": "The mode also holds the review, so Export undersells it; agents keep build_release, a second name for one thing.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Export",
+    "es": "Exportar",
+    "noun": {
+     "en": "the export",
+     "es": "la exportación"
+    },
+    "hint": {
+     "en": "Makes the font files and replaces the previous ones",
+     "es": "Crea los archivos de fuente y reemplaza los anteriores"
+    }
+   },
+   "answer": "The verb stands. Two objections are right: Spanish needs a noun for the result, and the previous files are deleted before the new ones are built (release.ts:208), so the button's hint must say \"Replaces the previous files\" / «Reemplaza los archivos anteriores». \"Check & export\" is refused: the checks have their own card and two verbs make a longer tab than any other.",
+   "decidedBy": "clerk",
+   "logEntry": "L005"
   },
   {
    "id": "P006",
@@ -290,7 +353,15 @@
     }
    ],
    "risk": "Weak precedent for Explore as a mode name, and no Spanish proposal at all.",
-   "confidence": "high on the English collision; low on the label"
+   "confidence": "high on the English collision; low on the label",
+   "outcome": "amended",
+   "final": {
+    "en": "Explore",
+    "es": "Explorar"
+   },
+   "answer": "The missing Spanish is supplied and four reviewers give the same word. \"Variations\" / «Variaciones» is refused because it names the axis sliders in FontLab and the technology in OpenType. A verb among nouns is no fault: Export is one too. The dangerous part, that applying changes the design, belongs on the Apply button, not in the tab.",
+   "decidedBy": "clerk",
+   "logEntry": "L006"
   },
   {
    "id": "P007",
@@ -364,7 +435,20 @@
     }
    ],
    "risk": "An English word enters a Spanish interface that is being cleaned of English words.",
-   "confidence": "high in the studies; the owner's preference is open"
+   "confidence": "high in the studies; the owner's preference is open",
+   "outcome": "amended",
+   "final": {
+    "en": "Lettering",
+    "es": "Lettering",
+    "subtitle": {
+     "en": "logos and titles drawn as one piece",
+     "es": "rotulación: logotipos y títulos"
+    }
+   },
+   "answer": "«Composición» falls: in the trade it is typesetting. Between «Lettering» and the owner's «Rotulación» the evidence leans to the first and did not settle it. Settled by ruling 2 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 2,
+   "logEntry": "L007"
   },
   {
    "id": "P008",
@@ -403,7 +487,16 @@
     }
    ],
    "risk": "«Entre instancias» is untrue beyond the last instance.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "replaced",
+   "final": {
+    "en": "Unnamed",
+    "es": "Sin nombre"
+   },
+   "answer": "Both proposed words fail a test: named instances are interpolated too, and «Entre instancias» is false beyond the last one. \"Unnamed\" is true at every position. The type designer in Spanish defends today's «Interpolada». Settled by ruling 5 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 5,
+   "logEntry": "L008"
   },
   {
    "id": "P009",
@@ -465,7 +558,19 @@
     }
    ],
    "risk": "«Versión» is already a metadata field of the font.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "replaced",
+   "final": {
+    "en": "Saved",
+    "es": "Guardado",
+    "hint": {
+     "en": "Revision {revision}",
+     "es": "Revisión {revision}"
+    }
+   },
+   "answer": "Conceded. «Versión» is already the metadata field written into the font, and a number in the bar promises a way back that no screen offers: api.restore exists in the client and nothing in the interface calls it. The bar says the state only; the save counter keeps one noun, revision / revisión, in hints and history.",
+   "decidedBy": "clerk",
+   "logEntry": "L009"
   },
   {
    "id": "P010",
@@ -526,7 +631,15 @@
    ],
    "risk": "Neither study names the column; one more label to learn.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Glyph list; Letters of the piece",
+    "es": "Lista de glifos; Letras de la pieza"
+   },
+   "answer": "The column needs two names because it holds two things. The button that shows it must take the name of what is inside and expose whether it is open. \"Characters\" is refused: the column also lists alternates and ligatures, which are not characters.",
+   "decidedBy": "clerk",
+   "logEntry": "L010"
   },
   {
    "id": "P011",
@@ -565,7 +678,15 @@
    ],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Workspace",
+    "es": "Espacio de trabajo"
+   },
+   "answer": "It is only an accessible name, so its length and FontLab's other use of \"workspace\" do no harm; it must not be printed on screen.",
+   "decidedBy": "clerk",
+   "logEntry": "L011"
   },
   {
    "id": "P012",
@@ -603,7 +724,15 @@
     }
    ],
    "risk": "In general Spanish «tipografía» is also the discipline.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "accepted",
+   "final": {
+    "en": "Typeface",
+    "es": "Tipografía"
+   },
+   "answer": "The ambiguity with the discipline is real and disappears beside its neighbour once Lettering carries a subtitle (P007).",
+   "decidedBy": "clerk",
+   "logEntry": "L012"
   },
   {
    "id": "P013",
@@ -661,7 +790,19 @@
     }
    ],
    "risk": "With an upright and an italic, one family is two typefaces: the field «Familia» still names the project.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Typeface; Family; Font",
+    "es": "Tipografía; Familia; Fuente",
+    "use": {
+     "en": "Typeface: the design. Family: the line in the menu, upright and italic together. Font: the file.",
+     "es": "Tipografía: el diseño. Familia: la línea del menú, redonda y cursiva juntas. Fuente: el archivo."
+    }
+   },
+   "answer": "The three-way split stands. The objection about italics is right: one family with an upright and an italic must not be counted as two typefaces, so its halves are called upright and italic. Merging the three nouns into \"font\" would lose the difference between the design and the file, which this product lives on.",
+   "decidedBy": "clerk",
+   "logEntry": "L013"
   },
   {
    "id": "P014",
@@ -711,7 +852,15 @@
    ],
    "risk": "The number 7 stays a mode in code.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Modes",
+    "es": "Modos"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L014"
   },
   {
    "id": "P015",
@@ -762,7 +911,19 @@
    ],
    "risk": "Own wording, not studied.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "replaced",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "No names for the header and the footer; the save text is a status region; the failure banner is an alert.",
+     "es": "La cabecera y el pie van sin nombre; el texto de guardado es una región de estado; el aviso de fallo es una alerta."
+    }
+   },
+   "answer": "Conceded. The landmarks already have roles; «Estado» and «Guardado» would promise something false or never announced.",
+   "decidedBy": "clerk",
+   "logEntry": "L015"
   },
   {
    "id": "P016",
@@ -839,7 +1000,23 @@
     }
    ],
    "risk": "The names come from the font data and go into exported files: translate the display, never the stored name.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "{axis}, {value}",
+    "es": "{axis}, {value}",
+    "hint": {
+     "en": "Axis {tag}",
+     "es": "Eje {tag}"
+    },
+    "example": {
+     "en": "Weight, 400, Regular",
+     "es": "Peso, 400, Regular"
+    }
+   },
+   "answer": "The number is the value of the control and not part of its name; put in the name it would be read twice and announced at every step. The name and the number still sit side by side on screen, formatted by locale.",
+   "decidedBy": "clerk",
+   "logEntry": "L016"
   },
   {
    "id": "P017",
@@ -890,7 +1067,20 @@
    ],
    "risk": "Removing the nearest control slows the most frequent test.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "One position to look at (axis and instance, the same in the top bar and in Tester) and one picker of the master to edit.",
+     "es": "Una sola posición para ver (eje e instancia, la misma en la barra superior y en «Pruebas») y un selector del máster que editas."
+    },
+    "place": "Top bar and Tester (the position); Parameters panel (the master to edit)"
+   },
+   "answer": "The merge went one step too far. Seeing a position and choosing what to edit are two things in every editor, and moving weight beside the text is the commonest test, so the tester keeps its slider, linked.",
+   "decidedBy": "clerk",
+   "logEntry": "L017"
   },
   {
    "id": "P018",
@@ -942,7 +1132,15 @@
     }
    ],
    "risk": "Kilobytes and milliseconds move to a hint; whoever watches them loses a glance.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Font compiled; Font out of date; Compiling the font…; Couldn't compile the font; Font not compiled; Live preview only",
+    "es": "Fuente compilada; Fuente desactualizada; Compilando la fuente…; No se pudo compilar la fuente; Fuente sin compilar; Solo vista en vivo"
+   },
+   "answer": "All six states get words, each with its noun so that it makes sense alone. \"Preview matches the font file\" is friendlier but false while the letters shown come from the live preview. The result must reach a status region that exists before its text.",
+   "decidedBy": "clerk",
+   "logEntry": "L018"
   },
   {
    "id": "P019",
@@ -994,7 +1192,16 @@
    ],
    "risk": "One more button in a full bar.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Keyboard shortcuts",
+    "es": "Atajos de teclado",
+    "place": "A button in the status bar or the project menu; a title and a close button in the dialog"
+   },
+   "answer": "The wording stands. That the dialog never takes focus and is not modal is a defect: the plan must give it focus on opening, a close button and focus back on closing.",
+   "decidedBy": "clerk",
+   "logEntry": "L019"
   },
   {
    "id": "P020",
@@ -1038,7 +1245,16 @@
    ],
    "risk": "Crowds the tester bar.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Copy link to this view",
+    "es": "Copiar enlace a esta vista",
+    "place": "Tester bar"
+   },
+   "answer": "Conceded: in the palette, among other commands, \"Copy link\" does not say to what. «Prueba» is kept for proof sheets, so the object is the view.",
+   "decidedBy": "clerk",
+   "logEntry": "L020"
   },
   {
    "id": "P021",
@@ -1093,7 +1309,16 @@
     }
    ],
    "risk": "Moving keys breaks habits.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "The plan must stop a stray digit or letter from changing mode while a tool or the canvas is in use, and let single-key shortcuts be turned off. Until then the sheet of shortcuts must say that they act anywhere outside a text field.",
+   "decidedBy": "clerk",
+   "logEntry": "L021"
   },
   {
    "id": "P022",
@@ -1125,7 +1350,16 @@
    },
    "alternatives": [],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Confirmed by two reviewers. The plan must close the menu with Escape, move through it with the arrows or stop announcing it as a menu, and return focus to its button.",
+   "decidedBy": "clerk",
+   "logEntry": "L022"
   },
   {
    "id": "P023",
@@ -1160,7 +1394,19 @@
    },
    "alternatives": [],
    "risk": "None known.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "{family}",
+    "es": "{family}",
+    "accessibleName": {
+     "en": "{family}, switch typeface",
+     "es": "{family}, cambiar de tipografía"
+    }
+   },
+   "answer": "The visible label stands; the accessible name adds what the button does and still begins with the visible text.",
+   "decidedBy": "clerk",
+   "logEntry": "L023"
   },
   {
    "id": "P024",
@@ -1208,7 +1454,20 @@
    ],
    "risk": "Removing an entry somebody uses.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "One entry for each action.",
+     "es": "Una entrada por acción."
+    },
+    "place": "The menu; the row keeps its icon"
+   },
+   "answer": "The only remark concerns the ellipsis, which both languages use before a dialog.",
+   "decidedBy": "clerk",
+   "logEntry": "L024"
   },
   {
    "id": "P025",
@@ -1240,7 +1499,19 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Command palette; Commands, glyphs, modes…",
+    "es": "Paleta de comandos; Comandos, glifos, modos…",
+    "use": {
+     "en": "First the dialog, then the button, seen and heard.",
+     "es": "Primero el diálogo, después el botón, igual a la vista y al oído."
+    }
+   },
+   "answer": "The dialog's name stands. The button that opens it has a name without any of its visible words, so speaking what one reads does nothing.",
+   "decidedBy": "clerk",
+   "logEntry": "L025"
   },
   {
    "id": "P026",
@@ -1279,7 +1550,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Keyboard shortcuts",
+    "es": "Atajos de teclado"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L026"
   },
   {
    "id": "P027",
@@ -1325,7 +1604,21 @@
     }
    ],
    "risk": "Loses the most distinctive word of the interface; and the panel also holds skins, kerning and metadata, which are not parameters.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Parameters",
+    "es": "Parámetros",
+    "subtitle": {
+     "en": "the DNA of your typeface: every letter changes at once",
+     "es": "el ADN de tu tipografía: cambian todas las letras a la vez"
+    },
+    "place": "Top of the side panel, with its subtitle in view; kerning and font info have left it"
+   },
+   "answer": "Nobody defends DNA as the only name; several miss what it says, that these traits belong to the whole family. The plain name is true only once kerning and font info leave the panel (P050, P051). Settled by ruling 1 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 1,
+   "logEntry": "L027"
   },
   {
    "id": "P028",
@@ -1371,7 +1664,16 @@
     }
    ],
    "risk": "«Trazo» is already a tool, a grade and a stroke (F15): it only works if those move first. No source heads a group so.",
-   "confidence": "medium against the old name; low on the new"
+   "confidence": "medium against the old name; low on the new",
+   "outcome": "replaced",
+   "final": {
+    "en": "Thickness & contrast",
+    "es": "Grosor y contraste"
+   },
+   "answer": "Conceded that \"Stroke\" / «Trazo» is worse than «Color»: it is a tool and has no source as a heading. What was open is Weight against Thickness. Settled by ruling 6 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 6,
+   "logEntry": "L028"
   },
   {
    "id": "P029",
@@ -1428,7 +1730,15 @@
     }
    ],
    "risk": "Untrue while cuts, stencil and webs stay inside (see the split); three words where there was one.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Serifs & terminals",
+    "es": "Serifas y terminales"
+   },
+   "answer": "The serif choice governs whether the terminal cut acts at all, so it leads. «Remates» and «Terminaciones» are shorter, but the first means serif to half the trade. The heading becomes accurate only with P030, and the group's stored id must stay: it is a lock id.",
+   "decidedBy": "clerk",
+   "logEntry": "L029"
   },
   {
    "id": "P030",
@@ -1524,7 +1834,20 @@
    ],
    "risk": "Neither study names the new group; variations and Criadero locks use the same groups, so locking would change with the move.",
    "confidence": "medium on the split; low on the destination",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Cut width; Stencil; Ornament",
+    "es": "Ancho del corte; Esténcil; Ornamento",
+    "use": {
+     "en": "Cut width and Stencil go to Shape. Ornament is a new group: whips, engraved lines, branches, webs, drips, hooks.",
+     "es": "«Ancho del corte» y «Esténcil» pasan a Forma. Ornamento es un grupo nuevo: látigos, líneas grabadas, ramas, telarañas, goteo, ganchos."
+    },
+    "place": "Shape, and a new group Ornament"
+   },
+   "answer": "The open place is closed with the split that two reviewers give. A group called Construction would repeat the parameter Construction, and Growth would repeat the parameter Growth. Moving a knob changes what a saved lock on its group covers, so the plan must migrate or widen old locks.",
+   "decidedBy": "clerk",
+   "logEntry": "L030"
   },
   {
    "id": "P031",
@@ -1571,7 +1894,16 @@
     }
    ],
    "risk": "The old group is left with one parameter; the lock groups of the Criadero change too.",
-   "confidence": "high on leaving; medium on the destination"
+   "confidence": "high on leaving; medium on the destination",
+   "outcome": "accepted",
+   "final": {
+    "en": "Slant",
+    "es": "Inclinación",
+    "place": "Shape"
+   },
+   "answer": "Placing it with the vertical metrics copies one editor's master settings, where it is a number and not a trait. Under the heading Proportions, heights and width, a lean would be as odd as under spacing.",
+   "decidedBy": "clerk",
+   "logEntry": "L031"
   },
   {
    "id": "P032",
@@ -1626,7 +1958,20 @@
     }
    ],
    "risk": "A group and its only parameter with one name.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "replaced",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "The group disappears.",
+     "es": "El grupo desaparece."
+    },
+    "place": "Its slant goes to Shape (P031) and its overall spacing to Spacing & kerning (P091)"
+   },
+   "answer": "Conceded: a heading over a single row of the same name says nothing, and the row leaves anyway. The stored group id stays for old locks.",
+   "decidedBy": "clerk",
+   "logEntry": "L032"
   },
   {
    "id": "P033",
@@ -1691,7 +2036,15 @@
     }
    ],
    "risk": "The compound «grosor de asta» is in no quoted source: only «asta» and «grosor» apart. Designers look for weight first.",
-   "confidence": "high against the old name; low on the Spanish compound"
+   "confidence": "high against the old name; low on the Spanish compound",
+   "outcome": "amended",
+   "final": {
+    "en": "Stem thickness",
+    "es": "Grosor del asta"
+   },
+   "answer": "The change is right and the draft's note was wrong: the compound is attested, with the article. The other two fields it covered are not stems: in the Echo skin, Ring thickness / «Grosor del anillo»; for the chosen points, Thickness at these points / «Grosor en estos nodos».",
+   "decidedBy": "clerk",
+   "logEntry": "L033"
   },
   {
    "id": "P034",
@@ -1737,7 +2090,19 @@
     }
    ],
    "risk": "Trades a word the trade says for one with a single clean source (Glyphs).",
-   "confidence": "low on the Spanish label"
+   "confidence": "low on the Spanish label",
+   "outcome": "amended",
+   "final": {
+    "en": "Overshoot",
+    "es": "Rebasamiento",
+    "hint": {
+     "en": "How far round letters go past the flat ones, so that they look the same height",
+     "es": "Cuánto sobresalen las redondas para que parezcan igual de altas (overshoot)"
+    }
+   },
+   "answer": "The word stands and the hint carries the English that schools teach.",
+   "decidedBy": "clerk",
+   "logEntry": "L034"
   },
   {
    "id": "P035",
@@ -1783,7 +2148,19 @@
     }
    ],
    "risk": "No source for the label in either language.",
-   "confidence": "high that they disagree; medium on the words"
+   "confidence": "high that they disagree; medium on the words",
+   "outcome": "amended",
+   "final": {
+    "en": "Join thickness",
+    "es": "Grosor en las uniones",
+    "hint": {
+     "en": "1 = no thinning; lower = lighter joins",
+     "es": "1 = sin adelgazar; menos = unión más clara"
+    }
+   },
+   "answer": "The label stands; the objection that the number stays a riddle is met by the hint. A percentage would be clearer still but changes the display of the value: recorded.",
+   "decidedBy": "clerk",
+   "logEntry": "L035"
   },
   {
    "id": "P036",
@@ -1821,7 +2198,19 @@
     }
    ],
    "risk": "No source for the English name; no Spanish proposal.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "withdrawn",
+   "final": {
+    "en": "Curve compensation",
+    "es": "Compensación de curvas",
+    "hint": {
+     "en": "How much thicker curves are than straight stems",
+     "es": "Cuánto más gruesas son las curvas que las astas rectas"
+    }
+   },
+   "answer": "Withdrawn. The name that the draft forbids is the heading of exactly this subject in the FontLab manual, and \"Curve thickness 1.06\" would read as a measure beside \"Stem thickness 88\". The real fault was the hint of Overshoot, which repeated this name; P034 repairs it.",
+   "decidedBy": "clerk",
+   "logEntry": "L036"
   },
   {
    "id": "P037",
@@ -1866,7 +2255,20 @@
     }
    ],
    "risk": "In Spanish a newcomer reads skin or leather; «Hueso» as a «piel» is a contradiction in terms.",
-   "confidence": "medium in English; low in Spanish"
+   "confidence": "medium in English; low in Spanish",
+   "outcome": "amended",
+   "final": {
+    "en": "Skin",
+    "es": "Piel",
+    "line": {
+     "en": "an effect over every letter; your drawing does not change",
+     "es": "un efecto sobre todas las letras; tu dibujo no cambia"
+    }
+   },
+   "answer": "English is settled. In Spanish «piel» is a product name with no trade use and jars with «Hueso»; «tratamiento» is exact and dull. Settled by ruling 7 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 7,
+   "logEntry": "L037"
   },
   {
    "id": "P038",
@@ -1909,7 +2311,20 @@
    ],
    "risk": "«Grupo» also names the parameter groups; evidence is tied in both languages.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Automatic kerning: On, Off",
+    "es": "Kerning automático: Sí, No",
+    "hint": {
+     "en": "Similar letters share a value, by kerning class; it changes the exported font",
+     "es": "Las letras parecidas comparten valor, por clases de kerning; cambia la fuente exportada"
+    }
+   },
+   "answer": "The label is settled: it must name the switch, and class or group belongs in the hint. Which of the two words was a tie. The two buttons must become one switch with this name. Settled by ruling 8 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 8,
+   "logEntry": "L038"
   },
   {
    "id": "P039",
@@ -1952,7 +2367,15 @@
    ],
    "risk": "No primary source for the Spanish name; whoever knows the field will not recognise it without the hint.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Vendor ID",
+    "es": "Código de la fundición (Vendor ID)"
+   },
+   "answer": "Conceded by five reviewers in the same words: the English field name must stay in view because every document and tool prints it.",
+   "decidedBy": "clerk",
+   "logEntry": "L039"
   },
   {
    "id": "P040",
@@ -1995,7 +2418,15 @@
    ],
    "risk": "Depends on the decision about revision.",
    "confidence": "medium",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Version",
+    "es": "Versión"
+   },
+   "answer": "With P009 the word belongs to this field alone, so «Versión de la fuente» is not needed.",
+   "decidedBy": "clerk",
+   "logEntry": "L040"
   },
   {
    "id": "P041",
@@ -2039,7 +2470,20 @@
     }
    ],
    "risk": "No source uses «romana» for a serif shape.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "None; Slab; Bracketed",
+    "es": "Sin serifa; Egipcia; Con curva",
+    "hint": {
+     "en": "Bracketed: a curve joins the serif to the stem. Its size is set below; at 0 there is no curve, as in a Didone.",
+     "es": "Con curva: una curva (apófige) une la serifa al asta. Su tamaño se ajusta debajo; a 0 no hay curva, como en una didona."
+    }
+   },
+   "answer": "Both names fail somewhere: \"Bracketed\" at the bracket's own zero, which the Didona start uses, and \"Roman\" / «Romana» by naming the upright, a genre and a start. Settled by ruling 9 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 9,
+   "logEntry": "L041"
   },
   {
    "id": "P042",
@@ -2101,7 +2545,19 @@
    ],
    "risk": "No Spanish proposal; the start id stays.",
    "confidence": "high on the clash; low on the names",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Rounded sans; Round",
+    "es": "Redondeada; Redondo",
+    "use": {
+     "en": "First the starting point, then the option of Terminal.",
+     "es": "Primero el punto de partida, después la opción de «Terminal»."
+    }
+   },
+   "answer": "The missing Spanish is supplied so that «Redonda» is left to the upright alone. «Redondo» is masculine because the option describes «el terminal».",
+   "decidedBy": "clerk",
+   "logEntry": "L042"
   },
   {
    "id": "P043",
@@ -2148,7 +2604,15 @@
     }
    ],
    "risk": "Hides the reason from whoever knows the library.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Has no effect on the letters of this typeface",
+    "es": "No cambia las letras de esta tipografía"
+   },
+   "answer": "The Spanish is supplied. The sentence must be the description of the disabled slider, and name the parameter when it appears alone in a toast.",
+   "decidedBy": "clerk",
+   "logEntry": "L043"
   },
   {
    "id": "P044",
@@ -2205,7 +2669,15 @@
     }
    ],
    "risk": "«Con parámetros» is colder; the agents' documentation still says knobs.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "accepted",
+   "final": {
+    "en": "Parameter; Adjustment (one letter)",
+    "es": "Parámetro; ajuste (una letra)"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L044"
   },
   {
    "id": "P045",
@@ -2243,7 +2715,19 @@
    ],
    "risk": "Old projects drawn differently.",
    "confidence": "high",
-   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change."
+   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change.",
+   "outcome": "accepted",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "Same names in every place; the hints change with the typeface.",
+     "es": "Los mismos nombres en todas partes; las ayudas cambian con la tipografía."
+    }
+   },
+   "answer": "The note stands: the stored value does not change; if the scale is ever turned round, only its display may be.",
+   "decidedBy": "clerk",
+   "logEntry": "L045"
   },
   {
    "id": "P046",
@@ -2311,7 +2795,16 @@
     }
    ],
    "risk": "One more group; the Spanish study names no such heading, and uses «compensación óptica» only as the family of corrections.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Optical corrections",
+    "es": "Correcciones ópticas",
+    "place": "A group of its own, after Shape"
+   },
+   "answer": "Three reviewers supply the same Spanish. A new group needs a new lock id, and saved locks on Shape must keep covering these parameters.",
+   "decidedBy": "clerk",
+   "logEntry": "L046"
   },
   {
    "id": "P047",
@@ -2344,7 +2837,15 @@
    },
    "alternatives": [],
    "risk": "None known.",
-   "confidence": "high in English; medium in Spanish (no entry)"
+   "confidence": "high in English; medium in Spanish (no entry)",
+   "outcome": "accepted",
+   "final": {
+    "en": "Proportions",
+    "es": "Proporciones"
+   },
+   "answer": "Metrics is what Glyphs heads vertical values with, but this group also holds width.",
+   "decidedBy": "clerk",
+   "logEntry": "L047"
   },
   {
    "id": "P048",
@@ -2381,7 +2882,15 @@
    ],
    "risk": "Vague: every group is about shape.",
    "confidence": "low",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Shape",
+    "es": "Forma"
+   },
+   "answer": "The word is broad, and becomes less so once optical corrections and ornament have their own groups. For one letter the word is «formas», always with the letter.",
+   "decidedBy": "clerk",
+   "logEntry": "L048"
   },
   {
    "id": "P049",
@@ -2421,7 +2930,19 @@
     }
    ],
    "risk": "Flagged as English on a Spanish screen; the Spanish count is 7 against 6 after the citation check.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Kerning",
+    "es": "Kerning",
+    "hint": {
+     "en": "The gap between two given letters",
+     "es": "El espacio entre dos letras concretas"
+    }
+   },
+   "answer": "The loanword stands; a newcomer needs it explained once, in the hint.",
+   "decidedBy": "clerk",
+   "logEntry": "L049"
   },
   {
    "id": "P050",
@@ -2475,7 +2996,16 @@
     }
    ],
    "risk": "Automatic kerning is a family decision and would be out of reach elsewhere.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "Kerning",
+    "es": "Kerning",
+    "place": "The side panel of Spacing & kerning, with the list of manual pairs"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L050"
   },
   {
    "id": "P051",
@@ -2523,7 +3053,16 @@
    ],
    "risk": "Out of sight while designing; the switch of intended use would move with it.",
    "confidence": "high on the problem; medium on the place",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "replaced",
+   "final": {
+    "en": "Font info",
+    "es": "Información de la fuente",
+    "place": "A place of its own, opened from the typeface menu; each pending line in Export links to its field"
+   },
+   "answer": "Out of the parameters, yes; into Export, no. The three editors keep these fields in Font Info, and the family name is typed on the first day. Export reads the data and links to it.",
+   "decidedBy": "clerk",
+   "logEntry": "L051"
   },
   {
    "id": "P052",
@@ -2562,7 +3101,15 @@
    ],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "replaced",
+   "final": {
+    "en": "Font info",
+    "es": "Información de la fuente"
+   },
+   "answer": "The tools do agree on a name, contrary to what the proposal said, and the data goes into the file, so \"font\" obeys the glossary.",
+   "decidedBy": "clerk",
+   "logEntry": "L052"
   },
   {
    "id": "P053",
@@ -2614,7 +3161,15 @@
     }
    ],
    "risk": "«Uso» alone is thin; «experimental» still marks a value zone too.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Intended use: Text, Display, Experimental",
+    "es": "Uso previsto: Texto, Titulares, Experimental"
+   },
+   "answer": "The split stands and «Uso» alone falls. The newcomer's «¿Para qué es?» is kept for the free text (P170): the same question over both fields is the fault being repaired (F06).",
+   "decidedBy": "clerk",
+   "logEntry": "L053"
   },
   {
    "id": "P054",
@@ -2658,7 +3213,16 @@
     }
    ],
    "risk": "It is a decision of the brief, taken long before exporting.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Intended use",
+    "es": "Uso previsto",
+    "place": "In Font info, beside the brief, and when a typeface is created; Export only shows it, with a link"
+   },
+   "answer": "Conceded: text or display is the first decision of a typeface, and a switch beside the checks invites silencing them. What it changes still needs to be seen in Export, so it is shown there.",
+   "decidedBy": "clerk",
+   "logEntry": "L054"
   },
   {
    "id": "P055",
@@ -2697,7 +3261,15 @@
    ],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Designer",
+    "es": "Autoría"
+   },
+   "answer": "Three reviewers supply a Spanish that takes a person or a studio and no gender. The pending line reads «Autoría: falta».",
+   "decidedBy": "clerk",
+   "logEntry": "L055"
   },
   {
    "id": "P056",
@@ -2754,7 +3326,15 @@
     }
    ],
    "risk": "A longer label for an icon button.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "replaced",
+   "final": {
+    "en": "{parameter}: back to {value}, as when you opened it",
+    "es": "{parameter}: volver a {value}, como al abrirla"
+   },
+   "answer": "The premise was false. The value restored is the one the typeface had on opening: the baseline is set only when a project is opened, so after a save the button undoes saved work. The copy must say what it does today; whether it should return to the saved value is a product decision for the plan.",
+   "decidedBy": "clerk",
+   "logEntry": "L056"
   },
   {
    "id": "P057",
@@ -2789,7 +3369,19 @@
    },
    "alternatives": [],
    "risk": "People who learnt it as «saved» in this product.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Reset to default",
+    "es": "Restablecer",
+    "use": {
+     "en": "Skins and pieces only.",
+     "es": "Solo en pieles y piezas."
+    }
+   },
+   "answer": "Right where a default exists. In the parameter rows it must not survive, because there it means the opening value (P056).",
+   "decidedBy": "clerk",
+   "logEntry": "L057"
   },
   {
    "id": "P058",
@@ -2833,7 +3425,16 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Changed since you opened it (it was {value})",
+    "es": "Cambiado desde que la abriste (era {value})",
+    "place": "The description of the slider"
+   },
+   "answer": "Two corrections. The reviewer did not hear the marker in the slider's name in Chrome, and the code shows an empty titled element inside the label, so tools may compute it either way: the premise is not established. And the sentence is false: it compares with the opening state, not the last save. The plan must expose this text as a description. Not tried here with a screen reader.",
+   "decidedBy": "clerk",
+   "logEntry": "L058"
   },
   {
    "id": "P059",
@@ -2903,7 +3504,19 @@
    ],
    "risk": "Instances keep the same names (Light, Regular, Bold), so the confusion is not only in the word.",
    "confidence": "high on the noun",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Master to edit",
+    "es": "Máster que editas",
+    "line": {
+     "en": "Your changes apply to {master}",
+     "es": "Tus cambios se aplican a {master}"
+    }
+   },
+   "answer": "The trade word stays. The newcomer's risk is real, that Light and Bold are believed changed too, and is met by a visible sentence. \"Being edited\" adds nothing to \"to edit\", since the picker changes on a click.",
+   "decidedBy": "clerk",
+   "logEntry": "L059"
   },
   {
    "id": "P060",
@@ -2940,7 +3553,20 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "accepted",
+   "final": {
+    "en": "All",
+    "es": "Todos",
+    "hint": {
+     "en": "Adds the same amount to every master",
+     "es": "Suma lo mismo en cada máster"
+    },
+    "place": "In view, under the picker"
+   },
+   "answer": "Both remarks ask for what the note says. \"Delta\" goes.",
+   "decidedBy": "clerk",
+   "logEntry": "L060"
   },
   {
    "id": "P061",
@@ -2984,7 +3610,19 @@
     }
    ],
    "risk": "Longer labels over the drawing.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "x-height; Cap height; Ascender; Descender; Baseline",
+    "es": "Altura de x; Altura de mayúsculas; Ascendentes; Descendentes; Línea base",
+    "hint": {
+     "en": "Descender: negative; a lower number reaches further down",
+     "es": "Descendentes: en negativo; con un número menor bajan más"
+    }
+   },
+   "answer": "Panel and canvas take the same words, those of the editors. \"Descender depth −210\" would be a double negative; that the value is a height or a depth goes to the hint.",
+   "decidedBy": "clerk",
+   "logEntry": "L061"
   },
   {
    "id": "P062",
@@ -3040,7 +3678,19 @@
    ],
    "risk": "Longer labels.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Width; Advance width; Width in px",
+    "es": "Ancho; Ancho de avance; Ancho en px",
+    "use": {
+     "en": "Letters; glyph; piece.",
+     "es": "Letras; glifo; pieza."
+    }
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L062"
   },
   {
    "id": "P063",
@@ -3080,7 +3730,19 @@
     }
    ],
    "risk": "«Eje» is also the variation axis of the top bar.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Stress angle",
+    "es": "Ángulo de modulación",
+    "hint": {
+     "en": "0 = vertical; negative = the oblique stress of a broad-nib pen",
+     "es": "0 = vertical; negativo = oblicuo, como con pluma ancha"
+    }
+   },
+   "answer": "The value is in degrees, and «eje» is already the variation axis in the top bar: one word for two things. «Modulación», the attested part, stays.",
+   "decidedBy": "clerk",
+   "logEntry": "L063"
   },
   {
    "id": "P064",
@@ -3124,7 +3786,15 @@
    },
    "alternatives": [],
    "risk": "The values are saved in projects: only the label may change.",
-   "confidence": "high on the problem"
+   "confidence": "high on the problem",
+   "outcome": "amended",
+   "final": {
+    "en": "Construction: Solid shapes, Single line; Web style: By counter, Classic",
+    "es": "Construcción: Formas macizas, Una línea; Tipo de telaraña: Según la contraforma, Clásica"
+   },
+   "answer": "The open words are supplied from what the hints already say. \"Solid\" alone is avoided because it was also proposed for a finish.",
+   "decidedBy": "clerk",
+   "logEntry": "L064"
   },
   {
    "id": "P065",
@@ -3188,7 +3858,16 @@
     }
    ],
    "risk": "Only some libraries show them; no study covers these names.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Whip length; Engraved lines; Swollen joins",
+    "es": "Largo de los látigos; Líneas grabadas; Uniones hinchadas",
+    "place": "Ornament; Swollen joins stays"
+   },
+   "answer": "Whips and engraving leave. «Nudo» stays where it is, since its hint calls it a contrast between swollen joins and thin waists, and changes its name: in the trade a «nudo» is the dark spot one removes at a join, and here the swelling is wanted.",
+   "decidedBy": "clerk",
+   "logEntry": "L065"
   },
   {
    "id": "P066",
@@ -3256,7 +3935,15 @@
    ],
    "risk": "Own wording; saved keys stay.",
    "confidence": "medium",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Hook curl; Sharpened ends",
+    "es": "Curva del gancho; Puntas afiladas"
+   },
+   "answer": "The label must say curve, because the slider bends and does not add hooks. In Osario the same key bends the horns: its label there is Horn curve / «Curva del cuerno» (see the entry on Osario).",
+   "decidedBy": "clerk",
+   "logEntry": "L066"
   },
   {
    "id": "P067",
@@ -3297,7 +3984,15 @@
    ],
    "risk": "Own wording; saved keys stay.",
    "confidence": "medium",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Web density; Web style",
+    "es": "Densidad de la telaraña; Tipo de telaraña"
+   },
+   "answer": "Conceded that one label cannot be right for the key everywhere: in Osario it is how hollow the bone is. Labels must be registered by library.",
+   "decidedBy": "clerk",
+   "logEntry": "L067"
   },
   {
    "id": "P068",
@@ -3347,7 +4042,15 @@
    ],
    "risk": "Reads like the action of drawing another at random.",
    "confidence": "low",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Irregularity",
+    "es": "Irregularidad"
+   },
+   "answer": "«Azar» would name a slider and an action, and with a skin on there would be two. The hint describes irregular angles, lengths and curves.",
+   "decidedBy": "clerk",
+   "logEntry": "L068"
   },
   {
    "id": "P069",
@@ -3435,7 +4138,19 @@
    ],
    "risk": "Seven small renames for little gain.",
    "confidence": "low",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Terminal cut; Cut width; Slices; Broken curves; Terminal shape; Inline",
+    "es": "Corte de terminal; Ancho del corte; Tajos; Curvas quebradas; Forma del terminal; Surco",
+    "hint": {
+     "en": "Terminal shape: 0 = pen cut, 0.5 = teardrop, 1 = ball",
+     "es": "Forma del terminal: 0 = corte de pluma, 0,5 = lágrima, 1 = bola"
+    }
+   },
+   "answer": "«Fractura» stays only as the name of a start. \"Terminal angle\" is refused: the value runs from 0 to 1. \"Ball\" and «Gota» each name one point of the range and are not a pair, so the label names the range and the hint its three stops. The skin leaves the word cut, which already has two parameters.",
+   "decidedBy": "clerk",
+   "logEntry": "L069"
   },
   {
    "id": "P070",
@@ -3483,7 +4198,19 @@
     }
    ],
    "risk": "Hidden, a refusal stays unexplained.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": null,
+    "es": null,
+    "use": {
+     "en": "Never shown.",
+     "es": "No se muestra nunca."
+    }
+   },
+   "answer": "No reviewer asked to show it, and four found each proposed noun misleading. The refusal explains itself without it (P043).",
+   "decidedBy": "clerk",
+   "logEntry": "L070"
   },
   {
    "id": "P071",
@@ -3541,7 +4268,16 @@
     }
    ],
    "risk": "Designers do adjust while looking at text.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed by all. The plan should open the group the task needs in each mode; with P050 and P051 done the panel is already shorter.",
+   "decidedBy": "clerk",
+   "logEntry": "L071"
   },
   {
    "id": "P072",
@@ -3599,7 +4335,15 @@
     }
    ],
    "risk": "Much longer labels in a bar of four buttons; no source for the set.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Parametric; Retouched; Custom skeleton; Custom outline",
+    "es": "Paramétrica; Retocada; Esqueleto propio; Contorno propio"
+   },
+   "answer": "«Con parámetros» breaks the pattern and also describes the third step. The adjectives agree with «letra». Dropping «propio» would lose the point of the scale, whose the drawing is; \"Automatic\" would hide that the designer sets the parameters.",
+   "decidedBy": "clerk",
+   "logEntry": "L072"
   },
   {
    "id": "P073",
@@ -3642,7 +4386,16 @@
    ],
    "risk": "Takes height from the canvas.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "How this letter is made",
+    "es": "Cómo está hecha esta letra",
+    "place": "Over the four buttons"
+   },
+   "answer": "The question must be seen and its answers must fit it. «Origen del dibujo» falls: a retouched letter has no other origin. \"Drawn\" is kept for what is drawn by hand.",
+   "decidedBy": "clerk",
+   "logEntry": "L073"
   },
   {
    "id": "P074",
@@ -3684,7 +4437,15 @@
     }
    ],
    "risk": "If the group «Color» becomes «Trazo», the clash returns.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "Stroke",
+    "es": "Trazo"
+   },
+   "answer": "The condition four reviewers set is met: no group and no grade takes the word (P028, P072).",
+   "decidedBy": "clerk",
+   "logEntry": "L074"
   },
   {
    "id": "P075",
@@ -3731,7 +4492,15 @@
     }
    ],
    "risk": "The two languages name different aspects; \"Reference\" is not the English of it.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "replaced",
+   "final": {
+    "en": "Show parametric letter",
+    "es": "Ver la letra paramétrica"
+   },
+   "answer": "Conceded. In Glyphs the background is a layer the designer enters, fills and swaps; here it is a calculated ghost where nothing can be put. The label names what appears.",
+   "decidedBy": "clerk",
+   "logEntry": "L075"
   },
   {
    "id": "P076",
@@ -3781,7 +4550,15 @@
     }
    ],
    "risk": "Long for a floating note.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Effects of the changes on “{glyph}”",
+    "es": "Efecto de los cambios en «{glyph}»"
+   },
+   "answer": "\"Your\" is false when the panel shows an agent's proposal, and an unquoted one-letter name reads as a word.",
+   "decidedBy": "clerk",
+   "logEntry": "L076"
   },
   {
    "id": "P077",
@@ -3855,7 +4632,15 @@
    "alternatives": [],
    "risk": "«Fondo» would clash if the background letter took that word.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Select; Pen; Rectangle; Ellipse; Background image",
+    "es": "Selección; Pluma; Rectángulo; Elipse; Imagen de fondo"
+   },
+   "answer": "The first tool selects before it moves, and \"Sketch\" beside a pen promises a pencil while it only places an image. With P075 «fondo» is free for the image. The Spanish keeps nouns throughout.",
+   "decidedBy": "clerk",
+   "logEntry": "L077"
   },
   {
    "id": "P078",
@@ -3906,7 +4691,15 @@
     }
    ],
    "risk": "English and Spanish then use words that look like each other's rivals; many messages change.",
-   "confidence": "high in Spanish; medium-high in English"
+   "confidence": "high in Spanish; medium-high in English",
+   "outcome": "accepted",
+   "final": {
+    "en": "Point; Skeleton point",
+    "es": "Nodo; nodo del esqueleto"
+   },
+   "answer": "The pair is kept: handles have their own word in both languages (P079), so \"point\" here never covers them. The canvas's own name and messages must follow.",
+   "decidedBy": "clerk",
+   "logEntry": "L078"
   },
   {
    "id": "P079",
@@ -3944,7 +4737,16 @@
     }
    ],
    "risk": "Longer; «tirador» is clear in general Spanish.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Handle",
+    "es": "Manejador",
+    "place": "The tool's hint and the messages; the tool itself is Select (P077)"
+   },
+   "answer": "Right word. The proposal listed the tool Move as its item, which must not be renamed Handle.",
+   "decidedBy": "clerk",
+   "logEntry": "L079"
   },
   {
    "id": "P080",
@@ -3985,7 +4787,15 @@
    ],
    "risk": "Long in a view bar.",
    "confidence": "high on the problem",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "replaced",
+   "final": {
+    "en": "Reset {n} moved points",
+    "es": "Devolver {n} nodos a su sitio"
+   },
+   "answer": "Conceded: in an outline editor \"Remove 3 moved points\" announces a deletion. The points stay and go back to where the parameters put them. Needs a plural form.",
+   "decidedBy": "clerk",
+   "logEntry": "L080"
   },
   {
    "id": "P081",
@@ -4046,7 +4856,19 @@
     }
    ],
    "risk": "No source for the word in either language.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Placeholder",
+    "es": "Letra provisional",
+    "hint": {
+     "en": "Not in the font until you draw it",
+     "es": "No está en la fuente hasta que la dibujes"
+    }
+   },
+   "answer": "The Spanish needs its noun. The Glyphs command of the same name does exist, so the claim that the word collides with nothing is wrong; the hint tells them apart.",
+   "decidedBy": "clerk",
+   "logEntry": "L081"
   },
   {
    "id": "P082",
@@ -4139,7 +4961,23 @@
     }
    ],
    "risk": "Long: tight places need «Izq.» and «Der.» with a hint.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Left; Right",
+    "es": "Izq.; Der.",
+    "accessibleName": {
+     "en": "Left sidebearing; Right sidebearing",
+     "es": "Izq., espacio lateral izquierdo; Der., espacio lateral derecho"
+    },
+    "line": {
+     "en": "Left sidebearing {value} · adjustment {adjustment}",
+     "es": "Espacio lateral izquierdo {value} · ajuste {adjustment}"
+    }
+   },
+   "answer": "The row has room for four characters, so the short form stays visible, and the name starts with it so that dictation finds it. The value and the difference are shown together: a lone 0 tells users of other editors that there is no side space.",
+   "decidedBy": "clerk",
+   "logEntry": "L082"
   },
   {
    "id": "P083",
@@ -4189,7 +5027,15 @@
     }
    ],
    "risk": "A third «glifo» in one screen.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "Glyph {glyph}",
+    "es": "Glifo {glyph}"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L083"
   },
   {
    "id": "P084",
@@ -4230,7 +5076,19 @@
    ],
    "risk": "Longer label.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Remove all adjustments of “{glyph}”; Remove the parameter adjustments of “{glyph}”",
+    "es": "Quitar todos los ajustes de «{glyph}»; Quitar los ajustes de parámetros de «{glyph}»",
+    "use": {
+     "en": "First a parametric letter, then a drawn one.",
+     "es": "Primero una letra paramétrica, después una dibujada."
+    }
+   },
+   "answer": "Conceded: the proposed label is true only for a letter with its own drawing. For the others it would hide that side spaces and moved points go too. Hint: the drawing, the retouch and the note stay.",
+   "decidedBy": "clerk",
+   "logEntry": "L084"
   },
   {
    "id": "P085",
@@ -4272,7 +5130,20 @@
    ],
    "risk": "One more action in each row.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Adjust in “{glyph}” only",
+    "es": "Ajustar solo en «{glyph}»",
+    "accessibleName": {
+     "en": "Adjust in “{glyph}” only: {parameter}",
+     "es": "Ajustar solo en «{glyph}»: {parameter}"
+    },
+    "place": "The row of each parameter"
+   },
+   "answer": "Right place. The quotes keep «a», «y» and «o» from reading as words, the English order stops \"only\" from governing the verb, and the name says which of twenty rows it is.",
+   "decidedBy": "clerk",
+   "logEntry": "L085"
   },
   {
    "id": "P086",
@@ -4315,7 +5186,15 @@
     }
    ],
    "risk": "English names the tests, Spanish the messages.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Drawing notices",
+    "es": "Avisos del dibujo"
+   },
+   "answer": "The Spanish is right and the English was not its pair: each line is a notice. \"Drawing\" and not \"outline\", because a skeleton is judged too.",
+   "decidedBy": "clerk",
+   "logEntry": "L086"
   },
   {
    "id": "P087",
@@ -4368,7 +5247,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Canvas, “{glyph}”; Start drawing “{glyph}”; Selected points",
+    "es": "Lienzo de «{glyph}»; Empezar a dibujar «{glyph}»; Nodos elegidos"
+   },
+   "answer": "Both languages keep the letter. The paragraph of keys leaves the name and becomes its description.",
+   "decidedBy": "clerk",
+   "logEntry": "L087"
   },
   {
    "id": "P088",
@@ -4407,7 +5294,19 @@
    ],
    "risk": "Longer.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Reverse direction",
+    "es": "Invertir el sentido",
+    "hint": {
+     "en": "Of the contour",
+     "es": "Del contorno"
+    }
+   },
+   "answer": "The label stands; the hint adds the object that makes it findable and says the effect: ink becomes a hole.",
+   "decidedBy": "clerk",
+   "logEntry": "L088"
   },
   {
    "id": "P089",
@@ -4448,7 +5347,15 @@
    ],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Previous glyph; Next glyph",
+    "es": "Glifo anterior; Glifo siguiente"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L089"
   },
   {
    "id": "P090",
@@ -4486,7 +5393,15 @@
     }
    ],
    "risk": "Some may look at Bold while editing Regular on purpose.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Master in view",
+    "es": "Máster que ves"
+   },
+   "answer": "A note is not enough: Bold can be on screen while Regular changes. The plan must move both, or show the difference where the change is made. Until then the strip is a named group that forms a pair with \"Master to edit\".",
+   "decidedBy": "clerk",
+   "logEntry": "L090"
   },
   {
    "id": "P091",
@@ -4529,7 +5444,20 @@
     }
    ],
    "risk": "It would stop being where every other parameter is.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Overall spacing",
+    "es": "Espaciado general",
+    "hint": {
+     "en": "Multiplies every sidebearing; 1 = as they are",
+     "es": "Multiplica todos los espacios laterales; 1 = como están"
+    },
+    "place": "Spacing & kerning, beside sidebearings and pairs"
+   },
+   "answer": "The move stands. The parameter needs a name of its own so that it is not the mode's.",
+   "decidedBy": "clerk",
+   "logEntry": "L091"
   },
   {
    "id": "P092",
@@ -4582,7 +5510,20 @@
    ],
    "risk": "Own wording for the sheet.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Spacing sheet",
+    "es": "Hoja de espaciado",
+    "short": {
+     "en": "Spacing",
+     "es": "Espaciado"
+    }
+   },
+   "answer": "«Muestra» is a sample for somebody else; what is checked by eye is a «prueba». With the qualifier it is told apart from the slider and the mode. By ruling 4 it is a sheet / hoja.",
+   "decidedBy": "clerk",
+   "ruling": 4,
+   "logEntry": "L092"
   },
   {
    "id": "P093",
@@ -4626,7 +5567,16 @@
     }
    ],
    "risk": "A list is new work, not copy.",
-   "confidence": "high on the problem"
+   "confidence": "high on the problem",
+   "outcome": "accepted",
+   "final": {
+    "en": "Kerning pairs",
+    "es": "Pares de kerning",
+    "place": "A list of pairs in Spacing & kerning"
+   },
+   "answer": "Accepted by all. The list is also the only accessible way to kern.",
+   "decidedBy": "clerk",
+   "logEntry": "L093"
   },
   {
    "id": "P094",
@@ -4665,7 +5615,15 @@
    },
    "alternatives": [],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Left sidebearing of “{glyph}”, {value}; Kerning of “{first}” and “{second}”, {value}",
+    "es": "Espacio lateral izquierdo de «{glyph}», {value}; Kerning de «{first}» y «{second}», {value}"
+   },
+   "answer": "Wider than the note says. The canvas also traps Tab, and moving to another target is silent. The plan must let Tab leave, give each target a role and this name, and announce the target and its value.",
+   "decidedBy": "clerk",
+   "logEntry": "L094"
   },
   {
    "id": "P095",
@@ -4702,7 +5660,16 @@
     }
    ],
    "risk": "New feature, not copy.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Its absence is named: other editors have an automatic spacing command. New feature, not copy.",
+   "decidedBy": "clerk",
+   "logEntry": "L095"
   },
   {
    "id": "P096",
@@ -4752,7 +5719,15 @@
    ],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Add glyph…",
+    "es": "Añadir glifo…"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L096"
   },
   {
    "id": "P097",
@@ -4802,7 +5777,15 @@
    ],
    "risk": "Longer readings.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "{done} of {total} glyphs ready; {count} glyphs; Coverage of Latin Core: {done} of {total}",
+    "es": "{done} de {total} glifos listos; {count} glifos; Cobertura de Latin Core: {done} de {total}"
+   },
+   "answer": "\"Drawn\" would count letters that the lab made while the alphabet dialog uses the same word for drawing by hand, and the two texts would contradict each other. Each count needs a plural form.",
+   "decidedBy": "clerk",
+   "logEntry": "L097"
   },
   {
    "id": "P098",
@@ -4839,7 +5822,16 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. The plan must disable the entry when nothing is missing, and say so.",
+   "decidedBy": "clerk",
+   "logEntry": "L098"
   },
   {
    "id": "P099",
@@ -4891,7 +5883,19 @@
    ],
    "risk": "The studies cover only the trash.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Move to Trash; Delete forever; Remove; Clear; Delete",
+    "es": "Mover a la papelera; Eliminar para siempre; Quitar; Vaciar; Borrar",
+    "use": {
+     "en": "A typeface; a typeface in the Trash; something from a set; a list or a field; points of a drawing.",
+     "es": "Una tipografía; una tipografía de la papelera; algo de un conjunto; una lista o un campo; nodos de un dibujo."
+    }
+   },
+   "answer": "The families of verbs stand. Bare Delete / «Eliminar» on a button does not: it is the word used both for what can be undone and for what cannot.",
+   "decidedBy": "clerk",
+   "logEntry": "L099"
   },
   {
    "id": "P100",
@@ -4930,7 +5934,15 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Show only letters with notices",
+    "es": "Mostrar solo las letras con aviso"
+   },
+   "answer": "One constant name: today's flips with the pressed state and is announced in opposite senses. That the same mark opens three places is for the plan: always filter.",
+   "decidedBy": "clerk",
+   "logEntry": "L100"
   },
   {
    "id": "P101",
@@ -4977,7 +5989,15 @@
     }
    ],
    "risk": "«Vista rápida» has no source; only the verb «compilar» is attested.",
-   "confidence": "high on dropping «Motor»; low on the Spanish pair"
+   "confidence": "high on dropping «Motor»; low on the Spanish pair",
+   "outcome": "amended",
+   "final": {
+    "en": "Live preview; Compiled font",
+    "es": "Vista en vivo; Fuente compilada"
+   },
+   "answer": "Conceded for Spanish. «Vista Rápida» is Apple's name for the feature that opens a file with the space bar, the opposite of this choice. «Dibujo en vivo» is refused because «dibujo» is what the designer draws by hand.",
+   "decidedBy": "clerk",
+   "logEntry": "L101"
   },
   {
    "id": "P102",
@@ -5033,7 +6053,15 @@
     }
    ],
    "risk": "Flagged as English in a Spanish interface.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "Tracking",
+    "es": "Tracking"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L102"
   },
   {
    "id": "P103",
@@ -5082,7 +6110,16 @@
    ],
    "risk": "Own wording.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Font shown; Sheet",
+    "es": "Fuente que ves; Hoja"
+   },
+   "answer": "\"Preview with\" is half a phrase and doubles with its option \"Live preview\". The sheets are proofs, a word the glossary already defines and P092 uses. By ruling 4 what is chosen here is a sheet / hoja.",
+   "decidedBy": "clerk",
+   "ruling": 4,
+   "logEntry": "L103"
   },
   {
    "id": "P104",
@@ -5119,7 +6156,19 @@
    "alternatives": [],
    "risk": "The line also warns of substituted letters.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Some letters come from another font: {letters}",
+    "es": "Algunas letras son de otra fuente: {letters}",
+    "use": {
+     "en": "One indicator, in the switch, announced.",
+     "es": "Un solo indicador, en el conmutador, que se anuncia."
+    }
+   },
+   "answer": "The merge must not lose the warning: a designer could judge a system letter as their own.",
+   "decidedBy": "clerk",
+   "logEntry": "L104"
   },
   {
    "id": "P105",
@@ -5182,7 +6231,19 @@
     }
    ],
    "risk": "«Instantánea» still suggests a photo.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "A/B with the snapshot; Take snapshot",
+    "es": "A/B con la instantánea; Hacer una instantánea",
+    "hint": {
+     "en": "Kept in this browser, the last 20",
+     "es": "Se guarda en este navegador, las 20 últimas"
+    }
+   },
+   "answer": "The label now says which side is which, and keeps \"A/B\" in the name. \"Compare\" is left to the comparison point (P128): one verb for the two would confuse the two ways of keeping a moment. The hint states the limit.",
+   "decidedBy": "clerk",
+   "logEntry": "L105"
   },
   {
    "id": "P106",
@@ -5226,7 +6287,15 @@
    ],
    "risk": "Longer.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Go back to the snapshot",
+    "es": "Volver a la instantánea"
+   },
+   "answer": "\"Restore\" is kept for the trash, so it cannot serve here. That it replaces the present state goes to the hint, with undo.",
+   "decidedBy": "clerk",
+   "logEntry": "L106"
   },
   {
    "id": "P107",
@@ -5290,7 +6359,16 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. The plan must disable each control where it does nothing, with its reason, and correct the caption that prints a wrong number.",
+   "decidedBy": "clerk",
+   "logEntry": "L107"
   },
   {
    "id": "P108",
@@ -5324,7 +6402,15 @@
    },
    "alternatives": [],
    "risk": "Misleads about coverage.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Some letters come from another font: {letters}",
+    "es": "Algunas letras son de otra fuente: {letters}"
+   },
+   "answer": "Agreed. Until the substitution is fixed the text must stop promising that no other font is used.",
+   "decidedBy": "clerk",
+   "logEntry": "L108"
   },
   {
    "id": "P109",
@@ -5364,7 +6450,16 @@
    ],
    "risk": "Changing the stored unit would alter saved pieces.",
    "confidence": "high",
-   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change."
+   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change.",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. Convert the display to one unit; the stored value stays.",
+   "decidedBy": "clerk",
+   "logEntry": "L109"
   },
   {
    "id": "P110",
@@ -5414,7 +6509,15 @@
    ],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Sample text",
+    "es": "Texto de muestra"
+   },
+   "answer": "The label stands; «texto de prueba» would sit among sheets called «prueba». The ready texts follow the languages of the typeface, not that of the interface.",
+   "decidedBy": "clerk",
+   "logEntry": "L110"
   },
   {
    "id": "P111",
@@ -5457,7 +6560,15 @@
    ],
    "risk": "Own wording.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Other words",
+    "es": "Otras palabras"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L111"
   },
   {
    "id": "P112",
@@ -5513,7 +6624,21 @@
     }
    ],
    "risk": "A merge is product work; neither study judged it.",
-   "confidence": "high on the overlap; low on the solution"
+   "confidence": "high on the overlap; low on the solution",
+   "outcome": "amended",
+   "final": {
+    "en": "Explore",
+    "es": "Explorar",
+    "use": {
+     "en": "Breeding is inside Explore.",
+     "es": "El Criadero está dentro de «Explorar»."
+    },
+    "place": "Explore stays a mode; Breeding opens from it and, for a piece, from the bar of the piece"
+   },
+   "answer": "One vocabulary for both now (P114, P116, P117); merging the tools is product work for the plan. The names follow P006 and P113.",
+   "decidedBy": "clerk",
+   "ruling": 10,
+   "logEntry": "L112"
   },
   {
    "id": "P113",
@@ -5578,7 +6703,20 @@
     }
    ],
    "risk": "A farm for animals to a newcomer; and the languages no longer share an image, which the vocabulary around it depends on.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "amended",
+   "final": {
+    "en": "Breeding",
+    "es": "Criadero",
+    "subtitle": {
+     "en": "variants from the ones you pick",
+     "es": "variantes a partir de las que eliges"
+    }
+   },
+   "answer": "\"Evolve\" breaks the sentences that say \"in the Criadero\" and leaves parents and generations without an image. The newcomer refuses the image itself. Settled by ruling 10 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 10,
+   "logEntry": "L113"
   },
   {
    "id": "P114",
@@ -5640,7 +6778,19 @@
     }
    ],
    "risk": "«Camada» with «variante» mixes two images.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Set; Generation; Variant; Parents",
+    "es": "Camada; Generación; Variante; Padres",
+    "use": {
+     "en": "Set: those made together. Generation: the round.",
+     "es": "Camada: las que nacen juntas. Generación: la vuelta."
+    }
+   },
+   "answer": "English must separate the set from the round as Spanish does, or \"another set of the same generation\" cannot be said. Each variant's name also says what changed: \"Variant 2: Aperture 0.36\".",
+   "decidedBy": "clerk",
+   "logEntry": "L114"
   },
   {
    "id": "P115",
@@ -5699,7 +6849,25 @@
     }
    ],
    "risk": "«Otra variante» of a skin or of one letter sounds as if it adds one; in the Criadero two buttons still make a litter.",
-   "confidence": "medium in English; low in Spanish"
+   "confidence": "medium in English; low in Spanish",
+   "outcome": "replaced",
+   "final": {
+    "en": "Shuffle the skin; Shuffle this letter; Shuffle the piece",
+    "es": "Cambiar la piel al azar; Cambiar esta letra al azar; Cambiar la pieza al azar",
+    "hint": {
+     "en": "keeps your settings",
+     "es": "conserva los valores"
+    },
+    "use": {
+     "en": "In a grid of variants the same act is “Another set at random”.",
+     "es": "En una cuadrícula de variantes, lo mismo se llama «Otra camada al azar»."
+    },
+    "place": "In the Skin group, in the letter group of a piece, and in the bar of the piece"
+   },
+   "answer": "«Otra variante» falls for everyone: it sounds as if it adds one, and it replaces. Randomize or Shuffle was open. Settled by ruling 11 (ties.md).",
+   "decidedBy": "orchestrator",
+   "ruling": 11,
+   "logEntry": "L115"
   },
   {
    "id": "P116",
@@ -5767,7 +6935,19 @@
    ],
    "risk": "English \"Apply\" has no entry in its study.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Apply; Accept",
+    "es": "Aplicar; Aceptar",
+    "use": {
+     "en": "Accept, only for a proposal.",
+     "es": "«Aceptar», solo para una propuesta."
+    }
+   },
+   "answer": "The two verbs stand. When a skin is already on, the button says what goes: \"Replace {old} with {new}\" / «Cambiar {anterior} por {nueva}».",
+   "decidedBy": "clerk",
+   "logEntry": "L116"
   },
   {
    "id": "P117",
@@ -5819,7 +6999,19 @@
    ],
    "risk": "The labels do not cure the opposite states.",
    "confidence": "high on the problem",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "What may change; What stays fixed",
+    "es": "Lo que puede cambiar; Lo que se queda fijo",
+    "accessibleName": {
+     "en": "{group} may change; Keep {group} fixed",
+     "es": "{group} puede cambiar; Dejar fijo: {group}"
+    }
+   },
+   "answer": "The labels are needed in each button because the group is heard once. They do not cure the opposite meaning of \"pressed\": the plan must give both tools one sense. The option texts need ids apart from their labels.",
+   "decidedBy": "clerk",
+   "logEntry": "L117"
   },
   {
    "id": "P118",
@@ -5856,7 +7048,16 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Keeping “{char}” fixed also keeps its thickness, serifs, terminals and heights",
+    "es": "Al dejar fija la «{char}» también se quedan su grosor, sus serifas y terminales y sus alturas",
+    "place": "At the click"
+   },
+   "answer": "It must be said at the click, not in a tooltip.",
+   "decidedBy": "clerk",
+   "logEntry": "L118"
   },
   {
    "id": "P119",
@@ -5903,7 +7104,15 @@
    "alternatives": [],
    "risk": "Own wording.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Amount of change; Variant; Light drift",
+    "es": "Cuánto cambian; Variante; Giro de la luz"
+   },
+   "answer": "The open third use is supplied by two reviewers. «Cantidad de cambio» is stiffer and says no more.",
+   "decidedBy": "clerk",
+   "logEntry": "L119"
   },
   {
    "id": "P120",
@@ -5942,7 +7151,15 @@
    ],
    "risk": "Own wording; low severity.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Blend",
+    "es": "Mezclar"
+   },
+   "answer": "The noun for the panel's title is \"Blend of {a} and {b}\" / «Mezcla de {a} y {b}».",
+   "decidedBy": "clerk",
+   "logEntry": "L120"
   },
   {
    "id": "P121",
@@ -5980,7 +7197,19 @@
    },
    "alternatives": [],
    "risk": "Shared texts need two versions.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "the typeface; the piece",
+    "es": "la tipografía; la pieza",
+    "use": {
+     "en": "A whole sentence for each.",
+     "es": "Una frase entera para cada una."
+    }
+   },
+   "answer": "Right; the shared text needs a choice inside a whole message, not a spliced noun.",
+   "decidedBy": "clerk",
+   "logEntry": "L121"
   },
   {
    "id": "P122",
@@ -6012,7 +7241,16 @@
    },
    "alternatives": [],
    "risk": "None known.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. The panel of the typeface must behave as the inspector of the piece does while breeding.",
+   "decidedBy": "clerk",
+   "logEntry": "L122"
   },
   {
    "id": "P123",
@@ -6056,7 +7294,19 @@
    ],
    "risk": "Right only once that place is called so.",
    "confidence": "high",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "replaced",
+   "final": {
+    "en": "Create a proposal",
+    "es": "Crear una propuesta",
+    "line": {
+     "en": "Nothing changes until you accept it.",
+     "es": "Nada cambia hasta que la aceptes."
+    }
+   },
+   "answer": "The text no longer depends on a place that does not exist yet under that name. While the button is disabled its reason must be in view.",
+   "decidedBy": "clerk",
+   "logEntry": "L123"
   },
   {
    "id": "P124",
@@ -6095,7 +7345,15 @@
    ],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Variant {number} beside its parent; Variant {number} beside the current typeface",
+    "es": "Variante {number} junto a su padre; Variante {number} junto a la tipografía actual"
+   },
+   "answer": "With the current design as parent today's sentence is false, so there are two messages. The visible title and the name must be the same text, without «#».",
+   "decidedBy": "clerk",
+   "logEntry": "L124"
   },
   {
    "id": "P125",
@@ -6141,7 +7399,15 @@
     }
    ],
    "risk": "Thin Spanish evidence (1 for, 5 for rivals); the card also mixes the effects of changes.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Design checks",
+    "es": "Comprobaciones del diseño"
+   },
+   "answer": "Conceded: «Comprobaciones» alone contains «Comprobaciones de los archivos».",
+   "decidedBy": "clerk",
+   "logEntry": "L125"
   },
   {
    "id": "P126",
@@ -6197,7 +7463,15 @@
     }
    ],
    "risk": "The tools (OTS, Font Bakery) must still be named in the detail.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "File checks",
+    "es": "Comprobaciones de los archivos"
+   },
+   "answer": "The plural is exact, since each export makes several files. OTS and Font Bakery stay named in the detail.",
+   "decidedBy": "clerk",
+   "logEntry": "L126"
   },
   {
    "id": "P127",
@@ -6246,7 +7520,15 @@
     }
    ],
    "risk": "The two languages would speak in different registers.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "replaced",
+   "final": {
+    "en": "Blocks export; Worth a look; For your information; OK",
+    "es": "Impide exportar; Conviene revisar; Para saber; En orden"
+   },
+   "answer": "The Spanish change is withdrawn: today's phrases say what to do, and «Errores» would accuse a deliberate drawing. Only «publicar» becomes «exportar». The tool's own FAIL and WARN stay in the detail.",
+   "decidedBy": "clerk",
+   "logEntry": "L127"
   },
   {
    "id": "P128",
@@ -6311,7 +7593,15 @@
     }
    ],
    "risk": "No primary source for the Spanish labels.",
-   "confidence": "medium in English; low in Spanish"
+   "confidence": "medium in English; low in Spanish",
+   "outcome": "replaced",
+   "final": {
+    "en": "Compare from now on; Compare with when you opened it",
+    "es": "Comparar desde ahora; Comparar con cuando la abriste"
+   },
+   "answer": "«Marcar este punto» in a program full of points reads as choosing a node, and \"pin\" says neither what nor why. The verb says what the button does. A note adds that it does not save.",
+   "decidedBy": "clerk",
+   "logEntry": "L128"
   },
   {
    "id": "P129",
@@ -6362,7 +7652,15 @@
     }
    ],
    "risk": "Two lists before exporting.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Effects of the changes; Worse; Better",
+    "es": "Efecto de los cambios; Peor; Mejor"
+   },
+   "answer": "The split stands. The headings take one grammar, and \"your\" leaves for the reason given in P076.",
+   "decidedBy": "clerk",
+   "logEntry": "L129"
   },
   {
    "id": "P130",
@@ -6404,7 +7702,16 @@
    ],
    "risk": "None known.",
    "confidence": "high",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Go to “{field}”",
+    "es": "Ir a «{field}»",
+    "place": "A link in each pending line, to Font info"
+   },
+   "answer": "Three buttons with the same words cannot be told apart in a list.",
+   "decidedBy": "clerk",
+   "logEntry": "L130"
   },
   {
    "id": "P131",
@@ -6447,7 +7754,16 @@
     }
    ],
    "risk": "Little space where the notices are.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Compared with: when you opened it; Compared with: {time}",
+    "es": "Comparado con: cuando la abriste; Comparado con: {time}",
+    "place": "Where the effects of the changes are shown"
+   },
+   "answer": "A state, not a command; the command is P128.",
+   "decidedBy": "clerk",
+   "logEntry": "L131"
   },
   {
    "id": "P132",
@@ -6499,7 +7815,19 @@
    ],
    "risk": "Whoever wants only the web files must be told what comes out.",
    "confidence": "high",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Font files; Export fonts",
+    "es": "Archivos de fuente; Exportar fuentes",
+    "hint": {
+     "en": "Replaces the files of {date}",
+     "es": "Reemplaza los archivos del {date}"
+    }
+   },
+   "answer": "The names stand. The hint tells the truth of today's code. The plan must build the new set before removing the old one.",
+   "decidedBy": "clerk",
+   "logEntry": "L132"
   },
   {
    "id": "P133",
@@ -6542,7 +7870,15 @@
    ],
    "risk": "None known.",
    "confidence": "high",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Open specimen",
+    "es": "Abrir espécimen"
+   },
+   "answer": "The accent and the plural «especímenes» are noted for the catalog.",
+   "decidedBy": "clerk",
+   "logEntry": "L133"
   },
   {
    "id": "P134",
@@ -6581,7 +7917,19 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Upright and italic",
+    "es": "Redonda y cursiva",
+    "hint": {
+     "en": null,
+     "es": "En otros programas: romana e itálica"
+    }
+   },
+   "answer": "The pair stands; the hint gives readers in Mexico their words. \"Normal\" would name the Regular weight.",
+   "decidedBy": "clerk",
+   "logEntry": "L134"
   },
   {
    "id": "P135",
@@ -6626,7 +7974,19 @@
     }
    ],
    "risk": "Own reading of the studies; neither names the inspector.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "amended",
+   "final": {
+    "en": "Piece",
+    "es": "Pieza",
+    "accessibleName": {
+     "en": "Piece parameters",
+     "es": "Parámetros de la pieza"
+    }
+   },
+   "answer": "The title stands. The region needs the longer name because a select on the same screen is also called Piece.",
+   "decidedBy": "clerk",
+   "logEntry": "L135"
   },
   {
    "id": "P136",
@@ -6667,7 +8027,15 @@
    ],
    "risk": "Own Spanish wording; the Spanish study recommends another solution.",
    "confidence": "medium",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Letters: From a typeface, Organic, Liquid",
+    "es": "Letras: De una tipografía, Orgánicas, Líquidas"
+   },
+   "answer": "«Letras de: Líquida» is broken Spanish. The options are now whole phrases that agree with «letras». \"Font\" is avoided as an option because the source is a project, not a file.",
+   "decidedBy": "clerk",
+   "logEntry": "L136"
   },
   {
    "id": "P137",
@@ -6714,7 +8082,15 @@
     }
    ],
    "risk": "The group also holds tracking, case and symmetry; and its first control is already «Línea base».",
-   "confidence": "medium against the old name; low on the new"
+   "confidence": "medium against the old name; low on the new",
+   "outcome": "replaced",
+   "final": {
+    "en": "Layout",
+    "es": "Disposición"
+   },
+   "answer": "Conceded: the group cannot take the name of its first control.",
+   "decidedBy": "clerk",
+   "logEntry": "L137"
   },
   {
    "id": "P138",
@@ -6764,7 +8140,15 @@
     }
    ],
    "risk": "\"Artboard\" and «Formato» are not partners; both rest on passing remarks or one source.",
-   "confidence": "medium in English; low in Spanish"
+   "confidence": "medium in English; low in Spanish",
+   "outcome": "amended",
+   "final": {
+    "en": "Artboard",
+    "es": "Tamaño y margen"
+   },
+   "answer": "«Formato» sits a few centimeters from the buttons that export SVG, PNG and PDF. «Tamaño del lienzo» would bring back «lienzo», kept for the drawing area.",
+   "decidedBy": "clerk",
+   "logEntry": "L138"
   },
   {
    "id": "P139",
@@ -6825,7 +8209,15 @@
     }
    ],
    "risk": "«Pieza» says nothing alone.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "accepted",
+   "final": {
+    "en": "Piece; New piece",
+    "es": "Pieza; Nueva pieza"
+   },
+   "answer": "Inside the Lettering workspace the noun is enough; outside it, \"lettering piece\" / «pieza de lettering».",
+   "decidedBy": "clerk",
+   "logEntry": "L139"
   },
   {
    "id": "P140",
@@ -6868,7 +8260,16 @@
     }
    ],
    "risk": "Deleting pieces is new work.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "accepted",
+   "final": {
+    "en": "New piece",
+    "es": "Nueva pieza",
+    "place": "A button beside the select"
+   },
+   "answer": "Accepted by all; a select that creates something also fires while one moves through it by keyboard.",
+   "decidedBy": "clerk",
+   "logEntry": "L140"
   },
   {
    "id": "P141",
@@ -6908,7 +8309,16 @@
    ],
    "risk": "Names are file names in saved projects.",
    "confidence": "high",
-   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change."
+   "touchesSavedData": "Any change must stay in what is displayed: values and ids in saved projects do not change.",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Use lowercase letters, digits and hyphens, without accents or spaces",
+    "es": "Usa minúsculas, cifras y guiones, sin acentos ni espacios",
+    "place": "Beside the field"
+   },
+   "answer": "Agreed. Until any name is accepted and the id derived from it, the rule must be in view and tied to the field.",
+   "decidedBy": "clerk",
+   "logEntry": "L141"
   },
   {
    "id": "P142",
@@ -6955,7 +8365,16 @@
     }
    ],
    "risk": "The bar loses its quickest control.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Finish",
+    "es": "Acabado",
+    "place": "Chosen and adjusted in the inspector"
+   },
+   "answer": "The name stands and the split must end: choice and settings together.",
+   "decidedBy": "clerk",
+   "logEntry": "L142"
   },
   {
    "id": "P143",
@@ -6995,7 +8414,15 @@
     }
    ],
    "risk": "The id mono stays.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Flat color",
+    "es": "Color plano"
+   },
+   "answer": "\"Solid\" is also what the letters of the parameter Construction are, and Silver and Chrome are solid as well. The finish is one flat color. The id mono stays.",
+   "decidedBy": "clerk",
+   "logEntry": "L143"
   },
   {
    "id": "P144",
@@ -7038,7 +8465,20 @@
     }
    ],
    "risk": "The word does not cure the two effects.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Breed variants (seed {seed}); Shuffle the piece (seed {seed})",
+    "es": "Criar variantes (semilla {seed}); Cambiar la pieza al azar (semilla {seed})",
+    "use": {
+     "en": "Two buttons, each with one effect; neither changes when a letter is chosen.",
+     "es": "Dos botones, cada uno con un solo efecto; ninguno cambia al elegir una letra."
+    },
+    "place": "In the bar of the piece: two buttons instead of a number"
+   },
+   "answer": "A button must say what it does, and this one does two things, so today it needs two names. The seed stays in view as a detail.",
+   "decidedBy": "clerk",
+   "logEntry": "L144"
   },
   {
    "id": "P145",
@@ -7085,7 +8525,16 @@
     }
    ],
    "risk": "Work can be lost to a click, though it can be undone.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. The plan must make two buttons, one for each effect, and stop the result from depending on whether a letter is chosen.",
+   "decidedBy": "clerk",
+   "logEntry": "L145"
   },
   {
    "id": "P146",
@@ -7131,7 +8580,15 @@
     }
    ],
    "risk": "Short form «Grosor» is also used by a skin.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "accepted",
+   "final": {
+    "en": "Stroke thickness",
+    "es": "Grosor del trazo"
+   },
+   "answer": "Its rivals moved: the field for chosen points is \"Thickness at these points\" (P033), so the words name one thing.",
+   "decidedBy": "clerk",
+   "logEntry": "L146"
   },
   {
    "id": "P147",
@@ -7180,7 +8637,15 @@
    ],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Organic letters; Liquid letters",
+    "es": "Letras orgánicas; Letras líquidas"
+   },
+   "answer": "The heading needs its noun.",
+   "decidedBy": "clerk",
+   "logEntry": "L147"
   },
   {
    "id": "P148",
@@ -7220,7 +8685,15 @@
    },
    "alternatives": [],
    "risk": "Different gender in Spanish.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Organic; Liquid",
+    "es": "Orgánicas; Líquidas"
+   },
+   "answer": "Two genders in one list limp. The plural agrees with «letras», the label above (P136).",
+   "decidedBy": "clerk",
+   "logEntry": "L148"
   },
   {
    "id": "P149",
@@ -7297,7 +8770,15 @@
    ],
    "risk": "Longer labels; not studied.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Growth of this letter; Growth of the piece; Mirror: Off, On; Paired branches",
+    "es": "Crecimiento de esta letra; Crecimiento de la pieza; Espejo: No, Sí; Ramas en pareja"
+   },
+   "answer": "The scope is written as whole labels, and the two symmetries get two names, since one mirrors the word and the other pairs branches.",
+   "decidedBy": "clerk",
+   "logEntry": "L149"
   },
   {
    "id": "P150",
@@ -7336,7 +8817,15 @@
    ],
    "risk": "Own wording; longer.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "First letter size",
+    "es": "Tamaño de la primera letra"
+   },
+   "answer": "«Inicial» alone reads as \"at the start\" as much as \"first letter\"; the knob is a size.",
+   "decidedBy": "clerk",
+   "logEntry": "L150"
   },
   {
    "id": "P151",
@@ -7393,7 +8882,16 @@
     }
    ],
    "risk": "None known.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": null,
+    "es": null
+   },
+   "finalNote": "No wording: a defect of behavior for the plan.",
+   "answer": "Agreed. Hide or disable each control where the finish does not use it, and say why.",
+   "decidedBy": "clerk",
+   "logEntry": "L151"
   },
   {
    "id": "P152",
@@ -7445,7 +8943,15 @@
    "alternatives": [],
    "risk": "The studies cover only the draw.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Forms of “{char}”; Shuffle this letter",
+    "es": "Formas de «{char}»; Cambiar esta letra al azar"
+   },
+   "answer": "The first half stands. The second follows P115 and says its object.",
+   "decidedBy": "clerk",
+   "logEntry": "L152"
   },
   {
    "id": "P153",
@@ -7484,7 +8990,15 @@
    ],
    "risk": "Own wording; the tool is list_commissions.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Letters to draw",
+    "es": "Letras por dibujar"
+   },
+   "answer": "\"Missing letters\" is also what the tester and the coverage report say of characters absent from a font.",
+   "decidedBy": "clerk",
+   "logEntry": "L153"
   },
   {
    "id": "P154",
@@ -7525,7 +9039,15 @@
     }
    ],
    "risk": "No Spanish word proposed.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Presets",
+    "es": "Partir de"
+   },
+   "answer": "The Spanish on screen today is right and stays. It is a verb phrase and never a noun for the gallery, whose title is a question (P167).",
+   "decidedBy": "clerk",
+   "logEntry": "L154"
   },
   {
    "id": "P155",
@@ -7568,7 +9090,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "Convert to typeface…; Can it be a typeface?",
+    "es": "Convertir en tipografía…; ¿Puede ser una tipografía?"
+   },
+   "answer": "Accepted by all. The dialog's name must be its visible title.",
+   "decidedBy": "clerk",
+   "logEntry": "L155"
   },
   {
    "id": "P156",
@@ -7616,7 +9146,19 @@
    ],
    "risk": "Own wording; «versión» again.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Final image ready",
+    "es": "Imagen final lista",
+    "use": {
+     "en": "The time of the last draw is removed.",
+     "es": "Se quita el tiempo del último dibujo."
+    }
+   },
+   "answer": "«Versión» is taken by the font's field, and what is ready is an image. It must be a status that is announced.",
+   "decidedBy": "clerk",
+   "logEntry": "L156"
   },
   {
    "id": "P157",
@@ -7666,7 +9208,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Piece “{piece}”; Letters of the piece",
+    "es": "Pieza «{piece}»; Letras de la pieza"
+   },
+   "answer": "The stage takes the name of the piece: \"Canvas\" would be the third on the page.",
+   "decidedBy": "clerk",
+   "logEntry": "L157"
   },
   {
    "id": "P158",
@@ -7739,7 +9289,16 @@
     }
    ],
    "risk": "The studies support the name, not the merge; two stores lie behind.",
-   "confidence": "high on the name; medium on one place"
+   "confidence": "high on the name; medium on one place",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Proposals",
+    "es": "Propuestas",
+    "place": "One panel for the typeface or the piece in view, with the author on each card"
+   },
+   "answer": "Name and place are right; the order matters. Accepting on a typeface saves first and can be undone, and accepting on a piece reloads it and empties undo. The plan must make both behave alike before putting them side by side. Until then each place says where the other is.",
+   "decidedBy": "clerk",
+   "logEntry": "L158"
   },
   {
    "id": "P159",
@@ -7787,7 +9346,19 @@
    ],
    "risk": "Without a key it holds only a set-up text.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Agents",
+    "es": "Agentes",
+    "line": {
+     "en": "AI assistants that propose changes",
+     "es": "Asistentes de IA que proponen cambios"
+    }
+   },
+   "answer": "The word is the product's and that of the tools; a line explains it to whoever meets it on the first screen.",
+   "decidedBy": "clerk",
+   "logEntry": "L159"
   },
   {
    "id": "P160",
@@ -7825,7 +9396,19 @@
     }
    ],
    "risk": "No type tool uses it.",
-   "confidence": "medium-high in English; medium in Spanish"
+   "confidence": "medium-high in English; medium in Spanish",
+   "outcome": "amended",
+   "final": {
+    "en": "Proposal: {title}",
+    "es": "Propuesta: {title}",
+    "accessibleName": {
+     "en": "Accept “{title}”; Reject “{title}”",
+     "es": "Aceptar «{title}»; Rechazar «{title}»"
+    }
+   },
+   "answer": "Buttons repeat the title so that each card's can be told apart. Titles made by the lab must be said from a code: \"Go back to revision {n}\" / «Volver a la revisión {n}» instead of the stored «Restore rev 0».",
+   "decidedBy": "clerk",
+   "logEntry": "L160"
   },
   {
    "id": "P161",
@@ -7867,7 +9450,19 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Preview of the proposal: {title}",
+    "es": "Vista previa de la propuesta: {title}",
+    "line": {
+     "en": "For one that restores a revision: This proposal can't be previewed: it goes back to revision {revision} and replaces the whole typeface.",
+     "es": "Si recupera una revisión: Esta propuesta no se puede ver antes: vuelve a la revisión {revision} y reemplaza toda la tipografía."
+    }
+   },
+   "answer": "Conceded. The client applies every field of a patch but restore, so the canvas shows the current design under the title of a preview, and the card says that nothing changes.",
+   "decidedBy": "clerk",
+   "logEntry": "L161"
   },
   {
    "id": "P162",
@@ -7919,7 +9514,24 @@
     }
    ],
    "risk": "A rejection by mistake.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "recorded for the plan",
+   "final": {
+    "en": "Accept; Close preview",
+    "es": "Aceptar; Cerrar la vista previa",
+    "accessibleName": {
+     "en": "Accept “{title}”; Close preview",
+     "es": "Aceptar «{title}»; Cerrar la vista previa"
+    },
+    "use": {
+     "en": "No Reject on the flag for now.",
+     "es": "Por ahora, sin «Rechazar» en el aviso."
+    },
+    "place": "The card in the panel keeps Reject"
+   },
+   "answer": "Six reviewers want both answers together and one is right about today: rejecting is final, silent and cannot be undone. The plan must add a message with Undo, and then put Reject beside Accept.",
+   "decidedBy": "clerk",
+   "logEntry": "L162"
   },
   {
    "id": "P163",
@@ -7967,7 +9579,19 @@
    ],
    "risk": "None known.",
    "confidence": "low",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "accepted",
+   "final": {
+    "en": "Agents",
+    "es": "Agentes",
+    "use": {
+     "en": "One button.",
+     "es": "Un solo botón."
+    }
+   },
+   "answer": "Accepted by all.",
+   "decidedBy": "clerk",
+   "logEntry": "L163"
   },
   {
    "id": "P164",
@@ -8009,7 +9633,19 @@
    ],
    "risk": "Own wording; the tools call it auto.",
    "confidence": "medium",
-   "basis": "wording proposed here in both languages, not taken from the studies"
+   "basis": "wording proposed here in both languages, not taken from the studies",
+   "outcome": "amended",
+   "final": {
+    "en": "Propose; Apply without asking",
+    "es": "Proponer; Aplicar sin preguntar",
+    "line": {
+     "en": "New drawings still wait for you.",
+     "es": "Los dibujos nuevos siguen esperando tu decisión."
+    }
+   },
+   "answer": "\"Write\" is about typing in a type program. The pair propose and apply is the product's own, and the note is true: drawings are always proposals.",
+   "decidedBy": "clerk",
+   "logEntry": "L164"
   },
   {
    "id": "P165",
@@ -8062,7 +9698,15 @@
    ],
    "risk": "The roles are named in AGENTS.md; no study covers them.",
    "confidence": "low",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Art direction; Exploration; Drawing; Spacing & kerning; Engineering; Checks",
+    "es": "Dirección de arte; Exploración; Dibujo; Espaciado y kerning; Ingeniería; Comprobaciones"
+   },
+   "answer": "Naming the task avoids the English, the gender and \"QA\". Role ids do not change.",
+   "decidedBy": "clerk",
+   "logEntry": "L165"
   },
   {
    "id": "P166",
@@ -8098,7 +9742,19 @@
    },
    "alternatives": [],
    "risk": "Agents may match these texts: change what people read, not the contract.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Left sidebearing {from} → {to}; OpenType features",
+    "es": "Espacio lateral izquierdo {from} → {to}; Funciones OpenType",
+    "accessibleName": {
+     "en": "Left sidebearing: was {from}, now {to}",
+     "es": "Espacio lateral izquierdo: antes {from}, ahora {to}"
+    }
+   },
+   "answer": "Full names on screen, words for the arrow in what is heard. The contract with agents keeps its codes.",
+   "decidedBy": "clerk",
+   "logEntry": "L166"
   },
   {
    "id": "P167",
@@ -8140,7 +9796,15 @@
     }
    ],
    "risk": "Agents and documentation still need a noun (list_starts).",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "What does your typeface start from?",
+    "es": "¿De qué parte tu tipografía?"
+   },
+   "answer": "A half phrase does not serve as the title of a dialog, and the question pairs with the Spanish. The dialog must be announced by it.",
+   "decidedBy": "clerk",
+   "logEntry": "L167"
   },
   {
    "id": "P168",
@@ -8180,7 +9844,15 @@
     }
    ],
    "risk": "The section already has that heading: the card would repeat it.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Blank typeface",
+    "es": "Tipografía vacía"
+   },
+   "answer": "The section already says «Desde cero», so the card says what one gets, as in English.",
+   "decidedBy": "clerk",
+   "logEntry": "L168"
   },
   {
    "id": "P169",
@@ -8220,7 +9892,15 @@
     }
    ],
    "risk": "Gains little.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "withdrawn",
+   "final": {
+    "en": "Delete forever",
+    "es": "Eliminar para siempre"
+   },
+   "answer": "The Spanish change is withdrawn: «para siempre» is plainer, is already on screen and is the exact pair of \"forever\". The visible label must stay whole inside the name: \"Delete forever “{family}”\" / «Eliminar para siempre «{family}»».",
+   "decidedBy": "clerk",
+   "logEntry": "L169"
   },
   {
    "id": "P170",
@@ -8262,7 +9942,19 @@
     }
    ],
    "risk": "Longer and more formal; «encargo» already names missing letters.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "What is this typeface for?",
+    "es": "¿Para qué es esta tipografía?",
+    "noun": {
+     "en": "brief",
+     "es": "brief"
+    }
+   },
+   "answer": "Conceded: «encargo» leaves out whoever works on an idea of their own. The question stays with the free text; the switch is now «Uso previsto» (P053).",
+   "decidedBy": "clerk",
+   "logEntry": "L170"
   },
   {
    "id": "P171",
@@ -8303,7 +9995,15 @@
    ],
    "risk": "«Para texto» is flatter.",
    "confidence": "medium",
-   "basis": "the Spanish wording is proposed here or is today's, not taken from the study"
+   "basis": "the Spanish wording is proposed here or is today's, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "For text; For display; Experimental",
+    "es": "Para texto; Para titulares; Experimentales"
+   },
+   "answer": "«Para leer» is warmer, but the sections sort by the values of the switch, and saying them in other words was the fault.",
+   "decidedBy": "clerk",
+   "logEntry": "L171"
   },
   {
    "id": "P172",
@@ -8375,7 +10075,19 @@
     }
    ],
    "risk": "Ids are saved; no study covers proper names.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "amended",
+   "final": {
+    "en": "Neutral sans; Humanist sans; Rounded sans; Slab serif; Old-style serif; Didone; Condensed sans; Blackletter; Prisma; Órbita; Sigilo; Espina; Osario",
+    "es": "Neutra; Humanista; Redondeada; Egipcia; Romana; Didona; Condensada; Fractura; Prisma; Órbita; Sigilo; Espina; Osario",
+    "use": {
+     "en": "The last five are names and do not change.",
+     "es": "Los cinco últimos son nombres y no cambian. Solo «Redonda» pasa a «Redondeada»."
+    }
+   },
+   "answer": "Conceded: most are classes with an English name that every type designer uses. In Spanish it is the parameters and options that give way. Ids stay.",
+   "decidedBy": "clerk",
+   "logEntry": "L172"
   },
   {
    "id": "P173",
@@ -8427,7 +10139,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "high",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Create italic; Pair with its upright",
+    "es": "Crear cursiva; Emparejar con su redonda"
+   },
+   "answer": "\"Join\" is where strokes meet, and «Unir» suggests that two become one. The dialog and Slant must each mention the other: Slant gives an oblique, not an italic.",
+   "decidedBy": "clerk",
+   "logEntry": "L173"
   },
   {
    "id": "P174",
@@ -8474,7 +10194,15 @@
     }
    ],
    "risk": "In a dialog about the pieces that use it, the softer verb may hide the effect.",
-   "confidence": "medium"
+   "confidence": "medium",
+   "outcome": "amended",
+   "final": {
+    "en": "Move “{family}” to Trash",
+    "es": "Mover «{family}» a la papelera"
+   },
+   "answer": "The button keeps the family. The softer verb is safe only while the notice about pieces stays above it.",
+   "decidedBy": "clerk",
+   "logEntry": "L174"
   },
   {
    "id": "P175",
@@ -8521,7 +10249,19 @@
     }
    ],
    "risk": "The folder _papelera keeps its name.",
-   "confidence": "high"
+   "confidence": "high",
+   "outcome": "amended",
+   "final": {
+    "en": "Trash; Restore",
+    "es": "Papelera; Restaurar",
+    "line": {
+     "en": "“{family}” is back as {id}, because another typeface uses {oldId}",
+     "es": "«{family}» está de vuelta como {id}, porque otra tipografía usa {oldId}"
+    }
+   },
+   "answer": "The words stand. \"Restore\" is not always \"as it was\": when the id is taken it comes back under another, and today's toast says nothing of it.",
+   "decidedBy": "clerk",
+   "logEntry": "L175"
   },
   {
    "id": "P176",
@@ -8564,7 +10304,16 @@
     }
    ],
    "risk": "An empty place in the menu.",
-   "confidence": "low"
+   "confidence": "low",
+   "outcome": "accepted",
+   "final": {
+    "en": "Trash",
+    "es": "Papelera",
+    "place": "Always in the project menu, with its count"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L176"
   },
   {
    "id": "P177",
@@ -8598,7 +10347,15 @@
    "alternatives": [],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "accepted",
+   "final": {
+    "en": "No typefaces yet",
+    "es": "No hay ninguna tipografía"
+   },
+   "answer": "No reviewer objected.",
+   "decidedBy": "clerk",
+   "logEntry": "L177"
   },
   {
    "id": "P178",
@@ -8659,7 +10416,15 @@
    ],
    "risk": "None known.",
    "confidence": "medium",
-   "basis": "the English wording is proposed here, not taken from the study"
+   "basis": "the English wording is proposed here, not taken from the study",
+   "outcome": "amended",
+   "final": {
+    "en": "Complete the alphabet; Add glyph",
+    "es": "Completar el alfabeto; Añadir glifo"
+   },
+   "answer": "The article is needed in Spanish, and in English it stops \"complete\" from reading as an adjective. \"Add character\" is false for alternates and ligatures; the field shows examples, among them €.",
+   "decidedBy": "clerk",
+   "logEntry": "L178"
   }
  ]
 }
