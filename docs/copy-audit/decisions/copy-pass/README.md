@@ -145,4 +145,4 @@ Not checked:
 - Whether each new placeholder is easy to pass. The code was read, not changed.
 - A person. No reader whose first language is English or Spanish, and no type designer, has read the result.
 - `../../review-log.md` keeps the wording of its day; it was not brought up to date.
-- `../../plan.md` was written before this pass. It counts 72 findings, B001 to B072, and there are 75, up to B075. For B072 it compares two angles, and the final wording gives none.
+- At the time of the copy pass `../../plan.md` had been written before it: it counted 72 findings, B001 to B072, where there were 75, up to B075, and for B072 it compared two angles, while the final wording gives none. The plan was brought up to date afterwards; `../../behaviour-findings.md` now holds 77.

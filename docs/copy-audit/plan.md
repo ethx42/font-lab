@@ -32,7 +32,7 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 - **Row**: one text of the inventory. **Key**: its identifier there, such as `web:App.tsx:333a3085`.
 - **Message**: one entry of the catalog. Pieces the code glues into one sentence become one message.
 - **Note**: `{ code, data }`, what the engine or the server returns instead of a sentence.
-- **Walk**: a run of `bun scripts/copy-audit/walk.ts`, about half an hour.
+- **Walk**: a run of `bun scripts/copy-audit/walk.ts`, about an hour.
 - **Master**: one of the drawings a typeface is interpolated from, usually Light, Regular and Bold.
 
 ## Before PR 1
@@ -816,7 +816,7 @@ Each of these pull requests repeats the test with the labels as they stand: writ
 **Files.** `apps/web/src/lib/language.ts`, `apps/web/src/main.tsx`, `apps/web/build.ts`, `apps/web/src/components/TopBar.tsx`, `apps/web/src/lib/actions.ts`, `README.md`, `README.es.md`.
 **Depends on.** PR 35 to PR 38.
 **Tasks.** Sonnet: tests, "a new browser in es-MX starts in Spanish", "a new browser in fr starts in English", "a browser that has used the lab stays in Spanish and is told once", "a choice wins over the browser"; then the change. Haiku: the full walk in both languages, the findability round for `actual-es` and `actual-en`, and the full measure. Opus: every task that fell, with its reason or a better name.
-**Acceptance check.** Standard checks. Findability not below 90 % and 76 % in Spanish, 95 % and 77 % in English, with the same tasks, models and number of runs. The performance table before and after, for #35. No text of one language in the other, except project data and the allowlist.
+**Acceptance check.** Standard checks. Findability not below 91 % and 77 % in Spanish, 95 % and 86 % in English, with the same tasks, models and number of runs. The performance table before and after, for #35. No text of one language in the other, except project data and the allowlist.
 **Risk and way back.** A designer finds the lab in another language: the tests of the four cases. Way back: hide the control and return to Spanish, one constant.
 
 ---
