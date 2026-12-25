@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26812,
+    "literals": 27018,
     "text": 3574,
     "rows": 3531,
     "skipped": {
-      "comparison-operand": 1607,
+      "comparison-operand": 1608,
       "css-class": 965,
       "css-value": 159,
       "dom-attribute": 218,
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7227,
+      "test-file": 7432,
       "type-position": 934,
       "url/path": 183
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 9611,
+      "literals": 9817,
       "text": 1947,
       "rows": 1897,
       "skipped": {
-        "comparison-operand": 754,
+        "comparison-operand": 755,
         "css-class": 965,
         "css-value": 131,
         "dom-attribute": 218,
@@ -122,7 +122,7 @@
         "storage-key": 42,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1773,
+        "test-file": 1978,
         "type-position": 286,
         "url/path": 45
       },
@@ -619,10 +619,11 @@
           }
         },
         "apps/web/src/lib/copies.ts": {
-          "literals": 44,
+          "literals": 45,
           "text": 2,
           "rows": 2,
           "skipped": {
+            "comparison-operand": 1,
             "dom-selector": 1,
             "http-header": 1,
             "identifier": 4,
@@ -1030,11 +1031,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 241,
+          "literals": 446,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 241
+            "test-file": 446
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -4218,7 +4219,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1607,
+      "count": 1608,
       "samples": [
         "http:",
         "https:",
@@ -4518,7 +4519,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7227,
+      "count": 7432,
       "samples": [
         "bun:test",
         "node:fs",
@@ -4553,7 +4554,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 90,
+      "line": 91,
       "col": 185,
       "code": "toLocaleString('sv')"
     },

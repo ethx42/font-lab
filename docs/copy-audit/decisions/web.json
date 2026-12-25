@@ -863,9 +863,9 @@
   "web:components/AgentPanel.tsx:dc1b35a3": {
     "id": "agent.readOnly.hint",
     "decision": "change",
-    "en": "You can see proposals on the canvas, but you can’t start agents or accept or reject proposals here. Changes to the typeface stay in this browser. Changes to a piece are lost when you leave it.",
-    "es": "Puedes ver las propuestas en el lienzo, pero aquí no se pueden usar agentes ni aceptar o rechazar propuestas. Los cambios de la tipografía se quedan en este navegador. Los de una pieza se pierden al salir de ella.",
-    "note": "under the heading Read-only. The last two sentences are the ones decided in the review"
+    "en": "You can see proposals on the canvas, but you can’t start agents or accept or reject proposals here. Changes stay in this browser.",
+    "es": "Puedes ver las propuestas en el lienzo, pero aquí no se pueden usar agentes ni aceptar o rechazar propuestas. Los cambios se quedan en este navegador.",
+    "note": "under the heading Read-only. The last sentence is the one of app.readOnly.changes.toast: since L1 (B007) a piece is kept in the browser too, so the warning that its changes are lost is false"
   },
   "web:components/AgentPanel.tsx:df316e17": {
     "id": "agent.state.checking.label",
