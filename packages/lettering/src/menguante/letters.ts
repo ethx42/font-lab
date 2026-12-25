@@ -109,7 +109,7 @@ export const UPPER: Record<string, Make> = {
     return of('round', 'round', ...cup, ...cup.map((c) => turn(c, m + k.T / 2, k.xh)), cap(k, m, 'flat', 'flat', k.xh - w - k.t, y + k.t))
   },
   // a cup on a central stem: the skeleton of the lowercase y belongs to the 4 here
-  Y: (k) => { const x = k.T + k.G, m = x / 2, a = k.G / 2 + 6; return of('round', 'round', cap(k, 0, 'flat', 'left', k.xh), cap(k, x, 'flat', 'cup', k.xh), spur(k, k.T, k.xh, 1, 1, a, true), spur(k, x, k.xh, -1, 1, a, true), cap(k, m, 'left', 'flat', 0, k.xh + k.t), spur(k, m, k.xh, -1, -1, m + 6), spur(k, m + k.T, k.xh, 1, -1, m + 6)) },
+  Y: (k) => { const x = k.T + k.G, m = x / 2, a = k.G / 2 + 6; return of('round', 'round', cap(k, 0, 'flat', 'left', k.xh), cap(k, x, 'flat', 'cup', k.xh), spur(k, k.T, k.xh, 1, 1, a, true), spur(k, x, k.xh, -1, 1, a, true), cap(k, m, 'left', 'flat', 0, k.xh + k.t), spur(k, m, k.xh, -1, -1, m + 6), spur(k, m + k.T, k.xh, 1, -1, m + 6), bar(k, m - 10, m + k.T + 10, k.xh - 6, 'flat', 10)) },
   Z: (k) => of('open', 'open', corner(k, 0, k.H, 1, -1, k.r, k.r, true), cap(k, k.r, 'flat', 'cup'), corner(k, k.r * 2 + k.T, 0, -1, 1, k.r, k.r, true)),
 }
 
@@ -136,6 +136,6 @@ export const FIGURES: Record<string, Make> = {
   five: (k) => { const R = FIG(k) * 1.06, y = k.H * 0.6, x = Math.max(k.T + k.r * 0.5, R * 0.95); return of('stem', 'round', cap(k, 0, 'flat', 'flat', y - k.t), spur(k, k.T, y - k.t, 1, 1, x - k.T + 6, true, k.r * 0.7), corner(k, x + R * 0.8, k.H, -1, -1, x + R * 0.8 - k.T, k.r * 0.72, true), belly(k, x, 0, y, 'foot', R)) },
   six: (k) => of('round', 'round', ...six(k)),
   seven: (k) => { const x = HOOK(k); return of('open', 'stem', corner(k, 0, k.H, 1, -1, x / 2, k.r), spur(k, x, k.H, -1, -1, x / 2 + 6, true, k.r), cap(k, x, 'left', 'flat')) },
-  eight: (k0) => { const k = fine(k0); const w = BOWL(k), x = w + SLIT(k); return of('round', 'round', c(k, w, k.xh), b(k, x, k.xh), c(k, w), b(k, x)) },
+  eight: (k0) => { const k = fine(k0); const w = BOWL(k), x = w + SLIT(k); return of('round', 'round', c(k, w, k.xh - 1), b(k, x, k.xh - 1), c(k, w, 1), b(k, x, 1)) },
   nine: (k) => of('round', 'round', ...six(k).map((s) => turn(s, BOWL(k) + (GAP(k, k.r, BACK(k)) * k.wide) / 2, k.xh))),
 }
