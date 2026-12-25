@@ -1,8 +1,9 @@
 import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider } from '@lab/lettering'
+import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
 import { useLettering } from '../lib/lettering'
 import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
-import { acceptLetteringProposal, rejectLetteringProposal } from '../lib/lettering'
+import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
@@ -49,20 +50,24 @@ const Proposals = () => {
   const proposals = useLettering((s) => s.proposals)
   const pid = useLettering((s) => s.previewProposal)
   const readOnly = useStore((s) => s.readOnly)
+  const noteIds = useLettering(useShallow((s) => s.proposals.map((p) => acceptNoteId(p, s))))
   if (!proposals.length) return null
   return (
     <Group title="Propuestas" count={proposals.length}>
-      {proposals.map((p) => (
+      {proposals.map((p, i) => {
+        const noteId = noteIds[i]
+        return (
         <div className="prow" key={p.id} style={{ gridTemplateColumns: '1fr auto' }}>
           <span className="plabel" title={p.rationale}><span className="dot magenta" /> {p.title}</span>
           <span style={{ display: 'flex', gap: 4 }}>
             <button className="btn sm" aria-pressed={pid === p.id} onClick={() => useLettering.setState({ previewProposal: pid === p.id ? null : p.id })} title="Ver en el lienzo"><Ic.Eye /></button>
             <button className="btn sm ghost icon" disabled={readOnly} onClick={() => void rejectLetteringProposal(p.id)} aria-label="Rechazar"><Ic.X /></button>
-            <button className="btn sm ai icon" disabled={readOnly} aria-describedby={`accept-note-${p.id}`} onClick={() => void acceptLetteringProposal(p.id)} aria-label="Aceptar"><Ic.Check /></button>
+            <button className="btn sm ai icon" disabled={readOnly} aria-describedby={noteId} onClick={() => void acceptLetteringProposal(p.id)} aria-label="Aceptar"><Ic.Check /></button>
           </span>
-          <div className="hint" style={{ display: 'block' }}>{p.author} · {p.name}<br /><AcceptNote id={`accept-note-${p.id}`} /></div>
+          <div className="hint" style={{ display: 'block' }}>{p.author} · {p.name}{noteId === `accept-note-${p.id}` && <><br /><AcceptNote id={noteId} /></>}</div>
         </div>
-      ))}
+        )
+      })}
     </Group>
   )
 }

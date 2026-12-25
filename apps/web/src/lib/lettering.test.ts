@@ -3,8 +3,7 @@ import { afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:t
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, acceptLetteringProposal, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
-import * as lettering from './lettering'
+import { SAVE_RETRY, acceptLetteringProposal, acceptNoteId, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -493,7 +492,7 @@ test('a proposal is not sent once another typeface has taken the place of its ow
 test('the note beside Accept is shown once, and only where a piece is replaced', () => {
   const p = { id: 'espina~L1', name: 'naswa' }, fresh = { id: 'espina~N1', name: 'nueva' }
   const at = (over: object) => ({ comp: piece, list: [{ name: 'naswa' }], previewProposal: null, composeWith: null, ...over }) as never
-  const note = (x: object, over: object = {}) => lettering.acceptNoteId(x as never, at(over))
+  const note = (x: object, over: object = {}) => acceptNoteId(x as never, at(over))
   expect([note(p), note(fresh), note(p, { list: [] }), note(p, { comp: null })]).toEqual(['accept-note-espina~L1', undefined, 'accept-note-espina~L1', 'accept-note-espina~L1'])
   // in preview the strip over the canvas has it
   expect([note(p, { previewProposal: p.id }), note(fresh, { previewProposal: fresh.id })]).toEqual(['accept-note', undefined])

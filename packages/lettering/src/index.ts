@@ -1,6 +1,7 @@
 import './libraries'
 export { STARTS, startOf, type Start } from './starts'
 export * from './schema'
+export { ACCEPT_OUTDATED } from './refusals'
 export * from './types'
 export { compose, shownChars, BudgetError, MAX_POINTS } from './compose'
 export { renderSvg, type RenderOpts } from './render'

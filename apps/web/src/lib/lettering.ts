@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { ACCEPT_OUTDATED, compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
@@ -208,7 +208,13 @@ const adoptSaved = async (name: string, rev: number, author = '') => {
   const saved = await api.lettering.get(projectId, name).catch(() => null)
   if (!saved || !idle()) return
   replacePiece({ ...saved, rev: saved.rev ?? rev }, `Cambio remoto (${author || 'agente'})`)
-  const undo = () => { if (L.getState().comp?.name === name) L.getState().undo() }
+  const step = L.getState().past.at(-1)
+  // only this change: not a later edit, nor a piece of the same name in another typeface
+  const undo = () => {
+    L.getState().endGesture()
+    const now = L.getState()
+    if (now.projectId === projectId && now.comp?.name === name && now.past.at(-1) === step) now.undo()
+  }
   useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${saved.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
 }
 
@@ -291,7 +297,8 @@ export const saveLettering = async (attempt = 1) => {
 export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   const { conflict, comp } = L.getState()
   if (!conflict || !comp) return
-  if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`)
+  // the other side may have saved again while the strip was open
+  if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`), void catchUpLettering()
   L.setState({ serverRev: conflict.rev ?? 0, conflict: null, dirty: true })
   void saveLettering()
 }
@@ -313,19 +320,31 @@ export const startLetteringAutosave = () => {
 /** The piece on the table is not the one this proposal was made on: accepting replaces what changed since, too. */
 export const outdated = (p: LetteringProposal, s: Pick<LState, 'serverRev' | 'dirty'>) => s.dirty || s.serverRev !== p.baseRev
 
+const NOT_SAVED = 'La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.'
+/** How long Accept is ignored after it opened a piece that had moved on: the second half of a double click. */
+const DOUBLE_CLICK_MS = 1000
+let justShown: { pid: string; at: number } | null = null
+
+/** Where the note that goes with a proposal's Accept is: none if nothing is replaced, the strip over the canvas while it is in preview, else under the proposal. */
+export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'list' | 'previewProposal' | 'composeWith'>) => {
+  if (s.comp?.name !== p.name && !s.list.some((x) => x.name === p.name)) return undefined
+  return s.previewProposal === p.id && !s.composeWith ? 'accept-note' : `accept-note-${p.id}`
+}
+
 /** Accepting is one undo step, over the piece as the designer has it: what is open is saved first, and the server refuses if that is no longer the saved one. */
 export const acceptLetteringProposal = async (pid: string) => {
-  const prop = L.getState().proposals.find((p) => p.id === pid)
+  const { proposals, projectId } = L.getState(), prop = proposals.find((p) => p.id === pid)
   if (!prop) return L.setState({ previewProposal: null })
-  if (!(await leavePiece())) return
+  if (justShown?.pid === pid && Date.now() - justShown.at < DOUBLE_CLICK_MS) return
+  if (!(await leavePiece())) return toast(NOT_SAVED, 'error')
   if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
     await openComposition(prop.name)
-    // nobody has looked at what was saved since: it is shown with the proposal over it, and the next click accepts
-    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return L.setState({ previewProposal: pid })
+    // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click
+    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (justShown = { pid, at: Date.now() }), toast(ACCEPT_OUTDATED, 'error')
   }
-  const { projectId, comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
-  // it could not be opened, and the error is already in view; or this is the second click
-  if (accepting || (!open && list.some((x) => x.name === prop.name))) return
+  const { comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
+  // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
+  if (L.getState().projectId !== projectId || accepting || (!open && list.some((x) => x.name === prop.name))) return
   accepting = true
   try {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0), now = L.getState()

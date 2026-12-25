@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
+import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound } from '../errors'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
@@ -157,7 +157,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
       const saved = status === 'accepted' ? await update(prop.projectId, prop.name, (cur) => {
         const have = cur?.rev ?? 0
-        if (have !== (seen ?? prop.baseRev)) throw new HttpError(409, 'La pieza cambió desde la última vez que la viste, así que la propuesta no se aceptó. Mira cómo está ahora y acéptala otra vez si todavía te sirve.', { rev: have })
+        if (have !== (seen ?? prop.baseRev)) throw new HttpError(409, ACCEPT_OUTDATED, { rev: have })
         return prop.composition
       }, { author: prop.author, message: prop.title }) : undefined
       const resolved = await mutate(prop.projectId, (all) => {

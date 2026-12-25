@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, acceptNoteId, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -363,6 +363,7 @@ export const Lettering = () => {
   const pid = useLettering((s) => s.previewProposal)
   const prop = useLettering((s) => s.proposals.find((p) => p.id === s.previewProposal))
   const readOnly = useStore((s) => s.readOnly)
+  const noteId = useLettering((s) => prop && acceptNoteId(prop, s))
   const booted = useStore((s) => s.booted)
   const working = useLettering((s) => s.comp)
   const criadero = useCriadero((s) => s.open === 'lettering')
@@ -381,10 +382,10 @@ export const Lettering = () => {
       )}
       {pid && (
         <div className="proposal-flag" role="status">
-          <span className="grow">Propuesta de lettering de {prop?.author ?? 'un agente'}: {prop?.title ?? 'sin título'}<br /><AcceptNote id="accept-note" /></span>
+          <span className="grow">Propuesta de lettering de {prop?.author ?? 'un agente'}: {prop?.title ?? 'sin título'}{noteId && <><br /><AcceptNote id={noteId} /></>}</span>
           <button className="btn sm" onClick={() => useLettering.setState({ previewProposal: null })}>Salir</button>
           <button className="btn sm" disabled={readOnly} onClick={() => void rejectLetteringProposal(pid)}>Rechazar</button>
-          <button className="btn sm ai" disabled={readOnly} aria-describedby="accept-note" onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
+          <button className="btn sm ai" disabled={readOnly} aria-describedby={noteId} onClick={() => void acceptLetteringProposal(pid)}>Aceptar</button>
         </div>
       )}
       {criadero && !pid && working ? <Brood comp={working} /> : <LetteringView comp={comp} />}
