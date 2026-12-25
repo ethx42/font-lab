@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 26897,
+    "literals": 26954,
     "text": 3559,
     "rows": 3518,
     "skipped": {
-      "comparison-operand": 1609,
+      "comparison-operand": 1608,
       "css-class": 962,
       "css-value": 159,
       "dom-attribute": 218,
@@ -35,9 +35,9 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7347,
+      "test-file": 7406,
       "type-position": 928,
-      "url/path": 184
+      "url/path": 183
     }
   },
   "inventory": {
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 9442,
+      "literals": 9479,
       "text": 1926,
       "rows": 1878,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1651,
+        "test-file": 1688,
         "type-position": 280,
         "url/path": 45
       },
@@ -1205,11 +1205,11 @@
           }
         },
         "apps/web/src/modes/Lettering.test.tsx": {
-          "literals": 72,
+          "literals": 109,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 72
+            "test-file": 109
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
@@ -2001,11 +2001,11 @@
       }
     },
     "mcp": {
-      "literals": 295,
+      "literals": 315,
       "text": 43,
       "rows": 43,
       "skipped": {
-        "comparison-operand": 9,
+        "comparison-operand": 8,
         "css-value": 1,
         "http-header": 5,
         "identifier": 6,
@@ -2015,24 +2015,24 @@
         "no-letters": 26,
         "object-key": 2,
         "protocol-field": 5,
-        "test-file": 179,
-        "url/path": 11
+        "test-file": 201,
+        "url/path": 10
       },
       "files": {
         "apps/mcp/src/index.test.ts": {
-          "literals": 179,
+          "literals": 201,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 179
+            "test-file": 201
           }
         },
         "apps/mcp/src/index.ts": {
-          "literals": 116,
+          "literals": 114,
           "text": 43,
           "rows": 43,
           "skipped": {
-            "comparison-operand": 9,
+            "comparison-operand": 8,
             "css-value": 1,
             "http-header": 5,
             "identifier": 6,
@@ -2042,7 +2042,7 @@
             "no-letters": 26,
             "object-key": 2,
             "protocol-field": 5,
-            "url/path": 11
+            "url/path": 10
           }
         }
       }
@@ -4229,7 +4229,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1609,
+      "count": 1608,
       "samples": [
         "http:",
         "https:",
@@ -4343,7 +4343,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 184,
+      "count": 183,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -4529,7 +4529,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7347,
+      "count": 7406,
       "samples": [
         "bun:test",
         "node:fs",
