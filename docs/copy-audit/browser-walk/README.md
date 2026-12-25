@@ -66,9 +66,11 @@ The extractor skips a template with no letters of its own (rule `no-letters`): o
 | `packages/engine/src/breed-font.ts:254`, `packages/lettering/src/breed-organic.ts:190`, `packages/lettering/src/breed-liquid.ts:171` | `{knob} {value}`, `{knob} {from}→{to}` | what a child changes; the liquid one shows the knob's inner name |
 | `packages/engine/src/problems.ts:61`, `apps/server/src/gate.ts:17`, `apps/server/src/draw.ts:30`, `:113` | `{who}: {why}` | why the server refuses a change |
 
+Left out of the table: templates that only format values (axis positions, code points, percentages, kerning pairs), inner keys, and texts only an agent reads.
+
 ## Limits
 
-- `inventory` and `composition` are strong matches. `fragments` means rows and data one after the other: short rows can add up to a sentence by chance. Those texts are listed under `fromFragments` in `reconciliation.json`.
+- `inventory` and `composition` are strong matches. `fragments` means rows and data one after the other: short rows can add up to a sentence by chance. Those texts are listed under `fromFragments` in `reconciliation.json`. In the recorded walk 345 of the 700 have five words or more; covered with runs of three words from single rows, what is left over is Font Bakery's own messages, glyph names and names the walk gave.
 - A short row removed from the inventory is not always missed, because another row holds the same words. A whole sentence is.
 - A row of fewer than six letters counts as seen only when it is shown whole.
 - Words drawn as letterforms (the breeding tiles, the specimens on the canvas) are shapes: they are recorded only when the element also has a name.
@@ -78,4 +80,5 @@ The extractor skips a template with no letters of its own (rule `no-letters`): o
 - A state whose step fails is tried once more in a fresh lab; its records are those of both tries.
 - The release and export states start in a lab of their own. After any file of a release is downloaded from the lab, the next release never answers: `GET /files/<id>/build/<file>`, then `POST /api/projects/<id>/release` for another font, hangs every time. Once that is fixed, `fresh` in the list of states can go.
 - A picture can show a panel still loading. Its state counts only if the texts of that panel are in `rendered.json`: look for both.
+- The recorded walk was made in three parts: states 1 to 72; 73 to 91, after `lettering-sources` went over its time limit and the limit was raised; and `review` once more, after a wait that could pass before the panel was there was fixed.
 - Clock times become `<time>`, machine paths `<path>`, the address of the lab `<host>`.
