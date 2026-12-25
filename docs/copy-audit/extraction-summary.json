@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27018,
-    "text": 3574,
-    "rows": 3531,
+    "literals": 27216,
+    "text": 3579,
+    "rows": 3536,
     "skipped": {
-      "comparison-operand": 1608,
+      "comparison-operand": 1609,
       "css-class": 965,
       "css-value": 159,
       "dom-attribute": 218,
@@ -14,12 +14,12 @@
       "env-variable": 9,
       "glyph-data": 2202,
       "html-attribute": 12,
-      "http-header": 64,
+      "http-header": 65,
       "identifier": 612,
       "import-specifier": 1396,
       "jsx-whitespace": 1553,
       "known-key": 54,
-      "literal-union": 2981,
+      "literal-union": 2982,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
@@ -35,27 +35,27 @@
       "storage-key": 52,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7432,
+      "test-file": 7621,
       "type-position": 934,
-      "url/path": 183
+      "url/path": 184
     }
   },
   "inventory": {
-    "rows": 3531,
+    "rows": 3536,
     "byPackage": {
       "engine": 699,
       "lettering": 384,
       "mcp": 38,
       "pipeline": 26,
       "server": 487,
-      "web": 1897
+      "web": 1902
     },
     "byKind": {
       "agent-prompt": 26,
       "agent-result": 145,
       "agent-tool-description": 112,
       "aria-label": 131,
-      "button": 192,
+      "button": 193,
       "check": 207,
       "description": 166,
       "document-title": 1,
@@ -68,25 +68,25 @@
       "history-message": 224,
       "judge-sentence": 84,
       "label": 811,
-      "log": 67,
+      "log": 69,
       "option": 30,
       "other": 25,
       "placeholder": 14,
       "sample-text": 105,
       "shortcut": 60,
       "status": 55,
-      "toast": 79,
+      "toast": 81,
       "tooltip": 165,
       "warning": 8
     },
     "byAudience": {
       "agent": 293,
       "both": 1273,
-      "person": 1965
+      "person": 1970
     },
     "byLanguage": {
-      "en": 754,
-      "es": 2476,
+      "en": 755,
+      "es": 2480,
       "mixed": 8,
       "neutral": 293
     },
@@ -94,27 +94,27 @@
     "logicReads": 236,
     "plural": 91,
     "fragment": 467,
-    "withVariables": 948
+    "withVariables": 950
   },
   "packages": {
     "web": {
-      "literals": 9817,
-      "text": 1947,
-      "rows": 1897,
+      "literals": 10015,
+      "text": 1952,
+      "rows": 1902,
       "skipped": {
-        "comparison-operand": 755,
+        "comparison-operand": 756,
         "css-class": 965,
         "css-value": 131,
         "dom-attribute": 218,
         "dom-event-name": 64,
         "dom-selector": 23,
         "html-attribute": 12,
-        "http-header": 32,
+        "http-header": 33,
         "identifier": 269,
         "import-specifier": 503,
         "jsx-whitespace": 1553,
         "known-key": 24,
-        "literal-union": 370,
+        "literal-union": 371,
         "locale-format": 24,
         "markup": 6,
         "no-letters": 394,
@@ -122,9 +122,9 @@
         "storage-key": 42,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1978,
+        "test-file": 2167,
         "type-position": 286,
-        "url/path": 45
+        "url/path": 46
       },
       "files": {
         "apps/web/index.html": {
@@ -894,22 +894,22 @@
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 114,
-          "text": 43,
-          "rows": 43,
+          "literals": 123,
+          "text": 48,
+          "rows": 48,
           "skipped": {
-            "comparison-operand": 15,
+            "comparison-operand": 16,
             "dom-event-name": 3,
             "dom-selector": 1,
-            "http-header": 1,
+            "http-header": 2,
             "identifier": 3,
             "import-specifier": 8,
             "known-key": 3,
-            "literal-union": 5,
+            "literal-union": 6,
             "no-letters": 15,
             "string-operation": 1,
             "type-position": 15,
-            "url/path": 1
+            "url/path": 2
           }
         },
         "apps/web/src/lib/lettering.worker.ts": {
@@ -1031,11 +1031,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 446,
+          "literals": 635,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 446
+            "test-file": 635
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -4219,7 +4219,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1608,
+      "count": 1609,
       "samples": [
         "http:",
         "https:",
@@ -4333,7 +4333,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 183,
+      "count": 184,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -4343,7 +4343,7 @@
     {
       "rule": "http-header",
       "reason": "a header, method or content type",
-      "count": 64,
+      "count": 65,
       "samples": [
         "POST",
         "application/json",
@@ -4389,7 +4389,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 2981,
+      "count": 2982,
       "samples": [
         "base64",
         "get_project",
@@ -4519,7 +4519,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7432,
+      "count": 7621,
       "samples": [
         "bun:test",
         "node:fs",
@@ -4712,7 +4712,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 344,
+      "line": 346,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },

@@ -13414,5 +13414,40 @@
     "en": "",
     "es": "",
     "note": "Developer console only; it stays in English in the code, outside the catalogs."
+  },
+  "web:lib/lettering.ts:5ca40061": {
+    "id": "lettering.nameTaken.toast",
+    "decision": "keep",
+    "en": "There was already another piece called “{was}”: yours is now called “{now}”.",
+    "es": "Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}».",
+    "note": "{was} = the name the new piece had; {now} = the free name it takes. Said once, when a piece never saved has the name of a saved one. New wording, not seen by the reviewers."
+  },
+  "web:lib/lettering.ts:b2c7e255": {
+    "id": "app.log.save",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Developer console only; it stays in English in the code, outside the catalogs."
+  },
+  "web:lib/lettering.ts:4c8ea476~2": {
+    "id": "app.log.level",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: the name of a console method (warn, error)."
+  },
+  "web:lib/lettering.ts:3790d0f4": {
+    "id": "lettering.typefaceUnchanged.toast",
+    "decision": "keep",
+    "en": "The typeface wasn’t changed: the piece “{piece}” is only in this window.",
+    "es": "No se cambió de tipografía: la pieza «{piece}» solo está en esta ventana.",
+    "note": "{piece} = name of the piece (today {name}). On reconnecting with no typeface open, when this browser cannot keep the piece. With the button Download a copy. New wording, not seen by the reviewers."
+  },
+  "web:lib/lettering.ts:4cbbf348": {
+    "id": "app.unsaved.download.action",
+    "decision": "change",
+    "en": "Download a copy",
+    "es": "Descargar una copia",
+    "note": "verb on a button; downloads the piece as a file"
   }
 }
