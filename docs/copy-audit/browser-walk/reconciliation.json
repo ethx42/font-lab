@@ -3930,7 +3930,7 @@
   {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:99",
+   "at": "apps/server/src/app.ts:101",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -3939,7 +3939,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:100",
+   "at": "apps/server/src/app.ts:102",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -3948,7 +3948,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:119",
+   "at": "apps/server/src/app.ts:121",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -3957,7 +3957,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:120",
+   "at": "apps/server/src/app.ts:122",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -3966,7 +3966,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:122",
+   "at": "apps/server/src/app.ts:124",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -3975,7 +3975,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:128",
+   "at": "apps/server/src/app.ts:130",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -3984,7 +3984,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:130",
+   "at": "apps/server/src/app.ts:132",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -3993,7 +3993,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:139",
+   "at": "apps/server/src/app.ts:141",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4002,7 +4002,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:159",
+   "at": "apps/server/src/app.ts:161",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4011,7 +4011,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:240",
+   "at": "apps/server/src/app.ts:242",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4020,7 +4020,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:268",
+   "at": "apps/server/src/app.ts:270",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4029,7 +4029,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:274",
+   "at": "apps/server/src/app.ts:276",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4200,7 +4200,7 @@
   {
    "key": "server:lab.ts:7f01fe78",
    "text": "batch",
-   "at": "apps/server/src/lab.ts:20",
+   "at": "apps/server/src/lab.ts:21",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4290,7 +4290,7 @@
   {
    "key": "server:lettering/store.ts:3dfa0782",
    "text": "encargos: {0}",
-   "at": "apps/server/src/lettering/store.ts:81",
+   "at": "apps/server/src/lettering/store.ts:80",
    "package": "server",
    "surface": "Lettering API",
    "kind": "log",
@@ -4299,7 +4299,7 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:152",
+   "at": "apps/server/src/lettering/store.ts:150",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -4425,7 +4425,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:102",
+   "at": "apps/server/src/store.ts:103",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -30996,7 +30996,7 @@
   {
    "key": "server:app.ts:8e6022a8",
    "text": "[font-lab] {logSafe} {logSafe2} {status} {ms} ms",
-   "at": "apps/server/src/app.ts:59",
+   "at": "apps/server/src/app.ts:61",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -31011,7 +31011,7 @@
   {
    "key": "server:app.ts:9d020e8e",
    "text": "Origin not allowed",
-   "at": "apps/server/src/app.ts:68",
+   "at": "apps/server/src/app.ts:70",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31022,7 +31022,7 @@
   {
    "key": "server:app.ts:8066ca8b",
    "text": "Content-Type must be application/json",
-   "at": "apps/server/src/app.ts:69",
+   "at": "apps/server/src/app.ts:71",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31033,7 +31033,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:84",
+   "at": "apps/server/src/app.ts:86",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31044,7 +31044,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:96",
+   "at": "apps/server/src/app.ts:98",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31056,7 +31056,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:108",
+   "at": "apps/server/src/app.ts:110",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31067,7 +31067,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:115",
+   "at": "apps/server/src/app.ts:117",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31082,7 +31082,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:117",
+   "at": "apps/server/src/app.ts:119",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31093,7 +31093,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:118",
+   "at": "apps/server/src/app.ts:120",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31104,7 +31104,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:128",
+   "at": "apps/server/src/app.ts:130",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31119,7 +31119,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:129",
+   "at": "apps/server/src/app.ts:131",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31130,7 +31130,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:171",
+   "at": "apps/server/src/app.ts:173",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31141,7 +31141,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:201",
+   "at": "apps/server/src/app.ts:203",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31152,7 +31152,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:207",
+   "at": "apps/server/src/app.ts:209",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31163,7 +31163,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:239",
+   "at": "apps/server/src/app.ts:241",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31472,7 +31472,7 @@
   {
    "key": "server:lab.ts:1aa787fe",
    "text": "preview",
-   "at": "apps/server/src/lab.ts:19",
+   "at": "apps/server/src/lab.ts:20",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -31483,7 +31483,7 @@
   {
    "key": "server:lettering/encargos.ts:a511543b",
    "text": "unknown letters \"{id}\"",
-   "at": "apps/server/src/lettering/encargos.ts:16",
+   "at": "apps/server/src/lettering/encargos.ts:15",
    "package": "server",
    "surface": "Commissioned characters",
    "kind": "error",
@@ -31494,7 +31494,7 @@
   {
    "key": "server:lettering/encargos.ts:558726f6",
    "text": "pedido",
-   "at": "apps/server/src/lettering/encargos.ts:46",
+   "at": "apps/server/src/lettering/encargos.ts:44",
    "package": "server",
    "surface": "Commissioned characters",
    "kind": "agent-result",
@@ -31505,7 +31505,7 @@
   {
    "key": "server:lettering/encargos.ts:09688ccb",
    "text": "dibujado",
-   "at": "apps/server/src/lettering/encargos.ts:56",
+   "at": "apps/server/src/lettering/encargos.ts:54",
    "package": "server",
    "surface": "Commissioned characters",
    "kind": "agent-result",
@@ -31591,7 +31591,7 @@
   {
    "key": "server:lettering/store.ts:8570ebf0",
    "text": "rev conflict: you sent rev {rev}, current is {have}",
-   "at": "apps/server/src/lettering/store.ts:94",
+   "at": "apps/server/src/lettering/store.ts:93",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -31602,7 +31602,7 @@
   {
    "key": "server:lettering/store.ts:66c01836",
    "text": "rev {rev} of \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:115",
+   "at": "apps/server/src/lettering/store.ts:114",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -31617,7 +31617,7 @@
   {
    "key": "server:lettering/store.ts:5aaf0d22",
    "text": "lettering proposal \"{pid}\"",
-   "at": "apps/server/src/lettering/store.ts:145",
+   "at": "apps/server/src/lettering/store.ts:143",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -32105,7 +32105,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:90",
+   "at": "apps/server/src/store.ts:91",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32116,7 +32116,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:90",
+   "at": "apps/server/src/store.ts:91",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32130,7 +32130,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:90",
+   "at": "apps/server/src/store.ts:91",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32145,7 +32145,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:99",
+   "at": "apps/server/src/store.ts:100",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32156,7 +32156,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:99",
+   "at": "apps/server/src/store.ts:100",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
