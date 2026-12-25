@@ -141,8 +141,9 @@ export const goOffline = async (reason?: string) => {
     try {
       await api.health()
       clearInterval(healthTimer)
-      S.getState().toast({ text: 'Servidor disponible: reconectado.' })
       await reconnect()
+      // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
+      if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
     } catch {
       /* still offline */
     }
