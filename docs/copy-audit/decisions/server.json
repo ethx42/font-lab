@@ -1488,6 +1488,13 @@
     "es": "«{name}» exportada, revisión {rev}: {files}",
     "note": "part of one message. {files}: each file as its URL and its size in brackets, printed with the unit formatter. agent-facing: English only under the current rule"
   },
+  "server:lettering/tools.ts:0bb889f0": {
+    "id": "server.tool.lettering.saved.merged",
+    "decision": "keep",
+    "en": "The piece had been saved meanwhile: your change is on top of revision {rev}, and the preview shows the piece as saved.",
+    "es": "La pieza se había guardado entretanto: tu cambio está sobre la revisión {rev}, y la vista previa muestra la pieza tal como quedó guardada.",
+    "note": "A second line after server.tool.lettering.saved, only when the piece changed while the tool drew it. {rev}: the revision the change was applied on (today {0}), not grouped. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
+  },
   "server:lettering/tools.ts:0c797ab9": {
     "id": "server.tool.lettering.list.empty",
     "decision": "change",
@@ -1500,7 +1507,7 @@
     "decision": "keep",
     "en": "The piece is saved, but its preview could not be drawn: {reason}",
     "es": "La pieza está guardada, pero no se pudo dibujar su vista previa: {reason}",
-    "note": "A second line after server.tool.lettering.saved, only when the piece changed while the tool drew it and the drawing of the saved piece then failed. {reason}: the message of that error, as it comes (today {0}). The answer is a success with no image: the save stands, so the agent must not repeat the call. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
+    "note": "The line after server.tool.lettering.saved.mergedNoPreview: the piece changed while the tool drew it and the drawing of the saved piece then failed. {reason}: the message of that error, as it comes (today {0}). The answer is a success with no image: the save stands, so the agent must not repeat the call. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
   },
   "server:lettering/tools.ts:407e8fa5": {
     "id": "server.error.renderWhat",
@@ -1522,6 +1529,13 @@
     "en": "{isNew, select, yes {New piece “{text}”} other {Changes to the piece “{text}”}}",
     "es": "{isNew, select, yes {Nueva pieza «{text}»} other {Cambios en la pieza «{text}»}}",
     "note": "L751 for the new piece; a branch is added because the same title is used when an existing piece changes. Save code history.pieceComposed with {isNew, text}; render at display. {isNew}: yes when the piece did not exist"
+  },
+  "server:lettering/tools.ts:4c7463f0": {
+    "id": "server.tool.lettering.saved.mergedNoPreview",
+    "decision": "keep",
+    "en": "The piece had been saved meanwhile: your change is on top of revision {rev}.",
+    "es": "La pieza se había guardado entretanto: tu cambio está sobre la revisión {rev}.",
+    "note": "In place of server.tool.lettering.saved.merged when the saved piece could not be drawn; server.tool.lettering.saved.previewError follows it. {rev}: the revision the change was applied on (today {0}), not grouped. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
   },
   "server:lettering/tools.ts:51df91a4": {
     "id": "history.pieceLetterShuffled",
@@ -1606,6 +1620,13 @@
     "en": "There is no letter {index} in “{text}”. Count from 0, spaces included, up to {last}.",
     "es": "No hay letra {index} en «{text}». Cuenta desde 0, con los espacios, hasta {last}.",
     "note": "{last}: position of the last letter. agent-facing: English only under the current rule"
+  },
+  "server:lettering/tools.ts:da32baf4": {
+    "id": "server.error.letterMoved",
+    "decision": "keep",
+    "en": "The text changed while this was drawn: letter {index} is now “{now}”, not “{read}”. Read the piece again and call again.",
+    "es": "El texto cambió mientras se dibujaba: la letra {index} ahora es «{now}», no «{read}». Vuelve a leer la pieza y repite la llamada.",
+    "note": "reroll_letter in auto mode refuses with status 409 and writes nothing. {index}: from 0, as the tool takes it; {now}: the letter at that position in the saved text; {read}: the letter there when the tool read the piece. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
   },
   "server:lettering/tools.ts:dd8219d5": {
     "id": "server.error.proposalOtherProject",
