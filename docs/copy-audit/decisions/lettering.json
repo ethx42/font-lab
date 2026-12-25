@@ -2714,7 +2714,8 @@
     "decision": "keep",
     "en": "The piece has changed since you last saw it, so the proposal was not accepted. Look at it as it is now, and accept it again if you still want it.",
     "es": "La pieza cambió desde la última vez que la viste, así que la propuesta no se aceptó. Mira cómo está ahora y acéptala otra vez si todavía te sirve.",
-    "note": "409 when the piece saved is not the one the designer had in view (L1, B009). The interface shows it as it comes, until PR 9 gives it a code. Accepting is only the designer’s, so no agent receives it. New wording, not seen by the reviewers.",
+    "note": "Toast when the piece saved is not the one the designer had in view (L1, B009): the server refuses the accept with it (409), and the dashboard also says it on its own, with no request, when Accept only opens the piece. It is shown as it comes, until PR 9 gives it a code. Accepting is only the designer’s, so no agent receives it. New wording, not seen by the reviewers.",
+    "surface": "Lettering mode, saving",
     "kind": "error",
     "audience": "person"
   }
