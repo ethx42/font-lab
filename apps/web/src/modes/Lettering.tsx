@@ -60,10 +60,9 @@ const Empty = () => {
     const { projectId } = useLettering.getState()
     setCreating(true)
     const safe = await leavePiece()
-    setCreating(false)
     const now = useLettering.getState()
-    if (!safe || now.projectId !== projectId || now.composeWith !== font) return
-    createComposition(name, text, font ? { kind: 'font', project: font } : undefined)
+    if (safe && now.projectId === projectId && now.composeWith === font) await createComposition(name, text, font ? { kind: 'font', project: font } : undefined)
+    setCreating(false)
   }
   return (
     <div className="stage-pad lt-empty">

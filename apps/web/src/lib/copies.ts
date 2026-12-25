@@ -17,7 +17,8 @@ const open = () => new Promise<IDBDatabase>((ok, no) => {
 const ask = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>) => {
   const t = (await (db ??= open().catch((e) => { db = undefined; throw e }))).transaction('copias', mode)
   // written only when the transaction ends: a full disk may show up as late as that
-  return new Promise<T>((ok, no) => { const q = f(t.objectStore('copias')); t.oncomplete = () => ok(q.result); t.onabort = t.onerror = () => no(t.error ?? q.error) })
+  // a write is committed at once: the copy made on leaving has no later moment to end its transaction
+  return new Promise<T>((ok, no) => { const q = f(t.objectStore('copias')); if (mode === 'readwrite') t.commit?.(); t.oncomplete = () => ok(q.result); t.onabort = t.onerror = () => no(t.error ?? q.error) })
 }
 const under = (from: string) => IDBKeyRange.bound(from, `${from}\uffff`)
 
