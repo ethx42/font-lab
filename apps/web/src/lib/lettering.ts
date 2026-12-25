@@ -192,6 +192,8 @@ export const openComposition = async (name: string) => {
 
 /** While a proposal is being accepted: its answer brings the piece, so the echo of that save is not adopted and no edit goes out over it. */
 let accepting = false
+/** While an Accept is still saving or opening its piece, before its request goes out: every other Accept is ignored. Saves do not wait on it. */
+let preparing = false
 
 /** Another piece in the place of the open one, as one undo step: undoing it makes the old one the piece again, and saves it. */
 const replacePiece = (next: Composition, label: string) => {
@@ -334,12 +336,17 @@ export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'lis
 export const acceptLetteringProposal = async (pid: string) => {
   const { proposals, projectId } = L.getState(), prop = proposals.find((p) => p.id === pid)
   if (!prop) return L.setState({ previewProposal: null })
-  if (accepting || Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return
-  if (!(await leavePiece())) return toast(NOT_SAVED, 'error')
-  if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
-    await openComposition(prop.name)
-    // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click
-    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (ACCEPT_HOLD.at = Date.now()), toast(ACCEPT_OUTDATED, 'error')
+  if (preparing || accepting || Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return
+  preparing = true
+  try {
+    if (!(await leavePiece())) return toast(NOT_SAVED, 'error')
+    if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
+      await openComposition(prop.name)
+      // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click
+      if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (ACCEPT_HOLD.at = Date.now()), toast(ACCEPT_OUTDATED, 'error')
+    }
+  } finally {
+    preparing = false
   }
   const { comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
   // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
