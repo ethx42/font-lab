@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { appendFile, chmod, mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { appendFile, chmod, mkdir, mkdtemp, readdir, rename, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defsOf, type Project } from '@lab/engine'
@@ -23,12 +23,20 @@ beforeAll(async () => {
 })
 afterAll(() => rm(root, { recursive: true, force: true }))
 
+/** Gives `id` to a live project, whatever the trash holds: the folder is put there by hand, as a lab that holds those ids gives it to nobody. */
+const takeId = async (id: string) => {
+  const p = await store.create('Otra', `${id}-otra`)
+  await rename(at(`${id}-otra`), at(id))
+  await Bun.write(at(id, 'project.json'), JSON.stringify({ ...p, id }))
+}
+
 test('whoever reads during a save finds the document before or the one after, never a part', async () => {
   let p = await store.save(drawn(await store.create('Grande', 'grande')), who), on = true
   const bad: string[] = [], see = async (what: string, look: () => Promise<boolean>) => { while (on) if (!(await look().catch(() => false))) bad.push(what) }
   const readers = [see('list', async () => (await store.list()).some((x) => x.id === 'grande')), see('get', async () => !!(await store.get('grande')).masters), see('history', async () => (await store.history('grande')).length > 1)]
-  // its size changes with every save
-  for (let i = 0; i < 40; i++) p = await store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((i * 37) % 480) } }, who)
+  // its size changes with every save; some seconds of it, since a read meets a rename by chance
+  const t0 = performance.now()
+  for (let i = 0; i < 40 || (performance.now() - t0 < 3000 && i < 1000); i++) p = await store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((i * 37) % 480) } }, who)
   on = false
   await Promise.all(readers)
   expect([...new Set(bad)]).toEqual([])
@@ -63,11 +71,100 @@ test('a torn line, one glued to it and a repeated one do not take the history wi
   expect((await store.history('rota')).map((e) => [e.rev, e.message])).toEqual([[3, 'tres, otra vez'], [2, 'dos'], [1, 'uno'], [0, 'Created']])
 })
 
-test('a line that says less than a line should is taken from its save', async () => {
-  const p = await store.create('Coja', 'coja')
-  await store.save(p, { author: 'agent:x', message: 'uno' })
-  await appendFile(at('coja', 'history', 'index.jsonl'), '{"rev":1}\n{"rev":1,"author":"designer","message":7,"at":"hoy"}\n')
-  expect((await store.history('coja')).map((e) => [e.rev, e.author, e.message, e.at.length])).toEqual([[1, 'agent:x', 'uno', 24], [0, 'designer', 'Created', 24]])
+// What `main` lists for a line with a whole number of revision (run on ec07bf2): the line as it is written, whatever else it says or lacks.
+const at0 = '2026-01-01T00:00:00.000Z'
+const written = [
+  { rev: 0, author: 'designer', message: 'Created', at: at0 },
+  { rev: 1, author: null, message: 'm', at: at0 },
+  { rev: 2, author: 'designer', message: null, at: at0 },
+  { rev: 3, author: 'designer', message: 'm' },
+  { rev: 4 },
+  { rev: 5, author: 42, message: { a: 1 }, at: null, extra: true },
+]
+// These parse and say no revision: no list can place them. They stay in the file.
+const nameless = ['null', '{}', '[]', '"x"', '5', '{"rev":"1","author":"d"}', '{"rev":1.5}']
+
+test('a line with its number of revision is listed as it is written, and no line that parses is ever taken out of the list', async () => {
+  let p = await store.create('Rara', 'rara')
+  for (let i = 0; i < 5; i++) p = await store.save(p, who)
+  const index = at('rara', 'history', 'index.jsonl'), lines = [...written.map((e) => JSON.stringify(e)), ...nameless]
+  await Bun.write(index, lines.join('\n') + '\n')
+  expect(await store.history('rara')).toEqual([...written].reverse() as never)
+  expect(await Bun.file(index).text()).toBe(lines.join('\n') + '\n')
+  // a torn line has the list written again: the torn one goes, and only that one
+  await appendFile(index, '{"rev":5,"au')
+  expect(await store.history('rara')).toEqual([...written].reverse() as never)
+  expect((await Bun.file(index).text()).trim().split('\n').sort()).toEqual([...lines].sort())
+})
+
+test('a save with no author or no message, which PUT accepts, stays in the history, and comes from its save when the line is gone', async () => {
+  const dir = await mkdtemp(join(root, 'nula-')), { lab, ask } = await served(dir)
+  try {
+    let p = await lab.store.create('Nula', 'nula')
+    for (const meta of [{ author: null }, { message: null }]) {
+      const [status, body] = await ask('/api/projects/nula', { project: p, ...meta }, 'PUT')
+      expect(status).toBe(200)
+      p = body
+    }
+    const told = async () => (await ask('/api/projects/nula/history'))[1].map((e: any) => [e.rev, e.author, e.message])
+    const all = [[2, 'designer', null], [1, null, 'Edit'], [0, 'designer', 'Created']]
+    expect(await told()).toEqual(all)
+    await rm(join(dir, 'nula', 'history', 'index.jsonl'))
+    expect(await told()).toEqual(all)
+  } finally {
+    lab.stop()
+  }
+})
+
+test('a save that says another revision than its name is not taken for that one', async () => {
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    let p = await store.create('Cambiada', 'cambiada')
+    for (let i = 0; i < 2; i++) p = await store.save(p, who)
+    const folder = at('cambiada', 'history'), [first, , last] = (await Bun.file(join(folder, 'index.jsonl')).text()).split('\n')
+    await Bun.write(join(folder, '1.json'), await Bun.file(join(folder, '0.json')).text())
+    await Bun.write(join(folder, 'index.jsonl'), `${first}\n${last}\n`)
+    expect((await store.history('cambiada')).map((e) => e.rev)).toEqual([2, 0])
+    expect(warn.mock.calls.length).toBe(1)
+  } finally {
+    warn.mockRestore()
+  }
+})
+
+test('what a stop leaves of a save is not counted as that save', async () => {
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    let p = await store.create('Medias', 'medias')
+    for (let i = 0; i < 2; i++) p = await store.save(p, who)
+    const folder = at('medias', 'history'), [first, , last] = (await Bun.file(join(folder, 'index.jsonl')).text()).split('\n')
+    await rename(join(folder, '1.json'), join(folder, '1.json.1a2b3c4d.tmp'))
+    await Bun.write(join(folder, 'index.jsonl'), `${first}\n${last}\n`)
+    expect((await store.history('medias')).map((e) => e.rev)).toEqual([2, 0])
+    expect(warn.mock.calls).toEqual([])
+    await rm(join(folder, '1.json.1a2b3c4d.tmp'))
+  } finally {
+    warn.mockRestore()
+  }
+})
+
+// item 1
+test('a typeface or a piece without its history folder, or with its project alone, is saved and takes a proposal', async () => {
+  const p = await store.create('Pelada', 'pelada'), pieces = letteringOf({ store }), c = await pieces.save('pelada', newComposition('rotulo', 'nano', {}), who)
+  await rm(at('pelada', 'history'), { recursive: true })
+  await rm(at('pelada', 'lettering', 'history'), { recursive: true })
+  const saved = await store.save(p, who)
+  expect([saved.rev, (await pieces.save('pelada', c, who)).rev]).toEqual([1, 2])
+  await rm(at('pelada', 'history'), { recursive: true })
+  const { id } = await store.propose('pelada', { author: 'agent', title: 't', rationale: 'r', patch: { meta: { description: 'agent' } } })
+  expect((await store.resolve(id, 'accepted')).project?.rev).toBe(2)
+  expect((await store.history('pelada')).map((e) => e.rev)).toEqual([2])
+
+  await mkdir(at('sola'))
+  await Bun.write(at('sola', 'project.json'), JSON.stringify({ ...saved, id: 'sola' }))
+  const only = await store.propose('sola', { author: 'agent', title: 't', rationale: 'r', patch: { meta: { description: 'agent' } } })
+  expect((await store.resolve(only.id, 'accepted')).project?.rev).toBe(2)
+  expect((await store.save(await store.get('sola'), who)).rev).toBe(3)
+  expect((await store.history('sola')).map((e) => e.rev)).toEqual([3, 2])
 })
 
 test('a save that never reached the document is not in the history, and its number goes to the next one', async () => {
@@ -158,7 +255,7 @@ test.skipIf(process.platform !== 'linux')('a disk with no room left leaves what 
   expect((await store.proposals('llena')).map((x) => x.title)).toEqual(['0', '1', '2'])
 
   const { entry } = await store.remove('llena')
-  await store.create('Otra', 'llena')
+  await takeId('llena')
   // it comes back under another id, so everything inside is written again
   expect(await short(`await store.recover(${JSON.stringify(entry)}).then(() => console.log('done'), (e) => console.log(e.code))`)).toBe('EFBIG')
   expect((await store.trashed()).map((e) => [e.entry, e.rev])).toEqual([[entry, p.rev]])
@@ -173,15 +270,15 @@ test('what a stop leaves half written is not a project, a piece nor a save', asy
   for (const f of [['project.json'], ['history', '1.json'], ['lettering', 'uno.json'], ['lettering', 'dos.json'], ['lettering', 'history', 'uno', '2.json']]) await Bun.write(at('resto', ...f) + '.1a2b3c4d.tmp', '{"half')
   expect([(await store.get('resto')).rev, (await store.history('resto')).length, (await pieces.list('resto')).map((c) => c.name), (await pieces.history('resto', 'uno')).length]).toEqual([p.rev, 1, ['uno'], 1])
   const { entry } = await store.remove('resto')
-  await store.create('Resto', 'resto')
+  await takeId('resto')
   expect((await store.recover(entry)).id).toBe('resto-2')
 })
 
 /** A typeface and a piece with two saves each, asked for over HTTP. */
 const served = async (dir: string, readOnly = false) => {
   const lab = createLab({ root: dir, readOnly }), app = createApp(lab, { readOnly }), pieces = letteringOf(lab)
-  const ask = async (path: string, json?: unknown) => {
-    const r = await app.request(path, json === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) })
+  const ask = async (path: string, json?: unknown, method = 'POST') => {
+    const r = await app.request(path, json === undefined ? {} : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) })
     return [r.status, await r.json()] as [number, any]
   }
   const fill = async () => {
@@ -210,6 +307,12 @@ test('opening or restoring a damaged revision answers as it did before documents
     const [opened, restored, openedPiece] = await asked('{}')
     expect([opened, openedPiece, restored![0], restored![1].error.startsWith('invalid project: ')]).toEqual([[200, {}], [200, {}], 400, true])
     expect((await lab.store.get('servida')).rev).toBe(1)
+    // a folder where the save should be is no save, and a release file with a name too long for the system is not there
+    for (const f of files) await rm(f), await mkdir(f)
+    const none = (of: string) => [404, { error: `rev 1 of "${of}" not found` }]
+    expect([await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]).toEqual([none('servida'), none('servida'), none('rotulo')] as never)
+    await mkdir(join(dir, 'servida', 'build'), { recursive: true })
+    expect(await ask(`/files/servida/build/${'n'.repeat(300)}`)).toEqual([404, { error: 'file not found' }])
   } finally {
     error.mockRestore()
     lab.stop()
@@ -222,6 +325,24 @@ const tree = async (dir: string) =>
     const s = await stat(join(dir, f))
     return [f, s.isDirectory() ? 'folder' : [s.size, s.mtimeMs, s.ino, await Bun.file(join(dir, f)).text()]] as const
   })))
+
+test('a lab told by its environment that it is read-only writes nothing either', async () => {
+  const dir = await mkdtemp(join(root, 'entorno-')), writer = await served(dir)
+  try {
+    await writer.fill()
+    for (const f of [join(dir, 'servida', 'history', 'index.jsonl'), join(dir, 'servida', 'lettering', 'history', 'rotulo', 'index.jsonl')]) await Bun.write(f, '{"torn')
+    const before = await tree(dir)
+    // the start of a real server: nothing but the environment says it
+    const code = `const { createLab } = await import(${JSON.stringify(join(import.meta.dir, 'lab.ts'))}); const { createApp } = await import(${JSON.stringify(join(import.meta.dir, 'app.ts'))})
+      const lab = createLab({ root: ${JSON.stringify(dir)} }), app = createApp(lab), get = async (p) => (await app.request(p)).json()
+      console.log(JSON.stringify([(await get('/api/health')).readOnly, (await get('${face}/history')).length, (await get('${piece}/history')).length])); lab.stop(); process.exit(0)`
+    const p = Bun.spawn([process.execPath, '-e', code], { env: { ...process.env, FONTLAB_READONLY: '1' }, stdout: 'pipe', stderr: 'pipe' })
+    expect((await new Response(p.stdout).text()).trim()).toBe('[true,2,2]')
+    expect(await tree(dir)).toEqual(before)
+  } finally {
+    writer.lab.stop()
+  }
+}, 30_000)
 
 test('a read-only lab gives the whole history of a bad list and writes nothing; one that is not read-only makes it good', async () => {
   const dir = await mkdtemp(join(root, 'lectura-')), writer = await served(dir), reader = await served(dir, true)

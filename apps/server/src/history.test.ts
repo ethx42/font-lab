@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
-import { mkdtemp, rm, stat } from 'node:fs/promises'
+import { mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { newComposition } from '@lab/lettering'
@@ -15,6 +15,13 @@ beforeAll(async () => {
 })
 afterEach(() => void Object.assign(disk, real))
 afterAll(() => rm(root, { recursive: true, force: true }))
+
+/** Gives `id` to a live project, whatever the trash holds: the folder is put there by hand, as a lab that holds those ids gives it to nobody. */
+const takeId = async (id: string) => {
+  const p = await store.create('Otra', `${id}-otra`)
+  await rename(join(root, `${id}-otra`), join(root, id))
+  await Bun.write(join(root, id, 'project.json'), JSON.stringify({ ...p, id }))
+}
 
 /** Everything asked of the disk from here on, in order. It says that the disk was told to wait for the bytes, not that it did. */
 const listen = () => {
@@ -87,7 +94,7 @@ test('a project that comes back under another id waits for the disk once a folde
   let p = await store.create('Vuelta', 'vuelta'), c = await letteringOf({ store }).save('vuelta', newComposition('rotulo', 'nano', {}), who)
   for (let i = 0; i < 12; i++) p = await store.save(p, who), c = await letteringOf({ store }).save('vuelta', c, who)
   const { entry } = await store.remove('vuelta')
-  await store.create('Vuelta', 'vuelta')
+  await takeId('vuelta')
   const calls = listen()
   await store.recover(entry)
   expect(calls.filter((s) => /^place \d+\.json$/.test(s)).length).toBe(13 + 13)
@@ -99,11 +106,31 @@ test('one file that will not be written keeps the project in the trash, and the 
   let p = await store.create('Terca', 'terca')
   for (let i = 0; i < 20; i++) p = await store.save(p, who)
   const { entry } = await store.remove('terca')
-  await store.create('Terca', 'terca')
+  await takeId('terca')
   disk.rename = async (from, to) => { if (/history.3\.json$/.test(String(to))) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return real.rename(from, to) }
   expect(await store.recover(entry).catch((e) => e.code)).toBe('EIO')
   Object.assign(disk, real)
   expect((await store.trashed()).map((e) => e.entry)).toEqual([entry])
   const { id } = await store.recover(entry)
   expect(new Set(await Promise.all(Array.from({ length: 21 }, async (_, rev) => (await store.snapshot(id, rev)).project.id)))).toEqual(new Set(['terca-2']))
+})
+
+test('a restore that fails leaves nothing being written behind it', async () => {
+  let p = await store.create('Quieta', 'quieta')
+  for (let i = 0; i < 20; i++) p = await store.save(p, who)
+  const { entry } = await store.remove('quieta')
+  await takeId('quieta')
+  let failed = false
+  const late: string[] = []
+  disk.rename = async (from, to) => {
+    if (/history.3\.json$/.test(String(to))) throw Object.assign(new Error('EIO'), { code: 'EIO' })
+    // the others are still on their way when that one fails
+    if (/history.\d+\.json$/.test(String(to))) await Bun.sleep(100)
+    if (failed) late.push(basename(String(to)))
+    return real.rename(from, to)
+  }
+  expect(await store.recover(entry).catch((e) => e.code)).toBe('EIO')
+  failed = true
+  await Bun.sleep(300)
+  expect(late).toEqual([])
 })
