@@ -58,22 +58,37 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     pump()
   }
 
+  /** Nothing more can be heard from it, though it may be alive: another takes its place now, not when the limit of its job is up. */
+  const mute = async (p: NonNullable<typeof proc>) => {
+    // one that is ending says why with its code
+    if (proc === p && current) await Promise.race([p.exited, Bun.sleep(250)])
+    if (proc !== p) return
+    console.error(`[${name}] output ended: restarting`)
+    fail(new WorkerError(`${name} worker stopped`))
+    kill()
+    if (!stopped) pump()
+  }
+
   const start = () => {
     const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
     proc = p
     void (async () => {
       const dec = new TextDecoder()
       let buf = ''
-      for await (const chunk of p.stdout) {
-        const seen = buf.length
-        buf += dec.decode(chunk, { stream: true })
-        for (let i = buf.indexOf('\n', seen); i >= 0; i = buf.indexOf('\n')) {
-          const line = buf.slice(0, i)
-          buf = buf.slice(i + 1)
-          if (proc === p && line.trim()) onLine(line)
+      try {
+        for await (const chunk of p.stdout) {
+          const seen = buf.length
+          buf += dec.decode(chunk, { stream: true })
+          for (let i = buf.indexOf('\n', seen); i >= 0; i = buf.indexOf('\n')) {
+            const line = buf.slice(0, i)
+            buf = buf.slice(i + 1)
+            if (proc === p && line.trim()) onLine(line)
+          }
         }
+      } finally {
+        await mute(p)
       }
-    })()
+    })().catch((e) => console.error(e))
     void p.exited.then((code) => {
       if (proc !== p) return
       proc = null
