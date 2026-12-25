@@ -3,8 +3,13 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, catchUpLettering, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
-import { syncProjects } from './persistence'
+import * as lettering from './lettering'
+import { SAVE_RETRY, catchUpLettering, forgetFont, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering, useStageRender } from './lettering'
+import { startEvents, syncProjects } from './persistence'
+import { letteringKind } from './criadero-lettering'
+import { useForms } from './forms'
+import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -318,7 +323,7 @@ const born = '2026-01-01T00:00:00.000Z', cartel = newComposition('cartel', 'nano
 const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise<{ key: string; project: Project } | null>) => Promise<void>) => {
   const { getProject, listProjects } = api, { project, projects } = useStore.getState(), lab = new Map<string, Project>([['espina', newProject('espina', 'Espina')], ['marea', marea]])
   Object.assign(api, {
-    listProjects: async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family })),
+    listProjects: async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt })),
     getProject: async (id: string) => { if (!lab.has(id)) throw new ApiError(404, null, '404'); return lab.get(id)! },
   })
   try {
@@ -365,5 +370,217 @@ test('a typeface that could not be read once is read again', () => withMarea(asy
   api.getProject = async () => { throw new ApiError(500, null, '500') }
   expect(await letters()).toBeNull()
   api.getProject = getProject
+  await syncProjects()
   expect((await letters())?.project.meta.family).toBe('Marea')
+}))
+
+/** A liquid piece whose caption is set in «Marea». */
+const captioned = parseComposition({ ...newComposition('pie', 'nano', { source: { kind: 'liquid' } }), liquid: { caption: { text: 'hola', font: 'marea' } } })
+/** Twenty changes of the piece: what the stage and the bar over it ask for at each one. */
+const strokes = async () => {
+  for (let seed = 0; seed < 20; seed++) {
+    const comp = { ...captioned, seed }
+    expect(typeof letteringKind(comp)).not.toBe('string')
+    fontsFor(comp, () => {})
+    await sleep(1)
+  }
+}
+const later = '2026-02-02T00:00:00.000Z'
+/** The events of the lab, told by hand. */
+const hearing = () => {
+  const real = globalThis.EventSource
+  let source!: { onmessage: (m: { data: string }) => void }
+  globalThis.EventSource = class { constructor() { source = this as never } addEventListener() {} close() {} } as never
+  const stop = startEvents()
+  return { tell: async (type: string, data: object) => (source.onmessage({ data: JSON.stringify({ type, ...data }) }), await sleep(1)), stop: () => (stop(), (globalThis.EventSource = real)) }
+}
+/** Runs a hook as a component does, over just enough of a document for React: it renders nothing. */
+const mount = <T,>(hook: () => T) => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.assign(globalThis, { window: {} })
+  const ownerDocument = { nodeType: 9, addEventListener() {}, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
+  const root = createRoot({ nodeType: 1, tagName: 'DIV', namespaceURI: 'http://www.w3.org/1999/xhtml', ownerDocument, addEventListener() {}, textContent: '' } as never)
+  const got = { last: undefined as T }
+  root.render(createElement(() => ((got.last = hook()), null)))
+  const unmount = async () => {
+    root.unmount()
+    await sleep(5)
+    had ? Object.defineProperty(globalThis, 'window', had) : Reflect.deleteProperty(globalThis, 'window')
+  }
+  return { got, unmount }
+}
+
+test('a caption set in a typeface that is not in the list is never asked for, whoever asks', () => withMarea(async (lab) => {
+  lab.delete('marea')
+  await syncProjects()
+  const { getProject } = api
+  let reads = 0
+  api.getProject = (id) => (reads++, getProject(id))
+  await strokes()
+  expect(reads).toBe(0)
+}))
+
+test('a listed typeface that answers 500 is asked for once, until the list is read or an event tells of it', () => withMarea(async (_, letters) => {
+  const { getProject } = api, events = hearing()
+  try {
+    let reads = 0
+    api.getProject = async () => { reads++; throw new ApiError(500, null, '500') }
+    await strokes()
+    expect(reads).toBe(1)
+    await syncProjects()
+    await strokes()
+    expect(reads).toBe(2)
+    // a save of it by another: the one event about a listed typeface after which the list is not read
+    await events.tell('project:updated', { id: 'marea', rev: 2 })
+    await strokes()
+    expect(reads).toBe(3)
+    api.getProject = (id) => (reads++, getProject(id))
+    await events.tell('project:updated', { id: 'marea', rev: 3 })
+    expect((await letters())?.project.meta.family).toBe('Marea')
+    // a good copy stays through the same event
+    await events.tell('project:updated', { id: 'marea', rev: 4 })
+    expect((await letters())?.project.meta.family).toBe('Marea')
+    expect(reads).toBe(4)
+  } finally {
+    events.stop()
+  }
+}))
+
+test('events missed: the list has another typeface under the id, and the piece draws with that one', () => withMarea(async (lab, letters) => {
+  expect((await letters())?.project.meta.family).toBe('Marea')
+  lab.set('marea', { ...newProject('marea', 'Otra'), updatedAt: later })
+  await syncProjects()
+  expect((await letters())?.project.meta.family).toBe('Otra')
+}))
+
+test('events missed: the list has a newer revision, and the cached one is read again', () => withMarea(async (lab, letters) => {
+  await letters()
+  const { getProject } = api
+  let reads = 0
+  api.getProject = (id) => (reads++, getProject(id))
+  // a list that says the same asks for nothing
+  await syncProjects()
+  await letters()
+  expect(reads).toBe(0)
+  lab.set('marea', { ...marea, rev: 9, updatedAt: later })
+  await syncProjects()
+  expect([(await letters())?.project.rev, reads]).toEqual([9, 1])
+}))
+
+test('the full render is keyed by the typefaces of the piece: gone, back and replaced', () => withMarea(async (lab, letters) => {
+  const key = () => lettering.renderKey(cartel, fontsFor(cartel, () => {}))
+  await letters()
+  const first = key()
+  lab.delete('marea')
+  await syncProjects()
+  const gone = key()
+  lab.set('marea', marea)
+  await syncProjects()
+  await letters()
+  // back, with no edit of the piece: not the key it had while the typeface was away
+  expect([gone === first, key()]).toEqual([false, first])
+  lab.delete('marea')
+  await syncProjects()
+  lab.set('marea', { ...newProject('marea', 'Otra'), updatedAt: later })
+  await syncProjects()
+  await letters()
+  expect(key()).not.toBe(first)
+}))
+
+test('the stage draws with a restored typeface without an edit', () => withMarea(async (lab) => {
+  lab.delete('marea')
+  await syncProjects()
+  const real = globalThis.Worker, jobs: lettering.StageJob[] = []
+  globalThis.Worker = class {
+    onmessage?: (m: { data: lettering.StageRender }) => void
+    postMessage(job: lettering.StageJob) {
+      jobs.push(job)
+      queueMicrotask(() => this.onmessage?.({ data: { svg: '<svg/>', letters: [], chars: [], unit: 1, ms: 0 } }))
+    }
+  } as never
+  const comp = { ...cartel, name: 'escenario' }, stage = mount(() => useStageRender(comp, null))
+  try {
+    await sleep(20)
+    expect(jobs.length).toBe(0)
+    lab.set('marea', marea)
+    await syncProjects()
+    await until(() => jobs.length > 0)
+    expect(jobs.map((j) => j.fonts.map((f) => f.project.meta.family))).toEqual([['Marea']])
+  } finally {
+    await stage.unmount()
+    globalThis.Worker = real
+  }
+}))
+
+test('the strip of forms comes back with a restored typeface without an edit', () => withMarea(async (lab) => {
+  lab.delete('marea')
+  await syncProjects()
+  const strip = mount(() => useForms(cartel, 0, null))
+  try {
+    await sleep(20)
+    expect(strip.got.last.length).toBe(0)
+    lab.set('marea', marea)
+    await syncProjects()
+    await until(() => strip.got.last.length > 0)
+    expect(strip.got.last.length).toBeGreaterThan(0)
+  } finally {
+    await strip.unmount()
+  }
+}))
+
+test('an event about a typeface drops the copy read for pieces, even if the list says nothing new', () => withMarea(async (lab, letters) => {
+  const events = hearing()
+  try {
+    await letters()
+    lab.set('marea', { ...marea, meta: { ...marea.meta, family: 'Otra' } })
+    await events.tell('project:restored', { id: 'marea' })
+    expect((await letters())?.project.meta.family).toBe('Otra')
+  } finally {
+    events.stop()
+  }
+}))
+
+/** Reads of the lab that are answered by hand. */
+const held = () => {
+  const reads: { give: (p: Project) => void; fail: () => void }[] = []
+  api.getProject = () => new Promise<Project>((give, reject) => reads.push({ give, fail: () => reject(new ApiError(500, null, '500')) }))
+  return reads
+}
+
+test('a read forgotten on its way is not kept', () => withMarea(async () => {
+  const reads = held()
+  fontsFor(cartel, () => {})
+  forgetFont('marea')
+  reads[0].give(marea)
+  await sleep(1)
+  expect(fontsFor(cartel, () => {})).toBeNull()
+  expect(reads.length).toBe(2)
+}))
+
+test('a failure forgotten on its way does not take the place of the read after it', () => withMarea(async () => {
+  const reads = held()
+  fontsFor(cartel, () => {})
+  forgetFont('marea')
+  fontsFor(cartel, () => {})
+  reads[0].fail()
+  await sleep(1)
+  reads[1].give(marea)
+  await sleep(1)
+  expect(fontsFor(cartel, () => {})?.[0].project.meta.family).toBe('Marea')
+  expect(reads.length).toBe(2)
+}))
+
+test('a caption in the open typeface is another tile after that typeface is replaced', () => withMarea(async () => {
+  const skin = (updatedAt: string) => {
+    useStore.setState({ project: { ...marea, updatedAt } })
+    return (letteringKind(captioned) as { skin: string }).skin
+  }
+  expect(skin(later)).not.toBe(skin(born))
+}))
+
+test('nor does a cached tile keep the caption of a replaced typeface that is not open', () => withMarea(async (lab) => {
+  const skin = () => (letteringKind(captioned) as { skin: string }).skin, first = skin()
+  lab.set('marea', { ...newProject('marea', 'Otra'), updatedAt: later })
+  await syncProjects()
+  expect(skin()).not.toBe(first)
 }))
