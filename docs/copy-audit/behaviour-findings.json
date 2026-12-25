@@ -1321,6 +1321,39 @@
    "codeCheck": "confirmed in code.",
    "seenBy": "copy pass of the decisions.",
    "whatToDo": "One formatter for every key: ⌘ ⇧ ⌥ on a Mac; Ctrl, Shift and Alt elsewhere, with a + before the next key. The messages carry {mod}, {shift} and {alt}."
+  },
+  {
+   "id": "B076",
+   "title": "A value that is not set is shown to people as «undefined».",
+   "area": "dashboard: weight bar and proposals",
+   "kind": "other",
+   "severity": "low",
+   "severityWhy": "It reads as a fault of the lab. The bar also puts the mark in a wrong place.",
+   "evidence": [
+    "apps/web/src/components/TopBar.tsx:141",
+    "apps/web/src/components/TopBar.tsx:144",
+    "apps/web/src/lib/proposals.ts:104",
+    "apps/web/src/lib/proposals.ts:171",
+    "apps/web/src/components/AgentPanel.tsx:38"
+   ],
+   "codeCheck": "confirmed in code: the bar places and names a master or an instance with location[axis.tag], while the filter one line above falls back to the default of the axis; and a proposal that sets a field of the brief for the first time prints the old value with String().",
+   "seenBy": "browser walk: «Regular · undefined» and «Master Regular · undefined» in a font whose locations leave an axis out (state font-faults); «undefined → experimental» in a proposal over a typeface without an intent (state proposals).",
+   "whatToDo": "In the bar, use the default of the axis when a location leaves it out, for the place and for the text. In a proposal, say that the field was empty."
+  },
+  {
+   "id": "B077",
+   "title": "After a file of a release is downloaded, the release of another typeface never answers.",
+   "area": "server: release and files",
+   "kind": "other",
+   "severity": "high",
+   "severityWhy": "Downloading and then releasing another typeface is the normal order of work. The screen waits for ever, and the way out seen was to start the lab again.",
+   "evidence": [
+    "apps/server/src/app.ts:265",
+    "apps/server/src/release.ts:203"
+   ],
+   "codeCheck": "only observed, the cause was not found in the code. The lines cited are the two requests: GET /files/<id>/build/<file>, then POST /api/projects/<id>/release of another typeface.",
+   "seenBy": "browser walk, every time it was tried (browser-walk/README.md, \"Limits\"). The walk gives each release state a lab of its own because of it.",
+   "whatToDo": "Reproduce it with those two requests in a test, find the cause, then fix it. After that, `fresh` can leave the list of states of the walk."
   }
  ]
 }

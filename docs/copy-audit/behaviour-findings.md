@@ -81,6 +81,8 @@ Defects that are not wording, merged from the audit reports for the implementati
 | B073 | The button that shows the resolved proposals counts all of them, but the list shows only the last 20. | text-promises-more-than-code | low | confirmed in code |
 | B074 | Several parameters of the tools have no description, so an agent has to guess them. | agent-tool-contract | low | confirmed in code |
 | B075 | Outside a Mac the shortcuts read CtrlZ and ⇧CtrlZ. | other | low | confirmed in code |
+| B076 | A value that is not set is shown to people as «undefined». | other | low | confirmed in code |
+| B077 | After a file of a release is downloaded, the release of another typeface never answers. | other | high | only observed |
 
 ## Claims the code did not bear out
 
@@ -807,3 +809,21 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Code check: confirmed in code.
 - Seen by: copy pass of the decisions.
 - What to do: One formatter for every key: ⌘ ⇧ ⌥ on a Mac; Ctrl, Shift and Alt elsewhere, with a + before the next key. The messages carry {mod}, {shift} and {alt}.
+
+### B076 A value that is not set is shown to people as «undefined».
+
+- Severity: low. It reads as a fault of the lab. The bar also puts the mark in a wrong place.
+- Area: dashboard: weight bar and proposals
+- Evidence: `apps/web/src/components/TopBar.tsx:141`, `apps/web/src/components/TopBar.tsx:144`, `apps/web/src/lib/proposals.ts:104`, `apps/web/src/lib/proposals.ts:171`, `apps/web/src/components/AgentPanel.tsx:38`
+- Code check: confirmed in code: the bar places and names a master or an instance with location[axis.tag], while the filter one line above falls back to the default of the axis; and a proposal that sets a field of the brief for the first time prints the old value with String().
+- Seen by: browser walk: «Regular · undefined» and «Master Regular · undefined» in a font whose locations leave an axis out (state font-faults); «undefined → experimental» in a proposal over a typeface without an intent (state proposals).
+- What to do: In the bar, use the default of the axis when a location leaves it out, for the place and for the text. In a proposal, say that the field was empty.
+
+### B077 After a file of a release is downloaded, the release of another typeface never answers.
+
+- Severity: high. Downloading and then releasing another typeface is the normal order of work. The screen waits for ever, and the way out seen was to start the lab again.
+- Area: server: release and files
+- Evidence: `apps/server/src/app.ts:265`, `apps/server/src/release.ts:203`
+- Code check: only observed, the cause was not found in the code. The lines cited are the two requests: GET /files/<id>/build/<file>, then POST /api/projects/<id>/release of another typeface.
+- Seen by: browser walk, every time it was tried (browser-walk/README.md, "Limits"). The walk gives each release state a lab of its own because of it.
+- What to do: Reproduce it with those two requests in a test, find the cause, then fix it. After that, `fresh` can leave the list of states of the walk.

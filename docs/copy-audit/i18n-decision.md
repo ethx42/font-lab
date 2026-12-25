@@ -46,7 +46,7 @@ Evidence, all under `docs/copy-audit/`: `i18n/survey.md` (libraries), `i18n/find
 
 ## The approaches compared
 
-All on the review's test page, which holds the 1,853 dashboard texts of the inventory, over a control with the same layout and the texts in the code. Source: `i18n/review.md`, section 2. The control weighs 88.1 kB in Spanish.
+All on the review's test page, which holds the 1,853 dashboard texts the inventory had then (1,874 today, with 21 templates that have no words), over a control with the same layout and the texts in the code. Source: `i18n/review.md`, section 2. The control weighs 88.1 kB in Spanish.
 
 | Approach | First visit over the control, Spanish / English | Title later than the control, local / 4 times slower CPU | Notes |
 | --- | --- | --- | --- |
