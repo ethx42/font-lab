@@ -3,8 +3,7 @@ import { afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:t
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, acceptLetteringProposal, acceptNoteId, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
-import * as lettering from './lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, acceptNoteId, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -18,7 +17,7 @@ const until = async (done: () => boolean) => {
 const aborted = (signal?: AbortSignal) => new Promise<never>((_, reject) => (signal?.aborted ? reject(signal.reason) : signal?.addEventListener('abort', () => reject(signal.reason))))
 
 /** As if the last Accept were long ago. */
-const rested = () => Object.assign((lettering as { ACCEPT_HOLD?: { at: number } }).ACCEPT_HOLD ?? {}, { at: 0 })
+const rested = () => void (ACCEPT_HOLD.at = 0)
 
 type Spy = { mock: { calls: unknown[][] }; mockClear: () => void; mockRestore: () => void }
 let log: Record<'error' | 'warn' | 'debug', Spy>

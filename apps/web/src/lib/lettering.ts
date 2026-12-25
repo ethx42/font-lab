@@ -321,9 +321,8 @@ export const startLetteringAutosave = () => {
 export const outdated = (p: LetteringProposal, s: Pick<LState, 'serverRev' | 'dirty'>) => s.dirty || s.serverRev !== p.baseRev
 
 const NOT_SAVED = 'La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.'
-/** How long Accept is ignored after it opened a piece that had moved on: the second half of a double click. */
-const DOUBLE_CLICK_MS = 1000
-let justShown: { pid: string; at: number } | null = null
+/** After an Accept that did something, every Accept is ignored for `ms`: the second half of a double click lands on what took its place. */
+export const ACCEPT_HOLD = { ms: 1000, at: 0 }
 
 /** Where the note that goes with a proposal's Accept is: none if nothing is replaced, the strip over the canvas while it is in preview, else under the proposal. */
 export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'list' | 'previewProposal' | 'composeWith'>) => {
@@ -335,12 +334,12 @@ export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'lis
 export const acceptLetteringProposal = async (pid: string) => {
   const { proposals, projectId } = L.getState(), prop = proposals.find((p) => p.id === pid)
   if (!prop) return L.setState({ previewProposal: null })
-  if (justShown?.pid === pid && Date.now() - justShown.at < DOUBLE_CLICK_MS) return
+  if (accepting || Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return
   if (!(await leavePiece())) return toast(NOT_SAVED, 'error')
   if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
     await openComposition(prop.name)
     // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click
-    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (justShown = { pid, at: Date.now() }), toast(ACCEPT_OUTDATED, 'error')
+    if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (ACCEPT_HOLD.at = Date.now()), toast(ACCEPT_OUTDATED, 'error')
   }
   const { comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
   // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
@@ -358,6 +357,8 @@ export const acceptLetteringProposal = async (pid: string) => {
     toast(errText(e), 'error')
   } finally {
     accepting = false
+    // from the answer: that is when the proposal's row leaves the list
+    ACCEPT_HOLD.at = Date.now()
     await catchUpLettering()
   }
 }
