@@ -1,9 +1,10 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
-import { mkdtemp, rename, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { newComposition } from '@lab/lettering'
 import { disk } from './disk'
+import { takeId } from './live.fixture'
 import { createStore, type Store } from './store'
 import { letteringOf } from './lettering/store'
 
@@ -15,13 +16,6 @@ beforeAll(async () => {
 })
 afterEach(() => void Object.assign(disk, real))
 afterAll(() => rm(root, { recursive: true, force: true }))
-
-/** Gives `id` to a live project, whatever the trash holds: the folder is put there by hand, as a lab that holds those ids gives it to nobody. */
-const takeId = async (id: string) => {
-  const p = await store.create('Otra', `${id}-otra`)
-  await rename(join(root, `${id}-otra`), join(root, id))
-  await Bun.write(join(root, id, 'project.json'), JSON.stringify({ ...p, id }))
-}
 
 /** Everything asked of the disk from here on, in order. It says that the disk was told to wait for the bytes, not that it did. */
 const listen = () => {
@@ -76,29 +70,54 @@ test('a save waits for a list that is being made good, so its line is not lost',
   }
 })
 
-test('a list that cannot be opened just now is done without, and not written over', async () => {
-  const p = await store.create('Ocupada', 'ocupada'), index = join(root, 'ocupada', 'history', 'index.jsonl'), was = Bun.file
-  await store.save(p, who)
-  const text = await was(index).text(), { ino } = await stat(index)
-  Bun.file = ((path: string) => Object.assign(was(path), path === index && { text: async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }) } })) as never
-  try {
-    expect((await store.history('ocupada')).map((e) => e.rev)).toEqual([1, 0])
-  } finally {
-    Bun.file = was
+test('a list is not made good in the folder of a typeface on its way to the trash', async () => {
+  const pieces = letteringOf({ store })
+  for (const [id, folder, rev, look] of [
+    ['ida', ['history'], 0, () => store.history('ida')],
+    ['ido', ['lettering', 'history', 'rotulo'], 1, () => pieces.history('ido', 'rotulo')],
+  ] as const) {
+    await store.create('Ida', id)
+    await pieces.save(id, newComposition('rotulo', 'nano', {}), who)
+    await rm(join(root, id, ...folder, 'index.jsonl'))
+    let gone: Promise<unknown> | undefined
+    // the save is being read to write its line again, and just then the typeface is deleted
+    disk.json = async (path) => {
+      const save = await real.json(path)
+      if (path === join(root, id, ...folder, `${rev}.json`) && !gone) gone = store.remove(id), await Promise.race([gone, Bun.sleep(300)])
+      return save
+    }
+    expect((await look()).map((e) => e.rev)).toEqual([rev])
+    const { entry } = (await gone) as { entry: string }
+    Object.assign(disk, real)
+    // written there it would be a folder with a list and no typeface, holding the id
+    expect((await readdir(root)).includes(id)).toBe(false)
+    await store.erase(entry)
   }
-  // written over, it would be another file
-  expect([await was(index).text(), (await stat(index)).ino]).toEqual([text, ino])
 })
 
-test('a project that comes back under another id waits for the disk once a folder, not once a save', async () => {
+test('a list that cannot be opened just now is done without, and not written over', async () => {
+  const p = await store.create('Ocupada', 'ocupada'), index = join(root, 'ocupada', 'history', 'index.jsonl')
+  await store.save(p, who)
+  const text = await Bun.file(index).text(), { ino } = await stat(index)
+  let held = 0
+  disk.read = async (path) => { if (path !== index) return real.read(path); held++; throw Object.assign(new Error('held'), { code: 'EBUSY' }) }
+  expect((await store.history('ocupada')).map((e) => e.rev)).toEqual([1, 0])
+  Object.assign(disk, real)
+  expect(held).toBeGreaterThan(0)
+  // written over, it would be another file
+  expect([await Bun.file(index).text(), (await stat(index)).ino]).toEqual([text, ino])
+})
+
+test('a project that comes back under another id has every file on the disk before it takes its place, and each folder once, before it leaves the trash', async () => {
   let p = await store.create('Vuelta', 'vuelta'), c = await letteringOf({ store }).save('vuelta', newComposition('rotulo', 'nano', {}), who)
   for (let i = 0; i < 12; i++) p = await store.save(p, who), c = await letteringOf({ store }).save('vuelta', c, who)
   const { entry } = await store.remove('vuelta')
-  await takeId('vuelta')
+  await takeId(root, 'vuelta')
   const calls = listen()
   await store.recover(entry)
   expect(calls.filter((s) => /^place \d+\.json$/.test(s)).length).toBe(13 + 13)
-  expect(calls.filter((s) => s.startsWith('keep')).sort()).toEqual(steps('keep folder history', 'keep folder lettering', 'keep folder rotulo', `keep folder ${entry}`, 'keep project.json').sort())
+  for (const [i, s] of calls.entries()) if (s.startsWith('place')) expect(calls.slice(0, i).filter((x) => x === s.replace('place', 'keep')).length).toBeGreaterThanOrEqual(calls.slice(0, i + 1).filter((x) => x === s).length)
+  expect(calls.filter((s) => s.startsWith('keep folder')).sort()).toEqual(steps('keep folder history', 'keep folder lettering', 'keep folder rotulo', `keep folder ${entry}`).sort())
   if (!windows) expect(calls.slice(-3).every((s) => s.startsWith('keep folder'))).toBe(true)
 })
 
@@ -106,7 +125,7 @@ test('one file that will not be written keeps the project in the trash, and the 
   let p = await store.create('Terca', 'terca')
   for (let i = 0; i < 20; i++) p = await store.save(p, who)
   const { entry } = await store.remove('terca')
-  await takeId('terca')
+  await takeId(root, 'terca')
   disk.rename = async (from, to) => { if (/history.3\.json$/.test(String(to))) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return real.rename(from, to) }
   expect(await store.recover(entry).catch((e) => e.code)).toBe('EIO')
   Object.assign(disk, real)
@@ -119,7 +138,7 @@ test('a restore that fails leaves nothing being written behind it', async () => 
   let p = await store.create('Quieta', 'quieta')
   for (let i = 0; i < 20; i++) p = await store.save(p, who)
   const { entry } = await store.remove('quieta')
-  await takeId('quieta')
+  await takeId(root, 'quieta')
   let failed = false
   const late: string[] = []
   disk.rename = async (from, to) => {

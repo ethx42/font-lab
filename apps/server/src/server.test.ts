@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FontIR, Project } from '@lab/engine'
 import { createApp } from './app'
+import { disk } from './disk'
 import { createLab } from './lab'
 import { fontsCss, specimenHtml, type Release } from './release'
 import { renderSvg } from './render'
@@ -349,14 +350,14 @@ describe('python worker', () => {
   )
 
   test('a release file that is not there, or is a folder, is a 404; one that cannot be read is not', async () => {
-    const build = join(root, 'demo', 'build'), was = Bun.file
+    const build = join(root, 'demo', 'build'), was = disk.read
     await Bun.write(join(build, 'static', 'held.ttf'), 'x')
     expect([(await req('/files/demo/build/static/no.ttf')).status, (await req('/files/demo/build/static')).status, (await req('/files/demo/build/static/held.ttf')).status]).toEqual([404, 404, 200])
-    Bun.file = ((path: string) => Object.assign(was(path), String(path).endsWith('held.ttf') && { bytes: async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }) } })) as never
+    disk.read = async (path) => { if (path.endsWith('held.ttf')) throw Object.assign(new Error('held'), { code: 'EBUSY' }); return was(path) }
     try {
       expect((await req('/files/demo/build/static/held.ttf')).status).toBe(500)
     } finally {
-      Bun.file = was
+      disk.read = was
       await rm(join(build, 'static', 'held.ttf'))
     }
   })

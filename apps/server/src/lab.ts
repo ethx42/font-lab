@@ -7,7 +7,8 @@ import { createReleaser, type Releaser } from './release'
 import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
-export type Lab = { bus: Bus; store: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
+/** `reader` is the store as a read-only app sees it: the same one, and looking writes nothing. */
+export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
 
 /**
  * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
@@ -21,6 +22,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
   const lab: Lab = {
     bus,
     store,
+    reader: store.reader,
     fast,
     batch,
     preview: createPreview(fast),

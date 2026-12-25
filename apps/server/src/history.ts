@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { absent, disk, isFolder, readJson, writeJson, writeWhole } from './disk'
+import { disk, isFolder, readJson, readText, writeJson, writeWhole } from './disk'
 
 export type HistoryEntry = {
   rev: number
@@ -42,7 +42,7 @@ export const saveWithHistory = async (folder: string, entry: HistoryEntry, body:
 }
 
 const look = async (folder: string, upTo: number) => {
-  const [text, files] = await Promise.all([Bun.file(indexOf(folder)).text().catch((e) => (absent(e) ? '' : null)), readdir(folder).catch(() => [] as string[])])
+  const [text, files] = await Promise.all([readText(indexOf(folder)).then((t) => t ?? '', () => null), readdir(folder).catch(() => [] as string[])])
   const lines = (text ?? '').split('\n').filter((l) => l.trim()).map((line) => ({ line, said: parse(line) }))
   const kept = lines.filter((l) => l.said !== undefined)
   // a save cut short leaves its number to the next one: the last line is the one that counts

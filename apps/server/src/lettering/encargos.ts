@@ -1,4 +1,3 @@
-import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SourceSchema, newComposition, speciesOf, undrawn, type Composition, type Source } from '@lab/lettering'
 import { readJson, writeJson } from '../disk'
@@ -32,7 +31,6 @@ export const encargosOf = (store: Store) => {
     withLock(file(id), async () => {
       const all = await read(id)
       if (!fn(all)) return
-      await mkdir(dir, { recursive: true })
       await writeJson(file(id), all)
     })
   const missing = async (c: Composition) => undrawn(c, await Promise.all(speciesOf(c).needs(c).map((f) => store.get(f.project))))
