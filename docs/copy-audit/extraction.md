@@ -48,7 +48,7 @@ A piece inside another literal follows the literal that holds it: `` `Se ${heavy
 
 ## Totals
 
-26897 literals in 346 files: 3559 are text and 23338 are skipped. They make 3518 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
+27068 literals in 346 files: 3563 are text and 23505 are skipped. They make 3522 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
 
 - **Package**: web 1878, engine 699, server 489, lettering 383, mcp 43, pipeline 26
 - **Audience**: person 1951, both 1269, agent 298
