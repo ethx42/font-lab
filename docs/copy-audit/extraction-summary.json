@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27124,
+    "literals": 27136,
     "text": 3564,
     "rows": 3523,
     "skipped": {
-      "comparison-operand": 1609,
+      "comparison-operand": 1610,
       "css-class": 962,
       "css-value": 159,
       "dom-attribute": 218,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7564,
+      "test-file": 7575,
       "type-position": 928,
       "url/path": 183
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 9529,
+      "literals": 9541,
       "text": 1926,
       "rows": 1878,
       "skipped": {
-        "comparison-operand": 753,
+        "comparison-operand": 754,
         "css-class": 962,
         "css-value": 131,
         "dom-attribute": 218,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 1738,
+        "test-file": 1749,
         "type-position": 280,
         "url/path": 45
       },
@@ -987,11 +987,11 @@
           }
         },
         "apps/web/src/lib/persistence.ts": {
-          "literals": 208,
+          "literals": 209,
           "text": 49,
           "rows": 49,
           "skipped": {
-            "comparison-operand": 38,
+            "comparison-operand": 39,
             "dom-event-name": 8,
             "identifier": 45,
             "import-specifier": 7,
@@ -1039,11 +1039,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 114,
+          "literals": 125,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 114
+            "test-file": 125
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -4238,7 +4238,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1609,
+      "count": 1610,
       "samples": [
         "http:",
         "https:",
@@ -4538,7 +4538,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7564,
+      "count": 7575,
       "samples": [
         "bun:test",
         "node:fs",
@@ -4731,7 +4731,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 358,
+      "line": 359,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },
