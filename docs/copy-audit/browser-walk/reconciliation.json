@@ -37,14 +37,14 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3224,
+  "rows": 3225,
   "seen": 2753,
   "unseenBy": {
    "agent-only-path": 151,
    "needs-data": 99,
    "log-only": 65,
    "not-reached": 64,
-   "needs-external-failure": 38,
+   "needs-external-failure": 39,
    "needs-provider-key": 25,
    "export-only": 21,
    "unreachable": 7,
@@ -4200,7 +4200,7 @@
   {
    "key": "server:index.ts:e89c538b",
    "text": "[font-lab] no first typeface: {message}",
-   "at": "apps/server/src/index.ts:11",
+   "at": "apps/server/src/index.ts:14",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4209,7 +4209,7 @@
   {
    "key": "server:index.ts:bb5821bc",
    "text": "Font Lab server on http://{hostname}:{port}{0}",
-   "at": "apps/server/src/index.ts:28",
+   "at": "apps/server/src/index.ts:31",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4218,7 +4218,7 @@
   {
    "key": "server:index.ts:1976c4f5",
    "text": " (solo lectura: FONTLAB_READONLY=1)",
-   "at": "apps/server/src/index.ts:28",
+   "at": "apps/server/src/index.ts:31",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4342,6 +4342,15 @@
    "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
   },
   {
+   "key": "server:names.ts:8840a917",
+   "text": "[font-lab] {folder}: {message}",
+   "at": "apps/server/src/names.ts:9",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "server:patch.ts:705f1729",
    "text": "the change does not fit",
    "at": "apps/server/src/patch.ts:81",
@@ -4450,9 +4459,18 @@
    "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
   },
   {
+   "key": "server:store.ts:9eb3433f",
+   "text": "The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.",
+   "at": "apps/server/src/store.ts:21",
+   "package": "server",
+   "surface": "Projects and history",
+   "kind": "other",
+   "reason": "needs-external-failure: a projects folder that the server cannot read"
+  },
+  {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:109",
+   "at": "apps/server/src/store.ts:116",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4461,7 +4479,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:113",
+   "at": "apps/server/src/store.ts:120",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4470,7 +4488,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:127",
+   "at": "apps/server/src/store.ts:134",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4479,7 +4497,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:129",
+   "at": "apps/server/src/store.ts:136",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4488,7 +4506,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:240",
+   "at": "apps/server/src/store.ts:247",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4497,7 +4515,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:246",
+   "at": "apps/server/src/store.ts:253",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4533,34 +4551,25 @@
   {
    "key": "server:trash.ts:40b75433",
    "text": "Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:34",
+   "at": "apps/server/src/trash.ts:35",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
    "reason": "needs-external-failure: a folder another program holds open (Windows)"
   },
   {
-   "key": "server:trash.ts:39fb3a96",
-   "text": "[font-lab] {bin}: {message}",
-   "at": "apps/server/src/trash.ts:83",
-   "package": "server",
-   "surface": "Trash API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
    "key": "server:trash.ts:a43861f9",
    "text": "The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.",
-   "at": "apps/server/src/trash.ts:84",
+   "at": "apps/server/src/trash.ts:81",
    "package": "server",
    "surface": "Trash API",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a _papelera folder that the server cannot read"
   },
   {
    "key": "server:trash.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:97",
+   "at": "apps/server/src/trash.ts:93",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -4569,7 +4578,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:98",
+   "at": "apps/server/src/trash.ts:94",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -4578,7 +4587,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:106",
+   "at": "apps/server/src/trash.ts:102",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -31460,7 +31469,7 @@
   {
    "key": "server:index.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/server/src/index.ts:9",
+   "at": "apps/server/src/index.ts:8",
    "package": "server",
    "surface": "Server console",
    "kind": "generated-project-data",
@@ -32137,7 +32146,7 @@
   {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:32",
+   "at": "apps/server/src/store.ts:36",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32148,7 +32157,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:40",
+   "at": "apps/server/src/store.ts:44",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32159,7 +32168,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:97",
+   "at": "apps/server/src/store.ts:104",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32170,7 +32179,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:97",
+   "at": "apps/server/src/store.ts:104",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32184,7 +32193,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:97",
+   "at": "apps/server/src/store.ts:104",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32199,7 +32208,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:106",
+   "at": "apps/server/src/store.ts:113",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32210,7 +32219,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:106",
+   "at": "apps/server/src/store.ts:113",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32225,7 +32234,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:123",
+   "at": "apps/server/src/store.ts:130",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32239,7 +32248,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:123",
+   "at": "apps/server/src/store.ts:130",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32254,7 +32263,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:123",
+   "at": "apps/server/src/store.ts:130",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32269,7 +32278,7 @@
   {
    "key": "server:store.ts:e4316065",
    "text": "Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.",
-   "at": "apps/server/src/store.ts:141",
+   "at": "apps/server/src/store.ts:148",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32280,7 +32289,7 @@
   {
    "key": "server:store.ts:b5a1da54",
    "text": "rev conflict: you sent rev {rev}, current is {rev2}",
-   "at": "apps/server/src/store.ts:175",
+   "at": "apps/server/src/store.ts:182",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32291,7 +32300,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:187",
+   "at": "apps/server/src/store.ts:194",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32306,7 +32315,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:191",
+   "at": "apps/server/src/store.ts:198",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32321,7 +32330,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:193",
+   "at": "apps/server/src/store.ts:200",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32332,7 +32341,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:224",
+   "at": "apps/server/src/store.ts:231",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32343,7 +32352,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:249",
+   "at": "apps/server/src/store.ts:256",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",

@@ -127,6 +127,7 @@
  "server:store.ts:3a52738a": "agent-only-path: POST /pair with the same family twice; the dashboard offers only other families",
  "server:store.ts:53019bde": "agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half",
  "server:store.ts:86d3f365": "unreachable: a guard on the id a typeface would be written with; the dashboard cuts every name to an id the lab accepts",
+ "server:store.ts:9eb3433f": "needs-external-failure: a projects folder that the server cannot read",
  "server:store.ts:d4ae3fbb": "agent-only-path: kept inside the server: the auto mode of the agents catches it",
  "server:trash.ts:01823e52": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",
  "server:trash.ts:01823e52~1": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",

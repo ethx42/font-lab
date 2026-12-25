@@ -78,7 +78,7 @@ None.
 
 ## Inventory rows a person can meet
 
-3224 rows: 2753 seen, 471 not seen, 0 of them without a reason.
+3225 rows: 2753 seen, 472 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -86,7 +86,7 @@ None.
 | needs-data | 99 |
 | log-only | 65 |
 | not-reached | 64 |
-| needs-external-failure | 38 |
+| needs-external-failure | 39 |
 | needs-provider-key | 25 |
 | export-only | 21 |
 | unreachable | 7 |
@@ -99,7 +99,7 @@ None.
 | web | 1877 | 1771 | 106 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 383 | 303 | 80 | 0 |
-| server | 236 | 139 | 97 | 0 |
+| server | 237 | 139 | 98 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -148,13 +148,13 @@ None.
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
+| Projects and history | 24 | 17 | 7 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
-| Projects and history | 23 | 17 | 6 | 0 |
+| Drawing processes | 22 | 6 | 16 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
-| Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
@@ -185,9 +185,9 @@ None.
 | Lettering letter rail | 7 | 7 | 0 | 0 |
 | Tool contracts | 7 | 3 | 4 | 0 |
 | Drawn letters list | 6 | 6 | 0 | 0 |
-| Trash API | 6 | 0 | 6 | 0 |
 | Accepting a proposal | 5 | 4 | 1 | 0 |
 | Project menu, italic | 5 | 5 | 0 | 0 |
+| Trash API | 5 | 0 | 5 | 0 |
 | Server console | 4 | 1 | 3 | 0 |
 | MCP server | 3 | 0 | 3 | 0 |
 | Typeface born from a piece | 3 | 3 | 0 | 0 |
@@ -302,12 +302,12 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:256 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] no first typeface: {message} | apps/server/src/index.ts:11 |
-| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:28 |
-|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:28 |
+| [font-lab] no first typeface: {message} | apps/server/src/index.ts:14 |
+| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:31 |
+|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:31 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:83 |
-| [font-lab] {bin}: {message} | apps/server/src/trash.ts:83 |
+| [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
 | [{name}] output ended | apps/server/src/worker.ts:66 |
 | [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
@@ -586,9 +586,9 @@ None.
 | project.id does not match the URL | apps/server/src/app.ts:129 |
 | with: a project id | apps/server/src/app.ts:138 |
 | trash entry "{entry}" | apps/server/src/app.ts:158 |
-| invalid project id "{base}" | apps/server/src/store.ts:109 |
-| trash entry "{entry}" | apps/server/src/trash.ts:97 |
-| trash entry "{entry}" | apps/server/src/trash.ts:106 |
+| invalid project id "{base}" | apps/server/src/store.ts:116 |
+| trash entry "{entry}" | apps/server/src/trash.ts:93 |
+| trash entry "{entry}" | apps/server/src/trash.ts:102 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
@@ -1082,53 +1082,59 @@ None.
 | --- | --- |
 | release produced no static TTF | apps/server/src/release.ts:221 |
 
+#### needs-external-failure: a projects folder that the server cannot read (1)
+
+| Text | Source |
+| --- | --- |
+| The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then … | apps/server/src/store.ts:21 |
+
 #### unreachable: a guard on the id a typeface would be written with; the dashboard cuts every name to an id the lab accepts (1)
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:113 |
+| invalid project id "{id}" | apps/server/src/store.ts:120 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:127 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:134 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:129 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:136 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:240 |
+| changes what is drawn | apps/server/src/store.ts:247 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:246 |
+| proposal already {status} | apps/server/src/store.ts:253 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
 | Text | Source |
 | --- | --- |
-| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:34 |
+| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:35 |
 
 #### needs-external-failure: a _papelera folder that the server cannot read (1)
 
 | Text | Source |
 | --- | --- |
-| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:84 |
+| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:81 |
 
 #### needs-external-failure: a folder that cannot be moved back from the trash (1)
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:98 |
+| not restored | apps/server/src/trash.ts:94 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
