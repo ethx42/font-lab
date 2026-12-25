@@ -19,6 +19,10 @@ export type Kit = {
   k: number
   /** radius of the blob of a bowl */
   ra: number
+  /** how much wider the bowls get past the weight of the reference: they are almost solid, so only width makes them bolder */
+  wide: number
+  /** 0 at the weight of the reference, 1 at the lightest */
+  light: number
   /** white between two stems joined by a spur */
   G: number
 }
@@ -31,9 +35,9 @@ export const kitOf = (c: Ctx): Kit => {
   const r = c.xh / 2, S = Math.min(c.V, r * 0.95), at = S / c.xh
   const light = clamp((HOME - at) / 0.22, 0, 1), dark = clamp((at - HOME) / 0.14, 0, 1)
   return {
-    r, xh: c.xh, H: c.xh * 2, S, T: Math.min(S * 1.08, r * 0.98), t: 4,
-    k: lerp(ROUND, 0.84, light) - 0.05 * dark,
-    ra: r * (0.5 - 0.28 * light),
+    r, xh: c.xh, H: c.xh * 2, S, T: Math.min(S * 1.08, r * 0.98), t: 8,
+    k: lerp(ROUND, 0.7, light),
+    ra: r * (0.5 - 0.35 * light), wide: 1 + 0.2 * dark, light,
     G: r * 0.97,
   }
 }
@@ -66,6 +70,8 @@ const until = (q: Cubic, x: number): Cubic => {
 
 const place = (c: Contour, f: (p: Pt) => Pt) => { const m = mapContour(c, f); return contourArea(m) < 0 ? reverseContour(m) : m }
 export const flipX = (c: Contour, x: number) => place(c, (p) => pt(2 * x - p.x, p.y))
+/** Widens a shape about a vertical axis. */
+export const widen = (c: Contour, x: number, s: number) => place(c, (p) => pt(x + (p.x - x) * s, p.y))
 export const flipY = (c: Contour, y: number) => place(c, (p) => pt(p.x, 2 * y - p.y))
 export const turn = (c: Contour, x: number, y: number) => place(c, (p) => pt(2 * x - p.x, 2 * y - p.y))
 /** A quarter turn clockwise about a point. */
@@ -73,6 +79,9 @@ export const quarterTurn = (c: Contour, x: number, y: number) => place(c, (p) =>
 
 /** How a stem ends: straight, hollowed by the circle, or cut by it into a spike on its left or its right. */
 export type End = 'flat' | 'cup' | 'left' | 'right'
+
+/** How far across the cut of a spike would go: a thin stem takes a narrower one, so its point still tapers. */
+const reach = (kit: Kit, w: number) => Math.max(Math.min(kit.r, w * 1.02), lerp(kit.r, Math.min(kit.r, w * 1.4), kit.light))
 
 /** The top end of a stem of width `w` whose short side stands at 0, from left to right. */
 const topEnd = (kit: Kit, w: number, end: End): (Pt | Cubic)[] => {
@@ -82,7 +91,7 @@ const topEnd = (kit: Kit, w: number, end: End): (Pt | Cubic)[] => {
     const a = Math.asin(Math.min(1, w / 2 / r)), h = (4 / 3) * Math.tan(a / 2) * r
     return [[pt(0, 0), pt(h * Math.cos(a), -h * Math.sin(a)), pt(w - h * Math.cos(a), -h * Math.sin(a)), pt(w, 0)]]
   }
-  const cut = until(quarter(pt(t, r), pt(r, t), 'y', k), w), low = cut[3].y
+  const cut = until(quarter(pt(t, r), pt(reach(kit, w), t), 'y', k), w), low = cut[3].y
   const spike = cut.map((p) => pt(p.x, p.y - low)) as Cubic
   const tip = pt(0, r - low)
   return end === 'left' ? [tip, spike] : [back(spike.map((p) => pt(w - p.x, p.y)) as Cubic), pt(w, r - low)]
@@ -99,13 +108,27 @@ export const bar = (kit: Kit, x0: number, x1: number, y: number, end: 'flat' | '
   place(stem(kit, 0, x0, x1, 'flat', end === 'point' ? 'right' : end, h), (p) => pt(p.y, y + p.x))
 
 /** The spandrel the circle leaves in a corner: its square corner at (x, y), its two tips `size` away towards sx and sy. */
-export const corner = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r, tall = size): Contour => {
+export const corner = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r, tall = size, meets = false): Contour => {
   const { t, k } = kit, f = (p: Pt) => pt(x + sx * p.x, y + sy * p.y)
   const cut = quarter(pt(size, t), pt(t, tall), 'x', k).map(f) as Cubic
-  return shape(f(pt(0, 0)), f(pt(size, 0)), cut, f(pt(0, tall)))
+  return shape(f(pt(0, 0)), ...(meets ? [f(pt(size + 6, 0)), f(pt(size + 6, t))] : [f(pt(size, 0))]), cut, f(pt(0, tall)))
 }
-/** The same spandrel growing out of a stem, whose side stands at `x`. */
-export const spur = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r) => corner(kit, x - sx * 6, y, sx, sy, size)
+/** How deep a part sinks into the one it grows from, so no seam shows between them. */
+const ROOT = 6
+/**
+ * The same spandrel growing out of a stem whose side stands at `x`: its cut leaves that side along it, with no corner,
+ * and its root hides inside the stem. `size` counts from the root. `meets`: its tip goes on into the part it reaches.
+ */
+export const spur = (kit: Kit, x: number, y: number, sx: 1 | -1, sy: 1 | -1, size = kit.r, meets = false, tall = size): Contour => {
+  const { t, k } = kit, wide = size - ROOT, f = (px: number, py: number) => pt(x + sx * px, y + sy * py)
+  const q = quarter(pt(wide, t), pt(0, tall), 'x', k).map((p) => f(p.x, p.y)) as Cubic
+  return shape(f(0, 0), ...(meets ? [f(wide + ROOT, 0), f(wide + ROOT, t)] : [f(wide, 0)]), q, f(-ROOT, tall - ROOT * 2), f(-ROOT, ROOT * 4))
+}
+/** The point under the foot of a stem whose left side stands at `x`: it leaves the baseline along it and ends in the very tip of that stem's spike. */
+export const beak = (kit: Kit, x: number, y: number, w: number, size = kit.r): Contour => {
+  const { t, k } = kit, tall = rise(kit, w), f = (px: number, py: number) => pt(x + t - px, y - py)
+  return shape(f(0, -t), f(size, -t), f(size, 0), quarter(pt(size, 0), pt(t, tall), 'x', k).map((p) => f(p.x, p.y)) as Cubic, f(0, tall))
+}
 
 /**
  * Half a yin-yang: round on the left, a blob at the foot, thinning into a tip at the top. Taller than its circle, its back runs straight.
@@ -139,7 +162,7 @@ export const crescent = (kit: Kit, cx: number, y0: number, y1: number, R: number
 /** A stem whose head bends to the right into a tip at `cx`. */
 export const shoulder = (kit: Kit, x: number, y0: number, y1: number, cx: number, w = kit.T): Contour => {
   const { t } = kit, R = cx - x, wb = R - w
-  return shape(quarter(pt(cx, y1), pt(x, y1 - R), 'x'), pt(x, y0), pt(x + w, y0), quarter(pt(x + w, y1 - t - Math.max(wb, R * 0.8)), pt(cx, y1 - t), 'y'))
+  return shape(quarter(pt(cx, y1), pt(x, y1 - R), 'x'), pt(x, y0), pt(x + w, y0), quarter(pt(x + w, y1 - t - Math.max(wb, R * 0.8)), pt(cx, y1 - t), 'y'), pt(cx + ROOT, y1 - t))
 }
 /** A solid bowl: round on the left of `x`, square on its right up to `x1`. */
 export const bowl = (x: number, y1: number, R: number, x1: number): Contour =>
@@ -156,13 +179,13 @@ export const wave = (x: number, y: number, half: number, rise: number, v: number
   return shape([p(-1, -d), p(-0.45, rise + v), p(0.45, v - rise), p(1, d)], [p(1, d), p(0.45, -rise - v), p(-0.45, rise - v), p(-1, -d)])
 }
 /** A quarter of a ring from its top at (x, y1) round to its side at (x + R, y1 - R). */
-export const quadrant = (x: number, y1: number, R: number, w: number): Contour =>
-  shape(quarter(pt(x, y1), pt(x + R, y1 - R), 'x'), quarter(pt(x + R - w, y1 - R), pt(x, y1 - w), 'y'))
+export const quadrant = (x: number, y1: number, R: number, w: number, top = w): Contour =>
+  shape(quarter(pt(x, y1), pt(x + R, y1 - R), 'x'), quarter(pt(x + R - w, y1 - R), pt(x, y1 - top), 'y'))
 /** From a side at (x, y), `w` thick, curving down into a tip at (tx, ty). */
 export const tailTo = (kit: Kit, x: number, y: number, tx: number, ty: number, w: number): Contour =>
   shape(quarter(pt(x, y), pt(tx, ty), 'y'), quarter(pt(tx, ty + kit.t), pt(x - w, y), 'x'))
 /** How far a spike cut from a stem of width `w` reaches past its short side. */
-export const rise = (kit: Kit, w: number) => kit.r - until(quarter(pt(kit.t, kit.r), pt(kit.r, kit.t), 'y', kit.k), w)[3].y
+export const rise = (kit: Kit, w: number) => kit.r - until(quarter(pt(kit.t, kit.r), pt(reach(kit, w), kit.t), 'y', kit.k), w)[3].y
 /** The same at the weight of the reference: long spikes end at one height in the whole family. */
 export const RISE = (kit: Kit) => kit.r * 0.9194
 export const dot = (x: number, y: number, R: number): Contour =>

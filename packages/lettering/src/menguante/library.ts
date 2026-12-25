@@ -8,10 +8,10 @@ const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
 /** Sidebearings in circles: straight sides ask for air, tips almost touch, as in the reference. */
 const AIR: Record<Drawn['left'], number> = { stem: 0.4, round: 0.22, open: 0.08, diag: 0.1, none: 0 }
-const CELL = (k: Kit) => Math.round(k.r * 2.16 + k.T * 1.48)
+const CELL = (k: Kit) => Math.round(k.r * 2.27 + k.T * 0.95)
 
-const draw = (make: (k: Kit) => Letter, figure: boolean, room: number) => (c: Ctx): Drawn => {
-  const k = kitOf(c), { ink, left, right, span } = make(k), b = bounds(ink)!, [x0, x1] = span ?? [b.xMin, b.xMax], side = (s: Drawn['left']) => Math.round(AIR[s] * k.r * c.p.spacing * room)
+const draw = (make: (k: Kit) => Letter, figure: boolean, room: number, least = 0) => (c: Ctx): Drawn => {
+  const k = kitOf(c), { ink, left, right, span } = make(k), b = bounds(ink)!, [x0, x1] = span ?? [b.xMin, b.xMax], side = (s: Drawn['left']) => Math.round(Math.max(least, AIR[s] * k.r * room) * c.p.spacing)
   return { strokes: [], contours: ink, left, right, ...(figure ? { advance: Math.round(CELL(k) * (0.9 + 0.1 * c.p.spacing)), center: true } : { lsb: Math.round(side(left) + b.xMin - x0), rsb: Math.round(side(right) + x1 - b.xMax) }) }
 }
 
@@ -44,7 +44,7 @@ const glyphs = (() => {
       return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), ...sides, draw: own2 }]
     }),
     // proportional figures, reached by the pnum feature; the tabular ones stay the default
-    ...Object.entries(FIGURES).map(([base, make]): GlyphDef => ({ name: `${base}.pnum`, unicode: null, category: 'figure', base, feature: 'pnum', kl: `${base}.pnum`, kr: `${base}.pnum`, draw: draw(make, false, 1.1) }))])
+    ...Object.entries(FIGURES).map(([base, make]): GlyphDef => ({ name: `${base}.pnum`, unicode: null, category: 'figure', base, feature: 'pnum', kl: `${base}.pnum`, kr: `${base}.pnum`, draw: draw(make, false, 1.1, 42) }))])
   }
 })()
 
@@ -60,7 +60,7 @@ const WEIGHTS: [name: string, wght: number][] = [['Thin', 100], ['ExtraLight', 2
 /** Regular is the weight of the reference. */
 export const newMenguante = (id: string, family: string): Project => {
   const base = newProject(id, family), [, regular] = base.masters
-  const master = (mid: string, name: string, wght: number, weight: number) => ({ id: mid, name, location: { wght }, params: { ...regular.params, xHeight: 400, capHeight: 800, ascender: 860, descender: -400, weight, contrast: 0 } })
+  const master = (mid: string, name: string, wght: number, weight: number) => ({ id: mid, name, location: { wght }, params: { ...regular.params, xHeight: 400, capHeight: 800, ascender: 1000, descender: -440, weight, contrast: 0 } })
   return {
     ...base,
     library: 'menguante',

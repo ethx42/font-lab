@@ -73,3 +73,21 @@ test('figures come tabular and proportional, and the signs of comparison are dra
   for (const f of ['zero', 'one', 'nine']) expect(names.has(`${f}.pnum`)).toBe(true)
   for (const ch of '≈≠≤≥') expect(codes.has(ch.codePointAt(0)!)).toBe(true)
 })
+
+test('the round letters grow with the weight too: Black is bolder everywhere', () => {
+  const ink = (m: (typeof drawn)[number], n: string) => m.get(n)!.contours.reduce((a, c) => a + Math.abs(contourArea(c)), 0)
+  for (const n of ['c', 'o', 'e', 'eight', 'n']) expect(ink(drawn[4], n) / ink(drawn[2], n), n).toBeGreaterThan(1.1)
+})
+
+test('a cut leaves its stem along the side: no corner where the arch of the n begins', () => {
+  for (const m of drawn) {
+    const spur = m.get('n')!.contours[1], x = bounds([m.get('n')!.contours[0]])!.xMax
+    const cut = spur.find((s) => s.kind === 'C') as { p0: { x: number; y: number }; c1: { x: number }; c2: { x: number }; p1: { x: number; y: number } }
+    const [end, handle] = cut.p0.y < cut.p1.y ? [cut.p0, cut.c1] : [cut.p1, cut.c2]
+    expect(Math.abs(end.x - x) + Math.abs(handle.x - end.x)).toBeLessThan(1)
+  }
+})
+
+test('the f stands where the reference puts it, at one height in every weight', () => {
+  for (const m of drawn) expect(Math.round(m.get('f')!.yMax)).toBe(850)
+})
