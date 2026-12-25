@@ -2708,5 +2708,14 @@
     "en": "Headlines and posters",
     "es": "Titulares y carteles",
     "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:refusals.ts:bce8493c": {
+    "id": "lettering.proposal.pieceChanged.error",
+    "decision": "keep",
+    "en": "The piece has changed since you last saw it, so the proposal was not accepted. Look at it as it is now, and accept it again if you still want it.",
+    "es": "La pieza cambió desde la última vez que la viste, así que la propuesta no se aceptó. Mira cómo está ahora y acéptala otra vez si todavía te sirve.",
+    "note": "409 when the piece saved is not the one the designer had in view (L1, B009). The interface shows it as it comes, until PR 9 gives it a code. Accepting is only the designer’s, so no agent receives it. New wording, not seen by the reviewers.",
+    "kind": "error",
+    "audience": "person"
   }
 }

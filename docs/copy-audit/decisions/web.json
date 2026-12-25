@@ -13309,5 +13309,30 @@
     "note": "L415, without its last sentence (You can’t undo it), false since L1 (B009): accepting is one undo step, and app.undo.hint says the limit. Beside Accept, always in view; description of the button.",
     "kind": "hint",
     "surface": "Lettering mode"
+  },
+  "web:lib/lettering.ts:f316968c": {
+    "id": "lettering.proposal.notSaved.error",
+    "decision": "keep",
+    "en": "The proposal was not accepted because the piece could not be saved. Save it and accept it again.",
+    "es": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
+    "note": "Toast when Accept is pressed and the save that goes first fails, so nothing is accepted; it comes after the one that says the piece has unsaved changes. New wording, not seen by the reviewers.",
+    "kind": "error",
+    "audience": "person"
+  },
+  "web:lib/lettering.ts:11f9578d~4": {
+    "id": "app.toast.tone",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: the tone of a toast (error), read by the code. Override: the inventory took it for a message.",
+    "kind": "other"
+  },
+  "web:lib/lettering.ts:11f9578d~5": {
+    "id": "app.toast.tone",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: the tone of a toast (error), read by the code. Override: the inventory took it for a message.",
+    "kind": "other"
   }
 }
