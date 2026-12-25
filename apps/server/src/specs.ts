@@ -162,7 +162,7 @@ const drawn = {
 
 export const TOOL_SPECS = {
   get_project: {
-    description: 'Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and pending proposals count. On an empty canvas, "glyphs" is what is drawn and "toDraw" the rest.',
+    description: 'Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and how many proposals are open (those for lettering pieces are counted apart). On an empty canvas, "glyphs" is what is drawn and "toDraw" the rest.',
     input: z.object({}),
     mutating: false,
   },
@@ -309,7 +309,7 @@ export const TOOL_SPECS = {
     mutating: false,
   },
   list_proposals: {
-    description: 'Proposals for this project and their status (open / accepted / rejected).',
+    description: 'Proposals for this project and their status (open / accepted / rejected), for the typeface and for its lettering pieces. One for a piece says the revision it was made on and the one the piece has now: when they differ it is out of date. Look at it with render_lettering (MCP only).',
     input: z.object({ status: z.enum(['open', 'accepted', 'rejected']).optional() }),
     mutating: false,
   },

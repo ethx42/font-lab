@@ -11,6 +11,7 @@ import { parseLocation, type Location } from './preview'
 import { defaultText, missingIn, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
 import { isLetteringTool } from './lettering/specs'
+import { letteringOf, type LetteringStore } from './lettering/store'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
 
 export type Mode = 'propose' | 'auto'
@@ -36,7 +37,10 @@ const paramsOn = (p: Project, id: string | undefined, params: Partial<Params>): 
 
 /** The project as a proposal would leave it. */
 const withProposal = async (lab: Lab, p: Project, id: string) => {
-  const projectId = p.id, prop = await lab.store.proposalById(id)
+  const projectId = p.id, prop = await lab.store.proposalById(id).catch(async (e) => {
+    const piece = await letteringOf(lab).proposalById(id).catch(() => null)
+    throw piece ? badRequest(`proposal ${id} is for the lettering piece "${piece.name}": look at it with render_lettering {"proposalId": "${id}"}`) : e
+  })
   if (prop.projectId !== projectId) throw badRequest(`proposal ${id} belongs to ${prop.projectId}`)
   return prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
 }
@@ -169,12 +173,26 @@ const proposeDrawn = async (ctx: ToolCtx, p: Project, name: string, patch: Propo
   return { text: [res.text, ...notes, seen.text, 'The image shows it in context on every master.'].join('\n'), data: { ...(res.data as object), lint: seen.lint }, images: [png(seen.image)] }
 }
 
+type PieceProposal = Awaited<ReturnType<LetteringStore['standing']>>[number]
+/** Made on a piece that somebody has taken away by hand since. */
+const pieceGone = (x: PieceProposal) => x.rev === 0 && x.baseRev > 0
+const pieceLine = (x: PieceProposal) =>
+  `${x.id} [${x.status}] ${x.author}: ${x.title} · lettering piece "${x.name}", ${x.baseRev ? `made on rev ${x.baseRev}` : 'made as a new piece'}${x.rev === undefined ? '' : pieceGone(x) ? ', the piece is not there now' : `, ${x.rev ? `now at rev ${x.rev}` : 'not saved yet'}${x.outdated ? ': out of date' : ''}`}`
+/** What follows from a proposal holding the whole piece, said once and before the list: the text of an agent of the lab may be cut at the end. */
+const pieceNotes = (pieces: PieceProposal[]) => {
+  const current = pieces.filter((x) => x.status === 'open' && !x.outdated), shared = [...new Set(current.map((x) => x.name))].filter((n) => current.filter((x) => x.name === n).length > 1)
+  return [
+    ...(pieces.some((x) => x.outdated && !pieceGone(x)) ? ['Out of date: the piece has been saved since the revision that proposal was made on. A proposal holds the whole piece, so accepting it would undo what was saved since. If it is yours, propose the change again and say which one it replaces; if not, tell the designer.'] : []),
+    ...(shared.length ? [`Several open for the same piece (${shared.join(', ')}): each holds the whole piece, so accepting one puts the others out of date.`] : []),
+  ]
+}
+
 const impl: Impl = {
   get_project: async ({ lab, projectId }) => {
     const p = await lab.store.get(projectId)
-    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length
+    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length, pieces = (await letteringOf(lab).proposals(projectId)).filter((x) => x.status === 'open').length
     const glyphs = defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).map((d) => d.name), have = new Set(glyphs), toDraw = allDefs(p).map((d) => d.name).filter((n) => !have.has(n))
-    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open }
+    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open, ...(pieces && { openLetteringProposals: pieces }) }
     return { text: compact(data), data }
   },
 
@@ -361,8 +379,13 @@ const impl: Impl = {
   },
 
   list_proposals: async ({ lab, projectId }, { status }) => {
-    const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status)
-    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)) }
+    const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status), pieces = await letteringOf(lab).standing(projectId, status)
+    const lines = [...pieceNotes(pieces), ...all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`), ...pieces.map(pieceLine)]
+    return {
+      text: lines.join('\n') || 'No proposals.',
+      // one for a piece changes nothing of the typeface: its patch is empty
+      data: [...all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)), ...pieces.map(({ composition: _, ...x }) => ({ ...x, kind: 'lettering', patch: {} }))],
+    }
   },
 
   restore: async (ctx, { rev, title, rationale }) => {

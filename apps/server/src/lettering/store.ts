@@ -126,6 +126,13 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     const f = Bun.file(proposalsFile(id))
     return (await f.exists()) ? f.json() : []
   }
+  /** The proposals, and for the open ones the revision their piece has now (0: it is not there). `outdated`: it is not the one the proposal was made on, so accepting would undo what was saved since. */
+  const standing = async (id: string, status?: LetteringProposal['status']): Promise<(LetteringProposal & { rev?: number; outdated?: boolean })[]> => {
+    const all = (await proposals(id)).filter((p) => !status || p.status === status), names = [...new Set(all.filter((p) => p.status === 'open').map((p) => p.name))]
+    // a piece that cannot be read says nothing of its proposals, and hides none
+    const now = new Map(await Promise.all(names.map(async (n) => [n, await find(id, n).then((c) => c?.rev ?? 0, () => undefined)] as const)))
+    return all.map((p) => { const rev = p.status === 'open' ? now.get(p.name) : undefined; return rev === undefined ? p : { ...p, rev, outdated: rev !== p.baseRev } })
+  }
   const mutate = <T>(id: string, fn: (all: LetteringProposal[]) => T) =>
     store.using(id, () => withLock(`${id}:lettering-proposals`, async () => {
       const all = await proposals(id)
@@ -179,7 +186,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))).flat()
   }
 
-  return { get, find, list, usersOf, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir, encargos }
+  return { get, find, list, usersOf, save, update, history, snapshot, proposals, standing, propose, proposalById, resolve, dir, encargos }
 }
 
 export type LetteringStore = ReturnType<typeof createLetteringStore>
