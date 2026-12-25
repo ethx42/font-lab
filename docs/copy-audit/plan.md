@@ -34,7 +34,6 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 - **Note**: `{ code, data }`, what the engine or the server returns instead of a sentence.
 - **Walk**: a run of `bun scripts/copy-audit/walk.ts`, about half an hour.
 - **Master**: one of the drawings a typeface is interpolated from, usually Light, Regular and Bold.
-- **New**: does not exist yet; the pull request that creates it is named.
 
 ## Before PR 1
 
@@ -44,11 +43,11 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 4. Run `bun scripts/copy-audit/extract.ts`, then the same with `--strict`. On the last commit of the audit the second ends without problems. If `main` has moved since, settle what it lists with the rule below, as the first commit of your first pull request.
 5. Never edit `projects/`, touch the designer's running lab, or work on pull request #31, which is on hold.
 
-**The performance baseline does not block PR 1 to PR 11.** The present one is provisional. PR 11 retakes it on a quiet machine and commits it, and PR 12 is the first that is judged by it. PR 1 to PR 9 touch neither dragging nor typing, so for the point "Fast" of "Done means" they say that and measure nothing. PR 10 compares its branch with `main` on the same machine.
+**The performance baseline does not block PR 1 to PR 11.** The present one is provisional. PR 11 retakes it on a quiet machine and commits it, and PR 12 is the first that is judged by it. For the point "Fast" of "Done means", PR 1 to PR 5 measure nothing: no code they touch runs while a point is dragged (the remarks of PR 1 are computed 350 ms after it stops). PR 6 to PR 10 compare dragging and typing with `main` on one machine: in each worktree `bun scripts/copy-audit/measure.ts --only drag --out /tmp/before` (or `/tmp/after`), then `--compare /tmp/before/baseline.json --out /tmp/after`; the same with `--only typing`.
 
 **Branches.** One branch per pull request, in the order of their numbers. The first starts from `main`. If the one before is not merged yet, start from its branch, open the pull request against that branch and say so in its first line; CI runs all the same. When the one before is merged, rebase on `main`. "Depends on. Nothing" speaks of the code only: the branches do conflict, because PR 1 to PR 3 delete neighbouring lines of one list and each regenerates the inventory. After a rebase, run the extractor instead of merging `inventory.json` and `extraction-summary.json` by hand.
 
-**Models.** The tables say which model fits each task by its price. If you cannot choose a model, use the one you have. If you cannot start agents, do the tasks yourself in the order given, and make the review a separate pass at the end that reads only the diff and "Done means"; say in the pull request that nobody else reviewed it.
+**Models.** The tables say which model fits each task by its price. If you cannot choose a model, use the one you have. If you cannot start agents, do the tasks yourself in order, make the review a separate last pass over the diff and "Done means", and say in the pull request that nobody else reviewed it.
 
 **The owner's comments.** Those on #34 and #35 overrule this plan. If you cannot read GitHub, say so and follow the plan.
 
@@ -71,7 +70,7 @@ diff /tmp/before.json /tmp/after.json        # must print nothing
 - **Browser check**: the screens touched are used in a throwaway lab, with the keyboard too, and the screenshots are looked at. The command is in #35, "Working rules". For its projects folder use a copy of the samples of `main`: they are the "saved projects from before the change", and one of them is opened, saved, undone and exported.
 - **Review**: a new Opus agent that did not write the change receives the diff, this section and "Done means", and is asked to break it: mixed languages, overflow, wrong plural, stale names, lost work. Its findings are fixed or answered.
 
-These are the tasks of every pull request. Each one names only what it adds.
+These are the tasks of every pull request, the first three when it has that section. Each one names only what it adds.
 
 | Always | Model | Input | Output |
 | --- | --- | --- | --- |
@@ -160,7 +159,7 @@ Run `bun test packages/engine/src/drawing-lint.test.ts`. Today the first two fai
 
 **Acceptance check.** Standard checks. All tests of `drawing-lint.test.ts` pass, among them "converting any letter brings no remarks". A reviewer draws a letter I ten units short at both ends and sees two remarks under «Para revisar», in `apps/web/src/components/DrawingNotes.tsx`.
 
-**Risk and way back.** A letter can show more remarks than before; that is the fix. Too many would show in the tests that expect none. Nothing is saved, so reverting the commit is enough.
+**Risk and way back.** A letter can show more remarks than before: that is the fix. Too many would fail the tests that expect none. Nothing is saved, so reverting the commit is enough.
 
 ## PR 2. A check says which master it is about
 
@@ -452,7 +451,7 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 
 **What the converter does.**
 
-- The decisions are in ICU MessageFormat, with its quotation rule: `'{'` is a brace to be shown. The converter uses a parser of its own, with tests; the parser is a tool and never reaches the dashboard.
+- The decisions are in ICU MessageFormat, with its quotation rule: `'{'` is a brace to be shown. The converter parses them itself, with tests; that parser never reaches the dashboard.
 - English comes from the decisions. **Spanish comes from the inventory: today's words**, so that nothing changes on screen. The final Spanish waits for PR 32 to PR 34.
 - Rows that share an id become one message. When today's sentence is glued from several rows (203 messages, `decisions/README.md`), the converter writes them in order beside the message, and a person joins them.
 - Four formats are the lab's own and not ICU's: a list, a list with each item in quotation marks, a relative time and a file size. The same README defines them.
@@ -461,13 +460,13 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 - The 14 messages of `decisions/settled.md`, "Messages with no row today", come from its table. Each enters the catalog with the pull request that first shows it, and not before, or it counts as unused.
 - Texts only agents read are skipped. They stay in English beside their tool, in `apps/server/src/specs.ts` and its like, which `AGENTS.md` makes their one source. Their `es` column is not used.
 
-**The inventory is frozen from here.** Texts start to leave the code, so `inventory.json` and `decisions/` stay as the record of the audit and are not regenerated or edited again. The extractor stops scanning `packages/copy/src/languages/`. In this pull request `--strict` therefore ends with problems: it may list only rows of `Trash.tsx` and the two generated files. PR 11 replaces that check with the gate.
+**The inventory is frozen from here.** Texts start to leave the code, so `inventory.json` and `decisions/` stay as the record of the audit and are not regenerated or edited again. The extractor stops scanning `packages/copy/src/languages/`. So in this pull request leave out the plain `extract.ts` of the standard checks, which would rewrite them, and run only `--strict`, which writes nothing. It ends with problems, and may list only rows of `Trash.tsx` and the two generated files as out of date; paste the list. CI does not run the extractor. PR 11 replaces the check with the gate.
 
 **Depends on.** PR 1 to PR 9.
 
 **Tasks.** Opus: `types.ts` and `format.ts`, with tests that use `@ts-expect-error` for each mistake of the table "What the type check still catches" in `i18n/review.md`, and one for each inside a nested case. Sonnet: converter and the trash area. Script: converts every area into a temporary folder and type checks it, to learn now which messages do not fit. Opus: what to do with those.
 
-**Acceptance check.** Standard checks. `bun test packages/copy`. All areas convert. The trash shows the same texts in a walk before and after (`--only` with its states, listed by `--list`), and moving to the trash, restoring and erasing work with the keyboard. Dragging and typing against `main`, on one machine: in each worktree `bun scripts/copy-audit/measure.ts --only drag --out /tmp/before` (or `/tmp/after`), then `--compare /tmp/before/baseline.json --out /tmp/after`; the same with `--only typing`.
+**Acceptance check.** Standard checks. `bun test packages/copy`. All areas convert. The trash shows the same texts in a walk before and after (`--only` with its states, listed by `--list`), and moving to the trash, restoring and erasing work with the keyboard. Dragging and typing compared with `main`.
 
 **Risk and way back.** The dashboard gets heavier until PR 12, by the 53 texts of one area; say by how much. If the nested types make `tsc` slow (control 134 ms, prototype 220, `i18n/findings.md`), report it before going on. Revert the commit.
 
@@ -545,7 +544,7 @@ The detail of each is in the file `plan.md` of `docs/copy-audit`, below the line
 
 # Gates of every pull request
 
-From #35 and from "Done means" in `AGENTS.md`. Some cannot be met at the start, so the second column says from when. Where this table and "Quality gates" of #35 differ, this table is the one to follow.
+Some gates of #35 and of "Done means" cannot be met at the start; the second column says from when. Where this table and "Quality gates" of #35 differ, follow this table.
 
 | Gate | Applies |
 | --- | --- |
@@ -558,7 +557,7 @@ From #35 and from "Done means" in `AGENTS.md`. Some cannot be met at the start, 
 | A reviewer who did not write it tried to break it, and every finding is fixed or answered | always |
 | Renames are apart from behaviour | always |
 | The extractor ends `--strict` without problems | PR 1 to PR 9. PR 10 says what it may list. From PR 11, its mode `--gate` |
-| First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with 0.3 kB allowed. A "worse" is measured again before it is believed | from PR 12. PR 10 is compared with `main` |
+| First load, bundle, dragging and typing are not worse than the baseline beyond its noise, with 0.3 kB allowed. A "worse" is measured twice | from PR 12. PR 6 to PR 10 are compared with `main` |
 | CI is green on ubuntu and windows. macOS is checked after merging | always |
 | No Spanish outside the Spanish catalog, sample texts, brand names and `README.es.md` | what is new, always: no new Spanish text, comment or name. The whole repository, at PR 44 |
 | No personal data and no local path: the repository is public | always |
@@ -566,7 +565,7 @@ From #35 and from "Done means" in `AGENTS.md`. Some cannot be met at the start, 
 
 # Questions for the owner
 
-None blocks the start. The recommendation applies unless the owner writes the sentence of the last column. The first pull request each one touches is in brackets.
+None blocks the start. The recommendation applies unless the owner writes the sentence of the last column.
 
 | | Question | Recommendation | To overrule, write |
 | --- | --- | --- | --- |
