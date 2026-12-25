@@ -42,11 +42,8 @@ beforeEach(async () => {
   useLettering.setState({ comp: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
-// no timer may fire during the next file: a save clears the pending retry, and the autosave waits 900 ms after a change
-afterAll(async () => {
-  await saveLettering()
-  await Bun.sleep(1000)
-})
+// no retry may fire during the next file: a save clears the pending one (the autosave's own timers go with its stop)
+afterAll(() => saveLettering())
 afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)

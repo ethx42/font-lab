@@ -2,7 +2,7 @@ import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
 import { letterReason, refusal, wrongLetters } from './limits'
-import { backUpPiece, catchUpLettering, guardPiece, onLetteringEvent } from './lettering'
+import { backUpPiece, catchUpLettering, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -152,6 +152,8 @@ export const goOffline = async (reason?: string) => {
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
 export const reconnect = async () => {
   letGo()
+  // whatever the typeface has, its open piece must not be lost on the way
+  if (!(await keepPlaceholderPiece())) return
   const { dirty, project: { id } } = S.getState()
   if (!dirty) return boot()
   if (id !== 'local') return resume(id)

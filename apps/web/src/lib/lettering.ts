@@ -111,8 +111,8 @@ export const useLettering = create<LState>()((set, get) => ({
 }))
 
 const L = useLettering
-/** Undo or redo ends at the saved piece: nothing to keep, and a save by someone else that was ignored meanwhile shows. */
-const backAtSaved = () => (forgetCopy(), void catchUpLettering())
+/** Undo or redo ends at the saved piece: nothing to keep, and a save by someone else that was ignored meanwhile shows. With no server there is nobody to ask. */
+const backAtSaved = () => (forgetCopy(), online() && void catchUpLettering())
 /** Whether this state of the piece still has to be saved. A save on its way, or one that failed without an answer, may have left another on the server. */
 const unsaved = (comp: Composition) => ((s) => comp !== s.saved || s.saving || !!s.error || !!s.conflict)(L.getState())
 useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
@@ -253,7 +253,10 @@ const adoptSaved = async (name: string, rev: number, author = '') => {
   if (!projectId || comp?.name !== name || !idle()) return
   const saved = await api.lettering.get(projectId, name).catch(() => null)
   if (!saved || !idle()) return
-  replacePiece({ ...saved, rev: saved.rev ?? rev }, `Cambio remoto (${author || 'agente'})`)
+  const theirs = { ...saved, rev: saved.rev ?? rev }
+  // theirs in the place of the piece would drop the steps there are to redo: the designer chooses
+  if (L.getState().future.length) return L.setState({ conflict: theirs })
+  replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
   const step = L.getState().past.at(-1)
   // only this change: not a later edit, nor a piece of the same name in another typeface
   const undo = () => {
@@ -309,6 +312,25 @@ const sameContent = (a: Composition, b: Composition) => {
   }
 }
 
+const tellRenamed = (was: string, now: string) => toast(`Ya había otra pieza llamada «${was}»: la tuya ahora se llama «${now}».`)
+
+/** The open piece was never saved, and the server has another of its name: it takes a free one, in all its steps, and is saved under it. */
+const saveRenamed = async (projectId: string, old: string, listed: LetteringSummary[], attempt: number): Promise<void> => {
+  // another piece or typeface took its place meanwhile
+  if (L.getState().projectId !== projectId || L.getState().comp?.name !== old) return L.setState({ saving: false })
+  // the old name counts as taken even by a list that lacks it: the save never goes to it again
+  const name = freeName(old, [...listed.map((x) => x.name), old])
+  const as = (c: Composition) => (c.name === old ? { ...c, name } : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
+  L.setState((s) => ({ list: listed, comp: s.comp && as(s.comp), gestureStart: s.gestureStart && as(s.gestureStart), past: steps(s.past), future: steps(s.future), copied: null }))
+  tellRenamed(old, name)
+  // the copy under the old name goes once there is one under the new, or once the piece is saved
+  const kept = await backUpPiece()
+  L.setState({ saving: false })
+  if (kept) void dropPiece(projectId, old)
+  await saveLettering(attempt)
+  if (!kept && !L.getState().dirty) await dropPiece(projectId, old)
+}
+
 export const saveLettering = async (attempt = 1) => {
   clearTimeout(retry)
   const s = L.getState()
@@ -331,22 +353,30 @@ export const saveLettering = async (attempt = 1) => {
     if (!now.list.some((x) => x.name === sent.name)) void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})
   } catch (e) {
     const line = { method: 'PUT', path: letteringPath(s.projectId, sent.name), status: outcomeOf(e), ms: performance.now() - t0, attempt }
+    let failure = e
     if (e instanceof ApiError && e.status === 409) {
       const remote = await api.lettering.get(s.projectId, sent.name).catch(() => null)
       // a save that timed out here can still have landed: the server already holds exactly these changes
       if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1))
-      logApi('error', 'save conflict', line)
-      const conflict = remote ?? L.getState().conflict
-      return L.setState({ saving: false, conflict, error: conflict ? null : 'Conflicto de revisión' })
+      // never saved: theirs is another piece, so there is nothing to choose between
+      if (remote && !s.saved && !s.serverRev) {
+        // without a fresh list no name is known to be free: this is then a failed save
+        const listed = await api.lettering.list(s.projectId).catch((err) => ((failure = err), null))
+        if (listed) return (logApi('warn', 'name taken: saved under another', line), saveRenamed(s.projectId, sent.name, listed, attempt))
+      } else {
+        logApi('error', 'save conflict', line)
+        const conflict = remote ?? L.getState().conflict
+        return L.setState({ saving: false, conflict, error: conflict ? null : 'Conflicto de revisión' })
+      }
     }
-    const again = transient(e) && attempt <= SAVE_RETRY.max
+    const again = transient(failure) && attempt <= SAVE_RETRY.max
     if (again) {
       logApi('warn', 'save retry scheduled', line)
       retry = setTimeout(() => resave(attempt + 1), SAVE_RETRY.ms)
-    } else if (attempt > 1 || transient(e)) logApi('error', 'save gave up', line)
+    } else if (attempt > 1 || transient(failure)) logApi('error', 'save gave up', line)
     L.setState({
       saving: false,
-      error: again ? `No se pudo guardar: ${why(e)}. Reintentando…` : `No se pudo guardar${attempt > 1 ? ` tras ${attempt} intentos` : ''}: ${why(e)}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.`,
+      error: again ? `No se pudo guardar: ${why(failure)}. Reintentando…` : `No se pudo guardar${attempt > 1 ? ` tras ${attempt} intentos` : ''}: ${why(failure)}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.`,
     })
   }
 }
@@ -395,6 +425,15 @@ export const guardPiece = () => {
   return risk
 }
 
+/** A piece of the placeholder typeface goes on to another only in this browser's copy. False, and says so, when it could not be kept. */
+export const keepPlaceholderPiece = async () => {
+  const { projectId, comp } = L.getState()
+  if (projectId !== 'local' || !comp || (await backUpPiece())) return true
+  const run = () => download(new Blob([JSON.stringify(comp, null, 1)], { type: 'application/json' }), `${comp.name}.json`)
+  useStore.getState().toast({ text: `No se cambió de tipografía: la pieza «${comp.name}» solo está en esta ventana.`, tone: 'error', action: { label: 'Descargar copia', run } })
+  return false
+}
+
 /** The copies that can still be read; the others stay where they are, and the console says so. */
 const readable = async (projectId: string) =>
   (await leftPieces(projectId)).flatMap((c) => {
@@ -409,19 +448,28 @@ const putBack = (comp: Composition, saved: Composition) => {
   L.getState().edit('Recuperar lo que no se guardó', () => comp)
 }
 
-/** An offer is answered: that copy and the older ones of the same piece go. */
-const answered = async (left: LeftPiece) => {
+const sameCopy = (a: LeftPiece, b: LeftPiece) => a.project === b.project && a.window === b.window && a.comp.name === b.comp.name
+
+/** An offer is answered: that copy goes, and with `older` the older ones of the same piece too. */
+const answered = async (left: LeftPiece, older: boolean) => {
   const { projectId, comp } = L.getState(), name = left.comp.name
   // a look for copies on its way may still hold this one
   search++
-  L.setState((s) => ({ left: s.left.filter((x) => x !== left) }))
+  L.setState((s) => ({ left: s.left.filter((x) => !sameCopy(x, left)) }))
   // the copy of what is on the table is not an old one
   const inUse = (c: LeftPiece) => c.window === windowId && projectId === left.project && comp?.name === name && L.getState().dirty
-  await Promise.all((await leftPieces(left.project, name)).filter((c) => c.at <= left.at && !inUse(c)).map((c) => dropPiece(left.project, name, c.window)))
-  // read-only, the piece left to recover this one is offered too: the look that would have found it was given up
-  if (projectId && useStore.getState().readOnly && online()) void findLeft(projectId)
+  await Promise.all((await leftPieces(left.project, name)).filter((c) => (older || c.window === left.window) && c.at <= left.at && !inUse(c)).map((c) => dropPiece(left.project, name, c.window)))
 }
-export const discardLeft = answered
+/** What is left to offer, looked at again: the look on its way was given up. */
+const lookAgain = async () => {
+  const { projectId } = L.getState()
+  if (projectId) await findLeft(projectId)
+}
+/** Only the copy that was offered goes: the next one of the piece, different work nobody has seen, is offered then. */
+export const discardLeft = async (left: LeftPiece) => {
+  await answered(left, false)
+  await lookAgain()
+}
 
 /** Puts a copy on the table: over the saved piece, or whole when the server does not have it. */
 export const recoverLeft = async (left: LeftPiece) => {
@@ -429,19 +477,30 @@ export const recoverLeft = async (left: LeftPiece) => {
   if (!projectId || !(await leavePiece())) return
   if (left.project !== projectId && !online()) return
   const { list } = L.getState(), names = list.map((x) => x.name), own = left.project === projectId
-  if (own && names.includes(left.comp.name)) {
+  // never saved, so a saved piece of its name is another one: it does not go over it
+  const another = own && !left.comp.rev && !!list.find((x) => x.name === left.comp.name)?.rev
+  if (own && names.includes(left.comp.name) && !another) {
     // another piece took its place, or it could not be opened: the copy and the offer stay
     if (!(await openComposition(left.comp.name, left))) return
     L.setState({ composeWith: null })
   } else {
-    // made with no typeface open: it never takes the place of a piece of this one
-    const comp = own ? left.comp : { ...left.comp, name: freeName(left.comp.name, names) }
-    // with no server, the empty list says nothing of what was saved: the piece keeps the revision it was made on
-    const serverRev = own && !online() ? comp.rev ?? 0 : 0
+    // made with no typeface open, or never saved: it never takes the place of a saved piece
+    const comp = own && !another ? left.comp : { ...left.comp, name: freeName(left.comp.name, names) }
+    // with no server, or before the list is in, nothing says what was saved: the piece keeps the revision it was made on
+    const serverRev = own && (!online() || L.getState().loading) ? comp.rev ?? 0 : 0
     L.setState({ comp, saved: null, copied: null, serverRev, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, previewProposal: null, composeWith: null })
+    if (another) tellRenamed(left.comp.name, comp.name)
   }
-  if (await backUpPiece()) await answered(left)
-  else L.setState((s) => ({ left: s.left.filter((x) => x !== left) }))
+  if (await backUpPiece()) {
+    // under another name it is another piece: the older copies of that name are not its own
+    await answered(left, !another)
+    // read-only, the piece left to recover this one is offered too
+    if (another || useStore.getState().readOnly) void lookAgain()
+  } else {
+    // nothing more can be kept: the copy stays, and a look on its way does not bring the offer back
+    search++
+    L.setState((s) => ({ left: s.left.filter((x) => !sameCopy(x, left)) }))
+  }
   resave()
 }
 
@@ -449,7 +508,10 @@ let search = 0
 /** Unsaved pieces of this project in this browser, or made with no typeface open. What the server already has is let go. */
 const findLeft = async (projectId: string) => {
   const mine = ++search, found: LeftPiece[] = []
-  for (const c of [...(await readable(projectId)), ...(projectId === 'local' ? [] : await readable('local'))]) {
+  // with no server, a piece made with no typeface could take the name of a saved one: its offer waits
+  for (const c of [...(await readable(projectId)), ...(projectId === 'local' || !online() ? [] : await readable('local'))]) {
+    // replaced by a later look: nothing more is asked
+    if (mine !== search) return
     const s = L.getState(), name = c.comp.name, own = c.project === projectId
     // what is on the table is already in view
     if (c.window === windowId && own && s.comp?.name === name) continue
@@ -466,7 +528,8 @@ const openLeft = async (projectId: string) => {
   const [left] = await readable(projectId)
   if (L.getState().comp || L.getState().projectId !== projectId) return
   if (!left) return L.setState({ uncopied: !(await canKeep()) })
-  L.setState({ comp: left.comp, saved: null, copied: null, serverRev: left.comp.rev ?? 0, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null })
+  // what is on the table is no longer on offer
+  L.setState((s) => ({ comp: left.comp, saved: null, copied: null, serverRev: left.comp.rev ?? 0, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, left: s.left.filter((x) => x.project !== projectId || x.comp.name !== left.comp.name) }))
   // nobody has answered anything: the older copies of the piece stay, to be offered
   if ((await backUpPiece()) && left.window !== windowId) await dropPiece(projectId, left.comp.name, left.window)
 }
@@ -489,7 +552,7 @@ export const startLetteringAutosave = () => {
     clearTimeout(t)
     t = setTimeout(() => resave(), 900)
   })
-  return () => (stop(), ends.forEach((e) => window.removeEventListener(e, close)))
+  return () => (stop(), clearTimeout(t), clearTimeout(copy), ends.forEach((e) => window.removeEventListener(e, close)))
 }
 
 /** The piece on the table is not the one this proposal was made on: accepting replaces what changed since, too. */
