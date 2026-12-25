@@ -1,9 +1,12 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newComposition, type Composition } from '@lab/lettering'
+import { createApp } from './app'
 import { disk } from './disk'
+import { createBus } from './events'
+import { createLab } from './lab'
 import { createStore, type Store } from './store'
 import { letteringOf } from './lettering/store'
 
@@ -23,6 +26,13 @@ const stopAt = async (file: RegExp, accept: () => Promise<unknown>) => {
   Object.assign(disk, real)
 }
 const piece = (text: string): Composition => ({ ...newComposition('rotulo', 'nano', {}), text })
+
+/** Gives `id` to a live project, whatever the trash holds: the folder is put there by hand, as a lab that holds those ids gives it to nobody. */
+const takeId = async (id: string) => {
+  const p = await store.create('Otra', `${id}-otra`)
+  await rename(join(root, `${id}-otra`), join(root, id))
+  await Bun.write(join(root, id, 'project.json'), JSON.stringify({ ...p, id }))
+}
 
 /** A typeface and a piece, each with a proposal of an agent; what the designer writes is told by its text. */
 const kinds = {
@@ -78,9 +88,83 @@ for (const [kind, make] of Object.entries(kinds)) {
     const id = `otra-${kind}`, k = await make(id)
     await stopAt(k.note, () => k.resolve(k.pid, 'accepted'))
     const { entry } = await store.remove(id)
-    await store.create('Otra', id)
+    await takeId(id)
     const back = (await store.recover(entry)).id
+    expect(back).not.toBe(id)
     expect(await k.resolve(k.pid.replace(id, back), 'accepted')).toEqual(['agent', 1])
     expect(await k.now(back)).toEqual(['agent', ['agent', 'designer'], [['accepted', 1]]])
   })
 }
+
+for (const [kind, make] of Object.entries(kinds)) {
+  test(`${kind}: the event says what was noted, not what was asked`, async () => {
+    const id = `dicho-${kind}`, k = await make(id), bus = createBus(), said: [string, unknown][] = []
+    bus.subscribe((e) => e.event.includes('proposal') && said.push([e.event, (e.data as { status: string }).status]))
+    await stopAt(k.note, () => k.resolve(k.pid, 'accepted'))
+    const told = createStore(root, bus), resolve = kind === 'piece' ? letteringOf({ store: told, bus }).resolve : told.resolve
+    expect(await resolve(k.pid, 'rejected').catch((e) => e.status)).toBe(409)
+    expect(said).toEqual([[kind === 'piece' ? 'lettering:proposal-accepted' : 'proposal:accepted', 'accepted']])
+  })
+
+  test(`${kind}: a line of the history with something else where the proposal goes does not stop accepting`, async () => {
+    const id = `ajena-${kind}`, k = await make(id), lines = (await Bun.file(k.index).text()).trim().split('\n')
+    await Bun.write(k.index, lines.map((l) => JSON.stringify({ ...JSON.parse(l), proposal: 5 }) + '\n').join(''))
+    expect(await k.resolve(k.pid, 'accepted')).toEqual(['agent', 1])
+  })
+}
+
+/** What leaves a document there and of no use: cut short, of letters this lab does not have, or with nothing in it. */
+test('a proposal for a piece or a typeface that cannot be read can be rejected, and is not accepted', async () => {
+  const L = letteringOf({ store })
+  const unreadable = [
+    ['piece', 'cortada', '{"te'],
+    ['piece', 'ajena', JSON.stringify({ ...piece('x'), source: { kind: 'ninguna' } })],
+    ['typeface', 'nula', 'null'],
+  ] as const
+  for (const [kind, id, text] of unreadable) {
+    const k = await kinds[kind](`ilegible-${id}`), at = `ilegible-${id}`
+    await Bun.write(join(root, at, ...(kind === 'piece' ? ['lettering', 'rotulo.json'] : ['project.json'])), text)
+    const resolve = kind === 'piece' ? L.resolve : store.resolve, all = kind === 'piece' ? L.proposals : store.proposals
+    expect([id, await resolve(k.pid, 'accepted').then(() => 'accepted', () => 'failed'), (await all(at)).map((x) => x.status)]).toEqual([id, 'failed', ['open']])
+    expect([id, (await resolve(k.pid, 'rejected')).proposal.status, (await all(at)).map((x) => x.status)]).toEqual([id, 'rejected', ['rejected']])
+  }
+})
+
+test('a proposal named by a client is not taken for the one a save applies', async () => {
+  const lab = createLab({ root }), app = createApp(lab), L = letteringOf(lab)
+  const send = async (path: string, json: unknown, method = 'POST') => {
+    const r = await app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) })
+    return [r.status, await r.json()] as [number, any]
+  }
+  try {
+    const p = await lab.store.create('Forjada', 'forjada'), c = await L.save('forjada', piece('antes'), who)
+    const mine = await lab.store.propose('forjada', { author: 'agent', title: 't', rationale: 'r', patch: { meta: { description: 'agent' } } })
+    const its = await L.propose('forjada', { author: 'agent', title: 't', rationale: 'r', composition: { ...c, text: 'agent' } })
+    expect((await send('/api/projects/forjada', { project: { ...p, proposal: mine.id }, proposal: mine.id }, 'PUT'))[0]).toBe(200)
+    expect((await send('/api/projects/forjada/lettering/rotulo', { composition: c, proposal: its.id }, 'PUT'))[0]).toBe(200)
+    expect([(await lab.store.history('forjada'))[0]!.proposal, (await L.history('forjada', 'rotulo'))[0]!.proposal]).toEqual([undefined, undefined])
+    const [status, forged] = await send('/api/projects/forjada/proposals', { title: 'otra', patch: { meta: { designer: 'agent' }, proposal: mine.id } })
+    expect(status).toBeLessThan(300)
+    expect((await send(`/api/proposals/${forged.id}/accept`, {}))[0]).toBe(200)
+    expect((await lab.store.history('forjada'))[0]!.proposal).toBe(forged.id)
+    // so both are still to be applied
+    expect((await lab.store.resolve(mine.id, 'accepted')).project?.meta.description).toBe('agent')
+    expect((await L.resolve(its.id, 'accepted')).composition?.text).toBe('agent')
+  } finally {
+    lab.stop()
+  }
+})
+
+test('a history written before saves said their proposal accepts and rejects as it did', async () => {
+  const p = await store.create('Antigua', 'antigua'), folder = join(root, 'antigua', 'history')
+  // as `main` writes it: four fields, in the line and in the save
+  const at = '2026-01-01T00:00:00.000Z', entry = { rev: 0, author: 'designer', message: 'Created', at }
+  await Bun.write(join(folder, '0.json'), JSON.stringify({ ...entry, project: p }, null, 2))
+  await Bun.write(join(folder, 'index.jsonl'), JSON.stringify(entry) + '\n')
+  const ask = async (title: string) => (await store.propose('antigua', { author: 'agent', title, rationale: 'r', patch: { meta: { description: title } } })).id
+  const yes = await ask('si'), no = await ask('no')
+  expect((await store.resolve(no, 'rejected')).proposal.status).toBe('rejected')
+  const done = await store.resolve(yes, 'accepted')
+  expect([done.proposal.status, done.proposal.appliedRev, done.project?.meta.description]).toEqual(['accepted', 1, 'si'])
+  expect((await store.history('antigua')).map((e) => [e.rev, e.proposal])).toEqual([[1, yes], [0, undefined]])
+})
