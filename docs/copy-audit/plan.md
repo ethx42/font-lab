@@ -339,7 +339,7 @@ Run `bun test apps/web/src/lib/limits.test.ts`. Today it fails: both messages sa
 
 **Depends on.** Nothing.
 
-**Tasks.** Sonnet: first a test in `packages/engine/src/breed-font.test.ts`, "group ids are not words of the interface", that expects every `PARAM_SPECS[i].group` to be one of the five ids and the ids to come in that order; then the change. Haiku: search for the five Spanish names in `packages`, `apps` and `scripts`, output path and line. Opus: reads the search result and the order of the lists.
+**Tasks.** Sonnet: first a test in `packages/engine/src/breed-font.test.ts`, "group ids are not words of the interface", that expects every `PARAM_SPECS[i].group` to be one of the five ids, and the exported list to hold the five in the order given above; then the change. In `PARAM_SPECS` the groups are interleaved, and its order is not touched. Haiku: search for the five Spanish names in `packages`, `apps` and `scripts`, output path and line. Opus: reads the search result and the order of the lists.
 
 **Acceptance check.** Standard checks. A test with a fixed seed breeds the same child before and after: write its expected value on `main` first.
 
