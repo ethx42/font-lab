@@ -114,3 +114,20 @@ test('an answer given again has the headers of the first', async () => {
   expect(one).toMatchObject({ status: 200, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' })
   expect(await render()).toEqual(one)
 })
+test('a call still at work is never forgotten, however many come after it', async () => {
+  const { run, once } = (await import('./calls')).createCalls({ most: 1 }), answer = { status: 200, headers: [] as [string, string][], bytes: new Uint8Array() }
+  let works = 0, end = () => {}
+  const slow = () => (works++, new Promise<typeof answer>((r) => (end = () => r(answer))))
+  const first = once('slow', 'print', undefined, slow)
+  for (const k of ['i1', 'i2']) await once(k, 'print', undefined, async () => answer)
+  const again = once('slow', 'print', run, slow)
+  end()
+  await Promise.all([first, again])
+  expect(works).toBe(1)
+})
+test('who may read an answer is said to each that asks, not given again from the first', async () => {
+  const headers = { 'Content-Type': 'application/json', ...key('cors') }, body = JSON.stringify({ projectId: 'demo', input: {} })
+  const ask = (more: Record<string, string>) => app.request('/api/tools/list_history', { method: 'POST', headers: { ...headers, ...more }, body })
+  expect((await ask({ Origin: 'http://localhost:5317' })).headers.get('access-control-allow-origin')).toBe('http://localhost:5317')
+  expect((await ask({})).headers.get('access-control-allow-origin')).toBeNull()
+})
