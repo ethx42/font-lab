@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import type { Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, acceptLetteringProposal, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useLettering } from './lettering'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -264,6 +264,199 @@ test('a piece is left only once its edits are on the server', async () => {
   useLettering.setState({ comp: { ...edited, text: 'última' }, dirty: true })
   expect(await leavePiece()).toBe(true)
   expect([useLettering.getState().dirty, useLettering.getState().saving, puts]).toEqual([false, false, 2])
+})
+
+test('taking the server\'s piece after a conflict is one undo step', () => {
+  const s = () => useLettering.getState(), before = { comp: { ...piece, text: 'antes' }, label: 'Texto' }, mine = { ...piece, text: 'mía' }
+  useLettering.setState({ comp: mine, dirty: true, past: [before], conflict: { ...piece, text: 'suya', rev: 5 } })
+  resolveLetteringConflict('theirs')
+  expect([s().comp?.text, s().serverRev, s().dirty, s().conflict, s().past.length]).toEqual(['suya', 5, false, null, 2])
+  s().undo()
+  expect([s().comp?.text, s().dirty, s().past]).toEqual(['mía', true, [before]])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+/** A lab that holds one piece and one proposal for it; `calls` is what reached it, in order. */
+const proposing = (accept: (rev?: number) => Promise<unknown>) => {
+  const calls: string[] = [], proposed = { ...piece, text: 'propuesta' }
+  api.lettering.list = (async () => [{ name: piece.name, rev: useLettering.getState().serverRev }]) as never
+  api.lettering.proposals = async () => []
+  api.lettering.get = (async () => (calls.push('get'), { ...proposed, rev: 5 })) as never
+  api.lettering.put = (async (_: string, c: Composition) => (calls.push(`put ${c.text}`), { ...c, rev: 4 })) as never
+  api.lettering.accept = (async (_: string, rev?: number) => (calls.push(`accept over ${rev}`), accept(rev))) as never
+  useLettering.setState({ list: [{ name: piece.name, rev: 3 }] as never, proposals: [{ id: 'espina~L1', name: piece.name, title: 'Más aire', baseRev: 3, composition: proposed }] as never, past: [], future: [] })
+  return { calls, proposed }
+}
+
+test('accepting a proposal saves first and is one undo step, also when its echo arrives before its answer', async () => {
+  const s = () => useLettering.getState()
+  const { calls, proposed } = proposing(async () => {
+    onLetteringEvent('lettering:updated', { projectId: 'espina', name: piece.name, rev: 5, author: 'agent:x' })
+    await sleep(20)
+    return { composition: { ...proposed, rev: 5 } }
+  })
+  s().edit('Texto', (c) => ({ ...c, text: 'sin guardar' }))
+  await acceptLetteringProposal('espina~L1')
+  expect(calls.filter((c) => c !== 'get')).toEqual(['put sin guardar', 'accept over 4'])
+  expect([s().comp?.text, s().serverRev, s().dirty, s().past.at(-1)?.label]).toEqual(['propuesta', 5, false, 'Aceptar: Más aire'])
+  s().undo()
+  expect([s().comp?.text, s().dirty]).toEqual(['sin guardar', true])
+  s().undo()
+  expect(s().comp?.text).toBe(piece.text)
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('a proposal is not accepted over edits that could not be saved', async () => {
+  const { calls } = proposing(async () => ({}))
+  api.lettering.put = (async () => Promise.reject(new ApiError(400, null, 'no'))) as never
+  useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'sin guardar' }))
+  await acceptLetteringProposal('espina~L1')
+  expect([calls, useLettering.getState().comp?.text, useLettering.getState().dirty]).toEqual([[], 'sin guardar', true])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('refused because someone saved meanwhile: the newer piece is shown and nothing is replaced', async () => {
+  const refused = 'La pieza cambió mientras tanto.'
+  proposing(async () => Promise.reject(new ApiError(409, { error: refused, rev: 9 }, refused)))
+  api.lettering.list = (async () => [{ name: piece.name, rev: 9 }]) as never
+  api.lettering.get = (async () => ({ ...piece, text: 'de otra ventana', rev: 9 })) as never
+  useStore.setState({ toasts: [] })
+  await acceptLetteringProposal('espina~L1')
+  expect([useLettering.getState().comp?.text, useLettering.getState().serverRev, useStore.getState().toasts.map((t) => t.text)]).toEqual(['de otra ventana', 9, [refused, 'Un agente actualizó la pieza (rev 9).']])
+  useLettering.setState({ past: [], future: [] })
+})
+
+test('the autosave sends nothing when the edit was already saved', async () => {
+  const had = globalThis.window
+  Object.assign(globalThis, { window: new EventTarget() })
+  const stop = startLetteringAutosave()
+  let puts = 0
+  api.lettering.put = (async (_: string, c: Composition) => (puts++, { ...c, rev: 3 + puts })) as never
+  try {
+    useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'una vez' }))
+    await saveLettering()
+    await sleep(1000)
+    expect(puts).toBe(1)
+  } finally {
+    stop()
+    had ? Object.assign(globalThis, { window: had }) : delete (globalThis as { window?: unknown }).window
+    useLettering.setState({ dirty: false, past: [], future: [] })
+  }
+})
+
+test('what the server\'s piece replaced is still there when the other side saves again', async () => {
+  const s = () => useLettering.getState()
+  useStore.setState({ toasts: [] })
+  useLettering.setState({ comp: { ...piece, text: 'mía' }, dirty: true, past: [], future: [], conflict: { ...piece, text: 'suya', rev: 5 } })
+  resolveLetteringConflict('theirs')
+  api.lettering.list = async () => []
+  api.lettering.get = (async () => ({ ...piece, text: 'suya otra vez', rev: 6 })) as never
+  onLetteringEvent('lettering:updated', { projectId: 'espina', name: piece.name, rev: 6, author: 'agent:x' })
+  await sleep(5)
+  expect([s().comp?.text, s().serverRev, s().past.map((e) => e.label)]).toEqual(['suya otra vez', 6, ['Usar versión del servidor (rev 5)', 'Cambio remoto (agent:x)']])
+  const said = useStore.getState().toasts.at(-1)!
+  expect([said.text, said.action?.label]).toEqual(['agent:x actualizó la pieza (rev 6).', 'Deshacer'])
+  said.action!.run()
+  s().undo()
+  expect([s().comp?.text, s().dirty]).toEqual(['mía', true])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('an accept whose answer is lost still leaves the old piece one undo away', async () => {
+  proposing(async () => Promise.reject(new TimeoutError('t')))
+  api.lettering.list = (async () => [{ name: piece.name, rev: 5 }]) as never
+  await acceptLetteringProposal('espina~L1')
+  expect([useLettering.getState().comp?.text, useLettering.getState().serverRev]).toEqual(['propuesta', 5])
+  useLettering.getState().undo()
+  expect(useLettering.getState().comp?.text).toBe(piece.text)
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('a proposal knows when the piece on the table is not the one it was made on', () => {
+  const p = { baseRev: 3 } as never
+  expect([outdated(p, { serverRev: 3, dirty: false }), outdated(p, { serverRev: 4, dirty: false }), outdated(p, { serverRev: 3, dirty: true })]).toEqual([false, true, true])
+})
+
+test('a proposal for a piece that is not open: one that moved on is shown first, one that did not is accepted', async () => {
+  const s = () => useLettering.getState(), other = { ...piece, name: 'otra', text: 'nueve', rev: 9 }
+  const { calls } = proposing(async (rev) => ({ composition: { ...other, text: 'propuesta', rev: (rev ?? 0) + 1 } }))
+  api.lettering.get = (async () => other) as never
+  api.lettering.list = (async () => [{ name: piece.name, rev: 3 }, { name: 'otra', rev: s().serverRev }]) as never
+  // the list is old too
+  useLettering.setState({ list: [{ name: piece.name, rev: 3 }, { name: 'otra', rev: 3 }] as never, proposals: [{ id: 'espina~L2', name: 'otra', title: 'T', baseRev: 3, composition: { ...other, text: 'propuesta' } }] as never })
+  await acceptLetteringProposal('espina~L2')
+  expect([calls, s().comp?.name, s().comp?.text, s().previewProposal]).toEqual([[], 'otra', 'nueve', 'espina~L2'])
+  await acceptLetteringProposal('espina~L2')
+  expect([calls, s().comp?.text, s().previewProposal, s().past.map((e) => e.comp.text)]).toEqual([['accept over 9'], 'propuesta', null, ['nueve']])
+  // not changed since the proposal: one click
+  useLettering.setState({ comp: piece, serverRev: 3, dirty: false, past: [], proposals: [{ id: 'espina~L3', name: 'otra', title: 'T', baseRev: 9, composition: other }] as never })
+  await acceptLetteringProposal('espina~L3')
+  expect([calls.at(-1), s().comp?.name, s().past.length]).toEqual(['accept over 9', 'otra', 1])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('another piece or typeface opened while the accept is on its way is not touched', async () => {
+  const s = () => useLettering.getState(), other = { ...piece, name: 'otra', text: 'B', rev: 1 }
+  const { proposed } = proposing(async () => (await sleep(30), { composition: { ...proposed, rev: 4 } }))
+  api.lettering.get = (async () => other) as never
+  useStore.setState({ toasts: [] })
+  const going = acceptLetteringProposal('espina~L1')
+  await sleep(5)
+  expect(await leavePiece()).toBe(true)
+  await openComposition('otra')
+  s().edit('Texto', (c) => ({ ...c, text: 'B editada' }))
+  await going
+  expect([s().comp?.name, s().comp?.text, s().past.map((e) => e.comp.name), useStore.getState().toasts[0].text]).toEqual(['otra', 'B editada', ['otra'], 'Propuesta de lettering aceptada.'])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+
+  // the same name in another typeface
+  proposing(async () => (useLettering.setState({ projectId: 'b', comp: { ...piece, text: 'de b' }, serverRev: 3, past: [] }), { composition: { ...piece, text: 'de a', rev: 4 } }))
+  useLettering.setState({ comp: piece, serverRev: 3 })
+  await acceptLetteringProposal('espina~L1')
+  expect([s().comp?.text, s().past.length]).toEqual(['de b', 0])
+  useLettering.setState({ projectId: 'espina', dirty: false, past: [], future: [] })
+})
+
+test('while an accept is on its way a second click does nothing, and an edit waits: refused, it is saved', async () => {
+  const s = () => useLettering.getState()
+  let refuse = () => {}
+  const { calls } = proposing(() => new Promise((_, no) => { refuse = () => no(new ApiError(500, null, 'boom')) }))
+  const going = acceptLetteringProposal('espina~L1')
+  await sleep(5)
+  void acceptLetteringProposal('espina~L1')
+  s().edit('Texto', (c) => ({ ...c, text: 'mientras' }))
+  await saveLettering()
+  expect(calls).toEqual(['accept over 3'])
+  refuse()
+  await going
+  await sleep(5)
+  expect([calls.filter((c) => c !== 'get'), s().comp?.text, s().dirty]).toEqual([['accept over 3', 'put mientras'], 'mientras', false])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
+test('a conflict whose other side cannot be read says so, and one already on screen stays', async () => {
+  const s = () => useLettering.getState()
+  api.lettering.put = (async () => Promise.reject(new ApiError(409, null, 'rev'))) as never
+  api.lettering.get = (async () => Promise.reject(new ApiError(500, null, 'boom'))) as never
+  s().edit('Texto', (c) => ({ ...c, text: 'mía' }))
+  await saveLettering()
+  expect([s().conflict, s().error, s().dirty]).toEqual([null, 'Conflicto de revisión', true])
+  const theirs = { ...piece, text: 'suya', rev: 5 }
+  useLettering.setState({ conflict: theirs, error: null })
+  await saveLettering()
+  expect([s().conflict, s().error]).toEqual([theirs, null])
+  useLettering.setState({ conflict: null, dirty: false, past: [], future: [] })
+})
+
+test('edits that ran out of retries are sent when the lab is back', async () => {
+  let puts = 0
+  api.lettering.put = (async (_: string, c: Composition) => (puts++, { ...c, rev: 4 })) as never
+  api.lettering.list = (async () => [{ name: piece.name, rev: 4 }]) as never
+  api.lettering.proposals = async () => []
+  useLettering.setState({ comp: { ...piece, text: 'pendiente' }, dirty: true, error: 'No se pudo guardar' })
+  await catchUpLettering()
+  await sleep(5)
+  expect([puts, useLettering.getState().dirty, useLettering.getState().error]).toEqual([1, false, null])
 })
 
 test('keys do not undo a piece hidden behind the form', () => {

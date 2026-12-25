@@ -201,6 +201,28 @@ describe('lettering render', () => {
 })
 
 describe('lettering tools', () => {
+  test('a proposal never replaces a save its reader has not seen; one from before the change can still be accepted', async () => {
+    const put = async (c: object) => (await req('/api/projects/demo/lettering/movida', { method: 'PUT', json: { composition: c } })).json()
+    const get = async (): Promise<Composition> => (await req('/api/projects/demo/lettering/movida')).json()
+    const propose = async (seed: number) => (await (await tool('compose_lettering', { name: 'movida', patch: { seed }, rationale: 'x' })).json()).data.proposalId as string
+    const accept = async (pid: string, json: object = {}) => { const r = await req(`/api/lettering-proposals/${pid}/accept`, { json }); return { status: r.status, body: await r.json() } }
+    const one = await put(comp({ name: 'movida' })), pid = await propose(77)
+    const two = await put({ ...one, text: 'nueva' })
+    // nobody said what they were looking at: only the revision it was proposed on will do
+    const blind = await accept(pid)
+    expect([blind.status, blind.body.rev, (await get()).text]).toEqual([409, two.rev, 'nueva'])
+    // looking at an older one than the saved
+    expect((await accept(pid, { rev: one.rev })).status).toBe(409)
+    const open = await (await req('/api/projects/demo/lettering/proposals?status=open')).json()
+    expect(open.map((p: { id: string }) => p.id)).toContain(pid)
+    // looking at the saved one: the designer decides
+    const seen = await accept(pid, { rev: two.rev })
+    expect([seen.status, seen.body.composition.seed, seen.body.composition.rev, seen.body.proposal.status]).toEqual([200, 77, 3, 'accepted'])
+    // what it replaced stays in the history
+    expect((await (await req('/api/projects/demo/lettering/movida/history/2')).json()).composition.text).toBe('nueva')
+    expect((await accept(await propose(78), { rev: 'x' })).status).toBe(400)
+  })
+
   test('compose_lettering proposes; accept saves as the agent', async () => {
     const r = await tool('compose_lettering', { name: 'title', patch: { text: 'nasqa', style: { grow: 0.9 }, canvas: { width: 300, height: 200 } }, rationale: 'test' })
     expect(r.status).toBe(200)
