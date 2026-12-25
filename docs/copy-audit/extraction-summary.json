@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27218,
+    "literals": 27235,
     "text": 3586,
     "rows": 3545,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7586,
+      "test-file": 7603,
       "type-position": 947,
       "url/path": 184
     }
@@ -1985,7 +1985,7 @@
       }
     },
     "mcp": {
-      "literals": 505,
+      "literals": 522,
       "text": 44,
       "rows": 44,
       "skipped": {
@@ -1999,17 +1999,17 @@
         "no-letters": 23,
         "object-key": 1,
         "protocol-field": 5,
-        "test-file": 363,
+        "test-file": 380,
         "type-position": 3,
         "url/path": 11
       },
       "files": {
         "apps/mcp/src/hints.test.ts": {
-          "literals": 28,
+          "literals": 29,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 28
+            "test-file": 29
           }
         },
         "apps/mcp/src/index.test.ts": {
@@ -2060,11 +2060,11 @@
           }
         },
         "apps/mcp/src/lettering-proposals.test.ts": {
-          "literals": 93,
+          "literals": 102,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 93
+            "test-file": 102
           }
         },
         "apps/mcp/src/mcp.fixture.ts": {
@@ -2076,11 +2076,11 @@
           }
         },
         "apps/mcp/src/resend.test.ts": {
-          "literals": 14,
+          "literals": 21,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 14
+            "test-file": 21
           }
         },
         "apps/mcp/src/waiting.test.ts": {
@@ -4581,7 +4581,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7586,
+      "count": 7603,
       "samples": [
         "bun:test",
         "./mcp.fixture",

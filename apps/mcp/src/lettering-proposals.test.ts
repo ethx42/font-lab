@@ -63,6 +63,12 @@ test('an answer names three of the others and counts the rest', async () => {
   expect((await compose({ chaos: 0.5 }, { text: 'no' }, 'corta')).text).toContain(`Also open for this piece: ${ids.slice(1).join(', ')} and 1 more. This`)
 }, 60_000)
 
+test('an answer does not call open what the designer has already decided', async () => {
+  const gone = (await compose({ chaos: 0.1 }, { text: 'no' }, 'resuelta')).id, open = (await compose({ chaos: 0.2 }, { text: 'no' }, 'resuelta')).id
+  expect(await post(`/api/lettering-proposals/${gone}/reject`)).toBe(200)
+  expect((await compose({ chaos: 0.3 }, { text: 'no' }, 'resuelta')).text).toContain(`Also open for this piece: ${open}. This`)
+}, 60_000)
+
 test('one made on another revision than the piece has is out of date, whichever is newer, and does not count as one more to choose from', async () => {
   const path = join(lab.root, 'demo/lettering/vieja.json'), open = async () => (await mcp.call('list_proposals', { status: 'open' })).text.split('\n').filter((l) => l.includes('"vieja"') || l.includes('(')), piece = newComposition('vieja', 'ns')
   await compose({ chaos: 0.1 }, { text: 'ns' }, 'vieja')
