@@ -475,7 +475,7 @@
     "decision": "change",
     "en": "{more, plural, =0 {{notices}} one {{notices} # more letter has notices.} other {{notices} # more letters have notices.}}",
     "es": "{more, plural, =0 {{notices}} one {{notices} Hay # letra más con avisos.} other {{notices} Hay # letras más con avisos.}}",
-    "note": "Engine returns check drawing with {letters: [{glyph, notices}], more}. L714. Detail of the checks drawing.lint and drawing.remarks; it was filed as the end of their list. {notices}: for up to six letters, the first notice of each (engine.draw.notice.*), whole sentences. Those do not name the letter: each item also needs a message of its own (engine.check.drawing.notice.item), “{glyph}”: {notice}, with how many more it has (today built without a row in the inventory); {more}: letters left out, today {0}. Agent-facing side in English only under the current rule; people read it in their language."
+    "note": "Engine returns check drawing with {letters: [{glyph, notices}], more}. L714. Detail of the checks drawing.lint and drawing.remarks; it was filed as the end of their list. {notices}: for up to six letters, the first notice of each (engine.draw.notice.*), whole sentences. Those do not name the letter: each item also needs a message of its own (engine.check.drawing.notice.item), “{glyph}”: {notice}, with how many more it has; {more}: letters left out, today {0}. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:4ccfc3e4": {
     "id": "engine.check.legibility.Il1.detail",
@@ -567,6 +567,13 @@
     "en": "{cause, select, redrawn {“{glyph}” was drawn again after you retouched it.} parameters {The structure of “{glyph}” changed after you retouched it. The parameters that can cause it are now: {parameters, list}.} other {The structure of “{glyph}” changed after you retouched it.}}",
     "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
     "note": "Part of one message. Engine returns check retouch.asleep with {letters: [{glyph, cause, before, after}], parameters}. One sentence per letter. L712 without its counts, as its own objection allows: {count}, {count2}, {length} and {length2} stay in the data. L712 also says the parameters changed, but the engine lists their present values and does not know which one changed. {glyph}: today {name}; {cause}: redrawn, parameters or other, today {0}; {parameters}: label and value of each, today {knobs}. Agent-facing side in English only under the current rule; people read it in their language."
+  },
+  "engine:checks.ts:62db84f5": {
+    "id": "engine.check.drawing.notice.item",
+    "decision": "change",
+    "en": "{more, plural, =0 {“{glyph}”: {notice}} one {“{glyph}”: {notice} It has # more notice.} other {“{glyph}”: {notice} It has # more notices.}}",
+    "es": "{more, plural, =0 {«{glyph}»: {notice}} one {«{glyph}»: {notice} Tiene # aviso más.} other {«{glyph}»: {notice} Tiene # avisos más.}}",
+    "note": "Part of one message: the count at its end, today «(+{0})». One letter in the detail of drawing.lint and drawing.remarks. {glyph} was {name}; {notice} was {detail}: a whole sentence (engine.draw.notice.*); {more}: its other notices, 0 when there are none. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:64b73ef8": {
     "id": "engine.check.geometry.nan.fix",
@@ -973,6 +980,13 @@
     "en": "Lower x-height or raise Cap height.",
     "es": "Baja «Altura de x» o sube «Altura de mayúsculas».",
     "note": "Engine returns check legibility.xRatio with {ratio}. When the ratio is too high. Labels of the parameters. Agent-facing side in English only under the current rule; people read it in their language."
+  },
+  "engine:checks.ts:cee0b0dd": {
+    "id": "engine.check.drawing.notice.item",
+    "decision": "change",
+    "en": "{more, plural, =0 {“{glyph}”: {notice}} one {“{glyph}”: {notice} It has # more notice.} other {“{glyph}”: {notice} It has # more notices.}}",
+    "es": "{more, plural, =0 {«{glyph}»: {notice}} one {«{glyph}»: {notice} Tiene # aviso más.} other {«{glyph}»: {notice} Tiene # avisos más.}}",
+    "note": "Part of one message: the whole template. One letter in the detail of drawing.lint and drawing.remarks. {glyph} was {name}; {notice} was {detail}: a whole sentence (engine.draw.notice.*); {more}: its other notices, 0 when there are none. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:d03a90ba": {
     "id": "engine.check.compat.structure.fix",
@@ -3351,6 +3365,13 @@
     "en": "“{glyph}” can’t be drawn in {master}: its adjustment of {delta, number} takes {parameter} to {value, number}, and it must be from {min, number} to {max, number}.",
     "es": "«{glyph}» no se puede dibujar en {master}: su ajuste de {delta, number} deja {parameter} en {value, number}, y tiene que ir de {min, number} a {max, number}.",
     "note": "Part of one message. Engine returns code `refused.adjustment` with {glyph, master, parameter, delta, value, min, max}. Glued today from three pieces. {glyph} ← name; {master} ← id; {parameter} ← k, its label for people and its key for agents; {value} ← shown; {delta} ← shown2; {min} and {max} ← range. The dashboard’s shorter parameters.refused.adjustment.reason can become this one. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
+  },
+  "engine:problems.ts:974b9cdc": {
+    "id": "engine.draw.refused.where",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each reason is now a whole message that names the master (parameters.refused.range.reason, engine.draw.refused.option.reason, engine.draw.refused.lettersSeed.reason, engine.draw.refused.mix.reason, engine.draw.refused.adjustment.reason)."
   },
   "engine:problems.ts:9cf5ba13": {
     "id": "engine.draw.refused.lettersSeed.reason",

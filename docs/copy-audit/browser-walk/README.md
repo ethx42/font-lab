@@ -39,32 +39,21 @@ Channels: `text` and `element-text` (a sentence whose element mixes words and va
 
 ## Messages the inventory does not hold
 
-The extractor skips a template with no letters of its own (rule `no-letters`): only values and punctuation. The words come from other rows, so no word is lost, but the order, the punctuation and the spacing are a message too, and a language needs to be able to change them. These reach a person (read in the source; the walk saw most of them composed):
+The extractor has a row for a template with no letters of its own only when it goes to a place known to be read and joins its values with a space (`../extraction.md`, “Templates with no letters”). These others stay skipped (rule `no-letters`) and reach a person all the same. The words come from other rows, so no word is lost, but the order, the punctuation and the spacing are a message too, and a language needs to be able to change them (read in the source; the walk saw most of them composed):
 
 | Where | Template | What a person reads |
 |---|---|---|
-| `apps/web/src/components/Inspector.tsx:153` | `{glyph}: {k} {sign}{n}` | undo step; `k` is the inner name, so it reads «n: lsb +5» in every language |
-| `apps/web/src/components/Inspector.tsx:286` | `{label}: {v}` | undo step of a metadata field |
-| `apps/web/src/components/LetteringInspector.tsx:135`, `:159` | `{title}: {label}`, `{label}: {option}` | undo step of a lettering piece |
-| `apps/web/src/lib/store.ts:263` | `{label} → {value} ({who})` | undo step of a knob; `who` is the row `web:lib/store.ts:ed8b9e35` |
-| `apps/web/src/lib/drawing.ts:100`, `:126`, `:153`, `:222`, `:308` | `{letter}: {action}` | undo step of a drawing |
-| `apps/web/src/modes/Rhythm.tsx:88` | `{letter}: {side} {sign}{n}` | undo step of a sidebearing |
-| `apps/web/src/lib/store.ts:228`, `apps/web/src/lib/drawing.ts:119` | `{what}: {why}` | toast of a refused change |
-| `apps/web/src/components/Trash.tsx:19` | `{what}: {why}` | failure in the trash |
 | `apps/web/src/lib/persistence.ts:390`, `:391` | `→ {tool}`, `✕ {tool}: {text}` | steps of an agent, with the tool's inner name |
 | `apps/web/src/lib/drawing.ts:75`, `apps/web/src/modes/glyph/Tools.tsx:32`, `apps/web/src/lib/proposals.ts:107` | `{n} {one or many}` | plurals of two forms |
-| `apps/web/src/lib/proposals.ts:141` | `{name}: {label}` | row of a proposal's changes |
-| `apps/web/src/components/Review.tsx:39`, `:41` | `{stem} ({places})`, `{detail} {at}: {detail}`, `{at}: {detail}` | findings of the review joined in one card |
 | `apps/web/src/components/Judge.tsx:99` | `{reference}.` | end of the sentence that says what is compared |
 | `apps/web/src/components/GlyphRail.tsx:50`, `apps/web/src/modes/GlyphsGrid.tsx:17` | `{title}`, new line, `{notice}` | tooltip of a letter |
 | `apps/web/src/modes/Criadero.tsx:130`, `:235` | `{caption} {n}`, `{reason} ×{count}` | name of a child; why children were turned down |
 | `apps/web/src/components/TopBar.tsx:130` | `{name} {v}` | spoken value of an axis |
 | `packages/engine/src/checks.ts:135` | `{n} {letter or letters}` | plural inside a check |
-| `packages/engine/src/checks.ts:35`, `:136`, `:188`, `:205`, `:261`, `:276`, `:287`, `:310` | lists such as `{name}: {notice} (+{n})` | detail of a check |
+| `packages/engine/src/checks.ts:35`, `:136`, `:188`, `:205`, `:261`, `:276`, `:310` | lists such as `{name} {value}, …` | detail of a check |
 | `packages/engine/src/judge.ts:226`, `:312`, `:350` | `{a} {y or e} {b}`, `: {names}…`, places joined | pieces of the judge's sentences |
 | `packages/engine/src/spacing/solve.ts:416` | `{sign}{n} %` | percentage with a space before the sign |
-| `packages/engine/src/breed-font.ts:254`, `packages/lettering/src/breed-organic.ts:190`, `packages/lettering/src/breed-liquid.ts:171` | `{knob} {value}`, `{knob} {from}→{to}` | what a child changes; the liquid one shows the knob's inner name |
-| `packages/engine/src/problems.ts:61`, `apps/server/src/gate.ts:17`, `apps/server/src/draw.ts:30`, `:113` | `{who}: {why}` | why the server refuses a change |
+| `packages/engine/src/breed-font.ts:254` | `{knob} {value}` | what a child changes |
 
 Left out of the table: templates that only format values (axis positions, code points, percentages, kerning pairs), inner keys, and texts only an agent reads.
 
@@ -73,6 +62,7 @@ Left out of the table: templates that only format values (axis positions, code p
 - `inventory` and `composition` are strong matches. `fragments` means rows and data one after the other: short rows can add up to a sentence by chance. Those texts are listed under `fromFragments` in `reconciliation.json`. In the recorded walk 345 of the 700 have five words or more; covered with runs of three words from single rows, what is left over is Font Bakery's own messages, glyph names and names the walk gave.
 - A short row removed from the inventory is not always missed, because another row holds the same words. A whole sentence is.
 - A row of fewer than six letters counts as seen only when it is shown whole.
+- A row with no letters, such as `{what}: {why}`, counts as seen when any text has its shape, so for these 31 rows «seen» proves little, and the states listed for them may be wrong. For the same reason such a row can stand in the explanation of a text that is not its own, or be missing from that of a text that is: «Contraste → 0.302 (Regular)» is explained by other rows, not by `web:lib/store.ts:497137d0`. Nothing was unexplained before these rows existed, so they hide no gap in this walk. Looked up by hand in `rendered.json`, these were not found: `web:lib/proposals.ts:3c55a00d`, `server:draw.ts:b20aa7d7`, `server:gate.ts:a286671c`, `server:tools.ts:174f686e`, `server:worker.ts:9e8365bc`, `engine:problems.ts:974b9cdc` and `lettering:breed-organic.ts:d7f1becb`. `server:draw.ts:571d6339` is only in `agent-surface.json`.
 - Words drawn as letterforms (the breeding tiles, the specimens on the canvas) are shapes: they are recorded only when the element also has a name.
 - Shortcuts are written `⌘` on macOS and `Ctrl` elsewhere. `rendered.json` says which platform it comes from.
 - Provider runs, some server failures and some QA results are played by the walk (requests answered in the browser), not produced by a real provider or a real fault.

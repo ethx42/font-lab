@@ -1672,6 +1672,13 @@
     "es": "Hay una copia en este navegador.",
     "note": "whole sentence, after the reason"
   },
+  "web:components/Chrome.tsx:f2222ed9": {
+    "id": "app.shortcuts.keys.zoom",
+    "decision": "keep",
+    "en": "{mod} + / −  /  {mod}0",
+    "es": "{mod} + / −  /  {mod}0",
+    "note": "key symbols, not translated; one formatter prints them for each system. {mod}: ⌘ or Ctrl (today {MOD})"
+  },
   "web:components/Chrome.tsx:f2532e3d": {
     "id": "app.shortcuts.keys.glyphList",
     "decision": "keep",
@@ -3185,6 +3192,13 @@
     "es": "«{glyph}»: quitar el ajuste de {parameter}",
     "note": "{parameter} ← label. Undo label and history. Save code `parameters.glyph.adjustmentRemoved.history` with {glyph, param}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
+  "web:components/Inspector.tsx:2a778f32": {
+    "id": "spacing.history.sidebearingChanged",
+    "decision": "change",
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "note": "Part of one message: the whole template. Today {k} prints the key of the data (lsb, rsb); {side} takes its place, and {value} is {0} and {Math} with the sign of the locale. Written to the history: save code `spacing.history.sidebearingChanged` with {glyph}, {side} (left or right) and {value}; render at display, in English for agents."
+  },
   "web:components/Inspector.tsx:2b1c050a": {
     "id": "spacing.kerning.manualPairs.count",
     "decision": "move",
@@ -3255,7 +3269,7 @@
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and takes spacing.history.sidebearingChanged."
+    "note": "A key of the data, not a text. It leaks into the undo label of the slider (“{glyph}: lsb +5”), which takes spacing.history.sidebearingChanged."
   },
   "web:components/Inspector.tsx:4ab4a496": {
     "id": "spacing.kerning.strength.label",
@@ -3283,7 +3297,7 @@
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and takes spacing.history.sidebearingChanged."
+    "note": "A key of the data, not a text. It leaks into the undo label of the slider (“{glyph}: lsb +5”), which takes spacing.history.sidebearingChanged."
   },
   "web:components/Inspector.tsx:5999d717": {
     "id": "parameters.value.backToOpening.label",
@@ -3558,6 +3572,13 @@
     "es": "Espacio lateral izquierdo, ajuste",
     "note": "Label of a slider that starts at 0."
   },
+  "web:components/Inspector.tsx:a979ef10": {
+    "id": "spacing.history.sidebearingChanged",
+    "decision": "change",
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "note": "Part of one message: the plus sign, which comes with {value}, a number formatted with its sign. Written to the history: save code `spacing.history.sidebearingChanged` with {glyph}, {side} (left or right) and {value}; render at display, in English for agents."
+  },
   "web:components/Inspector.tsx:ab6cefb6": {
     "id": "parameters.glyph.adjustmentAdded.history",
     "decision": "change",
@@ -3719,6 +3740,13 @@
     "en": "Designer",
     "es": "Autoría",
     "note": "Moves out of the parameters to Font info / Información de la fuente, in the typeface menu; the wording changes too. A person or a studio."
+  },
+  "web:components/Inspector.tsx:e0714e9b": {
+    "id": "fontInfo.changed.history",
+    "decision": "change",
+    "en": "{hasValue, select, yes {{field}: {value}} other {{field}: no value}}",
+    "es": "{hasValue, select, yes {{field}: {value}} other {{field}: sin valor}}",
+    "note": "Persisted: save code `fontInfo.changed.history` with {field, value}; render at display, in the reader’s language. {field} was {label}: the name of the field, looked up from its id (fontInfo.*.label); {value} was {v}: what the person typed, printed as it is. {hasValue} added: a field left empty printed only its name and a colon. Agent-facing side: English only under the current rule."
   },
   "web:components/Inspector.tsx:e0e59554": {
     "id": "parameters.edited.history",
@@ -4653,6 +4681,13 @@
     "es": "Valores de partida",
     "note": "Name of the group of options (Balanced, Thread… / Equilibrada, Hilo…); the same words as the term."
   },
+  "web:components/LetteringInspector.tsx:174f686e": {
+    "id": "lettering.history.presetApplied",
+    "decision": "keep",
+    "en": "{section}: {preset}",
+    "es": "{section}: {preset}",
+    "note": "Persisted: save code `lettering.history.presetApplied` with {section, preset}; render at display, in the reader’s language. {section} was {title} and {preset} was {label}: names looked up from their ids. Agent-facing side: English only under the current rule."
+  },
   "web:components/LetteringInspector.tsx:195fc85a": {
     "id": "lettering.panel.accessibleName",
     "decision": "change",
@@ -4870,6 +4905,13 @@
     "en": "Baseline",
     "es": "Línea base",
     "note": "Name of the group of options; same text as its label."
+  },
+  "web:components/LetteringInspector.tsx:5bfaadcb": {
+    "id": "lettering.history.finishOptionChosen",
+    "decision": "keep",
+    "en": "{setting}: {option}",
+    "es": "{setting}: {option}",
+    "note": "Persisted: save code `lettering.history.finishOptionChosen` with {setting, option}; render at display, in the reader’s language. {setting} was {label} and {option} was {label2}: names looked up from their ids. Agent-facing side: English only under the current rule."
   },
   "web:components/LetteringInspector.tsx:5c62bf18": {
     "id": "lettering.piece.saveState.label",
@@ -5579,6 +5621,13 @@
     "es": "{count, plural, one {# letra} other {# letras}}",
     "note": "Part of one message. Singular and plural; {count} = it.letters.length, printed outside the message today."
   },
+  "web:components/Review.tsx:a220a04d": {
+    "id": "review.byMaster.item",
+    "decision": "keep",
+    "en": "{master}: {detail}",
+    "es": "{master}: {detail}",
+    "note": "The detail of one master, when the same check fails in several. {master} was {at}: a name written in the font; {detail}: whole sentences from the catalog. This row is the first item."
+  },
   "web:components/Review.tsx:a73f8a66": {
     "id": "engine.check.glyphs.none.detail",
     "decision": "change",
@@ -5614,6 +5663,13 @@
     "es": "{hasDesigner, select, yes {Autoría: {designer}} other {Autoría: falta}}",
     "note": "Part of one message. {hasDesigner} is added. {designer} is a person or a studio."
   },
+  "web:components/Review.tsx:b25404e1": {
+    "id": "review.byMaster.item",
+    "decision": "change",
+    "en": "{master}: {detail}",
+    "es": "{master}: {detail}",
+    "note": "The detail of one master, when the same check fails in several. {master} was {at}: a name written in the font; {detail}: whole sentences from the catalog. This row is every item after the first; today it is glued to the ones before with a space. Print one item per line."
+  },
   "web:components/Review.tsx:b63058dd": {
     "id": "engine.check.vendorId.title",
     "decision": "change",
@@ -5641,6 +5697,13 @@
     "en": "Version: {version}",
     "es": "Versión: {version}",
     "note": "Version of the font (1.000), data: printed as it is, never a revision."
+  },
+  "web:components/Review.tsx:cdcb3684": {
+    "id": "review.byMaster.title",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: it adds the names of the masters to a title cut at its last bracket. Each check now carries its masters and its title says them (engine.check.*.title with {masters, list}), so the review groups by data (B002)."
   },
   "web:components/Review.tsx:d1854cae": {
     "id": "engine.check.keptNotShowing.message",
@@ -6529,6 +6592,13 @@
     "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
     "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
   },
+  "web:components/Trash.tsx:a286671c": {
+    "id": "trash.failure",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each failure is now a whole message with its reason inside (trash.restoreFailed.toast, trash.moveFailed.error, trash.eraseFailed.error)."
+  },
   "web:components/Trash.tsx:a4c57758": {
     "id": "trash.eraseAll.label",
     "decision": "change",
@@ -7278,6 +7348,20 @@
     "es": "No se pudo dibujar. {reason}",
     "note": "Placeholders: {reason} = whole sentence from the catalog (glyphEditor.refused.*, parameters.refused.*)."
   },
+  "web:lib/drawing.ts:022cfbf1": {
+    "id": "glyphEditor.edit",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each action is now a whole message that starts with the letter, and that code is what is saved (glyphEditor.edit.*)."
+  },
+  "web:lib/drawing.ts:022cfbf1~1": {
+    "id": "glyphEditor.edit",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each action is now a whole message that starts with the letter, and that code is what is saved (glyphEditor.edit.*)."
+  },
   "web:lib/drawing.ts:03826c12": {
     "id": "glyphEditor.edit.drawContour",
     "decision": "change",
@@ -7438,6 +7522,27 @@
     "en": "Couldn’t paste: the lab can’t read that drawing. Try copying it as paths, without text or effects.",
     "es": "No se pudo pegar: el laboratorio no sabe leer ese dibujo. Prueba a copiarlo como trazados, sin textos ni efectos.",
     "note": "Part of one message."
+  },
+  "web:lib/drawing.ts:3c55a00d": {
+    "id": "glyphEditor.edit",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each action is now a whole message that starts with the letter, and that code is what is saved (glyphEditor.edit.*)."
+  },
+  "web:lib/drawing.ts:3c55a00d~1": {
+    "id": "glyphEditor.edit",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each action is now a whole message that starts with the letter, and that code is what is saved (glyphEditor.edit.*)."
+  },
+  "web:lib/drawing.ts:3c55a00d~2": {
+    "id": "glyphEditor.edit",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each action is now a whole message that starts with the letter, and that code is what is saved (glyphEditor.edit.*)."
   },
   "web:lib/drawing.ts:3de1ac6a": {
     "id": "glyphEditor.grade.backToParameters.toast",
@@ -7697,6 +7802,13 @@
     "en": "",
     "es": "",
     "note": "Developer console only; it stays in English in the code, outside the catalogs."
+  },
+  "web:lib/drawing.ts:a286671c": {
+    "id": "glyphEditor.refused",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each opening is now a whole message with its reason inside (glyphEditor.paste.refused.toast, glyphEditor.draw.refused.toast)."
   },
   "web:lib/drawing.ts:a47924a4": {
     "id": "glyphEditor.strokes.full.toast",
@@ -8806,6 +8918,13 @@
     "es": "{count, plural, one {# letra conservada} other {# letras conservadas}}",
     "note": "part of one message; moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {count}: new, the number that code puts before the noun today. Kept: placeholders the designer let into the font"
   },
+  "web:lib/proposals.ts:3c55a00d": {
+    "id": "proposals.change.skinSetting.label",
+    "decision": "move",
+    "en": "{skin}: {setting}",
+    "es": "{skin}: {setting}",
+    "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {skin}: name of the skin from the catalog (today {name}); {setting}: name of the setting from the catalog (today {label}). The values beside it are its values before and after"
+  },
   "web:lib/proposals.ts:3e6a4557": {
     "id": "proposals.untitled.label",
     "decision": "move",
@@ -9143,6 +9262,13 @@
     "es": "Espaciado y kerning",
     "note": "name of a mode, on its tab and in the command palette"
   },
+  "web:lib/store.ts:497137d0": {
+    "id": "history.parameterChanged",
+    "decision": "change",
+    "en": "{scope, select, all {{parameter}: {value}, in every master} shifted {{parameter}: {value} in the default master; the others change by the same amount} other {{parameter}: {value}, in {master}}}",
+    "es": "{scope, select, all {{parameter}: {value}, en todos los másteres} shifted {{parameter}: {value} en el máster por defecto; los demás cambian lo mismo} other {{parameter}: {value}, en {master}}}",
+    "note": "part of one message: the whole template. {label} becomes {parameter}, {0} becomes {value} and {who} becomes {scope} with {master}; the arrow goes. {scope}, {value} and {master}: see the row «todos los masters». save code `history.parameterChanged` with {parameter, value, scope, master}; render at display. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)"
+  },
   "web:lib/store.ts:4cbbf348": {
     "id": "app.unsaved.download.action",
     "decision": "change",
@@ -9239,10 +9365,17 @@
     "decision": "change",
     "en": "{scope, select, all {{parameter}: {value}, in every master} shifted {{parameter}: {value} in the default master; the others change by the same amount} other {{parameter}: {value}, in {master}}}",
     "es": "{scope, select, all {{parameter}: {value}, en todos los másteres} shifted {{parameter}: {value} en el máster por defecto; los demás cambian lo mismo} other {{parameter}: {value}, en {master}}}",
-    "note": "part of one message, of which the inventory only has this piece: the label of setParam in lib/store.ts, «{parameter} → {value} ({who})». {scope}: all (a parameter with options, one value for the whole typeface), shifted (a number changed with All: each master gets the same amount added) or one; {value}: a number printed by the locale or the name of an option; {master}: a name written in the font. save code `history.parameterChanged` with {parameter, value, scope, master}; render at display. kind and persisted changed: it is saved in the history. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
+    "note": "part of one message, the label of setParam in lib/store.ts: today «{label} → {value} ({who})», which has a row of its own, and this row is one {who}. {scope}: all (a parameter with options, one value for the whole typeface), shifted (a number changed with All: each master gets the same amount added) or one; {value}: a number printed by the locale or the name of an option; {master}: a name written in the font. save code `history.parameterChanged` with {parameter, value, scope, master}; render at display. kind and persisted changed: it is saved in the history. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
     "kind": "history-message",
     "persisted": true,
     "audience": "both"
+  },
+  "web:lib/store.ts:eefe19f1": {
+    "id": "app.change.refused.toast",
+    "decision": "change",
+    "en": "The change was not made. {reason}",
+    "es": "No se hizo el cambio. {reason}",
+    "note": "part of one message: the whole template. {refused}, the opening, is this same message by default; paste and drawing have openings of their own (glyphEditor.paste.refused.toast, glyphEditor.draw.refused.toast). {reason}: a whole sentence from the catalog (today {why})"
   },
   "web:lib/store.ts:f08a0a34": {
     "id": "app.change.refused.toast",
@@ -11072,6 +11205,13 @@
     "es": "{side, select, left {«{glyph}»: {delta} en el espacio lateral izquierdo, sobre el que dan los parámetros. Afecta a todos los másteres.} other {«{glyph}»: {delta} en el espacio lateral derecho, sobre el que dan los parámetros. Afecta a todos los másteres.}}",
     "note": "Part of one message. Wording of L644. {glyph} is today’s {name}; {side} left or right; {delta} (today {valueOf}) the adjustment in units, with its sign. names.json has a form with the whole value too: left sidebearing {value} · adjustment {adjustment}; it needs the code to give that value. New wording, not seen by the reviewers."
   },
+  "web:modes/Rhythm.tsx:48b539ff": {
+    "id": "spacing.history.sidebearingChanged",
+    "decision": "change",
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "note": "Part of one message: the whole template. {0} becomes {side}; {1} and {r} become {value}, a number with the sign of the locale. Written to the history: save code `spacing.history.sidebearingChanged` with {glyph}, {side} (left or right) and {value}; render at display, in English for agents."
+  },
   "web:modes/Rhythm.tsx:59c1087b": {
     "id": "app.sampleField.placeholder",
     "decision": "change",
@@ -11127,6 +11267,13 @@
     "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
     "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
     "note": "Part of one message. Written to the history: save code `spacing.history.sidebearingChanged` with {glyph}, {side} (left or right) and {value}; render at display, in English for agents. {glyph} and {value} come from the rest of the template; {value} is the adjustment in units, with its sign. New wording, not seen by the reviewers."
+  },
+  "web:modes/Rhythm.tsx:a979ef10": {
+    "id": "spacing.history.sidebearingChanged",
+    "decision": "change",
+    "en": "{side, select, left {“{glyph}”: left sidebearing, adjustment {value}} other {“{glyph}”: right sidebearing, adjustment {value}}}",
+    "es": "{side, select, left {«{glyph}»: espacio lateral izquierdo, ajuste {value}} other {«{glyph}»: espacio lateral derecho, ajuste {value}}}",
+    "note": "Part of one message: the plus sign, which comes with {value}, a number formatted with its sign. Written to the history: save code `spacing.history.sidebearingChanged` with {glyph}, {side} (left or right) and {value}; render at display, in English for agents."
   },
   "web:modes/Rhythm.tsx:ad4c59da": {
     "id": "spacing.readout.sidebearing",

@@ -52,6 +52,13 @@
     "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.parametersChanged` with [{param, from, to}]; render at display. {changes} was {moved}: each one is the name of the parameter, looked up from its id, and its two values. {hasChanges} added: replaces the word glued for the empty case. Today the raw keys are printed. persisted changed: saved with the proposal. Agent-facing side: English only under the current rule.",
     "persisted": true
   },
+  "lettering:breed-liquid.ts:63ffeb5a": {
+    "id": "breeding.proposal.parametersChanged.item",
+    "decision": "change",
+    "en": "{parameter}: {from} → {to}",
+    "es": "{parameter}: {from} → {to}",
+    "note": "One item of {changes} in breeding.proposal.parametersChanged, which goes into a saved proposal: the code of that message holds {param, from, to}; render at display. {parameter}: name of the parameter, looked up from its id (today {k}, the key, printed as it is); {from} and {to}: its two values, numbers of the locale or names of options. Agent-facing side: English only under the current rule."
+  },
   "lettering:breed-liquid.ts:6fd2f051": {
     "id": "breeding.level.less.label",
     "decision": "change",
@@ -308,6 +315,13 @@
     "en": "Web density",
     "es": "Densidad de la telaraña",
     "note": "Label of the parameter; also its name in the reason of a proposal made in Breeding. Spider webs."
+  },
+  "lettering:breed-organic.ts:d7f1becb": {
+    "id": "breeding.proposal.parametersChanged.item",
+    "decision": "change",
+    "en": "{parameter}: {from} → {to}",
+    "es": "{parameter}: {from} → {to}",
+    "note": "One item of {changes} in breeding.proposal.parametersChanged, which goes into a saved proposal: the code of that message holds {param, from, to}; render at display. {parameter}: name of the parameter, looked up from its id (today {KNOB_NAME}); {from} and {to}: its two values, numbers of the locale or names of options. Agent-facing side: English only under the current rule."
   },
   "lettering:breed-organic.ts:df6018e7": {
     "id": "breeding.proposal.unchanged.organic",

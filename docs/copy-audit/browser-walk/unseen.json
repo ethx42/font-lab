@@ -3,6 +3,7 @@
  "engine:breed.ts:0b940a0a": "not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most",
  "engine:checks.ts:4333baea": "needs-data: a font with two axes and no master in some corner",
  "engine:checks.ts:535ae678": "not-reached: inner name, never printed; not copy",
+ "engine:checks.ts:62db84f5": "shown-inside: the end of engine:checks.ts:cee0b0dd, as in «n: … (+2)» in the state review; the reconciliation does not tell a piece with no letters apart",
  "engine:checks.ts:64b73ef8": "needs-data: a font with coordinates that are not numbers; the page and the server refuse to hold one (the fixture that tried drew nothing)",
  "engine:checks.ts:65bc3b66": "needs-data: a font with more than 3000 kerning pairs",
  "engine:checks.ts:79efea2a": "needs-data: a retouched letter drawn again afterwards",

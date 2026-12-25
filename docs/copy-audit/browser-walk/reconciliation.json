@@ -2,12 +2,12 @@
  "totals": {
   "rendered": 18256,
   "renderedBy": {
-   "inventory": 7556,
+   "inventory": 7565,
    "data:glyph-name": 6420,
    "data:punctuation": 1546,
    "fragments": 700,
    "data:quantity": 452,
-   "composition": 443,
+   "composition": 434,
    "data:character": 266,
    "data:project-names": 163,
    "data:project-ids": 118,
@@ -37,17 +37,18 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3183,
-  "seen": 2724,
+  "rows": 3214,
+  "seen": 2753,
   "unseenBy": {
-   "agent-only-path": 150,
+   "agent-only-path": 151,
    "needs-data": 95,
    "not-reached": 64,
    "log-only": 62,
    "needs-external-failure": 36,
    "needs-provider-key": 25,
    "export-only": 21,
-   "unreachable": 6
+   "unreachable": 6,
+   "shown-inside": 1
   },
   "lacking": 0
  },
@@ -4116,6 +4117,15 @@
    "reason": "needs-provider-key"
   },
   {
+   "key": "server:draw.ts:b20aa7d7",
+   "text": "\"{name}\": {why}",
+   "at": "apps/server/src/draw.ts:113",
+   "package": "server",
+   "surface": "Drawing tools",
+   "kind": "error",
+   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
    "key": "server:draw.ts:efced0f0",
    "text": "the path draws nothing",
    "at": "apps/server/src/draw.ts:141",
@@ -4690,6 +4700,15 @@
    "surface": "Lab checks",
    "kind": "check",
    "reason": "needs-data: a retouched letter drawn again afterwards"
+  },
+  {
+   "key": "engine:checks.ts:62db84f5",
+   "text": " (+{0})",
+   "at": "packages/engine/src/checks.ts:287",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "shown-inside: the end of engine:checks.ts:cee0b0dd, as in «n: … (+2)» in the state review; the reconciliation does not tell a piece with no letters apart"
   },
   {
    "key": "engine:complete/complete.ts:750a9d1c",
@@ -9860,6 +9879,19 @@
    ]
   },
   {
+   "key": "web:components/Chrome.tsx:f2222ed9",
+   "text": "{MOD} + / −  /  {MOD}0",
+   "at": "apps/web/src/components/Chrome.tsx:152",
+   "package": "web",
+   "surface": "Banners, status bar and shortcuts help",
+   "kind": "shortcut",
+   "seen": [
+    "lettering-new",
+    "palette-commands",
+    "topbar"
+   ]
+  },
+  {
    "key": "web:components/Chrome.tsx:afe6b9bb",
    "text": "Zoom / encajar",
    "at": "apps/web/src/components/Chrome.tsx:152",
@@ -13491,6 +13523,36 @@
    ]
   },
   {
+   "key": "web:components/Inspector.tsx:2a778f32",
+   "text": "{glyph}: {k} {0}{Math}",
+   "at": "apps/web/src/components/Inspector.tsx:153",
+   "package": "web",
+   "surface": "Inspector",
+   "kind": "history-message",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "bin",
+    "blank-canvas",
+    "boot-offline"
+   ]
+  },
+  {
+   "key": "web:components/Inspector.tsx:a979ef10",
+   "text": "+",
+   "at": "apps/web/src/components/Inspector.tsx:153",
+   "package": "web",
+   "surface": "Inspector",
+   "kind": "history-message",
+   "seen": [
+    "add-glyph",
+    "blank-canvas",
+    "drawing-notices",
+    "exports",
+    "fitness"
+   ]
+  },
+  {
    "key": "web:components/Inspector.tsx:88c25739",
    "text": "{glyph}: restablecer {k}",
    "at": "apps/web/src/components/Inspector.tsx:155",
@@ -14175,6 +14237,17 @@
    ]
   },
   {
+   "key": "web:components/Inspector.tsx:e0714e9b",
+   "text": "{label}: {v}",
+   "at": "apps/web/src/components/Inspector.tsx:286",
+   "package": "web",
+   "surface": "Inspector",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:components/Inspector.tsx:e252c1a9",
    "text": "Los cambios se aplican como",
    "at": "apps/web/src/components/Inspector.tsx:309",
@@ -14236,11 +14309,11 @@
    "surface": "Inspector",
    "kind": "label",
    "seen": [
-    "agents-no-key",
     "bin",
-    "boot-offline",
     "breeding-notes",
-    "criadero-lettering"
+    "criadero-lettering",
+    "criadero-stale",
+    "delete-one"
    ]
   },
   {
@@ -16584,6 +16657,17 @@
    ]
   },
   {
+   "key": "web:components/LetteringInspector.tsx:174f686e",
+   "text": "{title}: {label}",
+   "at": "apps/web/src/components/LetteringInspector.tsx:135",
+   "package": "web",
+   "surface": "Lettering inspector",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:components/LetteringInspector.tsx:0adc3083",
    "text": "{title}: edición nueva",
    "at": "apps/web/src/components/LetteringInspector.tsx:143",
@@ -16689,6 +16773,17 @@
     "fitness",
     "lettering-commissions",
     "lettering-editions"
+   ]
+  },
+  {
+   "key": "web:components/LetteringInspector.tsx:5bfaadcb",
+   "text": "{label}: {label2}",
+   "at": "apps/web/src/components/LetteringInspector.tsx:159",
+   "package": "web",
+   "surface": "Lettering inspector",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -17610,6 +17705,40 @@
     "fitness",
     "font-faults",
     "judge"
+   ]
+  },
+  {
+   "key": "web:components/Review.tsx:cdcb3684",
+   "text": "{stem} ({join})",
+   "at": "apps/web/src/components/Review.tsx:39",
+   "package": "web",
+   "surface": "Release review list",
+   "kind": "description",
+   "seen": [
+    "complete",
+    "topbar"
+   ]
+  },
+  {
+   "key": "web:components/Review.tsx:b25404e1",
+   "text": "{detail} {at}: {detail2}",
+   "at": "apps/web/src/components/Review.tsx:39",
+   "package": "web",
+   "surface": "Release review list",
+   "kind": "description",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
+   "key": "web:components/Review.tsx:a220a04d",
+   "text": "{at}: {detail}",
+   "at": "apps/web/src/components/Review.tsx:41",
+   "package": "web",
+   "surface": "Release review list",
+   "kind": "description",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -19213,6 +19342,17 @@
    ]
   },
   {
+   "key": "web:components/Trash.tsx:a286671c",
+   "text": "{what}: {why}",
+   "at": "apps/web/src/components/Trash.tsx:19",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "error",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:components/Trash.tsx:6ec2488b",
    "text": "«{family}» está de vuelta.",
    "at": "apps/web/src/components/Trash.tsx:30",
@@ -19358,8 +19498,11 @@
    "surface": "Trash dialog",
    "kind": "description",
    "seen": [
-    "delete-one",
-    "review"
+    "agents-no-key",
+    "boot-offline",
+    "judge-family",
+    "last-corners",
+    "lettering-new"
    ]
   },
   {
@@ -20510,8 +20653,6 @@
    "surface": "Breeding room",
    "kind": "history-message",
    "seen": [
-    "criadero-font",
-    "criadero-lettering",
     "criadero-stale"
    ]
   },
@@ -20867,6 +21008,17 @@
    ]
   },
   {
+   "key": "web:lib/drawing.ts:3c55a00d",
+   "text": "{name}: {label}",
+   "at": "apps/web/src/lib/drawing.ts:100",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:lib/drawing.ts:217960ac",
    "text": "El retoque que estaba en pausa se reemplaza por este. Deshacer lo recupera.",
    "at": "apps/web/src/lib/drawing.ts:102",
@@ -20956,8 +21108,21 @@
    "surface": "Glyph mode, drawing tools",
    "kind": "status",
    "seen": [
+    "drawing-notices",
     "empty-lab",
+    "glyph-paste",
     "refusal-reasons"
+   ]
+  },
+  {
+   "key": "web:lib/drawing.ts:a286671c",
+   "text": "{what}: {why}",
+   "at": "apps/web/src/lib/drawing.ts:119",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "toast",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -20980,6 +21145,17 @@
    "kind": "status",
    "seen": [
     "drawing-notices"
+   ]
+  },
+  {
+   "key": "web:lib/drawing.ts:3c55a00d~1",
+   "text": "{name}: {label}",
+   "at": "apps/web/src/lib/drawing.ts:126",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -21195,6 +21371,17 @@
    ]
   },
   {
+   "key": "web:lib/drawing.ts:3c55a00d~2",
+   "text": "{name}: {label}",
+   "at": "apps/web/src/lib/drawing.ts:153",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:lib/drawing.ts:7305ab78",
    "text": "{name}: conservar",
    "at": "apps/web/src/lib/drawing.ts:158",
@@ -21329,6 +21516,17 @@
    "kind": "toast",
    "seen": [
     "drawing-notices"
+   ]
+  },
+  {
+   "key": "web:lib/drawing.ts:022cfbf1",
+   "text": "{name}: {0}",
+   "at": "apps/web/src/lib/drawing.ts:222",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -21576,6 +21774,17 @@
    "kind": "status",
    "seen": [
     "drawing-notices"
+   ]
+  },
+  {
+   "key": "web:lib/drawing.ts:022cfbf1~1",
+   "text": "{name}: {0}",
+   "at": "apps/web/src/lib/drawing.ts:308",
+   "package": "web",
+   "surface": "Glyph mode, drawing tools",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -23055,6 +23264,17 @@
    ]
   },
   {
+   "key": "web:lib/proposals.ts:3c55a00d",
+   "text": "{name}: {label}",
+   "at": "apps/web/src/lib/proposals.ts:141",
+   "package": "web",
+   "surface": "Proposal card",
+   "kind": "label",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:lib/proposals.ts:489550c4",
    "text": "{name}: versión",
    "at": "apps/web/src/lib/proposals.ts:142",
@@ -23110,8 +23330,7 @@
    "surface": "Proposal card",
    "kind": "label",
    "seen": [
-    "proposals",
-    "refusal-reasons"
+    "proposals"
    ]
   },
   {
@@ -23523,6 +23742,17 @@
    ]
   },
   {
+   "key": "web:lib/store.ts:eefe19f1",
+   "text": "{refused}: {why}",
+   "at": "apps/web/src/lib/store.ts:228",
+   "package": "web",
+   "surface": "Modes and undo history",
+   "kind": "toast",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
    "at": "apps/web/src/lib/store.ts:228",
@@ -23592,6 +23822,18 @@
     "inspector-knobs",
     "judge",
     "last-corners"
+   ]
+  },
+  {
+   "key": "web:lib/store.ts:497137d0",
+   "text": "{label} → {0} ({who})",
+   "at": "apps/web/src/lib/store.ts:263",
+   "package": "web",
+   "surface": "Modes and undo history",
+   "kind": "history-message",
+   "seen": [
+    "read-only",
+    "save-refused-no-copy"
    ]
   },
   {
@@ -26834,11 +27076,7 @@
    "surface": "Release mode",
    "kind": "label",
    "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "bin",
-    "blank-canvas",
-    "boot-offline"
+    "release-canvas"
    ]
   },
   {
@@ -26974,6 +27212,17 @@
    ]
   },
   {
+   "key": "web:modes/Rhythm.tsx:48b539ff",
+   "text": "{name}: {0} {1}{r}",
+   "at": "apps/web/src/modes/Rhythm.tsx:88",
+   "package": "web",
+   "surface": "Rhythm mode",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "web:modes/Rhythm.tsx:64352a08",
    "text": "margen der.",
    "at": "apps/web/src/modes/Rhythm.tsx:88",
@@ -26982,6 +27231,21 @@
    "kind": "history-message",
    "seen": [
     "rhythm"
+   ]
+  },
+  {
+   "key": "web:modes/Rhythm.tsx:a979ef10",
+   "text": "+",
+   "at": "apps/web/src/modes/Rhythm.tsx:88",
+   "package": "web",
+   "surface": "Rhythm mode",
+   "kind": "history-message",
+   "seen": [
+    "add-glyph",
+    "blank-canvas",
+    "drawing-notices",
+    "exports",
+    "fitness"
    ]
   },
   {
@@ -30894,6 +31158,17 @@
    ]
   },
   {
+   "key": "server:draw.ts:571d6339",
+   "text": "{where}: {problem}",
+   "at": "apps/server/src/draw.ts:30",
+   "package": "server",
+   "surface": "Drawing tools",
+   "kind": "error",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "server:draw.ts:4f18548a",
    "text": "stroke {i}: {problem}",
    "at": "apps/server/src/draw.ts:121",
@@ -31079,6 +31354,17 @@
    "seen": [
     "http:error",
     "mcp:error"
+   ]
+  },
+  {
+   "key": "server:gate.ts:a286671c",
+   "text": "{what}: {why}",
+   "at": "apps/server/src/gate.ts:17",
+   "package": "server",
+   "surface": "Project validation",
+   "kind": "error",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -32020,6 +32306,17 @@
    ]
   },
   {
+   "key": "server:tools.ts:174f686e",
+   "text": "{title}: {label}",
+   "at": "apps/server/src/tools.ts:228",
+   "package": "server",
+   "surface": "Tool answers",
+   "kind": "history-message",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "server:tools.ts:10739061",
    "text": "Glyph {glyph}: {0}",
    "at": "apps/server/src/tools.ts:234",
@@ -32176,6 +32473,17 @@
    "kind": "error",
    "seen": [
     "http:error"
+   ]
+  },
+  {
+   "key": "server:worker.ts:9e8365bc",
+   "text": "{cmd}: {error}",
+   "at": "apps/server/src/worker.ts:57",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "release-canvas"
    ]
   },
   {
@@ -32912,7 +33220,8 @@
     "criadero-font",
     "criadero-stale",
     "font-faults",
-    "last-corners"
+    "glyph-notes",
+    "inspector-knobs"
    ]
   },
   {
@@ -33174,8 +33483,8 @@
     "judge",
     "judge-family",
     "last-corners",
-    "refusal-reasons",
-    "release-results"
+    "release-results",
+    "review"
    ]
   },
   {
@@ -33916,6 +34225,17 @@
    ]
   },
   {
+   "key": "engine:checks.ts:cee0b0dd",
+   "text": "{name}: {detail}{0}",
+   "at": "packages/engine/src/checks.ts:287",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "engine:checks.ts:4755a7da",
    "text": " … (+{0} letras)",
    "at": "packages/engine/src/checks.ts:287",
@@ -34529,7 +34849,7 @@
    "surface": "Drawing remarks",
    "kind": "check",
    "seen": [
-    "last-corners"
+    "glyph-notes"
    ]
   },
   {
@@ -37387,6 +37707,17 @@
    ]
   },
   {
+   "key": "engine:problems.ts:974b9cdc",
+   "text": "{who}: {why}",
+   "at": "packages/engine/src/problems.ts:61",
+   "package": "engine",
+   "surface": "Project validation",
+   "kind": "error",
+   "seen": [
+    "release-canvas"
+   ]
+  },
+  {
    "key": "engine:problems.ts:66f3a450",
    "text": "skin {shown} is not in this lab",
    "at": "packages/engine/src/problems.ts:105",
@@ -39222,6 +39553,21 @@
    ]
   },
   {
+   "key": "lettering:breed-liquid.ts:63ffeb5a",
+   "text": "{k} {knobs}→{knobs2}",
+   "at": "packages/lettering/src/breed-liquid.ts:171",
+   "package": "lettering",
+   "surface": "Breeding room proposal, liquid lettering",
+   "kind": "history-message",
+   "seen": [
+    "conflict",
+    "criadero-font",
+    "criadero-lettering",
+    "glyph-notes",
+    "glyphs-grid"
+   ]
+  },
+  {
    "key": "lettering:breed-liquid.ts:20f5a27a",
    "text": "#{0}",
    "at": "packages/lettering/src/breed-liquid.ts:173",
@@ -39574,6 +39920,17 @@
     "criadero-font",
     "criadero-lettering",
     "criadero-stale"
+   ]
+  },
+  {
+   "key": "lettering:breed-organic.ts:d7f1becb",
+   "text": "{KNOB_NAME} {knobs}→{knobs2}",
+   "at": "packages/lettering/src/breed-organic.ts:190",
+   "package": "lettering",
+   "surface": "Breeding room proposal, organic lettering",
+   "kind": "history-message",
+   "seen": [
+    "proposals"
    ]
   },
   {

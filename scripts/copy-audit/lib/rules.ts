@@ -11,7 +11,7 @@ export const SKIPS = {
   'comparison-operand': 'only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads',
   'condition': 'only tested for being there',
   'jsx-whitespace': 'white space between elements',
-  'no-letters': 'empty, or only separators, digits and punctuation, outside the places that show text',
+  'no-letters': 'empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads',
   'css-class': 'class names',
   'css-value': 'inline style, colour, font stack or a CSS rule written by code',
   'dom-attribute': 'an attribute or property the browser reads, not a person',
@@ -145,11 +145,12 @@ const OWN: Rule[] = [
   [/^call:knob#[12]/, text('hint'), /lettering\/src\/skins\//, /[ =]/],
   [/^call:knob#[01]/, text('label'), /lettering\/src\/skins\//, /^[\p{Lu}]/u],
   // findings of the lab
-  [/^prop:(title|detail|fix)\b|^var:(what|discrete)$/, text('check'), /engine\/src\/(checks|drawing-lint)\.ts$/],
+  [/^prop:(title|detail|fix)\b|^var:(what|discrete)$|^returned < var:say$/, text('check'), /engine\/src\/(checks|drawing-lint)\.ts$/],
   [/^prop:(label|detail|fix)\b/, text('check'), /species\/fitness\.ts$/],
   [/^returned < (var:judge|prop:accept)\b/, text('judge-sentence'), /lettering\/src\/breed-/],
   [/./, skip('markup'), /lettering\/src\/render\.ts$/, /<\/defs>|<fe\w+ /],
   [/^var:name$/, skip('glyph-data'), /osario\/library\.ts$/],
+  [/^returned < var:(failure|paramsProblem)$/, text('error'), /web\/src\/components\/Trash\.tsx$|engine\/src\/problems\.ts$/, /^\{\w+\}: \{\w+\}$/],
   // joints of a sentence
   [/^returned < var:and$/, text('judge-sentence'), /engine\/src\/judge\.ts$/, /^[ey]$/],
   [/^(call:replace#1|on:replace|returned).*/, text('judge-sentence'), /engine\/src\/(judge|accepted)\.ts$/, /^(del |(el|la) \{\w+\})$/],
@@ -329,6 +330,14 @@ const HOLLOW: Skip[] = ['no-letters', 'identifier']
 /** A template that is only data and still says something: quotes, or pieces closed with a full stop. */
 const MESSAGE = (l: Lit) => l.form === 'template' && /[«»¿¡]|\}.*\}[.!?…]$/.test(l.text) && !LETTER.test(bare(l))
 
+/** Values joined into a phrase, with a space between two of them: `{label} → {value} ({who})`, and not `{contour}:{seg}` or `{n}%`. */
+const JOINED = /\}[^{}]* [^{}]*\{/
+/** Such a template is a text where a person reads it: an undo step, a toast, a check, an error, a named property. */
+const phrase = (l: Lit, chain: string) => {
+  const sink = l.form === 'template' && JOINED.test(l.text) ? fits(OWN, l, chain) ?? fits(SINKS, l, chain) : undefined
+  return !!sink && 'kind' in sink && sink.kind !== 'log' && audienceOf(l, sink.kind) !== 'agent'
+}
+
 /** `null`: no rule knows this literal, and the run fails. `vocab` holds the words the code uses as keys. */
 export const classify = (l: Lit, outer: Verdict | null, vocab: Set<string>): Verdict | null => {
   const chain = l.sinks.join(' < '), words = bare(l)
@@ -340,7 +349,7 @@ export const classify = (l: Lit, outer: Verdict | null, vocab: Set<string>): Ver
   const shown = fits(SHOWN, l, chain)
   if (!LETTER.test(words)) {
     // `«{name}» {why}.` is a message, though all its words are data
-    const seen = /[^\s{}]/.test(words) && (shown || /^jsx/.test(chain) || (outer && 'kind' in outer) || MESSAGE(l))
+    const seen = /[^\s{}]/.test(words) && (shown || /^jsx/.test(chain) || (outer && 'kind' in outer) || MESSAGE(l) || phrase(l, chain))
     if (!seen) return skip('no-letters')
   }
   const own = fits(OWN, l, chain)

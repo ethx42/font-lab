@@ -734,6 +734,13 @@
     "es": "El trazo {index} debe ser un solo subtrazado: una M y lo que la sigue. Envía cada trazo como un elemento propio de \"strokes\".",
     "note": "{index}: counted from 0, today {i}. agent-facing: English only under the current rule"
   },
+  "server:draw.ts:571d6339": {
+    "id": "server.error.outlinePath",
+    "decision": "change",
+    "en": "{source, select, call {The path of master {master} can’t be read: {problem}} other {The saved path of “{glyph}” can’t be read: {problem}}}",
+    "es": "{source, select, call {No se puede leer el trazado del máster {master}: {problem}} other {No se puede leer el trazado guardado de «{glyph}»: {problem}}}",
+    "note": "{where} becomes {source}: call when the path came in \"masters\" of the call, with {master} = its id; any other value when it is the drawing the typeface already has, with {glyph} = its name. {problem}: message of the path reader. agent-facing: English only under the current rule"
+  },
   "server:draw.ts:5bdd2c78": {
     "id": "server.tool.completeAlphabet.fit",
     "decision": "change",
@@ -861,6 +868,13 @@
     "en": "gray: from the parameters",
     "es": "gris: de los parámetros",
     "note": "legend in the image that complete_alphabet returns to the agent; keep it under 24 characters, the next label starts beside it. agent-facing: English only under the current rule"
+  },
+  "server:draw.ts:b20aa7d7": {
+    "id": "server.error.drawingRefused",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: each reason of the engine is now a whole message that names the letter (engine.draw.refused.*)."
   },
   "server:draw.ts:b7eb2fbf": {
     "id": "server.tool.completeAlphabet.alreadyDrawn",
@@ -1058,6 +1072,13 @@
     "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief can’t be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
     "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
     "note": "part of one message. L761. Branch of this row: other; today a prefix before the reason. Agents also get the validator’s issues as data, in English, so that they can repair the call. {field}: what was being saved, chosen by code; {path}: where the bad value is, such as masters.0.params.weight"
+  },
+  "server:gate.ts:a286671c": {
+    "id": "server.error.projectRefused",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Only glue: {what} is now a whole message of its own (server.error.invalidInput, proposals.changeInvalid.error, server.error.trash.restoreInvalid) and {why} is its reason or its detail."
   },
   "server:index.ts:1976c4f5": {
     "id": "server.log.started",
@@ -2715,6 +2736,13 @@
     "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} trial {La imagen muestra la tipografía con los parámetros que enviaste; no se guardó nada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
     "note": "part of one message. Placeholders: {applied} = yes with a proposal, trial with \"params\", other for the typeface as it is, {count} = number of missing characters, {missing} = the characters with spaces between them. The case trial is new: the code has to pass it. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:174f686e": {
+    "id": "proposals.title.alphabetCompleted",
+    "decision": "change",
+    "en": "Complete the alphabet: {group}",
+    "es": "Completar el alfabeto: {group}",
+    "note": "Part of one message: the whole template of the default title. {title} is “Complete the alphabet” unless the agent gives another; {label} becomes {group}, the name of the kind of letters. Saved: code `alphabet.completed` with {group, letters}; said when shown. A title the agent wrote is data and is printed as it is, followed by the group. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:18f4af79": {
     "id": "proposals.title.change",
     "decision": "change",
@@ -3374,6 +3402,13 @@
     "en": "It took more than {seconds, plural, one {# second} other {# seconds}} and was stopped ({worker}). The lab is still running. If it happens again, undo your last change.",
     "es": "Tardó más de {seconds, plural, one {# segundo} other {# segundos}} y se detuvo ({worker}). El laboratorio sigue en marcha. Si se repite, deshaz el último cambio.",
     "note": "Placeholders: {seconds} = {0}, {worker} = {name}, the name of the process, data (review log L744). limits.test.ts checks the wording of today or part of it. agent side: English only under the current rule"
+  },
+  "server:worker.ts:9e8365bc": {
+    "id": "server.error.worker.failed",
+    "decision": "change",
+    "en": "The lab couldn’t finish this task ({task}). Try again.",
+    "es": "El laboratorio no pudo terminar esta tarea ({task}). Vuelve a intentarlo.",
+    "note": "{task} = {cmd}, the name of the command of the process, data. {error}, the technical error of the process, goes in the detail. agent side: English only under the current rule"
   },
   "server:worker.ts:beed361b": {
     "id": "server.error.worker.stopped",

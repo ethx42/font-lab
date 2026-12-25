@@ -185,15 +185,15 @@ They need a place in the catalog and in the code; the inventory has no key for t
 | `spacing.sidePanel.name` | Spacing options | Opciones de espaciado | Name of the side panel |
 | `engine.check.drawing.notice.item` | {more, plural, =0 {“{glyph}”: {notice}} one {“{glyph}”: {notice} It has # more notice.} other {“{glyph}”: {notice} It has # more notices.}} | {more, plural, =0 {«{glyph}»: {notice}} one {«{glyph}»: {notice} Tiene # aviso más.} other {«{glyph}»: {notice} Tiene # avisos más.}} | One letter in the detail of the drawing checks |
 
-## Inventory: what the extractor misses
+## Inventory: what the extractor missed
 
-For the owner of the extractor, which was not changed. The three have one cause: the rule `no-letters` skips a template made only of placeholders and punctuation, although a person reads the sentence it makes.
+Three texts had no row, because the rule `no-letters` skipped every template made only of placeholders and punctuation. The rule was mended and the three are five rows now, with 26 more of the same kind: `../extraction.md`, “Templates with no letters”, has the rule and the list.
 
-| File and line | Literal | Rule | Final message |
+| File and line | Literal | Rows | Final message |
 |---|---|---|---|
-| `apps/web/src/components/Inspector.tsx:153` | `{glyph}: {key} {sign}{value}` (reads “n: lsb +5”) | `skip:no-letters` | `spacing.history.sidebearingChanged` |
-| `apps/web/src/lib/store.ts:263` | `{label} → {value} ({who})`; only «todos los masters», line 262, has a row | `skip:no-letters` | `history.parameterChanged` |
-| `packages/engine/src/checks.ts:287` | `{name}: {detail}` and `(+{count})` | `skip:no-letters` | `engine.check.drawing.notice.item` |
+| `apps/web/src/components/Inspector.tsx:153` | `{glyph}: {key} {sign}{value}` (reads “n: lsb +5”) | `web:components/Inspector.tsx:2a778f32`, `:a979ef10` | `spacing.history.sidebearingChanged` |
+| `apps/web/src/lib/store.ts:263` | `{label} → {value} ({who})` | `web:lib/store.ts:497137d0` | `history.parameterChanged` |
+| `packages/engine/src/checks.ts:287` | `{name}: {detail}` and `(+{count})` | `engine:checks.ts:cee0b0dd`, `:62db84f5` | `engine.check.drawing.notice.item` |
 
 Not missed: «{family} cursiva» (`apps/web/src/lib/pair.ts:5`) has its row and is `projects.italic.name`; “This can’t be undone” for the background image is not in the code today, so it is a new message.
 
