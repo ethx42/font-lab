@@ -99,11 +99,11 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   }
 
   /** Last-writer-wins update of the latest composition (accept / auto mode). */
-  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) =>
+  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) =>
     store.using(id, () => withLock(`${id}/${name}`, async () => {
       const cur = await find(id, name)
       const c = checkComposition({ ...fn(cur), name })
-      return write(id, next(c, (cur?.rev ?? 0) + 1), meta)
+      return write(id, next(c, (cur?.rev ?? 0) + 1), typeof meta === 'function' ? meta(c) : meta)
     }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
