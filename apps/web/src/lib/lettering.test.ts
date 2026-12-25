@@ -5,7 +5,7 @@ import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
 import * as lettering from './lettering'
 import { SAVE_RETRY, catchUpLettering, forgetFont, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering, useStageRender } from './lettering'
-import { startEvents, syncProjects } from './persistence'
+import { boot, reconnect, startEvents, syncProjects } from './persistence'
 import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
 import { createElement } from 'react'
@@ -583,4 +583,56 @@ test('nor does a cached tile keep the caption of a replaced typeface that is not
   lab.set('marea', { ...newProject('marea', 'Otra'), updatedAt: later })
   await syncProjects()
   expect(skin()).not.toBe(first)
+}))
+
+/** A read of «Marea» fails, and the window then reads the lab again by another road than `syncProjects`. */
+const failedThenReadBy = async (letters: () => Promise<{ project: Project } | null>, again: () => Promise<void>) => {
+  const { getProject, health, proposals } = api, { booted, toasts } = useStore.getState(), had = 'location' in globalThis
+  api.getProject = async () => { throw new ApiError(500, null, '500') }
+  expect(await letters()).toBeNull()
+  // read-only: no event stream, so nothing else reads the list
+  Object.assign(api, { getProject, health: async () => ({ readOnly: true }), proposals: async () => [] })
+  if (!had) Object.assign(globalThis, { location: { hash: '' } })
+  try {
+    await again()
+    expect(useStore.getState().server).toBe('online')
+    expect((await letters())?.project.meta.family).toBe('Marea')
+  } finally {
+    Object.assign(api, { health, proposals })
+    useStore.setState({ booted, toasts, dirty: false, conflict: null })
+    if (!had) delete (globalThis as { location?: unknown }).location
+  }
+}
+
+test('a boot reads the list, and a typeface that could not be read is read again', () => withMarea((_, letters) =>
+  failedThenReadBy(letters, async () => {
+    useStore.setState({ dirty: false })
+    await boot()
+  })))
+
+test('so does a reconnect with work the server never saw', () => withMarea((_, letters) =>
+  failedThenReadBy(letters, async () => {
+    useStore.setState({ server: 'offline', dirty: true })
+    await reconnect()
+  })))
+
+test('a list that arrives while a typeface is on its way does not ask for it again', () => withMarea(async () => {
+  const reads = held()
+  fontsFor(cartel, () => {})
+  await syncProjects()
+  fontsFor(cartel, () => {})
+  expect(reads.length).toBe(1)
+  reads[0].give(marea)
+  await sleep(1)
+  expect(fontsFor(cartel, () => {})?.[0].project.meta.family).toBe('Marea')
+}))
+
+test('a list with no dates drops no copy', () => withMarea(async (lab, letters) => {
+  await letters()
+  const { getProject } = api
+  let reads = 0
+  api.getProject = (id) => (reads++, getProject(id))
+  api.listProjects = async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family }))
+  await syncProjects()
+  expect([(await letters())?.project.meta.family, reads]).toEqual(['Marea', 0])
 }))
