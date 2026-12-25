@@ -42,8 +42,11 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 const text = (t: string, isError = false) => ({ content: [{ type: 'text' as const, text: t }], isError })
 const OFFLINE = `Font Lab server is not reachable at ${BASE}. Start it from the lab repo root with \`bun run dev\` (or \`bun run server\`).`
 
+// a connection of its own for each request: on one used before, Bun's fetch sends the request again by itself when the lab closes it, and a change is made twice
+const ONCE = { keepalive: false } as const
+
 const api = async <T>(path: string, init?: RequestInit): Promise<{ ok: true; body: T } | { ok: false; error: string }> => {
-  const res = await fetch(`${BASE}${path}`, init).catch(() => null)
+  const res = await fetch(`${BASE}${path}`, { ...init, ...ONCE }).catch(() => null)
   if (!res) return { ok: false, error: OFFLINE }
   const body = (await res.json().catch(() => ({ error: `HTTP ${res.status}` }))) as T & { error?: string }
   return res.ok ? { ok: true, body } : { ok: false, error: body.error ?? `HTTP ${res.status}` }
@@ -63,7 +66,7 @@ const call = async (name: string, projectId: string, input: unknown) => {
 
 /** A PNG of the lab as base64, or null when it could not be drawn. */
 const image = async (path: string) => {
-  const res = await fetch(`${BASE}${path}`).catch(() => null)
+  const res = await fetch(`${BASE}${path}`, ONCE).catch(() => null)
   const bytes = res?.ok ? await res.arrayBuffer().catch(() => null) : null
   return bytes && Buffer.from(bytes).toString('base64')
 }
