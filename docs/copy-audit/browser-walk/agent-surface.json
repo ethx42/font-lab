@@ -1446,7 +1446,7 @@
     "state": "initialize"
   },
   {
-    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: look at what it left (list_proposals, list_history, list_projects) before you make it again.",
+    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: make the same call again, with the same arguments, and read how the answer begins.",
     "channel": "mcp:instructions",
     "where": "initialize.instructions",
     "state": "initialize"
