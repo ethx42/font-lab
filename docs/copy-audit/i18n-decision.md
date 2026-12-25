@@ -29,20 +29,20 @@ Evidence, all under `docs/copy-audit/`: `i18n/survey.md` (libraries), `i18n/find
 
 | Requirement | How the choice meets it | What shows it |
 | --- | --- | --- |
-| **Precise.** One thing, one name | The library does not help here: a catalog can hold two names for one thing. The final names come from `names.json` and `glossary.json`, and a check looks for forbidden words in the catalog | Not shown yet: PR 10 (check), PR 38 (findability test on the finished interface) |
-| **Complete.** No visible text outside the catalogs, every message in both languages | A message missing from a language does not compile. Text left in the code is found by the audit's extractor, which CI runs with a count that may only go down | Missing messages: tested in the study (`i18n/findings.md`, "Requirement by requirement"). Hard-coded text: PR 10; zero at PR 26 |
-| **Reliable.** Mistakes fail the type check or CI | Missing key, wrong variable and missing plural form fail `tsc`. One exception: an id held in a variable passes `tsc` and fails only the build (`i18n/review.md`, "What the type check still catches"), so the build runs in CI | Study and review for flat messages. A plural inside a choice was not in either; a trial of nested types for this document passed under TypeScript 7.1. The real one is PR 9 |
-| **Reliable.** No logic reads translated text | Seven places do today. Each is fixed before any translation, with a test that fails first | Four were tried for this document: the tests fail on today's code and pass with the fix. PR 1 to PR 7 |
+| **Precise.** One thing, one name | The library does not help here: a catalog can hold two names for one thing. The final names come from `names.json` and `glossary.json`, and a check looks for forbidden words in the catalog | Not shown yet: PR 11 (check), PR 39 (findability test on the finished interface) |
+| **Complete.** No visible text outside the catalogs, every message in both languages | A message missing from a language does not compile. Text left in the code is found by the audit's extractor, which CI runs with a count that may only go down | Missing messages: tested in the study (`i18n/findings.md`, "Requirement by requirement"). Hard-coded text: PR 11; zero at PR 27 |
+| **Reliable.** Mistakes fail the type check or CI | Missing key, wrong variable and missing plural form fail `tsc`. One exception: an id held in a variable passes `tsc` and fails only the build (`i18n/review.md`, "What the type check still catches"), so the build runs in CI | Study and review for flat messages. A plural inside a choice was not in either; a trial of nested types for this document passed under TypeScript 7.1. The real one is PR 10 |
+| **Reliable.** No logic reads translated text | Eight places do today. Each is fixed before any translation, with a test that fails first | Five were tried for this document: the tests fail on today's code and pass with the fix. PR 1 to PR 8 |
 | **Reliable.** Old projects open and draw the same | Nothing saved is rewritten; ids stay | `scripts/identity.ts`, in every pull request |
-| **Maintainable.** Ids with meaning, notes, checks | Ids and translator notes exist for every text in `decisions/*.json`. Notes become comments beside the message; comments weigh nothing in the build (`i18n/review.md`, section 1) | PR 9, PR 10 |
-| **Extensible.** Plurals, gender, lists, numbers, dates, units | `Intl.PluralRules`, `ListFormat`, `NumberFormat`, `DateTimeFormat` and `RelativeTimeFormat` behind a small formatter. Gender is a choice by a named variable | Plurals, choices and numbers: study. Lists, dates, units, a plural inside a choice and elements inside a sentence: not shown yet, PR 9 |
-| **Extensible.** 40 % longer text, any reading direction | The catalog does not decide this; the layout does. `apps/web/src/styles.css` has 60 lines with physical sides and none with logical ones (`i18n/findings.md`) | Not shown yet: PR 30, with a temporary invented language |
-| **Extensible.** A language is one file and its registration | See "What a new language costs" | PR 30 adds one that way and removes it |
-| **No cost.** Only the active language is downloaded | Each build holds one language | Shown on the test page (`i18n/review.md`, section 2). On the dashboard: PR 11 |
-| **No cost.** Bundle and first load not worse | +0.10 kB in Spanish and +0.09 kB in English on a page with the dashboard's real texts | Bytes and start-up: test page only. On the dashboard: PR 11. See "Zero is not met" |
-| **No cost.** No flash of another language or of ids | The language is chosen by a script in `<head>`, before the application is asked for | None seen in the prototypes, but that script was not built. PR 11 |
-| **No cost.** Dragging and typing not worse | The built code has the same literals as today, so there should be nothing to pay | **Not measured by the study or by its review.** PR 11, then every fifth migration |
-| **English codebase** | Independent of the catalog | PR 41 to PR 43 |
+| **Maintainable.** Ids with meaning, notes, checks | Ids and translator notes exist for every text in `decisions/*.json`. Notes become comments beside the message; comments weigh nothing in the build (`i18n/review.md`, section 1) | PR 10, PR 11 |
+| **Extensible.** Plurals, gender, lists, numbers, dates, units | `Intl.PluralRules`, `ListFormat`, `NumberFormat`, `DateTimeFormat` and `RelativeTimeFormat` behind a small formatter. Gender is a choice by a named variable | Plurals, choices and numbers: study. Lists, dates, units, a plural inside a choice and elements inside a sentence: not shown yet, PR 10 |
+| **Extensible.** 40 % longer text, any reading direction | The catalog does not decide this; the layout does. `apps/web/src/styles.css` has 60 lines with physical sides and none with logical ones (`i18n/findings.md`) | Not shown yet: PR 31, with a temporary invented language |
+| **Extensible.** A language is one file and its registration | See "What a new language costs" | PR 31 adds one that way and removes it |
+| **No cost.** Only the active language is downloaded | Each build holds one language | Shown on the test page (`i18n/review.md`, section 2). On the dashboard: PR 12 |
+| **No cost.** Bundle and first load not worse | +0.10 kB in Spanish and +0.09 kB in English on a page with the dashboard's real texts | Bytes and start-up: test page only. On the dashboard: PR 12. See "Zero is not met" |
+| **No cost.** No flash of another language or of ids | The language is chosen by a script in `<head>`, before the application is asked for | None seen in the prototypes, but that script was not built. PR 12 |
+| **No cost.** Dragging and typing not worse | The built code has the same literals as today, so there should be nothing to pay | **Not measured by the study or by its review.** PR 12, then every fifth migration |
+| **English codebase** | Independent of the catalog | PR 42 to PR 44 |
 
 ## The approaches compared
 
@@ -88,15 +88,15 @@ The rest are in the review's own table.
 
 **The person this protects does not run a production build.** The designer uses `bun run dev`, where nothing is bundled and the plugin gains nothing. Checked for this document: no command in `package.json` or `README.md` serves a production build. Even the read-only demo (`share:prep`) runs the dev server. Only `vite preview` and the performance harness open one. So the gain is zero for today's users and the cost is real: a compiler to maintain, one build per language, and production code that differs from what is seen in dev. A bug in the plugin would show a wrong sentence only in the build. What it saves is 5.5 % of a bundle that is mostly loaded from the same machine.
 
-The honest alternative is the same catalog with no plugin and a written tolerance of 6 % for the dashboard and 10 % with the engine's sentences (`i18n/review.md`, "The strongest case against it"). The decision stands because the ticket asks for no measurable cost and this is the only way found to meet it, and because the plugin comes after the catalog: PR 11 can be dropped without touching a message.
+The honest alternative is the same catalog with no plugin and a written tolerance of 6 % for the dashboard and 10 % with the engine's sentences (`i18n/review.md`, "The strongest case against it"). The decision stands because the ticket asks for no measurable cost and this is the only way found to meet it, and because the plugin comes after the catalog: PR 12 can be dropped without touching a message.
 
 ## The fallback
 
-If PR 11 shows that the per-language build is too costly to keep, or that the browser starts later because a script chooses the build, use numbered ids. It is one build for all languages, +3.6 kB on the dashboard (0.87 %) and at most +7.1 kB with every sentence. The owner has to grant that tolerance, because it is above the limit.
+If PR 12 shows that the per-language build is too costly to keep, or that the browser starts later because a script chooses the build, use numbered ids. It is one build for all languages, +3.6 kB on the dashboard (0.87 %) and at most +7.1 kB with every sentence. The owner has to grant that tolerance, because it is above the limit.
 
 ## Zero is not met: the limit has to be 0.3 kB
 
-The brief for this decision called for a tolerance of zero, met by the per-language build. **The evidence does not support zero.** The measured cost is 0.10 kB, the helpers for plurals and numbers, and `bun scripts/copy-audit/measure.ts --compare` allows 0 bytes, so it would refuse a correct implementation. The review asks for a fixed 0.3 kB, and the plan adopts it in PR 10. The limit is for the mechanism, with the same words on both sides. Better or longer wording also changes bytes; that is the price of the words, and is reported apart.
+The brief for this decision called for a tolerance of zero, met by the per-language build. **The evidence does not support zero.** The measured cost is 0.10 kB, the helpers for plurals and numbers, and `bun scripts/copy-audit/measure.ts --compare` allows 0 bytes, so it would refuse a correct implementation. The review asks for a fixed 0.3 kB, and the plan adopts it in PR 11. The limit is for the mechanism, with the same words on both sides. Better or longer wording also changes bytes; that is the price of the words, and is reported apart.
 
 A second cost is time. The first `Intl.NumberFormat` of a page takes about 5 ms, or 20 on a slow CPU, in every design (`i18n/review.md`, "Start-up"). Hence a rule: a whole number under 1,000 is written without `Intl`, and nothing formats a larger one before the first letters are on screen.
 
@@ -139,13 +139,13 @@ bun scripts/copy-audit/measure.ts --compare docs/copy-audit/baseline/baseline.js
 
 A new package, `packages/copy`, imports the types of the engine and of lettering. The dashboard, the API server and the MCP server import it. The engine never does. Area files keep each message near its neighbours: `trash`, `glyphEditor`, `engine` and so on.
 
-The final wordings in `decisions/*.json` are written in ICU MessageFormat, the usual notation for plurals and choices (`{count, plural, one {…} other {…}}`). The study's prototype cannot hold all of them. They need five things it lacks: a plural inside a choice, lists, dates and units, signed numbers and percentages, and elements inside a sentence. A script turns the ICU text into typed data; nobody retypes a sentence.
+The final wordings in `decisions/*.json` are written in ICU MessageFormat, the usual notation for plurals and choices (`{count, plural, one {…} other {…}}`). The study's prototype cannot hold all of them. They need five things it lacks: a plural inside a choice, lists (some with each item in quotation marks), dates and units, signed numbers and percentages, and elements inside a sentence. `decisions/README.md` defines the formats. A script turns the ICU text into typed data; nobody retypes a sentence.
 
 A trial for this document typed a message as a string, a plural or a choice whose cases are messages in turn. Under TypeScript 7.1 it accepted correct catalogs and refused a missing message, a variable renamed inside a nested case, an unknown case and a plural form missing from a nested plural. It was a trial of types only.
 
 **Spanish `many`.** Spanish has a third plural form, used for exact millions. The review recommends requiring it. The plan makes it optional, with `other` as its stand-in, because no count in the lab reaches a million, and every form is downloaded: 88 of them weighed 0.6 kB (`i18n/review.md`, section 1), twice the limit. A language's file declares which forms are required, so Polish would have to supply `few` and `many`.
 
-**«y» and «e».** `Intl.ListFormat` in Spanish writes «rn e hi», which the engine's own function gets wrong today. It does so only when the item starts with the letter: with «hi» in quotes it writes «y». Items of a list are therefore passed without quotation marks. Checked under Bun 1.3.10.
+**«y» and «e».** `Intl.ListFormat` in Spanish writes «rn e hi», which the engine's own function gets wrong today. It looks at the first character of the item, so if the item already carries its quotation marks it writes «y», which is wrong. The formatter therefore gives `Intl` the bare items and puts the marks on the parts it returns (`formatToParts`): «rn» e «hi». Checked under Bun 1.3.10.
 
 ## What a new language costs
 
