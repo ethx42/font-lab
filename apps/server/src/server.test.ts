@@ -360,4 +360,25 @@ describe('python worker', () => {
       await rm(join(build, 'static', 'held.ttf'))
     }
   })
+
+  test('a release file that goes between being found and being read is a 404', async () => {
+    const was = Bun.file
+    // says it is there when it is not: the read that follows fails as it does for a file that has just gone
+    Bun.file = ((path: string) => Object.assign(was(path), String(path).endsWith('gone.ttf') && { exists: async () => true })) as never
+    try {
+      expect((await req('/files/demo/build/static/gone.ttf')).status).toBe(404)
+    } finally {
+      Bun.file = was
+    }
+  })
+
+  test('a file that is there but outside build/ is a 404, in a folder whose name starts the same too', async () => {
+    const beside = join(root, 'demo', 'build-old')
+    await Bun.write(join(beside, 'note.txt'), 'x')
+    try {
+      expect([await Bun.file(join(root, 'demo', 'project.json')).exists(), (await req('/files/demo/build/..%2Fproject.json')).status, (await req('/files/demo/build/..%2Fbuild-old%2Fnote.txt')).status]).toEqual([true, 404, 404])
+    } finally {
+      await rm(beside, { recursive: true })
+    }
+  })
 })
