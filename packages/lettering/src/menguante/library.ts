@@ -60,7 +60,7 @@ const WEIGHTS: [name: string, wght: number][] = [['Thin', 100], ['ExtraLight', 2
 /** Regular is the weight of the reference. */
 export const newMenguante = (id: string, family: string): Project => {
   const base = newProject(id, family), [, regular] = base.masters
-  const master = (mid: string, name: string, wght: number, weight: number) => ({ id: mid, name, location: { wght }, params: { ...regular.params, xHeight: 400, capHeight: 800, ascender: 1000, descender: -440, weight, contrast: 0 } })
+  const master = (mid: string, name: string, wght: number, weight: number) => ({ id: mid, name, location: { wght }, params: { ...regular.params, xHeight: 400, capHeight: 800, ascender: 860, descender: -400, weight, contrast: 0 } })
   return {
     ...base,
     library: 'menguante',
