@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound } from '../errors'
 import { readJson, writeJson } from '../disk'
-import { readHistory, readSave, saveWithHistory } from '../history'
+import { appliedIn, readHistory, readSave, saveWithHistory } from '../history'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
 import { encargosOf } from './encargos'
@@ -74,7 +74,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   }
 
   const write = async (id: string, c: Composition, meta: SaveMeta) => {
-    const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt! }
+    const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt!, ...(meta.proposal && { proposal: meta.proposal }) }
     await mkdir(histDir(id, c.name), { recursive: true })
     await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
     // the piece is saved either way: a note that fails is only a missing line in the list
@@ -103,6 +103,9 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       const c = checkComposition({ ...fn(cur), name })
       return write(id, next(c, (cur?.rev ?? 0) + 1), meta)
     }))
+
+  /** The same, by a save that says which proposal it applies. */
+  const updateFor = (proposal: string) => (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) => update(id, name, fn, { ...meta, proposal })
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
     const { rev = 0 } = await get(id, name)
@@ -149,14 +152,18 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   const resolve = async (pid: string, status: 'accepted' | 'rejected') =>
     (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
+      // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
+      const done = (await find(prop.projectId, prop.name)) ? appliedIn(await history(prop.projectId, prop.name), pid) : undefined
+      const update = done === undefined ? updateFor(pid) : () => get(prop.projectId, prop.name)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
       const saved = status === 'accepted' ? await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title }) : undefined
       const resolved = await mutate(prop.projectId, (all) => {
         const x = all.find((y) => y.id === pid)!
-        Object.assign(x, { status, resolvedAt: new Date().toISOString(), appliedRev: saved?.rev })
+        Object.assign(x, { status: done === undefined ? status : 'accepted', resolvedAt: new Date().toISOString(), appliedRev: done ?? saved?.rev })
         return { ...x }
       })
-      bus?.emit(`lettering:proposal-${status}`, resolved)
+      bus?.emit(`lettering:proposal-${resolved.status}`, resolved)
+      if (resolved.status !== status) throw new HttpError(409, `proposal already ${resolved.status}`)
       return { proposal: resolved, composition: saved }
     }))
 

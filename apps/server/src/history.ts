@@ -2,7 +2,14 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { absent, disk, readJson, writeJson, writeWhole } from './disk'
 
-export type HistoryEntry = { rev: number; author: string; message: string; at: string }
+export type HistoryEntry = {
+  rev: number
+  author: string
+  message: string
+  at: string
+  /** The proposal this save applied: written with the save, so that whoever finds the proposal still open knows it was. */
+  proposal?: string
+}
 type Alone = <T>(fn: () => Promise<T>) => Promise<T>
 
 const isEntry = (e: any): e is HistoryEntry => Number.isInteger(e?.rev) && [e.author, e.message, e.at].every((x) => typeof x === 'string')
@@ -56,7 +63,7 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
     const now = await look(folder, upTo), before = now.all.size
     for (const rev of now.missing) {
       const path = join(folder, `${rev}.json`), e: unknown = await readJson(path).catch(() => null)
-      if (isEntry(e) && e.rev === rev) now.all.set(rev, { rev, author: e.author, message: e.message, at: e.at })
+      if (isEntry(e) && e.rev === rev) now.all.set(rev, { rev, author: e.author, message: e.message, at: e.at, ...(e.proposal && { proposal: e.proposal }) })
       else if (!said.has(path)) said.add(path), console.warn(`[font-lab] history: ${path} cannot be read, and neither can its line: that revision is not in the list`)
     }
     if (!readOnly && now.open && (now.torn || now.all.size > before)) {
@@ -66,6 +73,10 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
     return made(now)
   })
 }
+
+const own = (id?: string) => id?.split('~')[1]
+/** The revision that applied a proposal, if one did. Its project may have another id by now: what follows the ~ is the proposal's own. */
+export const appliedIn = (saves: HistoryEntry[], proposal: string) => saves.find((e) => e.proposal && own(e.proposal) === own(proposal))?.rev
 
 /** One save, or undefined when there is none. A damaged file is not looked into here: whoever asked for it gets the error, or what the file says. */
 export const readSave = async (folder: string, rev: number) => (Number.isInteger(rev) ? readJson(join(folder, `${rev}.json`)) : undefined)
