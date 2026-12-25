@@ -517,6 +517,31 @@ test('a double click whose second half lands on the next proposal accepts only t
   useLettering.setState({ dirty: false, past: [], future: [] })
 })
 
+test('a second Accept does nothing while the first is still opening its piece', async () => {
+  const s = () => useLettering.getState(), other = { ...piece, name: 'otra', text: 'nueve', rev: 9 }
+  const { calls, proposed } = proposing(async () => ({}))
+  const a = { id: 'espina~A', name: 'otra', title: 'A', baseRev: 9, composition: other }, b = { id: 'espina~B', name: piece.name, title: 'B', baseRev: 3, composition: proposed }
+  let open: { id: string; composition: Composition }[] = [a, b], answer = () => {}
+  api.lettering.accept = (async (pid: string, rev?: number) => {
+    calls.push(`accept ${pid} over ${rev}`)
+    const done = open.find((p) => p.id === pid)!
+    open = open.filter((p) => p !== done)
+    return { composition: { ...done.composition, rev: (rev ?? 0) + 1 } }
+  }) as never
+  api.lettering.proposals = (async () => open) as never
+  api.lettering.get = (() => new Promise((ok) => { answer = () => ok(other) })) as never
+  api.lettering.list = (async () => [{ name: piece.name, rev: 3 }, { name: 'otra', rev: 9 }]) as never
+  useLettering.setState({ list: [{ name: piece.name, rev: 3 }, { name: 'otra', rev: 9 }] as never, proposals: open as never })
+  const first = acceptLetteringProposal('espina~A')
+  await sleep(5)
+  await acceptLetteringProposal('espina~B')
+  answer()
+  await first
+  expect(calls).toEqual(['accept espina~A over 9'])
+  expect([s().proposals.map((p) => p.id), s().comp?.name, s().past.map((e) => e.label)]).toEqual([['espina~B'], 'otra', ['Aceptar: A']])
+  useLettering.setState({ dirty: false, past: [], future: [] })
+})
+
 test('Accept while an accept is unanswered says nothing of a save that was not tried', async () => {
   const s = () => useLettering.getState()
   let answer = () => {}
