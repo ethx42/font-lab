@@ -131,3 +131,10 @@ test('who may read an answer is said to each that asks, not given again from the
   expect((await ask({ Origin: 'http://localhost:5317' })).headers.get('access-control-allow-origin')).toBe('http://localhost:5317')
   expect((await ask({})).headers.get('access-control-allow-origin')).toBeNull()
 })
+test('the room of a forgotten key\'s answer is given back: it does not push out those still known', async () => {
+  const { run, once } = (await import('./calls')).createCalls({ room: 1000, most: 2 })
+  const answer = (size: number) => async () => ({ status: 200, headers: [] as [string, string][], bytes: new Uint8Array(size) })
+  // the third key forgets the first and its 600 bytes; with them given back, the fourth answer fits beside the third
+  for (const [k, size] of [['r1', 600], ['r2', 100], ['r3', 100], ['r4', 350]] as const) await once(k, 'print', undefined, answer(size))
+  expect((await once('r3', 'print', run, answer(0))).bytes.length).toBe(100)
+})

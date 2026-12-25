@@ -42,7 +42,7 @@ test('an answer lost on the way is asked for again: one proposal, and the answer
 test('when every answer is lost, the same call made again is still not done twice, as the agent was told', async () => {
   const before = await proposals()
   gate.fault = 'cut'
-  expect((await mcp.call('set_brief', brief('lost'))).text).toMatch(/may have been done all the same\. Look with list_proposals before anything else: if it is there, do not repeat it\. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice\.$/)
+  expect((await mcp.call('set_brief', brief('lost'))).text).toMatch(/may have been done all the same\. Look with list_proposals before anything else: if it is there, do not repeat it\. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice, also while the first is still at work\.$/)
   // one that builds may be done anew, so that is not said of it
   expect((await mcp.call('export_lettering', { name: 'none' })).text).toMatch(/Its files may be half made: call it again to have them whole\.$/)
   gate.fault = 'none'
@@ -155,7 +155,7 @@ test('a lab that started again cannot know: nothing is done, and the agent is to
   lab = await startLab({ root: lab.root, port: lab.port })
   const r = await asked
   expect(r.isError).toBe(true)
-  expect(r.text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\.$/)
+  expect(r.text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. If it is not, it may still be at work: look again after a while before you call it\.$/)
   expect(await proposals()).toBe(before + 1)
 }, 30_000)
 
@@ -171,11 +171,13 @@ test('a lab that is not there any more is said to be off', async () => {
 }, 60_000)
 
 test('nothing an agent is told beforehand, or after, has it repeat a change before it has looked', async () => {
-  expect(mcp.instructions).toContain('it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects); only if it is not there, make the same call again with the same arguments.\n')
+  expect(mcp.instructions).toContain('it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects). If it is not there, it may still be at work: look again after a while, and only if it is still not there make the same call again, with the same arguments.\n')
   gate.fault = 'cut'
   const { text } = await mcp.call('set_brief', brief('looked'))
   expect(text.indexOf('Look with')).toBeGreaterThan(-1)
   expect(text.indexOf('Look with')).toBeLessThan(text.indexOf('call it again'))
+  // a look that finds nothing is not yet proof; a call the lab knows by its key may be made at once
+  expect(text).toContain('does not do it twice, also while the first is still at work.')
 }, 30_000)
 
 // the two ways a key does not reach: what is told beforehand is what keeps the work from being done twice

@@ -89,3 +89,26 @@ test('nothing is told of a call once it has its answer', async () => {
   s.stop(true)
   expect([told > 0, beats]).toEqual([true, told])
 })
+
+/** A lab whose answer to a change is lost once, and whose health is asked before it is sent again. `health`: what each question after the first answer lost gets. */
+const resent = async (health: (asked: number) => Response | Promise<Response>) => {
+  let sent = 0, asked = 0
+  const headers = { 'X-Lab-Run': 'one' }
+  const s = Bun.serve({
+    port: 0, hostname: '127.0.0.1', idleTimeout: 0,
+    fetch: (req) => {
+      if (req.url.endsWith('/health')) return sent ? health(++asked) : Response.json({}, { headers })
+      return ++sent === 1 ? new Response('Bad gateway', { status: 502 }) : Response.json({}, { headers })
+    },
+  })
+  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { check: 200, pauses: [10, 20] })('/work', { method: 'POST', body: '{}' }, {}, true)
+  s.stop(true)
+  return { state: r.state, ...(r.state === 'lost' && { known: r.known }), sent, asked }
+}
+const well = () => Response.json({}, { headers: { 'X-Lab-Run': 'one' } }), unwell = () => new Response('Unavailable', { status: 503 })
+test('a change is not sent again while the lab does not say which start it is', async () => {
+  expect(await resent(unwell)).toEqual({ state: 'lost', known: true, sent: 1, asked: 2 })
+})
+test('a lab that did not say for a moment, or did not answer in time, is asked again and then sent the change', async () => {
+  for (const once of [unwell, () => new Promise<Response>(() => {})]) expect(await resent((asked) => (asked === 1 ? once() : well()))).toEqual({ state: 'answered', sent: 2, asked: 2 })
+}, 30_000)
