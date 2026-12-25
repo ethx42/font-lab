@@ -377,10 +377,10 @@ test('a typeface that could not be read once is read again', () => withMarea(asy
 /** A liquid piece whose caption is set in «Marea». */
 const captioned = parseComposition({ ...newComposition('pie', 'nano', { source: { kind: 'liquid' } }), liquid: { caption: { text: 'hola', font: 'marea' } } })
 /** Twenty changes of the piece: what the stage and the bar over it ask for at each one. */
-const strokes = async () => {
+const strokes = async (answer: 'object' | 'string' = 'object') => {
   for (let seed = 0; seed < 20; seed++) {
     const comp = { ...captioned, seed }
-    expect(typeof letteringKind(comp)).not.toBe('string')
+    expect(typeof letteringKind(comp)).toBe(answer)
     fontsFor(comp)
     await sleep(1)
   }
@@ -416,7 +416,9 @@ test('a caption set in a typeface that is not in the list is never asked for, wh
   const { getProject } = api
   let reads = 0
   api.getProject = (id) => (reads++, getProject(id))
-  await strokes()
+  // the Criadero answers with why it cannot; the question it asked for the typeface before is put as it put it
+  await strokes('string')
+  expect(await lettering.projectFor('marea')).toBeNull()
   expect(reads).toBe(0)
 }))
 
@@ -648,6 +650,27 @@ const atOnce = () => {
   return () => void (globalThis.Worker = real)
 }
 
+test('when the typeface is back, the piece stops missing it and the picture comes by itself', () => withMarea(async (lab) => {
+  const stop = atOnce(), comp: Composition = { ...liquidFinish('vuelve'), seed: 41 }
+  const says = 'Esta pieza toma sus letras de “marea”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.'
+  lab.delete('marea')
+  await syncProjects()
+  const stage = mount(() => useStageRender(comp, null)[0])
+  try {
+    await sleep(20)
+    // the Criadero, its button and its keys answer with the same sentence
+    expect([stage.got.last, letteringKind(comp)]).toEqual([null, says])
+    lab.set('marea', marea)
+    await syncProjects()
+    await until(() => !!stage.got.last)
+    expect(stage.got.last).not.toBeNull()
+    expect(letteringKind(comp)).not.toBe(says)
+  } finally {
+    await stage.unmount()
+    stop()
+  }
+}))
+
 test('the stage keeps no drawing of a typeface that left the list: nothing, as for one never there', () => withMarea(async (lab) => {
   const stop = atOnce(), liquid = newComposition('pie', 'nano', { source: { kind: 'liquid' }, liquid: { caption: { font: 'marea' } } })
   try {
@@ -700,11 +723,11 @@ test('no full render is asked of a typeface that left the list, and the one made
     lab.delete('marea')
     await syncProjects()
     await until(() => !full.got.last.showHeavy)
-    expect([full.got.last.showHeavy, full.got.last.heavyState]).toEqual([false, 'error'])
+    expect([full.got.last.showHeavy, full.got.last.heavyState]).toEqual([false, 'idle'])
     comp = { ...comp, seed: comp.seed + 1 }
     await syncProjects()
     await sleep(DEBOUNCE)
-    expect([full.got.last.showHeavy, full.got.last.heavyState, calls.n]).toEqual([false, 'error', 1])
+    expect([full.got.last.showHeavy, full.got.last.heavyState, calls.n]).toEqual([false, 'idle', 1])
     lab.set('marea', marea)
     await syncProjects()
     await until(() => !!full.got.last?.showHeavy)
