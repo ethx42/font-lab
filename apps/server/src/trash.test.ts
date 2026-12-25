@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Project } from '@lab/engine'
@@ -47,6 +47,30 @@ test('delete moves everything to the bin, and restore brings it back the same', 
   expect([back.status, back.body, await files('una'), (await call('GET', '/api/trash')).body]).toEqual([200, p, before, []])
   expect(events.filter((e) => /project:(deleted|restored)/.test(e.event))).toEqual([{ event: 'project:deleted', data: gone.body }, { event: 'project:restored', data: { entry: gone.body.entry, id: 'una', family: 'Una', rev: 0 } }])
   expect((await call('POST', `/api/trash/${gone.body.entry}/restore`, {})).status).toBe(404)
+})
+
+test('the id of a deleted typeface is nobody else\'s while it waits in the bin: the same name, an explicit id, an italic', async () => {
+  const born = await lab.store.create('Marea'), sign = await lab.store.create('Letrero', 'letrero')
+  await piece(sign.id, 'cartel', born.id)
+  const italic = await lab.store.createItalic(born.id)
+  const gone = (await call('DELETE', `/api/projects/${born.id}`)).body, bent = (await call('DELETE', `/api/projects/${italic.id}`)).body
+  const same = (await call('POST', '/api/projects', { family: 'Marea' })).body, asked = (await call('POST', '/api/projects', { family: 'Otra', id: 'marea' })).body, again = await lab.store.createItalic(same.id)
+  expect([same.id, asked.id, again.id]).toEqual(['marea-2', 'marea-3', 'marea-2-italica'])
+  expect((await lab.store.create('Marea', 'marea-italica')).id).toBe('marea-italica-2')
+  // the piece still waits for the first one, and the question before erasing says so
+  expect((await call('GET', `/api/trash/${gone.entry}/uses`)).body.usedBy.map((u: { name: string }) => u.name)).toEqual(['cartel'])
+  expect((await call('GET', '/api/projects/marea-2/uses')).body.usedBy).toEqual([])
+  for (const [entry, id] of [[gone.entry, 'marea'], [bent.entry, 'marea-italica']]) expect((await call('POST', `/api/trash/${entry}/restore`, {})).body.id).toBe(id)
+  expect((await call('GET', '/api/projects/marea/uses')).body.usedBy.map((u: { name: string }) => u.name)).toEqual(['cartel'])
+})
+
+test('two entries of one id, from before ids were held: the first restored takes it, the other a free one no entry holds', async () => {
+  const { entry } = (await call('DELETE', `/api/projects/${(await lab.store.create('Gemela', 'gemela')).id}`)).body as { entry: string }, older = entry.replace('--2', '--1')
+  await cp(at('_papelera', entry), at('_papelera', older), { recursive: true })
+  const third = (await call('DELETE', `/api/projects/${(await lab.store.create('Tercera', 'gemela-2')).id}`)).body
+  const ids = [] as string[]
+  for (const e of [older, entry, third.entry]) ids.push((await call('POST', `/api/trash/${e}/restore`, {})).body.id)
+  expect(ids).toEqual(['gemela', 'gemela-3', 'gemela-2'])
 })
 
 test('with its id taken it comes back under a free one, and everything inside knows', async () => {

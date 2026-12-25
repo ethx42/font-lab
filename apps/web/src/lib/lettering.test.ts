@@ -1,9 +1,10 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
-import type { Project } from '@lab/engine'
+import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, TimeoutError } from './api'
-import { SAVE_RETRY, catchUpLettering, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { SAVE_RETRY, catchUpLettering, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, saveLettering, useLettering } from './lettering'
+import { syncProjects } from './persistence'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -311,3 +312,58 @@ test('a gesture on a piece cut short by a change of mode is kept', () => {
   expect([s.gestureStart, s.dirty, s.past.length]).toEqual([null, true, 1])
   useLettering.setState({ comp: null, dirty: false, past: [] })
 })
+
+const born = '2026-01-01T00:00:00.000Z', cartel = newComposition('cartel', 'nano', { source: { kind: 'font', project: 'marea' } }), marea = { ...newProject('marea', 'Marea'), updatedAt: born }
+/** A lab with «Espina» open and «Marea», whose letters the piece uses. */
+const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise<{ key: string; project: Project } | null>) => Promise<void>) => {
+  const { getProject, listProjects } = api, { project, projects } = useStore.getState(), lab = new Map<string, Project>([['espina', newProject('espina', 'Espina')], ['marea', marea]])
+  Object.assign(api, {
+    listProjects: async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family })),
+    getProject: async (id: string) => { if (!lab.has(id)) throw new ApiError(404, null, '404'); return lab.get(id)! },
+  })
+  try {
+    useStore.setState({ project: lab.get('espina')! })
+    // nothing left of an earlier test
+    lab.delete('marea')
+    await syncProjects()
+    lab.set('marea', marea)
+    await syncProjects()
+    await run(lab, async () => { fontsFor(cartel, () => {}); await sleep(1); return fontsFor(cartel, () => {})?.[0] ?? null })
+  } finally {
+    Object.assign(api, { getProject, listProjects })
+    useStore.setState({ project, projects })
+  }
+}
+
+test('a piece loses the letters of a typeface in the trash, and has them again when it comes back', () => withMarea(async (lab, letters) => {
+  const first = await letters(), { getProject } = api
+  expect(first?.project.meta.family).toBe('Marea')
+  lab.delete('marea')
+  await syncProjects()
+  let reads = 0
+  api.getProject = (id) => (reads++, getProject(id))
+  for (let i = 0; i < 3; i++) expect(await letters()).toBeNull()
+  // it is not in the list: the lab is not asked for it at every stroke
+  expect(reads).toBe(0)
+  lab.set('marea', marea)
+  await syncProjects()
+  expect(await letters()).toEqual(first)
+}))
+
+test('nor does it draw with an erased typeface when another takes its id, at the same revision', () => withMarea(async (lab, letters) => {
+  const first = await letters()
+  lab.delete('marea')
+  await syncProjects()
+  lab.set('marea', { ...newProject('marea', 'Otra'), updatedAt: '2026-02-02T00:00:00.000Z' })
+  await syncProjects()
+  const other = await letters()
+  expect([other?.project.meta.family, other?.key === first?.key]).toEqual(['Otra', false])
+}))
+
+test('a typeface that could not be read once is read again', () => withMarea(async (_, letters) => {
+  const { getProject } = api
+  api.getProject = async () => { throw new ApiError(500, null, '500') }
+  expect(await letters()).toBeNull()
+  api.getProject = getProject
+  expect((await letters())?.project.meta.family).toBe('Marea')
+}))
