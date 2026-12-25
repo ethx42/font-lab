@@ -3,7 +3,7 @@ import { hash, mergeComposition, speciesOf, type Composition } from '@lab/letter
 import { api } from './api'
 import type { Drawn, Kind } from './criadero'
 import type { TileJob } from './criadero.worker'
-import { projectFor, saveLettering, useLettering } from './lettering'
+import { lacking, lackSays, projectFor, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 /** An autosave may be on its way (the server is slow while it renders a finish). */
@@ -113,6 +113,9 @@ const fontKey = (p: Project) => `${p.id}@${p.rev}@${p.updatedAt}@${hash(JSON.str
 /** The kind that breeds this piece, or why it cannot be bred. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const letteringKind = (comp: Composition): Kind<any> | string => {
+  // nothing is bred of letters that cannot be drawn
+  const lack = lacking(comp)
+  if (lack) return lackSays(lack)
   const species = speciesOf(comp), b = species.breeding(comp)
   if (typeof b === 'string') return b
   const needs = species.needs(comp), { project: live, projects } = useStore.getState()

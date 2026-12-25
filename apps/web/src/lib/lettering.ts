@@ -373,8 +373,24 @@ const unlisted = (id: string) => {
   const { projects } = useStore.getState()
   return !!projects.length && !projects.some((x) => x.id === id)
 }
-/** Whether a typeface the piece takes letters from, other than the open one, is not in the lab: nothing is drawn or asked for then. */
-const lacksFont = (comp: Composition) => speciesOf(comp).needs(comp).some(({ project }) => project !== useStore.getState().project.id && unlisted(project))
+/** A typeface a piece takes letters from that is not in the lab: its source, or only that of its caption. */
+export type Lack = { id: string; caption: boolean }
+/** The typeface the piece lacks, if any: never the open one, and none while the list is unread. Nothing is drawn or asked for then. */
+export const lacking = (comp: Composition): Lack | null => {
+  const need = speciesOf(comp).needs(comp).find(({ project }) => project !== useStore.getState().project.id && unlisted(project))
+  return need ? { id: need.project, caption: comp.source.kind !== 'font' } : null
+}
+/** `lacking` for a component: it is drawn again when the list or the open typeface changes. */
+export const useLacking = (comp: Composition) => {
+  useStore((s) => s.projects)
+  useStore((s) => s.project.id)
+  return lacking(comp)
+}
+/** What the stage, and every control it disables, says of a typeface the lab does not have. */
+export const lackSays = ({ id, caption }: Lack) =>
+  caption
+    ? `El pie de esta pieza usa “${id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.`
+    : `Esta pieza toma sus letras de “${id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.`
 /** The one way to a typeface that is not open. One that is not in the list is never asked for. */
 const remoteOf = (id: string) => {
   if (unlisted(id)) return null
@@ -513,7 +529,7 @@ export const useStageRender = (comp: Composition, live: unknown): [StageRender |
   const last = useRef<StageRender | null>(null)
   // the last drawing stands in for one on its way, never for one of a typeface that is gone
   if (hit) last.current = hit
-  else if (lacksFont(comp)) last.current = null
+  else if (lacking(comp)) last.current = null
   useEffect(() => {
     if (!fonts || !key || stageCache.has(key)) return
     stageNext = { comp, fonts, key, done: drawn }
@@ -533,8 +549,7 @@ let lastHeavy: { key: string; blob: Blob } | null = null
  * Heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser. */
 export const useFullRender = (comp: Composition, key: string, pxWidth: number) => {
   const projectId = useStore((s) => s.project.id), server = useStore((s) => s.server), events = useStore((s) => s.events)
-  useStore((s) => s.projects)
-  const gone = lacksFont(comp)
+  const gone = !!useLacking(comp)
   const [again, askAgain] = useReducer((x: number) => x + 1, 0)
   const twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
   const [heavy, setHeavy] = useState(() => lastHeavy)
@@ -571,8 +586,8 @@ export const useFullRender = (comp: Composition, key: string, pxWidth: number) =
     return () => (clearTimeout(t), ctrl.abort())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, server, projectId, widthStep, gone, again])
-  // of a typeface the lab does not have, without asking it: what it would answer
-  return { heavy, heavyState: gone && twoPass ? ('error' as const) : heavyState, showHeavy: !gone && !!heavy && heavy.key === key && twoPass }
+  // a typeface the lab does not have is not asked of it, and is no error of the render: the stage says it
+  return { heavy, heavyState: gone ? ('idle' as const) : heavyState, showHeavy: !gone && !!heavy && heavy.key === key && twoPass }
 }
 
 /** What a render left out: every character that is not a space and got no letter, once each. */

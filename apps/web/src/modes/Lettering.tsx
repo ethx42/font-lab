@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, useFullRender, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -79,7 +79,10 @@ const Empty = () => {
 }
 
 const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; heavy: HeavyState }) => {
-  const kind = useMemo(() => letteringKind(comp), [comp])
+  // while a typeface of the piece is not in the lab, what needs its letters is off and says why
+  const lack = useLacking(comp), why = lack ? lackSays(lack) : undefined
+  const kind = useMemo(() => letteringKind(comp), [comp, lack?.id])
+  const from = comp.source.kind === 'font' ? comp.source.project : null
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const list = useLettering((s) => s.list)
@@ -135,14 +138,16 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
       <select
         className="field"
         disabled={preview}
-        value={comp.source.kind === 'font' ? comp.source.project : speciesValue(comp.source.kind)}
+        value={from ?? speciesValue(comp.source.kind)}
         onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
         aria-label="Fuente de letras"
       >
         {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
         {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
+        {/* without an option of its own the select would show the first one, which the piece does not have */}
+        {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
       </select>
-      {comp.source.kind === 'font' && !preview && <button className="btn" title="Abrir en Tipografía la fuente de estas letras" onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
+      {comp.source.kind === 'font' && !preview && <button className="btn" disabled={!!lack} title={why ?? 'Abrir en Tipografía la fuente de estas letras'} onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
       <div className="seg" role="group" aria-label="Acabado">
         {finishes.map(([id, f]) => (
           <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
@@ -165,7 +170,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         <Ic.Brood /> Criadero
       </button>
       {comp.source.kind !== 'font' && (
-        <button className="btn" disabled={preview || typeof typeface === 'string'} onClick={() => setChecking(true)} title={typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta'}>
+        <button className="btn" disabled={preview || !!lack || typeof typeface === 'string'} onClick={() => setChecking(true)} title={why ?? (typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta')}>
           Convertir en tipografía…
         </button>
       )}
@@ -178,7 +183,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         </span>
       )}
       {(['svg', 'png', 'pdf'] as const).map((f) => (
-        <button key={f} className="btn sm" disabled={!!exporting} onClick={() => void exportAs(f)} title={f === 'pdf' ? isMaterial(comp.finish) ? 'Exportar PDF con la imagen a 4000 px (Mono y Grabado salen en vectores)' : 'Exportar PDF vectorial' : `Exportar ${f.toUpperCase()} con el acabado completo`}>
+        <button key={f} className="btn sm" disabled={!!exporting || !!lack} onClick={() => void exportAs(f)} title={why ?? (f === 'pdf' ? isMaterial(comp.finish) ? 'Exportar PDF con la imagen a 4000 px (Mono y Grabado salen en vectores)' : 'Exportar PDF vectorial' : `Exportar ${f.toUpperCase()} con el acabado completo`)}>
           {exporting === f ? <span className="skel" style={{ width: 22, height: 8, display: 'inline-block' }} /> : <><Ic.Download /> {f.toUpperCase()}</>}
         </button>
       ))}
@@ -195,6 +200,7 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const [local, fonts] = useStageRender(comp, live)
+  const lack = useLacking(comp)
   useEffect(() => useLettering.setState({ stage: local && 'letters' in local ? local : null }), [local])
   const fastUrl = useBlobUrl(local && 'svg' in local ? (local.pixels ?? local.svg) : null)
 
@@ -251,33 +257,37 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   const W = comp.canvas.width, H = comp.canvas.height
   return (
     <div className="lt-stage" ref={wrapRef} onPointerDown={() => useLettering.setState({ selected: null })}>
-      <div className="lt-canvas" style={{ width: W * fit, height: H * fit, background: comp.finish.background }}>
-        {fastUrl && <img src={fastUrl} alt={comp.text} draggable={false} />}
-        {heavyUrl && <img src={heavyUrl} alt="" aria-hidden="true" draggable={false} data-on={showHeavy} className="lt-heavy" />}
-        {!local && <div className="skel" style={{ position: 'absolute', inset: '30% 20%', opacity: 0.25 }} />}
-        {local && 'error' in local && <div className="lt-error">{local.error}</div>}
-        {scene && (
-          <svg ref={hitRef} className="lt-hit" viewBox={`0 0 ${W} ${H}`} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-            {scene.letters.map((l) => (
-              <polygon
-                key={l.index}
-                points={l.quad.map((p) => `${p.x},${p.y}`).join(' ')}
-                data-sel={selected === l.index}
-                onPointerDown={(e) => onDown(e, l.index)}
-              >
-                <title>{`${l.char} · letra ${l.index + 1} (arrastra para mover, R para otra semilla)`}</title>
-              </polygon>
-            ))}
-            {missingMarks(scene, W).map((m) => (
-              <g key={`m${m.index}`} className="lt-mark">
-                <title>{`${m.char}: encargada, aún sin dibujo. No se exporta.`}</title>
-                <rect x={m.x} y={m.y} width={m.size} height={m.size} rx={m.size * 0.12} />
-                <text x={m.x + m.size / 2} y={m.y + m.size * 0.7} fontSize={m.size * 0.62} textAnchor="middle">{m.char}</text>
-              </g>
-            ))}
-          </svg>
-        )}
-      </div>
+      {lack ? (
+        <div className="stage-pad lt-empty" role="status"><p>{lackSays(lack)}</p></div>
+      ) : (
+        <div className="lt-canvas" style={{ width: W * fit, height: H * fit, background: comp.finish.background }}>
+          {fastUrl && <img src={fastUrl} alt={comp.text} draggable={false} />}
+          {heavyUrl && <img src={heavyUrl} alt="" aria-hidden="true" draggable={false} data-on={showHeavy} className="lt-heavy" />}
+          {!local && <div className="skel" style={{ position: 'absolute', inset: '30% 20%', opacity: 0.25 }} />}
+          {local && 'error' in local && <div className="lt-error">{local.error}</div>}
+          {scene && (
+            <svg ref={hitRef} className="lt-hit" viewBox={`0 0 ${W} ${H}`} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+              {scene.letters.map((l) => (
+                <polygon
+                  key={l.index}
+                  points={l.quad.map((p) => `${p.x},${p.y}`).join(' ')}
+                  data-sel={selected === l.index}
+                  onPointerDown={(e) => onDown(e, l.index)}
+                >
+                  <title>{`${l.char} · letra ${l.index + 1} (arrastra para mover, R para otra semilla)`}</title>
+                </polygon>
+              ))}
+              {missingMarks(scene, W).map((m) => (
+                <g key={`m${m.index}`} className="lt-mark">
+                  <title>{`${m.char}: encargada, aún sin dibujo. No se exporta.`}</title>
+                  <rect x={m.x} y={m.y} width={m.size} height={m.size} rx={m.size * 0.12} />
+                  <text x={m.x + m.size / 2} y={m.y + m.size * 0.7} fontSize={m.size * 0.62} textAnchor="middle">{m.char}</text>
+                </g>
+              ))}
+            </svg>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -355,7 +365,9 @@ export const Lettering = () => {
 }
 
 const Brood = ({ comp }: { comp: Composition }) => {
-  const kind = useMemo(() => letteringKind(comp), [comp])
+  // the typeface may leave the lab with a litter open
+  const lack = useLacking(comp)
+  const kind = useMemo(() => letteringKind(comp), [comp, lack?.id])
   if (typeof kind !== 'string') return <Criadero kind={kind} />
   return (
     <div className="stage-pad lt-empty">
@@ -367,7 +379,7 @@ const Brood = ({ comp }: { comp: Composition }) => {
 }
 
 /** Bar shows the stage's timings. */
-const LetteringView = ({ comp }: { comp: Composition }) => {
+export const LetteringView = ({ comp }: { comp: Composition }) => {
   const [stats, setStats] = useState<Stats>({ heavy: 'idle' })
   const stage = useLettering((s) => s.stage)
   const missing = stage ? missingChars(stage) : []
