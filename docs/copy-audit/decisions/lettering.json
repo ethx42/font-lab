@@ -25,16 +25,16 @@
   "lettering:breed-liquid.ts:20f5a27a": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.lineage.step` with {generation, picks, level}; render at display. {picks}: numbers of the variants picked, from 1, as #2 or #2×#5 (data, no words). {level}: name of the amount of change, from its id. One step of {steps} in breeding.proposal.picked. Agent-facing side: English only under the current rule."
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-liquid.ts:31da9a2d": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.lineage.step` with {generation, picks, level}; render at display. {picks}: numbers of the variants picked, from 1, as #2 or #2×#5 (data, no words). {level}: name of the amount of change, from its id. One step of {steps} in breeding.proposal.picked. Agent-facing side: English only under the current rule."
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-liquid.ts:3f7c6e4e": {
     "id": "breeding.proposal.parametersChanged",
@@ -143,9 +143,9 @@
   "lettering:breed-organic.ts:1f5b1abe": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.lineage.step` with {generation, picks, level}; render at display. {picks}: numbers of the variants picked, from 1, as #2 or #2×#5 (data, no words). {level}: name of the amount of change, from its id. One step of {steps} in breeding.proposal.picked. Agent-facing side: English only under the current rule."
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-organic.ts:1fd2830f": {
     "id": "lettering.organic.hookCurl.label",
@@ -157,9 +157,9 @@
   "lettering:breed-organic.ts:20f5a27a": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Goes into a saved proposal: save code `breeding.proposal.lineage.step` with {generation, picks, level}; render at display. {picks}: numbers of the variants picked, from 1, as #2 or #2×#5 (data, no words). {level}: name of the amount of change, from its id. One step of {steps} in breeding.proposal.picked. Agent-facing side: English only under the current rule."
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}."
   },
   "lettering:breed-organic.ts:2edc8e53": {
     "id": "breeding.proposal.currentsChanged",
@@ -816,7 +816,7 @@
     "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
   },
   "lettering:osario/library.ts:8d4e4ef3": {
-    "id": "fontInfo.style.regular",
+    "id": "engine.style.regular.name",
     "decision": "keep",
     "en": "Regular",
     "es": "Regular",
@@ -1918,8 +1918,8 @@
   "lettering:species/fitness.ts:41847b13": {
     "id": "lettering.fitness.coverage.basicMissing",
     "decision": "change",
-    "en": "Basic characters are missing: {letters, list}",
-    "es": "Faltan caracteres básicos: {letters, list}",
+    "en": "Basic characters are missing: {letters, list, quoted}",
+    "es": "Faltan caracteres básicos: {letters, list, quoted}",
     "note": "{letters} was {basic}: single characters, printed as a list."
   },
   "lettering:species/fitness.ts:47c804c0": {
@@ -1939,8 +1939,8 @@
   "lettering:species/fitness.ts:593d695f": {
     "id": "lettering.fitness.legibility.same",
     "decision": "change",
-    "en": "A person reading could take them for the same letter: {pairs, list}",
-    "es": "Quien lee las tomaría por la misma letra: {pairs, list}",
+    "en": "A person reading could take them for the same letter: {pairs, list, quoted}",
+    "es": "Quien lee las tomaría por la misma letra: {pairs, list, quoted}",
     "note": "{pairs} was {same}: pairs of letters such as a/o."
   },
   "lettering:species/fitness.ts:5d3aaf47": {
@@ -1960,8 +1960,8 @@
   "lettering:species/fitness.ts:71f2a54a": {
     "id": "lettering.fitness.coverage.incomplete",
     "decision": "change",
-    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list}}}",
-    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list}}}",
+    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}}}",
+    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}}}",
     "note": "Part of one message. {done} was {covered}; {letters} was {missing}, 40 at most; {hasMore} replaces {0}: yes when there are more than those; {total} as today. Latin Core is the name of a character set, not translated."
   },
   "lettering:species/fitness.ts:75b5d2d2": {
@@ -1974,8 +1974,8 @@
   "lettering:species/fitness.ts:8dd7a633": {
     "id": "lettering.fitness.outline.empty",
     "decision": "change",
-    "en": "No ink on their own: {letters, list}",
-    "es": "Sin tinta por separado: {letters, list}",
+    "en": "No ink on their own: {letters, list, quoted}",
+    "es": "Sin tinta por separado: {letters, list, quoted}",
     "note": "Letters that disappear when they stand alone. {letters} was {empty}: single characters, printed as a list."
   },
   "lettering:species/fitness.ts:94ec2b29": {
@@ -1988,22 +1988,22 @@
   "lettering:species/fitness.ts:9a15cc08": {
     "id": "lettering.fitness.outline.thin",
     "decision": "change",
-    "en": "A stroke so thin that it is lost at {size} px: {letters, list}. Fine for headlines.",
-    "es": "Un trazo tan fino que se pierde a {size} px: {letters, list}. Vale para titulares.",
+    "en": "A stroke so thin that it is lost at {size} px: {letters, list, quoted}. Fine for headlines.",
+    "es": "Un trazo tan fino que se pierde a {size} px: {letters, list, quoted}. Vale para titulares.",
     "note": "{size} was {TEXT_PX}. {letters} was {thin}: single characters, printed as a list."
   },
   "lettering:species/fitness.ts:aa0db0bf": {
     "id": "lettering.fitness.legibility.close",
     "decision": "change",
-    "en": "They can be told apart, but look alike: {pairs, list}",
-    "es": "Se distinguen, pero se parecen: {pairs, list}",
+    "en": "They can be told apart, but look alike: {pairs, list, quoted}",
+    "es": "Se distinguen, pero se parecen: {pairs, list, quoted}",
     "note": "{pairs} was {close}: pairs of letters such as a/o."
   },
   "lettering:species/fitness.ts:df316e17": {
     "id": "lettering.fitness.coverage.incomplete",
     "decision": "change",
-    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list}}}",
-    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list}}}",
+    "en": "{hasMore, select, yes {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}…} other {{done} of {total} Latin Core characters. Still to draw: {letters, list, quoted}}}",
+    "es": "{hasMore, select, yes {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}…} other {{done} de {total} caracteres de Latin Core. Por dibujar: {letters, list, quoted}}}",
     "note": "Part of one message. {done} was {covered}; {letters} was {missing}, 40 at most; {hasMore} replaces {0}: yes when there are more than those; {total} as today. Latin Core is the name of a character set, not translated."
   },
   "lettering:species/fitness.ts:e494bb46": {
@@ -2051,8 +2051,8 @@
   "lettering:species/fitness.ts:f3eeff0e": {
     "id": "lettering.fitness.outline.closed",
     "decision": "change",
-    "en": "The counter closes up at {size} px: {letters, list}",
-    "es": "La contraforma se cierra a {size} px: {letters, list}",
+    "en": "The counter closes up at {size} px: {letters, list, quoted}",
+    "es": "La contraforma se cierra a {size} px: {letters, list, quoted}",
     "note": "{size} was {TEXT_PX}. {letters} was {blind}: single characters, printed as a list."
   },
   "lettering:species/forms.ts:077fe9c5": {
@@ -2100,9 +2100,9 @@
   "lettering:species/index.ts:1d784b43": {
     "id": "lettering.organic.title",
     "decision": "change",
-    "en": "Organic letters",
-    "es": "Letras orgánicas",
-    "note": "Heading of a group of parameters. The code also shows it for a piece whose letters come from a typeface, where it is not true: that case needs a heading of its own.",
+    "en": "{source, select, organic {Organic letters} other {Growth on the letters}}",
+    "es": "{source, select, organic {Letras orgánicas} other {Crecimiento sobre las letras}}",
+    "note": "Heading of a group of parameters. {source}: organic, or font when the letters come from a typeface, where “organic letters” would not be true; new: the code has to pass it.",
     "kind": "heading"
   },
   "lettering:species/index.ts:4000ef56": {
@@ -2191,7 +2191,7 @@
     "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
   },
   "lettering:species/project.ts:8d4e4ef3": {
-    "id": "fontInfo.style.regular",
+    "id": "engine.style.regular.name",
     "decision": "keep",
     "en": "Regular",
     "es": "Regular",

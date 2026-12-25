@@ -865,8 +865,8 @@
   "server:draw.ts:b7eb2fbf": {
     "id": "server.tool.completeAlphabet.alreadyDrawn",
     "decision": "change",
-    "en": "Already drawn, left alone: {letters, list}.",
-    "es": "Ya estaban dibujadas y no se tocan: {letters, list}.",
+    "en": "Already drawn, left alone: {letters, list, quoted}.",
+    "es": "Ya estaban dibujadas y no se tocan: {letters, list, quoted}.",
     "note": "{letters}: today {left}. agent-facing: English only under the current rule"
   },
   "server:draw.ts:bac47373": {
@@ -915,8 +915,8 @@
   "server:draw.ts:cd57787b": {
     "id": "server.error.glyphNoStart",
     "decision": "change",
-    "en": "“{glyph}” has nothing to start from: these glyphs are not in the typeface: {missing, list}. Send a drawing, or the glyphs to copy in \"from\".",
-    "es": "«{glyph}» no tiene de dónde partir: estos glifos no están en la tipografía: {missing, list}. Envía un dibujo o, en \"from\", los glifos que se copian.",
+    "en": "“{glyph}” has nothing to start from: these glyphs are not in the typeface: {missing, list, quoted}. Send a drawing, or the glyphs to copy in \"from\".",
+    "es": "«{glyph}» no tiene de dónde partir: estos glifos no están en la tipografía: {missing, list, quoted}. Envía un dibujo o, en \"from\", los glifos que se copian.",
     "note": "{glyph}: today {name}; {missing}: today {lost}. agent-facing: English only under the current rule"
   },
   "server:draw.ts:ce1a3c9d": {
@@ -999,8 +999,8 @@
   "server:draw.ts:f2f655ff": {
     "id": "server.error.lettersNotInTypeface",
     "decision": "change",
-    "en": "{count, plural, one {This glyph is not in the typeface: {glyphs, list}.} other {These glyphs are not in the typeface: {glyphs, list}.}} Send names or characters that get_project lists.",
-    "es": "{count, plural, one {Este glifo no está en la tipografía: {glyphs, list}.} other {Estos glifos no están en la tipografía: {glyphs, list}.}} Envía nombres o caracteres de la lista de get_project.",
+    "en": "{count, plural, one {This glyph is not in the typeface: {glyphs, list, quoted}.} other {These glyphs are not in the typeface: {glyphs, list, quoted}.}} Send names or characters that get_project lists.",
+    "es": "{count, plural, one {Este glifo no está en la tipografía: {glyphs, list, quoted}.} other {Estos glifos no están en la tipografía: {glyphs, list, quoted}.}} Envía nombres o caracteres de la lista de get_project.",
     "note": "{count}: how many; {glyphs}: as they were sent, today {lost}. agent-facing: English only under the current rule"
   },
   "server:draw.ts:f40e6319": {
@@ -1125,7 +1125,7 @@
   "server:lettering/encargos.ts:09688ccb": {
     "id": "lettering.commission.status.label",
     "decision": "change",
-    "en": "{status, select, asked {To draw} discarded {Discarded} other {Drawn}}",
+    "en": "{status, select, asked {To draw} discarded {Dismissed} other {Drawn}}",
     "es": "{status, select, asked {Por dibujar} discarded {Descartada} other {Dibujada}}",
     "note": "L766, with a branch added for descartado, which would read “Drawn” otherwise. The ids pedido, dibujado and descartado stay in the data and in the contract of list_commissions; render the label at display. {status}: asked = pedido, discarded = descartado, other = dibujado",
     "audience": "both"
@@ -1133,7 +1133,7 @@
   "server:lettering/encargos.ts:558726f6": {
     "id": "lettering.commission.status.label",
     "decision": "change",
-    "en": "{status, select, asked {To draw} discarded {Discarded} other {Drawn}}",
+    "en": "{status, select, asked {To draw} discarded {Dismissed} other {Drawn}}",
     "es": "{status, select, asked {Por dibujar} discarded {Descartada} other {Dibujada}}",
     "note": "L766, with a branch added for descartado, which would read “Drawn” otherwise. The ids pedido, dibujado and descartado stay in the data and in the contract of list_commissions; render the label at display. {status}: asked = pedido, discarded = descartado, other = dibujado",
     "audience": "both"
@@ -1174,7 +1174,7 @@
     "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:lettering/raster.ts:dcd0f030": {
-    "id": "lettering.render.failed.error",
+    "id": "server.error.lettering.render",
     "decision": "change",
     "en": "Could not draw the image of this piece. Try again; the details are in the server’s log.",
     "es": "No se pudo dibujar la imagen de esta pieza. Inténtalo de nuevo; los detalles están en el registro del servidor.",
@@ -1538,7 +1538,7 @@
     "note": "{finish}: id of the finish, today {kind}; {strokes}: today {ribbons}. agent-facing: English only under the current rule"
   },
   "server:lettering/tools.ts:9034ced6": {
-    "id": "server.error.toolUnknown",
+    "id": "server.error.tool.unknown",
     "decision": "change",
     "en": "There is no tool “{tool}”. Use one of the tools this server lists.",
     "es": "No existe la herramienta «{tool}». Usa una de las que anuncia este servidor.",
@@ -1566,10 +1566,10 @@
     "note": "what the tool answers; when saving, people get server.error.invalidInput. {detail}: English message of the validator, with the path of the value (today {0}). agent-facing: English only under the current rule"
   },
   "server:lettering/tools.ts:cd5db2f5": {
-    "id": "server.error.toolInput",
+    "id": "server.error.toolInput.invalid",
     "decision": "change",
-    "en": "The input of {tool} is not valid: {issues}",
-    "es": "La entrada de {tool} no es válida: {issues}",
+    "en": "The input of {tool} is not valid, so nothing was done. Correct these fields and call it again: {issues}",
+    "es": "Los datos enviados a {tool} no son válidos, así que no se ha hecho nada. Corrige estos campos y vuelve a llamarla: {issues}",
     "note": "{tool}: today {name}; {issues}: issues of the validator in English, with the path of each value (today {z}). agent-facing: English only under the current rule"
   },
   "server:lettering/tools.ts:cfcde9a3": {
@@ -1694,8 +1694,8 @@
   "server:release.ts:3bbe09db": {
     "id": "export.blocked.emptyDrawing.error",
     "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list}. Dibújalas o quita sus dibujos.}}",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
     "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
   },
   "server:release.ts:434b99a4": {
@@ -1722,8 +1722,8 @@
   "server:release.ts:75acc575": {
     "id": "export.blocked.lettersMissing.error",
     "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list}). Dibújalas o usa «Completar el alfabeto».}}",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
     "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
   },
   "server:release.ts:87881306": {
@@ -1743,9 +1743,9 @@
   "server:release.ts:9223b212": {
     "id": "export.blocked.companion.error",
     "decision": "change",
-    "en": "{half, select, italic {Cannot export because of the italic: {reason}} other {Cannot export because of the upright: {reason}}}",
-    "es": "{half, select, italic {No se puede exportar por la cursiva: {reason}} other {No se puede exportar por la redonda: {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code; print it as a second line, or without its opening, so that it does not say twice that you can’t export"
+    "en": "{half, select, italic {Both halves are exported together, and the italic is not ready. {reason}} other {Both halves are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {Las dos mitades se exportan juntas y la cursiva no está lista. {reason}} other {Las dos mitades se exportan juntas y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
   },
   "server:release.ts:94598c9b": {
     "id": "export.specimen.weight.title",
@@ -1757,9 +1757,9 @@
   "server:release.ts:97c67ace": {
     "id": "export.blocked.companion.error",
     "decision": "change",
-    "en": "{half, select, italic {Cannot export because of the italic: {reason}} other {Cannot export because of the upright: {reason}}}",
-    "es": "{half, select, italic {No se puede exportar por la cursiva: {reason}} other {No se puede exportar por la redonda: {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code; print it as a second line, or without its opening, so that it does not say twice that you can’t export"
+    "en": "{half, select, italic {Both halves are exported together, and the italic is not ready. {reason}} other {Both halves are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {Las dos mitades se exportan juntas y la cursiva no está lista. {reason}} other {Las dos mitades se exportan juntas y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
   },
   "server:release.ts:98860f0d": {
     "id": "export.specimen.sample.fallback",
@@ -1778,8 +1778,8 @@
   "server:release.ts:9cacfc82": {
     "id": "export.blocked.emptyDrawing.error",
     "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list}. Dibújalas o quita sus dibujos.}}",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
     "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
   },
   "server:release.ts:9e02182a": {
@@ -1799,9 +1799,9 @@
   "server:release.ts:a8c82843": {
     "id": "export.blocked.companion.error",
     "decision": "change",
-    "en": "{half, select, italic {Cannot export because of the italic: {reason}} other {Cannot export because of the upright: {reason}}}",
-    "es": "{half, select, italic {No se puede exportar por la cursiva: {reason}} other {No se puede exportar por la redonda: {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code; print it as a second line, or without its opening, so that it does not say twice that you can’t export"
+    "en": "{half, select, italic {Both halves are exported together, and the italic is not ready. {reason}} other {Both halves are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {Las dos mitades se exportan juntas y la cursiva no está lista. {reason}} other {Las dos mitades se exportan juntas y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
   },
   "server:release.ts:aa95035c": {
     "id": "export.specimen.title",
@@ -1813,8 +1813,8 @@
   "server:release.ts:aeb7aa31": {
     "id": "export.blocked.emptyDrawing.error",
     "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list}. Dibújalas o quita sus dibujos.}}",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
     "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
   },
   "server:release.ts:baef6465": {
@@ -1827,8 +1827,8 @@
   "server:release.ts:df316e17": {
     "id": "export.blocked.lettersMissing.error",
     "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list}). Dibújalas o usa «Completar el alfabeto».}}",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
     "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
   },
   "server:release.ts:e5f525a1": {
@@ -1841,8 +1841,8 @@
   "server:release.ts:e8be64ef": {
     "id": "export.blocked.lettersMissing.error",
     "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list}). Dibújalas o usa «Completar el alfabeto».}}",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
     "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
   },
   "server:release.ts:eb9e67eb": {
@@ -2517,7 +2517,7 @@
     "note": "auto, flat, round, serif, serif-l, serif-r are values of the contract. agent-facing: English only under the current rule"
   },
   "server:store.ts:1cdb66a3": {
-    "id": "server.error.proposal.alreadyResolved",
+    "id": "proposals.alreadyResolved.error",
     "decision": "change",
     "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
@@ -2575,22 +2575,22 @@
   "server:store.ts:4eab06da": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
   },
   "server:store.ts:4eab06da~1": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. Thrown while the typeface is being moved to the Trash. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
   },
   "server:store.ts:4f11db2a": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = proposal. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. {id} is today’s {pid}. For agents the tool adds how to find the valid ones (B056): “See list_proposals.” agent side: English only under the current rule"
   },
   "server:store.ts:53019bde": {
@@ -2652,8 +2652,8 @@
   "server:store.ts:ca10da2e": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = revision. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. {id} is the project. For agents the tool adds how to find the valid ones (B056): “See list_history.” Today an unknown project also ends here from the restore tool: check the project first. agent side: English only under the current rule"
   },
   "server:store.ts:d4ae3fbb": {
@@ -2694,8 +2694,8 @@
   "server:tools.ts:1013641d": {
     "id": "server.tool.buildRelease.result.file",
     "decision": "change",
-    "en": "{name} ({bytes, kilobyte})",
-    "es": "{name} ({bytes, kilobyte})",
+    "en": "{name} ({bytes, fileSize})",
+    "es": "{name} ({bytes, fileSize})",
     "note": "Item of a list. {bytes} replaces {toFixed}: the size goes through Intl (review log L835), 12.3 kB / 12,3 kB. agent-facing: English only under the current rule"
   },
   "server:tools.ts:10739061": {
@@ -2711,9 +2711,9 @@
   "server:tools.ts:13581281": {
     "id": "server.tool.renderSpecimen.result",
     "decision": "change",
-    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
-    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
-    "note": "part of one message. Placeholders: {applied} = yes with a proposal, {count} = number of missing characters, {missing} = the characters with spaces between them. With \"params\" the image shows the ones sent: a third case `trial` {The image shows the typeface with the parameters you sent.} if the code tells them apart. agent-facing: English only under the current rule"
+    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} trial {The image shows the typeface with the parameters you sent; nothing was saved.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
+    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} trial {La imagen muestra la tipografía con los parámetros que enviaste; no se ha guardado nada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
+    "note": "part of one message. Placeholders: {applied} = yes with a proposal, trial with \"params\", other for the typeface as it is, {count} = number of missing characters, {missing} = the characters with spaces between them. The case trial is new: the code has to pass it. agent-facing: English only under the current rule"
   },
   "server:tools.ts:18f4af79": {
     "id": "proposals.title.change",
@@ -2918,15 +2918,15 @@
   "server:tools.ts:65b6917f": {
     "id": "server.tool.renderSpecimen.result",
     "decision": "change",
-    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
-    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
-    "note": "part of one message. Placeholders: {applied} = yes with a proposal, {count} = number of missing characters, {missing} = the characters with spaces between them. With \"params\" the image shows the ones sent: a third case `trial` {The image shows the typeface with the parameters you sent.} if the code tells them apart. agent-facing: English only under the current rule. Placeholders from the other parts: {proposalId}."
+    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} trial {The image shows the typeface with the parameters you sent; nothing was saved.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
+    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} trial {La imagen muestra la tipografía con los parámetros que enviaste; no se ha guardado nada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
+    "note": "part of one message. Placeholders: {applied} = yes with a proposal, trial with \"params\", other for the typeface as it is, {count} = number of missing characters, {missing} = the characters with spaces between them. The case trial is new: the code has to pass it. agent-facing: English only under the current rule. Placeholders from the other parts: {proposalId}."
   },
   "server:tools.ts:661855bf": {
     "id": "server.tool.setSkin.result.hiddenPoints",
     "decision": "change",
-    "en": "The skin “{id}” is drawn from the skeleton, so the moved points of {glyphs, list} do not show under it. They are not lost.",
-    "es": "La piel «{id}» se dibuja a partir del esqueleto, así que los nodos movidos de {glyphs, list} no se ven debajo. No se pierden.",
+    "en": "The skin “{id}” is drawn from the skeleton, so the moved points of {glyphs, list, quoted} do not show under it. They are not lost.",
+    "es": "La piel «{id}» se dibuja a partir del esqueleto, así que los nodos movidos de {glyphs, list, quoted} no se ven debajo. No se pierden.",
     "note": "{glyphs} = {hidden}. agent-facing: English only under the current rule"
   },
   "server:tools.ts:69557f58": {
@@ -3032,8 +3032,8 @@
   "server:tools.ts:9034ced6": {
     "id": "server.error.tool.unknown",
     "decision": "change",
-    "en": "There is no tool “{name}”. Check the name in the list of tools.",
-    "es": "No existe la herramienta «{name}». Comprueba el nombre en la lista de herramientas.",
+    "en": "There is no tool “{tool}”. Use one of the tools this server lists.",
+    "es": "No existe la herramienta «{tool}». Usa una de las que anuncia este servidor.",
     "note": "Only whoever calls tools by name can meet it: agents. agent-facing: English only under the current rule",
     "audience": "agent"
   },
@@ -3301,9 +3301,9 @@
   "server:tools.ts:f9fca381": {
     "id": "server.tool.renderSpecimen.result",
     "decision": "change",
-    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
-    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
-    "note": "part of one message. Placeholders: {applied} = yes with a proposal, {count} = number of missing characters, {missing} = the characters with spaces between them. With \"params\" the image shows the ones sent: a third case `trial` {The image shows the typeface with the parameters you sent.} if the code tells them apart. agent-facing: English only under the current rule. Placeholders from the other parts: {proposalId}."
+    "en": "{applied, select, yes {The image shows the typeface with proposal {proposalId} applied.} trial {The image shows the typeface with the parameters you sent; nothing was saved.} other {The image shows the typeface as it is now.}}{count, plural, =0 {} other { Not in the typeface yet: {missing} (in faint gray, the placeholder the parameters give; a box is a character the lab cannot draw).}}",
+    "es": "{applied, select, yes {La imagen muestra la tipografía con la propuesta {proposalId} aplicada.} trial {La imagen muestra la tipografía con los parámetros que enviaste; no se ha guardado nada.} other {La imagen muestra la tipografía como está ahora.}}{count, plural, =0 {} other { Aún no están en la tipografía: {missing} (en gris tenue, la letra provisional que dan los parámetros; un recuadro es un carácter que el laboratorio no sabe dibujar).}}",
+    "note": "part of one message. Placeholders: {applied} = yes with a proposal, trial with \"params\", other for the typeface as it is, {count} = number of missing characters, {missing} = the characters with spaces between them. The case trial is new: the code has to pass it. agent-facing: English only under the current rule. Placeholders from the other parts: {proposalId}."
   },
   "server:tools.ts:fdac4f11": {
     "id": "server.tool.solveSpacing.result.master",
@@ -3315,15 +3315,15 @@
   "server:trash.ts:01823e52": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = trash. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. {id} is today’s {entry}: show the name of the typeface when it is known. People only: no tool reaches the Trash."
   },
   "server:trash.ts:01823e52~1": {
     "id": "server.error.notFound",
     "decision": "change",
-    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} other {There is no master “{id}”.}}",
-    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} other {No existe el máster «{id}».}}",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = trash. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. {id} is today’s {entry}: show the name of the typeface when it is known. People only: no tool reaches the Trash."
   },
   "server:trash.ts:40b75433": {
@@ -3336,9 +3336,9 @@
   "server:trash.ts:fa98c1fc": {
     "id": "server.error.trash.restoreInvalid",
     "decision": "change",
-    "en": "“{family}” could not be restored: its saved file has a problem. It is still in the Trash, unchanged. Repair its project.json and try again.",
-    "es": "No se pudo restaurar «{family}»: su archivo guardado tiene un problema. Sigue en la papelera, sin cambios. Repara su project.json y vuelve a intentarlo.",
-    "note": "Today a prefix, “not restored: {why}”, that checkProject completes. {family} = name in the Trash entry; {why} goes in the detail, marked lang=\"en\"."
+    "en": "“{family}” could not be restored: its saved file has a problem. It is still in the Trash, unchanged.",
+    "es": "No se pudo restaurar «{family}»: su archivo guardado tiene un problema. Sigue en la papelera, sin cambios.",
+    "note": "Today a prefix, “not restored: {why}”, that checkProject completes. {family} = name in the Trash entry; {why} goes in the detail, marked lang=\"en\". Nobody is told to repair project.json by hand: that file is the server’s."
   },
   "server:worker.ts:282f31d5": {
     "id": "server.error.worker.stopped",

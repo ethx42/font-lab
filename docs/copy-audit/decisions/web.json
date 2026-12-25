@@ -763,7 +763,7 @@
     "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). Never for a proposal that restores a revision: that one shows proposals.preview.unavailable"
   },
   "web:components/AgentPanel.tsx:b03980c0": {
-    "id": "app.copy.done.toast",
+    "id": "app.clipboard.copied.toast",
     "decision": "change",
     "en": "{what, select, link {Link copied.} css {CSS copied.} other {Command copied.}}",
     "es": "{what, select, link {Enlace copiado.} css {CSS copiado.} other {Comando copiado.}}",
@@ -1046,7 +1046,7 @@
     "id": "spacing.keys.hint",
     "decision": "change",
     "en": "Click a sidebearing or the gap of a pair · <kbd>←</kbd> <kbd>→</kbd> ±1 · <kbd>⇧</kbd> ±10 · <kbd>Tab</kbd> next target · <kbd>⌥←</kbd> <kbd>⌥→</kbd> another glyph",
-    "es": "Clic en un espacio lateral o en el hueco de un par · <kbd>←</kbd> <kbd>→</kbd> ±1 · <kbd>⇧</kbd> ±10 · <kbd>Tab</kbd> pasar al siguiente · <kbd>⌥←</kbd> <kbd>⌥→</kbd> otro glifo",
+    "es": "Clic en un espacio lateral o en el blanco de un par · <kbd>←</kbd> <kbd>→</kbd> ±1 · <kbd>⇧</kbd> ±10 · <kbd>Tab</kbd> pasar al siguiente · <kbd>⌥←</kbd> <kbd>⌥→</kbd> otro glifo",
     "note": "list of hints joined by the layout: each <kbd>{keys}</kbd> {action} becomes an item of its own; <kbd> is a key, not translated. ±1 and ±10 are units; a target is a sidebearing or a kerning pair"
   },
   "web:components/Chrome.tsx:26fabc78": {
@@ -1771,7 +1771,7 @@
     "note": "Verb."
   },
   "web:components/CommandPalette.tsx:0f9bd742": {
-    "id": "engine.judge.compareFromNow.label",
+    "id": "review.reference.pin.label",
     "decision": "change",
     "en": "Compare from now on",
     "es": "Comparar desde ahora",
@@ -1806,11 +1806,11 @@
     "note": "Part of one message (key and verb). Hint at the foot of the palette."
   },
   "web:components/CommandPalette.tsx:17edaa09": {
-    "id": "app.shortcut.save.keys",
+    "id": "app.shortcuts.keys.save",
     "decision": "keep",
-    "en": "{MOD}S",
-    "es": "{MOD}S",
-    "note": "Shortcut, not translated: one formatter prints it for each system. {MOD} is the ⌘ or Ctrl key."
+    "en": "{mod}S",
+    "es": "{mod}S",
+    "note": "Shortcut, not translated: one formatter prints it for each system. {mod} (today {MOD}) is the ⌘ or Ctrl key."
   },
   "web:components/CommandPalette.tsx:22785f6c": {
     "id": "parameters.skin.shuffle.label",
@@ -1820,14 +1820,14 @@
     "note": ""
   },
   "web:components/CommandPalette.tsx:26060e2b": {
-    "id": "app.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
     "note": "Verb, a command."
   },
   "web:components/CommandPalette.tsx:2e59564d": {
-    "id": "engine.judge.compareFromNow.description",
+    "id": "review.reference.pin.description",
     "decision": "change",
     "en": "See what gets worse and what gets better after this moment",
     "es": "Mira qué empeora y qué mejora a partir de este momento",
@@ -1995,11 +1995,11 @@
     "note": "Secondary text of a skin command: what the export makes with it. Font is the file."
   },
   "web:components/CommandPalette.tsx:5de0f710": {
-    "id": "app.shortcut.redo.keys",
+    "id": "app.shortcuts.keys.redo",
     "decision": "keep",
-    "en": "⇧{MOD}Z",
-    "es": "⇧{MOD}Z",
-    "note": "Shortcut, not translated: one formatter prints it for each system. {MOD} is the ⌘ or Ctrl key."
+    "en": "⇧{mod}Z",
+    "es": "⇧{mod}Z",
+    "note": "Shortcut, not translated: one formatter prints it for each system. {mod} (today {MOD}) is the ⌘ or Ctrl key."
   },
   "web:components/CommandPalette.tsx:5f8e4ffd": {
     "id": "parameters.target.master.label",
@@ -2065,18 +2065,18 @@
     "note": "QA, OTS and Font Bakery stay as search aliases of the command."
   },
   "web:components/CommandPalette.tsx:81f3af24": {
-    "id": "app.redo.label",
+    "id": "app.redo.action",
     "decision": "keep",
     "en": "Redo",
     "es": "Rehacer",
     "note": "Verb, a command."
   },
   "web:components/CommandPalette.tsx:822c0bb3": {
-    "id": "app.shortcut.undo.keys",
+    "id": "app.shortcuts.keys.undo",
     "decision": "keep",
-    "en": "{MOD}Z",
-    "es": "{MOD}Z",
-    "note": "Shortcut, not translated: one formatter prints it for each system. {MOD} is the ⌘ or Ctrl key."
+    "en": "{mod}Z",
+    "es": "{mod}Z",
+    "note": "Shortcut, not translated: one formatter prints it for each system. {mod} (today {MOD}) is the ⌘ or Ctrl key."
   },
   "web:components/CommandPalette.tsx:82e0d33a": {
     "id": "glyphs.list.hide.label",
@@ -2128,7 +2128,7 @@
     "note": "{text} (today {q}) is what the person typed. Today it starts the agent at once; the plan leaves it unselected so that Enter on a failed search starts nothing (L356, B037)."
   },
   "web:components/CommandPalette.tsx:8d87a767": {
-    "id": "projects.new.label",
+    "id": "starts.open.action",
     "decision": "keep",
     "en": "New typeface…",
     "es": "Nueva tipografía…",
@@ -2177,7 +2177,7 @@
     "note": "Heading of a group of commands. Font term: named styles of the axes."
   },
   "web:components/CommandPalette.tsx:9e0b65c1": {
-    "id": "app.saveNow.label",
+    "id": "app.save.now.action",
     "decision": "keep",
     "en": "Save now",
     "es": "Guardar ahora",
@@ -2191,11 +2191,11 @@
     "note": "Heading of a group of commands."
   },
   "web:components/CommandPalette.tsx:ab412d30": {
-    "id": "app.shortcut.agents.keys",
+    "id": "app.shortcuts.keys.agents",
     "decision": "keep",
-    "en": "{MOD}J",
-    "es": "{MOD}J",
-    "note": "Shortcut, not translated: one formatter prints it for each system. {MOD} is the ⌘ or Ctrl key."
+    "en": "{mod}J",
+    "es": "{mod}J",
+    "note": "Shortcut, not translated: one formatter prints it for each system. {mod} (today {MOD}) is the ⌘ or Ctrl key."
   },
   "web:components/CommandPalette.tsx:abb761d9": {
     "id": "palette.hint.close",
@@ -2303,11 +2303,11 @@
     "note": "Asks before acting; the typeface can be restored from the Trash. The secondary text is the family name. Alias: delete / eliminar, borrar."
   },
   "web:components/CommandPalette.tsx:f2532e3d": {
-    "id": "app.shortcut.glyphList.keys",
+    "id": "app.shortcuts.keys.glyphList",
     "decision": "keep",
-    "en": "{MOD}B",
-    "es": "{MOD}B",
-    "note": "Shortcut, not translated: one formatter prints it for each system. {MOD} is the ⌘ or Ctrl key."
+    "en": "{mod}B",
+    "es": "{mod}B",
+    "note": "Shortcut, not translated: one formatter prints it for each system. {mod} (today {MOD}) is the ⌘ or Ctrl key."
   },
   "web:components/CommandPalette.tsx:f88f7779": {
     "id": "palette.group.export.label",
@@ -2401,7 +2401,7 @@
     "note": "Used when there is no reason to give. It replaces the message with {reason} and never goes inside it, as it does today."
   },
   "web:components/Complete.tsx:4b0816bb": {
-    "id": "app.close.button",
+    "id": "app.close.action",
     "decision": "keep",
     "en": "Close",
     "es": "Cerrar",
@@ -2548,7 +2548,7 @@
     "note": "{glyph} is today’s {n}. It becomes the accessible name of the button, which shows only the letter."
   },
   "web:components/Complete.tsx:c111e0ab": {
-    "id": "app.cancel.button",
+    "id": "app.cancel.action",
     "decision": "keep",
     "en": "Cancel",
     "es": "Cancelar",
@@ -2753,8 +2753,8 @@
   "web:components/Encargos.tsx:76d1304d": {
     "id": "lettering.lettersToDraw.letter.description",
     "decision": "change",
-    "en": "{status, select, asked {Used in {pieces, list}. Click to dismiss it.} other {Used in {pieces, list}. Dismissed; click to ask for it again.}}",
-    "es": "{status, select, asked {En {pieces, list}. Haz clic para descartarla.} other {En {pieces, list}. Está descartada; haz clic para volver a pedirla.}}",
+    "en": "{status, select, asked {Used in {pieces, list, quoted}. Click to dismiss it.} other {Used in {pieces, list, quoted}. Dismissed; click to ask for it again.}}",
+    "es": "{status, select, asked {En {pieces, list, quoted}. Haz clic para descartarla.} other {En {pieces, list, quoted}. Está descartada; haz clic para volver a pedirla.}}",
     "note": "Part of one message. {status}: asked for the stored id pedido; {pieces}: names of the pieces. L467 says «quitarla de la lista», but a dismissed letter stays in the list, so the Spanish says descartar, like the English. Feminine: la letra."
   },
   "web:components/Encargos.tsx:cc812578": {
@@ -2767,19 +2767,19 @@
   "web:components/Encargos.tsx:d51e20c7": {
     "id": "lettering.lettersToDraw.letter.description",
     "decision": "change",
-    "en": "{status, select, asked {Used in {pieces, list}. Click to dismiss it.} other {Used in {pieces, list}. Dismissed; click to ask for it again.}}",
-    "es": "{status, select, asked {En {pieces, list}. Haz clic para descartarla.} other {En {pieces, list}. Está descartada; haz clic para volver a pedirla.}}",
+    "en": "{status, select, asked {Used in {pieces, list, quoted}. Click to dismiss it.} other {Used in {pieces, list, quoted}. Dismissed; click to ask for it again.}}",
+    "es": "{status, select, asked {En {pieces, list, quoted}. Haz clic para descartarla.} other {En {pieces, list, quoted}. Está descartada; haz clic para volver a pedirla.}}",
     "note": "Part of one message. {status}: asked for the stored id pedido; {pieces}: names of the pieces. L467 says «quitarla de la lista», but a dismissed letter stays in the list, so the Spanish says descartar, like the English. Feminine: la letra."
   },
   "web:components/Encargos.tsx:f6b09bc6": {
     "id": "lettering.lettersToDraw.letter.description",
     "decision": "change",
-    "en": "{status, select, asked {Used in {pieces, list}. Click to dismiss it.} other {Used in {pieces, list}. Dismissed; click to ask for it again.}}",
-    "es": "{status, select, asked {En {pieces, list}. Haz clic para descartarla.} other {En {pieces, list}. Está descartada; haz clic para volver a pedirla.}}",
+    "en": "{status, select, asked {Used in {pieces, list, quoted}. Click to dismiss it.} other {Used in {pieces, list, quoted}. Dismissed; click to ask for it again.}}",
+    "es": "{status, select, asked {En {pieces, list, quoted}. Haz clic para descartarla.} other {En {pieces, list, quoted}. Está descartada; haz clic para volver a pedirla.}}",
     "note": "Part of one message. {status}: asked for the stored id pedido; {pieces}: names of the pieces. L467 says «quitarla de la lista», but a dismissed letter stays in the list, so the Spanish says descartar, like the English. Feminine: la letra."
   },
   "web:components/FitnessPanel.tsx:081196b8": {
-    "id": "lettering.fitness.status.ok",
+    "id": "engine.check.severity.ok",
     "decision": "change",
     "en": "OK",
     "es": "En orden",
@@ -2814,14 +2814,14 @@
     "note": "Placeholder and accessible name of the field; up to 64 characters are typed."
   },
   "web:components/FitnessPanel.tsx:456ab518": {
-    "id": "lettering.fitness.status.warning",
+    "id": "engine.check.severity.look",
     "decision": "change",
     "en": "Worth a look",
     "es": "Conviene revisar",
     "note": "State of one check of the dialog. It does not stop the conversion."
   },
   "web:components/FitnessPanel.tsx:4b0816bb": {
-    "id": "app.close.button",
+    "id": "app.close.action",
     "decision": "keep",
     "en": "Close",
     "es": "Cerrar",
@@ -3167,12 +3167,12 @@
   "web:components/Inspector.tsx:1569fd0c": {
     "id": "parameters.glyph.composite.note",
     "decision": "change",
-    "en": "{adjusted, select, yes {Built from <list>{parts, list}</list>: it takes their outline and their adjustments. Its sidebearings are its own.} other {Built from <list>{parts, list}</list>: it takes their outline. Its sidebearings are its own.}}",
-    "es": "{adjusted, select, yes {Se compone de <list>{parts, list}</list>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone de <list>{parts, list}</list>: hereda su contorno. Los espacios laterales son propios.}}",
-    "note": "part of one message. {parts} ← def.base, a list of glyph names; {adjusted} ← baseEdit. Today the code knows only the base: pass every component, or use the singular in English (its outline). Adjustments are inherited only while the glyph has no edit of its own."
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it takes its outline and its adjustments. The sidebearings are its own.} other {Built from <b>{base}</b>: it takes its outline. The sidebearings are its own.}}",
+    "es": "{adjusted, select, yes {Se compone a partir de <b>{base}</b>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone a partir de <b>{base}</b>: hereda su contorno. Los espacios laterales son propios.}}",
+    "note": "part of one message. {base} ← def.base, the one glyph the code knows: a letter with a mark names only its letter; {adjusted} ← baseEdit: yes when that glyph has adjustments. <b> is emphasis. Shown only while the glyph has no drawing of its own"
   },
   "web:components/Inspector.tsx:1d0c8304": {
-    "id": "engine.knob.group.stroke.label",
+    "id": "parameters.group.stroke.label",
     "decision": "change",
     "en": "Thickness & contrast",
     "es": "Grosor y contraste",
@@ -3193,7 +3193,7 @@
     "note": "part of one message. Moves to the side panel of Spacing & kerning / Espaciado y kerning; the wording changes too. {count} ← manual."
   },
   "web:components/Inspector.tsx:2b3a4f83": {
-    "id": "engine.knob.group.spacing.label",
+    "id": "parameters.group.spacing.label",
     "decision": "remove",
     "en": "",
     "es": "",
@@ -3286,28 +3286,28 @@
     "note": "A key of the data, not a text. It leaks into an undo label built at Inspector.tsx:153 (“{glyph}: lsb +5”), which is not in the inventory and needs a message of its own."
   },
   "web:components/Inspector.tsx:5999d717": {
-    "id": "parameters.param.backToOpening.label",
+    "id": "parameters.value.backToOpening.label",
     "decision": "change",
     "en": "{parameter}: back to {value}, as when you opened it",
     "es": "{parameter}: volver a {value}, como al abrirla",
     "note": "Tooltip and accessible name of the arrow. {value} ← fmtNum, formatted for the locale; the code must pass {parameter}, the label. It is the value on opening, not the last one saved."
   },
   "web:components/Inspector.tsx:68b8715d": {
-    "id": "glyphEditor.grade.outline.label",
+    "id": "glyphs.grade.customOutline.label",
     "decision": "change",
     "en": "Custom outline",
     "es": "Contorno propio",
     "note": "Beside the heading of the group, agrees with “letter”; the same words as in the glyph editor and the glyph list."
   },
   "web:components/Inspector.tsx:6a27a795": {
-    "id": "engine.knob.group.proportions.label",
+    "id": "parameters.group.proportions.label",
     "decision": "keep",
     "en": "Proportions",
     "es": "Proporciones",
     "note": "Group heading. The Spanish word is also the id that gathers the parameters and names saved locks: neutral ids first (stroke, shape, terminals…), then the label."
   },
   "web:components/Inspector.tsx:6e7fd825": {
-    "id": "engine.knob.group.terminals.label",
+    "id": "parameters.group.terminals.label",
     "decision": "change",
     "en": "Serifs & terminals",
     "es": "Serifas y terminales",
@@ -3335,7 +3335,7 @@
     "note": "part of one message. {glyph} ← drawn; {slant} and {spacing} are the labels of those two parameters (Slant / Inclinación, Overall spacing / Espaciado general), taken from the catalog."
   },
   "web:components/Inspector.tsx:7944adef": {
-    "id": "glyphEditor.grade.retouched.label",
+    "id": "glyphs.grade.retouched.label",
     "decision": "change",
     "en": "Retouched",
     "es": "Retocada",
@@ -3568,9 +3568,9 @@
   "web:components/Inspector.tsx:ac1c9b16": {
     "id": "parameters.glyph.composite.note",
     "decision": "change",
-    "en": "{adjusted, select, yes {Built from <list>{parts, list}</list>: it takes their outline and their adjustments. Its sidebearings are its own.} other {Built from <list>{parts, list}</list>: it takes their outline. Its sidebearings are its own.}}",
-    "es": "{adjusted, select, yes {Se compone de <list>{parts, list}</list>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone de <list>{parts, list}</list>: hereda su contorno. Los espacios laterales son propios.}}",
-    "note": "part of one message. {parts} ← def.base, a list of glyph names; {adjusted} ← baseEdit. Today the code knows only the base: pass every component, or use the singular in English (its outline). Adjustments are inherited only while the glyph has no edit of its own."
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it takes its outline and its adjustments. The sidebearings are its own.} other {Built from <b>{base}</b>: it takes its outline. The sidebearings are its own.}}",
+    "es": "{adjusted, select, yes {Se compone a partir de <b>{base}</b>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone a partir de <b>{base}</b>: hereda su contorno. Los espacios laterales son propios.}}",
+    "note": "part of one message. {base} ← def.base, the one glyph the code knows: a letter with a mark names only its letter; {adjusted} ← baseEdit: yes when that glyph has adjustments. <b> is emphasis. Shown only while the glyph has no drawing of its own"
   },
   "web:components/Inspector.tsx:ac760f19": {
     "id": "parameters.glyph.adjustmentChanged.history",
@@ -3638,9 +3638,9 @@
   "web:components/Inspector.tsx:c749b6d0": {
     "id": "parameters.glyph.composite.note",
     "decision": "change",
-    "en": "{adjusted, select, yes {Built from <list>{parts, list}</list>: it takes their outline and their adjustments. Its sidebearings are its own.} other {Built from <list>{parts, list}</list>: it takes their outline. Its sidebearings are its own.}}",
-    "es": "{adjusted, select, yes {Se compone de <list>{parts, list}</list>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone de <list>{parts, list}</list>: hereda su contorno. Los espacios laterales son propios.}}",
-    "note": "part of one message. {parts} ← def.base, a list of glyph names; {adjusted} ← baseEdit. Today the code knows only the base: pass every component, or use the singular in English (its outline). Adjustments are inherited only while the glyph has no edit of its own."
+    "en": "{adjusted, select, yes {Built from <b>{base}</b>: it takes its outline and its adjustments. The sidebearings are its own.} other {Built from <b>{base}</b>: it takes its outline. The sidebearings are its own.}}",
+    "es": "{adjusted, select, yes {Se compone a partir de <b>{base}</b>: hereda su contorno y sus ajustes. Los espacios laterales son propios.} other {Se compone a partir de <b>{base}</b>: hereda su contorno. Los espacios laterales son propios.}}",
+    "note": "part of one message. {base} ← def.base, the one glyph the code knows: a letter with a mark names only its letter; {adjusted} ← baseEdit: yes when that glyph has adjustments. <b> is emphasis. Shown only while the glyph has no drawing of its own"
   },
   "web:components/Inspector.tsx:c7c836dd": {
     "id": "fontInfo.version.label",
@@ -3671,7 +3671,7 @@
     "note": "Folded into spacing.kerning.strengthChanged.history: the end of the gesture must save the same code, with its {value}."
   },
   "web:components/Inspector.tsx:d0f2807c": {
-    "id": "engine.knob.group.shape.label",
+    "id": "parameters.group.shape.label",
     "decision": "keep",
     "en": "Shape",
     "es": "Forma",
@@ -3692,7 +3692,7 @@
     "note": "part of one message. {master} ← name, the default master; its name is data."
   },
   "web:components/Inspector.tsx:de1b04a5": {
-    "id": "parameters.glyph.movedPoints.reset.label",
+    "id": "glyphEditor.movedPoints.reset.action",
     "decision": "change",
     "en": "{count, plural, one {Reset # moved point} other {Reset # moved points}}",
     "es": "{count, plural, one {Devolver # nodo a su sitio} other {Devolver # nodos a su sitio}}",
@@ -3826,7 +3826,7 @@
     "note": "part of one message. {count} ← changed. Beside the heading of a group; counts against the value on opening the typeface."
   },
   "web:components/Inspector.tsx:f9cff54a": {
-    "id": "glyphEditor.grade.skeleton.label",
+    "id": "glyphs.grade.customSkeleton.label",
     "decision": "change",
     "en": "Custom skeleton",
     "es": "Esqueleto propio",
@@ -3863,7 +3863,7 @@
   "web:components/Italic.tsx:092082c9": {
     "id": "projects.italic.create.description",
     "decision": "change",
-    "en": "{hasSkin, select, yes {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. It wears the same skin ({skin}), which you can change. The upright does not change.} other {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. The upright does not change.}}",
+    "en": "{hasSkin, select, yes {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. It has the same skin ({skin}), which you can change. The upright does not change.} other {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. The upright does not change.}}",
     "es": "{hasSkin, select, yes {Nace como otra tipografía, emparejada con «{family}». Podrás retocarla por su cuenta y las dos se exportarán juntas. Lleva la misma piel ({skin}), que podrás cambiar. La redonda no cambia.} other {Nace como otra tipografía, emparejada con «{family}». Podrás retocarla por su cuenta y las dos se exportarán juntas. La redonda no cambia.}}",
     "note": "part of one message. {family}: the open upright; {hasSkin} ← skin; {skin} ← skinLabel, the name of the skin from the catalog. Whole text in both branches, so that no double space is left without a skin."
   },
@@ -3975,8 +3975,8 @@
   "web:components/Italic.tsx:7bbf271d": {
     "id": "projects.italic.letters.more",
     "decision": "change",
-    "en": "{letters, list} and {count} more",
-    "es": "{letters, list} y {count} más",
+    "en": "{letters, list, quoted} and {count} more",
+    "es": "{letters, list, quoted} y {count} más",
     "note": "{letters} ← the first 24 names; {count} ← names.length - 24. With 24 or fewer, only the list. The list takes commas only (Intl.ListFormat, type unit), so that no second “and” appears."
   },
   "web:components/Italic.tsx:88ffd9aa": {
@@ -4015,7 +4015,7 @@
     "note": "part of one message. {half} ← pair.kind: italic when creating, upright when pairing; pass an id, never the word. “That one” is the one in the Trash."
   },
   "web:components/Italic.tsx:c111e0ab": {
-    "id": "app.cancel.label",
+    "id": "app.cancel.action",
     "decision": "keep",
     "en": "Cancel",
     "es": "Cancelar",
@@ -4038,7 +4038,7 @@
   "web:components/Italic.tsx:d806616f": {
     "id": "projects.italic.create.description",
     "decision": "change",
-    "en": "{hasSkin, select, yes {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. It wears the same skin ({skin}), which you can change. The upright does not change.} other {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. The upright does not change.}}",
+    "en": "{hasSkin, select, yes {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. It has the same skin ({skin}), which you can change. The upright does not change.} other {It starts as a typeface of its own, paired with “{family}”. You can refine it separately, and both are exported together. The upright does not change.}}",
     "es": "{hasSkin, select, yes {Nace como otra tipografía, emparejada con «{family}». Podrás retocarla por su cuenta y las dos se exportarán juntas. Lleva la misma piel ({skin}), que podrás cambiar. La redonda no cambia.} other {Nace como otra tipografía, emparejada con «{family}». Podrás retocarla por su cuenta y las dos se exportarán juntas. La redonda no cambia.}}",
     "note": "part of one message. {family}: the open upright; {hasSkin} ← skin; {skin} ← skinLabel, the name of the skin from the catalog. Whole text in both branches, so that no double space is left without a skin."
   },
@@ -4050,7 +4050,7 @@
     "note": "Heading over a list of letters. Retouches are left behind too, which today’s text does not say."
   },
   "web:components/Judge.tsx:07e393cc": {
-    "id": "review.watch.label",
+    "id": "review.watch.action",
     "decision": "keep",
     "en": "Notify me again",
     "es": "Volver a avisar",
@@ -4155,7 +4155,7 @@
     "note": "part of one message. {count} ← n; {about} ← work: work or proposal. {since} stands beside it as a sentence of its own. What a click does is said by the name of the button, not here."
   },
   "web:components/Judge.tsx:58a4db6d": {
-    "id": "review.keep.label",
+    "id": "review.keep.action",
     "decision": "keep",
     "en": "Keep it this way",
     "es": "Lo quiero así",
@@ -4295,21 +4295,21 @@
     "note": "{letters} ← t, one letter or a few. Quotation marks because «a a 16 px» cannot be read."
   },
   "web:components/Judge.tsx:adec7b4f": {
-    "id": "app.retry.label",
+    "id": "app.retry.action",
     "decision": "keep",
     "en": "Try again",
     "es": "Reintentar",
     "note": "Button."
   },
   "web:components/Judge.tsx:b007f5c7": {
-    "id": "review.effects.goToGlyph.label",
+    "id": "review.goToGlyph.action",
     "decision": "keep",
     "en": "Go to “{glyph}”",
     "es": "Ir a «{glyph}»",
     "note": "{glyph} ← name. Tooltip and accessible name are one message."
   },
   "web:components/Judge.tsx:b007f5c7~1": {
-    "id": "review.effects.goToGlyph.label",
+    "id": "review.goToGlyph.action",
     "decision": "keep",
     "en": "Go to “{glyph}”",
     "es": "Ir a «{glyph}»",
@@ -4429,10 +4429,10 @@
     "note": "Coordinate; a symbol, not translated ; in Spanish it is not the word «y», so the inventory’s language should be neutral."
   },
   "web:components/LetterFields.tsx:2d98bf62": {
-    "id": "glyphEditor.pointsMoved.history",
+    "id": "glyphEditor.edit.movePoints",
     "decision": "change",
-    "en": "Moved points of “{glyph}”",
-    "es": "Nodos de «{glyph}» movidos",
+    "en": "{glyph}: move points",
+    "es": "{glyph}: mover nodos",
     "note": "Today the code puts the glyph name before it (drawing.ts:100): the message carries {glyph}. Undo label and history. Save code `history.pointsMoved` with {glyph}; render at display. In the history agents read it too; agent-facing: English only under the current rule."
   },
   "web:components/LetterFields.tsx:49af7415": {
@@ -5367,14 +5367,14 @@
     "kind": "heading"
   },
   "web:components/Review.tsx:07e393cc": {
-    "id": "engine.check.watch.label",
+    "id": "review.watch.action",
     "decision": "keep",
     "en": "Notify me again",
     "es": "Volver a avisar",
     "note": "Button on a notice that was kept. Accessible name: Notify me again: {notice} / Volver a avisar: {notice}."
   },
   "web:components/Review.tsx:07e393cc~1": {
-    "id": "engine.check.watch.label",
+    "id": "review.watch.action",
     "decision": "keep",
     "en": "Notify me again",
     "es": "Volver a avisar",
@@ -5460,7 +5460,7 @@
     "note": "{count} was {length}. {charset} = translated name of the character set; today it is an id."
   },
   "web:components/Review.tsx:58a4db6d": {
-    "id": "engine.check.keep.label",
+    "id": "review.keep.action",
     "decision": "keep",
     "en": "Keep it this way",
     "es": "Lo quiero así",
@@ -5509,14 +5509,14 @@
     "note": ""
   },
   "web:components/Review.tsx:7bbf271d": {
-    "id": "app.list.showMore.label",
+    "id": "app.list.more",
     "decision": "keep",
     "en": "and {count} more",
     "es": "y {count} más",
     "note": "{count} was {0}. Button at the end of a cut list of letters or cases; the same form for any number."
   },
   "web:components/Review.tsx:7bbf271d~1": {
-    "id": "app.list.showMore.label",
+    "id": "app.list.more",
     "decision": "keep",
     "en": "and {count} more",
     "es": "y {count} más",
@@ -5601,7 +5601,7 @@
     "note": "{total} was {length}. “Kept” = a placeholder the designer chose to keep."
   },
   "web:components/Review.tsx:adec7b4f": {
-    "id": "engine.check.retry.label",
+    "id": "app.retry.action",
     "decision": "keep",
     "en": "Try again",
     "es": "Reintentar",
@@ -5664,7 +5664,7 @@
     "note": "Part of one message. Singular and plural; {count} = it.letters.length, printed outside the message today."
   },
   "web:components/Review.tsx:e07a6880": {
-    "id": "engine.check.glyph.open.label",
+    "id": "review.goToGlyph.action",
     "decision": "change",
     "en": "Go to “{glyph}”",
     "es": "Ir a «{glyph}»",
@@ -5757,7 +5757,7 @@
     "note": "Same words in the command palette."
   },
   "web:components/SkinSection.tsx:641ce0ea": {
-    "id": "parameters.history.skinValueChanged",
+    "id": "history.skinSettingChanged",
     "decision": "keep",
     "en": "Skin: {parameter}",
     "es": "Piel: {parameter}",
@@ -5834,7 +5834,7 @@
     "note": "The log drops the second half (starting from a piece), which answers a question nobody has here; the way stays in Lettering, Convert to typeface…"
   },
   "web:components/Starts.tsx:4b0816bb": {
-    "id": "app.close.label",
+    "id": "app.close.action",
     "decision": "keep",
     "en": "Close",
     "es": "Cerrar",
@@ -5918,7 +5918,7 @@
     "note": "{bytes} replaces {toFixed}: the size in bytes. fileSize is a custom formatter over Intl (1.2 MB / 1,2 MB), not part of standard ICU."
   },
   "web:components/TopBar.tsx:0dbd5a64": {
-    "id": "palette.open.shortcut",
+    "id": "app.shortcuts.keys.palette",
     "decision": "keep",
     "en": "{mod}K",
     "es": "{mod}K",
@@ -5975,7 +5975,7 @@
     "note": "{bytes} replaces {Math}: the size in bytes. fileSize is a custom formatter over Intl (1.2 MB / 1,2 MB), not part of standard ICU."
   },
   "web:components/TopBar.tsx:26060e2b": {
-    "id": "app.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -6122,7 +6122,7 @@
     "note": "The button is heard with the words in view (P025); same message as its label."
   },
   "web:components/TopBar.tsx:81f3af24": {
-    "id": "app.redo.label",
+    "id": "app.redo.action",
     "decision": "keep",
     "en": "Redo",
     "es": "Rehacer",
@@ -6150,7 +6150,7 @@
     "note": "Text of the search button; it opens the command palette."
   },
   "web:components/TopBar.tsx:8d87a767": {
-    "id": "starts.open.label",
+    "id": "starts.open.action",
     "decision": "keep",
     "en": "New typeface…",
     "es": "Nueva tipografía…",
@@ -6360,7 +6360,7 @@
     "note": "Accessible name; it starts with the words in view (names.json, dialog.trash.erase). Placeholders: {family} = titleOf(e)."
   },
   "web:components/Trash.tsx:26060e2b": {
-    "id": "app.action.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -6396,7 +6396,7 @@
     "note": "Part of one message. L407. The last sentence is what B011 asks to say until erasing also drops the snapshots; take it out then. Placeholders: {count} = gone.length; {family} = titleOf(one), only used by one."
   },
   "web:components/Trash.tsx:4b0816bb": {
-    "id": "app.action.close.label",
+    "id": "app.close.action",
     "decision": "keep",
     "en": "Close",
     "es": "Cerrar",
@@ -6487,7 +6487,7 @@
     "note": "Part of one message. L405 for the sentence, L546 for the structure. Placeholders: {staying} = the half that stays: italic, upright."
   },
   "web:components/Trash.tsx:8d87a767": {
-    "id": "projects.new.label",
+    "id": "starts.open.action",
     "decision": "keep",
     "en": "New typeface…",
     "es": "Nueva tipografía…",
@@ -6579,14 +6579,14 @@
     "note": "Verb on the button of a message: opens the typeface just restored."
   },
   "web:components/Trash.tsx:c111e0ab": {
-    "id": "app.action.cancel.label",
+    "id": "app.cancel.action",
     "decision": "keep",
     "en": "Cancel",
     "es": "Cancelar",
     "note": "Verb on a button."
   },
   "web:components/Trash.tsx:c111e0ab~1": {
-    "id": "app.action.cancel.label",
+    "id": "app.cancel.action",
     "decision": "keep",
     "en": "Cancel",
     "es": "Cancelar",
@@ -7206,7 +7206,7 @@
     "persisted": true
   },
   "web:lib/criadero.ts:26060e2b": {
-    "id": "app.action.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -7391,7 +7391,7 @@
     "note": "L418. The Undo button is apart. Placeholders: {glyph} = name."
   },
   "web:lib/drawing.ts:26060e2b": {
-    "id": "app.action.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -7475,7 +7475,7 @@
     "note": "Name of a tool, on its button. The tool; the way a letter is made is glyphEditor.grade.skeleton.label."
   },
   "web:lib/drawing.ts:4615a740~1": {
-    "id": "glyphEditor.grade.skeleton.label",
+    "id": "glyphs.grade.customSkeleton.label",
     "decision": "change",
     "en": "Custom skeleton",
     "es": "Esqueleto propio",
@@ -7496,7 +7496,7 @@
     "note": "The button is Line / Recta. Label of the undo step and message of the save. Save code glyphEditor.edit.straighten with {glyph}; render at display. Placeholders: {glyph} = the letter edited; the prefix that change() and edit() glue today. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/drawing.ts:4e1de10e": {
-    "id": "glyphEditor.grade.outline.label",
+    "id": "glyphs.grade.customOutline.label",
     "decision": "change",
     "en": "Custom outline",
     "es": "Contorno propio",
@@ -7783,7 +7783,7 @@
     "note": "Label of the undo step and message of the save. Save code glyphEditor.edit.smoothPoints with {glyph}; render at display. Placeholders: {glyph} = the letter edited; the prefix that change() and edit() glue today. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/drawing.ts:be76ef6f": {
-    "id": "glyphEditor.grade.retouched.label",
+    "id": "glyphs.grade.retouched.label",
     "decision": "change",
     "en": "Retouched",
     "es": "Retocada",
@@ -7923,7 +7923,7 @@
     "note": "Label of the undo step when several come back at once; the button has its own id. Save code review.edit.notifyAgain.all with the ids of the checks; render at display. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/judge.ts:26060e2b": {
-    "id": "app.action.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -8104,10 +8104,10 @@
     "note": "Part of one message. L579. Placeholders: {hasAuthor} = whether the event names one; {author} = the name for the author id, from the catalog (L760); {title} = title of the proposal, written by the agent."
   },
   "web:lib/lettering.ts:5adac45b": {
-    "id": "lettering.edit.redone",
+    "id": "history.redone",
     "decision": "change",
     "en": "Redid: {action}",
-    "es": "Se rehizo: {action}",
+    "es": "Se rehízo: {action}",
     "note": "As lettering.edit.undone (L788). Save code lettering.edit.redone with the code of the action; render at display. Placeholders: {action} = the step redone, e.label. Agent-facing: English only under the current rule; people read it in their language."
   },
   "web:lib/lettering.ts:68e5d951": {
@@ -8174,7 +8174,7 @@
     "note": "Part of one message. L578, without the status number: names.json (rule errors) sends codes to the detail. The server’s own text is never pasted in (B023). It goes in as {reason} of other messages. Placeholders: {cause} = timeout, network, server (5xx), refused."
   },
   "web:lib/lettering.ts:ae9ef189": {
-    "id": "lettering.edit.undone",
+    "id": "history.undone",
     "decision": "change",
     "en": "Undid: {action}",
     "es": "Se deshizo: {action}",
@@ -8426,8 +8426,8 @@
   "web:lib/persistence.ts:163484a7": {
     "id": "app.unsaved.reason.changes",
     "decision": "change",
-    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list}.} other {The lab did not save the latest changes to {glyphs, list}.}}",
-    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list}.}}",
+    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list, quoted}.} other {The lab did not save the latest changes to {glyphs, list, quoted}.}}",
+    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list, quoted}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list, quoted}.}}",
     "note": "part of one message ({changed}, {0} and {n} of today become {count} and {glyphs}). {glyphs}: glyph names; the list formatter prints them, with the quotation marks of the language around each and … after the sixth. {count}: how many letters changed. Beside it: Try again and Revert to saved"
   },
   "web:lib/persistence.ts:168fedf2": {
@@ -8454,7 +8454,7 @@
     "note": "with the button Download a copy. For the plan: the message stays until it is answered and offers Create a typeface with it, Download it and Discard it; the last sentence goes then"
   },
   "web:lib/persistence.ts:26060e2b": {
-    "id": "app.undo.label",
+    "id": "app.undo.action",
     "decision": "keep",
     "en": "Undo",
     "es": "Deshacer",
@@ -8519,8 +8519,8 @@
   "web:lib/persistence.ts:551473ce": {
     "id": "history.lettersReverted",
     "decision": "change",
-    "en": "Revert to saved: {glyphs, list}",
-    "es": "Volver a lo guardado: {glyphs, list}",
+    "en": "Revert to saved: {glyphs, list, quoted}",
+    "es": "Volver a lo guardado: {glyphs, list, quoted}",
     "note": "name of an act in the undo list and the history. {glyphs}: glyph names (today {letters}); save code `history.lettersReverted` with {glyphs}; render at display. persisted changed: it is the label sent with the next save. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
     "persisted": true,
     "audience": "both"
@@ -8617,8 +8617,8 @@
   "web:lib/persistence.ts:95171726": {
     "id": "app.unsaved.reason.changes",
     "decision": "change",
-    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list}.} other {The lab did not save the latest changes to {glyphs, list}.}}",
-    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list}.}}",
+    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list, quoted}.} other {The lab did not save the latest changes to {glyphs, list, quoted}.}}",
+    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list, quoted}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list, quoted}.}}",
     "note": "part of one message ({changed}, {0} and {n} of today become {count} and {glyphs}). {glyphs}: glyph names; the list formatter prints them, with the quotation marks of the language around each and … after the sixth. {count}: how many letters changed. Beside it: Try again and Revert to saved"
   },
   "web:lib/persistence.ts:a720f957": {
@@ -8675,8 +8675,8 @@
   "web:lib/persistence.ts:c3910b5c": {
     "id": "app.unsaved.reason.changes",
     "decision": "change",
-    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list}.} other {The lab did not save the latest changes to {glyphs, list}.}}",
-    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list}.}}",
+    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list, quoted}.} other {The lab did not save the latest changes to {glyphs, list, quoted}.}}",
+    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list, quoted}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list, quoted}.}}",
     "note": "part of one message ({changed}, {0} and {n} of today become {count} and {glyphs}). {glyphs}: glyph names; the list formatter prints them, with the quotation marks of the language around each and … after the sixth. {count}: how many letters changed. Beside it: Try again and Revert to saved"
   },
   "web:lib/persistence.ts:c55303d3": {
@@ -8704,8 +8704,8 @@
   "web:lib/persistence.ts:df316e17": {
     "id": "app.unsaved.reason.changes",
     "decision": "change",
-    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list}.} other {The lab did not save the latest changes to {glyphs, list}.}}",
-    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list}.}}",
+    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list, quoted}.} other {The lab did not save the latest changes to {glyphs, list, quoted}.}}",
+    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list, quoted}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list, quoted}.}}",
     "note": "part of one message ({changed}, {0} and {n} of today become {count} and {glyphs}). {glyphs}: glyph names; the list formatter prints them, with the quotation marks of the language around each and … after the sixth. {count}: how many letters changed. Beside it: Try again and Revert to saved"
   },
   "web:lib/persistence.ts:df3eb6e5": {
@@ -8718,8 +8718,8 @@
   "web:lib/persistence.ts:dfb3eb77": {
     "id": "app.unsaved.reason.changes",
     "decision": "change",
-    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list}.} other {The lab did not save the latest changes to {glyphs, list}.}}",
-    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list}.}}",
+    "en": "{count, plural, =0 {The lab did not save the latest changes.} one {The lab did not save the latest change to {glyphs, list, quoted}.} other {The lab did not save the latest changes to {glyphs, list, quoted}.}}",
+    "es": "{count, plural, =0 {El laboratorio no guardó los últimos cambios.} one {El laboratorio no guardó el último cambio de {glyphs, list, quoted}.} other {El laboratorio no guardó los últimos cambios de {glyphs, list, quoted}.}}",
     "note": "part of one message ({changed}, {0} and {n} of today become {count} and {glyphs}). {glyphs}: glyph names; the list formatter prints them, with the quotation marks of the language around each and … after the sixth. {count}: how many letters changed. Beside it: Try again and Revert to saved"
   },
   "web:lib/persistence.ts:ef441353": {
@@ -8779,7 +8779,7 @@
     "note": "part of one message; moves with the card to the Proposals panel (until that panel exists, it stays in Agents). {drawing}: what happens to the drawing of the letter, an id chosen in code; {count}: strokes, or points moved by hand (today {0}, {again} and {plural}). The last case is the retouched outline; =0 when the proposal takes the retouching away"
   },
   "web:lib/proposals.ts:0b805424": {
-    "id": "proposals.change.kerningStrength.label",
+    "id": "spacing.kerning.strength.label",
     "decision": "move",
     "en": "Strength of automatic kerning",
     "es": "Fuerza del kerning automático",
@@ -8793,7 +8793,7 @@
     "note": "moves with the card to the Proposals panel (until that panel exists, it stays in Agents). Who made the proposal, when it does not say; compare by id, not by this text"
   },
   "web:lib/proposals.ts:20a9237e": {
-    "id": "proposals.change.automaticKerning.label",
+    "id": "spacing.kerning.auto.label",
     "decision": "move",
     "en": "Automatic kerning",
     "es": "Kerning automático",
@@ -9005,15 +9005,15 @@
   "web:lib/skin.ts:3deff97a": {
     "id": "parameters.skin.cost.movedPoints",
     "decision": "change",
-    "en": "It grows from the skeleton, so points you move by hand do not show under it. {hasLetters, select, yes {Right now this affects {glyphs, list}.} other {}}",
-    "es": "Crece del esqueleto, así que los nodos que muevas a mano no se ven con ella. {hasLetters, select, yes {Ahora mismo afecta a {glyphs, list}.} other {}}",
+    "en": "It grows from the skeleton, so points you move by hand do not show under it.{hasLetters, select, yes { Right now this affects {glyphs, list, quoted}.} other {}}",
+    "es": "Crece del esqueleto, así que los nodos que muevas a mano no se ven con ella.{hasLetters, select, yes { Ahora mismo afecta a {glyphs, list, quoted}.} other {}}",
     "note": "part of one message (today {0} and {list}). {hasLetters}: yes when a letter already has moved points; {glyphs}: their names, each quoted by the list formatter. It: the skin (la piel)"
   },
   "web:lib/skin.ts:464c8d0e": {
     "id": "parameters.skin.cost.movedPoints",
     "decision": "change",
-    "en": "It grows from the skeleton, so points you move by hand do not show under it. {hasLetters, select, yes {Right now this affects {glyphs, list}.} other {}}",
-    "es": "Crece del esqueleto, así que los nodos que muevas a mano no se ven con ella. {hasLetters, select, yes {Ahora mismo afecta a {glyphs, list}.} other {}}",
+    "en": "It grows from the skeleton, so points you move by hand do not show under it.{hasLetters, select, yes { Right now this affects {glyphs, list, quoted}.} other {}}",
+    "es": "Crece del esqueleto, así que los nodos que muevas a mano no se ven con ella.{hasLetters, select, yes { Ahora mismo afecta a {glyphs, list, quoted}.} other {}}",
     "note": "part of one message (today {0} and {list}). {hasLetters}: yes when a letter already has moved points; {glyphs}: their names, each quoted by the list formatter. It: the skin (la piel)"
   },
   "web:lib/skin.ts:4f381885": {
@@ -9525,14 +9525,14 @@
     "note": "the arrows are keys"
   },
   "web:modes/Criadero.tsx:1d494964": {
-    "id": "breeding.shuffle.action",
+    "id": "variations.reroll.action",
     "decision": "change",
     "en": "Another set at random",
     "es": "Otra camada al azar",
     "note": "button; its accessible name is breeding.shuffle.name"
   },
   "web:modes/Criadero.tsx:2a4a9fd9": {
-    "id": "app.close.button",
+    "id": "app.close.action",
     "decision": "remove",
     "en": "",
     "es": "",
@@ -9595,14 +9595,14 @@
     "note": "accessible name of the pair of options"
   },
   "web:modes/Criadero.tsx:4ac3b311": {
-    "id": "breeding.apply.action",
+    "id": "variations.apply.action",
     "decision": "keep",
     "en": "Apply",
     "es": "Aplicar",
     "note": "verb: changes the design now"
   },
   "web:modes/Criadero.tsx:4b0816bb": {
-    "id": "app.close.button",
+    "id": "app.close.action",
     "decision": "keep",
     "en": "Close",
     "es": "Cerrar",
@@ -9611,8 +9611,8 @@
   "web:modes/Criadero.tsx:4bc924c9": {
     "id": "breeding.breed.hint",
     "decision": "change",
-    "en": "{count, plural, one {Grows a new set from the variant you picked.} other {Crosses the two variants you picked in a new set.}} {hasLater, select, yes {The generations after this one are discarded, and that can’t be undone.} other {}}",
-    "es": "{count, plural, one {Saca una camada nueva de la variante elegida.} other {Cruza en una camada nueva las dos variantes elegidas.}} {hasLater, select, yes {Las generaciones posteriores a esta se descartan, y no se puede deshacer.} other {}}",
+    "en": "{count, plural, one {Grows a new set from the variant you picked.} other {Crosses the two variants you picked in a new set.}}{hasLater, select, yes { The generations after this one are discarded, and that can’t be undone.} other {}}",
+    "es": "{count, plural, one {Saca una camada nueva de la variante elegida.} other {Cruza en una camada nueva las dos variantes elegidas.}}{hasLater, select, yes { Las generaciones posteriores a esta se descartan, y no se puede deshacer.} other {}}",
     "note": "part of one message; description of New set from your picks. {count}: variants picked, one or two. {hasLater}: yes when one went back to an earlier generation; new, because the later ones are lost without a word. The plan asks first: Create a new set from here? The generations after this one will be discarded. / ¿Crear una camada nueva desde aquí? Se descartarán las generaciones posteriores."
   },
   "web:modes/Criadero.tsx:4f58415a": {
@@ -9758,8 +9758,8 @@
   "web:modes/Criadero.tsx:8a45917c": {
     "id": "breeding.breed.hint",
     "decision": "change",
-    "en": "{count, plural, one {Grows a new set from the variant you picked.} other {Crosses the two variants you picked in a new set.}} {hasLater, select, yes {The generations after this one are discarded, and that can’t be undone.} other {}}",
-    "es": "{count, plural, one {Saca una camada nueva de la variante elegida.} other {Cruza en una camada nueva las dos variantes elegidas.}} {hasLater, select, yes {Las generaciones posteriores a esta se descartan, y no se puede deshacer.} other {}}",
+    "en": "{count, plural, one {Grows a new set from the variant you picked.} other {Crosses the two variants you picked in a new set.}}{hasLater, select, yes { The generations after this one are discarded, and that can’t be undone.} other {}}",
+    "es": "{count, plural, one {Saca una camada nueva de la variante elegida.} other {Cruza en una camada nueva las dos variantes elegidas.}}{hasLater, select, yes { Las generaciones posteriores a esta se descartan, y no se puede deshacer.} other {}}",
     "note": "part of one message; description of New set from your picks. {count}: variants picked, one or two. {hasLater}: yes when one went back to an earlier generation; new, because the later ones are lost without a word. The plan asks first: Create a new set from here? The generations after this one will be discarded. / ¿Crear una camada nueva desde aquí? Se descartarán las generaciones posteriores."
   },
   "web:modes/Criadero.tsx:8bdb5615": {
@@ -9903,14 +9903,14 @@
     "note": "accessible name of the row G0 › G1: rounds of picking"
   },
   "web:modes/Criadero.tsx:f007316c": {
-    "id": "breeding.amount.label",
+    "id": "variations.amount.label",
     "decision": "change",
     "en": "Amount of change",
     "es": "Cuánto cambian",
     "note": "label in view and accessible name of the options Less, Medium, More"
   },
   "web:modes/Criadero.tsx:f007316c~1": {
-    "id": "breeding.amount.label",
+    "id": "variations.amount.label",
     "decision": "change",
     "en": "Amount of change",
     "es": "Cuánto cambian",
@@ -10122,8 +10122,8 @@
   "web:modes/Lettering.tsx:0ec912bc": {
     "id": "lettering.undrawnLetters.status",
     "decision": "change",
-    "en": "{count, plural, one {This letter has no drawing: {letters, list}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list}. They are not in the piece or in its export.}}",
-    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list}. No aparecen en la pieza ni al exportarla.}}",
+    "en": "{count, plural, one {This letter has no drawing: {letters, list, quoted}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list, quoted}. They are not in the piece or in its export.}}",
+    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list, quoted}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list, quoted}. No aparecen en la pieza ni al exportarla.}}",
     "note": "Part of one message. {letters}: the letters, today joined by spaces in <b>; {count}: how many."
   },
   "web:modes/Lettering.tsx:0f9ceb70": {
@@ -10220,8 +10220,8 @@
   "web:modes/Lettering.tsx:4f410372": {
     "id": "lettering.undrawnLetters.status",
     "decision": "change",
-    "en": "{count, plural, one {This letter has no drawing: {letters, list}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list}. They are not in the piece or in its export.}}",
-    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list}. No aparecen en la pieza ni al exportarla.}}",
+    "en": "{count, plural, one {This letter has no drawing: {letters, list, quoted}. It is not in the piece or in its export.} other {These letters have no drawing: {letters, list, quoted}. They are not in the piece or in its export.}}",
+    "es": "{count, plural, one {Esta letra no tiene dibujo: {letters, list, quoted}. No aparece en la pieza ni al exportarla.} other {Estas letras no tienen dibujo: {letters, list, quoted}. No aparecen en la pieza ni al exportarla.}}",
     "note": "Part of one message. {letters}: the letters, today joined by spaces in <b>; {count}: how many."
   },
   "web:modes/Lettering.tsx:5b8b9ce6": {
@@ -10442,7 +10442,7 @@
     "note": "Description of the button Breeding. The key C is declared as a shortcut. Accessible name: Breeding: variants of the piece / Criadero: variantes de la pieza. New wording, not seen by the reviewers."
   },
   "web:modes/Lettering.tsx:c111e0ab": {
-    "id": "app.cancel.label",
+    "id": "app.cancel.action",
     "decision": "keep",
     "en": "Cancel",
     "es": "Cancelar",
@@ -10589,14 +10589,14 @@
     "note": "Written to the history of the piece: save code `lettering.history.letterAdjustmentsRemoved` with {position}; render at display, in English for agents. {position} is today’s {0}."
   },
   "web:modes/Release.tsx:081196b8": {
-    "id": "export.fileChecks.status.pass",
+    "id": "engine.check.severity.ok",
     "decision": "change",
     "en": "OK",
     "es": "En orden",
     "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} OK / {count, number} en orden. The code of the tool, PASS, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export."
   },
   "web:modes/Release.tsx:081196b8~1": {
-    "id": "export.fileChecks.status.pass",
+    "id": "engine.check.severity.ok",
     "decision": "change",
     "en": "OK",
     "es": "En orden",
@@ -10633,9 +10633,9 @@
   "web:modes/Release.tsx:18323390": {
     "id": "export.fileChecks.summary",
     "decision": "change",
-    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found no errors} one {Font Bakery found # error} other {Font Bakery found # errors}}",
-    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró errores} one {Font Bakery encontró # error} other {Font Bakery encontró # errores}}",
-    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results of Font Bakery to fix."
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check could not run} other { · # checks could not run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
+    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
   },
   "web:modes/Release.tsx:18dab57f": {
     "id": "export.missingCharacters.notice",
@@ -10689,9 +10689,9 @@
   "web:modes/Release.tsx:2c34c63b": {
     "id": "export.fileChecks.summary",
     "decision": "change",
-    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found no errors} one {Font Bakery found # error} other {Font Bakery found # errors}}",
-    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró errores} one {Font Bakery encontró # error} other {Font Bakery encontró # errores}}",
-    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results of Font Bakery to fix."
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check could not run} other { · # checks could not run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
+    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
   },
   "web:modes/Release.tsx:2c5af0d7": {
     "id": "export.missingCharacters.notice",
@@ -10764,14 +10764,14 @@
     "note": "OTS and Font Bakery are products. First sentence from L352; the second says what is lost (B010). New wording, not seen by the reviewers."
   },
   "web:modes/Release.tsx:456ab518": {
-    "id": "export.fileChecks.status.warn",
+    "id": "engine.check.severity.look",
     "decision": "change",
     "en": "Worth a look",
     "es": "Conviene revisar",
     "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} worth a look / {count, number} conviene revisar. The code of the tool, WARN, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export."
   },
   "web:modes/Release.tsx:4b631f69": {
-    "id": "export.fileChecks.status.info",
+    "id": "engine.check.severity.info",
     "decision": "change",
     "en": "For your information",
     "es": "Para saber",
@@ -10794,9 +10794,9 @@
   "web:modes/Release.tsx:51ff47ba": {
     "id": "export.fileChecks.summary",
     "decision": "change",
-    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found no errors} one {Font Bakery found # error} other {Font Bakery found # errors}}",
-    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró errores} one {Font Bakery encontró # error} other {Font Bakery encontró # errores}}",
-    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results of Font Bakery to fix."
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check could not run} other { · # checks could not run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
+    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
   },
   "web:modes/Release.tsx:540dcbba": {
     "id": "export.fileChecks.run.label",
@@ -12070,7 +12070,7 @@
     "note": "description of the slider Amount of change; “they” are the variants"
   },
   "web:modes/Variations.tsx:1d0c8304": {
-    "id": "parameters.group.thicknessContrast.label",
+    "id": "parameters.group.stroke.label",
     "decision": "remove",
     "en": "Thickness & contrast",
     "es": "Grosor y contraste",
@@ -12126,14 +12126,14 @@
     "note": "name of a view; as a button it opens it"
   },
   "web:modes/Variations.tsx:6e7fd825": {
-    "id": "parameters.group.serifsTerminals.label",
+    "id": "parameters.group.terminals.label",
     "decision": "remove",
     "en": "Serifs & terminals",
     "es": "Serifas y terminales",
     "note": "Removed as a text: here it is the id of a group (it also names saved locks) and is never printed from this line. The button prints the label of the group, given here, from its own message. Give the groups neutral ids before translating (B004)"
   },
   "web:modes/Variations.tsx:7112e286": {
-    "id": "variations.sampleText.name",
+    "id": "tester.sampleText.label",
     "decision": "keep",
     "en": "Sample text",
     "es": "Texto de muestra",
@@ -12268,12 +12268,12 @@
   "web:modes/Variations.tsx:dbe96154": {
     "id": "history.blendApplied",
     "decision": "change",
-    "en": "Apply blend at {ratio, percent}",
-    "es": "Aplicar mezcla al {ratio, percent}",
+    "en": "Apply blend at {ratio, number, percent}",
+    "es": "Aplicar mezcla al {ratio, number, percent}",
     "note": "Written to the history: save code `history.blendApplied` with {ratio}; render at display. {ratio} replaces {Math}: a value from 0 to 1 (k / 6), printed without decimals. Also the {action} of variations.applied.toast"
   },
   "web:modes/Variations.tsx:dfb291c4": {
-    "id": "variations.sampleText.name",
+    "id": "tester.sampleText.label",
     "decision": "change",
     "en": "Sample text",
     "es": "Texto de muestra",
@@ -12322,7 +12322,7 @@
     "note": "label of a line of the canvas; its height in units is printed after it, as a value. Lower-case x always"
   },
   "web:modes/glyph/Canvas.tsx:2d98bf62": {
-    "id": "history.glyph.pointsMoved",
+    "id": "glyphEditor.edit.movePoints",
     "decision": "change",
     "en": "{glyph}: move points",
     "es": "{glyph}: mover nodos",
@@ -12492,9 +12492,9 @@
   "web:modes/glyph/Grades.tsx:6a4a0224": {
     "id": "glyphEditor.space.status",
     "decision": "change",
-    "en": "Spaces are not drawn: they only have an advance width.",
-    "es": "Los espacios no se dibujan: solo tienen ancho de avance.",
-    "note": "the space characters. Today it also appears for .notdef, which is not a space: for the plan, that glyph needs a message of its own"
+    "en": "{glyph, select, notdef {The box for missing characters (.notdef) is not drawn here: the lab makes it.} other {Spaces are not drawn: they only have an advance width.}}",
+    "es": "{glyph, select, notdef {El recuadro de los caracteres que faltan (.notdef) no se dibuja aquí: lo hace el laboratorio.} other {Los espacios no se dibujan: solo tienen ancho de avance.}}",
+    "note": "{glyph}: notdef or space; new, because today .notdef gets the sentence of the spaces."
   },
   "web:modes/glyph/Grades.tsx:7e0face1": {
     "id": "glyphEditor.fresh.status",
@@ -12597,8 +12597,8 @@
   "web:modes/glyph/Tools.tsx:1200f206": {
     "id": "glyphEditor.view.zoom.value",
     "decision": "change",
-    "en": "{zoom, percent}",
-    "es": "{zoom, percent}",
+    "en": "{zoom, number, ::percent .#}",
+    "es": "{zoom, number, ::percent .#}",
     "note": "{zoom} replaces {0}: the scale as a fraction (0.425 is 42.5%), at most one decimal; the language prints the sign"
   },
   "web:modes/glyph/Tools.tsx:1507c8ce": {

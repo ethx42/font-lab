@@ -30,8 +30,8 @@
   "engine:accepted.ts:a0b573ac": {
     "id": "engine.judge.wanted.alike",
     "decision": "change",
-    "en": "{count, plural, one {{pair, list} look alike.} other {# pairs of letters look alike.}}",
-    "es": "{count, plural, one {{pair, list} se parecen.} other {# pares de letras se parecen.}}",
+    "en": "{count, plural, one {{pair, list, quoted} look alike.} other {# pairs of letters look alike.}}",
+    "es": "{count, plural, one {{pair, list, quoted} se parecen.} other {# pares de letras se parecen.}}",
     "note": "Part of one message. Engine returns code judge.wanted.alike with {count, pair}. Shown under “Kept this way”. L676. {count}: today {n}; {pair}: the two characters, each one put in the quotation marks of the language by the list formatter, which also writes «e» before «i» in Spanish. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:accepted.ts:a723c1c1": {
@@ -65,8 +65,8 @@
   "engine:accepted.ts:ef005469": {
     "id": "engine.judge.wanted.alike",
     "decision": "change",
-    "en": "{count, plural, one {{pair, list} look alike.} other {# pairs of letters look alike.}}",
-    "es": "{count, plural, one {{pair, list} se parecen.} other {# pares de letras se parecen.}}",
+    "en": "{count, plural, one {{pair, list, quoted} look alike.} other {# pairs of letters look alike.}}",
+    "es": "{count, plural, one {{pair, list, quoted} se parecen.} other {# pares de letras se parecen.}}",
     "note": "Part of one message. Engine returns code judge.wanted.alike with {count, pair}. Shown under “Kept this way”. L676. {count}: today {n}; {pair}: the two characters, each one put in the quotation marks of the language by the list formatter, which also writes «e» before «i» in Spanish. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:accepted.ts:fea453f8": {
@@ -101,17 +101,17 @@
   "engine:breed-font.ts:1f5b1abe": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Save code breeding.proposal.lineage.step with {generation, picks, level}; the English text goes with it for agents, and people read it rendered in their language (B006). L679. One step of {steps} in breeding.proposal.picked. {picks}: numbers of the variants picked, from 1, each as #3 and joined by ×; {level}: today {LEVEL_NAME}, saved as an id and said with breeding.level.*. {0} is one number of {picks}. G stands for generation. Persisted: it goes inside the rationale. Agent-facing side in English only under the current rule; people read it in their language.",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}.",
     "persisted": true
   },
   "engine:breed-font.ts:20f5a27a": {
     "id": "breeding.proposal.lineage.step",
     "decision": "change",
-    "en": "G{generation} {picks} ({level})",
-    "es": "G{generation} {picks} ({level})",
-    "note": "Part of one message. Save code breeding.proposal.lineage.step with {generation, picks, level}; the English text goes with it for agents, and people read it rendered in their language (B006). L679. One step of {steps} in breeding.proposal.picked. {picks}: numbers of the variants picked, from 1, each as #3 and joined by ×; {level}: today {LEVEL_NAME}, saved as an id and said with breeding.level.*. {0} is one number of {picks}. G stands for generation. Persisted: it goes inside the rationale. Agent-facing side in English only under the current rule; people read it in their language.",
+    "en": "generation {generation}, {count, plural, one {variant {variants, list}} other {variants {variants, list}}} ({level})",
+    "es": "generación {generation}, {count, plural, one {variante {variants, list}} other {variantes {variants, list}}} ({level})",
+    "note": "Part of one message, one step of {steps} in breeding.proposal.picked; the same words as breeding.edit.step, plus the amount of change. Save code breeding.proposal.lineage.step with {generation, variants, level}; the English text goes with it for agents, and people read it rendered in their language (B006). {generation}: from 0; {variants}: numbers of the ones picked, from 1; {count}: how many; {level}: name of the amount of change, from the catalog. G, # and × stay only on the short button G{number}.",
     "persisted": true
   },
   "engine:breed-font.ts:2b3a4f83": {
@@ -153,8 +153,8 @@
   "engine:breed-font.ts:70b1e8b6": {
     "id": "breeding.proposal.held",
     "decision": "change",
-    "en": "Letters kept fixed, exactly as they were: {glyphs, list}. Each has an adjustment that undoes the change.",
-    "es": "Letras que se quedan fijas, idénticas a como estaban: {glyphs, list}. Llevan un ajuste propio que deshace el cambio.",
+    "en": "Letters kept fixed, exactly as they were: {glyphs, list, quoted}. Each has an adjustment that undoes the change.",
+    "es": "Letras que se quedan fijas, idénticas a como estaban: {glyphs, list, quoted}. Llevan un ajuste propio que deshace el cambio.",
     "note": "Save code breeding.proposal.held with {glyphs}; the English text goes with it for agents, and people read it rendered in their language (B006). L683. {glyphs}: glyph names, today {held}; one or many. Persisted: rationale of a proposal. Agent-facing side in English only under the current rule; people read it in their language.",
     "persisted": true
   },
@@ -242,8 +242,8 @@
   "engine:checks.ts:0e176d58": {
     "id": "engine.check.coverage.case.detail",
     "decision": "change",
-    "en": "Letters without their partner in the other case: {glyphs, list}. Text that changes case on a page would break.",
-    "es": "Letras sin su pareja en la otra caja: {glyphs, list}. El texto que cambia de caja en una página quedaría mal.",
+    "en": "Letters without their partner in the other case: {glyphs, list, quoted}. Text that changes case on a page would break.",
+    "es": "Letras sin su pareja en la otra caja: {glyphs, list, quoted}. El texto que cambia de caja en una página quedaría mal.",
     "note": "Engine returns check coverage.case with {glyphs}. L696. {glyphs}: pairs such as ß→ẞ, the one there is and the one missing, today {list}. Case / caja: uppercase or lowercase. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:0fa4cf56": {
@@ -263,8 +263,8 @@
   "engine:checks.ts:1267ab3f": {
     "id": "engine.check.spacing.negative.detail",
     "decision": "change",
-    "en": "Normal in f, j and diagonals; worth a look in the rest: {glyphs, list}.",
-    "es": "Es normal en f, j y diagonales; en el resto, conviene mirarlo: {glyphs, list}.",
+    "en": "Normal in f, j and diagonals; worth a look in the rest: {glyphs, list, quoted}.",
+    "es": "Es normal en f, j y diagonales; en el resto, conviene mirarlo: {glyphs, list, quoted}.",
     "note": "Engine returns check spacing.negative with {glyphs}. L705. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:146fb250": {
@@ -284,8 +284,8 @@
   "engine:checks.ts:19f65cf4": {
     "id": "engine.check.coverage.basic.missing.detail",
     "decision": "change",
-    "en": "{count, plural, one {No glyph: # letter or figure ({glyphs, list}).} other {No glyph: # letters or figures ({glyphs, list}).}}",
-    "es": "{count, plural, one {Sin glifo: # letra o cifra ({glyphs, list}).} other {Sin glifo: # letras o cifras ({glyphs, list}).}}",
+    "en": "{count, plural, one {No glyph: # letter or figure ({glyphs, list, quoted}).} other {No glyph: # letters or figures ({glyphs, list, quoted}).}}",
+    "es": "{count, plural, one {Sin glifo: # letra o cifra ({glyphs, list, quoted}).} other {Sin glifo: # letras o cifras ({glyphs, list, quoted}).}}",
     "note": "Engine returns check coverage.basic with {state: missing, count, glyphs}. L694. {count}: today {length}. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:1a73e6fd": {
@@ -305,8 +305,8 @@
   "engine:checks.ts:1e20dd22": {
     "id": "engine.check.drawing.empty.detail",
     "decision": "change",
-    "en": "No contours at all: {glyphs, list}.",
-    "es": "Sin ningún contorno: {glyphs, list}.",
+    "en": "No contours at all: {glyphs, list, quoted}.",
+    "es": "Sin ningún contorno: {glyphs, list, quoted}.",
     "note": "Engine returns check drawing.empty with {glyphs}. L713; its second sentence is now the title. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:1f6be1f3": {
@@ -347,8 +347,8 @@
   "engine:checks.ts:29a5367e": {
     "id": "engine.check.own.name.detail",
     "decision": "change",
-    "en": "{glyphs, list}: the name is repeated, already in the typeface or malformed. They are left out of the font.",
-    "es": "{glyphs, list}: el nombre está repetido, ya existe en la tipografía o está mal formado. No entran en la fuente.",
+    "en": "{glyphs, list, quoted}: the name is repeated, already in the typeface or malformed. They are left out of the font.",
+    "es": "{glyphs, list, quoted}: el nombre está repetido, ya existe en la tipografía o está mal formado. No entran en la fuente.",
     "note": "Engine returns check own.name with {glyphs}. L715; its Spanish said «en la fuente», which is the file. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:2eb54df6": {
@@ -487,8 +487,8 @@
   "engine:checks.ts:4cdaad05": {
     "id": "engine.check.kerning.unknown.detail",
     "decision": "change",
-    "en": "They are left out of the font: {pairs, list}.",
-    "es": "No entran en la fuente: {pairs, list}.",
+    "en": "They are left out of the font: {pairs, list, quoted}.",
+    "es": "No entran en la fuente: {pairs, list, quoted}.",
     "note": "Engine returns check kerning.unknown with {pairs}. L705 says “ignored when compiling”; the glossary keeps «compilar» away from exporting. {pairs}: today {list}. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:4e45e02f": {
@@ -557,8 +557,8 @@
   "engine:checks.ts:5d8f0cc6": {
     "id": "engine.check.geometry.tinySegment.detail",
     "decision": "change",
-    "en": "They may vanish when coordinates are rounded and break compatibility: {glyphs, list}.",
-    "es": "Pueden desaparecer al redondear las coordenadas y romper la compatibilidad: {glyphs, list}.",
+    "en": "They may vanish when coordinates are rounded and break compatibility: {glyphs, list, quoted}.",
+    "es": "Pueden desaparecer al redondear las coordenadas y romper la compatibilidad: {glyphs, list, quoted}.",
     "note": "Engine returns check geometry.tinySegment with {glyphs}. L704. Compatibility: between masters. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:5e164afc": {
@@ -620,8 +620,8 @@
   "engine:checks.ts:77c49a4f": {
     "id": "engine.check.compat.path.detail",
     "decision": "change",
-    "en": "{worst, select, structure {{glyphs, list}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
-    "es": "{worst, select, structure {{glyphs, list}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+    "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+    "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
     "note": "Part of one message. Engine returns check compat.path with {glyphs, worst, name, units, place, tooLarge}. L703, with the masters of L330. {glyphs}: letters and kerning pairs, today {list}; {name}: a letter or a pair; {worst}: structure when the shape itself changes; {units}: whole number, today {Math}; {place}: axis and value, such as Weight 550, today {where}; {tooLarge}: yes or no. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:79efea2a": {
@@ -648,8 +648,8 @@
   "engine:checks.ts:8077619c": {
     "id": "engine.check.own.undrawn.detail",
     "decision": "change",
-    "en": "{glyphs, list}. They stay out of the font until they are drawn.",
-    "es": "{glyphs, list}. No entran en la fuente hasta que tengan dibujo.",
+    "en": "{glyphs, list, quoted}. They stay out of the font until they are drawn.",
+    "es": "{glyphs, list, quoted}. No entran en la fuente hasta que tengan dibujo.",
     "note": "Engine returns check own.undrawn with {glyphs}. L715. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:84057950": {
@@ -697,8 +697,8 @@
   "engine:checks.ts:8fa74e34": {
     "id": "engine.check.skin.undressed.detail",
     "decision": "change",
-    "en": "{glyphs, list}. They come out as they are drawn. Reason: {reasons, list}.",
-    "es": "{glyphs, list}. Salen como están dibujadas. Motivo: {reasons, list}.",
+    "en": "{glyphs, list, quoted}. They come out as they are drawn. Reason: {reasons, list}.",
+    "es": "{glyphs, list, quoted}. Salen como están dibujadas. Motivo: {reasons, list}.",
     "note": "Engine returns check skin.undressed with {glyphs, reasons}. L716. {reasons}: codes that each skin returns, said with their own messages, today {join}. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:94078cac": {
@@ -732,8 +732,8 @@
   "engine:checks.ts:9a095839": {
     "id": "engine.check.drawing.lint.title",
     "decision": "change",
-    "en": "Drawings with errors: {glyphs, list}",
-    "es": "Dibujos con errores: {glyphs, list}",
+    "en": "Drawings with errors: {glyphs, list, quoted}",
+    "es": "Dibujos con errores: {glyphs, list, quoted}",
     "note": "Engine returns check drawing.lint with {glyphs}. The undo label saves the check id and its data, not this title (B006). L714. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:9ab3c73b": {
@@ -753,8 +753,8 @@
   "engine:checks.ts:9dc5c535": {
     "id": "engine.check.legibility.counter.detail",
     "decision": "change",
-    "en": "They are narrower than the stem: {glyphs, list}.",
-    "es": "Son más estrechas que el asta: {glyphs, list}.",
+    "en": "They are narrower than the stem: {glyphs, list, quoted}.",
+    "es": "Son más estrechas que el asta: {glyphs, list, quoted}.",
     "note": "Engine returns check legibility.counter with {glyphs}. L711. {glyphs}: letters, today {tight} with a ratio that stays in the data. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:9e6d937c": {
@@ -809,8 +809,8 @@
   "engine:checks.ts:ab7cab95": {
     "id": "engine.check.compat.path.detail",
     "decision": "change",
-    "en": "{worst, select, structure {{glyphs, list}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
-    "es": "{worst, select, structure {{glyphs, list}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+    "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+    "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
     "note": "Part of one message. Engine returns check compat.path with {glyphs, worst, name, units, place, tooLarge}. L703, with the masters of L330. {glyphs}: letters and kerning pairs, today {list}; {name}: a letter or a pair; {worst}: structure when the shape itself changes; {units}: whole number, today {Math}; {place}: axis and value, such as Weight 550, today {where}; {tooLarge}: yes or no. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:abcc51d8": {
@@ -830,8 +830,8 @@
   "engine:checks.ts:b01b0cb8": {
     "id": "engine.check.own.unreachable.detail",
     "decision": "change",
-    "en": "{glyphs, list}: the letter they come from is missing and they have no character of their own.",
-    "es": "{glyphs, list}: falta la letra de la que salen y no tienen carácter propio.",
+    "en": "{glyphs, list, quoted}: the letter they come from is missing and they have no character of their own.",
+    "es": "{glyphs, list, quoted}: falta la letra de la que salen y no tienen carácter propio.",
     "note": "Engine returns check own.unreachable with {glyphs}. L715. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:b5e5ede1": {
@@ -851,8 +851,8 @@
   "engine:checks.ts:b65cd40f": {
     "id": "engine.check.compat.structure.detail",
     "decision": "change",
-    "en": "They differ in number of contours or segments, or in segment type: {glyphs, list}.",
-    "es": "Tienen distinto número de contornos o de tramos, o tramos de distinto tipo: {glyphs, list}.",
+    "en": "They differ in number of contours or segments, or in segment type: {glyphs, list, quoted}.",
+    "es": "Tienen distinto número de contornos o de tramos, o tramos de distinto tipo: {glyphs, list, quoted}.",
     "note": "Engine returns check compat.structure with {glyphs}. L700. Segment / tramo: a line or curve between two points. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:b6eef289": {
@@ -879,15 +879,15 @@
   "engine:checks.ts:be09fcf2": {
     "id": "engine.check.metrics.lineHeight.detail",
     "decision": "change",
-    "en": "{hasTall, select, yes {Limits: {top, number} and {bottom, number}. Beyond them: {glyphs, list}.} other {Limits: {top, number} and {bottom, number}.}}",
-    "es": "{hasTall, select, yes {Límites: {top, number} y {bottom, number}. Los pasan: {glyphs, list}.} other {Límites: {top, number} y {bottom, number}.}}",
+    "en": "{hasTall, select, yes {Limits: {top, number} and {bottom, number}. Beyond them: {glyphs, list, quoted}.} other {Limits: {top, number} and {bottom, number}.}}",
+    "es": "{hasTall, select, yes {Límites: {top, number} y {bottom, number}. Los pasan: {glyphs, list, quoted}.} other {Límites: {top, number} y {bottom, number}.}}",
     "note": "Part of one message. Engine returns check metrics.lineHeight with {top, bottom, glyphs}. L698. {hasTall}: yes when some glyph goes past ascender or descender, today {1}. {top} and {bottom}: units, today {winAsc} and {0}; the names of the font tables (win, hhea) stay in the data. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:be289bfd": {
     "id": "engine.check.compat.path.detail",
     "decision": "change",
-    "en": "{worst, select, structure {{glyphs, list}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
-    "es": "{worst, select, structure {{glyphs, list}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+    "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+    "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
     "note": "Part of one message. Engine returns check compat.path with {glyphs, worst, name, units, place, tooLarge}. L703, with the masters of L330. {glyphs}: letters and kerning pairs, today {list}; {name}: a letter or a pair; {worst}: structure when the shape itself changes; {units}: whole number, today {Math}; {place}: axis and value, such as Weight 550, today {where}; {tooLarge}: yes or no. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:bf0972b0": {
@@ -907,8 +907,8 @@
   "engine:checks.ts:c28f0903": {
     "id": "engine.check.compat.path.detail",
     "decision": "change",
-    "en": "{worst, select, structure {{glyphs, list}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
-    "es": "{worst, select, structure {{glyphs, list}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
+    "en": "{worst, select, structure {{glyphs, list, quoted}. The furthest off is {name}: its structure changes at {place}.} other {{glyphs, list, quoted}. The furthest off is {name}: {units, plural, one {# unit} other {# units}} at {place}.}} {tooLarge, select, yes {Fixing it all would make the file too large. The masters and the static fonts are not affected.} other {The masters and the static fonts are not affected.}}",
+    "es": "{worst, select, structure {{glyphs, list, quoted}. Lo que más se aparta es {name}: cambia de estructura en {place}.} other {{glyphs, list, quoted}. Lo que más se aparta es {name}: {units, plural, one {# unidad} other {# unidades}} en {place}.}} {tooLarge, select, yes {Corregirlo todo haría el archivo demasiado grande. Los másteres y las fuentes estáticas no cambian.} other {Los másteres y las fuentes estáticas no cambian.}}",
     "note": "Part of one message. Engine returns check compat.path with {glyphs, worst, name, units, place, tooLarge}. L703, with the masters of L330. {glyphs}: letters and kerning pairs, today {list}; {name}: a letter or a pair; {worst}: structure when the shape itself changes; {units}: whole number, today {Math}; {place}: axis and value, such as Weight 550, today {where}; {tooLarge}: yes or no. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:c417b9f7": {
@@ -984,8 +984,8 @@
   "engine:checks.ts:d1e91000": {
     "id": "engine.check.metrics.clip.detail",
     "decision": "change",
-    "en": "Other masters have glyphs beyond the limits of the default master ({top, number} and {bottom, number}): {glyphs, list}.",
-    "es": "En otros másteres hay glifos que pasan de los límites del máster por defecto ({top, number} y {bottom, number}): {glyphs, list}.",
+    "en": "Other masters have glyphs beyond the limits of the default master ({top, number} and {bottom, number}): {glyphs, list, quoted}.",
+    "es": "En otros másteres hay glifos que pasan de los límites del máster por defecto ({top, number} y {bottom, number}): {glyphs, list, quoted}.",
     "note": "Engine returns check metrics.clip with {glyphs, top, bottom}. L698. {top} and {bottom}: units, today {winAsc} and {0}; the names of the font tables (win, hhea) stay in the data. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:d5135436": {
@@ -1026,8 +1026,8 @@
   "engine:checks.ts:df5c1310": {
     "id": "engine.check.metrics.lineHeight.detail",
     "decision": "change",
-    "en": "{hasTall, select, yes {Limits: {top, number} and {bottom, number}. Beyond them: {glyphs, list}.} other {Limits: {top, number} and {bottom, number}.}}",
-    "es": "{hasTall, select, yes {Límites: {top, number} y {bottom, number}. Los pasan: {glyphs, list}.} other {Límites: {top, number} y {bottom, number}.}}",
+    "en": "{hasTall, select, yes {Limits: {top, number} and {bottom, number}. Beyond them: {glyphs, list, quoted}.} other {Limits: {top, number} and {bottom, number}.}}",
+    "es": "{hasTall, select, yes {Límites: {top, number} y {bottom, number}. Los pasan: {glyphs, list, quoted}.} other {Límites: {top, number} y {bottom, number}.}}",
     "note": "Part of one message. Engine returns check metrics.lineHeight with {top, bottom, glyphs}. L698. {hasTall}: yes when some glyph goes past ascender or descender, today {1}. {top} and {bottom}: units, today {winAsc} and {0}; the names of the font tables (win, hhea) stay in the data. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:e10cfb9a": {
@@ -1061,8 +1061,8 @@
   "engine:checks.ts:e9f52b85": {
     "id": "engine.check.drawing.remarks.title",
     "decision": "change",
-    "en": "Drawings with notices: {glyphs, list}",
-    "es": "Dibujos con avisos: {glyphs, list}",
+    "en": "Drawings with notices: {glyphs, list, quoted}",
+    "es": "Dibujos con avisos: {glyphs, list, quoted}",
     "note": "Engine returns check drawing.remarks with {glyphs}. The undo label saves the check id and its data, not this title (B006). L714. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:ea01e47f": {
@@ -1082,15 +1082,15 @@
   "engine:checks.ts:f4e05941": {
     "id": "engine.check.kerning.unknown.title",
     "decision": "change",
-    "en": "Manual kerning uses glyphs or classes that do not exist",
-    "es": "Hay kerning manual con glifos o clases que no existen",
+    "en": "Manual kerning uses glyphs or kerning classes that do not exist",
+    "es": "Hay kerning manual con glifos o clases de kerning que no existen",
     "note": "Engine returns check kerning.unknown with {pairs}. The undo label saves the check id and its data, not this title (B006). L705. The sentence of L333 is about corrections that are too large and went to engine.check.kerning.max. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:f57a8cf6": {
     "id": "engine.check.coverage.basic.blank.detail",
     "decision": "change",
-    "en": "{glyphs, list}. You can export, but what is missing won’t be in the font.",
-    "es": "{glyphs, list}. Puedes exportar, pero lo que falta no estará en la fuente.",
+    "en": "{glyphs, list, quoted}. You can export, but what is missing won’t be in the font.",
+    "es": "{glyphs, list, quoted}. Puedes exportar, pero lo que falta no estará en la fuente.",
     "note": "Engine returns check coverage.basic with {state: blank, count, glyphs}. L328. {glyphs}: today {list}; the list formatter cuts a long list and says how many are left. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:f77cd1b1": {
@@ -1857,8 +1857,8 @@
   "engine:judge.ts:121d2b84": {
     "id": "engine.judge.incompatible.message",
     "decision": "change",
-    "en": "{change, select, worse {{hasGlyphs, select, yes {The drawings of {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}} are now built differently in some master, so the styles in between can’t be made.} other {The masters are now built differently, so the styles in between can’t be made. Use the same terminal, serifs and construction in all of them.}}} other {{hasGlyphs, select, yes {The drawings of {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}} are built alike in every master again.} other {The masters are built alike again.}}}}",
-    "es": "{change, select, worse {{hasGlyphs, select, yes {Los dibujos de {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}} están ahora hechos de forma distinta en algún máster y no se pueden crear los estilos intermedios.} other {Los másteres están ahora hechos de forma distinta y no se pueden crear los estilos intermedios. Usa el mismo terminal, las mismas serifas y la misma construcción en todos.}}} other {{hasGlyphs, select, yes {Los dibujos de {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}} vuelven a estar hechos igual en todos los másteres.} other {Los másteres vuelven a estar hechos igual.}}}}",
+    "en": "{change, select, worse {{hasGlyphs, select, yes {The drawings of {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}} are now built differently in some master, so the styles in between can’t be made.} other {The masters are now built differently, so the styles in between can’t be made. Use the same terminal, serifs and construction in all of them.}}} other {{hasGlyphs, select, yes {The drawings of {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}} are built alike in every master again.} other {The masters are built alike again.}}}}",
+    "es": "{change, select, worse {{hasGlyphs, select, yes {Los dibujos de {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}} están ahora hechos de forma distinta en algún máster y no se pueden crear los estilos intermedios.} other {Los másteres están ahora hechos de forma distinta y no se pueden crear los estilos intermedios. Usa el mismo terminal, las mismas serifas y la misma construcción en todos.}}} other {{hasGlyphs, select, yes {Los dibujos de {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}} vuelven a estar hechos igual en todos los másteres.} other {Los másteres vuelven a estar hechos igual.}}}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: incompatible, change: worse|better} and {glyphs, more}. Words of L320. {hasGlyphs}: no when it is a family-wide option (terminal, serifs, construction) that differs. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:130f644f": {
@@ -1878,8 +1878,8 @@
   "engine:judge.ts:28eeb1ae": {
     "id": "engine.judge.brokenOutline.message",
     "decision": "change",
-    "en": "{change, select, worse {Broken outlines: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
-    "es": "{change, select, worse {Contornos rotos: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
+    "en": "{change, select, worse {Broken outlines: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
+    "es": "{change, select, worse {Contornos rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: brokenOutline, change: worse|better} and {glyphs, more}. Contours without area or with invalid coordinates. L669’s example, an outline that crosses itself, is not checked here. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:29e37a99": {
@@ -1920,8 +1920,8 @@
   "engine:judge.ts:37a84683": {
     "id": "engine.judge.noAdvance.message",
     "decision": "change",
-    "en": "{change, select, worse {Advance width of zero or less: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}. Increase the sidebearings.} other {Advance width above zero again: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
-    "es": "{change, select, worse {Ancho de avance nulo o negativo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}. Aumenta los espacios laterales.} other {Ancho de avance otra vez mayor que cero: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
+    "en": "{change, select, worse {Advance width of zero or less: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}. Increase the sidebearings.} other {Advance width above zero again: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
+    "es": "{change, select, worse {Ancho de avance nulo o negativo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}. Aumenta los espacios laterales.} other {Ancho de avance otra vez mayor que cero: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: noAdvance, change: worse|better} and {glyphs, more}. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:4084a4e2": {
@@ -1941,22 +1941,22 @@
   "engine:judge.ts:4db3981f": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:4ddaa7e2": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:4e16c8aa": {
     "id": "engine.judge.alike.message",
     "decision": "change",
-    "en": "{change, select, more {{pair, list} look more alike} other {{pair, list} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
-    "es": "{change, select, more {{pair, list} se parecen más} other {{pair, list} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
+    "en": "{change, select, more {{pair, list, quoted} look more alike} other {{pair, list, quoted} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
+    "es": "{change, select, more {{pair, list, quoted} se parecen más} other {{pair, list, quoted} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
     "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: none, size, master or both; {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}."
   },
   "engine:judge.ts:4e16c8aa~1": {
@@ -2004,8 +2004,8 @@
   "engine:judge.ts:60be5373": {
     "id": "engine.judge.brokenOutline.message",
     "decision": "change",
-    "en": "{change, select, worse {Broken outlines: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
-    "es": "{change, select, worse {Contornos rotos: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
+    "en": "{change, select, worse {Broken outlines: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.} other {Outlines no longer broken: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
+    "es": "{change, select, worse {Contornos rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.} other {Contornos que ya no están rotos: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: brokenOutline, change: worse|better} and {glyphs, more}. Contours without area or with invalid coordinates. L669’s example, an outline that crosses itself, is not checked here. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:60fb6e11": {
@@ -2025,8 +2025,8 @@
   "engine:judge.ts:6464a055": {
     "id": "engine.judge.many.most",
     "decision": "change",
-    "en": "{change, select, worse {Most of all: {names, list}.} other {Mainly: {names, list}.}}",
-    "es": "{change, select, worse {Donde más se nota: {names, list}.} other {Sobre todo: {names, list}.}}",
+    "en": "{change, select, worse {Most of all: {names, list, quoted}.} other {Mainly: {names, list, quoted}.}}",
+    "es": "{change, select, worse {Donde más se nota: {names, list, quoted}.} other {Sobre todo: {names, list, quoted}.}}",
     "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}."
   },
   "engine:judge.ts:6f1c45a0": {
@@ -2081,8 +2081,8 @@
   "engine:judge.ts:917ac709": {
     "id": "engine.judge.alike.message",
     "decision": "change",
-    "en": "{change, select, more {{pair, list} look more alike} other {{pair, list} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
-    "es": "{change, select, more {{pair, list} se parecen más} other {{pair, list} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
+    "en": "{change, select, more {{pair, list, quoted} look more alike} other {{pair, list, quoted} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
+    "es": "{change, select, more {{pair, list, quoted} se parecen más} other {{pair, list, quoted} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
     "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: none, size, master or both; {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}."
   },
   "engine:judge.ts:917ac709~1": {
@@ -2116,15 +2116,15 @@
   "engine:judge.ts:ae48600b": {
     "id": "engine.judge.noAdvance.message",
     "decision": "change",
-    "en": "{change, select, worse {Advance width of zero or less: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}. Increase the sidebearings.} other {Advance width above zero again: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
-    "es": "{change, select, worse {Ancho de avance nulo o negativo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}. Aumenta los espacios laterales.} other {Ancho de avance otra vez mayor que cero: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
+    "en": "{change, select, worse {Advance width of zero or less: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}. Increase the sidebearings.} other {Advance width above zero again: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}",
+    "es": "{change, select, worse {Ancho de avance nulo o negativo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}. Aumenta los espacios laterales.} other {Ancho de avance otra vez mayor que cero: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: noAdvance, change: worse|better} and {glyphs, more}. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:b8d71f58": {
     "id": "engine.judge.many.most",
     "decision": "change",
-    "en": "{change, select, worse {Most of all: {names, list}.} other {Mainly: {names, list}.}}",
-    "es": "{change, select, worse {Donde más se nota: {names, list}.} other {Sobre todo: {names, list}.}}",
+    "en": "{change, select, worse {Most of all: {names, list, quoted}.} other {Mainly: {names, list, quoted}.}}",
+    "es": "{change, select, worse {Donde más se nota: {names, list, quoted}.} other {Sobre todo: {names, list, quoted}.}}",
     "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}."
   },
   "engine:judge.ts:bb5b1317": {
@@ -2158,15 +2158,15 @@
   "engine:judge.ts:d1854cae": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:d1854cae~1": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:d79fe07f": {
@@ -2179,29 +2179,29 @@
   "engine:judge.ts:d8a039b7": {
     "id": "engine.judge.many.most",
     "decision": "change",
-    "en": "{change, select, worse {Most of all: {names, list}.} other {Mainly: {names, list}.}}",
-    "es": "{change, select, worse {Donde más se nota: {names, list}.} other {Sobre todo: {names, list}.}}",
+    "en": "{change, select, worse {Most of all: {names, list, quoted}.} other {Mainly: {names, list, quoted}.}}",
+    "es": "{change, select, worse {Donde más se nota: {names, list, quoted}.} other {Sobre todo: {names, list, quoted}.}}",
     "note": "Part of one message. Engine returns {names, change: worse|better} with each *.many finding. {names}: up to three letters, or pairs such as I/l, each in quotation marks. L675 wrote «Las que más», which does not agree with «pares de letras»; this wording fits the three messages it follows. Placeholders added: {change}."
   },
   "engine:judge.ts:df316e17": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:df316e17~1": {
     "id": "engine.judge.drawing.message",
     "decision": "change",
-    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list}.} other {Lose their drawing: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list}.} other {Get their drawing back: {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
-    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list}.} other {Se quedan sin dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list}.} other {Recuperan su dibujo: {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
+    "en": "{change, select, lost {{count, plural, one {Loses its drawing: {glyphs, list, quoted}.} other {Lose their drawing: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}} other {{count, plural, one {Gets its drawing back: {glyphs, list, quoted}.} other {Get their drawing back: {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}}.}}}}",
+    "es": "{change, select, lost {{count, plural, one {Se queda sin dibujo: {glyphs, list, quoted}.} other {Se quedan sin dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}} other {{count, plural, one {Recupera su dibujo: {glyphs, list, quoted}.} other {Recuperan su dibujo: {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}}.}}}}",
     "note": "Part of one message. Engine returns code `judge.drawing` with {change: lost|found, count, glyphs, more}. L670, with the names cut at six said in words. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). {count}: all of them. Placeholders added: {change}."
   },
   "engine:judge.ts:e29091cc": {
     "id": "engine.judge.alike.message",
     "decision": "change",
-    "en": "{change, select, more {{pair, list} look more alike} other {{pair, list} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
-    "es": "{change, select, more {{pair, list} se parecen más} other {{pair, list} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
+    "en": "{change, select, more {{pair, list, quoted} look more alike} other {{pair, list, quoted} look less alike}}{place, select, none {.} size {, above all at {size} px.} master {, above all in {master}.} other {, above all at {size} px in {master}.}}",
+    "es": "{change, select, more {{pair, list, quoted} se parecen más} other {{pair, list, quoted} se parecen menos}}{place, select, none {.} size {, sobre todo a {size} px.} master {, sobre todo en {master}.} other {, sobre todo a {size} px en {master}.}}",
     "note": "Part of one message. Engine returns code `judge.alike` with {pair, change: more|less, size, master} (L666). {pair}: two letters or runs (“rn”, “m”); format the bare names as a list and put the quotation marks on each afterwards, or Spanish loses the «e» before i or hi. {place}: none, size, master or both; {size} in px; {master}: its name, sent only when several masters were read. It compares shapes: never say that it reads worse. Placeholders added: {change}."
   },
   "engine:judge.ts:e2c1ac43": {
@@ -2284,8 +2284,8 @@
   "engine:judge.ts:fe3a16fa": {
     "id": "engine.judge.incompatible.message",
     "decision": "change",
-    "en": "{change, select, worse {{hasGlyphs, select, yes {The drawings of {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}} are now built differently in some master, so the styles in between can’t be made.} other {The masters are now built differently, so the styles in between can’t be made. Use the same terminal, serifs and construction in all of them.}}} other {{hasGlyphs, select, yes {The drawings of {glyphs, list}{more, plural, =0 {} one { and # more} other { and # more}} are built alike in every master again.} other {The masters are built alike again.}}}}",
-    "es": "{change, select, worse {{hasGlyphs, select, yes {Los dibujos de {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}} están ahora hechos de forma distinta en algún máster y no se pueden crear los estilos intermedios.} other {Los másteres están ahora hechos de forma distinta y no se pueden crear los estilos intermedios. Usa el mismo terminal, las mismas serifas y la misma construcción en todos.}}} other {{hasGlyphs, select, yes {Los dibujos de {glyphs, list}{more, plural, =0 {} one { y # más} other { y # más}} vuelven a estar hechos igual en todos los másteres.} other {Los másteres vuelven a estar hechos igual.}}}}",
+    "en": "{change, select, worse {{hasGlyphs, select, yes {The drawings of {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}} are now built differently in some master, so the styles in between can’t be made.} other {The masters are now built differently, so the styles in between can’t be made. Use the same terminal, serifs and construction in all of them.}}} other {{hasGlyphs, select, yes {The drawings of {glyphs, list, quoted}{more, plural, =0 {} one { and # more} other { and # more}} are built alike in every master again.} other {The masters are built alike again.}}}}",
+    "es": "{change, select, worse {{hasGlyphs, select, yes {Los dibujos de {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}} están ahora hechos de forma distinta en algún máster y no se pueden crear los estilos intermedios.} other {Los másteres están ahora hechos de forma distinta y no se pueden crear los estilos intermedios. Usa el mismo terminal, las mismas serifas y la misma construcción en todos.}}} other {{hasGlyphs, select, yes {Los dibujos de {glyphs, list, quoted}{more, plural, =0 {} one { y # más} other { y # más}} vuelven a estar hechos igual en todos los másteres.} other {Los másteres vuelven a estar hechos igual.}}}}",
     "note": "Part of one message. Engine returns code `judge.broken` with {problem: incompatible, change: worse|better} and {glyphs, more}. Words of L320. {hasGlyphs}: no when it is a family-wide option (terminal, serifs, construction) that differs. {glyphs}: up to six names, listed without a conjunction and each in quotation marks; {more}: how many are left out (today a «…» added in code). One message for each problem (L669): worse when it appears, better when it is solved. Placeholders added: {change}."
   },
   "engine:judge.ts:fea453f8": {
@@ -3563,7 +3563,7 @@
     "note": "Saved data: the first use in the brief of a new typeface, in English like everything the lab generates (ruling 12); then it is the designer’s own text. Not translated."
   },
   "engine:project.ts:69c0b815": {
-    "id": "app.axis.weight.label",
+    "id": "engine.axis.weight.label",
     "decision": "change",
     "en": "Weight",
     "es": "Peso",
@@ -3677,8 +3677,8 @@
   "engine:spacing/solve.ts:0ff4096d": {
     "id": "engine.spacing.composites",
     "decision": "change",
-    "en": "Composites follow their base: {glyphs, list}.",
-    "es": "Las letras compuestas siguen a su base: {glyphs, list}.",
+    "en": "Composites follow their base: {glyphs, list, quoted}.",
+    "es": "Las letras compuestas siguen a su base: {glyphs, list, quoted}.",
     "note": "Save code `engine.spacing.composites` with {glyphs}; render at display. The engine returns the code and the data, no sentence (B005, B006). L778 (its objection carries this wording). {glyphs} = today’s {composites}: glyph names. A composite is a letter built from others, such as á. The same text goes to the agent in the solve_spacing result; agent-facing: English only under the current rule."
   },
   "engine:spacing/solve.ts:11e5c86a": {
@@ -3859,8 +3859,8 @@
   "engine:spacing/solve.ts:a295b318": {
     "id": "engine.spacing.side.clashes",
     "decision": "change",
-    "en": "Still too close after the change: {pairs, list}.",
-    "es": "Siguen demasiado juntos tras el cambio: {pairs, list}.",
+    "en": "Still too close after the change: {pairs, list, quoted}.",
+    "es": "Siguen demasiado juntos tras el cambio: {pairs, list, quoted}.",
     "note": "Save code `engine.spacing.side.clashes` with {pairs}; render at display. The engine returns the code and the data, no sentence (B005, B006). A separate sentence after `engine.spacing.side.moved`; L777 leaves it out, but it is a warning to read before accepting. {pairs} = today’s {clashes}: pairs of letters, so masculine plural in Spanish (pares). The same text goes to the agent in the solve_spacing result; agent-facing: English only under the current rule."
   },
   "engine:spacing/solve.ts:a54e3a02": {
