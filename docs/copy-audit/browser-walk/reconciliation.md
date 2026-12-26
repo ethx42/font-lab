@@ -556,7 +556,7 @@ None.
 | ink | apps/web/src/components/LetteringInspector.tsx:170 |
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:288 |
-| multi | apps/web/src/modes/Tester.tsx:84 |
+| multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | batch | apps/server/src/lab.ts:20 |
@@ -634,11 +634,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:200 |
+| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:201 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
-| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
-| nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
+| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
+| nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -752,7 +752,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Escribe un solo carácter. | apps/web/src/components/AddGlyph.tsx:26 |
+| Escribe un solo carácter. | apps/web/src/components/AddGlyph.tsx:27 |
 
 #### not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read (1)
 
@@ -770,7 +770,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:83 |
+| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:84 |
 
 #### needs-external-failure: the completion worker stops without a message (1)
 
@@ -824,7 +824,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Editar parámetro | apps/web/src/components/Inspector.tsx:56 |
+| Editar parámetro | apps/web/src/components/Inspector.tsx:57 |
 
 #### needs-data: a retouched letter whose italic form has another structure; the letters retouched here keep theirs (1)
 
@@ -836,7 +836,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:65 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:50 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
