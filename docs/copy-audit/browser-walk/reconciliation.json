@@ -3319,7 +3319,7 @@
   {
    "key": "web:lib/history.ts:aee2d6e7",
    "text": "Se deshizo: {done}.",
-   "at": "apps/web/src/lib/history.ts:13",
+   "at": "apps/web/src/lib/history.ts:8",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -3328,7 +3328,7 @@
   {
    "key": "web:lib/history.ts:d8e3f1dc",
    "text": "Se rehízo: {done}.",
-   "at": "apps/web/src/lib/history.ts:13",
+   "at": "apps/web/src/lib/history.ts:8",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -20950,7 +20950,7 @@
   {
    "key": "web:lib/criadero.ts:6fd2f051",
    "text": "Menos",
-   "at": "apps/web/src/lib/criadero.ts:74",
+   "at": "apps/web/src/lib/criadero.ts:75",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -20965,7 +20965,7 @@
   {
    "key": "web:lib/criadero.ts:0c77aeec",
    "text": "Media",
-   "at": "apps/web/src/lib/criadero.ts:75",
+   "at": "apps/web/src/lib/criadero.ts:76",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -20980,7 +20980,7 @@
   {
    "key": "web:lib/criadero.ts:e4f75d52",
    "text": "Más",
-   "at": "apps/web/src/lib/criadero.ts:76",
+   "at": "apps/web/src/lib/criadero.ts:77",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -20995,7 +20995,7 @@
   {
    "key": "web:lib/criadero.ts:929dfe2b",
    "text": "Criadero {steps}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "history-message",
@@ -21006,7 +21006,7 @@
   {
    "key": "web:lib/criadero.ts:c4d4e346",
    "text": "G{generation} {picks}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21021,7 +21021,7 @@
   {
    "key": "web:lib/criadero.ts:20f5a27a",
    "text": "#{0}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21036,7 +21036,7 @@
   {
    "key": "web:lib/criadero.ts:6efb5407",
    "text": "Esa ya es la pieza actual.",
-   "at": "apps/web/src/lib/criadero.ts:233",
+   "at": "apps/web/src/lib/criadero.ts:234",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21048,7 +21048,7 @@
   {
    "key": "web:lib/criadero.ts:45039690",
    "text": "{label}: aplicada a la pieza.",
-   "at": "apps/web/src/lib/criadero.ts:237",
+   "at": "apps/web/src/lib/criadero.ts:238",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21061,7 +21061,7 @@
   {
    "key": "web:lib/criadero.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/criadero.ts:237",
+   "at": "apps/web/src/lib/criadero.ts:238",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",
@@ -21076,7 +21076,7 @@
   {
    "key": "web:lib/criadero.ts:53c63e10",
    "text": "Propuesta {id} creada. Acéptala o recházala en Propuestas.",
-   "at": "apps/web/src/lib/criadero.ts:265",
+   "at": "apps/web/src/lib/criadero.ts:266",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21091,7 +21091,7 @@
   {
    "key": "web:lib/criadero.ts:49b37229",
    "text": "Ver",
-   "at": "apps/web/src/lib/criadero.ts:265",
+   "at": "apps/web/src/lib/criadero.ts:266",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",

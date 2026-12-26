@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 29388,
+    "literals": 29410,
     "text": 3618,
     "rows": 3575,
     "skipped": {
@@ -16,10 +16,10 @@
       "html-attribute": 12,
       "http-header": 65,
       "identifier": 616,
-      "import-specifier": 1432,
+      "import-specifier": 1433,
       "jsx-whitespace": 1557,
       "known-key": 54,
-      "literal-union": 3485,
+      "literal-union": 3486,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 8935,
+      "test-file": 8955,
       "type-position": 981,
       "url/path": 184
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 11094,
+      "literals": 11116,
       "text": 1958,
       "rows": 1908,
       "skipped": {
@@ -111,10 +111,10 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 269,
-        "import-specifier": 523,
+        "import-specifier": 524,
         "jsx-whitespace": 1557,
         "known-key": 24,
-        "literal-union": 382,
+        "literal-union": 383,
         "locale-format": 24,
         "markup": 6,
         "no-letters": 394,
@@ -122,7 +122,7 @@
         "storage-key": 42,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 3185,
+        "test-file": 3205,
         "type-position": 300,
         "url/path": 46
       },
@@ -704,13 +704,13 @@
           }
         },
         "apps/web/src/lib/criadero.ts": {
-          "literals": 36,
+          "literals": 38,
           "text": 11,
           "rows": 11,
           "skipped": {
-            "import-specifier": 4,
+            "import-specifier": 5,
             "known-key": 1,
-            "literal-union": 6,
+            "literal-union": 7,
             "no-letters": 6,
             "type-position": 8
           }
@@ -848,11 +848,11 @@
           }
         },
         "apps/web/src/lib/history.test.ts": {
-          "literals": 194,
+          "literals": 214,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 194
+            "test-file": 214
           }
         },
         "apps/web/src/lib/history.ts": {
@@ -4333,7 +4333,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1432,
+      "count": 1433,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4533,7 +4533,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3485,
+      "count": 3486,
       "samples": [
         "base64",
         "get_project",
@@ -4663,7 +4663,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 8935,
+      "count": 8955,
       "samples": [
         "bun:test",
         "node:fs",

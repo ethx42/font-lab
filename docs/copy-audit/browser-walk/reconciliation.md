@@ -938,13 +938,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Se deshizo: {done}. | apps/web/src/lib/history.ts:13 |
+| Se deshizo: {done}. | apps/web/src/lib/history.ts:8 |
 
 #### not-reached: the message after redo; the recorded walk was made before the message existed (1)
 
 | Text | Source |
 | --- | --- |
-| Se rehízo: {done}. | apps/web/src/lib/history.ts:13 |
+| Se rehízo: {done}. | apps/web/src/lib/history.ts:8 |
 
 #### not-reached: shown only outside macOS, in place of the command key (1)
 
