@@ -1,6 +1,8 @@
 /// <reference types="bun" />
 /**
- * Whatever the order of edits, answers, other writers and closing windows, the rules of `any-order.fixture.ts` hold. The long run: `RUNS=20000 bun test apps/web/src/lib/any-order.test.ts` (of each mix).
+ * In the lists below and in the drawn ones, edits, answers, other writers and closing windows come in any order, and rules of `any-order.fixture.ts` hold. The long run: `RUNS=20000 bun test apps/web/src/lib/any-order.test.ts` (of each mix).
+ * It does not hold all of the persistence: it is one of three nets, with `ghost.test.ts` and `safety.test.ts`, and a change to the state's shape must pass all three.
+ * Of 25 faults put in `persistence.ts` one at a time it caught 5; with its lists for three guards and its look at saves that say nothing, 9. The other two caught the rest but one, a wording.
  * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -48,6 +50,7 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
 }
 
 /** Asserted in the drawn lists from the start. Rules 2 and 5 are broken by the faults above. */
+// rule 2 goes here once L0h-2 has closed its faults: most of what the net misses loses work
 const ALWAYS: Rule[] = [1, 3, 4, ...(env.SHRINK ? [+env.SHRINK as Rule] : [])]
 const RUNS = +(env.RUNS ?? 1000), TWICE = 100
 

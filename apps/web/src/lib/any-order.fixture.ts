@@ -89,10 +89,16 @@ const agent = () => store({ ...there, rev: there.rev + 1, updatedAt: `a${++tok}`
 const answer = (body: unknown, document?: unknown, status = 200) => ({ ok: status < 400, status, statusText: '', headers: { get: (h: string) => (h === 'x-document-mark' && document ? markOf(document) : null) }, text: async () => JSON.stringify(body) })
 const checked = (basedOn: unknown, was?: Project) => ((basedOn !== undefined ? basedOn !== markOf(there) : was && work(was) !== work(there)) ? answer({ error: 'otra', rev: there.rev, mark: markOf(there) }, undefined, 409) : null)
 const beta = newProject('b', 'Beta')
-const lab = (path: string, method: string, body: { project: Project; basedOn?: string }) => {
+/** `said`: the mark the window had when it sent this. Undefined only for unsaved work that does not say what it was made on. */
+const lab = (path: string, method: string, body: { project: Project; basedOn?: string }, said: string | null | undefined) => {
   const rev = path.match(/^\/api\/projects\/a\/history\/(\d+)$/)?.[1]
   if (path === '/api/projects') return answer([{ id: 'a', family: there.meta.family }, { id: 'b', family: 'Beta' }])
-  if (path === '/api/projects/b') return method === 'GET' ? answer(beta, beta) : answer({ rev: 1 })
+  if (path === '/api/projects/b') {
+    if (method === 'GET') return answer(beta, beta)
+    // nothing here edits «Beta»: any other work sent to it is work of another document
+    if (work(body.project) !== work(beta)) broke(1, `${base(beta)} written over by ${base(body.project)}`)
+    return answer({ rev: 1 })
+  }
   if (rev) return past.has(+rev) ? answer({ rev: +rev, project: past.get(+rev) }, past.get(+rev)) : answer({ error: 'no' }, undefined, 404)
   if (path === '/api/projects/a' && method === 'GET') return answer(there, there)
   if (path === '/api/projects/a') {
@@ -100,7 +106,11 @@ const lab = (path: string, method: string, body: { project: Project; basedOn?: s
     if (body.project.rev !== there.rev) return answer({ error: 'rev conflict', rev: there.rev }, undefined, 409)
     const no = checked(body.basedOn, past.get(there.rev))
     if (no) return no
-    if (body.basedOn !== undefined && base(body.project) !== base(there) && !consent.has(base(there))) broke(1, `${base(there)} written over by ${base(body.project)}`)
+    // a save that says nothing is looked at too, unless the window itself does not know what its work was made on
+    if ((body.basedOn !== undefined || said !== undefined) && base(body.project) !== base(there)) {
+      // a choice to write over a document is for the once it is used
+      if (!consent.delete(base(there))) broke(1, `${base(there)} written over by ${base(body.project)}`)
+    }
     store({ ...body.project, rev: there.rev + 1, updatedAt: `s${there.rev + 1}` })
     // the lab has it, and its history: what becomes of it there is not this window's
     const t = lsb(body.project)
@@ -110,19 +120,24 @@ const lab = (path: string, method: string, body: { project: Project; basedOn?: s
   if (path === '/api/proposals/a~P/accept') {
     const no = checked(body.basedOn, past.get(there.rev))
     if (no) return no
+    // an accept writes over what is in the lab too: saying nothing, over a document the window has not seen
+    if (body.basedOn === undefined && typeof said === 'string' && said !== markOf(there)) broke(1, `${base(there)} written over by an accept that says nothing`)
     agent()
     return answer({ status: 'accepted', project: there }, there)
   }
+  if (method !== 'GET') broke(1, `a write the lab does not know: ${method} ${path}`)
   return answer(path === '/api/health' ? { ok: true, readOnly: false } : [])
 }
 const serve = async (url: string, init?: RequestInit) => {
   const path = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0]!, method = init?.method ?? 'GET'
   const of: Class = method === 'PUT' ? 'put' : method === 'POST' ? 'post' : 'get'
+  // as it was when sent: at the lab, later, the window may know otherwise
+  const said = st().serverMark
   // only the reads of the typeface itself wait at a gate
   const aside = path !== '/api/projects/a' && of === 'get'
   if (!aside) await turn('late', of, init?.signal)
   if (down) throw new TypeError('net')
-  const a = lab(path, method, init?.body ? JSON.parse(String(init.body)) : undefined)
+  const a = lab(path, method, init?.body ? JSON.parse(String(init.body)) : undefined, said)
   if (!aside) await turn('slow', of, init?.signal)
   return a
 }
@@ -236,11 +251,12 @@ const somewhere = (t: number, screen: boolean) => {
 }
 /** Rule 2. `screen`: whether what only this window holds counts. */
 const outlives = (when: string, screen = true) => { for (const t of track) if (!somewhere(t, screen) && !told.has(t)) { broke(2, `work #${t} is nowhere ${when}`); track.delete(t) } }
+/** Rule 3 holds at every change of the state, not only between steps: a band that is up and gone within a wait is looked at. */
+const offered = () => { const c = st().conflict; if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`) }
 const look = () => {
-  const c = st().conflict
-  if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`)
+  const c = st().conflict, its = onA() ? there : st().project.id === 'b' ? beta : null
   if (c && onA() && !st().dirty && !st().gestureStart && markOf(there) === st().serverMark && work(there) === work(st().project)) broke(5, `a band offers rev ${c.remote.rev} over rev ${there.rev}, which is here`)
-  if (onA() && st().server === 'online' && !st().dirty && !st().gestureStart && !st().saving && markOf(there) === st().serverMark && work(there) !== work(st().project)) broke(4, `shown as saved: the lab has #${lsb(there)}, the screen #${lsb(st().project)}`)
+  if (its && st().server === 'online' && !st().dirty && !st().gestureStart && !st().saving && markOf(its) === st().serverMark && work(its) !== work(st().project)) broke(4, `shown as saved: the lab has #${lsb(its)}, the screen #${lsb(st().project)}`)
 }
 
 // ---------- one list, played ----------
@@ -281,7 +297,9 @@ export const play = async (steps: readonly string[]): Promise<Played> => {
   await advance(2_000)
   look()
   outlives('at the end')
-  if (onA() && !st().conflict && (st().dirty ? !st().saveError : work(there) !== work(st().project))) broke(4, `at the end ${st().dirty ? 'work is unsaved, and nothing says why' : 'the screen is clean, and not what the lab has'} (${st().server})`)
+  const its = onA() ? there : st().project.id === 'b' ? beta : null
+  if (its && !st().conflict && (st().dirty ? !st().saveError : work(its) !== work(st().project))) broke(4, `at the end ${st().dirty ? 'work is unsaved, and nothing says why' : 'the screen is clean, and not what the lab has'} (${st().server})`)
+  if (st().saving) broke(4, 'at the end, with everything answered, a save is still out')
   trace.push(`end ${said(began)}` + [...held].map(([k, v]) => ` ${k.startsWith('snap/') ? 'snap' : k}#${lsb(((v as { project?: Project }).project ?? v) as Project)}`).join(''))
   const played = { found, trace: trace.join('\n') }
   // the modules keep what a full browser still owes of «a», and write it when «a» is next copied: written now, the next list starts from nothing
@@ -328,8 +346,9 @@ export const install = () => {
   AbortSignal.timeout = (ms) => { const c = new AbortController(); later(() => c.abort(new DOMException('', 'TimeoutError')), ms); return c.signal }
   console.info = console.warn = console.error = () => {}
   Object.assign(disk, browser)
-  const stop = startPersistence()
+  const stop = startPersistence(), unsubscribe = S.subscribe(offered)
   return () => {
+    unsubscribe()
     stop()
     for (const k of GLOBALS) if (had.includes(k)) world[k] = kept[k]
     else delete world[k]
