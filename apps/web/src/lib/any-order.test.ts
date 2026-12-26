@@ -2,7 +2,7 @@
 /**
  * In the lists below and in the drawn ones, edits, answers, other writers and closing windows come in any order, and rules of `any-order.fixture.ts` hold. The long run: `RUNS=20000 bun test apps/web/src/lib/any-order.test.ts` (of each mix).
  * It does not hold all of the persistence: it is one of three nets, with `ghost.test.ts` and `safety.test.ts`, and a change to the state's shape must pass all three.
- * Of 25 faults put in `persistence.ts` one at a time it caught 5; with its lists for three guards and its look at saves that say nothing, 9. The other two caught the rest but one, a wording.
+ * Of 25 faults put in `persistence.ts` one at a time, this net catches 9 (all 25 run at `3ccfe9b`). `ghost` and `safety` catch 24, one of them by hanging; nothing catches the last, a wording.
  * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
