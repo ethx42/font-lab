@@ -84,6 +84,22 @@ test('a way back offered by another message is told once', () => {
   expect([said(), S().past.length]).toEqual([['Cambio hecho.'], 0])
 })
 
+test('dismissing a message that is not there changes nothing, so no reader of the list hears of it', () => {
+  S().toast({ text: 'Cambio hecho.' })
+  const { toasts } = S()
+  let heard = 0
+  const off = useStore.subscribe(() => heard++)
+  try { S().dismissToast(toasts[0]!.id + 1) } finally { off() }
+  expect([S().toasts === toasts, heard]).toEqual([true, 0])
+})
+
+test('dismissing a message removes it and only it', () => {
+  for (const text of ['Uno.', 'Dos.', 'Tres.']) S().toast({ text })
+  const [one, two, three] = S().toasts
+  S().dismissToast(two!.id)
+  expect(S().toasts).toEqual([one!, three!])
+})
+
 /** The Criadero of the open piece, with the keys of the lab behind, once a child is applied and the session goes on from it. */
 const inCriadero = (then: (child: string) => Promise<void>) =>
   withActive(async (is) => {
