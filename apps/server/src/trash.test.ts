@@ -91,12 +91,17 @@ test('an entry nothing can be read from still holds its id, and a folder on its 
 
 test('the ids the bin holds are read from the names of its folders: a new typeface opens no file in it', async () => {
   for (let i = 0; i < 50; i++) await mkdir(at('_papelera', `monton--2026010${1 + (i % 9)}T0000000${String(i).padStart(2, '0')}Z`), { recursive: true })
-  const opened = spyOn(Bun, 'file')
+  // every document is read through one or the other
+  const { json, read } = disk, opened: string[] = []
+  Object.assign(disk, { json: (path: string) => (opened.push(path), json(path)), read: (path: string) => (opened.push(path), read(path)) })
   try {
     expect((await lab.store.create('Monton')).id).toBe('monton-2')
-    expect(opened.mock.calls.map(([path]) => String(path)).filter((path) => path.includes('_papelera'))).toEqual([])
+    expect(opened.filter((path) => path.includes('_papelera'))).toEqual([])
+    // and this is where a read would be seen
+    await lab.store.trashed()
+    expect(opened.some((path) => path.includes('_papelera'))).toBe(true)
   } finally {
-    opened.mockRestore()
+    Object.assign(disk, { json, read })
   }
 })
 
