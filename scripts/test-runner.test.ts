@@ -36,7 +36,7 @@ const ending = (out: string) => {
 
 test('a run that fails ends with each failed test, its first error and its log, which stays', async () => {
   mkdirSync(join(dir, 'scripts')); mkdirSync(temp)
-  for (const file of ['test.ts', 'test-preload.ts']) copyFileSync(join(import.meta.dir, file), join(dir, 'scripts', file))
+  for (const file of ['test.ts', 'test-preload.ts', 'test-limits.ts']) copyFileSync(join(import.meta.dir, file), join(dir, 'scripts', file))
   // the sleep gives it a time that no system's clock rounds to nothing. Bun 1.3.10 writes `[N ms]` only for a test that measured over 10 µs,
   // and on Windows it reads GetTickCount64, which moves in steps of 10 to 16 ms: a quick test measures 0 there and has no time to be listed by
   put('a.test.ts', "test('takes a while', () => Bun.sleep(50))")

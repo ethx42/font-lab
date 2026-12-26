@@ -80,7 +80,7 @@ jobs:
         timeout-minutes: 3
         run: bun scripts/copy-audit/check.ts --decisions --against HEAD^1
 
-      # one `bun test` process per file, as many at a time as cores (60 s default per test; explicit per-test timeouts win)
+      # one `bun test` process per file, as many at a time as cores (TEST_LIMIT_MS of scripts/test-limits.ts per test; explicit per-test timeouts win)
       - name: Test
         run: bun run test
 
