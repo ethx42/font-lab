@@ -26,6 +26,8 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'an edit while a change by another is taken': { steps: ['slow disk', 'swap same', 'event', 'edit', 'let disk', 'close'], shows: [] },
   // the same after «Usar la del servidor»: what is kept is what was last there
   'an edit while the lab’s version is taken': { steps: ['edit', 'agent', 'event', 'slow disk', 'theirs', 'edit', 'let disk', 'wait 100', 'close'], shows: [] },
+  // what a save said it was made on is what the window knew when it began, however late a retry of it arrives
+  'a save that did not know what its work was made on, sent again after the window knows': { steps: ['twin', 'twin bare', 'close', 'recover 0', 'swap same', 'down', 'save', 'recover 1', 'up', 'wait 5000'], shows: [] },
   // FAULT (L0h-2), not wanted: «Usar la del servidor» during a save shows as saved what the lab does not have
   'S7, a fault: the lab’s version is taken while a save is out': { steps: ['twin', 'agent', 'close', 'edit', 'late put', 'save', 'recover 0', 'theirs', 'let put'], shows: [4] },
   // FAULT (L0h-2), not wanted: a refused save writes its older work over the newer copy of this browser
