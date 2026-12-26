@@ -98,6 +98,12 @@ export const flush = async (folder: string) => {
   }
 }
 
+/** What another program wrote, down to the disk. */
+export const flushFile = async (path: string) => {
+  const f = await disk.open(path, 'r+')
+  await f.sync().finally(() => f.close())
+}
+
 /**
  * The folders whose name in the one above is on the disk, or on its way there, as far as this process knows: which folder it was, and the flush.
  * Only what this process flushed is here. Whoever made a folder may have failed or stopped before flushing it, so that it is there proves nothing.
@@ -146,7 +152,7 @@ export const makeFolder = async (path: string) => {
  * whoever saves try again over its own save.
  * `later`: whoever writes many in a folder, or needs to know before going on, calls `flush` for it. What each file holds is on the disk before it takes its place, always.
  */
-export const writeWhole = async (path: string, text: string, later = false) => {
+export const writeWhole = async (path: string, text: string | Uint8Array, later = false) => {
   const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await stat(path).catch(() => null)
   // to put another file in its place asks nothing of a document its owner has locked: ask here
   if (was && !(was.mode & 0o200)) await access(path, constants.W_OK)

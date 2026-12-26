@@ -78,7 +78,8 @@ describe('a call that the client stopped waiting for, made again', () => {
   }, 30_000)
   test('does not get a refusal of before: what it refused may be right by now', async () => {
     const auto = await open(gate.url, { FONTLAB_MODE: 'auto' })
-    await auto.call('set_features', { extra: 'feature zzzz { sub nope by nada; } zzzz;', rationale: 'test' })
+    // features no tool would store now, as a project from before may have them
+    await lab.store.update('demo', (p) => ({ ...p, features: { ...p.features, extra: 'feature zzzz { sub nope by nada; } zzzz;' } }), { author: 'test', message: 'test' })
     const refused = await auto.call('build_release')
     expect(refused).toMatchObject({ isError: true })
     await giveUp(auto, 'build_release')

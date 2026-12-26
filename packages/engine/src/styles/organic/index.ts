@@ -1,4 +1,5 @@
-import type { Ctx } from '../../params'
+import { registerLibrary } from '../../libraries'
+import { ROMAN_ONLY, type Ctx } from '../../params'
 import { type GlyphCategory, type GlyphDef, type Has, all as every } from '../../glyphs/types'
 import { type F, type Spec, type Variant, og, draw, pt } from './organism'
 import { accent, dress, halfSpec, ligate, reflect } from './dress'
@@ -128,3 +129,12 @@ export const organicFea = (has: Has = every) => {
     return !bare.has(tag)
   }).join('\n')
 }
+
+registerLibrary('organic', {
+  glyphs: () => ORGANIC_GLYPHS,
+  ignores: ['contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ROMAN_ONLY],
+  features: (_, has) => organicFea(has),
+  ornate: true,
+  partial: true,
+  noBreed: 'El Criadero de fuentes aún no cría la biblioteca orgánica: cada cría tarda segundos en construirse.',
+})

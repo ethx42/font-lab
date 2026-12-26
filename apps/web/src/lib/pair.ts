@@ -10,11 +10,11 @@ export const mateOf = (projects: ProjectSummary[], id: string): ProjectSummary |
   return (own && projects.find((p) => p.id !== id && p.pair?.id === own.id && p.pair.half !== own.half)) || null
 }
 
-/** One line per family, where its first half stands: the upright before its italic, and each alone when the other is not here. */
+/** One line per family, where its first half stands: the upright before its italic, and each alone when the other is not here or one of them has to be recovered. */
 export const familiesOf = (projects: ProjectSummary[]): ProjectSummary[][] =>
   projects.flatMap((p, i) => {
     const mate = mateOf(projects, p.id)
-    if (!mate || mateOf(projects, mate.id) !== p) return [[p]]
+    if (!mate || p.damaged || mate.damaged || mateOf(projects, mate.id) !== p) return [[p]]
     return projects.indexOf(mate) < i ? [] : [p.pair!.half === 'italic' ? [mate, p] : [p, mate]]
   })
 
@@ -30,6 +30,6 @@ export const pairState = (project: Project, projects: ProjectSummary[], trash: T
   const own = projects.find((p) => p.id === project.id)?.pair, leans = isItalic(project)
   if (!leans && italicProblem(project)) return null
   const trashed = (own && trash.find((e) => e.pair?.id === own.id && e.pair.half !== own.half)) ?? null
-  const options = projects.filter((p) => p.id !== project.id && !!p.italic !== leans && !mateOf(projects, p.id))
+  const options = projects.filter((p) => p.id !== project.id && !p.damaged && !!p.italic !== leans && !mateOf(projects, p.id))
   return { kind: leans ? 'join' : 'create', label: leans ? 'Unir con su redonda…' : 'Crear cursiva…', trashed, options }
 }

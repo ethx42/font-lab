@@ -218,26 +218,12 @@
     "es": "Nombre de la familia: letras, cifras, espacios, guiones, puntos y guiones bajos, 64 caracteres como máximo",
     "note": "The limits are said here because a bad name answers with validator output today (B056). agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:9811a9b5": {
-    "id": "mcp.tool.listProjects.description",
-    "decision": "change",
-    "en": "List the typefaces in the lab (each one is a project: id, family, revision) and mark the active one.",
-    "es": "Lista las tipografías del laboratorio (cada una es un proyecto: id, familia, revisión) y marca la activa.",
-    "note": "agent-facing: English only under the current rule"
-  },
   "mcp:index.ts:9babf64e": {
     "id": "mcp.tool.listProjects.result.legend",
     "decision": "change",
     "en": "(* = active typeface; change it with use_project)",
     "es": "(* = tipografía activa; cámbiala con use_project)",
     "note": "Last line, a message of its own; the line break before it is layout. agent-facing: English only under the current rule"
-  },
-  "mcp:index.ts:a436788a": {
-    "id": "mcp.tool.listProjects.result.item",
-    "decision": "change",
-    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
-    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
-    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:a757b00e": {
     "id": "mcp.log.prefix",
@@ -323,13 +309,6 @@
     "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
     "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:df58248c": {
-    "id": "mcp.tool.listProjects.result.item",
-    "decision": "change",
-    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
-    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
-    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {rev}."
-  },
   "mcp:index.ts:e54e12bf": {
     "id": "server.prompt.modeRule",
     "decision": "change",
@@ -392,5 +371,33 @@
     "en": "Switch with use_project, or pass \"project\".",
     "es": "Cambia con use_project, o pasa \"project\".",
     "note": "After the list of ids, when the typeface the call was made on is not in the lab; mcp.error.project.deleted follows in the same line. use_project and project are names, not translated. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:38458fe5": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {the lab cannot read its file: {reason}} damaged {damaged file: it cannot be opened until the designer recovers it from the dashboard} other {revision {rev}}}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {el laboratorio no puede leer su archivo: {reason}} damaged {archivo dañado: no se puede abrir hasta que el diseñador la recupere en el laboratorio} other {revisión {rev}}}",
+    "note": "part of one message. One line of the list. {active} = yes for the active typeface. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:6200785c": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {the lab cannot read its file: {reason}} damaged {damaged file: it cannot be opened until the designer recovers it from the dashboard} other {revision {rev}}}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {el laboratorio no puede leer su archivo: {reason}} damaged {archivo dañado: no se puede abrir hasta que el diseñador la recupere en el laboratorio} other {revisión {rev}}}",
+    "note": "part of one message. One line of the list. {active} = yes for the active typeface. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:f9a9a9a4": {
+    "id": "mcp.tool.listProjects.description",
+    "decision": "change",
+    "en": "List the typefaces in the lab (each one is a project: id, family, revision, or why it cannot be opened) and mark the active one.",
+    "es": "Lista las tipografías del laboratorio (cada una es un proyecto: id, familia, revisión, o por qué no se puede abrir) y marca la activa.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:5cb9d9dd": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {the lab cannot read its file: {reason}} damaged {damaged file: it cannot be opened until the designer recovers it from the dashboard} other {revision {rev}}}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · {state, select, unreadable {el laboratorio no puede leer su archivo: {reason}} damaged {archivo dañado: no se puede abrir hasta que el diseñador la recupere en el laboratorio} other {revisión {rev}}}",
+    "note": "part of one message. {state} = unreadable. One line of the list. {active} = yes for the active typeface; {reason} = server.error.unreadable. agent-facing: English only under the current rule"
   }
 }

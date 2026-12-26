@@ -1,7 +1,8 @@
-import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { hash, mergeComposition, type Composition } from '@lab/lettering'
+import { inBuild } from '../builds'
+import { makeFolder } from '../disk'
 import { HttpError, badRequest } from '../errors'
 import type { Lab } from '../lab'
 import type { ToolResult } from '../specs'
@@ -66,7 +67,7 @@ const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) =>
 const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<N>) => Promise<ToolResult> } = {
   list_lettering: async ({ lab, projectId }) => {
     const all = await letteringOf(lab).list(projectId)
-    return { text: all.map((c) => `${c.name} · "${c.text}" · ${c.source.kind === 'font' ? `font ${c.source.project}` : c.source.kind} · ${c.finish} · rev ${c.rev}`).join('\n') || 'No lettering compositions yet.', data: all }
+    return { text: all.map((c) => c.unreadable ? `${c.name} · the lab cannot read its file: ${c.unreadable}` : c.damaged ? `${c.name} · damaged file: it cannot be opened until the designer recovers it from the dashboard` : `${c.name} · "${c.text}" · ${c.source.kind === 'font' ? `font ${c.source.project}` : c.source.kind} · ${c.finish} · rev ${c.rev}`).join('\n') || 'No lettering compositions yet.', data: all }
   },
 
   list_commissions: async ({ lab }, { letters }) => {
@@ -112,12 +113,13 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
 
   export_lettering: ({ lab, projectId }, { name, formats, width }) => lab.store.using(projectId, async () => {
     const c = await letteringOf(lab).get(projectId, name)
-    const dir = join(lab.store.dir(projectId), 'build', 'lettering')
-    await mkdir(dir, { recursive: true })
     const files = []
     for (const format of formats as Format[]) {
       const { bytes } = await renderComposition(lab.store, c, { format, width })
-      await Bun.write(join(dir, `${name}.${format}`), bytes)
+      await inBuild(lab.store.dir(projectId), async (build) => {
+        await makeFolder(join(build, 'lettering'))
+        await Bun.write(join(build, 'lettering', `${name}.${format}`), bytes)
+      })
       files.push({ format, bytes: bytes.length, url: `/files/${projectId}/build/lettering/${name}.${format}` })
     }
     return { text: `Exported "${name}" rev ${c.rev}: ${files.map((f) => `${lab.baseUrl}${f.url} (${(f.bytes / 1024).toFixed(0)} KB)`).join(', ')}`, data: { rev: c.rev, files } }

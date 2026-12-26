@@ -19,7 +19,7 @@ const req = (path: string, init?: { method?: string; json?: unknown }) =>
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-test-'))
   lab = createLab({ root })
-  app = createApp(lab)
+  app = createApp(lab, { allowAuto: true })
   await lab.store.create('Lab Sans', 'demo')
 })
 
@@ -304,7 +304,7 @@ describe('python worker', () => {
       expect(new Set(parallel).size).toBe(4)
       lab.stop() // fresh cache + worker: sequential compiles must match
       lab = createLab({ root })
-      app = createApp(lab)
+      app = createApp(lab, { allowAuto: true })
       for (const [i, w] of [320, 480, 640, 780].entries()) expect(await bytes(await at(w))).toBe(parallel[i])
     },
     60_000,

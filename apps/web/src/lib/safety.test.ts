@@ -219,6 +219,29 @@ test('a lab that was stopped and comes back is said once', () =>
     await beat()
     expect([reconnected(), st().server, ticking()]).toEqual([1, 'online', false])
   }))
+test('a lab that takes its time to answer is reconnected all the same, and is not asked twice at once', () =>
+  byHand(async (beat) => {
+    const { health } = api, { timeout } = AbortSignal, limits: number[] = [], slow = Promise.withResolvers<void>(), realFetch = globalThis.fetch
+    let asked = 0
+    await goOffline()
+    AbortSignal.timeout = (ms) => (limits.push(ms), timeout.call(AbortSignal, ms))
+    globalThis.fetch = (async () => Response.json({ ok: true })) as never
+    try {
+      await real.health()
+    } finally {
+      AbortSignal.timeout = timeout
+      globalThis.fetch = realFetch
+    }
+    // a busy laptop answers in 4 s
+    expect(limits[0]).toBeGreaterThanOrEqual(10_000)
+    api.health = async () => { asked++; await slow.promise; return health() }
+    const first = beat()
+    await beat()
+    expect(asked).toBe(1)
+    slow.resolve()
+    await first
+    expect([reconnected(), st().server]).toEqual([1, 'online'])
+  }))
 test('with no server at start, the last copy opens, unsaved work first', async () => {
   held.set('local/a', { ...st().project, rev: 1 })
   held.set('open/a/muerta', { at: 2, project: withGlyphEdit(st().project, 'n', { lsb: 8 }) })

@@ -2218,13 +2218,6 @@
     "es": "Vuelve a sortear lo que deja al azar y conserva los ajustes",
     "note": "Secondary text of the command Shuffle the skin."
   },
-  "web:components/CommandPalette.tsx:b64c0a89": {
-    "id": "projects.open.label",
-    "decision": "change",
-    "en": "Open: {family}",
-    "es": "Abrir: {family}",
-    "note": "{family} (today {titleOf}) is the family name, with its half when it is an italic. A name people write: not translated."
-  },
   "web:components/CommandPalette.tsx:ba2a1563": {
     "id": "app.axis.showInstance.label",
     "decision": "change",
@@ -7190,13 +7183,6 @@
     "es": "Dejar «{char}» como está: su forma pasa igual a todas las variantes, en todos los másteres, y su espaciado sigue a la tipografía.",
     "note": "L557. The sentence that {FREEZES} added is now breeding.lock.letter.consequence, shown at the click. Placeholders: {char} = label."
   },
-  "web:lib/criadero-fuente.ts:e11238b7": {
-    "id": "breeding.unavailable.slow.error",
-    "decision": "change",
-    "en": "“Breeding” can’t use this typeface yet: because of how your letters are built, each variant takes several seconds.",
-    "es": "«Criadero» no puede usar esta tipografía todavía: por cómo están construidas tus letras, cada variante tarda varios segundos.",
-    "note": "The drawing system is not named to people (L281)."
-  },
   "web:lib/criadero-fuente.ts:ecfef457": {
     "id": "breeding.apply.hint",
     "decision": "change",
@@ -10763,13 +10749,6 @@
     "es": "En orden",
     "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} OK / {count, number} en orden. The code of the tool, PASS, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export."
   },
-  "web:modes/Release.tsx:0a0b408b": {
-    "id": "export.fileChecks.running.status",
-    "decision": "change",
-    "en": "Preparing and checking the files. It can take a few minutes…",
-    "es": "Preparando y comprobando los archivos. Puede tardar unos minutos…",
-    "note": "It exports first if needed. «Unos segundos» was too little. New wording, not seen by the reviewers."
-  },
   "web:modes/Release.tsx:0c3a5e08": {
     "id": "export.fonts.revision.status",
     "decision": "change",
@@ -13477,5 +13456,426 @@
     "en": "Download a copy",
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the piece as a file"
+  },
+  "web:components/CommandPalette.tsx:bf763df7": {
+    "id": "projects.openOrRecover.label",
+    "decision": "change",
+    "en": "{state, select, unreadable {Why it can’t be read: {family}} damaged {Recover: {family}} other {Open: {family}}}",
+    "es": "{state, select, unreadable {Por qué no se puede leer: {family}} damaged {Recuperar: {family}} other {Abrir: {family}}}",
+    "note": "part of one message. The verb for one that opens. {family} is a name: not translated."
+  },
+  "web:components/Repair.tsx:a03efae1": {
+    "id": "projects.recover.done.toast",
+    "decision": "change",
+    "en": "“{name}” is back, as it was in revision {rev}.",
+    "es": "«{name}» está de vuelta, como en su revisión {rev}.",
+    "note": "{name}: the typeface or the piece; {rev}: the revision it went back to. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:components/Repair.tsx:a03efae1~1": {
+    "id": "projects.recover.done.toast",
+    "decision": "change",
+    "en": "“{name}” is back, as it was in revision {rev}.",
+    "es": "«{name}» está de vuelta, como en su revisión {rev}.",
+    "note": "{name}: the typeface or the piece; {rev}: the revision it went back to. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:components/Repair.tsx:cacdc784": {
+    "id": "projects.recover.last.body",
+    "decision": "change",
+    "en": "{dated, select, yes {It can go back to revision {rev}, of {when, dateTime}: the last one that can be read.} other {It can go back to revision {rev}: the last one that can be read.}} Anything you saved later will not be there.",
+    "es": "{dated, select, yes {Puede volver a su revisión {rev}, del {when, dateTime}: la última que se puede leer.} other {Puede volver a su revisión {rev}: la última que se puede leer.}} Si guardaste algo después, no estará.",
+    "note": "part of one message. {dated}: whether the date is known."
+  },
+  "web:components/Repair.tsx:bf45671a": {
+    "id": "projects.recover.last.body",
+    "decision": "change",
+    "en": "{dated, select, yes {It can go back to revision {rev}, of {when, dateTime}: the last one that can be read.} other {It can go back to revision {rev}: the last one that can be read.}} Anything you saved later will not be there.",
+    "es": "{dated, select, yes {Puede volver a su revisión {rev}, del {when, dateTime}: la última que se puede leer.} other {Puede volver a su revisión {rev}: la última que se puede leer.}} Si guardaste algo después, no estará.",
+    "note": "part of one message. The date."
+  },
+  "web:components/Repair.tsx:701409cf": {
+    "id": "projects.recover.choose.body",
+    "decision": "keep",
+    "en": "We can’t tell for sure which one was saved last. Choose where it goes back to; the others stay in its folder.",
+    "es": "No se sabe con seguridad cuál fue la última que se guardó. Elige a cuál vuelve; las demás siguen en su carpeta."
+  },
+  "web:components/Repair.tsx:7a9e4710": {
+    "id": "projects.recover.choose.name",
+    "decision": "keep",
+    "en": "Revision it goes back to",
+    "es": "Revisión a la que vuelve",
+    "note": "Accessible name of the group of choices."
+  },
+  "web:components/Repair.tsx:6fc5ec53": {
+    "id": "projects.recover.choice.label",
+    "decision": "change",
+    "en": "{message, select, none {Revision {rev}, {when, dateTime}.} other {Revision {rev}, {when, dateTime}: “{message}”.}} {sure, select, yes {It is the last one that was surely saved.} other {It may not have been saved.}}",
+    "es": "{message, select, none {Revisión {rev}, del {when, dateTime}.} other {Revisión {rev}, del {when, dateTime}: «{message}».}} {sure, select, yes {Es la última que seguro se guardó.} other {Puede que no llegara a guardarse.}}",
+    "note": "part of one message. {message}: what the history says of it, or none."
+  },
+  "web:components/Repair.tsx:bf45671a~1": {
+    "id": "projects.recover.choice.label",
+    "decision": "change",
+    "en": "{message, select, none {Revision {rev}, {when, dateTime}.} other {Revision {rev}, {when, dateTime}: “{message}”.}} {sure, select, yes {It is the last one that was surely saved.} other {It may not have been saved.}}",
+    "es": "{message, select, none {Revisión {rev}, del {when, dateTime}.} other {Revisión {rev}, del {when, dateTime}: «{message}».}} {sure, select, yes {Es la última que seguro se guardó.} other {Puede que no llegara a guardarse.}}",
+    "note": "part of one message. The date."
+  },
+  "web:components/Repair.tsx:919ffb90": {
+    "id": "projects.recover.choice.label",
+    "decision": "change",
+    "en": "{message, select, none {Revision {rev}, {when, dateTime}.} other {Revision {rev}, {when, dateTime}: “{message}”.}} {sure, select, yes {It is the last one that was surely saved.} other {It may not have been saved.}}",
+    "es": "{message, select, none {Revisión {rev}, del {when, dateTime}.} other {Revisión {rev}, del {when, dateTime}: «{message}».}} {sure, select, yes {Es la última que seguro se guardó.} other {Puede que no llegara a guardarse.}}",
+    "note": "part of one message. What the history says of it."
+  },
+  "web:components/Repair.tsx:89ac435a": {
+    "id": "projects.recover.choice.label",
+    "decision": "change",
+    "en": "{message, select, none {Revision {rev}, {when, dateTime}.} other {Revision {rev}, {when, dateTime}: “{message}”.}} {sure, select, yes {It is the last one that was surely saved.} other {It may not have been saved.}}",
+    "es": "{message, select, none {Revisión {rev}, del {when, dateTime}.} other {Revisión {rev}, del {when, dateTime}: «{message}».}} {sure, select, yes {Es la última que seguro se guardó.} other {Puede que no llegara a guardarse.}}",
+    "note": "part of one message. {sure} = yes."
+  },
+  "web:components/Repair.tsx:7195083c": {
+    "id": "projects.recover.choice.label",
+    "decision": "change",
+    "en": "{message, select, none {Revision {rev}, {when, dateTime}.} other {Revision {rev}, {when, dateTime}: “{message}”.}} {sure, select, yes {It is the last one that was surely saved.} other {It may not have been saved.}}",
+    "es": "{message, select, none {Revisión {rev}, del {when, dateTime}.} other {Revisión {rev}, del {when, dateTime}: «{message}».}} {sure, select, yes {Es la última que seguro se guardó.} other {Puede que no llegara a guardarse.}}",
+    "note": "part of one message. {sure} = no."
+  },
+  "web:components/Repair.tsx:17921eff": {
+    "id": "projects.recover.failed.error",
+    "decision": "change",
+    "en": "Couldn’t recover it. {reason}",
+    "es": "No se pudo recuperar. {reason}",
+    "note": "{reason}: a whole sentence."
+  },
+  "web:components/Repair.tsx:f6394057": {
+    "id": "projects.recover.title",
+    "decision": "change",
+    "en": "{what, select, piece {Recover piece} other {Recover typeface}}",
+    "es": "{what, select, piece {Recuperar pieza} other {Recuperar tipografía}}",
+    "note": "Title of the dialog."
+  },
+  "web:components/Repair.tsx:2fcfa738": {
+    "id": "projects.recover.title",
+    "decision": "change",
+    "en": "{what, select, piece {Recover piece} other {Recover typeface}}",
+    "es": "{what, select, piece {Recuperar pieza} other {Recuperar tipografía}}",
+    "note": "Title of the dialog."
+  },
+  "web:components/Repair.tsx:22cc7d18": {
+    "id": "projects.recover.body",
+    "decision": "change",
+    "en": "{what, select, piece {The file of the piece <b>“{name}”</b> is damaged and can’t be opened.} other {The file of <b>“{name}”</b> is damaged and can’t be opened.}}",
+    "es": "{what, select, piece {El archivo de la pieza <b>«{name}»</b> está dañado y no se puede abrir.} other {El archivo de <b>«{name}»</b> está dañado y no se puede abrir.}}",
+    "note": "part of one message. Opening words."
+  },
+  "web:components/Repair.tsx:78d7e8df": {
+    "id": "projects.unreadable.body",
+    "decision": "change",
+    "en": "<b>“{name}”</b> is in the lab, but it can’t be opened.",
+    "es": "<b>«{name}»</b> está en el laboratorio, pero no se puede abrir.",
+    "note": "part of one message. The name."
+  },
+  "web:components/Repair.tsx:9d0ca029": {
+    "id": "projects.recover.body",
+    "decision": "change",
+    "en": "{what, select, piece {The file of the piece <b>“{name}”</b> is damaged and can’t be opened.} other {The file of <b>“{name}”</b> is damaged and can’t be opened.}}",
+    "es": "{what, select, piece {El archivo de la pieza <b>«{name}»</b> está dañado y no se puede abrir.} other {El archivo de <b>«{name}»</b> está dañado y no se puede abrir.}}",
+    "note": "part of one message. Closing words."
+  },
+  "web:components/Repair.tsx:a5079d14": {
+    "id": "projects.recover.kept.hint",
+    "decision": "keep",
+    "en": "The damaged file is not deleted: a copy stays in its folder.",
+    "es": "El archivo dañado no se borra: queda una copia en su carpeta."
+  },
+  "web:components/Repair.tsx:218e2e7a": {
+    "id": "projects.recover.none.body",
+    "decision": "keep",
+    "en": "None of its revisions can be read. Nothing was deleted: its folder is still on the disk. If you have a backup, put it in its place.",
+    "es": "Ninguna de sus revisiones se puede leer. No se ha borrado nada: su carpeta sigue en el disco. Si tienes una copia de seguridad, ponla en su lugar."
+  },
+  "web:components/Repair.tsx:b0e21748": {
+    "id": "projects.recover.cancel.label",
+    "decision": "keep",
+    "en": "Not now",
+    "es": "Ahora no"
+  },
+  "web:components/Repair.tsx:ee24e6fe": {
+    "id": "projects.recover.close.label",
+    "decision": "keep",
+    "en": "Got it",
+    "es": "Entendido",
+    "note": "When there is nothing to recover."
+  },
+  "web:components/Repair.tsx:65f1c87d": {
+    "id": "projects.recover.readOnly.reason",
+    "decision": "change",
+    "en": "Read-only: you can’t recover files",
+    "es": "Solo lectura: no puedes recuperar archivos",
+    "note": "Reason of the disabled button."
+  },
+  "web:components/Repair.tsx:3dbec182": {
+    "id": "projects.recover.chooseFirst.reason",
+    "decision": "keep",
+    "en": "Choose a revision first",
+    "es": "Elige antes una revisión",
+    "note": "Reason of the disabled button."
+  },
+  "web:components/Repair.tsx:bfb0ab40": {
+    "id": "projects.recover.confirm.label",
+    "decision": "change",
+    "en": "{chosen, select, yes {Recover revision {rev}} other {Recover the revision}}",
+    "es": "{chosen, select, yes {Recuperar la revisión {rev}} other {Recuperar la revisión}}"
+  },
+  "web:components/Repair.tsx:78d7e8df~1": {
+    "id": "projects.recover.body",
+    "decision": "change",
+    "en": "{what, select, piece {The file of the piece <b>“{name}”</b> is damaged and can’t be opened.} other {The file of <b>“{name}”</b> is damaged and can’t be opened.}}",
+    "es": "{what, select, piece {El archivo de la pieza <b>«{name}»</b> está dañado y no se puede abrir.} other {El archivo de <b>«{name}»</b> está dañado y no se puede abrir.}}",
+    "note": "part of one message. The name."
+  },
+  "web:components/Repair.tsx:95058249": {
+    "id": "projects.damaged.tooltip",
+    "decision": "keep",
+    "en": "Its file is damaged",
+    "es": "Su archivo está dañado"
+  },
+  "web:components/Trash.tsx:90f00b66": {
+    "id": "projects.damaged.all.title",
+    "decision": "keep",
+    "en": "No typeface can be opened",
+    "es": "Ninguna tipografía se puede abrir",
+    "note": "Title of an empty lab with damaged typefaces."
+  },
+  "web:lib/persistence.ts:c262b09b": {
+    "id": "app.save.damaged.error",
+    "decision": "change",
+    "en": "{reason} Your changes are still here.",
+    "es": "{reason} Tus cambios siguen aquí.",
+    "note": "{reason} = server.error.damaged."
+  },
+  "web:modes/Release.tsx:a34f9dc0": {
+    "id": "export.fileChecks.running.status",
+    "decision": "keep",
+    "en": "Preparing and checking the files. It can take a few minutes…",
+    "es": "Preparando y comprobando los archivos. Puede tardar unos minutos…",
+    "note": "It exports first if needed. The wording decided here before; the dashboard waits as long as the lab works (B028)."
+  },
+  "web:components/Repair.tsx:69b2005b": {
+    "id": "projects.unreadable.still.error",
+    "decision": "keep",
+    "en": "It still can’t be read.",
+    "es": "Sigue sin poderse leer.",
+    "note": "After trying again in the dialog."
+  },
+  "web:components/Repair.tsx:511c4ae6": {
+    "id": "projects.unreadable.title",
+    "decision": "change",
+    "en": "{what, select, piece {The piece can’t be read} other {The typeface can’t be read}}",
+    "es": "{what, select, piece {No se puede leer la pieza} other {No se puede leer la tipografía}}",
+    "note": "Title of the dialog."
+  },
+  "web:components/Repair.tsx:64b14619": {
+    "id": "projects.unreadable.title",
+    "decision": "change",
+    "en": "{what, select, piece {The piece can’t be read} other {The typeface can’t be read}}",
+    "es": "{what, select, piece {No se puede leer la pieza} other {No se puede leer la tipografía}}",
+    "note": "Title of the dialog."
+  },
+  "web:components/Repair.tsx:0814538d": {
+    "id": "projects.unreadable.body",
+    "decision": "change",
+    "en": "<b>“{name}”</b> is in the lab, but it can’t be opened.",
+    "es": "<b>«{name}»</b> está en el laboratorio, pero no se puede abrir.",
+    "note": "part of one message. Closing words; the reason, server.error.unreadable, is the next paragraph."
+  },
+  "web:components/Repair.tsx:adec7b4f": {
+    "id": "app.retry.action",
+    "decision": "keep",
+    "en": "Try again",
+    "es": "Reintentar",
+    "note": "Button. Reads the file again, and opens it when it can."
+  },
+  "web:components/Repair.tsx:ee24e6fe~1": {
+    "id": "projects.recover.close.label",
+    "decision": "keep",
+    "en": "Got it",
+    "es": "Entendido",
+    "note": "When there is nothing to recover."
+  },
+  "web:components/Repair.tsx:f778a278": {
+    "id": "projects.damaged.list.name",
+    "decision": "keep",
+    "en": "Files that can’t be opened",
+    "es": "Archivos que no se pueden abrir",
+    "note": "Accessible name of the list."
+  },
+  "web:components/Repair.tsx:78d7e8df~2": {
+    "id": "projects.recover.item.label",
+    "decision": "change",
+    "en": "<b>“{name}”</b> {status}",
+    "es": "<b>«{name}»</b> {status}",
+    "note": "A row of the list of damaged ones."
+  },
+  "web:components/Repair.tsx:5145795c": {
+    "id": "projects.recover.open.name",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why “{name}” can’t be read…} other {Recover “{name}”, damaged…}}",
+    "es": "{unreadable, select, yes {Por qué no se puede leer «{name}»…} other {Recuperar «{name}», dañada…}}",
+    "note": "Accessible name of the button beside a typeface or piece that cannot be opened. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then."
+  },
+  "web:components/Repair.tsx:60f7eeec": {
+    "id": "projects.recover.open.label",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why…} other {Recover…}}",
+    "es": "{unreadable, select, yes {Por qué…} other {Recuperar…}}",
+    "note": "part of one message. The words of the button. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:components/Repair.tsx:8a7857b6": {
+    "id": "lettering.recover.open.label",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why “{piece}” can’t be read…} other {Recover “{piece}”…}}",
+    "es": "{unreadable, select, yes {Por qué no se puede leer «{piece}»…} other {Recuperar «{piece}»…}}",
+    "note": "Button of a piece that cannot be opened. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:components/TopBar.tsx:bc7034db": {
+    "id": "projects.recover.open.name",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why “{name}” can’t be read…} other {Recover “{name}”, damaged…}}",
+    "es": "{unreadable, select, yes {Por qué no se puede leer «{name}»…} other {Recuperar «{name}», dañada…}}",
+    "note": "Accessible name of the button beside a typeface or piece that cannot be opened. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then."
+  },
+  "web:components/TopBar.tsx:60f7eeec": {
+    "id": "projects.recover.open.label",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why…} other {Recover…}}",
+    "es": "{unreadable, select, yes {Por qué…} other {Recuperar…}}",
+    "note": "part of one message. The words of the button. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:lib/actions.ts:3401e925": {
+    "id": "export.stopped.toast",
+    "decision": "change",
+    "en": "{work, select, fileChecks {The file checks were stopped. You can run them again whenever you like.} other {The export was stopped. You can run it again whenever you like.}}",
+    "es": "{work, select, fileChecks {Se detuvo la comprobación de los archivos. Puedes repetirla cuando quieras.} other {Se detuvo la exportación. Puedes repetirla cuando quieras.}}",
+    "note": "part of one message. {work} = fileChecks."
+  },
+  "web:lib/actions.ts:3bbff7dc": {
+    "id": "export.stopped.toast",
+    "decision": "change",
+    "en": "{work, select, fileChecks {The file checks were stopped. You can run them again whenever you like.} other {The export was stopped. You can run it again whenever you like.}}",
+    "es": "{work, select, fileChecks {Se detuvo la comprobación de los archivos. Puedes repetirla cuando quieras.} other {Se detuvo la exportación. Puedes repetirla cuando quieras.}}",
+    "note": "part of one message. {work} = the export."
+  },
+  "web:lib/actions.ts:8bc1a13c": {
+    "id": "export.stopped.toast",
+    "decision": "change",
+    "en": "{work, select, fileChecks {The file checks were stopped. You can run them again whenever you like.} other {The export was stopped. You can run it again whenever you like.}}",
+    "es": "{work, select, fileChecks {Se detuvo la comprobación de los archivos. Puedes repetirla cuando quieras.} other {Se detuvo la exportación. Puedes repetirla cuando quieras.}}",
+    "note": "part of one message. The sentence. Only when the lab had not been asked yet; otherwise the toast is server.error.exportStopped or server.error.fileChecksStopped."
+  },
+  "web:lib/actions.ts:a3bc4bd8": {
+    "id": "export.stopUnanswered.toast",
+    "decision": "change",
+    "en": "The dashboard is no longer waiting, but the lab did not answer and may still be working. If it does not come back, start it again.",
+    "es": "El panel ya no espera, pero el laboratorio no respondió y puede que siga trabajando. Si no vuelve, reinícialo.",
+    "note": "When the lab cannot be told to stop. The command leaves the message, as in app.offline.message."
+  },
+  "web:lib/api.ts:6a6ccc73": {
+    "id": "app.error.gone",
+    "decision": "change",
+    "en": "The lab stopped answering: it may have closed, or be restarting. Check that it is running and try again.",
+    "es": "El laboratorio dejó de responder: puede haberse cerrado o estar reiniciándose. Comprueba que sigue en marcha y vuelve a intentarlo.",
+    "note": "No answer, or one from the proxy in between (502). Also used as the {reason} of other messages. The command leaves the message, as in app.offline.message."
+  },
+  "web:lib/damaged.ts:4c4ff9be": {
+    "id": "projects.damaged.status",
+    "decision": "change",
+    "en": "{unreadable, select, yes {can’t be read} other {damaged}}",
+    "es": "{unreadable, select, yes {ilegible} other {dañada}}",
+    "note": "part of one message. {unreadable} = yes. Beside the name in a list. Feminine: a typeface or a piece. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then."
+  },
+  "web:lib/damaged.ts:c79378ed": {
+    "id": "projects.recover.open.label",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why…} other {Recover…}}",
+    "es": "{unreadable, select, yes {Por qué…} other {Recuperar…}}",
+    "note": "part of one message. The verb for one that cannot be read. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:lib/damaged.ts:278d93ba": {
+    "id": "projects.damaged.reason",
+    "decision": "change",
+    "en": "{unreadable, select, yes {the lab can’t read its file} other {its file is damaged}}",
+    "es": "{unreadable, select, yes {el laboratorio no puede leer su archivo} other {su archivo está dañado}}",
+    "note": "part of one message. {unreadable} = yes. Why it does not open or save; a clause after the name or after a colon."
+  },
+  "web:lib/damaged.ts:381ee12a": {
+    "id": "projects.damaged.status",
+    "decision": "change",
+    "en": "{unreadable, select, yes {can’t be read} other {damaged}}",
+    "es": "{unreadable, select, yes {ilegible} other {dañada}}",
+    "note": "part of one message. The other case. Beside the name in a list. Feminine: a typeface or a piece. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then."
+  },
+  "web:lib/damaged.ts:fd8fe561": {
+    "id": "projects.recover.open.label",
+    "decision": "change",
+    "en": "{unreadable, select, yes {Why…} other {Recover…}}",
+    "es": "{unreadable, select, yes {Por qué…} other {Recuperar…}}",
+    "note": "part of one message. The verb for a damaged one. {unreadable} = yes when the lab cannot read the file, which may be good: nothing is recovered then. Recover is for a damaged file; Restore stays for the Trash."
+  },
+  "web:lib/damaged.ts:68036755": {
+    "id": "projects.damaged.reason",
+    "decision": "change",
+    "en": "{unreadable, select, yes {the lab can’t read its file} other {its file is damaged}}",
+    "es": "{unreadable, select, yes {el laboratorio no puede leer su archivo} other {su archivo está dañado}}",
+    "note": "part of one message. The other case. Why it does not open or save; a clause after the name or after a colon."
+  },
+  "web:lib/persistence.ts:829b3ebd": {
+    "id": "projects.damaged.openFailed.toast",
+    "decision": "change",
+    "en": "“{family}” couldn’t be opened: {reason}.",
+    "es": "«{family}» no se pudo abrir: {reason}.",
+    "note": "Another typeface opens in its place. {reason} = projects.damaged.reason."
+  },
+  "web:modes/Lettering.tsx:b835a4c8": {
+    "id": "projects.damaged.option",
+    "decision": "change",
+    "en": "{family} ({status})",
+    "es": "{family} ({status})",
+    "note": "An option of a list cannot hold markup. {status} = projects.damaged.status."
+  },
+  "web:modes/Release.tsx:08c2f6a6": {
+    "id": "export.stopping.status",
+    "decision": "keep",
+    "en": "Stopping…",
+    "es": "Deteniendo…",
+    "note": "The words of the button once it is pressed."
+  },
+  "web:modes/Release.tsx:40278ec9": {
+    "id": "export.stop.action",
+    "decision": "change",
+    "en": "{work, select, fileChecks {Stop the file checks} other {Stop the export}}",
+    "es": "{work, select, fileChecks {Detener la comprobación} other {Detener la exportación}}",
+    "note": "Button beside the one that started it, only while it runs (B028)."
+  },
+  "web:modes/Release.tsx:16dc04a4": {
+    "id": "export.stop.action",
+    "decision": "change",
+    "en": "{work, select, fileChecks {Stop the file checks} other {Stop the export}}",
+    "es": "{work, select, fileChecks {Detener la comprobación} other {Detener la exportación}}",
+    "note": "Button beside the one that started it, only while it runs (B028)."
+  },
+  "web:lib/actions.ts:4ce31e3b": {
+    "id": "export.stopTooLate.toast",
+    "decision": "change",
+    "en": "{work, select, fileChecks {The file checks finished before they could be stopped: this is their result.} other {The export finished before it could be stopped: the new one is in place (revision {rev}).}}",
+    "es": "{work, select, fileChecks {La comprobación de los archivos terminó antes de poder detenerla: este es su resultado.} other {La exportación terminó antes de poder detenerla: ya está la nueva (revisión {rev}).}}",
+    "note": "part of one message. {work} = fileChecks."
+  },
+  "web:lib/actions.ts:39259d3d": {
+    "id": "export.stopTooLate.toast",
+    "decision": "change",
+    "en": "{work, select, fileChecks {The file checks finished before they could be stopped: this is their result.} other {The export finished before it could be stopped: the new one is in place (revision {rev}).}}",
+    "es": "{work, select, fileChecks {La comprobación de los archivos terminó antes de poder detenerla: este es su resultado.} other {La exportación terminó antes de poder detenerla: ya está la nueva (revisión {rev}).}}",
+    "note": "part of one message. {work} = the export."
   }
 }

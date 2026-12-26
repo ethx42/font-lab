@@ -1,4 +1,5 @@
-import type { Ctx } from '../../params'
+import { registerLibrary } from '../../libraries'
+import { ORGANIC_ONLY, ROMAN_ONLY, type Params, type Ctx } from '../../params'
 import type { Contour } from '../../geometry'
 import type { Drawn, GlyphCategory, GlyphDef } from '../../glyphs/types'
 import { dk } from './kit'
@@ -149,3 +150,15 @@ export const DECO_GLYPHS: GlyphDef[] = [
   ...figures,
   ...PUNCT,
 ]
+
+/** Knobs of the solid construction. */
+const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
+registerLibrary('deco', {
+  glyphs: () => DECO_GLYPHS,
+  ignores: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  idle: (p, key) =>
+    p.construction === 'line' && SOLID_ONLY.includes(key) ? 'No aplica a la construcción monolínea (Sigilo)'
+    : key === 'squareness' && p.terminal !== 'round' ? 'En deco sólo actúa con terminal redondo (Órbita)'
+    : undefined,
+  partial: true,
+})

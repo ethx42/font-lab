@@ -24,7 +24,7 @@ bun run dev     # API en http://127.0.0.1:4317, dashboard en http://localhost:53
    - **El agente integrado.** Copia `.env.example` a `.env`, pon una clave (por ejemplo `DEEPSEEK_API_KEY`) y lanza una tarea desde el panel Agentes.
 4. Revisa las propuestas en el panel Agentes: puedes verlas en el lienzo antes de aceptarlas o rechazarlas.
 
-Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test`.
+Verificación: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test` · `bun run e2e`.
 
 ## Usar con tu harness
 
@@ -58,7 +58,7 @@ El servidor MCP en sí está comprobado por stdio (`initialize` → `tools/list`
 | Variable (en la config del harness) | Uso |
 |---|---|
 | `FONTLAB_PROJECT` | proyecto activo al empezar (por defecto `demo`); `use_project` lo cambia para la sesión |
-| `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones) |
+| `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones; el servidor tiene que arrancar con `FONTLAB_ALLOW_AUTO=1`) |
 | `FONTLAB_AUTHOR` | autor que queda en el historial, p. ej. `agent:codex` |
 | `FONTLAB_URL` | API del lab (por defecto `http://127.0.0.1:<PORT del .env, o 4317>`); solo loopback salvo `FONTLAB_ALLOW_REMOTE=1` |
 
@@ -130,7 +130,7 @@ OTS PASS en todos los binarios y Font Bakery `universal` con 0 FAIL. Métricas v
 
 ## Seguridad por defecto
 
-El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` del agente integrado exige `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo y cada una va solo al host de su proveedor: `FONTLAB_BASE_URL` (solo desde `.env`) selecciona openai-compatible con `FONTLAB_API_KEY`, y una clave exige https fuera de loopback. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
+El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto`, en la app o por las herramientas, exige que el servidor arranque con `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo y cada una va solo al host de su proveedor: `FONTLAB_BASE_URL` (solo desde `.env`) selecciona openai-compatible con `FONTLAB_API_KEY`, y una clave exige https fuera de loopback. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
 
 Las entradas MCP ejecutan `bun --cwd=<repo> --no-env-file` con un `FONTLAB_URL` explícito, así que nunca se carga un `bunfig.toml` ni un `.env` del directorio desde el que arranca el agente, y el servidor rechaza un `FONTLAB_URL` que no sea loopback salvo `FONTLAB_ALLOW_REMOTE=1`. Regenera las entradas instaladas antes con `bun run mcp:config <harness> --write`.
 

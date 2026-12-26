@@ -7,7 +7,7 @@ export const PROJECTS_DIR = process.env.FONTLAB_PROJECTS_DIR ?? join(REPO, 'proj
 export const PORT = Number(process.env.PORT ?? 4317)
 /** The API has no auth: loopback only unless HOST says otherwise. */
 export const HOST = process.env.HOST ?? '127.0.0.1'
-/** In-app agent runs may apply changes directly (mode auto) only when the server opts in. */
+/** Agents, in the app or through the tools, may apply changes directly (mode auto) only when the server opts in. */
 export const ALLOW_AUTO = process.env.FONTLAB_ALLOW_AUTO === '1'
 /** Public demo: every mutating route answers 403 (preview, render and read-only tools keep working). */
 export const READONLY = process.env.FONTLAB_READONLY === '1'

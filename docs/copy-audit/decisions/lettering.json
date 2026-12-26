@@ -2907,5 +2907,12 @@
     "surface": "Lettering mode, saving",
     "kind": "error",
     "audience": "person"
+  },
+  "lettering:liquid/library.ts:102d5e4b": {
+    "id": "server.error.invalidInput",
+    "decision": "change",
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief can’t be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "note": "part of one message. L761. Branch of this row: other. Agents also get the validator’s issues as data, in English, so that they can repair the call. {field}: what was being saved, chosen by code; {path}: where the bad value is, such as masters.0.params.weight"
   }
 }

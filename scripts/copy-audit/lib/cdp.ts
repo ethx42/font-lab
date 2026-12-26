@@ -82,8 +82,8 @@ const connect = async (url: string) => {
   return { send, on, attach, socket }
 }
 
-export const launchChrome = async (opts: { headless?: boolean; width?: number; height?: number; chromePath?: string } = {}) => {
-  const { headless = true, width = 1440, height = 900, chromePath } = opts
+export const launchChrome = async (opts: { headless?: boolean; width?: number; height?: number; chromePath?: string; /** ms it has to start */ limit?: number } = {}) => {
+  const { headless = true, width = 1440, height = 900, chromePath, limit = 30_000 } = opts
   const executable = findChrome(chromePath)
   const profile = mkdtempSync(join(tmpdir(), 'fontlab-chrome-'))
   const chrome = spawnTree(
@@ -107,7 +107,7 @@ export const launchChrome = async (opts: { headless?: boolean; width?: number; h
 
   try {
     const portFile = Bun.file(join(profile, 'DevToolsActivePort'))
-    const deadline = Date.now() + 30_000
+    const deadline = Date.now() + limit
     let lines: string[] = []
     while (lines.length < 2) {
       if (chrome.proc.exitCode !== null || Date.now() > deadline) throw new Error(`Chrome did not start\n${chrome.output()}`)

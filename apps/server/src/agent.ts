@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import { PARAM_SPECS } from '@lab/engine'
 import { ALLOW_AUTO, MODEL, resolveProvider, type Provider } from './config'
-import { HttpError, badRequest } from './errors'
+import { HttpError, autoRefused, badRequest } from './errors'
 import type { Lab } from './lab'
 import { DRAWING_ADVICE, TOOL_SPECS, type ToolName } from './specs'
 import { runTool, type Mode } from './tools'
@@ -291,7 +291,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
   }
 
   const start = async (body: { projectId?: string; goal?: string; mode?: string; role?: string }) => {
-    if (body.mode === 'auto' && !allowAuto) throw new HttpError(403, 'Auto mode is off: start the server with FONTLAB_ALLOW_AUTO=1 to let agent runs apply changes directly (propose mode works as usual).')
+    if (body.mode === 'auto' && !allowAuto) throw autoRefused()
     const provider = await resolve()
     if (provider.error) throw new HttpError(503, provider.name === 'none' ? provider.error : `${provider.error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key.`)
     if (!body.projectId || !body.goal?.trim()) throw badRequest('projectId and goal are required')

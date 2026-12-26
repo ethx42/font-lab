@@ -62,13 +62,6 @@
     "es": "Roman",
     "note": "Name of the value 0 of the ital axis in the STAT table. Name written in the font: never translated, in any interface language. The interface says Upright / Redonda."
   },
-  "pipeline:pipeline/fontlab/compile.py:3bb0a6e9": {
-    "id": "pipeline.features.include.error",
-    "decision": "change",
-    "en": "The OpenType features can’t use include(). Put the code of that file in its place.",
-    "es": "Las funciones OpenType no pueden usar include(). Pon en su lugar el código de ese archivo.",
-    "note": "The worker returns code `pipeline.features.include.error`, no data. include() is code. On the agent side: agent-facing: English only under the current rule."
-  },
   "pipeline:pipeline/fontlab/compile.py:49b7a9d0": {
     "id": "engine.style.extraBold.name",
     "decision": "keep",
@@ -82,13 +75,6 @@
     "en": "Weight",
     "es": "Weight",
     "note": "Name of the axis inside the font (STAT), always in English; the interface uses `engine.axis.weight.label`."
-  },
-  "pipeline:pipeline/fontlab/compile.py:72f30f87": {
-    "id": "pipeline.features.compile.error",
-    "decision": "change",
-    "en": "The code of the OpenType features does not compile. Correct it and try again.",
-    "es": "El código de las funciones OpenType no compila. Corrígelo e inténtalo de nuevo.",
-    "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {0}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
   },
   "pipeline:pipeline/fontlab/compile.py:7a4a5b08": {
     "id": "pipeline.font.version",
@@ -180,5 +166,19 @@
     "en": "",
     "es": "",
     "note": "Not a message: the wrapper of any exception of Python. It goes to the log and to the detail; people and agents read the general error of the server. An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
+  "pipeline:pipeline/fontlab/compile.py:7f41086e": {
+    "id": "pipeline.features.include.error",
+    "decision": "change",
+    "en": "The OpenType features can’t use include(). Put the code of that file in its place.",
+    "es": "Las funciones OpenType no pueden usar include(). Pon en su lugar el código de ese archivo.",
+    "note": "The worker returns code `pipeline.features.include.error`, no data. include() is code. On the agent side: agent-facing: English only under the current rule."
+  },
+  "pipeline:pipeline/fontlab/compile.py:a505269e": {
+    "id": "pipeline.features.compile.error",
+    "decision": "change",
+    "en": "The code of the OpenType features does not compile. Correct it and try again.",
+    "es": "El código de las funciones OpenType no compila. Corrígelo e inténtalo de nuevo.",
+    "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {0}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
   }
 }

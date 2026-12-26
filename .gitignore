@@ -6,6 +6,8 @@ out
 .playwright-mcp
 pipeline/.venv
 projects/*/build
+projects/*/build.*
+projects/*/.*.lock*
 *.log
 .DS_Store
 __pycache__

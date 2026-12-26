@@ -84,17 +84,41 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Build the demo font (TTF + WOFF2) and run OTS
-        run: bun scripts/ci-build.ts demo
+      # one typeface per glyph library, compiled as the server's release does. Libraries nobody listed fail here
+      - name: Build a font of each library, OTS and Font Bakery (fails on FATAL, ERROR or FAIL)
+        run: bun scripts/ci-build.ts demo --libraries --except=espina --fontbakery
 
-      - name: Font Bakery universal (fails on FATAL, ERROR or FAIL)
-        run: bun scripts/ci-build.ts demo --fontbakery
+      # minutes of drawing, the same on every system. Two Font Bakery checks are left out of its variable font: see TOO_BIG in ci-build.ts.
+      # NOT covered, here or in the tests: whether that variable font gives back what the engine draws. Nothing measures Espina's fidelity
+      - name: Build Espina, OTS and Font Bakery
+        if: runner.os == 'Linux'
+        timeout-minutes: 12
+        run: bun scripts/ci-build.ts espina --fontbakery
+
+      # the other starting points are measured in `bun run test` (fidelity*.test.ts); these two are not among them
+      - name: The variable font gives back what the engine draws
+        run: bun scripts/ci-build.ts demo cubierta --fidelity
+
+      # the Chrome of the runner image; no browser is downloaded
+      - name: Use the dashboard in a browser
+        if: runner.os == 'Linux'
+        timeout-minutes: 15
+        run: bun run e2e
+
+      - name: Upload what the browser showed
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.os }}
+          path: out/e2e/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload the built fonts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: demo-fonts-${{ matrix.os }}
+          name: fonts-${{ matrix.os }}
           path: out/ci/
           if-no-files-found: ignore
           retention-days: 7

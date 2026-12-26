@@ -6,9 +6,9 @@ import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
-import { CORS_ORIGINS, READONLY } from './config'
-import { readBytes } from './disk'
-import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { readBuilt } from './builds'
+import { ALLOW_AUTO, CORS_ORIGINS, READONLY } from './config'
+import { HttpError, autoRefused, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
@@ -36,7 +36,10 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
+const toolsWhere = (fits: (spec: ToolSpec) => boolean) => new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => fits(spec)).map(([name]) => name))
+const READ_ONLY_TOOLS = toolsWhere((spec) => effectOf(spec) === 'reads')
+/** Those that auto mode lets change the project without the designer. */
+const AUTO_TOOLS = toolsWhere((spec) => effectOf(spec, 'auto') !== effectOf(spec))
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -49,7 +52,8 @@ const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, en
 /** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
 const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
 
-export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
+export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: boolean; allowAuto?: boolean } = {}) => {
+  const allowAuto = opts.allowAuto ?? ALLOW_AUTO
   // read-only when either says so; what is asked through here then reaches a store that writes nothing, in the routes and in the tools
   const readOnly = (opts.readOnly ?? READONLY) || given.store.readOnly
   const lab = readOnly ? { ...given, store: given.reader } : given
@@ -178,7 +182,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     return c.json(gone)
   })
   /** Pieces of other projects that use its letters: they stay without them if it goes. */
-  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf((await store.get(c.req.param('id'))).id) }))
+  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf((await store.exists(c.req.param('id')), c.req.param('id'))) }))
   app.get('/api/trash', async (c) => {
     if (readOnly) throw readOnlyError()
     return c.json(await store.trashed())
@@ -193,6 +197,13 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   /** Erases one deleted project from the disk. For the designer, like the bin itself. */
   app.delete('/api/trash/:entry', async (c) => c.json(await store.erase(c.req.param('entry'))))
   app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
+
+  /** A project whose file cannot be read goes on from its latest readable revision, or the one chosen. For the designer: no agent tool reaches it. */
+  app.post('/api/projects/:id/repair', async (c) => {
+    const { rev } = await body<{ rev?: number }>(c)
+    if (rev !== undefined && !Number.isInteger(rev)) throw badRequest('rev: the revision chosen, an integer')
+    return c.json(await store.repair(c.req.param('id'), rev))
+  })
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
   app.get('/api/projects/:id/history/:rev', async (c) => c.json(await store.snapshot(c.req.param('id'), Number(c.req.param('rev')))))
@@ -222,8 +233,13 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   })
 
-  app.post('/api/projects/:id/release', async (c) => c.json(await lab.releaser.release(await store.get(c.req.param('id')))))
-  app.post('/api/projects/:id/qa', async (c) => c.json(await lab.releaser.qa(await store.get(c.req.param('id')))))
+  // stopped by whoever waits, it is an answer: a browser logs an error status as a failure
+  const orStopped = (e: unknown) => { if (e instanceof HttpError && e.extra.stopped) return { error: e.message, ...e.extra }; throw e }
+  app.post('/api/projects/:id/release', async (c) => c.json(await lab.releaser.release(await store.get(c.req.param('id'))).catch(orStopped)))
+  // a QA may make the release first
+  app.post('/api/projects/:id/qa', async (c) => c.json(await lab.releaser.qa(await store.get(c.req.param('id'))).then(async (qa) => ({ ...qa, release: await lab.releaser.current(c.req.param('id')) })).catch(orStopped)))
+  // for the designer, who is the one waiting: no tool reaches it
+  for (const work of ['release', 'qa'] as const) app.post(`/api/projects/:id/${work}/stop`, async (c) => c.json(await lab.releaser.stop(work, c.req.param('id'))))
 
   /** PNG via the engine (no compile). Query: text, size, location | locations (a;b;c or JSON array), params (JSON), master, proposal, width. */
   app.get('/api/projects/:id/render.png', async (c) => {
@@ -268,6 +284,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.post('/api/tools/:name', async (c) => {
     const b = await body<{ projectId?: string; input?: unknown; mode?: Mode; author?: string }>(c)
     if (!b.projectId) throw badRequest('projectId is required')
+    if (b.mode === 'auto' && !allowAuto && AUTO_TOOLS.has(c.req.param('name'))) throw autoRefused()
     return c.json(await runTool({ lab, projectId: b.projectId, mode: b.mode === 'auto' ? 'auto' : 'propose', author: b.author ?? 'agent:claude-code' }, c.req.param('name'), b.input))
   })
 
@@ -301,7 +318,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const rel = decodeURIComponent(new URL(c.req.url).pathname.split('/build/').slice(1).join('/build/'))
     const full = resolve(base, rel)
     // whole and not as a stream: with one, Bun 1.3.10 stops listening to the processes that draw, and the next release never answers
-    const bytes = full.startsWith(base + sep) ? await readBytes(full) : undefined
+    const bytes = full.startsWith(base + sep) ? await readBuilt(store.dir(id), full.slice(base.length + 1)) : undefined
     if (!bytes) throw notFound('file')
     return new Response(bytes, { headers: { 'Content-Type': Bun.file(full).type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })

@@ -20,6 +20,8 @@ const MarkBody = z.object({ char: z.string().min(1).max(8), status: z.enum(['ped
 const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit') })
 /** `rev`: the piece as the designer has it in view. */
 const AcceptBody = z.object({ rev: z.int().min(0).optional() })
+/** `rev`: the revision chosen, when the files do not tell which one is good. */
+const RepairBody = z.object({ rev: z.int().min(0).optional() })
 const ExportBody = z.object({ formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png', 'pdf']), width: z.int().min(16).max(4000).optional() })
 
 const parse = async <S extends z.ZodType>(c: Context, schema: S): Promise<z.output<S>> => {
@@ -86,6 +88,9 @@ export const mountLettering = (app: Hono, lab: Lab) => {
 
   app.get(`${base}/:name/history`, async (c) => c.json(await L.history(c.req.param('id')!, c.req.param('name')!)))
   app.get(`${base}/:name/history/:rev`, async (c) => c.json(await L.snapshot(c.req.param('id')!, c.req.param('name')!, Number(c.req.param('rev')))))
+
+  /** A piece whose file cannot be read goes on from its latest readable revision, or the one chosen. For the designer: no agent tool reaches it. */
+  app.post(`${base}/:name/repair`, async (c) => c.json(await L.repair(c.req.param('id')!, c.req.param('name')!, (await parse(c, RepairBody)).rev)))
 
   /** Write SVG/PNG/PDF to build/lettering/ (served by /files/:id/build/*). */
   app.post(`${base}/:name/export`, async (c) => {

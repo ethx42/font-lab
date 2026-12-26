@@ -5,12 +5,28 @@ import { switchProject, useLettering } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
+import type { ProjectSummary } from '../lib/api'
+import { wordsOf } from '../lib/damaged'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
 import { askDelete, loadTrash, openTrash, useTrash } from './Trash'
 
 const fmtBytes = (b?: number) => (b === undefined ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`)
+
+/** A family in the menu: one button, and one more per half when it has both. */
+export const FamilyRow = ({ halves: [p, italic], id, canEdit, close }: { halves: ProjectSummary[]; id: string; canEdit: boolean; close: () => void }) => (
+  <div role="none" className="menu-row">
+    <button role="menuitem" aria-current={p.id === id} aria-label={p.damaged ? `${wordsOf(p).label}: «${titleOf(p)}», ${wordsOf(p).tag}…` : undefined} onClick={() => (close(), void switchProject(p.id))}>
+      <span className="tick">{(p.id === id || italic?.id === id) && <Ic.Check />}</span>
+      <span className="grow" title={titleOf(p)}>{titleOf(p)}</span>
+      {p.damaged && <span className="damaged">{wordsOf(p).tag}</span>}
+      {!italic && (p.damaged ? <span style={{ flex: 'none' }}>{wordsOf(p).label}…</span> : <span className="muted code">{p.id}</span>)}
+    </button>
+    {italic && [p, italic].map((h) => <button key={h.id} role="menuitem" className="half" aria-current={h.id === id} aria-label={`Abrir «${p.family}», ${h === p ? 'redonda' : 'cursiva'}`} title={h.id} onClick={() => (close(), void switchProject(h.id))}>{h === p ? 'Redonda' : 'Cursiva'}</button>)}
+    {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (close(), askDelete({ id: p.id, family: titleOf(p), ...(italic && { both: true }) }))}><Ic.Trash /></button>}
+  </div>
+)
 
 const ProjectMenu = () => {
   const family = useStore((s) => s.project.meta.family)
@@ -38,17 +54,7 @@ const ProjectMenu = () => {
       {open && (
         <div className="menu" role="menu" style={{ top: 32, left: 0 }}>
           {server !== 'online' && <div className="muted" style={{ padding: '6px 8px' }}>Sin servidor: sólo el proyecto local.</div>}
-          {familiesOf(projects).map(([p, italic]) => (
-            <div key={p.id} role="none" className="menu-row">
-              <button role="menuitem" aria-current={p.id === id} onClick={() => (setOpen(false), void switchProject(p.id))}>
-                <span className="tick">{(p.id === id || italic?.id === id) && <Ic.Check />}</span>
-                <span className="grow" title={titleOf(p)}>{titleOf(p)}</span>
-                {!italic && <span className="muted code">{p.id}</span>}
-              </button>
-              {italic && [p, italic].map((h) => <button key={h.id} role="menuitem" className="half" aria-current={h.id === id} aria-label={`Abrir «${p.family}», ${h === p ? 'redonda' : 'cursiva'}`} title={h.id} onClick={() => (setOpen(false), void switchProject(h.id))}>{h === p ? 'Redonda' : 'Cursiva'}</button>)}
-              {canEdit && <button role="menuitem" className="quiet" aria-label={`Eliminar «${titleOf(p)}»…`} title="Eliminar…" onClick={() => (setOpen(false), askDelete({ id: p.id, family: titleOf(p), ...(italic && { both: true }) }))}><Ic.Trash /></button>}
-            </div>
-          ))}
+          {familiesOf(projects).map((halves) => <FamilyRow key={halves[0].id} halves={halves} id={id} canEdit={canEdit} close={() => setOpen(false)} />)}
           {pair?.kind === 'mate' && <><hr /><button role="menuitem" onClick={() => (setOpen(false), goToPair(pair))}><Ic.Slant /> {pair.label}</button></>}
           {canEdit && (
             <>

@@ -6,6 +6,8 @@ import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
+import { brokenType } from '../lib/damaged'
+import { BrokenList } from './Repair'
 
 /** `both`: asked from the line of a family with its two halves. */
 type Family = { id: string; family: string; both?: boolean }
@@ -203,11 +205,12 @@ const Bin = () => {
 
 /** No typeface left: begin one, or bring one back. */
 export const EmptyLab = () => {
-  const trashed = useTrash((s) => s.entries.length)
+  const trashed = useTrash((s) => s.entries.length), projects = useStore((s) => s.projects)
   useEffect(() => void loadTrash(), [])
   return (
     <main className="empty-lab">
-      <h1>No hay ninguna tipografía</h1>
+      <h1>{projects.length ? 'Ninguna tipografía se puede abrir' : 'No hay ninguna tipografía'}</h1>
+      <BrokenList all={projects.map(brokenType)} />
       <div>
         <button type="button" className="btn primary" onClick={() => useStore.setState({ startsOpen: true })}>Nueva tipografía…</button>
         {trashed > 0 && <button type="button" className="btn" onClick={openTrash}>Papelera ({trashed})</button>}

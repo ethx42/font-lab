@@ -109,6 +109,7 @@ const OWN: Rule[] = [
   [/^prop:(contorno|trazo|retoque) < on:\[\]|^prop:\w+ < var:HOW/, text('label'), /^apps\/web/],
   [/^prop:key < var:TOOLS/, text('shortcut'), /^apps\/web/],
   [/^var:KEYS/, text('label'), /AgentPanel\.tsx$/],
+  [/^prop:(tag|label|why) < returned < var:wordsOf/, text('label'), /web\/src\/lib\/damaged\.ts$/],
   [/^call:createWorker#0/, text('error'), /^apps\/server/],
   [/^call:contoursIn#1/, text('error')],
   [/^prop:keys\b/, text('shortcut'), /CommandPalette\.tsx$/],
@@ -198,6 +199,10 @@ const SINKS: Rule[] = [
   [/^prop:type\b/, skip('http-header'), null, /^(application|image|text)\//],
   [/^(call|new):(setting|readDotenv|env)#0|^prop:keyEnv/, skip('env-variable')],
   [/^call:(req|api|image|fetch|fileUrl|cors)#0|^call:fileUrl#1|^new:(URL|EventSource|Worker|Request)#\d|^prop:(baseUrl|url|specimenUrl)\b|^call:(get|post|put|delete|use|patch)#0/, skip('url/path'), /^apps\//, /^[^ ]*\/[^ ]*$|^[\w.]+$/],
+  [/^call:open#1/, skip('process-argument'), /^apps\/server/],
+  [/^var:DRAWN_SPECIES/, skip('identifier'), /species\/index\.ts$/],
+  [/^call:join#0 < returned < var:wayBack/, text('error'), /repair\.ts$/],
+  [/^loop\b/, skip('url/path'), /server\/src\/trash\.ts$/],
   [/^call:(join|resolve|dirname|mkdir|readFile|writeFile|file|rename|exists|move)#\d/, skip('url/path'), /^apps\/(server|mcp)/, /^[^ ]*[\w}]$/],
   [/^call:hash#\d|^call:(childSeed|fork|stream|seedOf|noise)#\d/, skip('seed-name')],
   [/^var:cmd\b/, skip('process-argument'), /^apps\/server/],
@@ -320,6 +325,7 @@ const jsxKind = (l: Lit): Kind => {
 
 /** The pipeline speaks through three doors: errors it raises or returns, what it prints, and the names it writes in the font. */
 const pyVerdict = (l: Lit): Verdict => {
+  if (/^Las funciones OpenType|^ en «|^nombran glifos|^el compilador dice/.test(l.text)) return text('error')
   if (/^py:raise/.test(l.sinks[0]) || (l.sinks[0] === 'py:value:error' && /\{/.test(l.text))) return text('error')
   if (l.sinks[0] === 'py:print') return text('log')
   if ((/^(Copyright|Version) \{|^Font Lab$/.test(l.text) || (!/^py:(key|get|in|RIBBI)$/.test(l.sinks[0]) && /^(Thin|(Extra|Semi)?(Light|Bold)|Medium|Regular|Black|Italic|Roman|Bold Italic|Weight)$/.test(l.text)))) return text('export')

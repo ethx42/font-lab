@@ -1,8 +1,10 @@
+import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import * as engine from '@lab/engine'
 import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
+import { featuresCheck } from './features'
 import { checkProject } from './gate'
 import { checksOf, comparisonOf, complete, renderPng, spacingOf } from './ir'
 import type { Lab } from './lab'
@@ -331,20 +333,24 @@ const impl: Impl = {
 
   run_checks: async ({ lab, projectId }, { proposalId }) => {
     const p = await lab.store.get(projectId), after = proposalId ? await withProposal(lab, p, proposalId) : null
+    const broken = await featuresCheck(lab.preview, after ?? p), before = after && (await featuresCheck(lab.preview, p))
+    const say = (c: engine.Check) => `[${c.severity}] ${c.title}: ${c.glyphs?.length ? c.glyphs.join(' ') : c.detail}`
     try {
       if (!after) {
-        const found = await checksOf(p), result = found.map((c) => (c.severity !== 'info' && engine.openLetters(p, c) === null ? { ...c, accepted: true } : c))
+        const found = [...(broken ? [broken] : []), ...(await checksOf(p))], result = found.map((c) => (c.severity !== 'info' && engine.openLetters(p, c) === null ? { ...c, accepted: true } : c))
         return { text: compact(result), data: result }
       }
       const { findings, checks: { added, settled } } = await comparisonOf(p, after), wanted = added.filter((c) => engine.openLetters(p, c) === null)
-      const checks = { added: added.filter((c) => !wanted.includes(c)).map((c) => (c.glyphs ? { ...c, glyphs: engine.openLetters(p, c)! } : c)), settled }, kept = findings.filter((f) => engine.isAccepted(p, f))
+      const checks = { added: added.filter((c) => !wanted.includes(c)).map((c) => (c.glyphs ? { ...c, glyphs: engine.openLetters(p, c)! } : c)), settled }, had = isDeepStrictEqual(broken, before), kept = findings.filter((f) => engine.isAccepted(p, f))
       const worse = findings.filter((f) => f.change === 'worse' && !kept.includes(f)), better = findings.filter((f) => f.change === 'better')
-      const list = (title: string, xs: string[]) => (xs.length ? [`${title}:`, ...xs.map((x) => `- ${x}`)] : []), say = (c: engine.Check) => `[${c.severity}] ${c.title}: ${c.glyphs?.length ? c.glyphs.join(' ') : c.detail}`
+      const list = (title: string, xs: string[]) => (xs.length ? [`${title}:`, ...xs.map((x) => `- ${x}`)] : [])
+      if (broken && !had) checks.added.unshift(broken)
+      if (before && !broken) checks.settled = [before, ...settled]
       const skinned = JSON.stringify(p.skin) !== JSON.stringify(after.skin) ? ['The skin is not judged: letters are compared without it. Look at it with render_specimen.'] : []
-      const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', [...kept.map((f) => f.text), ...wanted.map(say)]), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say))]
+      const lines = [...list('Worse', worse.map((f) => f.text)), ...list('Better', better.map((f) => f.text)), ...list('Accepted by the designer (leave as they are)', [...kept.map((f) => f.text), ...wanted.map(say)]), ...list('Checks it adds', checks.added.map(say)), ...list('Checks it settles', checks.settled.map(say)), ...list('Already so without it', broken && had ? [say(broken)] : [])]
       return { text: [`Proposal ${proposalId} against the font as it is now (rev ${p.rev}).`, ...(lines.length ? lines : ['Nothing to report: no pair, counter, colour or weight changed enough to notice, and the checks are the same.']), ...skinned].join('\n'), data: { proposalId, rev: p.rev, worse, better, accepted: kept, acceptedChecks: wanted, checks } }
     } catch (e) {
-      return { text: `Lab checks could not run, so nothing is known about this ${after ? 'proposal' : 'font'}: ${e instanceof Error ? e.message : e}`, data: { skipped: true } }
+      return { text: `Lab checks could not run, so nothing is known about the shapes of this ${after ? 'proposal' : 'font'}: ${e instanceof Error ? e.message : e}${broken ? `\n${say(broken)}` : ''}`, data: { skipped: true, ...(broken && { features: broken }) } }
     }
   },
 

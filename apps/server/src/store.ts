@@ -8,6 +8,7 @@ import { checkProject } from './gate'
 import { appliedIn, readHistory, readSave, saveWithHistory, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
+import { damagedProject, glance, lastGood, projectAt, projectPast, recover as recoverFrom } from './repair'
 import { pairAt, trashOf, type Half, type Pair } from './trash'
 
 export type { HistoryEntry }
@@ -22,8 +23,15 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 /** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
 const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
 
+/**
+ * Whether a change would leave the font unable to compile. `check` refuses it by throwing, and may take seconds: never with a lock held. `accepting`: it was asked when it was proposed.
+ * `basis` is all that its answer depends on, '' when the change cannot matter, and takes no time.
+ */
+export type Vet = { basis: (from: Project, to: Project) => string; check: (from: Project, to: Project, accepting?: boolean) => Promise<void> }
+const NO_VET: Vet = { basis: () => '', check: async () => {} }
+
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
-export const createStore = (root: string, bus?: Bus, readOnly = false) => {
+export const createStore = (root: string, bus?: Bus, readOnly = false, vet: Vet = NO_VET) => {
   answerFor(root)
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
@@ -35,9 +43,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
 
+  /** Being created: its history is there before its file is. */
+  const coming = new Set<string>()
+  const stateOf = async (id: string) => (validId(id) && !coming.has(id) ? projectAt(dir(id)) : null)
+  /** It is in the lab, whether its file can be read or not. */
+  const exists = async (id: string) => { if (!(await stateOf(id))) throw notFound(`project "${id}"`) }
   const get = async (id: string): Promise<Project> => {
-    const p = validId(id) ? await readJson(projectFile(id)) : undefined
-    if (p === undefined) throw notFound(`project "${id}"`)
+    const p = await stateOf(id)
+    if (!p) throw notFound(`project "${id}"`)
+    if (p === 'damaged') throw damagedProject(id, await lastGood(projectPast(dir(id))))
     return p
   }
 
@@ -49,7 +63,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     const { promise, resolve } = Promise.withResolvers<void>(), job = { done: promise, long }, jobs = busy.get(id) ?? new Set()
     busy.set(id, jobs.add(job))
     try {
-      await get(id)
+      await exists(id)
       return await fn()
     } finally {
       jobs.delete(job)
@@ -60,10 +74,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   const list = async () => {
     const ids = await namesIn(root, UNLISTED)
-    const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
-    const found = projects.filter((p): p is Project => !!p)
-    const pairs = await Promise.all(found.map((p) => pairOf(p.id)))
-    return found.map((p, i) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt, ...(pairs[i] && { pair: pairs[i]! }), ...(isItalic(p) && { italic: true }), ...(isStatic(p) && { fixed: true }) }))
+    const rows = await Promise.all(ids.filter(validId).map(async (id) => {
+      const seen = await glance(() => stateOf(id), projectPast(dir(id)))
+      if (!seen) return []
+      const p = seen.content, pair = await pairOf(id).catch(() => null)
+      return [{
+        id, family: p?.meta.family ?? id, rev: p?.rev ?? 0, updatedAt: p?.updatedAt, ...(pair && { pair }), ...(p && isItalic(p) && { italic: true }), ...(p && isStatic(p) && { fixed: true }), ...seen.flags,
+      }]
+    }))
+    return rows.flat()
   }
 
   const write = async (p: Project, meta: SaveMeta) => {
@@ -91,13 +110,13 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   // ---- an upright and its italic: each folder holds the token they share, so the link outlives new names, ids and revisions ----
   const pairFile = (id: string) => join(dir(id), 'pair.json')
   const pairOf = (id: string) => pairAt(dir(id))
-  /** The other half of the family, when it is in the lab. */
+  /** The other half of the family, when it is in the lab. One that cannot be read is not an absent one: it throws. */
   const companion = async (id: string): Promise<{ project: Project; half: Half } | null> => {
     const own = await pairOf(id)
     if (!own) return null
     const others = (await readdir(root)).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
     for (const [i, other] of others.entries()) {
-      const its = pairs[i], project = its?.id === own.id && its.half !== own.half && (await get(other).catch(() => null))
+      const its = pairs[i], project = its?.id === own.id && its.half !== own.half && (await get(other).catch((e) => { if (e instanceof HttpError && e.extra.damaged) throw e; return null }))
       if (project) return { project, half: its!.half }
     }
     return null
@@ -121,8 +140,13 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     const made = checkProject(make(free, family))
     // one the lab could not open would be written and never seen again
     if (!validId(made.id)) throw new HttpError(400, `invalid project id "${made.id}"`)
-    await before?.(free)
-    return write(made, meta)
+    coming.add(free)
+    try {
+      await before?.(free)
+      return await write(made, meta)
+    } finally {
+      coming.delete(free)
+    }
   }
   /** The italic of an upright family, as a project of its own tied to it. The upright's project is only read. */
   const createItalic = (id: string) => withLock(' create', () => using(id, async () => {
@@ -145,7 +169,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   /** Move a project to the bin, whole. Never erases. */
   const remove = (id: string) => withLock(' create', async () => {
-    await get(id)
+    await exists(id)
     for (let jobs = busy.get(id); jobs; jobs = busy.get(id)) {
       if ([...jobs].some((j) => j.long)) throw new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
       await Promise.all([...jobs].map((j) => j.done))
@@ -166,7 +190,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const recover = (entry: string) => withLock(' create', async () => {
     const back = await trash.take(entry, (id) => freeId(id, true))
     bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
-    return get(back.id)
+    // one that cannot be read is back all the same, to be recovered in the list
+    return back.damaged ? { id: back.id, damaged: true } as const : get(back.id)
   })
 
   /** Apply `fn` to the latest project and store it as a new rev (no conflict check: used by accept/restore/auto). */
@@ -184,6 +209,17 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       if (project.rev !== cur.rev) throw new HttpError(409, `rev conflict: you sent rev ${project.rev}, current is ${cur.rev}`, { rev: cur.rev })
       return write({ ...checkProject(project), rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
     }))
+
+  /** For the designer: a project whose file cannot be read goes on from its latest readable revision, or from the one chosen, as a new one. No tool reaches it. */
+  const repair = (id: string, rev?: number) => using(id, () => withLock(id, async () => {
+    if ((await stateOf(id)) !== 'damaged') throw new HttpError(409, `«${(await get(id)).meta.family}» se puede abrir: no hace falta recuperarla.`)
+    const past = projectPast(dir(id)), last = await lastGood(past)
+    if (!last) throw damagedProject(id, null)
+    const { doc: project, entry, from, kept } = await recoverFrom(past, last, rev, (p, rev, updatedAt) => ({ ...p, id, rev, updatedAt }), (project) => ({ project }))
+    bus?.emit('project:updated', { id, rev: project.rev, fixed: isStatic(project), author: entry.author, message: entry.message })
+    bus?.emit('project:restored', { id, family: project.meta.family, rev: project.rev })
+    return { project, from, kept }
+  }))
 
   const historyOf = (readOnly: boolean) => async (id: string): Promise<HistoryEntry[]> => {
     const { rev } = await get(id)
@@ -204,7 +240,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   // proposals: projects/<id>/proposals.json
   const proposalsFile = (id: string) => join(dir(id), 'proposals.json')
   const proposals = async (id: string): Promise<Proposal[]> => {
-    await get(id)
+    await exists(id)
     return (await readJson(proposalsFile(id))) ?? []
   }
   const mutateProposals = <T>(id: string, fn: (all: Proposal[]) => T) =>
@@ -215,10 +251,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       return out
     }))
 
+  /** What the project would be with the patch. The notices the designer wants as they are belong to no revision: a restore leaves them. */
+  const outcome = async (p: Project, patch: ProposalPatch): Promise<Project> =>
+    patch.restore === undefined ? applyPatch(p, patch) : { ...(await snapshot(p.id, patch.restore)).project, accepted: p.accepted }
+
   const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
     const p = await get(id)
     // what could not be accepted is refused now, with its reason
-    if (input.patch.restore === undefined) applyPatch(p, input.patch)
+    const next = await outcome(p, input.patch)
+    if (vet.basis(p, next)) await vet.check(p, next)
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)
@@ -232,33 +273,62 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return found
   }
 
-  /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
-  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
-    return update(id, (p) => {
-      // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
-      const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
+  /** The project is no longer the one the vet looked at. */
+  const moved = new Error('changed while it was checked')
+  /** Asks the vet about a patch on the project as it is now, with no lock held. What it gives is for `applyProposalPatch`. */
+  const vetted = async (id: string, patch: ProposalPatch, accepting = false): Promise<string> => {
+    const p = await get(id), next = await outcome(p, patch), basis = vet.basis(p, next)
+    if (basis) await vet.check(p, next, accepting)
+    return basis
+  }
+  /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. `basis`: what the vet looked at; when the answer could be another by now, nothing is written and it throws `moved`. */
+  const applyProposalPatch = (id: string, patch: ProposalPatch, meta: SaveMeta, basis: string, check?: (from: Project, to: Project) => void) =>
+    update(id, async (p) => {
+      const next = await outcome(p, patch), now = vet.basis(p, next)
       check?.(p, next)
+      if (now && now !== basis) throw moved
       return next
     }, meta)
+  /** Until nothing it was asked about changes meanwhile. Someone else has saved each time it starts again. */
+  const steady = async <T>(fn: () => Promise<T>): Promise<T> => {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await fn()
+      } catch (e) {
+        if (e !== moved) throw e
+        if (tries === 5) throw new HttpError(409, 'La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se aplicó nada: vuelve a intentarlo en un momento.')
+      }
+    }
   }
   /** The same without the designer (auto mode): null, and nothing written, when it would change what is drawn. Told on the very project it applies to. */
   const applyUndrawn = (id: string, patch: ProposalPatch, meta: SaveMeta): Promise<Project | null> => {
     const drawn = new Error('changes what is drawn')
-    return applyProposalPatch(id, patch, meta, (from, to) => { if (redraws(from, to)) throw drawn }).catch((e) => { if (e === drawn) return null; throw e })
+    const undrawn = (from: Project, to: Project) => { if (redraws(from, to)) throw drawn }
+    return steady(async () => {
+      const p = await get(id)
+      undrawn(p, await outcome(p, patch))
+      return applyProposalPatch(id, patch, meta, await vetted(id, patch), undrawn)
+    }).catch((e) => { if (e === drawn) return null; throw e })
   }
 
-  const resolve = async (pid: string, status: 'accepted' | 'rejected') => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
+  const misfit = (e: unknown) => {
+    if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)
+    throw e
+  }
+  const resolve = (pid: string, status: 'accepted' | 'rejected') => steady(async () => {
+    const { projectId, patch, status: now } = await proposalById(pid)
+    // one already applied, or resolved, is not asked about again: that is told below
+    const asks = status === 'accepted' && now === 'open' && appliedIn(await history(projectId), pid) === undefined
+    return noted(pid, status, asks ? await vetted(projectId, patch, true).catch(misfit) : '')
+  })
+  const noted = (pid: string, status: 'accepted' | 'rejected', basis: string) => using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
     // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
     // one that cannot be read shows no save, which does not keep its proposal from being rejected
     const done = await history(prop.projectId).then((saves) => appliedIn(saves, pid), (e) => { if (status === 'accepted') throw e; return undefined })
     const project = done !== undefined ? await get(prop.projectId) : status === 'accepted'
-      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }).catch((e) => {
-          if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)
-          throw e
-        })
+      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }, basis).catch(misfit)
       : undefined
     const resolved = await mutateProposals(prop.projectId, (all) => {
       const x = all.find((y) => y.id === pid)!
@@ -272,8 +342,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   const history = historyOf(readOnly)
   // `using` is a lock, and writes nothing itself
-  const reads = { root, get, list, snapshot, proposals, proposalById, dir, using, companion, trashed: trash.list }
-  const writes = { create, save, update, restore, propose, applyUndrawn, resolve, remove, recover, erase, createItalic, link }
+  const reads = { root, get, exists, list, snapshot, proposals, proposalById, dir, using, companion, trashed: trash.list }
+  const writes = { create, save, update, repair, restore, propose, applyUndrawn, resolve, remove, recover, erase, createItalic, link }
   return { ...reads, ...(readOnly ? refusing(writes) : writes), readOnly, history, reader: { ...reads, ...refusing(writes), readOnly: true, history: historyOf(true) } }
 }
 
