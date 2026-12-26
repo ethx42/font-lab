@@ -32,7 +32,8 @@ export const ROUND = 0.5523
 const HOME = 0.33
 
 export const kitOf = (c: Ctx): Kit => {
-  const r = c.xh / 2, S = Math.min(c.V, r * 0.95), at = S / c.xh
+  // under 20 units a stem is thinner than its cuts, and some corners would close
+  const r = c.xh / 2, S = Math.min(Math.max(c.V, 20), r * 0.95), at = S / c.xh
   const light = clamp((HOME - at) / 0.22, 0, 1), dark = clamp((at - HOME) / 0.14, 0, 1)
   return {
     r, xh: c.xh, H: c.xh * 2, S, T: Math.min(S * 1.08, r * 0.98), t: 8,

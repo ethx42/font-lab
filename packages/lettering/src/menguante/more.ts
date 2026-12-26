@@ -153,13 +153,17 @@ for (const [ch, id] of loose) SIGNS[ch] = (k) => both('round', ...MARKS[id](k, 0
 
 const TALL = 'bdhklĥ', PLAIN: Record<string, string> = { i: 'ı', j: 'ȷ' }
 /** A letter with its marks, spaced like the letter alone. `rise`: how far the mark reaches past its sides. */
+/** A stem ends flat under a mark, where its spike would read as a second accent, and a foot over one, so the two never fuse. */
+export const trimOf = (base: string, marks: string[]) => {
+  const under = (m: string) => '\u0326\u0327\u0328'.includes(m), low = marks.some(under) && 'tTuU'.includes(base), high = marks.some((m) => !under(m)) && !'lLgtfT'.includes(base)
+  if (!low && !high) return undefined
+  return (k: Kit, ink: Contour[]) => {
+    const foot = 'tT'.includes(base) ? k.r * 0.12 : 0, over = !high ? Infinity : base !== base.toLowerCase() || TALL.includes(base) ? k.H : k.xh
+    return ink.map((c) => mapContour(c, (p) => pt(p.x, low && p.y < foot ? 0 : Math.min(p.y, over))))
+  }
+}
 export const accented = (ch: string, base: string, marks: string[], from: Make): Make => (k) => {
-  const raw = from(k), low = marks.some((m) => '\u0326\u0327\u0328'.includes(m)) && 'tTuU'.includes(base)
-  // a foot with a mark under it ends flat, so the two never fuse
-  const foot = 'tT'.includes(base) ? k.r * 0.12 : 0
-  // a stem under a mark ends flat too: its spike would read as a second accent
-  const over = marks.some((m) => !'\u0326\u0327\u0328'.includes(m)) && !'lLgtfT'.includes(base) ? (base !== base.toLowerCase() || TALL.includes(base) ? k.H : k.xh) : Infinity
-  const l = low || over < Infinity ? { ...raw, ink: raw.ink.map((c) => mapContour(c, (p) => pt(p.x, low && p.y < foot ? 0 : Math.min(p.y, over)))) } : raw
+  const raw = from(k), l = { ...raw, ink: trimOf(base, marks)?.(k, raw.ink) ?? raw.ink }
   const b = box(l.ink), up = base !== base.toLowerCase(), gap = k.r * (up ? 0.22 : 0.3)
   if ('ďľťĽ'.includes(ch)) return { ...l, ink: [...l.ink, tear(k, (ch === 'Ľ' ? k.T : ch === 'ť' ? b.xMax - DOT(k) * 1.2 : b.xMax) + DOT(k) * 1.5, k.H, DOT(k) * 1.05)] }
   const top = up || TALL.includes(base) ? k.H : k.xh

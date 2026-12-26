@@ -78,7 +78,7 @@ const SHOWN: Rule[] = [
   [/^assign:title$/, text('document-title'), /^apps\/web/],
 ]
 
-const GEOMETRY = /^packages\/(engine\/src\/(glyphs|styles|complete|perception|spacing)\/|engine\/src\/(kerning|italic|marks|own-glyphs|charset|supports|build|stroke|skeleton|ir|breed-font|judge|checks|project|libraries|drawing|drawing-lint)\.ts|lettering\/src\/(liquid|organic|osario|skins)\/|lettering\/src\/(connector|rd|cppn|field|brush|geom|liquid-finish|material|noise|metrics|compose|engine-adapter|layout|breed-organic|breed-liquid|breed|starts)\.ts)/
+const GEOMETRY = /^packages\/(engine\/src\/(glyphs|styles|complete|perception|spacing)\/|engine\/src\/(kerning|italic|marks|own-glyphs|charset|supports|build|stroke|skeleton|ir|breed-font|judge|checks|project|libraries|drawing|drawing-lint)\.ts|lettering\/src\/(liquid|organic|osario|menguante|skins)\/|lettering\/src\/(connector|rd|cppn|field|brush|geom|liquid-finish|material|noise|metrics|compose|engine-adapter|layout|breed-organic|breed-liquid|breed|starts)\.ts)/
 /** A knob or control glyph where only code reads it. */
 const GLYPH = /^(\.?[A-Za-z]{1,2}|[a-zA-Z]+\.(ss\d\d|sc|alt|\w+)|@?K[RL][_:]\S*|\{[^}]+\}|[@.]\S+)$/
 
@@ -149,7 +149,7 @@ const OWN: Rule[] = [
   [/^prop:(label|detail|fix)\b/, text('check'), /species\/fitness\.ts$/],
   [/^returned < (var:judge|prop:accept)\b/, text('judge-sentence'), /lettering\/src\/breed-/],
   [/./, skip('markup'), /lettering\/src\/render\.ts$/, /<\/defs>|<fe\w+ /],
-  [/^var:name$/, skip('glyph-data'), /osario\/library\.ts$/],
+  [/^var:name$/, skip('glyph-data'), /(osario|menguante)\/library\.ts$/],
   [/^returned < var:(failure|paramsProblem)$/, text('error'), /web\/src\/components\/Trash\.tsx$|engine\/src\/problems\.ts$/, /^\{\w+\}: \{\w+\}$/],
   // joints of a sentence
   [/^returned < var:and$/, text('judge-sentence'), /engine\/src\/judge\.ts$/, /^[ey]$/],
@@ -157,6 +157,7 @@ const OWN: Rule[] = [
 
   [/^call:compare#2/, text('check'), /drawing-lint\.ts$/],
   [/^call:m#1 < prop:masters|^prop:\d+:\d+ < var:NAMES|^returned < var:styleName/, text('generated-project-data'), /^packages\/engine/],
+  [/^var:WEIGHTS|^call:master#1 < prop:masters/, text('generated-project-data'), /menguante\/library\.ts$/],
   [/^(returned|default:many).*|^var:(half|other|ENDS|KINDS|title|MOD)$|^call:str#0 < prop:(role|title)|^call:String#0 < call:push#0|^prop:(from|to) < call:push#0|^call:push#0 < at/, text('label'), /^apps\/web/, /^(cursiva|redonda|Plano|Redondo|Serifa|Cifra|Papelera|Ctrl|agente|Propuesta|ninguno|nota|ahora|se \{0\}|\{one\}s|\{\w+\} [KM]?B|\{names\} y \{names2\})$/],
   [/^var:SEV_ORDER/, skip('known-key')],
   [/^prop:error < call:(resolve|settle)#0/, skip('identifier'), /^apps\/web/, /^worker$/],
@@ -396,7 +397,7 @@ const AUDIENCE: [file: RegExp, kinds: Kind[] | null, who: Audience][] = [
   [/^apps\/server/, null, 'agent'], // the role names go into the system prompt; the dashboard has its own
   [/^pipeline/, null, 'both'],
   [/^packages\/engine/, null, 'both'], // the same finding is on the card and in `run_checks`; labels and hints are in the specs
-  [/lettering\/src\/(starts|skins\/|osario\/|sanitize|schema|liquid\/style|breed)/, ['error', 'hint', 'description', 'option', 'agent-result'], 'both'],
+  [/lettering\/src\/(starts|skins\/|osario\/|menguante\/|sanitize|schema|liquid\/style|breed)/, ['error', 'hint', 'description', 'option', 'agent-result'], 'both'],
   [/lettering\/src\/skins\//, null, 'both'],
   [/lettering\/src\/(compose|layout|knobs)/, ['error'], 'both'],
   [/^packages\/lettering/, null, 'person'],

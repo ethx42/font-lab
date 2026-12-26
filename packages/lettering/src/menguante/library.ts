@@ -2,7 +2,7 @@
 import { type Ctx, type Drawn, type GlyphDef, type Project, GLYPHS, TARGET_CODEPOINTS, newProject, registerLibrary, bounds } from '@lab/engine'
 import { type Kit, kitOf } from './kit'
 import { FIGURES, type Letter, LOWER, UPPER } from './letters'
-import { LETTERS, SIGNS, accented, plainOf } from './more'
+import { LETTERS, SIGNS, accented, plainOf, trimOf } from './more'
 
 const own = new Map(GLYPHS.map((g) => [g.name, g]))
 const MADE = new Map(Object.entries({ ...LOWER, ...UPPER, ...FIGURES }))
@@ -16,13 +16,13 @@ const draw = (make: (k: Kit) => Letter, figure: boolean, room: number, least = 0
 }
 
 /** Every character of Latin Core, by the letter, the sign or the base and marks that draw it. */
-const makeOf = (ch: string): { make: (k: Kit) => Letter; base?: string } | null => {
+const makeOf = (ch: string): { make: (k: Kit) => Letter; base?: string; trim?: ReturnType<typeof trimOf> } | null => {
   const g = own.get([...own.values()].find((x) => x.unicode === ch.codePointAt(0))?.name ?? ''), plain = MADE.get(g?.name ?? '') ?? LETTERS[ch] ?? SIGNS[ch]
   if (plain) return { make: plain }
   const [base, ...marks] = [...ch.normalize('NFD')]
   if (!marks.length) return null
   const from = makeOf('\u0307' === marks[0] && base === 'i' ? 'i' : /[\u0328]/.test(marks[0]) ? base : plainOf(base))
-  return from && { make: accented(ch, base, marks, from.make), base: marks[0] === '\u0328' ? base : plainOf(base) }
+  return from && { make: accented(ch, base, marks, from.make), base: marks[0] === '\u0328' ? base : plainOf(base), trim: trimOf(base, marks) }
 }
 const glyphs = (() => {
   let defs: GlyphDef[] | null = null
@@ -41,7 +41,7 @@ const glyphs = (() => {
       // signs share the kerning classes of the engine; the ones it does not kern stay out
       const sides = letter ? { kl: kern, kr: 'ďľťĽ'.includes(ch) ? name : kern } : { ...(g?.kl && { kl: g.kl }), ...(g?.kr && { kr: g.kr }) }
       const own2 = draw(m.make, figure, upper ? 1.2 : 1)
-      return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), ...sides, draw: own2 }]
+      return [{ name, unicode: u, category: base ? 'accented' : g?.category ?? (upper ? 'upper' : /\p{L}/u.test(ch) ? 'lower' : 'symbol'), ...(base && { base }), ...(m.trim && { trim: (ink, c) => m.trim!(kitOf(c), ink) }), ...sides, draw: own2 }]
     }),
     // proportional figures, reached by the pnum feature; the tabular ones stay the default
     ...Object.entries(FIGURES).map(([base, make]): GlyphDef => ({ name: `${base}.pnum`, unicode: null, category: 'figure', base, feature: 'pnum', kl: `${base}.pnum`, kr: `${base}.pnum`, draw: draw(make, false, 1.1, 42) }))])
@@ -51,6 +51,8 @@ const glyphs = (() => {
 registerLibrary('menguante', {
   glyphs,
   reads: ['xHeight', 'weight', 'spacing', 'slant'],
+  // capitals stand two x-heights tall, and the line opens with them
+  heights: (q) => { const capHeight = q.xHeight * 2, by = capHeight / q.capHeight; return { capHeight, ascender: q.ascender * by, descender: q.descender * by } },
   leans: true,
   noBreed: 'El Criadero aún no cría Sagat: mueve su peso y su altura de x.',
 })

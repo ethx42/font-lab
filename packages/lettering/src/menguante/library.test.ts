@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { bounds, buildWithParams, contourArea, defsOf, owedChars, paramsAt, signature, italicOf } from '@lab/engine'
+import { bounds, buildMaster, buildWithParams, contourArea, defsOf, italicOf, italicProblem, outlineOf, owedChars, paramsAt, projectToIR, signature } from '@lab/engine'
+import { newOsario } from '../osario/library'
 import { newMenguante } from './library'
 
 const p = newMenguante('m', 'M'), at = (wght: number) => new Map(buildWithParams(p, paramsAt(p, { wght })).map((g) => [g.name, g]))
@@ -107,4 +108,33 @@ test('the flags of z, Z and T and the bowl of a reach into their stem, so slanti
     const [bowl, stem] = m.get('a')!.contours.map((c) => bounds([c])!)
     expect(meet(bowl, stem)).toBeGreaterThan(4)
   }
+})
+
+const boxesOf = (q: typeof p, i: number) => new Map(buildMaster(q, q.masters[i]).map((g) => [g.name, [g.xMin, g.yMin, g.xMax, g.yMax].map(Math.round)]))
+test('a base converted, or retouched by one unit, leaves its accented letters as they were: no spike beside the mark', () => {
+  const bases = [...new Set(defsOf(p).filter((d) => d.category === 'accented').map((d) => d.base!))]
+  const converted = { ...p, glyphEdits: Object.fromEntries(bases.map((n) => [n, { drawing: outlineOf(p, n) }])) }
+  const retouched = { ...p, glyphEdits: Object.fromEntries(['n', 'U', 't'].map((n) => [n, { retouch: { sig: signature(drawn[2].get(n)!.contours), moves: [[0, 0, 0, 1]] as [number, number, number, number][] } }])) }
+  for (const q of [converted, retouched]) for (const i of p.masters.keys()) {
+    const was = boxesOf(p, i), off = [...boxesOf(q, i)].filter(([n, b]) => b.some((v, j) => Math.abs(v - was.get(n)![j]) > 2))
+    expect(off.filter(([n]) => defsOf(p).find((d) => d.name === n)!.category === 'accented')).toEqual([])
+  }
+})
+
+test('the metrics follow the x-height, since capitals stand two of them tall', () => {
+  const at = (xHeight: number) => projectToIR({ ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, xHeight } })) }), regular = p.masters[1]
+  const top = (xHeight: number) => Math.round(buildMaster({ ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, xHeight } })) }, { ...regular, params: { ...regular.params, xHeight } }, new Set(['E']))[0].yMax)
+  expect(at(400).metrics).toEqual({ ascender: 860, descender: -400, xHeight: 400, capHeight: 800, stem: 132 })
+  for (const xh of [400, 500, 620]) { const ir = at(xh); expect([ir.metrics.capHeight, ir.metrics.ascender > ir.metrics.capHeight]).toEqual([top(xh), true]) }
+})
+
+test('a weight typed far below the slider keeps the same points', () => {
+  const thin = buildWithParams(p, { ...paramsAt(p, { wght: 100 }), weight: 5 })
+  for (const g of thin) expect([g.name, signature(g.contours)]).toEqual([g.name, signature(drawn[2].get(g.name)!.contours)])
+})
+
+test('an italic is made once, and only by the libraries that lean', () => {
+  const it = italicOf(p, 'm-it'), lean = 'project' in it ? (it as { project: typeof p }).project : (it as typeof p)
+  expect(italicProblem(lean)).toContain('ya está inclinada')
+  expect(italicProblem(newOsario('o', 'O'))).toContain('otra biblioteca')
 })

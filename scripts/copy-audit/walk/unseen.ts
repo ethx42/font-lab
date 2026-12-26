@@ -18,6 +18,6 @@ const CLASSES: Class[] = [
   // the dashboard uses these checks as yes or no and words the reason itself (apps/web/src/lib/limits.ts)
   { reason: 'agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)', is: both(kind('error'), at('engine/src/problems.ts', 'engine/src/drawing.ts', 'engine/src/project.ts', 'lettering/src/schema.ts', 'lettering/src/knobs.ts', 'server/src/gate.ts', 'server/src/specs.ts', 'server/src/draw.ts', 'server/src/preview.ts', 'server/src/tools.ts', 'server/src/lettering/tools.ts', 'server/src/lettering/routes.ts')) },
   // `brief` is stored with the project and get_project returns it; the dashboard only prints a brief field when a proposal changes it
-  { reason: 'agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print', is: both(kind('generate'), at('lettering/src/starts.ts', 'lettering/src/osario/library.ts', 'styles/deco/presets.ts', 'styles/organic/presets.ts', 'styles/fractura/presets.ts', 'engine/src/project.ts')) },
+  { reason: 'agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print', is: both(kind('generate'), at('lettering/src/starts.ts', 'lettering/src/osario/library.ts', 'lettering/src/menguante/library.ts', 'styles/deco/presets.ts', 'styles/organic/presets.ts', 'styles/fractura/presets.ts', 'engine/src/project.ts')) },
 ]
 export const reasonFor = (row: Row): string | undefined => CLASSES.find((c) => c.is(row))?.reason
