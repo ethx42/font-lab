@@ -59,8 +59,8 @@ export const move = (from: string, to: string, again = false) => place([from, to
   try {
     await disk.move(from, to)
   } finally {
-    // it may come back as the same folder, by a link that is new
-    for (const at of [from, to]) links.delete(resolve(at))
+    // it may come back as the same folder, by a link that is new; and what was inside may be erased, and its numbers given again
+    for (const at of links.keys()) if ([from, to].some((p) => inside(at, resolve(p)))) links.delete(at)
   }
 })
 

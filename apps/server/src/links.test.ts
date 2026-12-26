@@ -57,8 +57,11 @@ all('two first pieces at once: neither is answered before the folder that holds 
   const other = await lab.store.create('B', 'b'), held = Promise.withResolvers<void>(), answered: number[] = []
   let flushes = 0
   listen((folder) => { if (folder === 'a') return flushes++, held.promise })
-  const both = ['uno', 'dos'].map((name) => put('a', name).then((status) => answered.push(status)))
+  const first = (name: string) => put('a', name).then((status) => answered.push(status))
+  // the second comes when the first has made the folders and is at the flush: at the same moment, either may make them
+  const both = [first('uno')]
   while (!flushes) await Bun.sleep(1)
+  both.push(first('dos'))
   // time for one that does not wait to be answered
   await Promise.race([...both, Bun.sleep(1000)])
   expect([answered, (await lab.store.save(other, { author: 'd', message: 'x' })).rev]).toEqual([[], 1])
@@ -90,6 +93,12 @@ all('a typeface that went to the trash and came back, or that another program ma
   expect(await save()).toEqual([])
   await lab.store.recover((await lab.store.remove('a')).entry)
   expect([(await save()).includes('.'), await save()]).toEqual([true, []])
+  // and what is inside is asked again: where the disk gives no birth time, a typeface erased and made again may have folders with the same numbers
+  expect(await put('a', 'uno')).toBe(200)
+  await lab.store.recover((await lab.store.remove('a')).entry)
+  const seen = listen()
+  expect([await put('a', 'dos'), before(seen, 'a/lettering/history/dos/1.json').includes('a')]).toEqual([200, true])
+  Object.assign(disk, real)
   await cp(join(root, 'a'), join(root, 'copy'), { recursive: true })
   await rm(join(root, 'a'), { recursive: true })
   await rename(join(root, 'copy'), join(root, 'a'))
