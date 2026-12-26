@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test'
 import { run } from './check'
 import { decided, extracted, FILE, sample } from './fixture'
 import { reconcile } from './reconcile'
+import type { Decision } from './lib/inventory'
 import type { Meant } from './lib/places'
 import type { Tree } from './lib/tree'
 import { extractAll } from './lib/inventory'
@@ -123,4 +124,14 @@ test('one of the two uses that goes to another file with its decision passes; wi
   expect(await checked(moved(use('apply'), { [first]: propose, [far]: apply }, use('propose')))).toMatchObject({ code: 0, errors: '', warnings: '' })
   const { code, errors } = await checked(moved(use('apply'), { [first]: apply, [far]: propose }, use('propose')))
   expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+})
+
+test('a decision that moves and is reworded in the same change stops it', async () => {
+  const reworded = (d: Decision) => ({ ...d, en: d.en!.replace('.', ' today.') })
+  const { code, errors } = await checked(sample(TWO, { [first]: reworded(apply), [`${first}~1`]: reworded(propose) }))
+  expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+  expect(errors).toContain('it had    breeding.propose.stale  "No proposal was created."\n      it has    breeding.apply.stale  "Nothing was applied today."')
+  // added above two, and every decision reworded on the way
+  const above = await checked(sample(use('open') + TWO, { [first]: reworded(propose), [`${first}~1`]: reworded(apply), [`${first}~2`]: open }))
+  expect([above.code, above.errors]).toEqual([1, expect.stringContaining('is another row')])
 })

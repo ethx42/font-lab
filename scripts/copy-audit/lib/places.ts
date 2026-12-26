@@ -76,7 +76,8 @@ export const movedDecisions = (before: Extraction, after: Extraction) => {
       // rewording a row is not a move: what it had is gone, or stays only where it already was
       const went = b.some((r) => decided(r) === decided(from) && (!back.has(r) || decided(back.get(r)!) !== decided(r)))
       const came = a.some((r) => decided(r) === decided(to) && (!pair.has(r) || decided(pair.get(r)!) !== decided(r)))
-      if (went || came) moved.push({ text, from, to })
+      const ids = from.id !== to.id && (b.some((r) => r.id === from.id && back.get(r)?.id !== r.id) || a.some((r) => r.id === to.id && pair.get(r)?.id !== r.id))
+      if (went || came || ids) moved.push({ text, from, to })
     }
     // what pairs with nothing on one side only was added or is gone; on both, and not decided alike in the same order, nobody can say
     const lost = a.filter((r) => !pair.has(r)).map(decided), fresh = b.filter((r) => !back.has(r)).map(decided)
