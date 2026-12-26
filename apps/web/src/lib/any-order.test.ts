@@ -17,6 +17,12 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'M5, closed: unsaved work of a gone window, «Recuperar» with the lab’s later document in view, and a look': { steps: ['twin', 'agent', 'close', 'recover 0'], shows: [] },
   // FAULT (S9, L0h-2), not wanted: «Recuperar» over unsaved work loses it. What the list is for, M7, is closed: it shows no rule 3
   'M7, closed; shows S9': { steps: ['agent', 'edit', 'close', 'edit', 'down', 'close', 'recover 0'], shows: [2] },
+  // the lab moved while a save was out: its late answer is not taken for the last word
+  'a save answered after the lab moved': { steps: ['twin', 'agent', 'close', 'edit', 'late put', 'save', 'recover 0', 'let put'], shows: [] },
+  // an edit made while the browser keeps what a change by another replaces: the change does not cover it
+  'an edit while a change by another is taken': { steps: ['slow disk', 'swap same', 'event', 'edit', 'let disk', 'close'], shows: [] },
+  // the same after «Usar la del servidor»: what is kept is what was last there
+  'an edit while the lab’s version is taken': { steps: ['edit', 'agent', 'event', 'slow disk', 'theirs', 'edit', 'let disk', 'wait 100', 'close'], shows: [] },
   // FAULT (L0h-2), not wanted: «Usar la del servidor» during a save shows as saved what the lab does not have
   'S7, a fault: the lab’s version is taken while a save is out': { steps: ['twin', 'agent', 'close', 'edit', 'late put', 'save', 'recover 0', 'theirs', 'let put'], shows: [4] },
   // FAULT (L0h-2), not wanted: a refused save writes its older work over the newer copy of this browser
