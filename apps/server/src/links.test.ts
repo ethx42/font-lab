@@ -57,8 +57,11 @@ all('two first pieces at once: neither is answered before the folder that holds 
   const other = await lab.store.create('B', 'b'), held = Promise.withResolvers<void>(), answered: number[] = []
   let flushes = 0
   listen((folder) => { if (folder === 'a') return flushes++, held.promise })
-  const both = ['uno', 'dos'].map((name) => put('a', name).then((status) => answered.push(status)))
+  const first = (name: string) => put('a', name).then((status) => answered.push(status))
+  // the second comes when the first has made the folders and is at the flush: at the same moment, either may make them
+  const both = [first('uno')]
   while (!flushes) await Bun.sleep(1)
+  both.push(first('dos'))
   // time for one that does not wait to be answered
   await Promise.race([...both, Bun.sleep(1000)])
   expect([answered, (await lab.store.save(other, { author: 'd', message: 'x' })).rev]).toEqual([[], 1])
