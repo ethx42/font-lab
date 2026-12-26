@@ -15,6 +15,7 @@ import { pinReference } from '../lib/judge'
 import { canReroll, openSkins, reroll, takeOff } from '../lib/skin'
 import { GlyphIcon } from './EngineText'
 import { skinList } from '@lab/engine'
+import { composes } from './DraftField'
 
 const READ_ONLY_HIDDEN = new Set(['save', 'qa', 'release', 'new', 'delete-project', 'trash', 'pair'])
 
@@ -129,6 +130,7 @@ export const CommandPalette = () => {
           aria-controls="palette-list"
           aria-activedescendant={results[sel] ? `cmd-${sel}` : undefined}
           onKeyDown={(e) => {
+            if (composes(e)) return
             if (e.key === 'ArrowDown') (setSel(Math.min(results.length - 1, sel + 1)), e.preventDefault())
             if (e.key === 'ArrowUp') (setSel(Math.max(0, sel - 1)), e.preventDefault())
             if (e.key === 'Enter') (exec(results[sel]), e.preventDefault())

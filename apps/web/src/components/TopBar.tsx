@@ -5,6 +5,7 @@ import { switchProject, useLettering } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
+import { NumberField } from './DraftField'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
@@ -146,7 +147,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
         <div className="thumb" style={{ left: `${pct(v)}%` }} />
       </div>
       {!multi && <InstancePicker named={named?.name} label={`${axis.tag} ${v}`} />}
-      <input className="field num" style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} onChange={(e) => Number.isFinite(+e.target.value) && setV(+e.target.value)} />
+      <NumberField style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} min={axis.min} max={axis.max} live onSet={setV} />
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { useStore, withGlyphEdit } from '../lib/store'
 import { glyphDef, glyphSet } from '../lib/engine'
 import { toOutline } from '../lib/letter'
 import { setTool } from '../lib/drawing'
+import { DraftField } from './DraftField'
 
 const useOpen = create<{ open: boolean }>()(() => ({ open: false }))
 export const openAddGlyph = () => useOpen.setState({ open: true })
@@ -52,7 +53,7 @@ const Dialog = () => {
         <div className="panel-h"><span className="grow">Añadir glifo</span><button type="button" className="btn sm ghost" onClick={() => ref.current?.close()}>Cerrar</button></div>
         <div className="add-body">
           <label>Nombre<input className="field" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={char ? typed : 'a.ss01'} maxLength={60} spellCheck={false} autoCapitalize="off" /></label>
-          <label>Carácter <small>opcional: el que se teclea</small><input className="field" value={char} onChange={(e) => setChar([...e.target.value.trim()].slice(-1).join(''))} placeholder="₿" /></label>
+          <label>Carácter <small>opcional: el que se teclea</small><DraftField className="field" value={char} read={(typed) => ({ value: [...typed.normalize('NFC').trim()].slice(-1).join('') })} gesture={{ send: setChar }} placeholder="₿" /></label>
           <label>Tipo<select className="field" value={category} onChange={(e) => setKind(e.target.value as OwnGlyph['category'])}>{KINDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
           {source && <label className="check"><input type="checkbox" checked={copy} onChange={(e) => setCopy(e.target.checked)} /> Empezar con una copia de «{source}»</label>}
           <p className={problem ? 'fit-error' : 'muted'} role={problem ? 'alert' : undefined}>{problem ?? <>El nombre dice cuándo aparece: <span className="code">a.ss01</span> es una alternativa de la a, <span className="code">f_i</span> la ligadura de f e i, <span className="code">a.sc</span> una versalita.</>}</p>

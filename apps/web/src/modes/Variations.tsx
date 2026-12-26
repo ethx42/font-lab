@@ -40,16 +40,16 @@ const SkeletonVariations = () => {
   const blocked = useStore((s) => !!cannotBreed(s.project))
   useEffect(() => { if (open && blocked) closeCriadero() }, [open, blocked])
   const [sample, setSample] = useState(BROOD_SAMPLE)
-  return open && !blocked ? <FontBrood sample={sample} setSample={setSample} /> : <Grid sample={sample} />
+  return open && !blocked ? <FontBrood sample={sample} setSample={setSample} /> : <Grid sample={sample || BROOD_SAMPLE} />
 }
 
 const FontBrood = ({ sample, setSample }: { sample: string; setSample: (t: string) => void }) => {
   const project = useStore((s) => s.project)
   const locked = useCriadero((s) => s.gens[s.at]?.locks ?? NONE)
   const theme = useStore((s) => s.theme)
-  const kind = useMemo(() => fontKind(project, sample, locked, theme), [project, sample, locked, theme])
+  const kind = useMemo(() => fontKind(project, sample || BROOD_SAMPLE, locked, theme), [project, sample, locked, theme])
   if (typeof kind === 'string') return null
-  const tools = <input className="field" style={{ width: 130 }} value={sample} onChange={(e) => setSample(e.target.value || BROOD_SAMPLE)} aria-label="Texto de muestra del Criadero" title="Texto de muestra: sus letras son las que puedes fijar" />
+  const tools = <input className="field" style={{ width: 130 }} value={sample} placeholder={BROOD_SAMPLE} onChange={(e) => setSample(e.target.value)} aria-label="Texto de muestra del Criadero" title="Texto de muestra: sus letras son las que puedes fijar" />
   return <Criadero kind={kind} tools={tools} />
 }
 
@@ -63,7 +63,7 @@ const Grid = ({ sample }: { sample: string }) => {
   const [bred, setBred] = useState<Project[] | null>(null)
   const [sel, setSel] = useState<number[]>([])
   const [interp, setInterp] = useState(false)
-  const [text, setText] = useState(SAMPLE)
+  const [text, setText] = useState(SAMPLE), shown = text || SAMPLE
 
   const seeded = useMemo(() => Array.from({ length: COUNT }, (_, i) => mutate(project, seed * 1000 + i, temp, groups)), [project, seed, temp, groups])
   const list = bred ?? seeded
@@ -108,7 +108,7 @@ const Grid = ({ sample }: { sample: string }) => {
             <button key={g} aria-pressed={groups.has(g)} onClick={() => setGroups((s) => { const n = new Set(s); n.has(g) ? n.delete(g) : n.add(g); return n.size ? n : s })}>{g}</button>
           ))}
         </div>
-        <input className="field" style={{ width: 160 }} value={text} onChange={(e) => setText(e.target.value || SAMPLE)} aria-label="Texto de muestra" />
+        <input className="field" style={{ width: 160 }} value={text} placeholder={SAMPLE} onChange={(e) => setText(e.target.value)} aria-label="Texto de muestra" />
         <span className="muted">semilla {seed}{bred ? ' · cruce' : ''}</span>
         <div style={{ flex: 1 }} />
         <button className="btn" disabled={!!brood} onClick={enter} title={brood || 'Criadero: camadas de familias enteras, juzgadas antes de verlas; lo que guardes es una propuesta (C)'}><Ic.Brood /> Criadero</button>
@@ -126,15 +126,15 @@ const Grid = ({ sample }: { sample: string }) => {
             <h3 style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>Interpolación 1 → 2 <span className="muted" style={{ fontWeight: 400 }}>clic para aplicar un paso</span></h3>
             <div className="interp">
               {steps.map((p, k) => (
-                <Cell key={k} id={`vi${k}`} p={p} base={project} text={text.slice(0, 6)} size={36} caption={`${Math.round((k / 6) * 100)}%`} onClick={() => adopt(p, `Aplicar interpolación ${Math.round((k / 6) * 100)}%`)} />
+                <Cell key={k} id={`vi${k}`} p={p} base={project} text={shown.slice(0, 6)} size={36} caption={`${Math.round((k / 6) * 100)}%`} onClick={() => adopt(p, `Aplicar interpolación ${Math.round((k / 6) * 100)}%`)} />
               ))}
             </div>
           </section>
         )}
         <div className="vgrid">
-          <Cell id="vcur" p={project} base={project} text={text} size={48} current onClick={() => setSel([])} />
+          <Cell id="vcur" p={project} base={project} text={shown} size={48} current onClick={() => setSel([])} />
           {list.map((p, i) => (
-            <Cell key={i} id={`v${i}`} p={p} base={project} text={text} size={48} n={sel.includes(i) ? sel.indexOf(i) + 1 : undefined} onClick={() => toggle(i)} />
+            <Cell key={i} id={`v${i}`} p={p} base={project} text={shown} size={48} n={sel.includes(i) ? sel.indexOf(i) + 1 : undefined} onClick={() => toggle(i)} />
           ))}
         </div>
       </div>

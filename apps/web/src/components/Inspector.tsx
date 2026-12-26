@@ -6,6 +6,7 @@ import { glyphDef } from '../lib/engine'
 import { gradeOf } from '../lib/letter'
 import { DrawingNotes } from './DrawingNotes'
 import { DrawnMargins, SelectionFields } from './LetterFields'
+import { DraftArea, DraftField } from './DraftField'
 import { ParamRow, fmtNum } from './ParamRow'
 import { SkinSection } from './SkinSection'
 import * as Ic from './Icons'
@@ -201,13 +202,14 @@ const GlyphSection = () => {
         </div>
       )}
       <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
-        <textarea
+        <DraftArea
+          key={glyph}
           className="field"
           rows={2}
           placeholder="Nota para este glifo (la leen también los agentes)"
-          defaultValue={edit?.note ?? ''}
-          key={glyph}
-          onBlur={(e) => e.target.value !== (edit?.note ?? '') && setGlyphEdit(glyph, (x) => ({ ...x, note: e.target.value }), `${glyph}: nota`)}
+          value={edit?.note ?? ''}
+          live={false}
+          gesture={{ send: (note) => setGlyphEdit(glyph, (x) => ({ ...x, note }), `${glyph}: nota`) }}
           aria-label="Nota del glifo"
         />
       </div>
@@ -278,13 +280,12 @@ const MetaSection = memo(function MetaSection() {
       {META.map((m) => (
         <div className="prow" key={m.key} style={{ gridTemplateColumns: '96px 1fr' }}>
           <label className="plabel" htmlFor={`meta-${m.key}`}>{m.label}</label>
-          <input
+          <DraftField
             id={`meta-${m.key}`}
             className="field"
-            defaultValue={meta[m.key]}
-            key={`${m.key}:${meta[m.key]}`}
-            onBlur={(e) => { const v = e.target.value; if (v !== meta[m.key] && !edit(`${m.label}: ${v}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: v } }))) e.target.value = meta[m.key] }}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            value={meta[m.key]}
+            live={false}
+            gesture={{ send: (v) => edit(`${m.label}: ${v}`, (p) => ({ ...p, meta: { ...p.meta, [m.key]: v } })) }}
           />
         </div>
       ))}

@@ -1,32 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useStore } from '../lib/store'
 import { useBareFont } from '../lib/hooks'
 import { move, read } from '../lib/draw'
 import { built, gradeOf, pathsOf } from '../lib/letter'
+import { NumberField } from './DraftField'
 import { change, current, letter, onMaster, setMargin, stand, useDraw } from '../lib/drawing'
 
-const NumField = ({ label, title, value, onSet }: { label: string; title?: string; value: number; onSet: (v: number) => void }) => {
-  const [text, setText] = useState<string | null>(null), shown = String(Math.round(value * 10) / 10)
-  const send = () => {
-    const v = parseFloat((text ?? '').replace(',', '.'))
-    setText(null)
-    if (text !== shown && Number.isFinite(v) && Math.abs(v) < 20000) onSet(v)
-  }
-  return (
-    <label className="nfield" title={title}>
-      <span>{label}</span>
-      <input className="field num" inputMode="decimal" value={text ?? shown} onFocus={(e) => (setText(shown), e.target.select())} onChange={(e) => setText(e.target.value)} onBlur={send} onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur()
-        if (e.key === 'Escape') (setText(null), e.currentTarget.blur())
-        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-        e.preventDefault()
-        const v = Math.round(value) + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1)
-        onSet(v)
-        setText(String(v))
-      }} />
-    </label>
-  )
-}
+const NumField = ({ label, title, value, onSet }: { label: string; title?: string; value: number; onSet: (v: number) => void }) => (
+  <label className="nfield" title={title}>
+    <span>{label}</span>
+    <NumberField value={value} shown={String(Math.round(value * 10) / 10)} onSet={(v) => Math.abs(v) < 20000 && onSet(v)} onStep={(dir, big) => onSet(Math.round(value) + dir * (big ? 10 : 1))} />
+  </label>
+)
 
 /** Where the points in hand are: one point, or the lower left corner of several. */
 export const SelectionFields = () => {
