@@ -1,10 +1,11 @@
-import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider } from '@lab/lettering'
+import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider, visible } from '@lab/lettering'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
-import { useLettering } from '../lib/lettering'
+import { typing, useLettering } from '../lib/lettering'
 import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
+import { DraftField } from './DraftField'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
 import * as Ic from './Icons'
@@ -184,13 +185,21 @@ const Controls = ({ comp }: { comp: Composition }) => {
 
 const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | null }) => {
   const edit = useLettering((s) => s.edit)
-  const endGesture = useLettering((s) => s.endGesture)
   const { read, fresh } = section.caption!
-  const set = (patch: Partial<LiquidCaption>) => edit('Pie', (c) => section.write(c, { caption: { ...(read(c) ?? fresh()), ...patch } }), { transient: true })
-  const field = (id: string, label: string, value: string, max: number, apply: (v: string) => Partial<LiquidCaption>) => (
+  const field = (id: string, label: string, value: string, of: (c: LiquidCaption) => string, put: (c: LiquidCaption, v: string) => Partial<LiquidCaption>) => (
     <div className="prow" style={{ gridTemplateColumns: '1fr 1.6fr' }}>
       <label className="plabel" htmlFor={`lt-pie-${id}`}>{label}</label>
-      <input id={`lt-pie-${id}`} className="field" value={value} maxLength={max} onChange={(e) => set(apply(e.target.value))} onBlur={() => endGesture('Pie')} />
+      <DraftField
+        id={`lt-pie-${id}`}
+        className="field"
+        value={value}
+        maxLength={48}
+        read={(typed) => ({ value: visible(typed) })}
+        gesture={typing('Pie', (c, v) => {
+          const now = read(c) ?? fresh()
+          return of(now) === v ? c : section.write(c, { caption: { ...now, ...put(now, v) } })
+        })}
+      />
     </div>
   )
   return (
@@ -205,9 +214,9 @@ const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | 
       </div>
       {caption && (
         <>
-          {field('lead', 'Entrada', caption.lead, 48, (lead) => ({ lead }))}
-          {field('1', 'Línea 1', caption.lines[0], 48, (v) => ({ lines: [v, caption.lines[1]] }))}
-          {field('2', 'Línea 2', caption.lines[1], 48, (v) => ({ lines: [caption.lines[0], v] }))}
+          {field('lead', 'Entrada', caption.lead, (c) => c.lead, (_, lead) => ({ lead }))}
+          {field('1', 'Línea 1', caption.lines[0], (c) => c.lines[0], (c, v) => ({ lines: [v, c.lines[1]] }))}
+          {field('2', 'Línea 2', caption.lines[1], (c) => c.lines[1], (c, v) => ({ lines: [c.lines[0], v] }))}
         </>
       )}
     </>

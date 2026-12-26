@@ -5,7 +5,7 @@ import { startPreview } from './lib/preview'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
 import { LetterRail } from './components/LetterRail'
-import { inField, orderedGlyphs } from './lib/nav'
+import { inField, orderedGlyphs, undoesTyping } from './lib/nav'
 import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
 import { CommandPalette } from './components/CommandPalette'
@@ -23,13 +23,13 @@ import { Variations } from './modes/Variations'
 import { Lettering } from './modes/Lettering'
 import { LetteringInspector } from './components/LetteringInspector'
 import { startJudge } from './lib/judge'
-import { saveLettering, startLetteringAutosave, useLettering } from './lib/lettering'
+import { saveByHand, startLetteringAutosave, useLettering } from './lib/lettering'
 
 import { acceptProposal } from './lib/actions'
 
 const Release = lazy(() => import('./modes/Release'))
 
-const useGlobalKeys = () =>
+export const useGlobalKeys = () =>
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = useStore.getState()
@@ -37,12 +37,12 @@ const useGlobalKeys = () =>
       const k = e.key.toLowerCase()
       if (mod && k === 'k') return e.preventDefault(), s.set({ paletteOpen: !s.paletteOpen })
       if (s.paletteOpen) return
-      const field = inField(document.activeElement)
+      const field = inField(document.activeElement), typing = undoesTyping(document.activeElement)
       // undo, redo and save follow the mode: lettering keeps its own history
       const target = s.mode === 'lettering' ? useLettering.getState() : s
-      if (mod && k === 'z' && !field) return e.preventDefault(), e.shiftKey ? target.redo() : target.undo()
-      if (mod && k === 'y' && !field) return e.preventDefault(), target.redo()
-      if (mod && k === 's') return e.preventDefault(), void (s.mode === 'lettering' ? saveLettering() : saveNow())
+      if (mod && k === 'z' && !typing) return e.preventDefault(), e.shiftKey ? target.redo() : target.undo()
+      if (mod && k === 'y' && !typing) return e.preventDefault(), target.redo()
+      if (mod && k === 's') return e.preventDefault(), void (s.mode === 'lettering' ? saveByHand() : saveNow())
       if (mod && k === 'b') return e.preventDefault(), s.set({ leftOpen: !s.leftOpen })
       if (mod && k === 'j') return e.preventDefault(), s.set({ agentOpen: !s.agentOpen })
       if (field || mod || e.altKey) return

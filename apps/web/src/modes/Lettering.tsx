@@ -1,14 +1,15 @@
 import { FitnessPanel } from '../components/FitnessPanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf } from '@lab/lettering'
+import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf, typedText } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { hour } from '../lib/persistence'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, seatOf, typing, useLettering, useStageRender,
 } from '../lib/lettering'
+import { DraftField, type Reading } from '../components/DraftField'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
@@ -17,7 +18,6 @@ import { letteringKind } from '../lib/criadero-lettering'
 /** Select value of a species: the colon keeps it apart from every project id. */
 const speciesValue = (id: string) => `:${id}`
 const finishes = Object.entries(FINISHES) as [Composition['finish']['kind'], (typeof FINISHES)['mono']][]
-const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
 const keyOf = (c: Composition) => JSON.stringify({ ...c, rev: 0, updatedAt: '' })
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
 
@@ -50,7 +50,7 @@ const Empty = () => {
   // until it is typed over, the suggestion follows the list, which may still be loading
   const [typed, setName] = useState<string | null>(null), [creating, setCreating] = useState(false)
   const name = typed ?? (font ? freeName(family, list.map((x) => x.name)) : 'nasqa')
-  const [text, setText] = useState(font ? clean(family).slice(0, LIMITS.text) : 'nasqa')
+  const [text, setText] = useState(font ? typedText(family).text : 'nasqa')
   const loading = useLettering((s) => s.loading), uncopied = useLettering((s) => s.uncopied)
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
@@ -70,8 +70,8 @@ const Empty = () => {
       <p className="muted">Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.</p>
       {server !== 'online' && <p className="muted">{uncopied ? 'Sin servidor: la composición se renderiza aquí pero no se guarda.' : 'Sin servidor: la composición se renderiza aquí y se guarda en este navegador.'}</p>}
       <div className="row">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} aria-label="Nombre de la composición" placeholder="nombre" />
-        <input className="field" value={text} maxLength={LIMITS.text} onChange={(e) => setText(clean(e.target.value))} aria-label="Texto" placeholder="texto" />
+        <DraftField className="field" value={name} read={(typed) => ({ value: typed.toLowerCase() })} gesture={{ send: setName }} aria-label="Nombre de la composición" placeholder="nombre" />
+        <DraftField className="field" value={text} read={fitting} gesture={{ send: setText }} aria-label="Texto" placeholder="texto" />
         <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
         {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>
@@ -79,10 +79,17 @@ const Empty = () => {
   )
 }
 
+const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
+/** What fits of a text. The note is the same however long it is: it is read aloud when it appears, not at every key. */
+const fitting = (typed: string): Reading<string> => {
+  const { text, length } = typedText(typed), max = LIMITS.text
+  return { value: text, note: length > max ? `Caben ${max} caracteres: el resto queda fuera.` : undefined }
+}
+const readText = (typed: string, now: string): Reading<string> => (typedText(typed).blank ? { note: `Escribe al menos una letra. Si sales, queda «${now}».` } : fitting(typed))
+
 const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; heavy: HeavyState }) => {
   const kind = useMemo(() => letteringKind(comp), [comp])
   const edit = useLettering((s) => s.edit)
-  const endGesture = useLettering((s) => s.endGesture)
   const list = useLettering((s) => s.list)
   const finishLabel = FINISHES[comp.finish.kind].label
   const projects = useStore((s) => s.projects)
@@ -123,14 +130,14 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
       </select>
-      <input
+      <DraftField
+        key={seatOf(projectId, comp.name)}
         className="field"
         style={{ width: 150 }}
         value={comp.text}
-        maxLength={LIMITS.text}
+        read={(typed) => readText(typed, comp.text)}
+        gesture={PIECE_TEXT}
         disabled={preview}
-        onChange={(e) => clean(e.target.value).trim() && edit('Texto', (c) => ({ ...c, text: clean(e.target.value) }), { transient: true })}
-        onBlur={() => endGesture('Texto')}
         aria-label="Texto"
       />
       <select
