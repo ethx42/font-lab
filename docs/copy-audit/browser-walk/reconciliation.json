@@ -37,13 +37,13 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3285,
+  "rows": 3287,
   "seen": 2778,
   "unseenBy": {
    "agent-only-path": 159,
    "needs-data": 108,
    "log-only": 71,
-   "not-reached": 69,
+   "not-reached": 71,
    "needs-external-failure": 46,
    "needs-provider-key": 25,
    "export-only": 21,
@@ -2859,7 +2859,7 @@
   {
    "key": "web:App.tsx:333a3085",
    "text": "sin título",
-   "at": "apps/web/src/App.tsx:90",
+   "at": "apps/web/src/App.tsx:89",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -2904,7 +2904,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3cc45e89",
    "text": "para publicarlas juntas",
-   "at": "apps/web/src/components/CommandPalette.tsx:83",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -3325,6 +3325,24 @@
    "reason": "log-only"
   },
   {
+   "key": "web:lib/history.ts:aee2d6e7",
+   "text": "Se deshizo: {done}.",
+   "at": "apps/web/src/lib/history.ts:5",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "not-reached: the message after undo; the recorded walk was made before the message existed"
+  },
+  {
+   "key": "web:lib/history.ts:d8e3f1dc",
+   "text": "Se rehízo: {done}.",
+   "at": "apps/web/src/lib/history.ts:5",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "not-reached: the message after redo; the recorded walk was made before the message existed"
+  },
+  {
    "key": "web:lib/hooks.ts:dd6a02a5",
    "text": "Ctrl",
    "at": "apps/web/src/lib/hooks.ts:45",
@@ -3354,7 +3372,7 @@
   {
    "key": "web:lib/lettering.ts:a1bb01cc",
    "text": "el servidor tardó demasiado",
-   "at": "apps/web/src/lib/lettering.ts:127",
+   "at": "apps/web/src/lib/lettering.ts:130",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3363,7 +3381,7 @@
   {
    "key": "web:lib/lettering.ts:9b858a74",
    "text": "pieza",
-   "at": "apps/web/src/lib/lettering.ts:174",
+   "at": "apps/web/src/lib/lettering.ts:177",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "generated-project-data",
@@ -3372,7 +3390,7 @@
   {
    "key": "web:lib/lettering.ts:30f71955",
    "text": "«{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?",
-   "at": "apps/web/src/lib/lettering.ts:183",
+   "at": "apps/web/src/lib/lettering.ts:186",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "warning",
@@ -3381,7 +3399,7 @@
   {
    "key": "web:lib/lettering.ts:b11b6e31",
    "text": "{author} actualizó la pieza (rev {rev}).",
-   "at": "apps/web/src/lib/lettering.ts:269",
+   "at": "apps/web/src/lib/lettering.ts:272",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3390,7 +3408,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:269",
+   "at": "apps/web/src/lib/lettering.ts:272",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3399,7 +3417,7 @@
   {
    "key": "web:lib/lettering.ts:5ca40061",
    "text": "Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}».",
-   "at": "apps/web/src/lib/lettering.ts:326",
+   "at": "apps/web/src/lib/lettering.ts:329",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3408,7 +3426,7 @@
   {
    "key": "web:lib/lettering.ts:edb27dd3",
    "text": "Editar lettering",
-   "at": "apps/web/src/lib/lettering.ts:366",
+   "at": "apps/web/src/lib/lettering.ts:369",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3417,7 +3435,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:375",
+   "at": "apps/web/src/lib/lettering.ts:378",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3426,7 +3444,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:375",
+   "at": "apps/web/src/lib/lettering.ts:378",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3435,7 +3453,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:380",
+   "at": "apps/web/src/lib/lettering.ts:383",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3444,7 +3462,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:380",
+   "at": "apps/web/src/lib/lettering.ts:383",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3453,7 +3471,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:382",
+   "at": "apps/web/src/lib/lettering.ts:385",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3462,7 +3480,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:384",
+   "at": "apps/web/src/lib/lettering.ts:387",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3471,7 +3489,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:389",
+   "at": "apps/web/src/lib/lettering.ts:392",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3480,7 +3498,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:389",
+   "at": "apps/web/src/lib/lettering.ts:392",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3489,7 +3507,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:391",
+   "at": "apps/web/src/lib/lettering.ts:394",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3498,7 +3516,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:461",
+   "at": "apps/web/src/lib/lettering.ts:464",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3507,7 +3525,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:469",
+   "at": "apps/web/src/lib/lettering.ts:472",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3516,7 +3534,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:476",
+   "at": "apps/web/src/lib/lettering.ts:479",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3525,7 +3543,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:602",
+   "at": "apps/web/src/lib/lettering.ts:605",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3534,7 +3552,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:662",
+   "at": "apps/web/src/lib/lettering.ts:665",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3543,7 +3561,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:733",
+   "at": "apps/web/src/lib/lettering.ts:736",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3552,7 +3570,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:734",
+   "at": "apps/web/src/lib/lettering.ts:737",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -7439,7 +7457,7 @@
   {
    "key": "web:App.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/App.tsx:86",
+   "at": "apps/web/src/App.tsx:85",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -7454,7 +7472,7 @@
   {
    "key": "web:App.tsx:8dd61888",
    "text": "Vista previa de la propuesta: {title}",
-   "at": "apps/web/src/App.tsx:90",
+   "at": "apps/web/src/App.tsx:89",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -7469,7 +7487,7 @@
   {
    "key": "web:App.tsx:54ff41ec",
    "text": "Salir (esc)",
-   "at": "apps/web/src/App.tsx:91",
+   "at": "apps/web/src/App.tsx:90",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -7484,7 +7502,7 @@
   {
    "key": "web:App.tsx:65f1c87d",
    "text": "Solo lectura — demo pública",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:91",
    "package": "web",
    "surface": "App shell",
    "kind": "tooltip",
@@ -7495,7 +7513,7 @@
   {
    "key": "web:App.tsx:8f9f7399",
    "text": "Aceptar",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:91",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -7510,7 +7528,7 @@
   {
    "key": "web:App.tsx:36c79141",
    "text": "Conectando con el laboratorio",
-   "at": "apps/web/src/App.tsx:119",
+   "at": "apps/web/src/App.tsx:118",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -7525,7 +7543,7 @@
   {
    "key": "web:App.tsx:d230084e",
    "text": "Conectando con el laboratorio…",
-   "at": "apps/web/src/App.tsx:122",
+   "at": "apps/web/src/App.tsx:121",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -10826,7 +10844,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e38cbefd",
    "text": "Modos",
-   "at": "apps/web/src/components/CommandPalette.tsx:60",
+   "at": "apps/web/src/components/CommandPalette.tsx:61",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10841,7 +10859,7 @@
   {
    "key": "web:components/CommandPalette.tsx:10fe76c6",
    "text": "Ir a {label}",
-   "at": "apps/web/src/components/CommandPalette.tsx:60",
+   "at": "apps/web/src/components/CommandPalette.tsx:61",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10856,7 +10874,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:61",
+   "at": "apps/web/src/components/CommandPalette.tsx:62",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10871,7 +10889,7 @@
   {
    "key": "web:components/CommandPalette.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/CommandPalette.tsx:61",
+   "at": "apps/web/src/components/CommandPalette.tsx:62",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10886,7 +10904,7 @@
   {
    "key": "web:components/CommandPalette.tsx:822c0bb3",
    "text": "{MOD}Z",
-   "at": "apps/web/src/components/CommandPalette.tsx:61",
+   "at": "apps/web/src/components/CommandPalette.tsx:62",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -10898,7 +10916,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~1",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:62",
+   "at": "apps/web/src/components/CommandPalette.tsx:63",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10913,7 +10931,7 @@
   {
    "key": "web:components/CommandPalette.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/CommandPalette.tsx:62",
+   "at": "apps/web/src/components/CommandPalette.tsx:63",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10928,7 +10946,7 @@
   {
    "key": "web:components/CommandPalette.tsx:5de0f710",
    "text": "⇧{MOD}Z",
-   "at": "apps/web/src/components/CommandPalette.tsx:62",
+   "at": "apps/web/src/components/CommandPalette.tsx:63",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -10943,7 +10961,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~2",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:64",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10958,7 +10976,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9e0b65c1",
    "text": "Guardar ahora",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:64",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -10973,7 +10991,7 @@
   {
    "key": "web:components/CommandPalette.tsx:17edaa09",
    "text": "{MOD}S",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:64",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -10988,7 +11006,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~3",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:64",
+   "at": "apps/web/src/components/CommandPalette.tsx:65",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11003,7 +11021,7 @@
   {
    "key": "web:components/CommandPalette.tsx:bdb414c8",
    "text": "Tomar instantánea para comparar A/B",
-   "at": "apps/web/src/components/CommandPalette.tsx:64",
+   "at": "apps/web/src/components/CommandPalette.tsx:65",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11018,7 +11036,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~4",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11033,7 +11051,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0f9bd742",
    "text": "Fijar ahora: comparar los avisos desde aquí",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11048,7 +11066,7 @@
   {
    "key": "web:components/CommandPalette.tsx:2e59564d",
    "text": "qué empeora y qué mejora a partir de este momento",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11063,7 +11081,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:66",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11078,7 +11096,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9437ba2a",
    "text": "Tema claro",
-   "at": "apps/web/src/components/CommandPalette.tsx:66",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11093,7 +11111,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f0260635",
    "text": "Tema oscuro",
-   "at": "apps/web/src/components/CommandPalette.tsx:66",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11105,7 +11123,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~1",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11120,7 +11138,7 @@
   {
    "key": "web:components/CommandPalette.tsx:82e0d33a",
    "text": "Ocultar panel de glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11135,7 +11153,7 @@
   {
    "key": "web:components/CommandPalette.tsx:600874cc",
    "text": "Mostrar panel de glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11147,7 +11165,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f2532e3d",
    "text": "{MOD}B",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -11158,7 +11176,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~2",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11173,7 +11191,7 @@
   {
    "key": "web:components/CommandPalette.tsx:938b77de",
    "text": "Ocultar agentes",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11188,7 +11206,7 @@
   {
    "key": "web:components/CommandPalette.tsx:c714f3ec",
    "text": "Mostrar agentes y propuestas",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11203,7 +11221,7 @@
   {
    "key": "web:components/CommandPalette.tsx:ab412d30",
    "text": "{MOD}J",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -11214,7 +11232,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~3",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:70",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11229,7 +11247,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e915670c",
    "text": "Atajos de teclado",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:70",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11244,7 +11262,7 @@
   {
    "key": "web:components/CommandPalette.tsx:a1193c76",
    "text": "Compartir",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11259,7 +11277,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e81e392c",
    "text": "Copiar enlace del estado del tester",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11274,7 +11292,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4b0eaf1e",
    "text": "Enlace",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "toast",
@@ -11289,7 +11307,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:71",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11304,7 +11322,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3636255e",
    "text": "Compilar fuente real ahora",
-   "at": "apps/web/src/components/CommandPalette.tsx:71",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11319,7 +11337,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779~1",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:72",
+   "at": "apps/web/src/components/CommandPalette.tsx:73",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11334,7 +11352,7 @@
   {
    "key": "web:components/CommandPalette.tsx:7b50fb9c",
    "text": "Ejecutar QA (OTS + Font Bakery)",
-   "at": "apps/web/src/components/CommandPalette.tsx:72",
+   "at": "apps/web/src/components/CommandPalette.tsx:73",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11349,7 +11367,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779~2",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:73",
+   "at": "apps/web/src/components/CommandPalette.tsx:74",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11364,7 +11382,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4542dbf9",
    "text": "Generar release (TTF, WOFF2, CSS)",
-   "at": "apps/web/src/components/CommandPalette.tsx:73",
+   "at": "apps/web/src/components/CommandPalette.tsx:74",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11379,7 +11397,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8e08a9ed",
    "text": "ADN",
-   "at": "apps/web/src/components/CommandPalette.tsx:74",
+   "at": "apps/web/src/components/CommandPalette.tsx:75",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11394,7 +11412,7 @@
   {
    "key": "web:components/CommandPalette.tsx:13876dc4",
    "text": "Editar todos los masters a la vez",
-   "at": "apps/web/src/components/CommandPalette.tsx:74",
+   "at": "apps/web/src/components/CommandPalette.tsx:75",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11409,7 +11427,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8e08a9ed~1",
    "text": "ADN",
-   "at": "apps/web/src/components/CommandPalette.tsx:75",
+   "at": "apps/web/src/components/CommandPalette.tsx:76",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11424,7 +11442,7 @@
   {
    "key": "web:components/CommandPalette.tsx:5f8e4ffd",
    "text": "Editar master {name}",
-   "at": "apps/web/src/components/CommandPalette.tsx:75",
+   "at": "apps/web/src/components/CommandPalette.tsx:76",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11439,7 +11457,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9a7950ac",
    "text": "Instancias",
-   "at": "apps/web/src/components/CommandPalette.tsx:76",
+   "at": "apps/web/src/components/CommandPalette.tsx:77",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11454,7 +11472,7 @@
   {
    "key": "web:components/CommandPalette.tsx:ba2a1563",
    "text": "Ver instancia {name}",
-   "at": "apps/web/src/components/CommandPalette.tsx:76",
+   "at": "apps/web/src/components/CommandPalette.tsx:77",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11469,7 +11487,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11484,7 +11502,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3eadf448",
    "text": "Ajustar la piel {label}",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11497,7 +11515,7 @@
   {
    "key": "web:components/CommandPalette.tsx:51441dd6",
    "text": "Vestir con {label}…",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11512,7 +11530,7 @@
   {
    "key": "web:components/CommandPalette.tsx:54050205",
    "text": "una fuente por peso",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11527,7 +11545,7 @@
   {
    "key": "web:components/CommandPalette.tsx:eaa7b059",
    "text": "con eje variable",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11542,7 +11560,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc~1",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:78",
+   "at": "apps/web/src/components/CommandPalette.tsx:79",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11557,7 +11575,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0dcd9cfb",
    "text": "Quitar la piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:78",
+   "at": "apps/web/src/components/CommandPalette.tsx:79",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11572,7 +11590,7 @@
   {
    "key": "web:components/CommandPalette.tsx:c826fa4d",
    "text": "las letras quedan como las dibujaste",
-   "at": "apps/web/src/components/CommandPalette.tsx:78",
+   "at": "apps/web/src/components/CommandPalette.tsx:79",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11585,7 +11603,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc~2",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:80",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11600,7 +11618,7 @@
   {
    "key": "web:components/CommandPalette.tsx:22785f6c",
    "text": "Otra versión de la piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:80",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11611,7 +11629,7 @@
   {
    "key": "web:components/CommandPalette.tsx:b1af3fe6",
    "text": "otra tirada de lo que deja al azar",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:80",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11622,7 +11640,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~5",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11637,7 +11655,7 @@
   {
    "key": "web:components/CommandPalette.tsx:31ecead7",
    "text": "Completar alfabeto…",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11652,7 +11670,7 @@
   {
    "key": "web:components/CommandPalette.tsx:d1da2510",
    "text": "a partir de las letras que dibujaste",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11667,7 +11685,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~6",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:81",
+   "at": "apps/web/src/components/CommandPalette.tsx:82",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11682,7 +11700,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4a734035",
    "text": "Añadir glifo…",
-   "at": "apps/web/src/components/CommandPalette.tsx:81",
+   "at": "apps/web/src/components/CommandPalette.tsx:82",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11697,7 +11715,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11712,7 +11730,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11727,7 +11745,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4d0f3791",
    "text": "elige de qué parte",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11742,7 +11760,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~1",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:83",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11757,7 +11775,7 @@
   {
    "key": "web:components/CommandPalette.tsx:2f50f8c7",
    "text": "una tipografía nueva, unida a esta",
-   "at": "apps/web/src/components/CommandPalette.tsx:83",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11772,7 +11790,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~2",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:84",
+   "at": "apps/web/src/components/CommandPalette.tsx:85",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11787,7 +11805,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f18578a0",
    "text": "Eliminar tipografía…",
-   "at": "apps/web/src/components/CommandPalette.tsx:84",
+   "at": "apps/web/src/components/CommandPalette.tsx:85",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11802,7 +11820,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~3",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11817,7 +11835,7 @@
   {
    "key": "web:components/CommandPalette.tsx:6f69838d",
    "text": "Papelera…",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11832,7 +11850,7 @@
   {
    "key": "web:components/CommandPalette.tsx:6d0a8a60",
    "text": "recuperar una tipografía eliminada",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11847,7 +11865,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~4",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:86",
+   "at": "apps/web/src/components/CommandPalette.tsx:87",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11862,7 +11880,7 @@
   {
    "key": "web:components/CommandPalette.tsx:b64c0a89",
    "text": "Abrir {titleOf}",
-   "at": "apps/web/src/components/CommandPalette.tsx:86",
+   "at": "apps/web/src/components/CommandPalette.tsx:87",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11877,7 +11895,7 @@
   {
    "key": "web:components/CommandPalette.tsx:685f60b5",
    "text": "Glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:90",
+   "at": "apps/web/src/components/CommandPalette.tsx:91",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11892,7 +11910,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0b00896e",
    "text": "U+{unicode}",
-   "at": "apps/web/src/components/CommandPalette.tsx:90",
+   "at": "apps/web/src/components/CommandPalette.tsx:91",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11907,7 +11925,7 @@
   {
    "key": "web:components/CommandPalette.tsx:354b2dbb",
    "text": "Agente",
-   "at": "apps/web/src/components/CommandPalette.tsx:101",
+   "at": "apps/web/src/components/CommandPalette.tsx:102",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11921,7 +11939,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8a64ddc6",
    "text": "Pedir a un agente: «{q}»",
-   "at": "apps/web/src/components/CommandPalette.tsx:101",
+   "at": "apps/web/src/components/CommandPalette.tsx:102",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11934,7 +11952,7 @@
   {
    "key": "web:components/CommandPalette.tsx:624ee397",
    "text": "Crea propuestas revisables",
-   "at": "apps/web/src/components/CommandPalette.tsx:101",
+   "at": "apps/web/src/components/CommandPalette.tsx:102",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -11947,7 +11965,7 @@
   {
    "key": "web:components/CommandPalette.tsx:691d0a4f",
    "text": "Paleta de comandos",
-   "at": "apps/web/src/components/CommandPalette.tsx:120",
+   "at": "apps/web/src/components/CommandPalette.tsx:121",
    "package": "web",
    "surface": "Command palette",
    "kind": "aria-label",
@@ -11962,7 +11980,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0dbe37f5",
    "text": "Escribe un comando, un glifo o una petición para un agente…",
-   "at": "apps/web/src/components/CommandPalette.tsx:125",
+   "at": "apps/web/src/components/CommandPalette.tsx:126",
    "package": "web",
    "surface": "Command palette",
    "kind": "placeholder",
@@ -11977,7 +11995,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0a6d5063",
    "text": "Nada coincide. Escribe más de tres letras para pedírselo a un agente.",
-   "at": "apps/web/src/components/CommandPalette.tsx:154",
+   "at": "apps/web/src/components/CommandPalette.tsx:155",
    "package": "web",
    "surface": "Command palette",
    "kind": "empty-state",
@@ -11989,7 +12007,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9555ffd7",
    "text": "↑",
-   "at": "apps/web/src/components/CommandPalette.tsx:157",
+   "at": "apps/web/src/components/CommandPalette.tsx:158",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12004,7 +12022,7 @@
   {
    "key": "web:components/CommandPalette.tsx:fc486696",
    "text": "↓",
-   "at": "apps/web/src/components/CommandPalette.tsx:157",
+   "at": "apps/web/src/components/CommandPalette.tsx:158",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12019,7 +12037,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e6dd8511",
    "text": "navegar",
-   "at": "apps/web/src/components/CommandPalette.tsx:157",
+   "at": "apps/web/src/components/CommandPalette.tsx:158",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12034,7 +12052,7 @@
   {
    "key": "web:components/CommandPalette.tsx:687ebe22",
    "text": "↵",
-   "at": "apps/web/src/components/CommandPalette.tsx:158",
+   "at": "apps/web/src/components/CommandPalette.tsx:159",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12049,7 +12067,7 @@
   {
    "key": "web:components/CommandPalette.tsx:158c99fd",
    "text": "ejecutar",
-   "at": "apps/web/src/components/CommandPalette.tsx:158",
+   "at": "apps/web/src/components/CommandPalette.tsx:159",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12064,7 +12082,7 @@
   {
    "key": "web:components/CommandPalette.tsx:abb761d9",
    "text": "esc",
-   "at": "apps/web/src/components/CommandPalette.tsx:159",
+   "at": "apps/web/src/components/CommandPalette.tsx:160",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12079,7 +12097,7 @@
   {
    "key": "web:components/CommandPalette.tsx:13c4f05a",
    "text": "cerrar",
-   "at": "apps/web/src/components/CommandPalette.tsx:159",
+   "at": "apps/web/src/components/CommandPalette.tsx:160",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -18965,7 +18983,7 @@
   {
    "key": "web:components/TopBar.tsx:079f3de1",
    "text": "{toFixed} MB",
-   "at": "apps/web/src/components/TopBar.tsx:13",
+   "at": "apps/web/src/components/TopBar.tsx:14",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -18980,7 +18998,7 @@
   {
    "key": "web:components/TopBar.tsx:213d53e1",
    "text": "{Math} KB",
-   "at": "apps/web/src/components/TopBar.tsx:13",
+   "at": "apps/web/src/components/TopBar.tsx:14",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -18995,7 +19013,7 @@
   {
    "key": "web:components/TopBar.tsx:14452328",
    "text": "Cambiar de proyecto",
-   "at": "apps/web/src/components/TopBar.tsx:34",
+   "at": "apps/web/src/components/TopBar.tsx:35",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19010,7 +19028,7 @@
   {
    "key": "web:components/TopBar.tsx:4abbaa50",
    "text": "Sin servidor: sólo el proyecto local.",
-   "at": "apps/web/src/components/TopBar.tsx:40",
+   "at": "apps/web/src/components/TopBar.tsx:41",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "hint",
@@ -19022,7 +19040,7 @@
   {
    "key": "web:components/TopBar.tsx:5e50202e",
    "text": "Abrir «{family}», {0}",
-   "at": "apps/web/src/components/TopBar.tsx:48",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19037,7 +19055,7 @@
   {
    "key": "web:components/TopBar.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/TopBar.tsx:48",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19052,7 +19070,7 @@
   {
    "key": "web:components/TopBar.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:48",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19066,7 +19084,7 @@
   {
    "key": "web:components/TopBar.tsx:8e06d1b7",
    "text": "Redonda",
-   "at": "apps/web/src/components/TopBar.tsx:48",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19081,7 +19099,7 @@
   {
    "key": "web:components/TopBar.tsx:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:48",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19096,7 +19114,7 @@
   {
    "key": "web:components/TopBar.tsx:f007d728",
    "text": "Eliminar «{titleOf}»…",
-   "at": "apps/web/src/components/TopBar.tsx:49",
+   "at": "apps/web/src/components/TopBar.tsx:50",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19111,7 +19129,7 @@
   {
    "key": "web:components/TopBar.tsx:1887f4a2",
    "text": "Eliminar…",
-   "at": "apps/web/src/components/TopBar.tsx:49",
+   "at": "apps/web/src/components/TopBar.tsx:50",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19126,7 +19144,7 @@
   {
    "key": "web:components/TopBar.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:58",
+   "at": "apps/web/src/components/TopBar.tsx:59",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19141,7 +19159,7 @@
   {
    "key": "web:components/TopBar.tsx:f18578a0",
    "text": "Eliminar tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:61",
+   "at": "apps/web/src/components/TopBar.tsx:62",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19156,7 +19174,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/TopBar.tsx:63",
+   "at": "apps/web/src/components/TopBar.tsx:64",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19171,7 +19189,7 @@
   {
    "key": "web:components/TopBar.tsx:cae6d73e",
    "text": "Detener animación del eje",
-   "at": "apps/web/src/components/TopBar.tsx:118",
+   "at": "apps/web/src/components/TopBar.tsx:119",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19182,7 +19200,7 @@
   {
    "key": "web:components/TopBar.tsx:fbd09481",
    "text": "Animar el eje",
-   "at": "apps/web/src/components/TopBar.tsx:118",
+   "at": "apps/web/src/components/TopBar.tsx:119",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19197,7 +19215,7 @@
   {
    "key": "web:components/TopBar.tsx:ef187497",
    "text": "Detener",
-   "at": "apps/web/src/components/TopBar.tsx:118",
+   "at": "apps/web/src/components/TopBar.tsx:119",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19210,7 +19228,7 @@
   {
    "key": "web:components/TopBar.tsx:5927ddba",
    "text": "Animar eje",
-   "at": "apps/web/src/components/TopBar.tsx:118",
+   "at": "apps/web/src/components/TopBar.tsx:119",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19225,7 +19243,7 @@
   {
    "key": "web:components/TopBar.tsx:ecc91043",
    "text": "{name} ({tag})",
-   "at": "apps/web/src/components/TopBar.tsx:126",
+   "at": "apps/web/src/components/TopBar.tsx:127",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19237,7 +19255,7 @@
   {
    "key": "web:components/TopBar.tsx:31e4711a",
    "text": "{name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:141",
+   "at": "apps/web/src/components/TopBar.tsx:142",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19248,7 +19266,7 @@
   {
    "key": "web:components/TopBar.tsx:21396d0a",
    "text": "Master {name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:144",
+   "at": "apps/web/src/components/TopBar.tsx:145",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19263,7 +19281,7 @@
   {
    "key": "web:components/TopBar.tsx:d96e4e8d",
    "text": "Valor {tag}",
-   "at": "apps/web/src/components/TopBar.tsx:149",
+   "at": "apps/web/src/components/TopBar.tsx:150",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19278,7 +19296,7 @@
   {
    "key": "web:components/TopBar.tsx:ba8fc8ae",
    "text": "Instancia",
-   "at": "apps/web/src/components/TopBar.tsx:160",
+   "at": "apps/web/src/components/TopBar.tsx:161",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19293,7 +19311,7 @@
   {
    "key": "web:components/TopBar.tsx:f5df034d",
    "text": "Interpolada",
-   "at": "apps/web/src/components/TopBar.tsx:179",
+   "at": "apps/web/src/components/TopBar.tsx:180",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19304,7 +19322,7 @@
   {
    "key": "web:components/TopBar.tsx:8be6c7dd",
    "text": "El motor renderiza en el navegador; la fuente real necesita el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:188",
+   "at": "apps/web/src/components/TopBar.tsx:189",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19317,7 +19335,7 @@
   {
    "key": "web:components/TopBar.tsx:69378db8",
    "text": "Motor local",
-   "at": "apps/web/src/components/TopBar.tsx:188",
+   "at": "apps/web/src/components/TopBar.tsx:189",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19330,7 +19348,7 @@
   {
    "key": "web:components/TopBar.tsx:3fe92d22",
    "text": "Compilando",
-   "at": "apps/web/src/components/TopBar.tsx:189",
+   "at": "apps/web/src/components/TopBar.tsx:190",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19345,7 +19363,7 @@
   {
    "key": "web:components/TopBar.tsx:4b59b53d",
    "text": "Error de compilación",
-   "at": "apps/web/src/components/TopBar.tsx:190",
+   "at": "apps/web/src/components/TopBar.tsx:191",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19360,7 +19378,7 @@
   {
    "key": "web:components/TopBar.tsx:83f70d5a",
    "text": "Fuente real cargada como FontFace ({family})",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19375,7 +19393,7 @@
   {
    "key": "web:components/TopBar.tsx:36472cc7",
    "text": "Desactualizada",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19390,7 +19408,7 @@
   {
    "key": "web:components/TopBar.tsx:1e56ee4b",
    "text": "Fuente real",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19405,7 +19423,7 @@
   {
    "key": "web:components/TopBar.tsx:13c0ddb8",
    "text": "{0} · {fmtBytes} · {ms} ms",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19420,7 +19438,7 @@
   {
    "key": "web:components/TopBar.tsx:462cc743",
    "text": "Sin compilar",
-   "at": "apps/web/src/components/TopBar.tsx:192",
+   "at": "apps/web/src/components/TopBar.tsx:193",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19435,7 +19453,7 @@
   {
    "key": "web:components/TopBar.tsx:b7bad6aa",
    "text": "{0} ({MOD}B)",
-   "at": "apps/web/src/components/TopBar.tsx:205",
+   "at": "apps/web/src/components/TopBar.tsx:206",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19450,7 +19468,7 @@
   {
    "key": "web:components/TopBar.tsx:40683096",
    "text": "Letras de la pieza",
-   "at": "apps/web/src/components/TopBar.tsx:205",
+   "at": "apps/web/src/components/TopBar.tsx:206",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19465,7 +19483,7 @@
   {
    "key": "web:components/TopBar.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/TopBar.tsx:205",
+   "at": "apps/web/src/components/TopBar.tsx:206",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19480,7 +19498,7 @@
   {
    "key": "web:components/TopBar.tsx:72d49efa",
    "text": "Mostrar u ocultar la columna izquierda",
-   "at": "apps/web/src/components/TopBar.tsx:205",
+   "at": "apps/web/src/components/TopBar.tsx:206",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19495,7 +19513,7 @@
   {
    "key": "web:components/TopBar.tsx:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/web/src/components/TopBar.tsx:208",
+   "at": "apps/web/src/components/TopBar.tsx:209",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19510,7 +19528,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ea501a",
    "text": "Espacio de trabajo",
-   "at": "apps/web/src/components/TopBar.tsx:211",
+   "at": "apps/web/src/components/TopBar.tsx:212",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19525,7 +19543,7 @@
   {
    "key": "web:components/TopBar.tsx:a44a95d6",
    "text": "La familia: glifos, ritmo, variaciones y release (1–6)",
-   "at": "apps/web/src/components/TopBar.tsx:212",
+   "at": "apps/web/src/components/TopBar.tsx:213",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19540,7 +19558,7 @@
   {
    "key": "web:components/TopBar.tsx:528b9da3",
    "text": "Tipografía",
-   "at": "apps/web/src/components/TopBar.tsx:212",
+   "at": "apps/web/src/components/TopBar.tsx:213",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19555,7 +19573,7 @@
   {
    "key": "web:components/TopBar.tsx:38dfe9b0",
    "text": "Piezas únicas compuestas con letras (7)",
-   "at": "apps/web/src/components/TopBar.tsx:213",
+   "at": "apps/web/src/components/TopBar.tsx:214",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19570,7 +19588,7 @@
   {
    "key": "web:components/TopBar.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/components/TopBar.tsx:213",
+   "at": "apps/web/src/components/TopBar.tsx:214",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19585,7 +19603,7 @@
   {
    "key": "web:components/TopBar.tsx:308fcc2f",
    "text": "Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:223",
+   "at": "apps/web/src/components/TopBar.tsx:224",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19598,7 +19616,7 @@
   {
    "key": "web:components/TopBar.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/TopBar.tsx:223",
+   "at": "apps/web/src/components/TopBar.tsx:224",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -19611,7 +19629,7 @@
   {
    "key": "web:components/TopBar.tsx:75176807",
    "text": "Abrir paleta de comandos",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:226",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19626,7 +19644,7 @@
   {
    "key": "web:components/TopBar.tsx:8cc561fc",
    "text": "Comandos, glifos, modos…",
-   "at": "apps/web/src/components/TopBar.tsx:227",
+   "at": "apps/web/src/components/TopBar.tsx:228",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19641,7 +19659,7 @@
   {
    "key": "web:components/TopBar.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/TopBar.tsx:228",
+   "at": "apps/web/src/components/TopBar.tsx:229",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -19652,7 +19670,7 @@
   {
    "key": "web:components/TopBar.tsx:c4b9fbb9",
    "text": "Deshacer: {undoLabel} ({MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:231",
+   "at": "apps/web/src/components/TopBar.tsx:232",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19667,7 +19685,7 @@
   {
    "key": "web:components/TopBar.tsx:651390a4",
    "text": "Nada que deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:231",
+   "at": "apps/web/src/components/TopBar.tsx:232",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19682,7 +19700,7 @@
   {
    "key": "web:components/TopBar.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:231",
+   "at": "apps/web/src/components/TopBar.tsx:232",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19697,7 +19715,7 @@
   {
    "key": "web:components/TopBar.tsx:ff929de0",
    "text": "Rehacer: {redoLabel} (⇧{MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:235",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19708,7 +19726,7 @@
   {
    "key": "web:components/TopBar.tsx:98413b86",
    "text": "Nada que rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:235",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19723,7 +19741,7 @@
   {
    "key": "web:components/TopBar.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:235",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19738,7 +19756,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:237",
+   "at": "apps/web/src/components/TopBar.tsx:238",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19753,7 +19771,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f~1",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:237",
+   "at": "apps/web/src/components/TopBar.tsx:238",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -19768,7 +19786,7 @@
   {
    "key": "web:components/TopBar.tsx:5186867a",
    "text": "Agentes y propuestas ({MOD}J)",
-   "at": "apps/web/src/components/TopBar.tsx:240",
+   "at": "apps/web/src/components/TopBar.tsx:241",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -19783,7 +19801,7 @@
   {
    "key": "web:components/TopBar.tsx:9930c695",
    "text": "Agentes",
-   "at": "apps/web/src/components/TopBar.tsx:241",
+   "at": "apps/web/src/components/TopBar.tsx:242",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -21057,7 +21075,7 @@
   {
    "key": "web:lib/criadero.ts:6fd2f051",
    "text": "Menos",
-   "at": "apps/web/src/lib/criadero.ts:74",
+   "at": "apps/web/src/lib/criadero.ts:75",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21072,7 +21090,7 @@
   {
    "key": "web:lib/criadero.ts:0c77aeec",
    "text": "Media",
-   "at": "apps/web/src/lib/criadero.ts:75",
+   "at": "apps/web/src/lib/criadero.ts:76",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21087,7 +21105,7 @@
   {
    "key": "web:lib/criadero.ts:e4f75d52",
    "text": "Más",
-   "at": "apps/web/src/lib/criadero.ts:76",
+   "at": "apps/web/src/lib/criadero.ts:77",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21102,7 +21120,7 @@
   {
    "key": "web:lib/criadero.ts:929dfe2b",
    "text": "Criadero {steps}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "history-message",
@@ -21113,7 +21131,7 @@
   {
    "key": "web:lib/criadero.ts:c4d4e346",
    "text": "G{generation} {picks}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21128,7 +21146,7 @@
   {
    "key": "web:lib/criadero.ts:20f5a27a",
    "text": "#{0}",
-   "at": "apps/web/src/lib/criadero.ts:221",
+   "at": "apps/web/src/lib/criadero.ts:222",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -21143,7 +21161,7 @@
   {
    "key": "web:lib/criadero.ts:6efb5407",
    "text": "Esa ya es la pieza actual.",
-   "at": "apps/web/src/lib/criadero.ts:233",
+   "at": "apps/web/src/lib/criadero.ts:234",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21155,7 +21173,7 @@
   {
    "key": "web:lib/criadero.ts:45039690",
    "text": "{label}: aplicada a la pieza.",
-   "at": "apps/web/src/lib/criadero.ts:237",
+   "at": "apps/web/src/lib/criadero.ts:238",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21168,7 +21186,7 @@
   {
    "key": "web:lib/criadero.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/criadero.ts:237",
+   "at": "apps/web/src/lib/criadero.ts:238",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",
@@ -21183,7 +21201,7 @@
   {
    "key": "web:lib/criadero.ts:53c63e10",
    "text": "Propuesta {id} creada. Acéptala o recházala en Propuestas.",
-   "at": "apps/web/src/lib/criadero.ts:265",
+   "at": "apps/web/src/lib/criadero.ts:266",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -21198,7 +21216,7 @@
   {
    "key": "web:lib/criadero.ts:49b37229",
    "text": "Ver",
-   "at": "apps/web/src/lib/criadero.ts:265",
+   "at": "apps/web/src/lib/criadero.ts:266",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",
@@ -22485,7 +22503,7 @@
   {
    "key": "web:lib/lettering.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:101",
+   "at": "apps/web/src/lib/lettering.ts:102",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22497,7 +22515,7 @@
   {
    "key": "web:lib/lettering.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:110",
+   "at": "apps/web/src/lib/lettering.ts:112",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22508,7 +22526,7 @@
   {
    "key": "web:lib/lettering.ts:0d929d32",
    "text": "no hay conexión con el servidor",
-   "at": "apps/web/src/lib/lettering.ts:127",
+   "at": "apps/web/src/lib/lettering.ts:130",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22521,7 +22539,7 @@
   {
    "key": "web:lib/lettering.ts:d949c9db",
    "text": "el servidor falló ({o})",
-   "at": "apps/web/src/lib/lettering.ts:127",
+   "at": "apps/web/src/lib/lettering.ts:130",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22533,7 +22551,7 @@
   {
    "key": "web:lib/lettering.ts:93fc2531",
    "text": "el servidor lo rechazó ({o}): {errText}",
-   "at": "apps/web/src/lib/lettering.ts:127",
+   "at": "apps/web/src/lib/lettering.ts:130",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22544,7 +22562,7 @@
   {
    "key": "web:lib/lettering.ts:b85e282c",
    "text": "No se pudo cargar el lettering: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:165",
+   "at": "apps/web/src/lib/lettering.ts:168",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22555,7 +22573,7 @@
   {
    "key": "web:lib/lettering.ts:1de32308",
    "text": "«{name}» tiene cambios sin guardar: sigue abierta para no perderlos.",
-   "at": "apps/web/src/lib/lettering.ts:193",
+   "at": "apps/web/src/lib/lettering.ts:196",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22566,7 +22584,7 @@
   {
    "key": "web:lib/lettering.ts:c946faa3",
    "text": "No se pudo abrir el proyecto: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:205",
+   "at": "apps/web/src/lib/lettering.ts:208",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22577,7 +22595,7 @@
   {
    "key": "web:lib/lettering.ts:68e5d951",
    "text": "No se pudo abrir «{name}»: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:233",
+   "at": "apps/web/src/lib/lettering.ts:236",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22588,7 +22606,7 @@
   {
    "key": "web:lib/lettering.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/lettering.ts:261",
+   "at": "apps/web/src/lib/lettering.ts:264",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22600,7 +22618,7 @@
   {
    "key": "web:lib/lettering.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/lettering.ts:261",
+   "at": "apps/web/src/lib/lettering.ts:264",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22611,7 +22629,7 @@
   {
    "key": "web:lib/lettering.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/lettering.ts:269",
+   "at": "apps/web/src/lib/lettering.ts:272",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -22626,7 +22644,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:382",
+   "at": "apps/web/src/lib/lettering.ts:385",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -22637,7 +22655,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:391",
+   "at": "apps/web/src/lib/lettering.ts:394",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -22648,7 +22666,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:394",
+   "at": "apps/web/src/lib/lettering.ts:397",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22661,7 +22679,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:394",
+   "at": "apps/web/src/lib/lettering.ts:397",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22672,7 +22690,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:394",
+   "at": "apps/web/src/lib/lettering.ts:397",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22683,7 +22701,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:403",
+   "at": "apps/web/src/lib/lettering.ts:406",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22694,7 +22712,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:461",
+   "at": "apps/web/src/lib/lettering.ts:464",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -22708,7 +22726,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:619",
+   "at": "apps/web/src/lib/lettering.ts:622",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22719,7 +22737,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:623",
+   "at": "apps/web/src/lib/lettering.ts:626",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22730,7 +22748,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:634",
+   "at": "apps/web/src/lib/lettering.ts:637",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22741,7 +22759,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:639",
+   "at": "apps/web/src/lib/lettering.ts:642",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22752,7 +22770,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:641",
+   "at": "apps/web/src/lib/lettering.ts:644",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22763,7 +22781,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:651",
+   "at": "apps/web/src/lib/lettering.ts:654",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22774,7 +22792,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:662",
+   "at": "apps/web/src/lib/lettering.ts:665",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22785,7 +22803,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:662",
+   "at": "apps/web/src/lib/lettering.ts:665",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22796,7 +22814,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:916",
+   "at": "apps/web/src/lib/lettering.ts:919",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24274,7 +24292,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:170",
+   "at": "apps/web/src/lib/store.ts:171",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -24289,7 +24307,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:203",
+   "at": "apps/web/src/lib/store.ts:204",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -24304,7 +24322,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:228",
+   "at": "apps/web/src/lib/store.ts:229",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24315,7 +24333,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:228",
+   "at": "apps/web/src/lib/store.ts:229",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24327,7 +24345,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:237",
+   "at": "apps/web/src/lib/store.ts:238",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24338,7 +24356,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:249",
+   "at": "apps/web/src/lib/store.ts:250",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24350,7 +24368,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:255",
+   "at": "apps/web/src/lib/store.ts:257",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24361,7 +24379,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:260",
+   "at": "apps/web/src/lib/store.ts:263",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24373,7 +24391,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:262",
+   "at": "apps/web/src/lib/store.ts:265",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24387,7 +24405,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:263",
+   "at": "apps/web/src/lib/store.ts:266",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24399,7 +24417,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:268",
+   "at": "apps/web/src/lib/store.ts:271",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24414,7 +24432,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:278",
+   "at": "apps/web/src/lib/store.ts:281",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24429,7 +24447,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:278",
+   "at": "apps/web/src/lib/store.ts:281",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24444,7 +24462,7 @@
   {
    "key": "web:lib/store.ts:229e477a",
    "text": "Instantánea {toLocaleTimeString}",
-   "at": "apps/web/src/lib/store.ts:312",
+   "at": "apps/web/src/lib/store.ts:315",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -24458,7 +24476,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:315",
+   "at": "apps/web/src/lib/store.ts:318",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24470,7 +24488,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:315",
+   "at": "apps/web/src/lib/store.ts:318",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",

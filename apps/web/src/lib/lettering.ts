@@ -41,8 +41,9 @@ type LState = {
   stage: StageDrawing | null
   edit: (label: string, recipe: (c: Composition) => Composition, opts?: { transient?: boolean }) => void
   endGesture: (label?: string) => void
-  undo: () => void
-  redo: () => void
+  /** Give back the name of the step, when there was one. */
+  undo: () => string | undefined
+  redo: () => string | undefined
 }
 
 /** Separate from the font store: its own undo stack (one step per gesture) and its own autosave. */
@@ -100,6 +101,7 @@ export const useLettering = create<LState>()((set, get) => ({
     if (!e || !comp) return
     set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: `Deshacer: ${e.label}` })
     if (!get().dirty) backAtSaved()
+    return e.label
   },
   redo: () => {
     if (get().composeWith) return
@@ -109,6 +111,7 @@ export const useLettering = create<LState>()((set, get) => ({
     if (!e || !comp) return
     set({ comp: e.comp, future: future.slice(1), past: [...past, { comp, label: e.label }], dirty: unsaved(e.comp), lastLabel: `Rehacer: ${e.label}` })
     if (!get().dirty) backAtSaved()
+    return e.label
   },
 }))
 

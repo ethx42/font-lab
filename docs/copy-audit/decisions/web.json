@@ -13393,6 +13393,22 @@
     "es": "Sin guardar",
     "note": "state, without a full stop; for the typeface and for the piece"
   },
+  "web:lib/history.ts:aee2d6e7": {
+    "id": "app.undo.done.toast",
+    "decision": "keep",
+    "en": "Undid: {action}.",
+    "es": "Se deshizo: {action}.",
+    "note": "{action} is the name of the step, as the button of undo names it. One message for every way to undo: keys, button, palette. The next one takes its place. The same verb as history.undone. {action} was {done}.",
+    "kind": "toast"
+  },
+  "web:lib/history.ts:d8e3f1dc": {
+    "id": "app.redo.done.toast",
+    "decision": "keep",
+    "en": "Redid: {action}.",
+    "es": "Se rehízo: {action}.",
+    "note": "{action} is the name of the step, as the button of redo names it. One message for every way to redo: keys, button, palette. The next one takes its place. The same verb as history.redone. {action} was {done}.",
+    "kind": "toast"
+  },
   "web:modes/Lettering.tsx:fd8fe561": {
     "id": "tester.snapshot.unsavedFound.action",
     "decision": "change",

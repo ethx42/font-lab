@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { LITTER, candidate, choose, poolSize, type Breed, type Candidate, type Child, type Level, type Litter, type LitterSpec } from '@lab/engine'
 import { hash } from '@lab/lettering'
+import { tell } from './history'
 import { useStore } from './store'
 
 export type Pt = { x: number; y: number }
@@ -221,7 +222,7 @@ const stepsTo = (gens: Gen[], at: number, slot: number): Steps => [
 export const lineage = (steps: Steps) => `Criadero ${steps.map((s) => `G${s.generation} ${s.picks.map((i) => `#${i + 1}`).join('×')}`).join(' → ')}`
 
 /** The last child applied, and the session it was applied from: ⌘Z in the session that grew from it takes it back. */
-let applied: { undo: () => boolean; from: string } | null = null
+let applied: { undo: () => boolean; label: string; from: string } | null = null
 
 /** The designer's pick, applied to the piece in one undoable edit; the session moves on to it, and undoing brings this one back. */
 export const applyCriadero = () => {
@@ -233,20 +234,20 @@ export const applyCriadero = () => {
   if (s.at === 0 && kind.breed.key(genome) === kind.breed.key(kind.root)) return useStore.getState().toast({ text: 'Esa ya es la pieza actual.' })
   try {
     const { undo } = kind.apply(genome, label)
-    applied = { undo, from: s.root }
+    applied = { undo, label, from: s.root }
     useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', run: () => void ((applied = null), undo()) } })
   } catch (e) {
     useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
   }
 }
 /** Takes back the last applied child, from the first generation of the session that grew from it; false when there is none (the
- * piece's own undo says why when it cannot). */
+ * piece's own undo says why when it cannot). Asked for by the keys, so it is told as any other undo. */
 export const undoApplied = () => {
   const s = C.getState()
   if (!applied || s.at !== 0 || s.root === applied.from) return false
-  const { undo } = applied
+  const { undo, label } = applied
   applied = null
-  undo()
+  if (undo()) tell('undo', label)
   return true
 }
 
