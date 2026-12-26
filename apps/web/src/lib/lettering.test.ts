@@ -1303,3 +1303,68 @@ test('a caller that stopped waiting is not told: gone from the screen, on anothe
     await changes.unmount()
   }
 }))
+
+/** The next read of the list fails, and the ones after it go to `then`. */
+const failingOnce = (then: typeof api.listProjects) => {
+  api.listProjects = () => ((api.listProjects = then), Promise.reject(new ApiError(500, null, '500')))
+}
+
+test('a typeface comes back though the first read of the list fails', () => withMarea(async (lab) => {
+  const events = hearing(), { listProjects } = api
+  try {
+    lab.delete('marea')
+    await syncProjects()
+    expect(lettering.lacking(cartel)?.id).toBe('marea')
+    lab.set('marea', marea)
+    let asked = 0
+    failingOnce(() => (asked++, listProjects()))
+    await events.tell('project:restored', { id: 'marea' })
+    await until(() => !lettering.lacking(cartel))
+    expect([lettering.lacking(cartel), asked]).toEqual([null, 1])
+  } finally {
+    events.stop()
+  }
+}))
+
+test('a list read again takes a new turn: it is published over one answered meanwhile, and never over one asked for after it', () => withMarea(async () => {
+  const lists = listsByHand(), byHand = api.listProjects
+  failingOnce(byHand)
+  const first = syncProjects(), meanwhile = syncProjects()
+  await lists[0](WITH)
+  await until(() => lists.length === 2)
+  await lists[1](WITHOUT)
+  await Promise.all([first, meanwhile])
+  expect(listed()).toEqual(WITHOUT)
+  failingOnce(byHand)
+  const again = syncProjects()
+  await until(() => lists.length === 3)
+  const newer = syncProjects()
+  await lists[3](WITH)
+  await lists[2](WITHOUT)
+  await Promise.all([again, newer])
+  expect(listed()).toEqual(WITH)
+}))
+
+test('a list that cannot be read is given up without a word, and nothing goes on asking', () => withMarea(async (lab) => {
+  lab.delete('marea')
+  await syncProjects()
+  lab.set('marea', marea)
+  let asked = 0
+  // each try takes three seconds of the clock
+  api.listProjects = async () => {
+    setSystemTime(new Date(Date.now() + 3000))
+    asked++
+    throw new ApiError(503, null, '503')
+  }
+  const { toasts, server } = useStore.getState()
+  try {
+    await syncProjects()
+    const tries = asked
+    await sleep(2500)
+    expect([tries, asked]).toEqual([3, 3])
+  } finally {
+    setSystemTime()
+  }
+  // the person sees what they saw: the typeface still missing, and nothing new
+  expect([lettering.lacking(cartel)?.id, useStore.getState().toasts, useStore.getState().server]).toEqual(['marea', toasts, server])
+}))

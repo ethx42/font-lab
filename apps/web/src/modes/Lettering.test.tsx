@@ -163,6 +163,27 @@ test('so does an open Criadero', () => {
   })
 })
 
+test('an open Criadero breeds with the caption typeface as the list last told of it, and is not made again for anything else', () => {
+  useCriadero.setState({ open: 'lettering' })
+  // no litter is drawn here: the frame it waits for never comes
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame')
+  Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} })
+  return mounted(createElement(Lettering), captioned, ['demo', 'espina'], async () => {
+    const dated = async (demo: string, otra: string) => {
+      useStore.setState({ projects: [{ id: 'demo', family: 'demo', updatedAt: demo }, { id: 'espina', family: 'espina' }, { id: 'otra', family: 'otra', updatedAt: otra }] })
+      await sleep(20)
+      return useCriadero.getState().kind!
+    }
+    const before = await dated('2026-01-01', '2026-01-01')
+    expect((await dated('2026-01-01', '2026-02-02')).skin).toBe(before.skin)
+    const after = await dated('2026-02-02', '2026-02-02')
+    expect(after.skin).not.toBe(before.skin)
+    useStore.setState({ server: 'offline', saveError: 'x' })
+    await sleep(20)
+    expect(useCriadero.getState().kind).toBe(after)
+  }).finally(() => (had ? Object.defineProperty(globalThis, 'requestAnimationFrame', had) : Reflect.deleteProperty(globalThis, 'requestAnimationFrame')))
+})
+
 test('the column of letters stops waiting when the typeface leaves the list, and waits again when it is back', () =>
   mounted(createElement(LetterRail), mono, ['demo', 'espina'], async (screen, lists) => {
     const waiting = () => screen.all('SPAN').filter((s) => s.attributes.class === 'skel').length
