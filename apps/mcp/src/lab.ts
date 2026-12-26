@@ -79,7 +79,8 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000,
               gone = false
               continue
             }
-            if (there.run !== call.run) return settle(), { state: 'lost', known: false, gone: false }
+            // nor can one that never said which start it is: asked only to know whether it is still there
+            if (!call.run || there.run !== call.run) return settle(), { state: 'lost', known: false, gone: false }
           }
           const headers = { ...(init.headers as Record<string, string>), ...(changes && { 'Idempotency-Key': call.key }), ...(changes && sent && call.run && { 'X-Lab-Run': call.run }) }
           const r = await hear(path, { ...init, headers, signal: until })
@@ -94,7 +95,7 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000,
           if (gone && !sent) return settle(), { state: 'offline' }
         }
         sent = true
-        if (until.aborted || (changes && !call.run)) break
+        if (until.aborted) break
       }
       // a lab that is no longer there took what it knew with it
       const known = changes && !!call.run && !gone
