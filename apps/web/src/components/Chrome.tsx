@@ -108,12 +108,15 @@ export const StatusBar = () => {
 export const Toasts = () => {
   const toasts = useStore((s) => s.toasts)
   const dismiss = useStore((s) => s.dismissToast)
+  // a new step, in the typeface or in the piece, ends the way back of a message
+  useStore((s) => s.past)
+  useLettering((s) => s.past)
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast ${t.tone ?? ''}`}>
           <span className="grow">{t.text}</span>
-          {t.action && (
+          {t.action && (t.action.can?.() ?? true) && (
             <button className="btn sm" onClick={() => (t.action!.run(), dismiss(t.id))}>{t.action.label}</button>
           )}
           <button className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>

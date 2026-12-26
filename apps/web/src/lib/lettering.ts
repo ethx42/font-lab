@@ -6,6 +6,7 @@ import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type Letterin
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
+import { wayBack } from './way-back'
 
 type Entry = { comp: Composition; label: string }
 
@@ -257,14 +258,7 @@ const adoptSaved = async (name: string, rev: number, author = '') => {
   // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
   L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
-  const step = L.getState().past.at(-1)
-  // only this change: not a later edit, nor a piece of the same name in another typeface
-  const undo = () => {
-    L.getState().endGesture()
-    const now = L.getState()
-    if (now.projectId === projectId && now.comp?.name === name && now.past.at(-1) === step) now.undo()
-  }
-  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${saved.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
+  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${saved.rev ?? rev}).`, tone: 'agent', action: wayBack(L) })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */

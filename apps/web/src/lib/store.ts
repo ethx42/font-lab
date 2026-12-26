@@ -33,7 +33,7 @@ export type TesterState = {
 
 export type Snapshot = { id: string; label: string; project: Project; at: number }
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
-export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
+export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
 type Entry = { project: Project; label: string }
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
