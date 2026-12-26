@@ -109,7 +109,6 @@
  "lettering:species/fitness.ts:f3eeff0e": "needs-data: a liquid piece so heavy that a counter closes at text size",
  "lettering:species/index.ts:805d5e4d": "unreachable: the panel that would say it opens only for pieces that can become a typeface; one made from a font has no button (Lettering.tsx:168): candidate for removal",
  "lettering:starts.ts:01186a7f": "not-reached: name on a card of Nueva tipografía; the recorded walk predates this starting point",
- "lettering:starts.ts:c6b965b6": "not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point",
  "mcp:index.ts:5d8dfab7": "log-only",
  "mcp:index.ts:70494e31": "log-only",
  "server:app.ts:01621ca4": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",
