@@ -565,6 +565,11 @@
     "es": "No hay ningún agente conectado. El laboratorio funciona sin él. <link>Cómo conectarlo</link>",
     "note": "L306. The steps, with the names of the keys (today {Object}), FONTLAB_PROVIDER=ollama and FONTLAB_BASE_URL, move behind the link (agent.setup.key.hint, agent.setup.localModel.hint)"
   },
+  "server:disk.ts:4a57e10b": {
+    "id": "server.log.folderNotFlushed",
+    "decision": "remove",
+    "note": "console output: the document is in its place and the save is done; only its folder could not be flushed. Stays in the code, in English"
+  },
   "server:draw.ts:01bada15": {
     "id": "server.tool.getOutline.line.baseline",
     "decision": "keep",
@@ -1080,6 +1085,16 @@
     "es": "",
     "note": "Only glue: {what} is now a whole message of its own (server.error.invalidInput, proposals.changeInvalid.error, server.error.trash.restoreInvalid) and {why} is its reason or its detail."
   },
+  "server:history.ts:908fd235": {
+    "id": "server.log.historyUnreadable",
+    "decision": "remove",
+    "note": "console output: a revision whose save and whose line are both damaged. Said once each. Stays in the code, in English"
+  },
+  "server:history.ts:c8d5afff": {
+    "id": "server.log.historyIndex",
+    "decision": "remove",
+    "note": "console output: the list of the history could not be written; the save itself is done. Stays in the code, in English"
+  },
   "server:index.ts:1976c4f5": {
     "id": "server.log.started",
     "decision": "change",
@@ -1100,6 +1115,13 @@
     "en": "{readOnly, select, yes {Font Lab server on http://{hostname}:{port} (read-only: FONTLAB_READONLY=1)} other {Font Lab server on http://{hostname}:{port}}}",
     "es": "{readOnly, select, yes {Servidor de Font Lab en http://{hostname}:{port} (solo lectura: FONTLAB_READONLY=1)} other {Servidor de Font Lab en http://{hostname}:{port}}}",
     "note": "part of one message. L753: the console speaks English only. {port} is not grouped. {readOnly}: yes when the server accepts no changes"
+  },
+  "server:index.ts:e89c538b": {
+    "id": "server.log.noFirstTypeface",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:ir.ts:3b660a83": {
     "id": "server.error.timeout",
@@ -1432,6 +1454,13 @@
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "L769"
   },
+  "server:lettering/store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "L769 Also said when the one being rejected had been applied and the lab stopped before noting it"
+  },
   "server:lettering/store.ts:3dfa0782": {
     "id": "server.log.commissions",
     "decision": "remove",
@@ -1634,6 +1663,13 @@
     "en": "The proposal “{proposalId}” belongs to the project “{projectId}”. Use that project, or a proposal of this one.",
     "es": "La propuesta «{proposalId}» es del proyecto «{projectId}». Usa ese proyecto o una propuesta de este.",
     "note": "one message for every file that says it (L844)"
+  },
+  "server:names.ts:8840a917": {
+    "id": "server.log.folderUnreadable",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:patch.ts:063510af": {
     "id": "server.error.masterUnknown",
@@ -2572,6 +2608,13 @@
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule"
   },
+  "server:store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule Also said when the one being rejected had been applied and the lab stopped before noting it"
+  },
   "server:store.ts:1ec1e366": {
     "id": "app.author.id.data",
     "decision": "remove",
@@ -2649,6 +2692,13 @@
     "es": "Una pareja es una redonda y una cursiva. Elige una tipografía inclinada y otra que no lo esté.",
     "note": ""
   },
+  "server:store.ts:86d3f365": {
+    "id": "server.error.projectId.invalid",
+    "decision": "change",
+    "en": "“{id}” will not work as a project id. Use lowercase letters, digits, hyphens and underscores, starting with a letter or a digit, 64 characters at most.",
+    "es": "«{id}» no vale como id de proyecto. Usa minúsculas sin acentos, cifras, guiones y guiones bajos, empezando por una letra o una cifra, 64 caracteres como máximo.",
+    "note": "{id} = the id the new typeface would be written with; same message as the refusal before it"
+  },
   "server:store.ts:9223b212": {
     "id": "server.error.pair.taken",
     "decision": "change",
@@ -2662,6 +2712,13 @@
     "en": "Revert to revision {rev}",
     "es": "Volver a la revisión {rev}",
     "note": "Saved: code `project.restored` with {rev}; said when shown (review log L742). The same words as the title of the proposal, which is another key."
+  },
+  "server:store.ts:9eb3433f": {
+    "id": "server.error.projects.unreadable",
+    "decision": "change",
+    "en": "The projects folder can’t be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.",
+    "es": "No se puede leer la carpeta de proyectos, así que no se puede listar ni crear ninguna tipografía sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer esa carpeta y vuelve a intentarlo.",
+    "note": "given by listing the typefaces, and by creating or restoring one; the server also writes it at start instead of making the first typeface"
   },
   "server:store.ts:a889144d": {
     "id": "projects.history.italicCreated",
@@ -3388,6 +3445,13 @@
     "en": "The folder of “{family}” can’t be moved. Another program may have it open. Close it and try again.",
     "es": "No se puede mover la carpeta de «{family}». Puede que otro programa la tenga abierta. Ciérralo y vuelve a intentarlo.",
     "note": "{family} = name of the typeface; the code has to pass it (review log L409). Moving to the Trash, restoring and deleting forever all give it."
+  },
+  "server:trash.ts:a43861f9": {
+    "id": "server.error.trash.unreadable",
+    "decision": "change",
+    "en": "The Trash can’t be read, so this typeface can’t be created or restored without risking one that is in it. Check that the server may read the _papelera folder in the projects folder, then try again.",
+    "es": "No se puede leer la papelera, así que esta tipografía no se puede crear ni restaurar sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer la carpeta _papelera, dentro de la carpeta de proyectos, y vuelve a intentarlo.",
+    "note": "given by creating a typeface, an italic or one from a piece, and by restoring one; the server also writes it at start when it cannot make the first typeface"
   },
   "server:trash.ts:fa98c1fc": {
     "id": "server.error.trash.restoreInvalid",

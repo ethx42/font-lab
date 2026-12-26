@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterAll, afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
+import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
@@ -161,6 +161,64 @@ test('back online after someone else saved: the designer chooses', async () => {
   await switchProject('b')
   expect(st().conflict).toBeNull()
 })
+/** The health timer, fired by hand: `beat` lets one period pass, `ticking` says whether anything is still waiting for the next. */
+const byHand = async (run: (beat: () => Promise<void>, ticking: () => boolean) => Promise<void>) => {
+  const { setInterval, clearInterval } = globalThis
+  let due: (() => Promise<void>) | null = null
+  globalThis.setInterval = ((f: () => Promise<void>) => ((due = f), f)) as never
+  globalThis.clearInterval = ((f: unknown) => void (f === due && (due = null))) as never
+  try {
+    await run(async () => await due?.(), () => !!due)
+  } finally {
+    Object.assign(globalThis, { setInterval, clearInterval })
+    setSystemTime()
+  }
+}
+const reconnected = () => st().toasts.filter((t) => t.text === 'Servidor disponible: reconectado.').length
+/** The list answers 503, and the time a restart is waited for goes by with it: nobody waits for real. */
+const unlisted = () => (api.listProjects = async () => {
+  setSystemTime(new Date(Date.now() + 60_000))
+  throw new ApiError(503, null, 'The projects folder cannot be read')
+})
+
+test('a lab that answers but cannot list its typefaces is not a reconnection: nothing is said, it stays offline and is asked again', () =>
+  byHand(async (beat, ticking) => {
+    for (const dirty of [false, true]) {
+      lab()
+      S.setState({ dirty, toasts: [] })
+      await goOffline()
+      unlisted()
+      for (let i = 0; i < 3; i++) {
+        await beat()
+        expect([reconnected(), st().server, ticking(), st().project.id, st().dirty]).toEqual([0, 'offline', true, 'a', dirty])
+      }
+    }
+  }))
+test('and when the list answers, it is said once and the lab is online', () =>
+  byHand(async (beat, ticking) => {
+    for (const dirty of [false, true]) {
+      lab()
+      S.setState({ dirty, toasts: [] })
+      await goOffline()
+      unlisted()
+      await beat()
+      lab()
+      await beat()
+      await beat()
+      expect([reconnected(), st().server, ticking(), st().dirty]).toEqual([1, 'online', false, false])
+    }
+  }))
+test('a lab that was stopped and comes back is said once', () =>
+  byHand(async (beat, ticking) => {
+    await goOffline()
+    api.health = async () => { throw new ApiError(502, null, '502') }
+    await beat()
+    expect([reconnected(), st().server, ticking()]).toEqual([0, 'offline', true])
+    lab()
+    await beat()
+    await beat()
+    expect([reconnected(), st().server, ticking()]).toEqual([1, 'online', false])
+  }))
 test('with no server at start, the last copy opens, unsaved work first', async () => {
   held.set('local/a', { ...st().project, rev: 1 })
   held.set('open/a/muerta', { at: 2, project: withGlyphEdit(st().project, 'n', { lsb: 8 }) })
