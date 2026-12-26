@@ -53,7 +53,7 @@ test('totals that are all zero do not hide a problem: the last line says the com
   // a generated file that is old, and no orphan and no row without a decision
   const old = await last(extract, ['--strict'], sample(BODY, web, { ...good, 'docs/copy-audit/inventory.json': 'old' }))
   expect(old.told).toContain('rows without one: 0, orphans: 0')
-  expect([old.value, old.last]).toEqual([1, 'extract.ts: failed, 1 problems'])
+  expect([old.value, old.last]).toEqual([1, 'extract.ts: failed, 1 problem'])
 })
 
 test('extract --check writes nothing and reports a file that is out of date', async () => {

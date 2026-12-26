@@ -104,6 +104,6 @@ test('the other tools: the files of the repository, their own lexicon, and the l
   expect(spanish.said).not.toContain('spanish-lexicon.json')
   // its totals count what it found, not what is wrong: the lexicon names files of this repository, which the small one lacks
   expect(spanish.problems.length).toBeGreaterThan(0)
-  expect([spanish.code, spanish.last]).toEqual([1, `spanish.ts: failed, ${spanish.problems.length} problems`])
+  expect([spanish.code, spanish.last]).toEqual([1, `spanish.ts: failed, ${spanish.problems.length} problem${spanish.problems.length === 1 ? '' : 's'}`])
   expect([walk.code, walk.said]).toEqual([2, expect.stringContaining('runs the lab of its own checkout')])
 })
