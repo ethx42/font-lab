@@ -45,7 +45,7 @@ const refused: string[] = []
 /** For an `afterEach` of each file that seeds: a refusal that the product caught, in a fake it called, fails the test all the same. */
 export const noRefusal = () => {
   const all = refused.splice(0)
-  if (all.length) throw new Error(`seed refused in this test:\n${all.join('\n')}`)
+  if (all.length) throw new Error(`seed refused: the test asked for it, or the product left it:\n${all.join('\n')}`)
 }
 
 export const seed = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => Partial<S>)>) => {
