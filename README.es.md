@@ -142,7 +142,7 @@ Las entradas MCP ejecutan `bun --cwd=<repo> --no-env-file` con un `FONTLAB_URL` 
 | Banner «Sin servidor en :4317» | El API está caído: el dashboard usa el motor local y guarda en el navegador. `bun run dev` y el banner desaparece solo. |
 | `uv: command not found`, o falla la fuente real o el release | Instala [uv](https://docs.astral.sh/uv/) y ejecuta `bun run setup`. |
 | `run_qa` tarda minutos | Font Bakery es lento. Corre en su propio worker, así que el tester sigue respondiendo. |
-| Una herramienta MCP dice «server is not reachable» | Arranca el lab (`bun run dev`) o apunta `FONTLAB_URL` al API. |
+| Una herramienta MCP dice «server does not answer» | Arranca el lab (`bun run dev`) o apunta `FONTLAB_URL` al API. |
 | El harness no muestra `font-lab` | Aprueba el servidor del proyecto, o usa `bun run mcp:config <harness> --write` y reinicia el harness. |
 | El panel Agentes dice «Sin configurar» | No hay proveedor en `.env`. `GET /api/agent/status` dice qué falta. |
 

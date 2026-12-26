@@ -36,10 +36,18 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     settle(job, (w) => w.reject(err))
   }
 
+  /**
+   * The only way a process is left, whatever the reason. Closing its input is what ends the Python worker: `kill` reaches the process that was
+   * started, which is `uv`, and on Windows it ends without telling Python, that would go on writing beside the next one.
+   */
   const kill = () => {
     const p = proc
     proc = null
-    p?.kill()
+    if (!p) return
+    try {
+      void Promise.resolve(p.stdin.end()).catch(() => {})
+    } catch {}
+    p.kill()
   }
 
   const onLine = (line: string) => {
@@ -91,7 +99,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     })().catch((e) => console.error(e))
     void p.exited.then((code) => {
       if (proc !== p) return
-      proc = null
+      kill()
       fail(new WorkerError(`${name} worker exited with code ${code}`))
       if (!stopped) pump()
     })

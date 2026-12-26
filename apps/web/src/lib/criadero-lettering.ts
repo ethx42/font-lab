@@ -3,7 +3,7 @@ import { hash, mergeComposition, speciesOf, type Composition } from '@lab/letter
 import { api } from './api'
 import type { Drawn, Kind } from './criadero'
 import type { TileJob } from './criadero.worker'
-import { projectFor, saveLettering, useLettering } from './lettering'
+import { lacking, lackSays, projectFor, saveLettering, useLettering } from './lettering'
 import { useStore } from './store'
 
 /** An autosave may be on its way (the server is slow while it renders a finish). */
@@ -108,14 +108,17 @@ const measured = (piece: Composition) => (spec: LitterSpec<unknown>, ids: number
     send()
   })
 
-const fontKey = (p: Project) => `${p.id}@${p.rev}@${hash(JSON.stringify(p.masters))}`
+const fontKey = (p: Project) => `${p.id}@${p.rev}@${p.updatedAt}@${hash(JSON.stringify(p.masters))}`
 
 /** The kind that breeds this piece, or why it cannot be bred. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const letteringKind = (comp: Composition): Kind<any> | string => {
+  // nothing is bred of letters that cannot be drawn
+  const lack = lacking(comp)
+  if (lack) return lackSays(lack)
   const species = speciesOf(comp), b = species.breeding(comp)
   if (typeof b === 'string') return b
-  const needs = species.needs(comp), live = useStore.getState().project
+  const needs = species.needs(comp), { project: live, projects } = useStore.getState()
   const fonts = Promise.all(needs.map(({ project: id, location }) => projectFor(id).then((project) => project && { key: `${fontKey(project)}@${JSON.stringify(location ?? null)}`, project, location })))
   return {
     host: 'lettering',
@@ -125,8 +128,8 @@ export const letteringKind = (comp: Composition): Kind<any> | string => {
     measure: b.measured ? measured(comp) : undefined,
     draw: async (g) => inWorker({ job: 'tile', comp: b.tile(g), fonts: await fonts }),
     parallel: WORKERS,
-    // a remote font stays as first fetched; the open project changes as the designer works on it
-    skin: `${hash(JSON.stringify([b.carried, needs.map((n) => (live.id === n.project ? fontKey(live) : n.project))]))}`,
+    // a remote font counts by the date the list gives it; the open project changes as the designer works on it
+    skin: `${hash(JSON.stringify([b.carried, needs.map((n) => (live.id === n.project ? fontKey(live) : `${n.project}@${projects.find((p) => p.id === n.project)?.updatedAt}`))]))}`,
     background: comp.finish.background,
     rootLabel: 'Actual',
     levels: b.levels,

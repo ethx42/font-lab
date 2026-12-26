@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useReducer } from 'react'
+import { useEffect, useReducer } from 'react'
 import { formPiece, shownChars, speciesOf, type Composition, type Form, type PlacedLetter } from '@lab/lettering'
-import { fontsFor, type FontData, type FormJob } from './lettering'
+import { useFonts, type FontData, type FormJob } from './lettering'
 
 export type FormDrawing = { svg: string; pixels?: Blob; box: PlacedLetter['box'] } | { error: string }
 export type FormTile = { form: Form; drawn?: FormDrawing }
@@ -19,9 +19,7 @@ const draw = (comp: Composition, index: number, fonts: FontData[]) =>
 
 /** The forms of one letter, drawn as they arrive; those that come out like an earlier one are left out. */
 export const useForms = (comp: Composition, index: number, live: unknown): FormTile[] => {
-  const [tick, bump] = useReducer((x: number) => x + 1, 0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick])
+  const [, bump] = useReducer((x: number) => x + 1, 0), fonts = useFonts(comp, live)
   const species = speciesOf(comp), char = shownChars(comp)[index]
   const forms = fonts && char ? species.forms(comp, char, index, fonts.map((f) => f.project)) : []
   const jobs = forms.map((form) => {

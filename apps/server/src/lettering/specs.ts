@@ -40,12 +40,12 @@ export const LETTERING_TOOL_SPECS = {
   },
   compose_lettering: {
     description:
-      'Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating.',
+      'Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces.',
     input: z.object({ name: Name.describe('Composition id, e.g. "nasqa"'), patch: CompositionPatch, ...why }),
     mutating: true,
   },
   reroll_letter: {
-    description: 'Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering.',
+    description: 'Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece.',
     input: z.object({
       name: Name,
       index: z.int().min(0).max(LIMITS.text - 1).describe('0-based index into the (case-transformed) text, spaces included'),
@@ -73,6 +73,7 @@ export const LETTERING_TOOL_SPECS = {
       width: z.int().min(200).max(4000).optional().describe('Raster width (default: canvas width)'),
     }),
     mutating: false,
+    builds: true,
   },
 } as const
 

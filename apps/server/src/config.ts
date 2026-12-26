@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { readBytes } from './disk'
 
 export const REPO = resolve(import.meta.dir, '../../..')
 export const PIPELINE_DIR = join(REPO, 'pipeline')
@@ -19,10 +20,10 @@ export const CORS_ORIGINS = [
 
 /** The repo's own .env, re-read on every call so a new key or model applies without a restart. */
 export const readDotenv = async (path = join(REPO, '.env')): Promise<Record<string, string>> => {
-  const file = Bun.file(path)
-  if (!(await file.exists())) return {}
+  const bytes = await readBytes(path)
+  if (!bytes) return {}
   return Object.fromEntries(
-    (await file.text()).split('\n').flatMap((l) => {
+    new TextDecoder().decode(bytes).split('\n').flatMap((l) => {
       const m = l.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/)
       const raw = m?.[2].trim() ?? ''
       // quoted values are taken verbatim; unquoted ones drop a trailing " # comment"

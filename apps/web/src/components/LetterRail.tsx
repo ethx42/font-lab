@@ -1,8 +1,9 @@
-import { missingChars, useLettering } from '../lib/lettering'
+import { lacking, missingChars, useLettering } from '../lib/lettering'
 import { Encargos } from './Encargos'
 import { FormStrip } from './FormStrip'
 import { useBlobUrl } from '../lib/hooks'
 import { useViewComposition } from '../modes/Lettering'
+import { useStore } from '../lib/store'
 
 /** The left column in Lettering: the piece's own letters, cut from its render, and the characters nobody has drawn yet. */
 export const LetterRail = () => {
@@ -10,7 +11,10 @@ export const LetterRail = () => {
   const stage = useLettering((s) => s.stage)
   const selected = useLettering((s) => s.selected)
   const url = useBlobUrl(stage?.pixels ?? stage?.svg ?? null)
-  if (!comp || !stage) return <aside className="rail" aria-label="Letras de la pieza">{comp && <div className="cov"><span className="skel" style={{ width: 96, height: 10 }} /></div>}</aside>
+  // with a typeface that is not in the lab no drawing is on its way: the stage says why
+  useStore((s) => s.projects)
+  const coming = !!comp && !lacking(comp)
+  if (!comp || !stage) return <aside className="rail" aria-label="Letras de la pieza">{coming && <div className="cov"><span className="skel" style={{ width: 96, height: 10 }} /></div>}</aside>
   const { width, height } = comp.canvas
   const cells = stage.chars.flatMap((ch, i) => (/\s/u.test(ch) ? [] : [{ ch, i, letter: stage.letters.find((l) => l.index === i) }]))
   const drawn = cells.filter((c) => c.letter).length, missing = missingChars(stage)

@@ -766,6 +766,174 @@
     "es": "Su contorno es demasiado largo para trazarlo.",
     "note": "Why a letter could not be drawn. A whole sentence about the letter, printed after “Reason:” in the check on letters without the skin. Agent-facing side: English only under the current rule."
   },
+  "lettering:menguante/library.ts:7d0a017f": {
+    "id": "glyphs.add.generatedName",
+    "decision": "change",
+    "en": "uni{code}",
+    "es": "uni{code}",
+    "note": "glyph name written in the font (uni + hexadecimal code point): data, not translated {code}: the hexadecimal code point, today {u}."
+  },
+  "lettering:menguante/library.ts:35f9acf0": {
+    "id": "breeding.unavailable.menguante.error",
+    "decision": "change",
+    "en": "“Breeding” can’t use Sagat yet: change its Stem thickness and its x-height.",
+    "es": "«Criadero» no puede usar Sagat todavía: mueve su «Grosor del asta» y su «Altura de x».",
+    "note": "Sagat is a proper name, not translated. Stem thickness and x-height are the labels of the parameters. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:027f0b07": {
+    "id": "engine.style.thin.name",
+    "decision": "keep",
+    "en": "Thin",
+    "es": "Thin",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:0f7264cf": {
+    "id": "engine.style.extraLight.name",
+    "decision": "keep",
+    "en": "ExtraLight",
+    "es": "ExtraLight",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:a36ef8ab": {
+    "id": "engine.style.light.name",
+    "decision": "keep",
+    "en": "Light",
+    "es": "Light",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:8d4e4ef3": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:d404968e": {
+    "id": "engine.style.medium.name",
+    "decision": "keep",
+    "en": "Medium",
+    "es": "Medium",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:24abf27c": {
+    "id": "engine.style.semiBold.name",
+    "decision": "keep",
+    "en": "SemiBold",
+    "es": "SemiBold",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:19e07430": {
+    "id": "engine.style.bold.name",
+    "decision": "keep",
+    "en": "Bold",
+    "es": "Bold",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:49b7a9d0": {
+    "id": "engine.style.extraBold.name",
+    "decision": "keep",
+    "en": "ExtraBold",
+    "es": "ExtraBold",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:b406fb57": {
+    "id": "engine.style.black.name",
+    "decision": "keep",
+    "en": "Black",
+    "es": "Black",
+    "note": "Name of a style written in the font: data, never translated. Agent-facing side: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:47fd8741": {
+    "id": "starts.menguante.brief.purpose",
+    "decision": "change",
+    "en": "Modular display: blackletter stems cut by a single circle, and crescent-shaped bodies.",
+    "es": "Display modular: astas góticas cortadas por un solo círculo y cuerpos en forma de media luna.",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:menguante/library.ts:59b18907": {
+    "id": "starts.brief.useCase.display",
+    "decision": "keep",
+    "en": "display",
+    "es": "display",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:5807dd60": {
+    "id": "starts.brief.useCase.logo",
+    "decision": "keep",
+    "en": "logo",
+    "es": "logo",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:b6d4f63b": {
+    "id": "starts.brief.useCase.poster",
+    "decision": "keep",
+    "en": "poster",
+    "es": "poster",
+    "note": "Keyword of the brief, data that the lab reads; not translated. Agent-facing: English only under the current rule."
+  },
+  "lettering:menguante/library.ts:aea56c5d": {
+    "id": "starts.brief.keyword.sharp",
+    "decision": "change",
+    "en": "sharp",
+    "es": "afilada",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:menguante/library.ts:4b7835b9": {
+    "id": "starts.brief.keyword.lunar",
+    "decision": "keep",
+    "en": "lunar",
+    "es": "lunar",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:menguante/library.ts:cc83a4a5": {
+    "id": "starts.brief.keyword.systematic",
+    "decision": "change",
+    "en": "systematic",
+    "es": "sistemática",
+    "note": "Keyword of the brief, an adjective for the typeface (feminine in Spanish). Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:menguante/library.ts:2da1d776": {
+    "id": "starts.menguante.brief.constraints",
+    "decision": "change",
+    "en": "Every cut comes from the same circle, with a radius of half the x-height.",
+    "es": "Todo corte sale del mismo círculo, de radio media altura de x.",
+    "note": "Written once into the brief of the new project. Saved in English in every interface language (ruling 12; question for the owner); the Spanish is the wording if the owner overrules it. Saved projects do not change. Agent-facing: English only under the current rule. The server reads the words of the brief to bias the variants (tools.ts, BRIEF_BIAS): the English matches the same rules as the Spanish."
+  },
+  "lettering:menguante/library.ts:69c0b815": {
+    "id": "engine.axis.weight.label",
+    "decision": "change",
+    "en": "Weight",
+    "es": "Peso",
+    "note": "The font and the saved project keep “Weight” (compile.py finds the axis by it); the interface prints this label by the tag wght."
+  },
+  "lettering:menguante/library.ts:027f0b07~1": {
+    "id": "engine.style.thin.name",
+    "decision": "keep",
+    "en": "Thin",
+    "es": "Thin",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "lettering:menguante/library.ts:8d4e4ef3~1": {
+    "id": "engine.style.regular.name",
+    "decision": "keep",
+    "en": "Regular",
+    "es": "Regular",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "lettering:menguante/library.ts:b406fb57~1": {
+    "id": "engine.style.black.name",
+    "decision": "keep",
+    "en": "Black",
+    "es": "Black",
+    "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
+  },
+  "lettering:menguante/more.ts:c1757543": {
+    "id": "engine.library.tallLetters.data",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: the letters that reach the ascender, which the code tests to place marks and end stems. It stays in the code."
+  },
   "lettering:osario/draw.ts:269c67f3": {
     "id": "engine.draw.undressed.skeleton.reason",
     "decision": "change",
@@ -2336,6 +2504,27 @@
     "en": "Pierced bone, curved horns and long needles.",
     "es": "Hueso calado, cuernos curvos y agujas largas.",
     "note": "Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:01186a7f": {
+    "id": "starts.menguante.label",
+    "decision": "keep",
+    "en": "Sagat",
+    "es": "Sagat",
+    "note": "Name of a starting point. Proper name, the same in both languages. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:8051eded~6": {
+    "id": "starts.use.label",
+    "decision": "change",
+    "en": "{use, select, propio {From scratch} texto {For text} titular {For display} other {Experimental}}",
+    "es": "{use, select, propio {Desde cero} texto {Para texto} titular {Para titulares} other {Experimentales}}",
+    "note": "The row is the id that groups the starting points and that list_starts returns: the id stays and only this label is read. {use} added: that id, so the keys of the select stay in Spanish (the review wrote own, text, display). On screen, the headings starts.section.*.title. Agent-facing side: English only under the current rule."
+  },
+  "lettering:starts.ts:c6b965b6": {
+    "id": "starts.menguante.summary",
+    "decision": "keep",
+    "en": "Blackletter stems cut by a single circle, and crescent bodies. From Thin to Black.",
+    "es": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
+    "note": "Thin and Black are names of styles, not translated. Agent-facing side: English only under the current rule."
   },
   "lettering:starts.ts:450e4f3d": {
     "id": "starts.didone.label",

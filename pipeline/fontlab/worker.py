@@ -1,15 +1,22 @@
-"""JSON-lines worker: one request per line on stdin, one response per line on stdout."""
+"""JSON-lines worker: one request per line on stdin, one response per line on stdout.
+
+It lives as long as its stdin is open: whoever asks reads the answers before closing it.
+"""
 
 from __future__ import annotations
 
 import base64
 import json
+import os
+import queue
+import signal
 import sys
+import threading
 import traceback
 from pathlib import Path
 
 from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
-from fontlab.qa import run_qa
+from fontlab.qa import run_qa, stop_children
 
 # web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
 LATIN = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x20AC]
@@ -91,9 +98,38 @@ def handle(req: dict) -> dict:
     raise ValueError(f"unknown cmd {cmd}")
 
 
+def requests():
+    """Each line of stdin. The end of the input, or a signal to end, is heard during a job too: whoever asked is gone, and nothing of this may outlive it."""
+    # SimpleQueue: a signal handler may put in it whatever the main thread is doing
+    lines: queue.SimpleQueue[str] = queue.SimpleQueue()
+    over: queue.SimpleQueue[int] = queue.SimpleQueue()
+
+    def read():
+        try:
+            for line in sys.stdin:
+                lines.put(line)
+        finally:
+            over.put(0)
+
+    def leave():
+        code = over.get()
+        try:
+            stop_children()
+        finally:  # whatever went wrong
+            os._exit(code)
+
+    for name in ("SIGINT", "SIGTERM", "SIGHUP"):  # Windows has no SIGHUP
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), lambda number, _: over.put(128 + number))
+    for work in (leave, read):
+        threading.Thread(target=work, daemon=True).start()
+    while True:
+        yield lines.get()
+
+
 def main():
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
-    for line in sys.stdin:
+    for line in requests():
         line = line.strip()
         if not line:
             continue
