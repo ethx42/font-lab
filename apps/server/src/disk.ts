@@ -42,17 +42,31 @@ const inTurn = async <T>(kind: keyof typeof turns, paths: string[], fn: () => Pr
     end()
   }
 }
-/** A project's folder, or a file that is made again, takes another name when nothing of it is being read here. What other programs hold is for the caller to wait for. */
-export const move = (from: string, to: string) => inTurn('moves', [from, to], () => disk.move(from, to))
+/**
+ * The last of the wait before trying again, up to these ms, is spent inside the turn. What looks at a file because the lab has just read it (an antivirus, or a close that comes late)
+ * goes on for a moment, and with the lab reading all the time every try would meet the read before it. The rest is spent outside, so that nobody waits long for what another program holds.
+ */
+const QUIET = 40
+const place = (paths: string[], quiet: number, fn: () => Promise<void>) => inTurn('moves', paths, async () => {
+  if (quiet) await Bun.sleep(quiet)
+  await fn()
+})
+/**
+ * A project's folder, or a file that is made again, takes another name when nothing of it is being read here.
+ * What other programs hold is for the caller to wait for, and to say that it comes `again`.
+ */
+export const move = (from: string, to: string, again = false) => place([from, to], again ? QUIET : 0, () => disk.move(from, to))
 
-/** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. */
-const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: () => Promise<T>): Promise<T> => {
-  for (let i = 0; ; i++) {
+/** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. */
+const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0): Promise<T> => {
+  for (let i = 0, quiet = 0; ; i++) {
     try {
-      return await fn()
+      return await fn(quiet)
     } catch (e) {
       if (!again(e) || i === waits) throw e
-      await Bun.sleep(10 * 2 ** i)
+      const wait = 10 * 2 ** i
+      quiet = Math.min(inside, wait)
+      await Bun.sleep(wait - quiet)
     }
   }
 }
@@ -91,7 +105,9 @@ export const makeFolder = async (path: string) => {
  * The one way of writing a document: whole under another name, onto the disk, and then in its place.
  * Whoever reads it finds the one before or this one, never a part, wherever the lab stops.
  * What a stop leaves behind ends in `.tmp`, which nothing takes for a document.
- * `later`: whoever writes many in a folder calls `flush` for it once, at the end. What each file holds is on the disk before it takes its place, always.
+ * It fails only when the document was not written. Once it is in its place it is written: that its folder could not be flushed is said in the console, since an error would have
+ * whoever saves try again over its own save.
+ * `later`: whoever writes many in a folder, or needs to know before going on, calls `flush` for it. What each file holds is on the disk before it takes its place, always.
  */
 export const writeWhole = async (path: string, text: string, later = false) => {
   const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await stat(path).catch(() => null)
@@ -109,19 +125,28 @@ export const writeWhole = async (path: string, text: string, later = false) => {
     } finally {
       await f.close()
     }
-    await patiently(8, held, () => inTurn('moves', [path], () => disk.rename(next, path)))
+    await patiently(8, held, (quiet) => place([path], quiet, () => disk.rename(next, path)), QUIET)
   } catch (e) {
     await rm(next, { force: true }).catch(() => {})
     throw e
   }
-  if (!later) await flush(dirname(path))
+  if (!later) await flush(dirname(path)).catch((e) => console.warn(`[font-lab] ${path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: ${e instanceof Error ? e.message : e}`))
 }
 
 /**
  * A read in its turn never meets the lab's own writes, so all it may wait for is another program that wants the file for itself, which is EBUSY.
  * Those look and go; a file still held after 150 ms is told, since a list waits for all of its typefaces. Whoever may not read a file is told at once.
+ *
+ * It ends with a turn of Bun's loop. Bun 1.3.10 goes back to its loop only when no answer of `readFile` is waiting, so whoever reads without a pause would stop
+ * the timers, the requests and, on Windows, the opening and closing of files: every save, that is, for seconds.
  */
-const read = <T>(path: string, how: (path: string) => Promise<T>) => patiently(4, (e) => code(e) === 'EBUSY', () => inTurn('reads', [path], () => how(path)))
+const read = async <T>(path: string, how: (path: string) => Promise<T>) => {
+  try {
+    return await patiently(4, (e) => code(e) === 'EBUSY', () => inTurn('reads', [path], () => how(path)))
+  } finally {
+    await new Promise<void>((r) => setImmediate(r))
+  }
+}
 
 /**
  * The one way of reading a document: undefined when there is none, and an error when what is there cannot be read.

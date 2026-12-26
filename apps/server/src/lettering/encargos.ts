@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { SourceSchema, newComposition, speciesOf, undrawn, type Composition, type Source } from '@lab/lettering'
 import { readJson, writeJson } from '../disk'
-import { badRequest } from '../errors'
+import { badRequest, refusing } from '../errors'
 import type { Store } from '../store'
 
 /** A character some piece asked for and its letters do not draw. `dibujado` is never stored: it is what the species says now. */
@@ -59,5 +59,5 @@ export const encargosOf = (store: Store) => {
     await change(id, (all) => (all[char] ? ((all[char].status = status), true) : false))
     return list(id)
   }
-  return { note, list, mark }
+  return { list, ...(store.readOnly ? refusing({ note, mark }) : { note, mark }) }
 }
