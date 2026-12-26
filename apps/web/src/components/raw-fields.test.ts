@@ -163,6 +163,6 @@ test('a field the check cannot read is said, with its file and line, and never s
     `<input value={t} onChange={(e) => setT(e.target.value.replace(/\\{/g, ''))} />`,
     `<input value={t} title="open />`,
     `<input value={t} title=<b /> />`,
-  ].map(said)).toEqual(["a ' with no pair", 'no > closes it', 'a " with no pair', 'the value of title is neither quoted nor in braces']
+  ].map(said)).toEqual(['a " with no pair', 'no > closes it', 'a " with no pair', 'the value of title is neither quoted nor in braces']
     .map((why) => `modes/X.tsx:2: the field that opens here cannot be read: ${why}. Take it out of the tag.`))
 })
