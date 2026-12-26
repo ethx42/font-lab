@@ -1537,3 +1537,180 @@ for (const [how, fail, says] of [
     // a lost connection is looked for again on a timer: let it find the lab before the next test
     if (says === 'Sin conexión con el servidor') { before = () => {}; await Bun.sleep(2700) }
   }, 30000)
+
+// ---- a band offers only a document that came from the lab ----
+
+/** A lab that is not there when the window opens: the typeface on screen is this browser's own. */
+const startWithNoLab = async () => {
+  const none = newProject('local', 'Lab Sans')
+  S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, dirty: false, booted: false, toasts: [], snapshots: [], past: [], future: [] })
+  Object.assign(globalThis.location, { hash: '#/p=a' })
+  await goOffline()
+  Object.assign(globalThis.location, { hash: '' })
+  await settled()
+}
+/** «22», made on revision 5, is in the snapshots; an agent saved after it. */
+const olderWork = () => {
+  const five = there
+  agent('seis')
+  held.clear()
+  held.set('snap/a/s1', { id: 's1', label: 'x', kind: 'unsaved', at: Date.now() - 9e4, project: withGlyphEdit(five, 'n', { lsb: 22 }), basis: { rev: 5, mark: markOf(five) } })
+  return five
+}
+const recoverOlder = () => recoverSnapshot(st().snapshots.find((x) => x.id === 's1')!)
+/** ...and «33», made on what the agent saved, is not saved. */
+const unsavedAtStart = async () => {
+  olderWork()
+  held.set('open/a/vieja', { at: Date.now() - 2e4, project: withGlyphEdit(there, 'n', { lsb: 33 }), mark: markOf(there) })
+  await startWithNoLab()
+  expect([lsb(st().project), st().dirty, st().server]).toEqual([33, true, 'offline'])
+}
+
+test('with no lab, «Recuperar» offers nothing as the lab\'s: what is not saved stays, and the real band comes with the lab', async () => {
+  await unsavedAtStart()
+  const lab = JSON.stringify(there), six = markOf(there)
+  recoverOlder()
+  await settled()
+  expect([st().conflict, lsb(st().project), st().serverRev, st().past.map((e) => lsb(e.project))]).toEqual([null, 22, 5, [33]])
+  await reconnect()
+  await settled()
+  expect([markOf(st().conflict!.remote), JSON.stringify(there), lsb(st().project), st().dirty]).toEqual([six, lab, 22, true])
+  st().undo()
+  expect(lsb(st().project)).toBe(33)
+})
+
+test('the server state goes online before the lab is read: what this browser had is still not offered as the lab\'s', async () => {
+  await unsavedAtStart()
+  S.setState({ server: 'online' })
+  recoverOlder()
+  expect([st().conflict, lsb(st().project)]).toEqual([null, 22])
+})
+
+test('«Recuperar» while the lab that came back is being read: no band offers the copy of this browser', async () => {
+  olderWork()
+  held.set('local/a', withGlyphEdit(there, 'n', { lsb: 44 }))
+  await startWithNoLab()
+  expect([lsb(st().project), st().dirty]).toEqual([44, false])
+  const lab = JSON.stringify(there), six = markOf(there)
+  let go!: () => void, reading = false
+  const gate = new Promise<void>((r) => (go = r))
+  before = async (path, method) => { if (method === 'GET' && path === '/api/projects/a' && !reading) { reading = true; await gate } }
+  const back = reconnect()
+  while (!reading) await Bun.sleep(1)
+  expect(st().server).toBe('online')
+  recoverOlder()
+  expect(st().conflict).toBeNull()
+  go()
+  await back
+  await settled()
+  expect([markOf(st().conflict!.remote), JSON.stringify(there), lsb(st().project)]).toEqual([six, lab, 22])
+})
+
+test('with no lab, work equal to the copy of this browser still says what it was made on', async () => {
+  const five = olderWork()
+  held.set('local/a', withGlyphEdit(five, 'n', { lsb: 22 }))
+  await startWithNoLab()
+  recoverOlder()
+  expect([st().serverRev, st().serverMark, st().conflict]).toEqual([5, markOf(five), null])
+})
+
+test('a lab lost in mid-session is still known: the band offers the document it had', async () => {
+  olderWork()
+  await openProject('a')
+  await backUp()
+  await settled()
+  const six = markOf(there)
+  await goOffline('x')
+  recoverOlder()
+  expect([markOf(st().conflict?.remote), lsb(st().project)]).toEqual([six, 22])
+  await reconnect()
+})
+
+// ---- nothing is accepted while something is not saved ----
+
+const proposed = () => S.setState({ proposals: [{ id: 'a~P', title: 'T' } as any] })
+const accepts = () => asked.filter((x) => x.path.startsWith('POST')).length
+
+test('«Aceptar» before the page has seen the lab again, with work and no failed save: nothing is accepted', async () => {
+  proposed()
+  await goOffline('x')
+  edit(33)
+  await acceptProposal('a~P')
+  expect([accepts(), st().saveError, lsb(st().project), st().dirty, lsb(there)]).toEqual([0, null, 33, true, undefined])
+  await reconnect()
+})
+
+test('«Aceptar» with an edit made during the save it waits for: that one is saved too, and then accepted', async () => {
+  proposed()
+  let puts = 0
+  before = async (_, method) => { if (method === 'PUT' && !puts++) edit(44) }
+  edit(33)
+  await acceptProposal('a~P')
+  expect([saves().length, accepts(), lsb(there), lsb(st().project), there.meta.designer]).toEqual([2, 1, 44, 44, 'aceptada'])
+})
+
+test('«Aceptar» while the designer goes on editing: three saves, and nothing is accepted over the last one', async () => {
+  proposed()
+  let n = 33
+  before = async (_, method) => { if (method === 'PUT') edit(++n) }
+  edit(33)
+  await acceptProposal('a~P')
+  expect([saves().length, accepts(), lsb(st().project), st().dirty]).toEqual([3, 0, 36, true])
+  before = () => {}
+})
+
+test('«Aceptar» does not repeat at once a save the lab has just refused', async () => {
+  proposed()
+  before = (_, method) => (method === 'PUT' ? answer({ error: 'no' }, undefined, 400) : undefined)
+  edit(33)
+  await acceptProposal('a~P')
+  expect([saves().length, accepts()]).toEqual([1, 0])
+})
+
+// ---- what a save did not carry is sent ----
+
+/** The timer of the dashboard comes while a save is under way: it joins it, and sends nothing. */
+const editUnderWay = async (when: 'answer' | 'backup') => {
+  const write = disk.write
+  let joined: Promise<void> | undefined, puts = 0, sent = false
+  before = async (_, method) => {
+    if (method !== 'PUT' || puts++) return
+    // asked for by now: a timer never comes within the call that sends
+    await Bun.sleep(1)
+    edit(44)
+    if (when === 'answer') joined = saveNow()
+    sent = true
+  }
+  if (when === 'backup') disk.write = async (all) => {
+    if (sent && !joined) { joined = saveNow(); await Bun.sleep(40) }
+    return write(all)
+  }
+  edit(33)
+  await saveNow()
+  await joined
+  disk.write = write
+}
+const pending = () => [...held].filter(([k]) => k.startsWith('open/a/')).map(([, v]) => lsb((v as { project: Project }).project))
+for (const when of ['answer', 'backup'] as const)
+  test(`an edit made while a save is out, and the timer comes before the ${when === 'answer' ? 'answer' : 'browser has its copy'}: it reaches the lab with no further edit`, async () => {
+    await editUnderWay(when)
+    await backUp()
+    expect([lsb(there), st().dirty, pending()]).toEqual([33, true, [44]])
+    await Bun.sleep(1100)
+    await settled()
+    expect([lsb(there), st().dirty, pending(), saves().length]).toEqual([44, false, [], 2])
+  })
+
+test('after a save that ends refused, nothing is sent again by itself', async () => {
+  before = async (_, method) => {
+    if (method !== 'PUT') return
+    await Bun.sleep(1)
+    edit(44)
+    void saveNow()
+    return answer({ error: 'no' }, undefined, 400)
+  }
+  edit(33)
+  await saveNow()
+  await Bun.sleep(2100)
+  expect([saves().length, lsb(st().project), st().dirty]).toEqual([1, 44, true])
+})
