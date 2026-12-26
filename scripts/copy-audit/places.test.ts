@@ -92,3 +92,38 @@ test('the rows around a row are those of its own file', async () => {
   const FAR = 'apps/web/src/lib/far.ts', e = await extractAll(sample(use('propose'), {}, { [FAR]: use('apply', 'No hay nada que guardar.') }))
   expect([...placesOf(e).values()].flat().map((r) => [r.before, r.after])).toEqual([['', ''], ['', '']])
 })
+
+/** The sentences said on lines of one function, each with its condition if it has one, and a decision for each use of SAID, one letter each. */
+const T = 'No hay nada que guardar todavía.', said = (text: string, when = '') => `  ${when && `if (${when}) `}save(${JSON.stringify(text)})\n`
+const lines = async (body: string[], decisions: string) => {
+  const code = `const save = (text: string) => { throw new Error(text) }\nexport const all = (a: boolean, c: boolean) => {\n${body.join('')}}\n`
+  const rows = (await extracted(code, {})).rows, key = rows.find((r) => r.text === SAID)!.key
+  return extracted(code, {
+    ...Object.fromEntries(rows.filter((r) => r.text !== SAID).map((r) => [r.key, decided('other.line', 'x')])),
+    ...Object.fromEntries([...decisions].map((d, i) => [`${key}${i ? `~${i}` : ''}`, decided(`id.${d}`, `en ${d}`)])),
+  })
+}
+const judged = async (before: ReturnType<typeof lines>, after: ReturnType<typeof lines>) => {
+  const { moved, unsure } = movedDecisions(await before, await after)
+  return [moved.length, unsure.length]
+}
+
+test('the code of a line says more than the lines around it: a line added above with its own condition', async () => {
+  const before = lines([said(SAID, 'a'), said(T)], 'P'), body = [said(SAID, 'c'), said(T), said(SAID, 'a'), said(T)]
+  expect(await judged(before, lines(body, 'NP'))).toEqual([0, 0])
+  expect((await judged(before, lines(body, 'PN')))[0]).toBeGreaterThan(0)
+})
+
+test('equal lines with the same text between them, and a use more: no advice either way, and a look is asked for', async () => {
+  const before = lines([said(SAID), said(T)], 'P'), body = [said(SAID), said(T), said(SAID), said(T)]
+  for (const carried of ['NP', 'PN']) expect([carried, ...await judged(before, lines(body, carried))]).toEqual([carried, 0, 1])
+})
+
+test('beside equal lines, a use more: a row that its own code tells apart is still reported, and one paired with other code is not', async () => {
+  // the two equal lines at the end make the count a doubt; the two with conditions of their own are swapped, and that is sure
+  const before = lines([said(SAID, 'a'), said(SAID, 'c'), said(T), said(SAID), said(SAID)], 'PQRR')
+  expect(await judged(before, lines([said(SAID, 'a'), said(SAID, 'c'), said(T), said(SAID), said(SAID), said(SAID)], 'QPRRR'))).toEqual([2, 1])
+  // a line with a condition put between equal ones, carried right: the first line lost its neighbour and looks most like the new one
+  const run = lines([said(SAID), said(T), said(SAID), said(SAID), said(SAID), said(SAID)], 'PQRSN')
+  expect(await judged(run, lines([said(SAID), said(SAID, 'c'), said(T), said(SAID), said(SAID), said(SAID), said(SAID)], 'POQRSN'))).toEqual([0, 1])
+})
