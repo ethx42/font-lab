@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { afterAll, expect, test } from 'bun:test'
 import { marked } from './mark'
-import { begin, flat, seed, unsayable } from './state.fixture'
+import { begin, flat, noRefusal, seed, unsayable } from './state.fixture'
 import { useStore } from './store'
 
 const before = useStore.getState()
@@ -21,6 +21,14 @@ test('seed refuses what the types cannot say, with the field and both values, an
   expect(() => seed(useStore, { project: opened, saved: opened, serverRev: 3, serverMark: null, dirty: false, gestureStart: null })).toThrow('seed: dirty is false, and the work was made on another than `saved`: serverRev 3 and serverMark null, saved.rev 5 and its mark null')
   expect(() => seed(useStore, { project: other, saved: opened, serverRev: 3, serverMark: null, dirty: true })).toThrow('seed: serverMark is null, and serverRev is 3 while saved.rev is 5 with the mark null')
   expect(useStore.getState()).toBe(at)
+  expect(noRefusal).toThrow('seed refused')
+})
+
+test('a refusal that was caught is still told to the test that made it, once', () => {
+  const at = useStore.getState()
+  try { seed(useStore, { project: { ...at.saved, rev: 7 }, saved: at.saved, serverRev: 3, dirty: true, serverMark: null }) } catch {}
+  expect(noRefusal).toThrow('seed: serverMark is null')
+  expect(noRefusal).not.toThrow()
 })
 
 test('what the types can say: as opened, named by a mark with a later document, unsaid, a band, work with an older lab, and no document at all', () => {
