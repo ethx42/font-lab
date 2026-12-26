@@ -76,6 +76,8 @@ jobs:
       # Until PR 10 of docs/copy-audit/plan.md: there the texts leave the code and this fails by design, so that pull request deletes this step
       - name: Copy audit
         if: runner.os == 'Linux'
+        # it takes seconds; if the compiler it starts dies, it waits for ever
+        timeout-minutes: 3
         run: bun scripts/copy-audit/check.ts --decisions --against HEAD^1
 
       # one `bun test` process per file, as many at a time as cores (60 s default per test; explicit per-test timeouts win)
