@@ -45,7 +45,7 @@ Issue #35 carries the first half, which stands alone. The second, "Detail of PR 
 
 **The performance baseline does not block PR 1 to PR 11.** PR 11 retakes it, and PR 12 is the first judged by it. For the point "Fast" of "Done means", PR 1 to PR 5 measure nothing: no code they touch runs while a point is dragged (PR 1's remarks are computed 350 ms after it stops). PR 6 to PR 10 compare dragging and typing with `main` on one machine: in each worktree `bun scripts/copy-audit/measure.ts --only drag --out /tmp/before` (or `/tmp/after`), then `--compare /tmp/before/baseline.json --out /tmp/after`; the same with `--only typing`.
 
-**Branches.** One branch per pull request, in the order of their numbers. From PR 2 on, if the one before is not merged yet, start from its branch, open the pull request against that branch and say so in its first line; CI runs all the same. Otherwise start from `main`. When the one before is merged, rebase on `main`. "Depends on. Nothing" speaks of the code only: the branches do conflict, in `rules.ts` and in the generated files. After a rebase, run the extractor instead of merging `inventory.json` and `extraction-summary.json` by hand.
+**Branches.** One branch per pull request, in the order of their numbers. From PR 2 on, if the one before is not merged yet, start from its branch, open the pull request against that branch and say so in its first line; CI runs all the same. Otherwise start from `main`. When the one before is merged, merge `main`; never rebase. "Depends on. Nothing" speaks of the code only: the branches do conflict, in `rules.ts` and in the generated files. After that merge, `bun scripts/copy-audit/settle.ts` merges `decisions/*.json` by key, and the extractor and `reconcile.ts` write the generated files again: never merge those by hand.
 
 **Models.** "Run as Fable" in #35 and the models of the tables are the first choice. If one is not available, use the most capable you have, also to orchestrate, and say which in the pull request. If you cannot start agents, do the tasks yourself in order, make the review a separate last pass over the diff and "Done means", and say in the pull request that nobody else reviewed it.
 
@@ -61,6 +61,8 @@ bunx tsc -p apps/web
 bun run test
 bun scripts/copy-audit/extract.ts            # writes inventory.json and extraction-summary.json
 bun scripts/copy-audit/extract.ts --strict   # must end without problems
+bun scripts/copy-audit/reconcile.ts          # writes browser-walk/reconciliation.*
+bun scripts/copy-audit/check.ts              # must end with 0 errors; paste its warnings
 bun scripts/identity.ts > /tmp/after.json    # in a worktree of main: > /tmp/before.json
 diff /tmp/before.json /tmp/after.json        # must print nothing
 ```
@@ -92,6 +94,7 @@ Valid for PR 1 to PR 9; from PR 10 the inventory is frozen. The key of a row is 
 3. **A piece was cut out that belongs to several messages.** New entry with three fields: `id`, that of the first of those messages; `decision`, `remove`; `note`, saying which messages it opens or closes.
 4. **The text is gone,** or one of two equal texts is. Delete its entry.
 5. **A new literal that is an id or a code, not a text,** gets no entry. It gets a rule with `skip('identifier')` in `lib/rules.ts`.
+6. **The text is used more than once in the file.** The keys end in `~1`, `~2`… in the order of the file, so a use added, removed or moved renames the ones below it, and the key that lacks an entry is the last one, not the new one. Move the entries so that each row keeps its own. `--strict` lists the rows of such a text; `check.ts` fails when a row has the decision of another.
 
 **In `rules.ts`:** when a defect is fixed, delete the line of `LOGIC_READERS` that described it. When code moves to another function or constant, change the rule that named the old one. Then look at the `kind` of each new row in the inventory: it must be the one the old row had. A wrong kind does not fail `--strict`. Change the rules first, because the extractor writes nothing while a rule is missing. **Run `git add` on every new file before the extractor**: it reads only files git knows, and says nothing of the others. PR 1 to PR 5 list their changes below; with them, each one alone and the five together end `--strict` without problems. When many texts move to another file as they are, as in PR 7, a script renames the keys: the hash stays and only the file changes. The rules that name the old file have to name the new one too.
 

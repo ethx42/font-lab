@@ -52,9 +52,11 @@ bun install
 bun scripts/copy-audit/extract.ts             # rewrites inventory.json and extraction-summary.json
 bun scripts/copy-audit/extract.ts --check     # the two generated JSON files are current
 bun scripts/copy-audit/extract.ts --strict    # the same, and every row is decided
-bun scripts/copy-audit/spanish.ts --check     # spanish-in-code.* are current
-bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory
+bun scripts/copy-audit/spanish.ts --check     # its lexicon still speaks of this code; spanish-in-code.* are a dated list
+bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory; its two files are current
 bun scripts/copy-audit/findability.ts --check # tasks against trees
+bun scripts/copy-audit/check.ts               # all of them, and no decision went to another row since main
+bun scripts/copy-audit/figures.ts --against origin/main # the rows a change adds, removes, moves or rewords, with their texts
 ```
 
 | Command | What it prints when it passes |
@@ -63,6 +65,7 @@ bun scripts/copy-audit/findability.ts --check # tasks against trees
 | `spanish.ts --check` | A last line of JSON totals |
 | `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
+| `check.ts` | Last line: `N rows, compared with <commit>: 0 errors, W warnings`. A warning does not fail it: the walk is a recording, and only another walk clears a recorded text that was reworded |
 
 The next commands write files or start a lab. They were not run while writing this page.
 

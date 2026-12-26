@@ -1,0 +1,99 @@
+/**
+ * Where each row of a repeated text is. Such rows have the keys `…:hash`, `…:hash~1`, `…:hash~2` in the order of the file, so a use added
+ * above the others, or two uses swapped, renames them: every key exists, every key has a decision, and the decisions are on other rows.
+ */
+import { byText, type Extraction, type Row } from './inventory'
+
+export type Placed = Row & { code: string; before: string; after: string }
+const textOf = (key: string) => key.replace(/~\d+$/, '')
+/** What was decided, as one value: two rows with the same one can change places and nothing is lost. */
+const decided = (r: Row) => JSON.stringify([r.id, r.decision, r.en, r.es, r.gender])
+
+/** Rows by text, in the order of the file, each with the code of its line and the rows around it. */
+export const placesOf = ({ rows, lineOf }: Pick<Extraction, 'rows' | 'lineOf'>) => {
+  const groups = new Map<string, Placed[]>()
+  rows.forEach((r, i) => {
+    const near = (j: number) => (rows[j]?.file === r.file ? rows[j].text : '')
+    groups.set(textOf(r.key), [...(groups.get(textOf(r.key)) ?? []), { ...r, code: lineOf(r), before: near(i - 1), after: near(i + 1) }])
+  })
+  return groups
+}
+
+// the surest sign first; each pairs only what is alone on both sides
+const SIGNS: ((r: Placed) => string[])[] = [
+  (r) => [r.component ?? '', r.context, r.code, r.before, r.after],
+  (r) => [r.component ?? '', r.context, r.before, r.after],
+  (r) => [r.component ?? '', r.code],
+  (r) => [r.code],
+  (r) => [r.component ?? '', r.context, 'before', r.before],
+  (r) => [r.component ?? '', r.context, 'after', r.after],
+  (r) => [r.component ?? '', r.context],
+]
+const pairs = (before: Placed[], after: Placed[]) => {
+  const found = new Map<Placed, Placed>(), taken = new Set<Placed>()
+  for (const sign of SIGNS) {
+    const by = (list: Placed[]) => list.reduce((m, r) => m.set(JSON.stringify(sign(r)), [...(m.get(JSON.stringify(sign(r))) ?? []), r]), new Map<string, Placed[]>())
+    const [old, now] = [by(before.filter((r) => !found.has(r))), by(after.filter((r) => !taken.has(r)))]
+    for (const [k, a] of old) { const b = now.get(k); if (a.length === 1 && b?.length === 1) { found.set(a[0], b[0]); taken.add(b[0]) } }
+  }
+  return found
+}
+
+export type Move = { text: string; from: Placed; to: Placed }
+/** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
+export const movedDecisions = (before: Extraction, after: Extraction) => {
+  const old = placesOf(before), now = placesOf(after), moved: Move[] = [], unsure: { text: string; rows: Placed[] }[] = []
+  const odd = new Set([...before.orphans, ...before.undecided.map((r) => r.key)].map(textOf))
+  for (const [text, a] of [...old].sort(([x], [y]) => byText(x, y))) {
+    const b = now.get(text) ?? []
+    if (Math.max(a.length, b.length) < 2 || new Set([...a, ...b].map(decided)).size < 2) continue
+    // the rules that say what is a text are this folder's. If one of them changed, the other tree has a row more or less than its decisions, and
+    // its keys do not say which row had which: that is for a person to look at
+    if (odd.has(text)) { unsure.push({ text, rows: b }); continue }
+    const pair = pairs(a, b), back = new Map([...pair].map(([x, y]) => [y, x]))
+    for (const [from, to] of [...pair].sort(([, x], [, y]) => x.line - y.line || x.col - y.col)) {
+      if (decided(from) === decided(to)) continue
+      // rewording a row is not a move: what it had is gone, or stays only where it already was
+      const went = b.some((r) => decided(r) === decided(from) && (!back.has(r) || decided(back.get(r)!) !== decided(r)))
+      const came = a.some((r) => decided(r) === decided(to) && (!pair.has(r) || decided(pair.get(r)!) !== decided(r)))
+      if (went || came) moved.push({ text, from, to })
+    }
+    // what pairs with nothing on one side only was added or is gone; on both, and not decided alike in the same order, nobody can say
+    const lost = a.filter((r) => !pair.has(r)).map(decided), fresh = b.filter((r) => !back.has(r)).map(decided)
+    if (lost.length && fresh.length && lost.join('\n') !== fresh.join('\n')) unsure.push({ text, rows: b })
+  }
+  return { moved, unsure }
+}
+
+/** Each row of `after` with the row it was in `before`: by its place when the text is repeated, by its key when it is not, or when places do not tell. */
+export const sameRows = (before: Extraction, after: Extraction) => {
+  const old = placesOf(before), was = new Map<string, Row>(), used = new Set<string>()
+  const link = (a: Row, b: Row) => { was.set(b.key, a); used.add(a.key) }
+  for (const [text, b] of placesOf(after)) for (const [x, y] of pairs(old.get(text) ?? [], b)) link(x, y)
+  const left = new Map(before.rows.filter((r) => !used.has(r.key)).map((r) => [r.key, r]))
+  for (const r of after.rows) { const a = left.get(r.key); if (a && !was.has(r.key)) link(a, r) }
+  return { was, gone: before.rows.filter((r) => !used.has(r.key)) }
+}
+
+const place = (r: Row) => `${r.file}:${r.line}${r.component ? ` in ${r.component}` : ''}`
+export const tellMove = ({ from, to }: Move) => [
+  `the decision of ${place(to)} is another row's (${to.key})`,
+  `    text      ${JSON.stringify(to.text.slice(0, 100))}`,
+  `    it had    ${from.id ?? '(no id)'}  ${JSON.stringify(from.en ?? '')}`,
+  `    it has    ${to.id ?? '(no id)'}  ${JSON.stringify(to.en ?? '')}`,
+  '    a use of the same text was added, removed or moved: the keys ~1, ~2… follow the order of the file. Move the entries back to their rows',
+].join('\n')
+
+/** The rows of a repeated text, for whoever has to give a decision to one of them. */
+export const tellRepeated = (e: Extraction, keys: string[]) => {
+  const groups = placesOf(e), wanted = [...new Set(keys.map(textOf))]
+  return wanted.flatMap((text) => {
+    const rows = groups.get(text) ?? [], extra = e.orphans.filter((k) => textOf(k) === text)
+    if (rows.length + extra.length < 2) return []
+    return [[
+      `${text} is used ${rows.length} times. The keys follow the order of the file, so the row without a decision may not be the new one: check each`,
+      ...rows.map((r) => `    ${r.key.slice(text.length).padEnd(3) || '   '} line ${String(r.line).padEnd(5)} ${r.component ?? ''}  ${r.code.slice(0, 110)}\n        decided: ${r.id ? `${r.id}  ${JSON.stringify(r.en ?? '')}` : 'nothing'}`),
+      ...extra.map((k) => `    ${k.slice(text.length)} has a decision (${e.decisions[k].id ?? 'no id'}) and no row`),
+    ].join('\n')]
+  })
+}
