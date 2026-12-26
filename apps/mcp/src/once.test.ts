@@ -182,8 +182,7 @@ const behindADoor = async (tool: string) => {
 test('a lab that is not there any more is said to be off', async () => {
   const { own, door } = await behindADoor('build_release')
   const asked = own.call('build_release')
-  await door.cut()
-  await door.stop()
+  await door.gone()
   expect((await asked).text).toMatch(/Its files may be half made: call it again to have them whole\. The lab is not running now: ask the designer to start it first\.$/)
 }, 60_000)
 
@@ -255,8 +254,7 @@ test('a lab that started again between two calls is sent the second like any oth
 test('a change to a lab that is not there any more is not said to be known to it', async () => {
   const { own, door } = await behindADoor('set_brief')
   const asked = own.call('set_brief', brief('off'))
-  await door.cut()
-  await door.stop()
+  await door.gone()
   const { text } = await asked
   expect(text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. The lab is not running now/)
   expect(text).not.toContain('the lab knows this call')
@@ -265,8 +263,7 @@ test('a change to a lab that is not there any more is not said to be known to it
 test('a lab from before the keys that is not there any more is said to be off too: its change is not said to be still at work', async () => {
   gate.old = true
   const { own, door } = await behindADoor('set_brief'), asked = own.call('set_brief', brief('older and off'))
-  await door.cut()
-  await door.stop()
+  await door.gone()
   expect((await asked).text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. The lab is not running now: ask the designer to start it first\.$/)
 }, 60_000)
 

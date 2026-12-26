@@ -38,8 +38,9 @@ export const startLab = async (opts: { root?: string } = {}) => {
 export type Answer = { text: string; isError: boolean; images: number }
 export type Message = { id?: number; method?: string; params?: any; result?: any; error?: { message: string } }
 
-export const startMcp = async (url: string, env: Record<string, string> = {}) => {
-  const proc = Bun.spawn([process.execPath, `--cwd=${REPO}`, '--no-env-file', join(REPO, 'apps/mcp/src/index.ts')], {
+/** `entry`: what is run, if not the server by itself. */
+export const startMcp = async (url: string, env: Record<string, string> = {}, entry = 'index.ts') => {
+  const proc = Bun.spawn([process.execPath, `--cwd=${REPO}`, '--no-env-file', join(import.meta.dir, entry)], {
     env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', FONTLAB_URL: url, FONTLAB_AUTHOR: 'agent:test', ...env }, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit',
   })
   const waiting = new Map<number, { resolve: (m: Message) => void; reject: (e: Error) => void; method: string }>(), notices: Message[] = []
@@ -92,37 +93,28 @@ export const startMcp = async (url: string, env: Record<string, string> = {}) =>
 }
 
 /**
- * A gate in a process of its own, that cuts the answers of `only`, and that can be taken away as a lab goes: its process is killed.
+ * A gate in a process of its own, that goes as a lab goes: the first answer of `only` is cut by the end of its process, so nobody is there from then on.
  * One in this process would not do: on Windows the MCP server, started after it, would hold its port open and mute.
  */
 export const startDoor = async (to: string, only: string) => {
   const proc = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'door.fixture.ts'), to, only], { stdin: 'ignore', stdout: 'pipe', stderr: 'inherit' })
-  const lines = proc.stdout.pipeThrough(new TextDecoderStream()).getReader()
-  let out = ''
-  const line = async () => {
-    while (!out.includes('\n')) {
-      const { value, done } = await lines.read()
-      if (done) throw new Error('the door ended before it said anything')
-      out += value
-    }
-    const end = out.indexOf('\n'), text = out.slice(0, end)
-    out = out.slice(end + 1)
-    return text
-  }
-  const url = await line(), stop = async () => {
-    const t = performance.now()
-    proc.kill(9)
+  let url = ''
+  for await (const chunk of proc.stdout.pipeThrough(new TextDecoderStream())) if ((url += chunk).includes('\n')) break
+  url = url.trim()
+  if (!url) throw new Error('the door ended before it said its address')
+  /** It went by itself, in the middle of the answer. */
+  const gone = async (asked?: number) => {
     await proc.exited
-    await said('door', Number(new URL(url).port), t)
+    await said('door', Number(new URL(url).port), asked ?? performance.now())
   }
-  return { url, /** the first answer was cut */ cut: line, stop }
+  return { url, gone: () => gone(), stop: () => (proc.kill(9), gone(performance.now())) }
 }
 
 /** What stands between the MCP server and the lab, and what it does with an answer of the lab (never of its health): `cut` closes without it, `half` in the middle of it, `page` puts its own error page in its place, `error` the lab's own words for a failure of its own. */
 export type Fault = 'none' | 'cut' | 'half' | 'page' | 'error'
 /** `to` can change: a lab that started again has another port. While it is empty, nobody is there. */
 export const startGate = (to: string) => {
-  const gate = { to, /** told of each answer cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
+  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
     hostname: '127.0.0.1', port: 0,
     socket: {
@@ -141,7 +133,7 @@ export const startGate = (to: string) => {
         const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 && gate.only.test(path) ? gate.fault : 'none'
         if (isCall) await Bun.sleep(gate.delay)
         if (fault !== 'none') gate.times--
-        if (fault === 'cut') return void (s.end(), gate.onCut())
+        if (fault === 'cut') return void (gate.onCut(), s.end())
         const out = fault === 'page' ? Buffer.from('<h1>Bad gateway</h1>') : fault === 'error' ? Buffer.from('{"error":"Internal server error (see the server log)"}') : bytes
         const extra = [...r.headers].filter(([k]) => (gate.old ? /^content-type/i : /^(x-|idempotent-|content-type)/i).test(k)).map(([k, v]) => `${k}: ${fault === 'page' && k === 'content-type' ? 'text/html' : v}\r\n`).join('')
         s.write(Buffer.concat([Buffer.from(`HTTP/1.1 ${fault === 'page' ? 502 : fault === 'error' ? 500 : r.status} -\r\n${extra}content-length: ${out.length}\r\nconnection: keep-alive\r\n\r\n`), fault === 'half' ? out.subarray(0, out.length >> 1) : out]))

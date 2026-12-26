@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { probe, startDoor, startMcp } from './mcp.fixture'
@@ -49,11 +49,23 @@ test('measured: the port of a listener that stopped, with and without a process 
   }
 }, 60_000)
 
-test('a lab whose process is killed in the middle of a release is said to be off, then and on the next call', async () => {
+/** The lab as it is started for real, on a folder of its own. `ended`: when the last process that holds its error output is over, the lab and all it started. */
+const startLabProcess = async () => {
   const root = await mkdtemp(join(tmpdir(), 'fontlab-gone-'))
   undo.push(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(() => {}))
-  const proc = Bun.spawn([process.execPath, '--no-env-file', join(REPO, 'apps/server/src/index.ts')], { cwd: REPO, env: { ...process.env, PORT: '0', HOST: '127.0.0.1', FONTLAB_READONLY: '', FONTLAB_PROJECTS_DIR: root }, stdin: 'ignore', stdout: 'pipe', stderr: 'inherit' })
-  undo.push(() => (proc.kill(9), proc.exited))
+  const proc = Bun.spawn([process.execPath, '--no-env-file', join(REPO, 'apps/server/src/index.ts')], { cwd: REPO, env: { ...process.env, PORT: '0', HOST: '127.0.0.1', FONTLAB_READONLY: '', FONTLAB_PROJECTS_DIR: root }, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
+  const kill = async () => {
+    proc.kill(9)
+    await proc.exited
+  }
+  const ended = (async () => {
+    for await (const chunk of proc.stderr) process.stderr.write(chunk)
+    return performance.now()
+  })()
+  undo.push(async () => {
+    await kill()
+    await Promise.race([ended, Bun.sleep(10_000)])
+  })
   // read to its end: a lab that cannot write its lines would end by itself
   const port = await new Promise<number>((resolve, reject) => void (async () => {
     let out = ''
@@ -62,21 +74,56 @@ test('a lab whose process is killed in the middle of a release is said to be off
       if (at) resolve(Number(at[1]))
     }
     reject(new Error(`the lab ended before it said its address: ${out}`))
-  })()), mcp = await startMcp(`http://127.0.0.1:${port}`)
+  })())
+  return { root, port, kill, ended }
+}
+
+test('a lab whose process is killed in the middle of a release is said to be off, then and on the next call', async () => {
+  const { port, kill } = await startLabProcess(), mcp = await startMcp(`http://127.0.0.1:${port}`)
   undo.push(mcp.stop)
   expect((await mcp.call('get_project')).isError).toBe(false)
   const asked = mcp.call('build_release')
-  // its worker is alive by now, and on Windows may hold the port after it
+  // it draws the family now, in a process of its own that ends with it; the Python worker comes later, and is the next test's
   await Bun.sleep(1_500)
   const t = performance.now()
-  proc.kill(9)
-  await proc.exited
+  await kill()
   for (const wait of [0, 1_000, 4_000]) {
     await Bun.sleep(wait)
-    measured(`lab killed, ${Math.round(performance.now() - t)} ms later: ${await met(port, 3_000)}`)
+    measured(`lab killed while it draws, ${Math.round(performance.now() - t)} ms later: ${await met(port, 3_000)}`)
   }
   const { text } = await asked
   measured(`the MCP server said so after ${Math.round(performance.now() - t)} ms: …${text.slice(-120)} Its port: ${await met(port, 3_000)}; ${await free(port)}`)
   expect(text).toMatch(/Its files may be half made: call it again to have them whole\. The lab is not running now: ask the designer to start it first\.$/)
   expect((await mcp.call('set_brief', { brief: { purpose: 'x' }, rationale: 'test' })).text).toMatch(/does not answer at .*Ask the designer to start it/)
 }, 180_000)
+
+/**
+ * The Python worker is not a child of the lab but of `uv`, and reads its input only between jobs: it goes on when the lab is killed. Whether it holds the
+ * port meanwhile is up to the system, so that is measured and not asked for. What an agent is told has to be right in both cases.
+ */
+test('a lab killed while its Python worker works: a change is sent once, and nobody says that it was made', async () => {
+  const { root, port, kill, ended } = await startLabProcess(), asked = join(root, 'asked.txt'), build = join(root, 'demo', 'build')
+  const mcp = await startMcp(`http://127.0.0.1:${port}`, { ASKED: asked }, 'asked.fixture.ts')
+  undo.push(mcp.stop)
+  expect((await mcp.call('get_project')).isError).toBe(false)
+  const files = async () => (await readdir(build, { recursive: true }).catch(() => [])).filter((f) => /\.(ttf|woff2)$/.test(f)).length
+  let built = false
+  const release = mcp.call('build_release').finally(() => (built = true))
+  // the sign that it works: only Python writes fonts, one after another, and this is the first
+  while (!built && !(await files())) await Bun.sleep(5)
+  const before = await files()
+  await kill()
+  const t = performance.now(), since = (at: number) => Math.round(at - t)
+  // at once: the MCP server waits 500 ms before it asks again, and must not find this listener
+  const start = await free(port), change = mcp.call('set_brief', { brief: { purpose: 'x' }, rationale: 'test' }).then((r) => ({ ...r, at: performance.now() })), then = await met(port, 3_000), over = await Promise.race([ended, Bun.sleep(120_000).then(() => Infinity)])
+  const after = await met(port, 3_000), made = await files(), [released, changed] = await Promise.all([release, change])
+  measured(`lab killed while the worker works: the port then: ${then}, ${start}; after the worker ended: ${after}, ${await free(port)}; the worker lived ${over === Infinity ? 'more than 120000' : since(over)} ms more and wrote ${made - before} fonts more, after ${before}`)
+  measured(`meanwhile the MCP server said of the change, after ${since(changed.at)} ms: ${changed.text}`)
+  measured(`and of the release: ${released.text}`)
+  const lines = (await Bun.file(asked).text()).split('\n'), late = lines.slice(lines.indexOf('sent POST /api/tools/set_brief'))
+  measured(`what it asked: ${late.filter(Boolean).join(', ')}`)
+  expect(before).toBeGreaterThan(0)
+  for (const tool of ['build_release', 'set_brief']) expect(lines.filter((l) => l === `sent POST /api/tools/${tool}`)).toHaveLength(1)
+  expect(changed).toMatchObject({ isError: true, text: expect.stringMatching(/does not answer at .*Ask the designer to start it|The change may have been made all the same|It may have been done all the same/) })
+  expect(released).toMatchObject({ isError: true, text: expect.stringMatching(/^\[project demo\] The answer to build_release did not arrive/) })
+}, 300_000)
