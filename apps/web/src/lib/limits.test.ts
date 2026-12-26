@@ -1,8 +1,8 @@
 /// <reference types="bun" />
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { DRAWING_LIMITS as L, PARAM_LIMITS, PARAM_SPECS, letterProblem, newProject, projectProblem, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
-import { begin, flat, seed } from './state.fixture'
+import { begin, flat, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 import { addPaths, change, pastePaths, setGrade, setMargin, useDraw } from './drawing'
 import { move, rectangle } from './draw'
@@ -110,3 +110,5 @@ test('a family name the server would not take', () => {
 test('every slider ends inside what can be stored', () => {
   for (const s of PARAM_SPECS.filter((x) => !x.options)) { const { lo, hi } = extent(s), r = PARAM_LIMITS.get(s.key)!; expect([s.key, lo >= r[0], hi <= r[1]]).toEqual([s.key, true, true]) }
 })
+
+afterEach(noRefusal)

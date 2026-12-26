@@ -10,7 +10,7 @@ import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { begin, seed } from './state.fixture'
+import { begin, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -1379,3 +1379,5 @@ test('a list that cannot be read is given up without a word, and nothing goes on
   // the person sees what they saw: the typeface still missing, and nothing new
   expect([lettering.lacking(cartel)?.id, useStore.getState().toasts, useStore.getState().server]).toEqual(['marea', toasts, server])
 }))
+
+afterEach(noRefusal)

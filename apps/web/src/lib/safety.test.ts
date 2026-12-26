@@ -6,7 +6,7 @@ import { disk, windowId } from './copies'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
-import { begin, flat, seed } from './state.fixture'
+import { begin, flat, noRefusal, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => flat(S.getState())
@@ -1403,3 +1403,5 @@ test('reconnecting goes on when the piece this browser cannot keep is of a typef
   await reconnect()
   expect([st().server, toasted('No se cambió')]).toEqual(['online', []])
 }, refused))
+
+afterEach(noRefusal)

@@ -7,7 +7,7 @@ import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
-import { begin, flat, seed } from './state.fixture'
+import { begin, flat, noRefusal, seed } from './state.fixture'
 import { marked } from './mark'
 import { useStore, withGlyphEdit } from './store'
 
@@ -1728,3 +1728,5 @@ test('after a save that ends refused, nothing is sent again by itself', async ()
   await Bun.sleep(2100)
   expect([saves().length, lsb(st().project), st().dirty]).toEqual([1, 44, true])
 })
+
+afterEach(noRefusal)

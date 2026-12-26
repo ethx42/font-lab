@@ -1,9 +1,9 @@
 /// <reference types="bun" />
-import { expect, test } from 'bun:test'
+import { afterEach, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { recover, recoverSnapshot } from './persistence'
 import { disk } from './copies'
-import { begin, seed } from './state.fixture'
+import { begin, noRefusal, seed } from './state.fixture'
 import { newSnapshot, snapshotName, useStore, type Snapshot } from './store'
 
 const project = newProject('a', 'Alfa'), DAYS = 86_400_000
@@ -60,3 +60,5 @@ test('the three places that keep a snapshot with a time say what kind it is', as
     Object.assign(disk, real)
   }
 })
+
+afterEach(noRefusal)

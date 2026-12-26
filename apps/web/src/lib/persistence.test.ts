@@ -5,7 +5,7 @@ import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
-import { seed } from './state.fixture'
+import { noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 
 const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
@@ -153,3 +153,5 @@ test('no effect hands React what a scroll returns: in recent browsers it is a pr
   for (const f of new Bun.Glob('**/*.tsx').scanSync(join(import.meta.dir, '..'))) if (/use(Layout)?Effect\(\(\) => (?!\{|void )[^\n]*\.scroll\w*\(/.test(await Bun.file(join(import.meta.dir, '..', f)).text())) wrong.push(f)
   expect(wrong).toEqual([])
 })
+
+afterEach(noRefusal)

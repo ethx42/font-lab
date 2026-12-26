@@ -1,11 +1,12 @@
 /// <reference types="bun" />
-import { afterAll, expect, test } from 'bun:test'
+import { afterAll, afterEach, expect, test } from 'bun:test'
 import { marked } from './mark'
 import { begin, flat, noRefusal, seed, unsayable } from './state.fixture'
 import { useStore } from './store'
 
 const before = useStore.getState()
 afterAll(() => useStore.setState(before, true))
+afterEach(noRefusal)
 
 test('seed puts the store in the state, and flat reads it as it is', () => {
   seed(useStore, { glyph: 'o' })

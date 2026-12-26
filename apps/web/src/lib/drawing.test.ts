@@ -1,7 +1,7 @@
 /// <reference types="bun" />
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { begin, flat, seed } from './state.fixture'
+import { begin, flat, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 import { change, current, endDraft, setGrade, takeUp, useDraw } from './drawing'
 import { move } from './draw'
@@ -59,3 +59,5 @@ describe('a stroke gone on from', () => {
     expect([useDraw.getState().draft, strokes('n')]).toEqual([null, n])
   })
 })
+
+afterEach(noRefusal)

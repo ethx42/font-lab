@@ -41,11 +41,21 @@ export const unsayable = (s: Said): string | null => {
   return null
 }
 
+const refused: string[] = []
+/** For an `afterEach` of each file that seeds: a refusal that the product caught, in a fake it called, fails the test all the same. */
+export const noRefusal = () => {
+  const all = refused.splice(0)
+  if (all.length) throw new Error(`seed refused in this test:\n${all.join('\n')}`)
+}
+
 export const seed = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => Partial<S>)>) => {
   const before = store.getState()
   const asked = typeof state === 'function' ? (state as (s: S) => Partial<S>)(before) : state
   const why = SPOKEN.some((k) => k in (asked as object)) ? unsayable({ ...before, ...asked } as Said) : null
-  if (why) throw new Error(`seed: ${why}`)
+  if (why) {
+    refused.push(`seed: ${why}`)
+    throw new Error(`seed: ${why}`)
+  }
   store.setState(asked)
 }
 

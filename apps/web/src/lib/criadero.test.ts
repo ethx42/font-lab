@@ -8,7 +8,7 @@ import { fontKind } from './criadero-fuente'
 import { letteringKind } from './criadero-lettering'
 import { saveLettering, useLettering } from './lettering'
 import { saveNow } from './persistence'
-import { begin, seed } from './state.fixture'
+import { begin, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 
 const liquid = (patch: Record<string, unknown> = {}) =>
@@ -231,3 +231,5 @@ describe('Criadero session', () => {
     expect(useStore.getState().project).toBe(p)
   })
 })
+
+afterEach(noRefusal)
