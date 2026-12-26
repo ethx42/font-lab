@@ -7,6 +7,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { MIXES, drawn, install, play, replaced, shortest, type Mix, type Rule } from './any-order.fixture'
+import { disk } from './copies'
 
 const env = process.env
 
@@ -103,3 +104,11 @@ describe('any order', () => {
 })
 
 test('any order puts back all that it replaced', () => expect(replaced()).toEqual([]))
+
+test('an install that throws half way leaves nothing replaced', () => {
+  // the disk is the last thing it replaces: all the rest is in place when this makes it throw
+  const put = Object.getOwnPropertyDescriptor(disk, 'put')!
+  Object.defineProperty(disk, 'put', { writable: false })
+  try { expect(() => install()).toThrow(TypeError) } finally { Object.defineProperty(disk, 'put', put) }
+  expect(replaced()).toEqual([])
+})
