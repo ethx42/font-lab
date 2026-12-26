@@ -1063,13 +1063,6 @@
     "es": "{mod} + arrastrar",
     "note": "{mod}: ⌘ or Ctrl (today {MOD}); drag is a gesture, not a key"
   },
-  "web:components/Chrome.tsx:29e736d7": {
-    "id": "app.conflict.message",
-    "decision": "change",
-    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes: {count, plural, one {# difference} other {# differences}}.} agent {An agent saved while you were editing: {count, plural, one {# difference} other {# differences}}.} other {{author} saved while you were editing: {count, plural, one {# difference} other {# differences}}.}}",
-    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios: {count, plural, one {# diferencia} other {# diferencias}}.} agent {Un agente guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.} other {{author} guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.}}",
-    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy"
-  },
   "web:components/Chrome.tsx:2c0df7ac": {
     "id": "app.shortcuts.keys.explore",
     "decision": "keep",
@@ -1168,13 +1161,6 @@
     "es": "Criadero (Explorar y Lettering): 1–9 elige, {shift} añade un segundo padre, ↵ nueva camada con tus elegidas",
     "note": "name of a view, and its keys {shift}, {alt} and {mod} are the modifier keys as this keyboard writes them."
   },
-  "web:components/Chrome.tsx:52a3d6a7": {
-    "id": "app.conflict.message",
-    "decision": "change",
-    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes: {count, plural, one {# difference} other {# differences}}.} agent {An agent saved while you were editing: {count, plural, one {# difference} other {# differences}}.} other {{author} saved while you were editing: {count, plural, one {# difference} other {# differences}}.}}",
-    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios: {count, plural, one {# diferencia} other {# diferencias}}.} agent {Un agente guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.} other {{author} guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.}}",
-    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy"
-  },
   "web:components/Chrome.tsx:5358e511": {
     "id": "tester.keys.hint",
     "decision": "change",
@@ -1272,13 +1258,6 @@
     "en": "Not saved.",
     "es": "Sin guardar.",
     "note": "one message for both cases, in bold; the reason (from lib/persistence.ts) follows as a sentence of its own. L313 writes title, reason and copy as one sentence about one letter; that is true only when one letter failed, and here the reason can also be a failure of the lab, several letters or a typeface deleted in another window, so its first words are the title and its sentence belongs to the reason"
-  },
-  "web:components/Chrome.tsx:7a7b93d2": {
-    "id": "app.conflict.message",
-    "decision": "change",
-    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes: {count, plural, one {# difference} other {# differences}}.} agent {An agent saved while you were editing: {count, plural, one {# difference} other {# differences}}.} other {{author} saved while you were editing: {count, plural, one {# difference} other {# differences}}.}}",
-    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios: {count, plural, one {# diferencia} other {# diferencias}}.} agent {Un agente guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.} other {{author} guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.}}",
-    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy"
   },
   "web:components/Chrome.tsx:7a981c2d": {
     "id": "app.connection.live.label",
@@ -1406,26 +1385,12 @@
     "es": "Guardar",
     "note": "verb"
   },
-  "web:components/Chrome.tsx:a0f1490a": {
-    "id": "app.conflict.message",
-    "decision": "change",
-    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes: {count, plural, one {# difference} other {# differences}}.} agent {An agent saved while you were editing: {count, plural, one {# difference} other {# differences}}.} other {{author} saved while you were editing: {count, plural, one {# difference} other {# differences}}.}}",
-    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios: {count, plural, one {# diferencia} other {# diferencias}}.} agent {Un agente guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.} other {{author} guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.}}",
-    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy"
-  },
   "web:components/Chrome.tsx:a179ced8": {
     "id": "app.revertLetters.action",
     "decision": "change",
     "en": "{count, plural, one {Undo only “{glyph}”} other {Undo only those # letters}}",
     "es": "{count, plural, one {Deshacer solo «{glyph}»} other {Deshacer solo esas # letras}}",
     "note": "part of one message; {glyph}: the only letter (today {letters}); {count}: today {length}"
-  },
-  "web:components/Chrome.tsx:a4b95f6f": {
-    "id": "app.conflict.message",
-    "decision": "change",
-    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes: {count, plural, one {# difference} other {# differences}}.} agent {An agent saved while you were editing: {count, plural, one {# difference} other {# differences}}.} other {{author} saved while you were editing: {count, plural, one {# difference} other {# differences}}.}}",
-    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios: {count, plural, one {# diferencia} other {# diferencias}}.} agent {Un agente guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.} other {{author} guardó mientras editabas: {count, plural, one {# diferencia} other {# diferencias}}.}}",
-    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy"
   },
   "web:components/Chrome.tsx:ab412d30": {
     "id": "app.shortcuts.keys.agents",
@@ -8672,7 +8637,7 @@
     "es": "Lo último que hiciste en «{family}» no se pudo guardar en el laboratorio. Está entre sus instantáneas, en este navegador, que solo guarda las 20 últimas.",
     "note": "joins two decisions of the review: this structure and the limit of 20"
   },
-  "web:lib/persistence.ts:5c727d4a": {
+  "web:lib/persistence.ts:a057c645": {
     "id": "history.snapshotRecovered.undoLabel",
     "decision": "change",
     "en": "Go back to the snapshot “{snapshot}”",
@@ -8682,7 +8647,7 @@
     "persisted": true,
     "audience": "both"
   },
-  "web:lib/persistence.ts:5c727d4a~1": {
+  "web:lib/persistence.ts:a057c645~1": {
     "id": "history.snapshotRecovered",
     "decision": "change",
     "en": "Went back to the snapshot of {when, dateTime}",
@@ -8796,20 +8761,12 @@
     "es": "No se abrió otra tipografía: lo que hiciste sin conexión solo está en esta ventana. No la cierres: descarga antes una copia.",
     "note": "with the button Download a copy"
   },
-  "web:lib/persistence.ts:bc1584ef": {
+  "web:lib/store.ts:bc1584ef": {
     "id": "tester.snapshot.unsaved.name",
     "decision": "change",
     "en": "Not saved, {when, dateTime}",
     "es": "Sin guardar, {when, dateTime}",
-    "note": "name of a snapshot in a list. {when} is today’s {hour}, printed by the locale. The snapshot is kept in this browser: save its kind (unsaved) and {when}, never the text; render at display. persisted changed for that reason",
-    "persisted": true
-  },
-  "web:lib/persistence.ts:bc1584ef~1": {
-    "id": "tester.snapshot.unsaved.name",
-    "decision": "change",
-    "en": "Not saved, {when, dateTime}",
-    "es": "Sin guardar, {when, dateTime}",
-    "note": "name of a snapshot in a list. {when} is today’s {hour}, printed by the locale. The snapshot is kept in this browser: save its kind (unsaved) and {when}, never the text; render at display. persisted changed for that reason",
+    "note": "name of a snapshot in a list. {when} is the snapshot’s {hour}, printed by the locale. Kept in this browser with its kind (unsaved) and moment; rendered at display",
     "persisted": true
   },
   "web:lib/persistence.ts:c3910b5c": {
@@ -9275,12 +9232,12 @@
     "es": "{parameter} va de {min, number} a {max, number}: se queda en el límite.",
     "note": "{parameter}: name of the parameter (today {label}); {min} and {max} are today’s {range} and {range2}"
   },
-  "web:lib/store.ts:229e477a": {
+  "web:lib/store.ts:815cf4e8": {
     "id": "tester.snapshot.name",
     "decision": "change",
     "en": "Snapshot, {when, time}",
     "es": "Instantánea, {when, time}",
-    "note": "name of a snapshot in a list. {when} is today’s {toLocaleTimeString}. After a comma: «de las» fails at one o’clock. Kept in this browser: save its kind (auto) and the moment, never the text. persisted changed for that reason",
+    "note": "name of a snapshot in a list. {when} is the snapshot’s {hour}. After a comma: «de las» fails at one o’clock. Kept in this browser with its kind (taken) and moment; rendered at display",
     "persisted": true
   },
   "web:lib/store.ts:2b3a4f83": {
@@ -12043,7 +12000,7 @@
     "note": "Sample text of the Interface sheet, a made-up website in Spanish. It is not translated with the interface: ready texts follow the languages of the typeface (P110). The sample carries lang=\"es\".",
     "kind": "sample-text"
   },
-  "web:modes/Tester.tsx:cd596691": {
+  "web:modes/Tester.tsx:83af313b": {
     "id": "tester.compare.snapshot.caption",
     "decision": "change",
     "en": "A · {snapshot}",
@@ -13322,13 +13279,6 @@
     "es": "{hasAuthor, select, yes {{author} propone un cambio en el lettering: {title}} other {Un agente propone un cambio en el lettering: {title}}}",
     "note": "Part of one message. L579. Placeholders: {hasAuthor} = whether the event names one; {author} = the name for the author id, from the catalog (L760); {title} = title of the proposal, written by the agent."
   },
-  "web:lib/lettering.ts:b11b6e31": {
-    "id": "lettering.remoteChange.toast",
-    "decision": "change",
-    "en": "{hasAuthor, select, yes {{author} updated the piece (revision {revision}).} other {An agent updated the piece (revision {revision}).}}",
-    "es": "{hasAuthor, select, yes {{author} actualizó la pieza (revisión {revision}).} other {Un agente actualizó la pieza (revisión {revision}).}}",
-    "note": "part of one message. app.remoteChange.toast, said of a piece (L1, B008 and part of B025). {hasAuthor}: yes or no, chosen in code. {author}: name of who saved; the id designer needs a name from the catalog. {revision} is today’s {rev}. With the button Undo. New wording, not seen by the reviewers."
-  },
   "web:modes/Lettering.tsx:475b385f": {
     "id": "lettering.proposal.accept.hint",
     "decision": "keep",
@@ -13477,5 +13427,134 @@
     "en": "Download a copy",
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the piece as a file"
+  },
+  "web:lib/proposals.ts:f34ca43a": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:2e802b28": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:a0f1490a": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:3a52ce78": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:7a7b93d2": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:29e736d7": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:52a3d6a7": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:cc1ac062": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/proposals.ts:a0f1490a~1": {
+    "id": "app.conflict.message",
+    "decision": "change",
+    "en": "{reason, select, newer {The lab has a newer revision ({revision}) without your latest changes{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} agent {An agent saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} another {The lab now has another version of this typeface (revision {revision}), which doesn’t come from the one you had here{count, plural, =0 {.} one {: # difference.} other {: # differences.}}} other {{author} saved while you were editing{count, plural, =0 {.} one {: # difference.} other {: # differences.}}}}",
+    "es": "{reason, select, newer {El laboratorio tiene una revisión más nueva ({revision}), sin tus últimos cambios{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} agent {Un agente guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} another {El laboratorio tiene ahora otra versión de esta tipografía (revisión {revision}), que no viene de la que tenías aquí{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}} other {{author} guardó mientras editabas{count, plural, =0 {.} one {: # diferencia.} other {: # diferencias.}}}}",
+    "note": "part of one message; {reason}: newer (nobody knows who saved), agent (without a name) or other; {author}: who saved; {revision}: today {rev}; {count}: today {n}, differences with your copy. another: the revision of the lab is not higher than the one here, so it is not newer but another. The count is left out when it is 0: it does not count everything that makes two typefaces differ."
+  },
+  "web:lib/lettering.ts:43cc3ae8": {
+    "id": "lettering.remoteChange.toast",
+    "decision": "change",
+    "en": "{hasAuthor, select, yes {{author} updated the piece (revision {revision}).} other {An agent updated the piece (revision {revision}).}}",
+    "es": "{hasAuthor, select, yes {{author} actualizó la pieza (revisión {revision}).} other {Un agente actualizó la pieza (revisión {revision}).}}",
+    "note": "part of one message. app.remoteChange.toast, said of a piece (L1, B008 and part of B025). {hasAuthor}: yes or no, chosen in code. {author}: name of who saved; the id designer needs a name from the catalog. {revision} is today’s {now}. With the button Undo. New wording, not seen by the reviewers."
+  },
+  "web:lib/store.ts:4196aac2": {
+    "id": "tester.snapshot.beforeReplaced.name",
+    "decision": "change",
+    "en": "What you had here, {when, dateTime}",
+    "es": "Lo que tenías aquí, {when, dateTime}",
+    "note": "{when} is the snapshot’s {hour}. The name of the automatic snapshot that is kept before another document takes the place of the one here. New wording, approved by the owner."
+  },
+  "web:lib/persistence.ts:c35d89be": {
+    "id": "projects.replaced.toast",
+    "decision": "keep",
+    "en": "The lab now has another version of “{family}”. The one you had here is among this browser’s snapshots, which keep only the last 20.",
+    "es": "El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.",
+    "note": "Nothing was unsaved and the lab has a document that does not come from the one here. New wording, approved by the owner."
+  },
+  "web:lib/persistence.ts:c4b5e582": {
+    "id": "tester.snapshot.notKept.toast",
+    "decision": "change",
+    "en": "This snapshot lasts only until you close or reload this window: the browser couldn’t keep it. Download a copy if you need it.",
+    "es": "Esta instantánea dura hasta que cierres o recargues la ventana: el navegador no pudo guardarla. Descarga una copia si la necesitas.",
+    "note": "with the button Download a copy"
+  },
+  "web:lib/persistence.ts:4cbbf348~1": {
+    "id": "app.unsaved.download.action",
+    "decision": "change",
+    "en": "Download a copy",
+    "es": "Descargar una copia",
+    "note": "verb on a button; downloads the typeface as a file"
+  },
+  "web:lib/api.ts:a70cb72a": {
+    "id": "app.request.replaced.error",
+    "decision": "keep",
+    "en": "The lab now has another version.",
+    "es": "El laboratorio tiene ahora otra versión.",
+    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, awaiting the owner’s approval."
+  },
+  "web:lib/store.ts:d11aeb2b": {
+    "id": "proposals.acceptKind.typefaceThis",
+    "decision": "remove",
+    "note": "word of a kind with its demonstrative: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
+  },
+  "web:lib/store.ts:9d7e2bc6": {
+    "id": "proposals.acceptKind.pieceThis",
+    "decision": "remove",
+    "note": "word of a kind with its demonstrative: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
+  },
+  "web:lib/store.ts:9043aaf9": {
+    "id": "proposals.acceptUnreadable.toast",
+    "decision": "keep",
+    "en": "Could not accept: the lab has another version of {kind, select, piece {this piece} other {this typeface}} and it could not be brought here. Try again.",
+    "es": "No se pudo aceptar: el laboratorio tiene otra versión de {kind, select, piece {esta pieza} other {esta tipografía}} y no se pudo traer aquí. Vuelve a intentarlo.",
+    "note": "An accept refused because the lab has another document, which did not get here. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+  },
+  "web:lib/store.ts:1d284de9": {
+    "id": "proposals.acceptChangedAgain.toast",
+    "decision": "keep",
+    "en": "Could not accept: the lab had another version of {kind, select, piece {this piece} other {this typeface}}. It is on screen now: look at it and accept again.",
+    "es": "No se pudo aceptar: el laboratorio tenía otra versión de {kind, select, piece {esta pieza} other {esta tipografía}}. Ya está en pantalla: mírala y vuelve a aceptar.",
+    "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
   }
 }

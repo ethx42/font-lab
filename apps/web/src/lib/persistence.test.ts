@@ -9,7 +9,7 @@ import { useStore } from './store'
 
 const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
 const hadLocation = 'location' in globalThis, realDisk = { ...disk }
-beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {} }))
+beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {}, write: async () => {}, read: async (keys: string[]) => keys.map(() => undefined) }))
 afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)
