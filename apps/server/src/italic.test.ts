@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fracturaProject, isItalic, type Project } from '@lab/engine'
+import { fracturaProject, isItalic, newProject, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
 import { createApp } from './app'
 import { createLab } from './lab'
@@ -47,7 +47,8 @@ test('the tie outlives a new name, an older revision and another id', async () =
   expect(await mate('romana')).toBe('romana-italica')
   const { entry, pair } = (await call('DELETE', '/api/projects/romana-italica')).body
   expect([pair.half, await mate('romana')]).toEqual(['italic', undefined])
-  await lab.store.create('Intrusa', 'romana-italica')
+  // a lab from before the bin held the ids could give this one away
+  await Bun.write(join(root, 'romana-italica', 'project.json'), JSON.stringify(newProject('romana-italica', 'Intrusa')))
   expect((await call('POST', `/api/trash/${entry}/restore`, {})).body.id).toBe('romana-italica-2')
   expect([await mate('romana'), await mate('romana-italica-2'), await mate('romana-italica')]).toEqual(['romana-italica-2', 'romana', undefined])
 })
