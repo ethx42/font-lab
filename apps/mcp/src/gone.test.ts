@@ -98,8 +98,8 @@ test('a lab whose process is killed in the middle of a release is said to be off
 }, 180_000)
 
 /**
- * The Python worker is not a child of the lab but of `uv`, and reads its input only between jobs: it goes on when the lab is killed. Whether it holds the
- * port meanwhile is up to the system, so that is measured and not asked for. What an agent is told has to be right in both cases.
+ * The Python worker is not a child of the lab but of `uv`, and on Windows whoever outlives the lab holds its port. It ends when its input closes, also in
+ * the middle of a job, so the port is free at once and nothing more is written. What an agent is told has to be right in any case.
  */
 test('a lab killed while its Python worker works: a change is sent once, and nobody says that it was made', async () => {
   const { root, port, kill, ended } = await startLabProcess(), asked = join(root, 'asked.txt'), build = join(root, 'demo', 'build')
@@ -115,14 +115,20 @@ test('a lab killed while its Python worker works: a change is sent once, and nob
   await kill()
   const t = performance.now(), since = (at: number) => Math.round(at - t)
   // at once: the MCP server waits 500 ms before it asks again, and must not find this listener
-  const start = await free(port), change = mcp.call('set_brief', { brief: { purpose: 'x' }, rationale: 'test' }).then((r) => ({ ...r, at: performance.now() })), then = await met(port, 3_000), over = await Promise.race([ended, Bun.sleep(120_000).then(() => Infinity)])
+  const start = await free(port)
+  while ((await free(port)) !== 'can be listened on' && performance.now() - t < 5_000) await Bun.sleep(20)
+  const freed = since(performance.now()), change = mcp.call('set_brief', { brief: { purpose: 'x' }, rationale: 'test' }).then((r) => ({ ...r, at: performance.now() })), then = await met(port, 3_000), over = await Promise.race([ended, Bun.sleep(120_000).then(() => Infinity)])
   const after = await met(port, 3_000), made = await files(), [released, changed] = await Promise.all([release, change])
   measured(`lab killed while the worker works: the port then: ${then}, ${start}; after the worker ended: ${after}, ${await free(port)}; the worker lived ${over === Infinity ? 'more than 120000' : since(over)} ms more and wrote ${made - before} fonts more, after ${before}`)
+  measured(`the port could be listened on ${freed} ms after the kill`)
   measured(`meanwhile the MCP server said of the change, after ${since(changed.at)} ms: ${changed.text}`)
   measured(`and of the release: ${released.text}`)
   const lines = (await Bun.file(asked).text()).split('\n'), late = lines.slice(lines.indexOf('sent POST /api/tools/set_brief'))
   measured(`what it asked: ${late.filter(Boolean).join(', ')}`)
   expect(before).toBeGreaterThan(0)
+  expect(freed).toBeLessThan(5_000)
+  // of 12; one may have been on its way
+  expect(made - before).toBeLessThanOrEqual(1)
   for (const tool of ['build_release', 'set_brief']) expect(lines.filter((l) => l === `sent POST /api/tools/${tool}`)).toHaveLength(1)
   expect(changed).toMatchObject({ isError: true, text: expect.stringMatching(/does not answer at .*Ask the designer to start it|The change may have been made all the same|It may have been done all the same/) })
   expect(released).toMatchObject({ isError: true, text: expect.stringMatching(/^\[project demo\] The answer to build_release did not arrive/) })
