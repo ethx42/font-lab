@@ -120,7 +120,7 @@ export const acceptProposal = async (id: string) => {
     const res = await acceptOn(s.project.id, id)
     if (!res) return
     resolveLocal(id, 'accepted')
-    if (res?.project) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+    if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
   } catch (e) {
     s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
   } finally {

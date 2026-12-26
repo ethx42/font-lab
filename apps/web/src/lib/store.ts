@@ -3,7 +3,7 @@ import { newProject, defaultMaster, masterParams, PARAM_LIMITS, PARAM_SPECS, typ
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
-import { markOf } from './mark'
+import { type Basis, markOf } from './mark'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
@@ -128,7 +128,7 @@ export type State = {
   baseline: Project
   serverRev: number
   /** Which document of the lab this work is made on: the number alone is not enough, since another folder counts its own. Null: the lab did not say. Undefined: this came from a copy that does not say either. */
-  serverMark: string | null | undefined
+  serverMark: Basis
   past: Entry[]
   future: Entry[]
   gestureStart: Project | null

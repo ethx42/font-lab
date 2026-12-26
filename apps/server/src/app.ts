@@ -9,7 +9,7 @@ import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
 import { readBytes } from './disk'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
-import { MARK, markIn, withMark } from './mark'
+import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
@@ -160,7 +160,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const { project, author = 'designer', message = 'Edit', basedOn } = await body<{ project?: Project; author?: string; message?: string; basedOn?: unknown }>(c)
     if (!project || typeof project.rev !== 'number') throw badRequest('body must be {project, author, message} with project.rev')
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
-    const saved = await store.save(project, { author, message }, markIn(basedOn))
+    const saved = await withBasis(markIn(basedOn), (mark) => store.save(project, { author, message }, mark))
     return withMark(c, saved, saved)
   })
 
@@ -202,7 +202,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.post('/api/projects/:id/restore', async (c) => {
     const { rev, author, basedOn } = await body<{ rev?: number; author?: string; basedOn?: unknown }>(c)
     if (!Number.isInteger(rev)) throw badRequest('rev (integer) is required')
-    const restored = await store.restore(c.req.param('id'), rev!, author, markIn(basedOn))
+    const restored = await withBasis(markIn(basedOn), (mark) => store.restore(c.req.param('id'), rev!, author, mark))
     return withMark(c, restored, restored)
   })
 
@@ -259,7 +259,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   app.post('/api/proposals/:pid/accept', async (c) => {
-    const done = await store.resolve(c.req.param('pid'), 'accepted', markIn((await body(c)).basedOn))
+    const done = await withBasis(markIn((await body(c)).basedOn), (mark) => store.resolve(c.req.param('pid'), 'accepted', mark))
     return withMark(c, done, done.project)
   })
   app.post('/api/proposals/:pid/reject', async (c) => c.json(await store.resolve(c.req.param('pid'), 'rejected')))

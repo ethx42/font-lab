@@ -990,6 +990,21 @@ test('a piece saved while another typeface opened: the answer says nothing of wh
   expect([lt().comp?.text, lt().saved?.text, lt().serverRev, lt().serverMark, lt().dirty, lt().saving, lt().list]).toEqual(['de beta', 'de beta', 2, 'b'.repeat(32), false, false, []])
 })
 
+for (const [how, status] of [['goes in', 200], ['is refused', 500]] as const)
+  test(`an edit of the piece now on the table, made while a save of another ${how}: it is sent when that answer comes`, async () => {
+    await openPiece()
+    text('mía')
+    const put = late(`PUT ${PIECE}`, () => (status === 200 ? ((piece = { ...piece!, text: 'mía', rev: 6 }), answer(piece, piece)) : answer({ error: 'no' }, undefined, status))), done = saveLettering()
+    while (!put.asked()) await Bun.sleep(1)
+    const another = { ...newComposition('otra', 'de beta', {}), rev: 2 }
+    useLettering.setState({ projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
+    text('editada en beta')
+    // its own autosave comes while the other is still on its way, and does nothing
+    await saveLettering()
+    await put.arrive(); await done; await settled()
+    expect(saves().filter((x) => x.path.endsWith('/b/lettering/otra')).map((x) => x.body.composition.text)).toEqual(['editada en beta'])
+  })
+
 test('a rejected proposal reads the list again: it is not shown under another typeface', async () => {
   await openPiece()
   const list = late('GET /api/projects/a/lettering/proposals', () => answer([{ id: 'a~L', name: 'rotulo' }])), done = rejectLetteringProposal('a~L')

@@ -1,7 +1,7 @@
 import type { Project } from '@lab/engine'
 import type { Composition } from '@lab/lettering'
 import { type Snapshot, ls } from './store'
-import { markOf, marked } from './mark'
+import { type Basis, marked } from './mark'
 
 /** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `mark/<project>` which document of the lab that state is made on, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it, `pieza/<project>/<piece>/<window>` a piece a window has not saved yet. */
 /** `mark`: of the lab's document that the work is made on. */
@@ -62,7 +62,7 @@ export const snapshotsOf = async (project: string): Promise<Snapshot[]> => {
   return [...new Map([...old, ...all].map((s) => [s.id, s])).values()].sort((a, b) => b.at - a.at).slice(0, SNAPSHOTS)
 }
 
-export const keepLocal = async (project: Project, mark?: string | null) => {
+export const keepLocal = async (project: Project, mark: Basis) => {
   // the mark is apart, because what is inside a typeface gets saved with it, and goes with the document it is of: another window may be keeping a different one
   const ok = await did(disk.write({ [`local/${project.id}`]: project, [`mark/${project.id}`]: mark ? { rev: project.rev, mark } : undefined }))
   if (ok) ls.drop(`fontlab:project:${project.id}`)
@@ -77,7 +77,7 @@ export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quie
 /** The states a typeface was compared with: they go only once it is really deleted. */
 export const dropReferences = (id: string) => quiet(Promise.all([disk.drop(`ref/${id}`), disk.all(`abierta/${id}/`).then((all) => Promise.all(all.map(([k]) => disk.drop(k))))]))
 
-export const keepPending = (project: Project, mark: string | null | undefined = markOf(project)) => did(disk.put(`open/${project.id}/${windowId}`, { at: Date.now(), project, ...(mark && { mark }) } satisfies Pending))
+export const keepPending = (project: Project, mark: Basis) => did(disk.put(`open/${project.id}/${windowId}`, { at: Date.now(), project, ...(mark && { mark }) } satisfies Pending))
 /** What any window, open or gone, has not saved yet. */
 export const pendingOf = (id: string) => disk.all(`open/${id}/`).then((all) => all.map(([, v]) => (v as Pending).project), () => [])
 export const dropPending = (id: string, of = windowId) => disk.drop(`open/${id}/${of}`).catch(() => {})
@@ -92,7 +92,7 @@ export const orphans = async (id: string) => (await unsavedUnder<Pending>(`open/
 
 export type PendingPiece = { at: number; comp: Composition; mark?: string | null }
 export type LeftPiece = PendingPiece & { project: string; window: string }
-export const keepPiece = (project: string, comp: Composition, mark?: string | null) => did(disk.put(`pieza/${project}/${comp.name}/${windowId}`, { at: Date.now(), comp, ...(mark && { mark }) } satisfies PendingPiece))
+export const keepPiece = (project: string, comp: Composition, mark: Basis) => did(disk.put(`pieza/${project}/${comp.name}/${windowId}`, { at: Date.now(), comp, ...(mark && { mark }) } satisfies PendingPiece))
 export const dropPiece = (project: string, name: string, of = windowId) => disk.drop(`pieza/${project}/${name}/${of}`).catch(() => {})
 /** What this window left unsaved of a piece. */
 export const ownPiece = async (project: string, name: string) => ((await disk.get(`pieza/${project}/${name}/${windowId}`).catch(() => null)) ?? null) as PendingPiece | null

@@ -4,7 +4,7 @@ import { z } from 'zod'
 import type { Composition } from '@lab/lettering'
 import { HttpError, badRequest } from '../errors'
 import type { Lab } from '../lab'
-import { Mark, withMark } from '../mark'
+import { Mark, withBasis, withMark } from '../mark'
 import { renderComposition } from './render'
 import { checkComposition, letteringOf } from './store'
 import { runLetteringTool } from './tools'
@@ -82,7 +82,7 @@ export const mountLettering = (app: Hono, lab: Lab) => {
     const b = await parse(c, SaveBody)
     const name = c.req.param('name')!
     if ((b.composition as { name?: unknown } | null)?.name !== name) throw badRequest('composition.name does not match the URL')
-    const saved = await L.save(c.req.param('id')!, b.composition, { author: b.author, message: b.message }, b.basedOn)
+    const saved = await withBasis(b.basedOn, (mark) => L.save(c.req.param('id')!, b.composition, { author: b.author, message: b.message }, mark))
     return withMark(c, saved, saved)
   })
 
@@ -99,7 +99,7 @@ export const mountLettering = (app: Hono, lab: Lab) => {
   })
 
   app.post('/api/lettering-proposals/:pid/accept', async (c) => {
-    const { rev, basedOn } = await parse(c, AcceptBody), done = await L.resolve(c.req.param('pid')!, 'accepted', rev, basedOn)
+    const { rev, basedOn } = await parse(c, AcceptBody), done = await withBasis(basedOn, (mark) => L.resolve(c.req.param('pid')!, 'accepted', rev, mark))
     return withMark(c, done, done.composition)
   })
   app.post('/api/lettering-proposals/:pid/reject', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'rejected')))
