@@ -31,6 +31,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the commit and its parents: "Copy audit" compares with the first one
+          fetch-depth: 2
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -67,6 +70,13 @@ jobs:
 
       - name: Typecheck dashboard
         run: bunx tsc -p apps/web
+
+      # every text has a decision, and none went to another row of the same text. HEAD^1 is the base in a pull request, where HEAD is its
+      # merge, and what main was before in a push. One system: sources and decisions are the same on all, and `bun run test` tries the tools on each.
+      # Until PR 10 of docs/copy-audit/plan.md: there the texts leave the code and this fails by design, so that pull request deletes this step
+      - name: Copy audit
+        if: runner.os == 'Linux'
+        run: bun scripts/copy-audit/check.ts --decisions --against HEAD^1
 
       # one `bun test` process per file, as many at a time as cores (60 s default per test; explicit per-test timeouts win)
       - name: Test

@@ -39,6 +39,13 @@ const pairs = (before: Placed[], after: Placed[]) => {
   return found
 }
 
+/**
+ * Decisions that change rows on purpose: the repair of one that was on the wrong row looks the same as the fault. `check.ts` lets these through;
+ * a line goes in the pull request that needs it, with its reason, and is deleted in a later one.
+ */
+export type Meant = { key: string; id: string; reason: string }
+export const MEANT: Meant[] = []
+
 export type Move = { text: string; from: Placed; to: Placed }
 /** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
 export const movedDecisions = (before: Extraction, after: Extraction) => {
@@ -81,7 +88,8 @@ export const tellMove = ({ from, to }: Move) => [
   `    text      ${JSON.stringify(to.text.slice(0, 100))}`,
   `    it had    ${from.id ?? '(no id)'}  ${JSON.stringify(from.en ?? '')}`,
   `    it has    ${to.id ?? '(no id)'}  ${JSON.stringify(to.en ?? '')}`,
-  '    a use of the same text was added, removed or moved: the keys ~1, ~2… follow the order of the file. Move the entries back to their rows',
+  '    a use of the same text was added, removed or moved: the keys ~1, ~2… follow the order of the file. Move the entries back to their rows,',
+  '    or, if it is meant, say so in MEANT of scripts/copy-audit/lib/places.ts',
 ].join('\n')
 
 /** The rows of a repeated text, for whoever has to give a decision to one of them. */
