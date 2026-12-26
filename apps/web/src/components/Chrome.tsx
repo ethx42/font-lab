@@ -67,7 +67,7 @@ export const StatusBar = () => {
   const readOnly = useStore((s) => s.readOnly)
   const rev = useStore((s) => s.serverRev)
   const dragging = useStore((s) => !!s.gestureStart)
-  const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, name: s.comp?.name, preview: !!s.previewProposal })))
+  const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, uncopied: s.uncopied, copied: !!s.comp && s.copied === s.comp, name: s.comp?.name, preview: !!s.previewProposal })))
   const open = useCriadero((s) => s.open)
   const criadero = (open === 'lettering' && mode === 'lettering' && !lt.preview) || (open === 'fuente' && mode === 'variations')
   const hints: Record<string, string> = {
@@ -82,7 +82,7 @@ export const StatusBar = () => {
   }
   const lettering = mode === 'lettering' && !!lt.name
   const save =
-    lettering ? (server !== 'online' ? 'Sin servidor: no se guarda' : readOnly ? 'Solo lectura' : lt.error ? lt.error : lt.saving ? 'Guardando…' : lt.dirty ? 'Cambios sin guardar' : `${lt.name} · rev ${lt.rev}`)
+    lettering ? (server !== 'online' ? (lt.copied ? 'Guardado en este navegador' : !lt.dirty ? `${lt.name} · rev ${lt.rev}` : lt.uncopied ? 'Sin servidor: no se guarda' : 'Cambios sin guardar') : readOnly ? (lt.dirty && lt.copied ? 'Solo lectura · cambios sólo en este navegador' : 'Solo lectura') : lt.error ? lt.error : lt.saving ? 'Guardando…' : lt.dirty ? 'Cambios sin guardar' : `${lt.name} · rev ${lt.rev}`)
     : server === 'offline' ? 'Guardado en este navegador'
     : readOnly ? (dirty ? 'Solo lectura · cambios sólo en este navegador' : `Solo lectura · rev ${rev}`)
     : saveError ? `Error al guardar: ${saveError}`
