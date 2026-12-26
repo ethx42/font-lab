@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 28418,
+    "literals": 28505,
     "text": 3617,
     "rows": 3574,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 8700,
+      "test-file": 8787,
       "type-position": 947,
       "url/path": 188
     }
@@ -2002,7 +2002,7 @@
       }
     },
     "mcp": {
-      "literals": 782,
+      "literals": 869,
       "text": 51,
       "rows": 51,
       "skipped": {
@@ -2017,11 +2017,27 @@
         "no-letters": 29,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 619,
+        "test-file": 706,
         "type-position": 3,
         "url/path": 12
       },
       "files": {
+        "apps/mcp/src/door.fixture.ts": {
+          "literals": 3,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 3
+          }
+        },
+        "apps/mcp/src/gone.test.ts": {
+          "literals": 56,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 56
+          }
+        },
         "apps/mcp/src/hints.test.ts": {
           "literals": 29,
           "text": 0,
@@ -2088,19 +2104,19 @@
           }
         },
         "apps/mcp/src/mcp.fixture.ts": {
-          "literals": 67,
+          "literals": 86,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 67
+            "test-file": 86
           }
         },
         "apps/mcp/src/once.test.ts": {
-          "literals": 177,
+          "literals": 186,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 177
+            "test-file": 186
           }
         },
         "apps/mcp/src/resend.test.ts": {
@@ -4609,11 +4625,11 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 8700,
+      "count": 8787,
       "samples": [
-        "bun:test",
         "./mcp.fixture",
-        "**/*"
+        "cut",
+        "bun:test"
       ]
     }
   ],
