@@ -78,13 +78,13 @@ None.
 
 ## Inventory rows a person can meet
 
-3218 rows: 2753 seen, 465 not seen, 0 of them without a reason.
+3219 rows: 2753 seen, 466 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 151 |
 | needs-data | 95 |
-| log-only | 65 |
+| log-only | 66 |
 | not-reached | 64 |
 | needs-external-failure | 37 |
 | needs-provider-key | 25 |
@@ -99,7 +99,7 @@ None.
 | web | 1873 | 1771 | 102 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 383 | 303 | 80 | 0 |
-| server | 234 | 139 | 95 | 0 |
+| server | 235 | 139 | 96 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -150,11 +150,11 @@ None.
 | In-app agent | 24 | 8 | 16 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
+| Drawing processes | 22 | 6 | 16 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Projects and history | 22 | 17 | 5 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
-| Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
@@ -271,7 +271,7 @@ None.
 | no control characters | packages/lettering/src/schema.ts:20 |
 | text is empty | packages/lettering/src/schema.ts:21 |
 
-#### log-only (65)
+#### log-only (66)
 
 | Text | Source |
 | --- | --- |
@@ -302,8 +302,9 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:240 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
+| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:133 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:23 |
-| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:67 |
+| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:68 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |

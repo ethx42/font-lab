@@ -37,12 +37,12 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3218,
+  "rows": 3219,
   "seen": 2753,
   "unseenBy": {
    "agent-only-path": 151,
    "needs-data": 95,
-   "log-only": 65,
+   "log-only": 66,
    "not-reached": 64,
    "needs-external-failure": 37,
    "needs-provider-key": 25,
@@ -4117,6 +4117,15 @@
    "reason": "needs-provider-key"
   },
   {
+   "key": "server:disk.ts:4a57e10b",
+   "text": "[font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0}",
+   "at": "apps/server/src/disk.ts:133",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "server:draw.ts:b20aa7d7",
    "text": "\"{name}\": {why}",
    "at": "apps/server/src/draw.ts:113",
@@ -4173,7 +4182,7 @@
   {
    "key": "server:history.ts:908fd235",
    "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:67",
+   "at": "apps/server/src/history.ts:68",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
