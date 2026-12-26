@@ -34,16 +34,16 @@ test('a commit is compiled with its own files and folders: the types are found, 
   const put = (file: string, body: string) => { mkdirSync(dirname(join(repo, file)), { recursive: true }); writeFileSync(join(repo, file), body) }
   // a text given to a function that takes one of a list is a key, and only the program knows; `later` is not written yet
   const takes = (name: string, keys: string) => `export const ${name} = (k: ${keys}) => k\n`
-  const tree = sample("import { pick } from './pick'\nimport { other } from './later'\npick('uno')\nother('tres')\n", {}, { 'apps/web/src/lib/pick.ts': takes('pick', "'uno' | 'dos'") })
+  const tree = sample("import { zum } from './pick'\nimport { brr } from './later'\nzum('uno')\nbrr('tres')\n", {}, { 'apps/web/src/lib/pick.ts': takes('zum', "'uno' | 'dos'") })
   for (const f of tree.files) put(f, tree.read(f))
   at('init', '-q', '-b', 'main'); at('add', '-A'); at('commit', '-qm', 'x')
-  const read = async (of: 'disk' | 'commit') => { const e = await extractAll(of === 'disk' ? onDisk(slash(repo)) : atRevision('HEAD', slash(repo))); return { rows: e.rows.map((r) => [r.text, r.kind]), problems: e.problems } }
+  const read = async (of: 'disk' | 'commit') => { const e = await extractAll(of === 'disk' ? onDisk(slash(repo)) : atRevision('HEAD', slash(repo))); return e.explain(FILE).filter((l) => l.includes('call:')).join('\n') }
   const before = await read('disk')
   expect(await read('commit')).toEqual(before)
-  // `pick` is a key; `later` is in no commit
-  expect(before.problems.join(' ')).toContain('"tres"')
-  expect(before.problems.join(' ')).not.toContain('"uno"')
-  put('apps/web/src/lib/later.ts', takes('other', "'tres' | 'cuatro'"))
+  // `uno` is a key; `later` is in no commit
+  expect(before).toMatch(/literal-union .*"uno"/)
+  expect(before).toMatch(/UNCLASSIFIED .*"tres"/)
+  put('apps/web/src/lib/later.ts', takes('brr', "'tres' | 'cuatro'"))
   expect(await read('commit')).toEqual(before)
-  expect(await read('disk')).not.toEqual(before)
+  expect(await read('disk')).toMatch(/literal-union .*"tres"/)
 })
