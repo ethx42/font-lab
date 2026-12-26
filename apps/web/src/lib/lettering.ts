@@ -6,7 +6,7 @@ import { api, ApiError, isAbort, isReplaced, letteringPath, logApi, outcomeOf, t
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
-import { goToType, useStore } from './store'
+import { acceptRefused, goToType, useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
 
@@ -126,7 +126,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
 const why = (e: unknown) => {
   const o = outcomeOf(e)
-  return o === 'timeout' ? 'el servidor tardó demasiado' : o === 'network' ? 'no hay conexión con el servidor' : typeof o === 'number' && o >= 500 ? `el servidor falló (${o})` : `el servidor lo rechazó (${o}): ${errText(e)}`
+  return o === 'timeout' ? 'el servidor tardó demasiado' : o === 'network' ? 'no hay conexión con el servidor' : typeof o === 'number' && o >= 500 ? `el servidor falló (${o})` : `el servidor lo rechazó (${o}): ${errText(e).replace(/\.$/, '')}`
 }
 const transient = (e: unknown) => {
   const o = outcomeOf(e)
@@ -250,14 +250,16 @@ const replacePiece = (next: Composition, label: string) => {
   forgetCopy()
 }
 
+/** Set while a refused accept meets the lab's piece: it says what happened itself. */
+let hushed = false
 /** The open piece as someone else saved it. Only while the designer is not on it, checked again when the answer arrives: an edit made meanwhile stays, and its save reports the conflict. */
-const adoptSaved = async (name: string, rev: number, author = '', mark?: string) => {
+const adoptSaved = async (name: string, rev: number, author = '', mark?: string, read?: Composition) => {
   const { projectId, comp, serverRev, serverMark } = L.getState()
   // what is here already, as far as it can be told: a lab that sends no marks has only numbers
   if (mark ? mark === serverMark : !serverMark && rev <= serverRev) return
   const idle = () => !accepting && ((s) => s.projectId === projectId && s.comp === comp && s.serverRev === serverRev && s.serverMark === serverMark && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
   if (!projectId || comp?.name !== name || !idle()) return
-  const saved = await api.lettering.get(projectId, name).catch(() => null)
+  const saved = read ?? (await api.lettering.get(projectId, name).catch(() => null))
   if (!saved || !idle()) return
   const now = saved.rev ?? rev, its = markOf(saved)
   if (its && its === serverMark) return
@@ -274,7 +276,7 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string)
     const s = L.getState()
     if (s.projectId === projectId && s.comp?.name === name && s.past.at(-1) === step) s.undo()
   }
-  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
+  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */
@@ -616,6 +618,7 @@ export const acceptLetteringProposal = async (pid: string) => {
   // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
   if (L.getState().projectId !== projectId || accepting || (!open && list.some((x) => x.name === prop.name))) return
   accepting = true
+  let refused = false
   try {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
     toast('Propuesta de lettering aceptada.')
@@ -625,14 +628,37 @@ export const acceptLetteringProposal = async (pid: string) => {
     if (!open) L.setState({ comp: null })
     replacePiece(composition, `Aceptar: ${prop.title}`)
   } catch (e) {
-    // another piece took the place of the one in view: it is shown below, and accepting takes another click
-    toast(isReplaced(e) ? ACCEPT_OUTDATED : errText(e), 'error')
+    // another piece in the place of the one seen, told by its mark or by its number
+    refused = isReplaced(e) || (e instanceof ApiError && e.status === 409 && e.message === ACCEPT_OUTDATED)
+    if (!refused) toast(errText(e), 'error')
   } finally {
     accepting = false
     // from the answer: that is when the proposal's row leaves the list
     ACCEPT_HOLD.at = Date.now()
-    await catchUpLettering()
+    hushed = refused
+    try {
+      if (refused) await meetRefused(projectId!, prop.name, comp)
+      await catchUpLettering()
+    } finally {
+      hushed = false
+    }
   }
+}
+
+/** After a refused accept: the lab's piece is read and put on the table, and only then said. `on`: what was on it when the accept was sent. */
+const meetRefused = async (projectId: string, name: string, on: Composition | null) => {
+  const open = on?.name === name
+  const still = () => ((s) => s.projectId === projectId && (open ? s.comp?.name === name : s.comp === on))(L.getState())
+  const read = await api.lettering.get(projectId, name).catch(() => null)
+  if (!still()) return
+  if (!read) return acceptRefused('piece', 'unread')
+  if (open) await adoptSaved(name, read.rev ?? 0, '', markOf(read) ?? undefined, read)
+  else await openComposition(name)
+  const s = L.getState()
+  if (s.projectId !== projectId || s.comp?.name !== name) return
+  // edited meanwhile: the edit stays, and which of the two is the designer's choice
+  if (!s.saved || !sameContent(read, s.saved)) return void L.setState({ conflict: read })
+  acceptRefused('piece', 'changed')
 }
 
 export const rejectLetteringProposal = async (pid: string) => {

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
-import { useStore } from './store'
+import { acceptRefused, useStore } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
 
@@ -91,9 +91,7 @@ const resolveLocal = (id: string, status: string) => {
   useStore.setState({ proposals: s.proposals.map((p) => (p.id === id ? { ...p, status } : p)), previewProposal: s.previewProposal === id ? null : s.previewProposal })
 }
 
-const refused = (text: string) => (useStore.getState().toast({ text, tone: 'error' }), null)
-
-/** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. */
+/** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. Nothing else is announced from here, and nothing at all of a typeface that is no longer open. */
 const acceptOn = async (project: string, id: string) => {
   for (let again = false; ; again = true) {
     expect.accepting = true
@@ -103,10 +101,12 @@ const acceptOn = async (project: string, id: string) => {
     } catch (e) {
       if (!isReplaced(e)) throw e
       expect.accepting = false
+      expect.quiet = true
       const met = await look(project, { reason: '409' })
-      if (met === 'replaced' || met === 'refused' || met === 'conflict') return null
-      if (!met) return refused('No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.')
-      if (again) return refused('No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.')
+      if (met === 'replaced' || met === 'refused' || met === 'conflict' || met === 'gone' || useStore.getState().project.id !== project) return null
+      // `stale`: it was still changing after every try to read it
+      if (!met || met === 'stale') return acceptRefused('typeface', 'unread'), null
+      if (again) return acceptRefused('typeface', 'changed'), null
     }
   }
 }
@@ -124,7 +124,7 @@ export const acceptProposal = async (id: string) => {
   } catch (e) {
     s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
   } finally {
-    expect.accepting = false
+    expect.accepting = expect.quiet = false
   }
 }
 
