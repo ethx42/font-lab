@@ -110,6 +110,7 @@ const UNDER: [string, string][] = [
   ['packages/engine/src/', 'Drawing engine'],
   ['packages/lettering/src/skins/', 'Skins'],
   ['packages/lettering/src/osario/', 'Osario library'],
+  ['packages/lettering/src/menguante/', 'Sagat library'],
   ['packages/lettering/src/', 'Lettering engine'],
   ['pipeline/', 'Font compiler and QA'],
 ]

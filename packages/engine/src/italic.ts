@@ -1,5 +1,6 @@
 import { skewX } from './geometry'
 import { type Drawing, type DrawnStroke, type StrokeEnd, frameOf, signature } from './drawing'
+import { outerLibrary } from './libraries'
 import { kernGroups } from './kerning'
 import { type Params } from './params'
 import { type GlyphEdit, type Project, bare, buildMaster, defaultMaster, defsOf, masterParams } from './project'
@@ -90,7 +91,7 @@ const cursive = (p: Params): Record<string, GlyphEdit> => {
 export const isItalic = (p: Project) => p.library !== 'fractura' && p.masters.every((m) => masterParams(m).slant > 0)
 /** Why this family has no italic to derive, in the designer's words; null when it does. */
 export const italicProblem = (p: Project): string | null =>
-  (p.library ?? 'sans') !== 'sans' ? 'La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.'
+  (p.library ?? 'sans') !== 'sans' && !outerLibrary(p.library)?.leans ? 'La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.'
   : p.masters.some((m) => masterParams(m).slant > 0) ? 'Esta familia ya está inclinada: la cursiva se crea desde una redonda.'
   : null
 
@@ -111,12 +112,12 @@ export type ItalicPlan = {
 const adjusted = (e?: GlyphEdit) => !!e && !e.drawing && (!!e.retouch?.moves.length || !!e.nudges?.length || !!Object.keys(e.paramDeltas ?? {}).length || e.lsb !== undefined || e.rsb !== undefined)
 
 const derive = (p: Project, id: string): { project: Project; plan: ItalicPlan } => {
-  const why = italicProblem(p)
+  const why = italicProblem(p), leans = !!outerLibrary(p.library)?.leans
   if (why) throw new Error(why)
-  const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, width: Math.max(Math.min(0.7, q.width), q.width * 0.94), weight: Math.max(1, q.weight * 0.95) } } })
+  const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, ...(!leans && { width: Math.max(Math.min(0.7, q.width), q.width * 0.94), weight: Math.max(1, q.weight * 0.95) }) } } })
   const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, own = p.glyphEdits
   // a letter drawn by hand stays the designer's, and an empty canvas only has the letters it had
-  const forms = Object.fromEntries(Object.entries(cursive(masterParams(defaultMaster(next)))).filter(([n]) => !own[n]?.drawing && (!p.blank || p.blank.kept.includes(n))).map(([n, e]) => [n, { ...e, ...(own[n]?.note && { note: own[n].note }) }]))
+  const forms = Object.fromEntries(Object.entries(leans ? {} : cursive(masterParams(defaultMaster(next)))).filter(([n]) => !own[n]?.drawing && (!p.blank || p.blank.kept.includes(n))).map(([n, e]) => [n, { ...e, ...(own[n]?.note && { note: own[n].note }) }]))
   const defs = defsOf(p), groups = kernGroups(defs), turned = new Set(defs.filter((d) => forms[d.name] || (d.base && forms[d.base] && !own[d.name]?.drawing)).map((d) => d.name))
   const fits = (key: string) => !key.split(' ').some((n) => (n.startsWith('@') ? (groups[n.slice(1)] ?? []) : [n]).some((g) => turned.has(g)))
   const pairs = Object.keys(p.kerning.manual).filter((k) => !fits(k))
