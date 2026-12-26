@@ -1382,3 +1382,156 @@ test('a piece opened again, and an edit is saved while it is read: what was read
   await read.arrive(); await done
   expect([lt().comp?.text, lt().serverRev, lt().serverMark]).toEqual(['mía', 6, markOf(piece)])
 })
+
+// ---- the band of «Recuperar» stays until the designer chooses ----
+
+/** An event of the lab about what it has now, as a late one would arrive. */
+const lateEvent = async () => {
+  const stop = startEvents()
+  try {
+    source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from: 'x' })
+    await settled()
+  } finally { stop() }
+}
+const bandHolds = async (lab: string) => {
+  await saveNow()
+  await settled()
+  expect([JSON.stringify(there), lsb(st().project), st().dirty, !!st().conflict, saves().filter((x) => lsb(x.body.project) === 33).length]).toEqual([lab, 33, true, true, 0])
+}
+for (const [how, after] of [['another under its number', () => replacedUnder(other(5))], ['the lab further on', () => { agent('seis'); agent('siete') }]] as const)
+  for (const [when, come] of [
+    ['the events open again', () => catchUp()],
+    ['the lab drops and comes back', async () => { await goOffline('x'); await reconnect() }],
+    ['a late event about what is here', lateEvent],
+  ] as const)
+    test(`after «Recuperar», ${how}: the band stays when ${when}`, async () => {
+      await leftAndOpened(after)
+      const lab = JSON.stringify(there)
+      await recoverIt()
+      await come()
+      await settled()
+      await bandHolds(lab)
+    })
+
+test('after «Recuperar», an agent saves and the lab goes back: the band still stands', async () => {
+  await leftAndOpened(() => { agent('seis'); agent('siete') })
+  const seven = there
+  await recoverIt()
+  agent('ocho')
+  await catchUp()
+  await settled()
+  expect(st().conflict?.remote.meta.designer).toBe('ocho')
+  replacedUnder(seven)
+  await catchUp()
+  await settled()
+  await bandHolds(JSON.stringify(seven))
+  expect(st().conflict?.remote.meta.designer).toBe('siete')
+})
+
+/** «Recuperar» is clicked while a save of another edit is on its way. */
+const recoverWhileSaving = async (answerIt: (path: string, method: string) => Promise<Response | void>) => {
+  await leftAndOpened(() => { agent('seis'); agent('siete') })
+  const offered = st().toasts.find((t) => t.action?.label === 'Recuperar')!.action!
+  let go!: () => void, sent = false
+  const gate = new Promise<void>((r) => (go = r))
+  before = async (path, method) => {
+    if (method === 'PUT' && !sent) { sent = true; await gate }
+    return answerIt(path, method)
+  }
+  edit(44)
+  const done = saveNow()
+  while (!sent) await Bun.sleep(1)
+  offered.run()
+  go()
+  await done
+  await settled()
+}
+
+test('«Recuperar» during a save that is refused while the lab cannot be read: the band stays up', async () => {
+  let puts = 0
+  await recoverWhileSaving(async (path, method) => {
+    if (method === 'PUT' && !puts++) return answer({ error: CHANGED, rev: 7 }, undefined, 409)
+    if (method === 'GET' && path === '/api/projects/a') return answer({ error: 'no' }, undefined, 500)
+  })
+  const lab = JSON.stringify(there)
+  expect([!!st().conflict, st().saveError]).toEqual([true, 'Conflicto de revisión'])
+  before = () => {}
+  await catchUp()
+  await settled()
+  await bandHolds(lab)
+})
+
+test('«Recuperar» during a save that goes in: the band offers what was saved, and nothing goes over it', async () => {
+  await recoverWhileSaving(async () => {})
+  const lab = JSON.stringify(there)
+  expect([there.rev, lsb(there), lsb(st().conflict!.remote), st().conflict!.remote.rev]).toEqual([8, 44, 44, 8])
+  await catchUp()
+  await settled()
+  await bandHolds(lab)
+  await resolveConflict('mine')
+  await settled()
+  expect([lsb(there), st().conflict]).toEqual([33, null])
+})
+
+for (const unsaved of [false, true])
+  test(`what a save left in the lab, written again with another date, asks nothing${unsaved ? ', and what came after is sent' : ''}`, async () => {
+    edit(33)
+    await saveNow()
+    if (unsaved) edit(44)
+    replacedUnder({ ...there, updatedAt: 'otra' })
+    await catchUp()
+    await settled()
+    expect([st().conflict, st().dirty, lsb(there)]).toEqual([null, false, unsaved ? 44 : 33])
+  })
+
+test('«Recuperar» of work the lab already has shows no band', async () => {
+  await leftAndOpened(() => {})
+  const offered = st().toasts.find((t) => t.action?.label === 'Recuperar')!.action!
+  offered.run()
+  await saveNow()
+  await settled()
+  offered.run()
+  expect(st().conflict).toBeNull()
+  await saveNow()
+  await settled()
+  expect([lsb(there), st().conflict, st().dirty]).toEqual([33, null, false])
+})
+
+// ---- a mark is of one document, whoever wrote the copy ----
+
+test('offline, the copy an older page wrote over is not taken for the document of the mark that was there', async () => {
+  // the older page writes the copy and no mark
+  held.set('local/a', other(5))
+  const none = newProject('local', 'Lab Sans')
+  S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, booted: false })
+  Object.assign(globalThis.location, { hash: '#/p=a' })
+  await goOffline()
+  Object.assign(globalThis.location, { hash: '' })
+  expect([st().project.meta.family, st().serverMark]).toEqual(['Otra', undefined])
+  const lab = JSON.stringify(there)
+  edit(33)
+  await reconnect()
+  await settled()
+  expect([JSON.stringify(there), lsb(st().project), st().conflict?.remote.meta.family]).toEqual([lab, 33, 'Alfa'])
+})
+
+// ---- nothing is accepted over work a save did not take ----
+
+for (const [how, fail, says] of [
+  ['refuses it', () => answer({ error: 'no' }, undefined, 400), 'el laboratorio no aceptó el cambio'],
+  ['fails', () => answer({ error: 'no' }, undefined, 500), 'el laboratorio falló'],
+  ['is not there', () => { throw new TypeError('net') }, 'Sin conexión con el servidor'],
+  ['has another document, and cannot be read', () => answer({ error: CHANGED, rev: 5 }, undefined, 409), 'Conflicto de revisión'],
+] as const)
+  test(`«Aceptar» when the lab ${how}: nothing is accepted, and the edit stays on screen and in this browser`, async () => {
+    edit(33)
+    before = (path, method) => {
+      if (method === 'PUT') return fail()
+      if (says === 'Conflicto de revisión' && method === 'GET' && path === '/api/projects/a') return answer({ error: 'no' }, undefined, 500)
+    }
+    await acceptProposal('a~P')
+    await backUp()
+    expect([asked.filter((x) => x.path.startsWith('POST')).length, st().saveError, lsb(st().project), st().dirty, [...held.keys()].some((k) => k.startsWith('open/a/'))]).toEqual([0, says, 33, true, true])
+    // a lost connection is looked for again on a timer: let it find the lab before the next test
+    if (says === 'Sin conexión con el servidor') { before = () => {}; await Bun.sleep(2700) }
+  }, 30000)

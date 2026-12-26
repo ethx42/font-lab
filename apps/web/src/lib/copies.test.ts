@@ -44,6 +44,15 @@ test('a mark kept for another revision is not the mark of this copy', async () =
   await copies.disk.put('local/a', { ...B, rev: 6 })
   expect(await now()).toEqual(['Otra', null])
 })
+test('nor the mark of another document under the same number', async () => {
+  await copies.keepLocal(A, 'de-alfa')
+  await copies.disk.put('local/a', B)
+  expect(await now()).toEqual(['Otra', null])
+})
+test('the mark is still of the copy after a round through the store, with a property that says nothing', async () => {
+  await copies.keepLocal({ ...A, brief: undefined }, 'de-alfa')
+  expect(await now()).toEqual(['Alfa', 'de-alfa'])
+})
 test('a document kept without a mark does not take the one of before', async () => {
   await copies.keepLocal(A, 'de-alfa')
   await copies.keepLocal(B, null)
