@@ -5,7 +5,7 @@ import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { backToSaved, backUp, boot, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => S.getState()
@@ -1343,3 +1343,26 @@ test('reconnecting goes on when the piece this browser cannot keep is of a typef
   await reconnect()
   expect([st().server, toasted('No se cambió')]).toEqual(['online', []])
 }, refused))
+
+const urlAt = (hash: string) => void Object.assign(globalThis.location, { hash })
+const withAddress = async (run: () => Promise<void>) => {
+  const was = globalThis.history.replaceState
+  globalThis.history.replaceState = ((_: unknown, __: string, url: string) => urlAt(String(url))) as never
+  try { await run() } finally { await Bun.sleep(300); globalThis.history.replaceState = was; urlAt('') }
+}
+test('two addresses in a row: the last one asked for is the one that opens', () => withAddress(async () => {
+  lab({ c: { ...newProject('c', 'Gama'), rev: 1 } })
+  const get = api.getProject
+  api.getProject = async (id) => { if (id === 'b') await Bun.sleep(40); return get(id) }
+  urlAt('#/p=b')
+  const first = followUrl()
+  urlAt('#/p=c')
+  await Promise.all([first, followUrl()])
+  expect(st().project.id).toBe('c')
+}))
+test('an address never takes a piece with unsaved changes away', () => withAddress(() => withPiece(async () => {
+  type('sin guardar')
+  urlAt('#/p=b&m=lettering')
+  await followUrl()
+  expect([st().project.id, lt().comp?.text, lt().dirty]).toEqual(['a', 'sin guardar', true])
+}, refused)), 8000)

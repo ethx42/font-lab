@@ -102,7 +102,7 @@ const glyphs = (() => {
 
 registerLibrary('osario', {
   glyphs,
-  reads: ['xHeight', 'capHeight', 'ascender', 'descender', 'width', 'weight', 'squareness', 'spacing', 'taper', 'branch', 'web', 'hook', 'engrave', 'chaos'],
+  reads: ['xHeight', 'capHeight', 'ascender', 'descender', 'width', 'weight', 'squareness', 'edge', 'spacing', 'taper', 'branch', 'web', 'hook', 'engrave', 'chaos'],
   noBreed: 'El Criadero aún no cría Osario: usa las variaciones de esta pantalla.',
 })
 
@@ -116,7 +116,7 @@ export const newOsario = (id: string, family: string): Project => {
     axes: [],
     // spaced from the beam, not from the horns: the automatic pairs would read the horns
     kerning: { ...base.kerning, auto: false },
-    masters: [{ ...regular, location: {}, params: { ...regular.params, xHeight: 640, capHeight: 860, ascender: 900, descender: -260, width: 0.98, weight: 92, contrast: 0.12, squareness: 0.2, taper: 0.6, branch: 0.7, web: 0.75, hook: 0.7, engrave: 0.4, chaos: 0.4, spacing: 1 } }],
+    masters: [{ ...regular, location: {}, params: { ...regular.params, edge: 'classic', xHeight: 640, capHeight: 860, ascender: 900, descender: -260, width: 0.98, weight: 92, contrast: 0.12, squareness: 0.2, taper: 0.6, branch: 0.7, web: 0.75, hook: 0.7, engrave: 0.4, chaos: 0.4, spacing: 1 } }],
     instances: [{ name: 'Regular', location: {}, weightClass: 400 }],
   }
 }

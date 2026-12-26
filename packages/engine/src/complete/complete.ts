@@ -4,7 +4,7 @@ import type { GlyphDef } from '../glyphs/types'
 import { type Params, resolve } from '../params'
 import { gridFor, opening, rasterize } from '../perception/raster'
 import { type NumericParam, type Project, defaultMaster, glyphDefs, masterParams } from '../project'
-import { type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
+import { OWN_TO_CAPS, type FitOpts, type KnobFit, drawnNames, fitKnobs, libraryLetter, seenLetters } from './fit'
 import { type Letter, leanOf, straighten } from './measure'
 import { type Reading, type Ring, type Split, readRing, splitStem } from './parts'
 import { turn, warp } from './cut'
@@ -81,6 +81,9 @@ const tidy = (per: Contour[][]): Contour[][] => {
 /** Knobs and drawings for the letters the designer has not drawn, in the hand of the ones there are. Nothing drawn is touched. */
 export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
   const fit = fitKnobs(p, opts), drawn = new Set(drawnNames(p)), defs = glyphDefs(p.charset, p.library).filter((d) => !d.base && d.category !== 'space' && d.name !== '.notdef'), home = Math.max(0, p.masters.indexOf(defaultMaster(p)))
+  // a capital that shares its spacing and another difference with a second one took them from an earlier completion: what was accepted is not topped up
+  const given = defs.filter((d) => d.category === 'upper').map((d) => p.glyphEdits[d.name]?.paramDeltas).filter((d) => !!d)
+  const settled = (d: Deltas) => d.spacing !== undefined && given.some((o) => o !== d && o.spacing === d.spacing && OWN_TO_CAPS.some((k) => d[k] !== undefined && o[k] === d[k]))
   const own = (d: GlyphDef): Deltas | undefined => (d.category === 'upper' ? fit.caps : undefined), byName = new Map(defs.map((d) => [d.name, d]))
   const knobs = p.masters.map((m, i): Params => ({ ...masterParams(m), ...fit.masters[i].params }))
   const plus = (q: Params, d?: Deltas): Params => (d ? Object.entries(d).reduce((a, [k, v]) => ({ ...a, [k]: a[k as NumericParam] + v! }), q) : q)
@@ -128,7 +131,7 @@ export const completeFrom = (p: Project, opts: FitOpts = {}): Completion => {
     const e = p.glyphEdits[name]
     if (e?.nudges?.length || e?.retouch) return { ...knob('ya tiene correcciones tuyas sobre las perillas'), deltas: undefined }
     // its own numbers stay; what it says nothing about follows the drawn capitals
-    if (e?.paramDeltas) { const more = Object.entries(deltas ?? {}).filter(([k]) => !(k in e.paramDeltas!)); return { ...knob('conserva sus correcciones sobre las perillas'), deltas: more.length ? (Object.fromEntries(more) as Deltas) : undefined } }
+    if (e?.paramDeltas) { const more = Object.entries(settled(e.paramDeltas) ? {} : deltas ?? {}).filter(([k]) => !(k in e.paramDeltas!)); return { ...knob('conserva sus correcciones sobre las perillas'), deltas: more.length ? (Object.fromEntries(more) as Deltas) : undefined } }
     const twin = TURNED[name], pair = twin && drawn.has(twin) && !(slabs && twin.length === 1) ? all(twin) : null
     const build = (from: string[], why: string, per: Letter[] | string): CompletedLetter | string => {
       if (typeof per === 'string') return per

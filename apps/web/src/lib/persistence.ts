@@ -2,7 +2,7 @@ import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
 import { letterReason, refusal, wrongLetters } from './limits'
-import { backUpPiece, catchUpLettering, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
+import { backUpPiece, catchUpLettering, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -426,6 +426,7 @@ export const startPersistence = () => {
   const leaving = (e: BeforeUnloadEvent) => { if (guardPiece()) e.preventDefault(); const s = S.getState(); if (s.dirty && !s.readOnly && backed !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
   document.addEventListener('visibilitychange', hidden)
   window.addEventListener('beforeunload', leaving)
+  window.addEventListener('hashchange', followUrl)
   // the end of a gesture can go unheard: the window left behind mid-drag, a slider that went away under the pointer
   const ends = ['blur', 'pagehide', 'pointerup', 'pointercancel'] as const
   ends.forEach((e) => window.addEventListener(e, closeGesture))
@@ -442,7 +443,7 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
-  return () => (stop(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
+  return () => (stop(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), window.removeEventListener('hashchange', followUrl), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
 }
 
 // ---------- shareable URL ----------
@@ -452,8 +453,8 @@ const URL_KEYS = new Set(['p', 'm', 'g', 's', 't', 'px', 'lh', 'tr', 'r', 'lang'
 
 type UrlState = { project?: string; mode?: Mode; glyph?: string; location?: Record<string, number>; tester?: Partial<TesterState> }
 
-export const readUrl = (): UrlState => {
-  const q = new URLSearchParams(location.hash.replace(/^#\/?/, ''))
+export const readUrl = (hash = location.hash): UrlState => {
+  const q = new URLSearchParams(hash.replace(/^#\/?/, ''))
   const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
   const tester: Partial<TesterState> = {}
   if (q.has('s')) tester.section = q.get('s') as TesterState['section']
@@ -500,8 +501,7 @@ const writeUrl = () => {
   }, 250)
 }
 
-export const applyUrlToStore = () => {
-  const u = readUrl()
+export const applyUrlToStore = (u = readUrl()) => {
   const s = S.getState()
   S.setState({
     ...(u.mode ? { mode: u.mode } : {}),
@@ -512,3 +512,20 @@ export const applyUrlToStore = () => {
 }
 
 export const shareUrl = () => location.href
+
+let wanted: string | undefined, following: Promise<void> | undefined
+/** The address was edited, or a link followed, with the lab open: what it names is what is shown and edited. One at a time, and the last one asked for wins. */
+export const followUrl = () => {
+  wanted = location.hash
+  return (following ??= follow().finally(() => { following = undefined }))
+}
+const follow = async () => {
+  while (wanted !== undefined) {
+    const u = readUrl(wanted)
+    wanted = undefined
+    const there = !u.project || u.project === S.getState().project.id || (await switchProject(u.project))
+    if (wanted !== undefined) continue
+    if (there) applyUrlToStore(u)
+    writeUrl()
+  }
+}
