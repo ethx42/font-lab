@@ -3,6 +3,8 @@
  *   bun run test [path filter…] [--jobs=N] [--file-limit=SECONDS]
  * Fails on a failing test, a process that dies before its summary or does not end, counts that do not add up, or a run without tests.
  * A failed run keeps the logs of the files that failed, and ends with each failed test, its first error line and that log.
+ * A file that has not ended after `--file-limit` (10 minutes) is stopped and fails. A limit of that bound: it stops the file's own process
+ * only. What that process started is left running and keeps the log open; the run does not wait for it (seen on Linux, not tried on Windows).
  */
 import { availableParallelism, tmpdir } from 'node:os'
 import { closeSync, openSync } from 'node:fs'
