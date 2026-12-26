@@ -25,11 +25,13 @@ export const unsayable = (s: Said): string | null => {
   if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
   // with no document at all, nothing is said of one: a number or a mark left behind is of nothing
   if (!screen && !saved && !band) return null
+  // the same work, saved again with a lab that sends no marks: the work is named by the later number and no mark, and `saved` is still the document that was read
+  const renumbered = !inHand && !!screen && !band && mark === null && !!saved && rev > (saved.rev ?? 0)
   // clean is the document the work was made on; before any lab is read, this browser's copy of it, which may not say what it was made on
   if (!inHand && screen) {
     if (!same(screen, saved)) return `dirty is false, and the screen is not \`saved\`: rev ${screen.rev} on screen, rev ${saved?.rev} saved`
     // a lab document under another mark than the one the work was made on: the work is named by its mark, and the document is the later one, with no choice to make
-    if (!made && mark !== undefined && !(typeof mark === 'string' && markOf(saved))) return `dirty is false, and the work was made on another than \`saved\`: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved!.rev} and its mark ${named(markOf(saved))}`
+    if (!made && !renumbered && mark !== undefined && !(typeof mark === 'string' && markOf(saved))) return `dirty is false, and the work was made on another than \`saved\`: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved!.rev} and its mark ${named(markOf(saved))}`
   }
   if (band) {
     // the lab's later document is the band's; `saved` is the one the work was made on, or the band's own
@@ -37,7 +39,7 @@ export const unsayable = (s: Said): string | null => {
     return null
   }
   // with no mark there is the document the lab gave, under its own number, or none at all
-  if (mark === null && !made && !(rev === 0 && (saved?.rev ?? 0) === 0 && !markOf(saved))) return `serverMark is null, and serverRev is ${rev} while saved.rev is ${saved?.rev} with the mark ${named(markOf(saved))}`
+  if (mark === null && !made && !renumbered && !(rev === 0 && (saved?.rev ?? 0) === 0 && !markOf(saved))) return `serverMark is null, and serverRev is ${rev} while saved.rev is ${saved?.rev} with the mark ${named(markOf(saved))}`
   return null
 }
 
