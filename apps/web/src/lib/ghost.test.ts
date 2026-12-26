@@ -459,3 +459,31 @@ test('unsaved work of a piece, put back after another took its place with its nu
   await settled()
   expect([piece.text, lt().comp?.text, lt().conflict?.text]).toEqual(['otra', 'mía', 'otra'])
 })
+
+const inConflict = async () => {
+  edit(33)
+  await goOffline()
+  swap(other(6))
+  await reconnect()
+  await settled()
+  expect(st().conflict?.remote.meta.family).toBe('Otra')
+}
+
+test('«Usar la del servidor» keeps what there was here as a snapshot, which a reload still has', async () => {
+  await inConflict()
+  await resolveConflict('theirs')
+  await settled()
+  expect([st().project.meta.family, st().conflict, st().snapshots.map((s) => [s.kind, lsb(s.project)])]).toEqual(['Otra', null, [['was', 33]]])
+  S.setState({ snapshots: [] })
+  await openProject('a')
+  await settled()
+  expect(st().snapshots.map((s) => [s.kind, s.project.meta.family, lsb(s.project)])).toEqual([['was', 'Alfa', 33]])
+})
+
+test('«Usar la del servidor» in a browser that cannot keep the snapshot: nothing is dropped, and it is said', async () => {
+  await inConflict()
+  Object.assign(disk, { put: async () => { throw new Error('QuotaExceededError') } })
+  await resolveConflict('theirs')
+  expect([st().project.meta.family, lsb(st().project), st().dirty, st().conflict?.remote.meta.family]).toEqual(['Alfa', 33, true, 'Otra'])
+  expect(st().toasts.at(-1)).toMatchObject({ text: 'No se puede dejar «Alfa»: lo último no está guardado ni en el laboratorio ni en este navegador.', action: { label: 'Descargar copia' } })
+})
