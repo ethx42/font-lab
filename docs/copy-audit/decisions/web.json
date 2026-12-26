@@ -13477,5 +13477,19 @@
     "en": "Download a copy",
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the piece as a file"
+  },
+  "web:components/Inspector.tsx:5fff0e87": {
+    "id": "engine.knob.edge.classic.label",
+    "decision": "keep",
+    "en": "Classic",
+    "es": "Clásico",
+    "note": "Option of Stroke / Trazo (masculine in Spanish). The stored value `classic` does not change. Today the same word is printed for the option of Web style, whose text is engine.knob.webs.classic.label, feminine. New wording, awaiting the owner's approval."
+  },
+  "web:components/Inspector.tsx:4836dcef": {
+    "id": "engine.knob.edge.exact.label",
+    "decision": "keep",
+    "en": "Exact",
+    "es": "Exacto",
+    "note": "Option of Stroke / Trazo (masculine in Spanish). The stored value `exact` does not change. New wording, awaiting the owner's approval."
   }
 }

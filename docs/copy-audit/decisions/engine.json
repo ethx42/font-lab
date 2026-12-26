@@ -531,7 +531,7 @@
     "decision": "change",
     "en": "{count, plural, one {{parameters, list} changes the structure of the letters, so it must be the same in every master.} other {{parameters, list} change the structure of the letters, so they must be the same in every master.}}",
     "es": "{count, plural, one {{parameters, list} cambia la estructura de las letras: tiene que ser igual en todos los másteres.} other {{parameters, list} cambian la estructura de las letras: tienen que ser iguales en todos los másteres.}}",
-    "note": "Engine returns check compat.discrete with {count, parameters}. L699. {parameters}: labels of the parameters, today {discrete}, which prints keys; {count}: how many. Agent-facing side in English only under the current rule; people read it in their language."
+    "note": "Engine returns check compat.discrete with {count, parameters}. L699. {parameters}: labels of the parameters, today {discrete}; {count}: how many. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:57f442d4": {
     "id": "engine.check.legibility.counter.title",
@@ -553,6 +553,13 @@
     "en": "{has, select, letters {{letters, plural, one {Between masters, # letter comes out differently in the variable font} other {Between masters, # letters come out differently in the variable font}}} pairs {{pairs, plural, one {Between masters, # kerning pair comes out differently in the variable font} other {Between masters, # kerning pairs come out differently in the variable font}}} other {Between masters, {letters, plural, one {# letter} other {# letters}} and {pairs, plural, one {# kerning pair} other {# kerning pairs}} come out differently in the variable font}}",
     "es": "{has, select, letters {{letters, plural, one {Entre másteres, # letra no sale en la fuente variable como en pantalla} other {Entre másteres, # letras no salen en la fuente variable como en pantalla}}} pairs {{pairs, plural, one {Entre másteres, # par de kerning no sale en la fuente variable como en pantalla} other {Entre másteres, # pares de kerning no salen en la fuente variable como en pantalla}}} other {Entre másteres, {letters, plural, one {# letra} other {# letras}} y {pairs, plural, one {# par de kerning} other {# pares de kerning}} no salen en la fuente variable como en pantalla}}",
     "note": "Part of one message. Engine returns check compat.path with {has, letters, pairs}. The undo label saves the check id and its data, not this title (B006). L702. {letters} and {pairs}: how many of each, today inside {what}, {length} and {0}; {has}: letters, pairs or both. Agent-facing side in English only under the current rule; people read it in their language."
+  },
+  "engine:checks.ts:5bb83a4d": {
+    "id": "engine.check.drawing.fair.title",
+    "decision": "change",
+    "en": "{count, plural, one {“{glyph}” has curves with kinks, dents or spikes} other {# letters have curves with kinks, dents or spikes}}",
+    "es": "{count, plural, one {«{glyph}» tiene curvas con quiebres, abolladuras o picos} other {# letras tienen curvas con quiebres, abolladuras o picos}}",
+    "note": "Engine returns check drawing.fair with {count, glyph, glyphs}. {count}: letters, today {length}; {glyph}: the only one. Spikes / picos: «puntas» is a word of today for the terminals. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
   },
   "engine:checks.ts:5d8f0cc6": {
     "id": "engine.check.geometry.tinySegment.detail",
@@ -638,6 +645,13 @@
     "es": "{cause, select, redrawn {«{glyph}» se volvió a dibujar después de tus retoques.} parameters {La estructura de «{glyph}» cambió después de tus retoques. Los parámetros que pueden causarlo están ahora así: {parameters, list}.} other {La estructura de «{glyph}» cambió después de tus retoques.}}",
     "note": "Part of one message. Engine returns check retouch.asleep with {letters: [{glyph, cause, before, after}], parameters}. One sentence per letter. L712 without its counts, as its own objection allows: {count}, {count2}, {length} and {length2} stay in the data. L712 also says the parameters changed, but the engine lists their present values and does not know which one changed. {glyph}: today {name}; {cause}: redrawn, parameters or other, today {0}; {parameters}: label and value of each, today {knobs}. Agent-facing side in English only under the current rule; people read it in their language."
   },
+  "engine:checks.ts:7c6e158b": {
+    "id": "engine.check.drawing.fair.fix",
+    "decision": "change",
+    "en": "Look at these letters up close in the boldest style, and retouch them if it shows.",
+    "es": "Mira estas letras de cerca en el estilo más grueso y retócalas si se nota.",
+    "note": "Engine returns check drawing.fair. Style / estilo: «peso» is only the axis. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+  },
   "engine:checks.ts:7d684444": {
     "id": "engine.check.retouch.asleep.detail",
     "decision": "change",
@@ -693,13 +707,6 @@
     "en": "Added glyphs nobody can type",
     "es": "Glifos añadidos que nadie puede teclear",
     "note": "Engine returns check own.unreachable with {glyphs}. The undo label saves the check id and its data, not this title (B006). L715. Agent-facing side in English only under the current rule; people read it in their language."
-  },
-  "engine:checks.ts:8d44f018": {
-    "id": "engine.check.compat.discrete.fix",
-    "decision": "change",
-    "en": "Give them the same value in every master.",
-    "es": "Dales el mismo valor en todos los másteres.",
-    "note": "Engine returns check compat.discrete. Construction can be one of them too, so it names none. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:8fa74e34": {
     "id": "engine.check.skin.undressed.detail",
@@ -785,6 +792,13 @@
     "es": "{corners, select, missing {{axes, plural, one {Con # eje y sin un máster en cada esquina} other {Con # ejes y sin un máster en cada esquina}}, no se comprueba si los estilos intermedios salen como aquí. Pueden apartarse mucho.} other {{axes, plural, one {Con # eje} other {Con # ejes}} no se comprueba si los estilos intermedios salen como aquí. Pueden apartarse mucho.}}",
     "note": "Part of one message. Engine returns check compat.path.unknown with {state: unknown, axes, corners}. L701, with the plural. {axes}: how many, today {length}; {corners}: missing when some corner of the axes has no master, today {0}. Agent-facing side in English only under the current rule; people read it in their language."
   },
+  "engine:checks.ts:a0534bc3": {
+    "id": "engine.check.drawing.fair.classic.fix",
+    "decision": "change",
+    "en": "Set Stroke to “Exact”: the outlines are then worked out from the pen. It redraws the whole typeface, so look at it before you accept the change.",
+    "es": "Pon Trazo en «Exacto»: así los contornos salen de la pluma. Redibuja toda la tipografía, así que mírala antes de aceptar el cambio.",
+    "note": "Engine returns check drawing.fair with {state: classic}. Stroke / Trazo is the parameter and Exact / Exacto its option: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+  },
   "engine:checks.ts:a057946e": {
     "id": "engine.check.compat.discrete.parameter",
     "decision": "remove",
@@ -792,12 +806,26 @@
     "es": "",
     "note": "Not a message: key of a parameter (terminal, serif, construction). The engine returns the keys and the text prints the label of each parameter."
   },
+  "engine:checks.ts:a0f2c69a": {
+    "id": "engine.check.compat.discrete.parameter",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Not a message: key of the parameter Stroke / Trazo. The text prints its label. New wording, awaiting the owner's approval."
+  },
   "engine:checks.ts:a4e818e9": {
     "id": "engine.check.coverage.release.title",
     "decision": "change",
     "en": "Latin Core is the recommended minimum",
     "es": "Latin Core es el mínimo recomendado",
     "note": "Engine returns check coverage.release with {charset}. The undo label saves the check id and its data, not this title (B006). L695 says “Export needs Latin Core”, but the export does not refuse another set: releaseProblem only asks for the letters owed by some drawing systems, and this check is informative. Agent-facing side in English only under the current rule; people read it in their language."
+  },
+  "engine:checks.ts:a6c5c88e": {
+    "id": "engine.check.compat.discrete.fix",
+    "decision": "change",
+    "en": "Give them the same value in every master.",
+    "es": "Dales el mismo valor en todos los másteres.",
+    "note": "Engine returns check compat.discrete. Construction can be one of them too, so it names none. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:checks.ts:a7b169f6": {
     "id": "engine.check.kerning.spacing.fix",
@@ -2337,6 +2365,13 @@
     "es": "1 = sin adelgazar; menos = unión más clara",
     "note": "Hint of Join thickness. L035. Agent-facing side in English only under the current rule; people read it in their language."
   },
+  "engine:params.ts:077f1a12": {
+    "id": "engine.knob.edge.hint",
+    "decision": "change",
+    "en": "Exact: the outline comes from the pen at every point. Letters with “Bracketed” serifs hardly change. Classic: the stroke of typefaces saved before, which never change on their own.",
+    "es": "Exacto: el contorno sale de la pluma en cada punto. Las letras con serifas «Con curva» casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.",
+    "note": "Hint of Stroke. Exact, Classic and Bracketed / Con curva are options: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+  },
   "engine:params.ts:0adf23e6": {
     "id": "engine.knob.stress.label",
     "decision": "change",
@@ -2399,6 +2434,13 @@
     "en": "Serif bracket",
     "es": "Curva de la serifa",
     "note": "Parameter label, short. The key `serifBracket` does not change. Bracket: the curve between serif and stem, not a punctuation mark."
+  },
+  "engine:params.ts:1c365b21": {
+    "id": "engine.knob.unavailable.solidConstruction.reason",
+    "decision": "change",
+    "en": "Works only with the construction “Single line” (Sigilo).",
+    "es": "Solo actúa con la construcción «Una línea» (Sigilo).",
+    "note": "Engine returns code `knob.unavailable.solidConstruction`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule). New wording, awaiting the owner's approval."
   },
   "engine:params.ts:1d0c8304": {
     "id": "parameters.group.stroke.label",
@@ -2478,6 +2520,13 @@
     "note": "Hint of Web style. By counter and Classic are the options: use their labels. Agent-facing side in English only under the current rule; people read it in their language."
   },
   "engine:params.ts:290b7518": {
+    "id": "engine.knob.edge.classic.label",
+    "decision": "change",
+    "en": "Classic",
+    "es": "Clásico",
+    "note": "Label of an option (L784). The saved value `classic` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, awaiting the owner's approval."
+  },
+  "engine:params.ts:290b7518~1": {
     "id": "engine.knob.webs.classic.label",
     "decision": "change",
     "en": "Classic",
@@ -2553,6 +2602,13 @@
     "en": "Aperture",
     "es": "Apertura",
     "note": "Parameter label, short. The key `aperture` does not change."
+  },
+  "engine:params.ts:4615a740": {
+    "id": "engine.knob.edge.label",
+    "decision": "keep",
+    "en": "Stroke",
+    "es": "Trazo",
+    "note": "Parameter label, short. The key `edge` does not change. Spanish: masculine. The heading over thickness and contrast is another text and is not called this. New wording, awaiting the owner's approval."
   },
   "engine:params.ts:4773e87d": {
     "id": "engine.knob.aperture.hint",
@@ -2974,6 +3030,13 @@
     "es": "Largo de los látigos",
     "note": "Moves to Ornament / Ornamento. Parameter label, short. The key `taper` does not change. In Osario this key is Needles / Agujas (L302, B019): show `parameters.skin.bone.needles.label` and `.hint` there, the messages of the skin Bone, which draws the same thing with the same code (osario/draw.ts)."
   },
+  "engine:params.ts:b55e22fe": {
+    "id": "engine.knob.edge.exact.label",
+    "decision": "change",
+    "en": "Exact",
+    "es": "Exacto",
+    "note": "Label of an option (L784). The saved value `exact` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, awaiting the owner's approval."
+  },
   "engine:params.ts:b7acb79b": {
     "id": "engine.knob.web.label",
     "decision": "change",
@@ -3056,7 +3119,7 @@
     "decision": "keep",
     "en": "Shape",
     "es": "Forma",
-    "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording."
+    "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording. The group of Stroke / Trazo. New wording, awaiting the owner's approval."
   },
   "engine:params.ts:d0f2807c~6": {
     "id": "parameters.group.shape.label",
@@ -3073,6 +3136,13 @@
     "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording."
   },
   "engine:params.ts:d0f2807c~8": {
+    "id": "parameters.group.shape.label",
+    "decision": "keep",
+    "en": "Shape",
+    "es": "Forma",
+    "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording."
+  },
+  "engine:params.ts:d0f2807c~9": {
     "id": "parameters.group.shape.label",
     "decision": "keep",
     "en": "Shape",
