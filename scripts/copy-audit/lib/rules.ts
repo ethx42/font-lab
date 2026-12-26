@@ -190,6 +190,7 @@ const SINKS: Rule[] = [
   [/^call:(getItem|setItem|removeItem)#0|^call:(get|set|drop|all|put)#0/, skip('storage-key'), /^apps\/web\/src\/(lib\/(persistence|store|copies|lettering|proposals|actions|sketch|texts|drawing|judge)|App|components\/(TopBar|Starts)|modes\/)/, /[:/]|^(lang|r|s|t|g|m|p)$/],
   [/^call:(createObjectStore|objectStore|transaction|open)#0/, skip('storage-key'), /^apps\/web/],
   [/^call:withLock#0/, skip('storage-key')],
+  [/^call:open#1/, skip('literal-union'), /^apps\/server/, /^\w+$/],
   [/^call:(addEventListener|removeEventListener|on|off|dispatchEvent|emit)#0/, skip('dom-event-name'), /^apps\//],
   [/^call:emit#1|^prop:event\b/, skip('dom-event-name'), null, TOKEN],
   [/^call:(getElementById|querySelector|querySelectorAll|closest|matches|createElement|createElementNS|getAttribute|setAttribute|removeAttribute|hasAttribute|getContext|getPropertyValue|setProperty|getData|setData|execCommand|parseFromString|defineProperty)#\d/, skip('dom-selector')],

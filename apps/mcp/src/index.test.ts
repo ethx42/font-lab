@@ -26,16 +26,17 @@ const initialize = async (cwd: string, args: string[], env: Record<string, strin
   proc.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } } })}\n`)
   proc.stdin.flush()
   const reader = proc.stdout.getReader()
-  let out = ''
+  // asked of an object: in Bun 1.3.10 a loop can go on seeing a `let` of this function as it was before it waited (see `going` in the server's watch.fixture)
+  const said = { out: '' }
   const deadline = Date.now() + 10_000
-  while (!out.includes('\n') && Date.now() < deadline) {
+  while (!said.out.includes('\n') && Date.now() < deadline) {
     const chunk = await Promise.race([reader.read(), proc.exited.then(() => ({ done: true, value: undefined }))])
     if (chunk.done) break
-    out += new TextDecoder().decode(chunk.value)
+    said.out += new TextDecoder().decode(chunk.value)
   }
   proc.kill()
   const code = await proc.exited
-  const line = out.split('\n')[0]
+  const line = said.out.split('\n')[0]
   return { code, stderr: await new Response(proc.stderr).text(), result: line ? (JSON.parse(line).result as { instructions: string }) : undefined }
 }
 
