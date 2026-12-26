@@ -344,7 +344,8 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
 export const saveLettering = async (attempt = 1): Promise<void> => {
   clearTimeout(retry)
   const s = L.getState()
-  if (!s.comp || !s.projectId || s.saving || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
+  // while there is something to choose nothing is sent, as with a typeface: choosing sends it
+  if (!s.comp || !s.projectId || s.saving || s.conflict || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
   const sent = s.comp
   L.setState({ saving: true })
   const done = (rev: number, mark: string | null) => {
