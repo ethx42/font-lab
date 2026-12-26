@@ -16,6 +16,8 @@ const SLOW = [
   // neighbours are single processes; further on, server tests bring drawing processes of their own
   'apps/server/src/off-thread.test.ts',
   'packages/engine/src/params.test.ts',
+  // it waits more than it works: limits of 6 s and one of 5 s
+  'apps/server/src/worker-ends.test.ts',
   'packages/engine/src/styles/organic/organic.test.ts',
   'packages/lettering/src/liquid/liquid.test.ts',
   'packages/lettering/src/lettering.test.ts',
