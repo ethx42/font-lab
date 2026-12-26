@@ -1384,7 +1384,3 @@ None.
 | Text | Source |
 | --- | --- |
 | Sagat | packages/lettering/src/starts.ts:51 |
-
-### Reasons no longer needed
-
-- `lettering:starts.ts:c6b965b6`

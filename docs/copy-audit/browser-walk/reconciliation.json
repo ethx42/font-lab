@@ -44758,7 +44758,5 @@
    ]
   }
  ],
- "staleReasons": [
-  "lettering:starts.ts:c6b965b6"
- ]
+ "staleReasons": []
 }

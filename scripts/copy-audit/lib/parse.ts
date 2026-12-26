@@ -8,6 +8,7 @@
 import { API, TypeFlags, type Checker, type Type } from 'typescript/async'
 import { serverFS } from 'typescript/fs'
 import { SyntaxKind as K, type Node, type SourceFile } from 'typescript/ast'
+import type { Tree } from './tree'
 
 export type Variable = { name: string; expr: string }
 export type Lit = {
@@ -92,11 +93,25 @@ const namer = (sf: SourceFile) => {
 
 export type Program = { sourceOf: (file: string) => Promise<SourceFile>; checkerOf: (file: string) => Checker | null; close: () => Promise<void> }
 /** Web sources belong to the dashboard's program and the rest to the root one; a file in neither is parsed alone, without types. */
-export const openPrograms = async (root: string, read: (file: string) => string): Promise<Program> => {
+export const openPrograms = async ({ root, read, folder }: Tree): Promise<Program> => {
   const at = (f: string) => `${root}/${f}`
+  /** Path inside the tree; null for a dependency or a file of the system, which the compiler reads from the disk. */
+  const inside = (name: string) => { const f = name.replace(/\\/g, '/'); return f === root ? '' : f.startsWith(`${root}/`) && !/(^|\/)node_modules(\/|$)/.test(f.slice(root.length + 1)) ? f.slice(root.length + 1) : null }
   // the compiler reads what this script reads, so a CRLF checkout gives the same positions
-  const readFile = (name: string) => (/\.tsx?$/.test(name) && name.startsWith(`${root}/`) && !name.includes('/node_modules/') ? read(name.slice(root.length + 1)) : serverFS.useOS)
-  const api = new API({ cwd: root, fs: { directoryExists: serverFS.useOS, fileExists: serverFS.useOS, getAccessibleEntries: serverFS.useOS, realpath: serverFS.useOS, stat: serverFS.useOS, writeFile: serverFS.noop, removeFile: serverFS.noop, readFile } })
+  const readFile = (name: string) => { const f = inside(name); return f && /\.tsx?$/.test(f) ? read(f) : serverFS.useOS }
+  const disk = { directoryExists: serverFS.useOS, fileExists: serverFS.useOS, getAccessibleEntries: serverFS.useOS, realpath: serverFS.useOS, stat: serverFS.useOS, writeFile: serverFS.noop, removeFile: serverFS.noop, readFile } as const
+  // a commit is not on the disk: its files and folders are answered from git, its dependencies are those installed here
+  const commit = folder && {
+    ...disk,
+    fileExists: (name: string) => { const f = inside(name); return f === null ? serverFS.useOS : folder.files.has(f) },
+    directoryExists: (name: string) => { const f = inside(name); return f === null ? serverFS.useOS : folder.entries.has(f) },
+    getAccessibleEntries: (name: string) => {
+      const f = inside(name), here = f === null ? null : folder.entries.get(f)
+      return f === null ? serverFS.useOS : { files: here?.files ?? [], directories: here?.directories ?? [], symlinks: undefined }
+    },
+    readFile: (name: string) => { const f = inside(name); return f === null ? serverFS.useOS : folder.files.has(f) ? read(f) : undefined },
+  }
+  const api = new API({ cwd: root, fs: commit ?? disk })
   const open = async (config: string) => (await api.createSnapshot({ openProjects: [at(config)] })).getProjects()[0]
   const [lab, web] = [await open('tsconfig.json'), await open('apps/web/tsconfig.json')], owner = (f: string) => (f.startsWith('apps/web/') ? web : lab)
   const typed = new Set<string>()

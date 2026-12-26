@@ -11,7 +11,10 @@ import { recorder } from './measure/recorder'
 import { compare, writeReport, type Baseline } from './measure/report'
 import { SCENARIOS, type Values } from './measure/scenarios'
 import { RULE, summarise } from './measure/stats'
+import { commandRoot } from './lib/tree'
 
+// it runs the lab of its own checkout and records it there
+commandRoot({ own: true })
 const REPO = join(import.meta.dir, '../..')
 const { values: args } = parseArgs({
   options: {
