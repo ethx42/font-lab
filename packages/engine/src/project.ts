@@ -211,11 +211,14 @@ export const mixAt = (p: Project, location: Record<string, number>): Mix => {
   return grid ?? blend([ends(p.axes[0].tag, p.axes[0].default)])!
 }
 
+/** Params with the heights the library sets by itself. */
+const standing = (p: Project, q: Params): Params => { const own = outerLibrary(p.library)?.heights; return own ? { ...q, ...own(q) } : q }
+
 /** A master's params as the builders take them. */
-export const paramsOf = (p: Project, m: Master): Params => (hasOutlines(p) && !m.params.mix ? { ...masterParams(m), mix: { [m.id]: 1 } } : masterParams(m))
+export const paramsOf = (p: Project, m: Master): Params => { const q = standing(p, masterParams(m)); return hasOutlines(p) && !m.params.mix ? { ...q, mix: { [m.id]: 1 } } : q }
 
 /** Params at a location, with the masters' mix when some outline needs it. */
-export const paramsAt = (p: Project, location: Record<string, number>): Params => (hasOutlines(p) ? { ...knobsAt(p, location), mix: mixAt(p, location) } : knobsAt(p, location))
+export const paramsAt = (p: Project, location: Record<string, number>): Params => { const q = standing(p, knobsAt(p, location)); return hasOutlines(p) ? { ...q, mix: mixAt(p, location) } : q }
 
 /** Piecewise-linear interpolation of params along the first axis (masters sorted by location); multilinear over a master grid for several axes. */
 const knobsAt = (p: Project, location: Record<string, number>): Params => {
@@ -402,12 +405,12 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
   const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
   const groupMembers = kernGroups(defs)
-  const dm = defaultMaster(p)
+  const dm = defaultMaster(p), home = paramsOf(p, dm)
   // fractura is slanted by design (no roman to pair with): upright names and metadata, the lean lives in the outlines
   const leans = (q: Params) => p.library !== 'fractura' && q.slant > 0
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
   // the elastic library ignores the sans ascender/descender params: take its line from the ink like cubiertaIR
-  const vertical = p.library === 'elastic' ? inkMetrics((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: dm.params.ascender, descender: dm.params.descender }
+  const vertical = p.library === 'elastic' ? inkMetrics((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: home.ascender, descender: home.descender }
   return {
     family: p.meta.family,
     version: p.meta.version,
@@ -418,7 +421,7 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     description: p.meta.description,
     upm: 1000,
     slant: p.library === 'fractura' ? 0 : dm.params.slant,
-    metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(dm.params.capHeight), stem: Math.round(dm.params.weight) },
+    metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(home.capHeight), stem: Math.round(dm.params.weight) },
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,

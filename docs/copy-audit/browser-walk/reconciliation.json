@@ -37,10 +37,10 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3253,
-  "seen": 2764,
+  "rows": 3280,
+  "seen": 2780,
   "unseenBy": {
-   "agent-only-path": 152,
+   "agent-only-path": 159,
    "needs-data": 107,
    "log-only": 68,
    "not-reached": 64,
@@ -48,9 +48,10 @@
    "needs-provider-key": 25,
    "export-only": 21,
    "unreachable": 7,
+   "none": 4,
    "shown-inside": 1
   },
-  "lacking": 0
+  "lacking": 4
  },
  "unexplained": [],
  "fromFragments": [
@@ -5307,7 +5308,7 @@
   {
    "key": "engine:italic.ts:3ef6d6ef",
    "text": "La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.",
-   "at": "packages/engine/src/italic.ts:93",
+   "at": "packages/engine/src/italic.ts:94",
    "package": "engine",
    "surface": "Italic",
    "kind": "error",
@@ -5316,7 +5317,7 @@
   {
    "key": "engine:italic.ts:800f00e1",
    "text": "Esta familia ya está inclinada: la cursiva se crea desde una redonda.",
-   "at": "packages/engine/src/italic.ts:94",
+   "at": "packages/engine/src/italic.ts:95",
    "package": "engine",
    "surface": "Italic",
    "kind": "error",
@@ -6637,6 +6638,87 @@
    "reason": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it"
   },
   {
+   "key": "lettering:menguante/library.ts:35f9acf0",
+   "text": "El Criadero aún no cría Sagat: mueve su peso y su altura de x.",
+   "at": "packages/lettering/src/menguante/library.ts:57",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "description",
+   "reason": "none"
+  },
+  {
+   "key": "lettering:menguante/library.ts:47fd8741",
+   "text": "Display modular: astas góticas cortadas por un solo círculo y cuerpos en forma de media luna.",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:5807dd60",
+   "text": "logo",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:b6d4f63b",
+   "text": "poster",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:aea56c5d",
+   "text": "afilada",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:4b7835b9",
+   "text": "lunar",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:cc83a4a5",
+   "text": "sistemática",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/library.ts:2da1d776",
+   "text": "Todo corte sale del mismo círculo, de radio media altura de x.",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:menguante/more.ts:c1757543",
+   "text": "bdhklĥ",
+   "at": "packages/lettering/src/menguante/more.ts:154",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "other",
+   "reason": "none"
+  },
+  {
    "key": "lettering:osario/draw.ts:269c67f3",
    "text": "un esqueleto demasiado largo para el hueso",
    "at": "packages/lettering/src/osario/draw.ts:84",
@@ -7035,7 +7117,7 @@
   {
    "key": "lettering:starts.ts:10d9ba69",
    "text": "Texto corrido",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7044,7 +7126,7 @@
   {
    "key": "lettering:starts.ts:372ea08c",
    "text": "text",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7053,7 +7135,7 @@
   {
    "key": "lettering:starts.ts:4cbf9373",
    "text": "cálida",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7062,7 +7144,7 @@
   {
    "key": "lettering:starts.ts:4e937210",
    "text": "Interfaz y marca",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7071,7 +7153,7 @@
   {
    "key": "lettering:starts.ts:636117b2",
    "text": "ui",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7080,7 +7162,7 @@
   {
    "key": "lettering:starts.ts:5807dd60",
    "text": "logo",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7089,7 +7171,7 @@
   {
    "key": "lettering:starts.ts:e033aff4",
    "text": "amable",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7098,7 +7180,7 @@
   {
    "key": "lettering:starts.ts:a58b1ef1",
    "text": "Editorial",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7107,7 +7189,7 @@
   {
    "key": "lettering:starts.ts:372ea08c~1",
    "text": "text",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7116,7 +7198,7 @@
   {
    "key": "lettering:starts.ts:d8865a6a",
    "text": "firme",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7125,7 +7207,7 @@
   {
    "key": "lettering:starts.ts:1817fce1",
    "text": "Libros y prensa",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7134,7 +7216,7 @@
   {
    "key": "lettering:starts.ts:372ea08c~2",
    "text": "text",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7143,7 +7225,7 @@
   {
    "key": "lettering:starts.ts:aa68c8ce",
    "text": "serena",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7152,7 +7234,7 @@
   {
    "key": "lettering:starts.ts:094beb66",
    "text": "Portadas y titulares",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7161,7 +7243,7 @@
   {
    "key": "lettering:starts.ts:3d4ca130",
    "text": "elegante",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7170,7 +7252,7 @@
   {
    "key": "lettering:starts.ts:43a9f7c5",
    "text": "dramática",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7179,7 +7261,7 @@
   {
    "key": "lettering:starts.ts:f787f48d",
    "text": "Titulares y carteles",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7188,7 +7270,7 @@
   {
    "key": "lettering:starts.ts:b6d4f63b",
    "text": "poster",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7197,7 +7279,7 @@
   {
    "key": "lettering:starts.ts:931593e1",
    "text": "directa",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -7206,11 +7288,29 @@
   {
    "key": "lettering:starts.ts:a5a8978a",
    "text": "compacta",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
    "reason": "agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print"
+  },
+  {
+   "key": "lettering:starts.ts:01186a7f",
+   "text": "Sagat",
+   "at": "packages/lettering/src/starts.ts:51",
+   "package": "lettering",
+   "surface": "Starting points",
+   "kind": "option",
+   "reason": "none"
+  },
+  {
+   "key": "lettering:starts.ts:c6b965b6",
+   "text": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
+   "at": "packages/lettering/src/starts.ts:51",
+   "package": "lettering",
+   "surface": "Starting points",
+   "kind": "description",
+   "reason": "none"
   },
   {
    "key": "pipeline:pipeline/fontlab/compile.py:3bb0a6e9",
@@ -38358,7 +38458,7 @@
   {
    "key": "engine:project.ts:1616e2e5",
    "text": "Italic",
-   "at": "packages/engine/src/project.ts:396",
+   "at": "packages/engine/src/project.ts:399",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38369,7 +38469,7 @@
   {
    "key": "engine:project.ts:41cbe121",
    "text": "{name} Italic",
-   "at": "packages/engine/src/project.ts:396",
+   "at": "packages/engine/src/project.ts:399",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38382,7 +38482,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~2",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:452",
+   "at": "packages/engine/src/project.ts:455",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -41147,6 +41247,223 @@
    ]
   },
   {
+   "key": "lettering:menguante/library.ts:7d0a017f",
+   "text": "uni{u}",
+   "at": "packages/lettering/src/menguante/library.ts:33",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "other",
+   "seen": [
+    "add-glyph"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:027f0b07",
+   "text": "Thin",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "inspector-libraries",
+    "palette-commands",
+    "review",
+    "sample-sigilo-display",
+    "starts-each"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:0f7264cf",
+   "text": "ExtraLight",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "inspector-libraries",
+    "palette-commands",
+    "review",
+    "sample-sigilo-display",
+    "starts-each"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:a36ef8ab",
+   "text": "Light",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:8d4e4ef3",
+   "text": "Regular",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:d404968e",
+   "text": "Medium",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:24abf27c",
+   "text": "SemiBold",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:19e07430",
+   "text": "Bold",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:49b7a9d0",
+   "text": "ExtraBold",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:b406fb57",
+   "text": "Black",
+   "at": "packages/lettering/src/menguante/library.ts:60",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "drawing-notices",
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:59b18907",
+   "text": "display",
+   "at": "packages/lettering/src/menguante/library.ts:69",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "palette-commands"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:69c0b815",
+   "text": "Weight",
+   "at": "packages/lettering/src/menguante/library.ts:70",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:027f0b07~1",
+   "text": "Thin",
+   "at": "packages/lettering/src/menguante/library.ts:71",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "inspector-libraries",
+    "palette-commands",
+    "review",
+    "sample-sigilo-display",
+    "starts-each"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:8d4e4ef3~1",
+   "text": "Regular",
+   "at": "packages/lettering/src/menguante/library.ts:71",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:menguante/library.ts:b406fb57~1",
+   "text": "Black",
+   "at": "packages/lettering/src/menguante/library.ts:71",
+   "package": "lettering",
+   "surface": "Sagat library",
+   "kind": "generated-project-data",
+   "seen": [
+    "drawing-notices",
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results"
+   ]
+  },
+  {
    "key": "lettering:osario/draw.ts:2406e554",
    "text": "un contorno demasiado largo para trazarlo",
    "at": "packages/lettering/src/osario/draw.ts:224",
@@ -43347,7 +43664,7 @@
   {
    "key": "lettering:starts.ts:6d22727b",
    "text": "De partida, más estrecha: sus dos astas gruesas la ensanchan frente a la O.",
-   "at": "packages/lettering/src/starts.ts:31",
+   "at": "packages/lettering/src/starts.ts:32",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43358,7 +43675,7 @@
   {
    "key": "lettering:starts.ts:88e525a5",
    "text": "Lienzo vacío",
-   "at": "packages/lettering/src/starts.ts:36",
+   "at": "packages/lettering/src/starts.ts:37",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43372,7 +43689,7 @@
   {
    "key": "lettering:starts.ts:83d99590",
    "text": "propio",
-   "at": "packages/lettering/src/starts.ts:36",
+   "at": "packages/lettering/src/starts.ts:37",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43383,7 +43700,7 @@
   {
    "key": "lettering:starts.ts:6cfad7bc",
    "text": "Nada dibujado. Cada letra nace de tu mano; las de una sans neutra quedan de guía.",
-   "at": "packages/lettering/src/starts.ts:36",
+   "at": "packages/lettering/src/starts.ts:37",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43397,7 +43714,7 @@
   {
    "key": "lettering:starts.ts:2815d1e8",
    "text": "Neutra",
-   "at": "packages/lettering/src/starts.ts:37",
+   "at": "packages/lettering/src/starts.ts:38",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43411,7 +43728,7 @@
   {
    "key": "lettering:starts.ts:ea631551",
    "text": "texto",
-   "at": "packages/lettering/src/starts.ts:37",
+   "at": "packages/lettering/src/starts.ts:38",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43426,7 +43743,7 @@
   {
    "key": "lettering:starts.ts:c3c75fca",
    "text": "Sans limpia, de Light a ExtraBold. Para interfaces y texto corrido.",
-   "at": "packages/lettering/src/starts.ts:37",
+   "at": "packages/lettering/src/starts.ts:38",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43440,7 +43757,7 @@
   {
    "key": "lettering:starts.ts:4d8fce7d",
    "text": "Humanista",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43454,7 +43771,7 @@
   {
    "key": "lettering:starts.ts:ea631551~1",
    "text": "texto",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43469,7 +43786,7 @@
   {
    "key": "lettering:starts.ts:880fb2c9",
    "text": "Sans con contraste, eje inclinado y formas abiertas. Para leer largo.",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43483,7 +43800,7 @@
   {
    "key": "lettering:starts.ts:5cce0afc",
    "text": "abierta",
-   "at": "packages/lettering/src/starts.ts:38",
+   "at": "packages/lettering/src/starts.ts:39",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43498,7 +43815,7 @@
   {
    "key": "lettering:starts.ts:8e06d1b7",
    "text": "Redonda",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43513,7 +43830,7 @@
   {
    "key": "lettering:starts.ts:ea631551~2",
    "text": "texto",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43528,7 +43845,7 @@
   {
    "key": "lettering:starts.ts:0e5f1628",
    "text": "Trazo parejo y puntas redondas. Para marcas amables e interfaces.",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43542,7 +43859,7 @@
   {
    "key": "lettering:starts.ts:5536cde8",
    "text": "suave",
-   "at": "packages/lettering/src/starts.ts:39",
+   "at": "packages/lettering/src/starts.ts:40",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43557,7 +43874,7 @@
   {
    "key": "lettering:starts.ts:f10466cf",
    "text": "Egipcia",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43571,7 +43888,7 @@
   {
    "key": "lettering:starts.ts:ea631551~3",
    "text": "texto",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43586,7 +43903,7 @@
   {
    "key": "lettering:starts.ts:8180013c",
    "text": "Serifas rectas y firmes. Para titulares con peso y texto editorial.",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43600,7 +43917,7 @@
   {
    "key": "lettering:starts.ts:59b18907",
    "text": "display",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43611,7 +43928,7 @@
   {
    "key": "lettering:starts.ts:980a8caf",
    "text": "editorial",
-   "at": "packages/lettering/src/starts.ts:40",
+   "at": "packages/lettering/src/starts.ts:41",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43624,7 +43941,7 @@
   {
    "key": "lettering:starts.ts:bed3fabc",
    "text": "Romana",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43639,7 +43956,7 @@
   {
    "key": "lettering:starts.ts:ea631551~4",
    "text": "texto",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43654,7 +43971,7 @@
   {
    "key": "lettering:starts.ts:49761419",
    "text": "Serifas unidas al asta con una curva, eje inclinado y contraste de pluma. Para libros y prensa.",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43668,7 +43985,7 @@
   {
    "key": "lettering:starts.ts:3783fb5f",
    "text": "clásica",
-   "at": "packages/lettering/src/starts.ts:41",
+   "at": "packages/lettering/src/starts.ts:42",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43683,7 +44000,7 @@
   {
    "key": "lettering:starts.ts:450e4f3d",
    "text": "Didona",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43697,7 +44014,7 @@
   {
    "key": "lettering:starts.ts:8051eded",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43708,7 +44025,7 @@
   {
    "key": "lettering:starts.ts:93e1771a",
    "text": "Contraste extremo, serifas de hilo sin curva y gotas en bola. Para portadas y titulares grandes.",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43722,7 +44039,7 @@
   {
    "key": "lettering:starts.ts:59b18907~1",
    "text": "display",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43733,7 +44050,7 @@
   {
    "key": "lettering:starts.ts:980a8caf~1",
    "text": "editorial",
-   "at": "packages/lettering/src/starts.ts:42",
+   "at": "packages/lettering/src/starts.ts:43",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43746,7 +44063,7 @@
   {
    "key": "lettering:starts.ts:9f0b8459",
    "text": "Condensada",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43760,7 +44077,7 @@
   {
    "key": "lettering:starts.ts:8051eded~1",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43771,7 +44088,7 @@
   {
    "key": "lettering:starts.ts:1cfa4e35",
    "text": "Estrecha, alta y de costados rectos. Para carteles y mucha letra en poco sitio.",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43785,7 +44102,7 @@
   {
    "key": "lettering:starts.ts:59b18907~2",
    "text": "display",
-   "at": "packages/lettering/src/starts.ts:43",
+   "at": "packages/lettering/src/starts.ts:44",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "generated-project-data",
@@ -43796,7 +44113,7 @@
   {
    "key": "lettering:starts.ts:b8b9e012",
    "text": "Prisma",
-   "at": "packages/lettering/src/starts.ts:44",
+   "at": "packages/lettering/src/starts.ts:45",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43810,7 +44127,7 @@
   {
    "key": "lettering:starts.ts:8051eded~2",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:44",
+   "at": "packages/lettering/src/starts.ts:45",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43821,7 +44138,7 @@
   {
    "key": "lettering:starts.ts:8edef709",
    "text": "Triángulos y círculos macizos con cortes finos. Eje de esténcil.",
-   "at": "packages/lettering/src/starts.ts:44",
+   "at": "packages/lettering/src/starts.ts:45",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43835,7 +44152,7 @@
   {
    "key": "lettering:starts.ts:cb62ab18",
    "text": "Órbita",
-   "at": "packages/lettering/src/starts.ts:45",
+   "at": "packages/lettering/src/starts.ts:46",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43849,7 +44166,7 @@
   {
    "key": "lettering:starts.ts:8051eded~3",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:45",
+   "at": "packages/lettering/src/starts.ts:46",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43860,7 +44177,7 @@
   {
    "key": "lettering:starts.ts:43302e8f",
    "text": "La geometría de Prisma con vértices redondeados; más legible.",
-   "at": "packages/lettering/src/starts.ts:45",
+   "at": "packages/lettering/src/starts.ts:46",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43874,7 +44191,7 @@
   {
    "key": "lettering:starts.ts:854de5e9",
    "text": "Sigilo",
-   "at": "packages/lettering/src/starts.ts:46",
+   "at": "packages/lettering/src/starts.ts:47",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43888,7 +44205,7 @@
   {
    "key": "lettering:starts.ts:8051eded~4",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:46",
+   "at": "packages/lettering/src/starts.ts:47",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43899,7 +44216,7 @@
   {
    "key": "lettering:starts.ts:317825c7",
    "text": "Una sola línea que dibuja triángulos y círculos y los atraviesa.",
-   "at": "packages/lettering/src/starts.ts:46",
+   "at": "packages/lettering/src/starts.ts:47",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43913,7 +44230,7 @@
   {
    "key": "lettering:starts.ts:7b6a42c5",
    "text": "Fractura",
-   "at": "packages/lettering/src/starts.ts:47",
+   "at": "packages/lettering/src/starts.ts:48",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43928,7 +44245,7 @@
   {
    "key": "lettering:starts.ts:8051eded~5",
    "text": "titular",
-   "at": "packages/lettering/src/starts.ts:47",
+   "at": "packages/lettering/src/starts.ts:48",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43939,7 +44256,7 @@
   {
    "key": "lettering:starts.ts:7a5adf84",
    "text": "Gótica de pluma ancha, con curvas quebradas y remates en diamante.",
-   "at": "packages/lettering/src/starts.ts:47",
+   "at": "packages/lettering/src/starts.ts:48",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43953,7 +44270,7 @@
   {
    "key": "lettering:starts.ts:05747b5b",
    "text": "Espina",
-   "at": "packages/lettering/src/starts.ts:48",
+   "at": "packages/lettering/src/starts.ts:49",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -43968,7 +44285,7 @@
   {
    "key": "lettering:starts.ts:2216470a",
    "text": "experimental",
-   "at": "packages/lettering/src/starts.ts:48",
+   "at": "packages/lettering/src/starts.ts:49",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -43983,7 +44300,7 @@
   {
    "key": "lettering:starts.ts:cba2a396",
    "text": "Tejido vivo: látigos, ramas y membranas. Eje de crecimiento.",
-   "at": "packages/lettering/src/starts.ts:48",
+   "at": "packages/lettering/src/starts.ts:49",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -43997,7 +44314,7 @@
   {
    "key": "lettering:starts.ts:b3104fce",
    "text": "Osario",
-   "at": "packages/lettering/src/starts.ts:49",
+   "at": "packages/lettering/src/starts.ts:50",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "option",
@@ -44011,7 +44328,7 @@
   {
    "key": "lettering:starts.ts:2216470a~1",
    "text": "experimental",
-   "at": "packages/lettering/src/starts.ts:49",
+   "at": "packages/lettering/src/starts.ts:50",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "agent-result",
@@ -44026,7 +44343,7 @@
   {
    "key": "lettering:starts.ts:43aa7b3c",
    "text": "Hueso calado, cuernos curvos y agujas largas.",
-   "at": "packages/lettering/src/starts.ts:49",
+   "at": "packages/lettering/src/starts.ts:50",
    "package": "lettering",
    "surface": "Starting points",
    "kind": "description",
@@ -44035,6 +44352,17 @@
     "palette-commands",
     "starts",
     "starts-each"
+   ]
+  },
+  {
+   "key": "lettering:starts.ts:8051eded~6",
+   "text": "titular",
+   "at": "packages/lettering/src/starts.ts:51",
+   "package": "lettering",
+   "surface": "Starting points",
+   "kind": "agent-result",
+   "seen": [
+    "mcp:param-description"
    ]
   },
   {
