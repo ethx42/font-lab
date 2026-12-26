@@ -78,14 +78,14 @@ None.
 
 ## Inventory rows a person can meet
 
-3244 rows: 2764 seen, 480 not seen, 0 of them without a reason.
+3271 rows: 2780 seen, 491 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 152 |
-| needs-data | 103 |
+| agent-only-path | 159 |
+| needs-data | 104 |
+| not-reached | 67 |
 | log-only | 66 |
-| not-reached | 64 |
 | needs-external-failure | 42 |
 | needs-provider-key | 25 |
 | export-only | 21 |
@@ -98,7 +98,7 @@ None.
 | --- | --- | --- | --- | --- |
 | web | 1901 | 1784 | 117 | 0 |
 | engine | 699 | 519 | 180 | 0 |
-| lettering | 384 | 303 | 81 | 0 |
+| lettering | 411 | 319 | 92 | 0 |
 | server | 231 | 137 | 94 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
@@ -121,8 +121,8 @@ None.
 | Command palette | 88 | 87 | 1 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
+| Starting points | 74 | 52 | 22 | 0 |
 | Lettering mode | 72 | 66 | 6 | 0 |
-| Starting points | 71 | 51 | 20 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
@@ -148,6 +148,7 @@ None.
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
+| Sagat library | 24 | 15 | 9 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
@@ -343,7 +344,7 @@ None.
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
 
-#### agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print (50)
+#### agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print (57)
 
 | Text | Source |
 | --- | --- |
@@ -370,6 +371,13 @@ None.
 | de autor | packages/engine/src/styles/organic/presets.ts:68 |
 | Logotipo orgánico plata sobre negro: trazos de carne y tendón que se ramifican como venas y neuronas, membranas en las uniones, látigos con garra, nidos de fila… | packages/engine/src/styles/organic/presets.ts:70 |
 | La primera letra se lee y las demás se funden en un organismo; topología fija entre masters; OTS y Font Bakery sin FAIL. | packages/engine/src/styles/organic/presets.ts:71 |
+| Display modular: astas góticas cortadas por un solo círculo y cuerpos en forma de media luna. | packages/lettering/src/menguante/library.ts:69 |
+| logo | packages/lettering/src/menguante/library.ts:69 |
+| poster | packages/lettering/src/menguante/library.ts:69 |
+| afilada | packages/lettering/src/menguante/library.ts:69 |
+| lunar | packages/lettering/src/menguante/library.ts:69 |
+| sistemática | packages/lettering/src/menguante/library.ts:69 |
+| Todo corte sale del mismo círculo, de radio media altura de x. | packages/lettering/src/menguante/library.ts:69 |
 | Display ornamental: letras como columnas de hueso calado, con cuernos curvos y agujas largas. | packages/lettering/src/osario/library.ts:115 |
 | logo | packages/lettering/src/osario/library.ts:115 |
 | poster | packages/lettering/src/osario/library.ts:115 |
@@ -377,26 +385,26 @@ None.
 | espinosa | packages/lettering/src/osario/library.ts:115 |
 | black metal | packages/lettering/src/osario/library.ts:115 |
 | Se lee a tamaño de titular; los cuernos invaden a la letra vecina a propósito. | packages/lettering/src/osario/library.ts:115 |
-| Texto corrido | packages/lettering/src/starts.ts:38 |
-| text | packages/lettering/src/starts.ts:38 |
-| cálida | packages/lettering/src/starts.ts:38 |
-| Interfaz y marca | packages/lettering/src/starts.ts:39 |
-| ui | packages/lettering/src/starts.ts:39 |
-| logo | packages/lettering/src/starts.ts:39 |
-| amable | packages/lettering/src/starts.ts:39 |
-| Editorial | packages/lettering/src/starts.ts:40 |
-| text | packages/lettering/src/starts.ts:40 |
-| firme | packages/lettering/src/starts.ts:40 |
-| Libros y prensa | packages/lettering/src/starts.ts:41 |
+| Texto corrido | packages/lettering/src/starts.ts:39 |
+| text | packages/lettering/src/starts.ts:39 |
+| cálida | packages/lettering/src/starts.ts:39 |
+| Interfaz y marca | packages/lettering/src/starts.ts:40 |
+| ui | packages/lettering/src/starts.ts:40 |
+| logo | packages/lettering/src/starts.ts:40 |
+| amable | packages/lettering/src/starts.ts:40 |
+| Editorial | packages/lettering/src/starts.ts:41 |
 | text | packages/lettering/src/starts.ts:41 |
-| serena | packages/lettering/src/starts.ts:41 |
-| Portadas y titulares | packages/lettering/src/starts.ts:42 |
-| elegante | packages/lettering/src/starts.ts:42 |
-| dramática | packages/lettering/src/starts.ts:42 |
-| Titulares y carteles | packages/lettering/src/starts.ts:43 |
-| poster | packages/lettering/src/starts.ts:43 |
-| directa | packages/lettering/src/starts.ts:43 |
-| compacta | packages/lettering/src/starts.ts:43 |
+| firme | packages/lettering/src/starts.ts:41 |
+| Libros y prensa | packages/lettering/src/starts.ts:42 |
+| text | packages/lettering/src/starts.ts:42 |
+| serena | packages/lettering/src/starts.ts:42 |
+| Portadas y titulares | packages/lettering/src/starts.ts:43 |
+| elegante | packages/lettering/src/starts.ts:43 |
+| dramática | packages/lettering/src/starts.ts:43 |
+| Titulares y carteles | packages/lettering/src/starts.ts:44 |
+| poster | packages/lettering/src/starts.ts:44 |
+| directa | packages/lettering/src/starts.ts:44 |
+| compacta | packages/lettering/src/starts.ts:44 |
 
 #### needs-data: the reason a completed letter falls back to the knobs: needs an alphabet whose drawn letters have this very flaw (28)
 
@@ -1214,13 +1222,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. | packages/engine/src/italic.ts:93 |
+| La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. | packages/engine/src/italic.ts:94 |
 
 #### agent-only-path: POST /italic on an italic; the dashboard does not offer it (`italicProblem` in pair.ts) (1)
 
 | Text | Source |
 | --- | --- |
-| Esta familia ya está inclinada: la cursiva se crea desde una redonda. | packages/engine/src/italic.ts:94 |
+| Esta familia ya está inclinada: la cursiva se crea desde una redonda. | packages/engine/src/italic.ts:95 |
 
 #### needs-data: more than four lowercase letters that come closer to the grey of the rest in one change (1)
 
@@ -1264,6 +1272,18 @@ None.
 | --- | --- |
 | liquid lettering too complex ({points} points, max {MAX_LIQUID_POINTS}): shorten the text | packages/lettering/src/liquid/compose.ts:146 |
 
+#### needs-data: a typeface started from Sagat open in Variaciones, where the disabled Criadero button says it as its tooltip; the recorded walk predates Sagat (1)
+
+| Text | Source |
+| --- | --- |
+| El Criadero aún no cría Sagat: mueve su peso y su altura de x. | packages/lettering/src/menguante/library.ts:57 |
+
+#### not-reached: a list of letters the code tests against, never printed; not copy (1)
+
+| Text | Source |
+| --- | --- |
+| bdhklĥ | packages/lettering/src/menguante/more.ts:154 |
+
 #### needs-data: Aceptar on a proposal for a piece that is not open and was saved again after the proposal was made, or for the open piece when someone else has saved it and this window has not taken that save (1)
 
 | Text | Source |
@@ -1287,3 +1307,15 @@ None.
 | Text | Source |
 | --- | --- |
 | Las letras de esta pieza ya son de una tipografía. | packages/lettering/src/species/index.ts:129 |
+
+#### not-reached: name on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+
+| Text | Source |
+| --- | --- |
+| Sagat | packages/lettering/src/starts.ts:51 |
+
+#### not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+
+| Text | Source |
+| --- | --- |
+| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
