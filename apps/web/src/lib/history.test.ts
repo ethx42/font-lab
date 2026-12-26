@@ -1,10 +1,11 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { newProject } from '@lab/engine'
+import { completeFrom, newProject, outlineOf } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
 import { CommandPalette } from '../components/CommandPalette'
+import { Complete, openComplete } from '../components/Complete'
 import { TopBar } from '../components/TopBar'
 import { Strip } from '../modes/glyph/Strip'
 import { Tester } from '../modes/Tester'
@@ -204,12 +205,156 @@ test('half typed, undo is the browser’s; what it leaves in the field is what c
     is(size.active)
     await press()
     expect([S().tester.size, xh()]).toEqual([60, 560])
-    await size.browserUndo('96')
+    await browserUndo(size, '96')
     await size.key('Enter')
     await left()
     is(body)
     await press()
     expect([S().tester.size, xh()]).toEqual([96, 'as it was'])
+  }))
+
+/** The browser's undo in a field: the window hears of it first. */
+const browserUndo = async (field: ReturnType<typeof fieldOf>, value: string) => { await toWindow('input', { inputType: 'historyUndo' }); await field.browserUndo(value) }
+/** The caret goes elsewhere in the field: by a key, and by a click or the end of a selection. */
+const caret = async () => { await toWindow('keyup', { key: 'ArrowLeft' }); await toWindow('keyup', { key: 'Home' }); await toWindow('pointerup', {}) }
+for (const [name, typed, now, value] of FIELDS) {
+  test(`«${name}»: with the caret moved, it is still one visit, and one step`, () =>
+    inTester(async (screen, is, xh) => {
+      const field = named(screen, name), first = now()
+      await field.focus()
+      for (let i = 1; i <= typed.length; i++) {
+        await field.put(typed.slice(0, i))
+        is(field.active)
+        await caret()
+      }
+      await field.blur()
+      await left()
+      is(body)
+      expect([now(), S().views.past.length]).toEqual([value, 1])
+      await press()
+      expect([now(), xh(), S().views.past]).toEqual([first, 560, []])
+    }))
+
+  test(`«${name}», typed and put back by the browser’s undo: there is no step, no button names one, and it does not come back`, () =>
+    inTester(async (screen, is, xh) => {
+      const field = named(screen, name), undo = button(screen, 'Deshacer'), first = now(), shown = field.shown
+      await field.focus()
+      await field.put(typed)
+      is(field.active)
+      await caret()
+      expect(undo.prop('title')).not.toMatch(/Altura de x/)
+      await browserUndo(field, shown)
+      expect([now(), undo.prop('title')]).toEqual([first, expect.stringMatching(/^Deshacer: Altura de x/)])
+      await field.blur()
+      await left()
+      is(body)
+      expect(S().views.past).toEqual([])
+      await undo.click()
+      expect([now(), xh(), said()]).toEqual([first, 'as it was', [expect.stringMatching(/^Se deshizo: Altura de x/)]])
+      expect(undo.prop('disabled')).toBe(true)
+    }))
+}
+
+for (const [name, one, two] of [['Texto de prueba', 'sol', 'sola'], ['Tamaño valor', '60', '70']] as const)
+  test(`«${name}», typed in two visits and undone by the browser past the second: it does not come back either`, () =>
+    inTester(async (screen, is, xh) => {
+      const field = named(screen, name), first = S().tester, shown = field.shown
+      for (const typed of [one, two]) (await field.focus(), await field.put(typed), typed === one && (await field.blur(), await left()))
+      is(field.active)
+      await browserUndo(field, one)
+      await browserUndo(field, shown)
+      await field.blur()
+      await left()
+      is(body)
+      expect([S().tester, S().views.past]).toEqual([first, []])
+      await press()
+      expect([S().tester, xh()]).toEqual([first, 'as it was'])
+    }))
+
+test('typed again in another visit, the text is another step', () =>
+  inTester(async (screen, is) => {
+    const field = named(screen, 'Texto de prueba')
+    for (const typed of ['sol', 'sal']) {
+      await field.focus()
+      is(field.active)
+      await toWindow('input', { inputType: 'insertText' })
+      await field.put(typed)
+      await field.blur()
+      await left()
+    }
+    is(body)
+    await press()
+    expect(S().tester.text).toBe('sol')
+  }))
+
+test('the browser’s undo that jumps to a field nobody types in opens nothing there', () =>
+  inTester(async (screen, is) => {
+    const size = named(screen, 'Tamaño valor')
+    await size.put('60')
+    await size.key('Enter')
+    await left()
+    is(size.active)
+    await toWindow('input', { inputType: 'historyUndo' })
+    await size.key('ArrowUp')
+    is(body)
+    await press()
+    expect(S().tester.size).toBe(60)
+  }))
+
+test('put back by hand in another visit it is a step, as any other value', () =>
+  inTester(async (screen, is) => {
+    const size = named(screen, 'Tamaño valor')
+    for (const typed of ['60', '96']) (await size.focus(), await size.put(typed), await size.key('Enter'), await left())
+    is(body)
+    const back = [S().tester.size]
+    for (let i = 0; i < 2; i++) (await press(), back.push(S().tester.size))
+    expect(back).toEqual([96, 60, 96])
+  }))
+
+test('a word composed with arrows among its syllables, and one pasted, are part of the visit', () =>
+  inTester(async (screen, is) => {
+    const field = named(screen, 'Texto de prueba'), { text } = S().tester
+    await field.focus()
+    await field.composing('に')
+    is(field.active)
+    await caret()
+    await field.compose(['にほ'], '日本')
+    await caret()
+    await field.put('pegado')
+    await field.blur()
+    await left()
+    is(body)
+    expect([S().tester.text, S().views.past.length]).toEqual(['pegado', 1])
+    await press()
+    expect(S().tester.text).toBe(text)
+  }))
+
+test('an arrow after typing sets the number, and the next one is another step; so is each choice of a list', () =>
+  inTester(async (screen, is) => {
+    const size = named(screen, 'Tamaño valor'), list = fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Instancia')!)
+    const arrow = async () => { await size.key('ArrowUp'); is(size.active); await toWindow('keyup', { key: 'ArrowUp' }) }
+    await size.focus()
+    await size.put('60')
+    await arrow()
+    await arrow()
+    await size.blur()
+    await left()
+    is({ tagName: 'SELECT' })
+    for (const to of ['Bold', 'Light']) (await list.put(to), await toWindow('keyup', { key: 'ArrowDown' }))
+    const back = []
+    for (let i = 0; i < 4; i++) (await press(), back.push([S().location.wght, S().tester.size]))
+    expect(back).toEqual([[700, 62], [400, 62], [400, 61], [400, 96]])
+  }))
+
+test('the last hundred steps are kept', () =>
+  inTester(async (screen, is, xh) => {
+    const size = named(screen, 'Tamaño valor')
+    for (let i = 0; i <= 100; i++) (await size.put(String(101 + i)), await size.key('Enter'), await left())
+    is(body)
+    expect([S().tester.size, S().views.past.length]).toEqual([201, 100])
+    for (let i = 0; i < 100; i++) await press()
+    // the first visit is out of reach: undo never goes from it to the start by a leap
+    expect([S().tester.size, S().views.past, xh()]).toEqual([101, [], 560])
   }))
 
 test('it ends with the next change of the typeface, and when what shows it goes: another mode, section, master or typeface, a weight nobody typed', () =>
@@ -328,3 +473,18 @@ test('nor is it told twice when its own message takes it back', () =>
     await act(async () => S().toasts[0]!.action!.run())
     expect([said(), L().comp!.seed]).toEqual([[`${child}: aplicada a la pieza.`], 7])
   }))
+
+test('and so does the weight in which «Completar» is looked at', () =>
+  withActive((is) => onScreen(createElement(() => (useGlobalKeys(), createElement(Complete))), async (screen) => {
+    const project = newProject('lienzo'), drawn = { ...project, glyphEdits: Object.fromEntries(['n', 'o'].map((n) => [n, { drawing: outlineOf(project, n) }])) }
+    const found = completeFrom(drawn, { rounds: 1 }), completion = { ...found, letters: found.letters.slice(0, 1) }, [one, two] = drawn.masters
+    // the worker answers at once
+    Object.assign(globalThis, { Worker: class { onmessage(_: object) {} postMessage() { this.onmessage({ data: { completion } }) } terminate() {} } })
+    await act(async () => useStore.setState({ mode: 'glyphs', project: drawn, location: one!.location, past: [] }))
+    await act(async () => openComplete())
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === two!.name)!).click()
+    expect(S().location).toEqual(two!.location)
+    is(body)
+    await press()
+    expect([S().location, S().project === drawn, said()]).toEqual([one!.location, true, []])
+  })))
