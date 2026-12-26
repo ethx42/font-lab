@@ -82,6 +82,15 @@ test('a side with a key twice is not guessed', () => {
   expect(m.open()).toEqual([WEB])
 })
 
+test('an answer without a key, or for neither side, is refused and settles nothing', () => {
+  const m = merging({ [WEB]: text({ a: d('a'), z: d('z') }) }, { [WEB]: text({ a: d('a'), m: d('m'), z: d('z') }) }, { [WEB]: text({ a: d('a'), n: d('n'), z: d('z') }) })
+  for (const args of [['--take', 'ours'], ['--take', 'both', 'a'], ['--take'], ['ours', 'a']]) {
+    const { code, said } = m.settle(...args)
+    expect([args, code, said]).toEqual([args, 2, expect.stringContaining('usage: bun scripts/copy-audit/settle.ts')])
+  }
+  expect(m.open()).toEqual([WEB])
+})
+
 test('code in conflict is listed and not touched', () => {
   const m = merging({ [CODE]: 'x\n' }, { [CODE]: 'ours\n' }, { [CODE]: 'theirs\n' }), left = m.read(CODE), { code, said } = m.settle()
   expect([code, m.read(CODE)]).toEqual([1, left])

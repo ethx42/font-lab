@@ -26,7 +26,10 @@ test('a use added above, with its decision given to the key that lacks one, is a
   expect(after.undecided).toEqual([])   // which is why --strict sees nothing
   expect(ids(after)).toEqual([['propose', 'breeding.propose.stale', 'breeding.apply.stale'], ['apply', 'breeding.apply.stale', 'breeding.open.stale']])
   expect(tellMove(movedDecisions(base, after).moved[0])).toContain('No proposal was created.')
-  expect(changes(base, after).added.map((r) => r.component)).toEqual(['open'])   // not the last one, which is where the new key is
+  const told = changes(base, after)
+  expect(told.added.map((r) => r.component)).toEqual(['open'])   // not the last one, which is where the new key is
+  // the two moves are told once, in their own table
+  expect([told.moved.length, told.edited]).toEqual([2, []])
 })
 
 test('two uses that change places without their decisions are found, and two decisions without their uses', async () => {
