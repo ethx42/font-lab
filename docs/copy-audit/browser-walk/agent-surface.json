@@ -54,7 +54,7 @@
     "state": "bad-family"
   },
   {
-    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "http:error",
     "where": "POST /api/projects",
     "state": "bad-start"
@@ -864,7 +864,7 @@
     "state": "create_project:bad-family"
   },
   {
-    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "mcp:error",
     "where": "create_project",
     "state": "create_project:unknown-start"
@@ -1068,7 +1068,7 @@
     "state": "list_starts:too-many"
   },
   {
-    "text": "Unknown starting point: nope. Available: lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "Unknown starting point: nope. Available: lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "mcp:error",
     "where": "list_starts",
     "state": "list_starts:unknown-start"
@@ -1374,7 +1374,7 @@
     "state": "solve_spacing:unknown-project"
   },
   {
-    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
     "channel": "mcp:error",
     "where": "use_project",
     "state": "use_project:unknown-project"
@@ -3732,13 +3732,13 @@
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.24%. Specimen: <api>/files/audit-canvas/build/specimen.html",
+    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 98.72%. Specimen: <api>/files/audit-canvas/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 101.82%. Specimen: <api>/files/demo/build/specimen.html",
+    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.88%. Specimen: <api>/files/demo/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:demo"
@@ -5641,6 +5641,12 @@
   },
   {
     "text": "lienzo · propio · Nada dibujado. Cada letra nace de tu mano; las de una sans neutra quedan de guía. (library sans; axes wght; masters light, regular, bold)",
+    "channel": "mcp:result",
+    "where": "list_starts",
+    "state": "list_starts:all"
+  },
+  {
+    "text": "menguante · titular · Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. (library menguante; axes wght; masters thin, regular, black)",
     "channel": "mcp:result",
     "where": "list_starts",
     "state": "list_starts:all"

@@ -13,3 +13,4 @@ propuestas/lettering-*.pdf
 pipeline/.espina_vf.py
 .claude/worktrees/
 projects/_papelera/
+projects/**/*.tmp
