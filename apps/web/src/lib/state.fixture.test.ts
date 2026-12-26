@@ -44,3 +44,15 @@ test('what the types can say: as opened, named by a mark with a later document, 
     { comp: null, saved: null, serverRev: 3, serverMark: null },
   ]) expect(unsayable(said)).toBe(null)
 })
+
+test('the same work under a later number from a lab that sends no marks, on a clean screen, and what is next to it and still refused', () => {
+  const five = { rev: 5, text: 'lab' }, other = { rev: 5, text: 'mine' }
+  // what `adoptSaved` leaves: only the number is new
+  const later = { saved: five, serverRev: 6, serverMark: null }
+  expect(unsayable({ comp: five, ...later })).toBe(null)
+  expect(unsayable({ project: five, ...later })).toBe(null)
+  expect(unsayable({ comp: five, ...later, serverRev: 4 })).toContain('dirty is false, and the work was made on another than `saved`')
+  expect(unsayable({ comp: other, ...later })).toContain('dirty is false, and the screen is not `saved`')
+  expect(unsayable({ comp: other, ...later, dirty: true })).toContain('serverMark is null')
+  expect(unsayable({ comp: five, ...later, conflict: { rev: 7, text: 'theirs' } })).not.toBe(null)
+})
