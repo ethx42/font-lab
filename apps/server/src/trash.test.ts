@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import * as fs from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { Project } from '@lab/engine'
+import { join, resolve } from 'node:path'
+import { newProject, type Project } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { createAgents } from './agent'
 import { createApp } from './app'
@@ -13,6 +14,7 @@ import type { LabEvent } from './events'
 import { createLab } from './lab'
 import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { TOOL_SPECS } from './specs'
+import { createStore, validId } from './store'
 
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
 const events: LabEvent[] = []
@@ -22,6 +24,8 @@ const call = async (method: string, path: string, json?: unknown, on = app) => {
 }
 const at = (...p: string[]) => join(root, ...p)
 const piece = (id: string, name: string, font: string) => call('PUT', `/api/projects/${id}/lettering/${name}`, { composition: newComposition(name, 'nano', { source: { kind: 'font', project: font } }) })
+/** A project with an id the bin holds, as a lab from before ids were held could make it. */
+const squat = async (id: string, family: string) => { const p = newProject(id, family); await Bun.write(at(id, 'project.json'), JSON.stringify(p)); return p }
 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-trash-'))
@@ -50,10 +54,61 @@ test('delete moves everything to the bin, and restore brings it back the same', 
   expect((await call('POST', `/api/trash/${gone.body.entry}/restore`, {})).status).toBe(404)
 })
 
+test('the id of a deleted typeface is nobody else\'s while it waits in the bin: the same name, an explicit id, an italic', async () => {
+  const born = await lab.store.create('Marea'), sign = await lab.store.create('Letrero', 'letrero')
+  await piece(sign.id, 'cartel', born.id)
+  const italic = await lab.store.createItalic(born.id)
+  const gone = (await call('DELETE', `/api/projects/${born.id}`)).body, bent = (await call('DELETE', `/api/projects/${italic.id}`)).body
+  const same = (await call('POST', '/api/projects', { family: 'Marea' })).body, asked = (await call('POST', '/api/projects', { family: 'Otra', id: 'marea' })).body, again = await lab.store.createItalic(same.id)
+  expect([same.id, asked.id, again.id]).toEqual(['marea-2', 'marea-3', 'marea-2-italica'])
+  expect((await lab.store.create('Marea', 'marea-italica')).id).toBe('marea-italica-2')
+  // the piece still waits for the first one, and the question before erasing says so
+  expect((await call('GET', `/api/trash/${gone.entry}/uses`)).body.usedBy.map((u: { name: string }) => u.name)).toEqual(['cartel'])
+  expect((await call('GET', '/api/projects/marea-2/uses')).body.usedBy).toEqual([])
+  for (const [entry, id] of [[gone.entry, 'marea'], [bent.entry, 'marea-italica']]) expect((await call('POST', `/api/trash/${entry}/restore`, {})).body.id).toBe(id)
+  expect((await call('GET', '/api/projects/marea/uses')).body.usedBy.map((u: { name: string }) => u.name)).toEqual(['cartel'])
+})
+
+test('two entries of one id, from before ids were held: the first restored takes it, the other a free one no entry holds', async () => {
+  const { entry } = (await call('DELETE', `/api/projects/${(await lab.store.create('Gemela', 'gemela')).id}`)).body as { entry: string }, older = entry.replace('--2', '--1')
+  await cp(at('_papelera', entry), at('_papelera', older), { recursive: true })
+  const third = (await call('DELETE', `/api/projects/${(await lab.store.create('Tercera', 'gemela-2')).id}`)).body
+  const ids = [] as string[]
+  for (const e of [older, entry, third.entry]) ids.push((await call('POST', `/api/trash/${e}/restore`, {})).body.id)
+  expect(ids).toEqual(['gemela', 'gemela-3', 'gemela-2'])
+})
+
+test('an entry nothing can be read from still holds its id, and a folder on its way out does not', async () => {
+  for (const [id, damage] of [['cubierta', ''], ['portada', '{ "id": "por']]) {
+    const { entry } = (await call('DELETE', `/api/projects/${(await lab.store.create(id, id)).id}`)).body
+    await Bun.write(at('_papelera', entry, 'project.json'), damage)
+    expect((await call('POST', '/api/projects', { family: id })).body.id).toBe(`${id}-2`)
+  }
+  await mkdir(at('_papelera', 'vuelo--20260101T000000000Z.borrando'))
+  await mkdir(at('_papelera', 'ancla--20260101T000000000Z'))
+  expect([(await lab.store.create('Vuelo')).id, (await lab.store.create('Ancla')).id]).toEqual(['vuelo', 'ancla-2'])
+})
+
+test('the ids the bin holds are read from the names of its folders: a new typeface opens no file in it', async () => {
+  for (let i = 0; i < 50; i++) await mkdir(at('_papelera', `monton--2026010${1 + (i % 9)}T0000000${String(i).padStart(2, '0')}Z`), { recursive: true })
+  // every document is read through one or the other
+  const { json, read } = disk, opened: string[] = []
+  Object.assign(disk, { json: (path: string) => (opened.push(path), json(path)), read: (path: string) => (opened.push(path), read(path)) })
+  try {
+    expect((await lab.store.create('Monton')).id).toBe('monton-2')
+    expect(opened.filter((path) => path.includes('_papelera'))).toEqual([])
+    // and this is where a read would be seen
+    await lab.store.trashed()
+    expect(opened.some((path) => path.includes('_papelera'))).toBe(true)
+  } finally {
+    Object.assign(disk, { json, read })
+  }
+})
+
 test('with its id taken it comes back under a free one, and everything inside knows', async () => {
   await mkdir(at('una', 'build'), { recursive: true })
   await Bun.write(at('una', 'build', 'release.json'), JSON.stringify({ paths: [at('una', 'build', 'x.ttf')] }))
-  const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await lab.store.create('Otra', 'una')
+  const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await squat('una', 'Otra')
   const back: Project = (await call('POST', `/api/trash/${entry}/restore`, {})).body
   expect([back.id, back.meta.family, (await call('GET', '/api/projects/una')).body]).toEqual(['una-2', 'Una', other])
   expect((await call('GET', '/api/projects/una-2/lettering/rotulo')).body.source.project).toBe('una-2')
@@ -70,7 +125,7 @@ test('a restore writes back nothing it could not read: it stops, and what is in 
   await lab.store.create('Dura', 'dura')
   await piece('dura', 'a', 'dura')
   const { entry } = (await call('DELETE', '/api/projects/dura')).body, inside = (f: string) => at('_papelera', entry, f), error = spyOn(console, 'error').mockImplementation(() => {})
-  await lab.store.create('Otra dura', 'dura')
+  await squat('dura', 'Otra dura')
   const json = disk.json, before = await Bun.file(inside('project.json')).json()
   try {
     // it is read to say what the entry is and which id it holds, and then to change it
@@ -186,10 +241,10 @@ test('uses lists the pieces of other projects set in its letters', async () => {
   expect((await call('GET', '/api/projects/letras/uses')).body).toEqual({ usedBy: [{ project: 'cartel', family: 'Cartel', name: 'titulo', text: 'nano' }] })
   expect((await call('GET', '/api/projects/cartel/uses')).body).toEqual({ usedBy: [] })
   expect((await call('GET', '/api/projects/nadie/uses')).status).toBe(404)
-  // in the bin it still knows them, until another project takes the id
+  // in the bin it still knows them, unless a project took the id before the bin held it
   const { entry } = (await call('DELETE', '/api/projects/letras')).body, uses = async () => (await call('GET', `/api/trash/${entry}/uses`)).body.usedBy.map((u: { name: string }) => u.name)
   expect(await uses()).toEqual(['titulo'])
-  await lab.store.create('Otras letras', 'letras')
+  await squat('letras', 'Otras letras')
   expect(await uses()).toEqual([])
   expect((await call('GET', '/api/trash/letras/uses')).status).toBe(404)
 })
@@ -203,3 +258,159 @@ test('the read-only demo neither deletes, restores nor shows the bin; no tool re
 test('a family with accents gets a clean folder name', async () => {
   expect((await lab.store.create('Lienzo vacío Ñandú')).id).toBe('lienzo-vacio-nandu')
 })
+
+const UNREADABLE = 'The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.'
+/** A lab on a folder of its own, where listing a folder can be made to answer otherwise. */
+const alone = async (run: (store: ReturnType<typeof createStore>, root: string, listing: (of: (path: string) => string[] | Error | undefined) => void) => Promise<void>) => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), real = fs.readdir as (...a: unknown[]) => Promise<string[]>
+  let spy: { mockRestore: () => void } | undefined
+  const listing = (of: (path: string) => string[] | Error | undefined) =>
+    void (spy = spyOn(fs, 'readdir').mockImplementation((async (path: string, ...rest: unknown[]) => {
+      const said = of(path)
+      if (said instanceof Error) throw said
+      return said ?? real(path, ...rest)
+    }) as never))
+  try {
+    await run(createStore(root), root, listing)
+  } finally {
+    spy?.mockRestore()
+    await rm(root, { recursive: true, force: true })
+  }
+}
+const denied = () => Object.assign(new Error('EACCES: permission denied, scandir'), { code: 'EACCES' })
+
+test('a trash that cannot be read gives out no id: not to a new typeface, an italic, one from a piece or one that comes back', () => alone(async (store, root, listing) => {
+  await store.create('Recta', 'recta')
+  await store.create('Fuera', 'fuera')
+  const { entry } = await store.remove('fuera')
+  // its id has another owner now, so where it may come back depends on what the trash holds
+  await Bun.write(join(root, 'fuera', 'project.json'), JSON.stringify(newProject('fuera', 'Otra')))
+  const before = (await readdir(root)).sort()
+  const errors = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    listing((path) => (path === join(root, '_papelera') ? denied() : undefined))
+    for (const make of [() => store.create('Nueva'), () => store.createItalic('recta'), () => store.recover(entry)]) expect(await make().then((p) => p.id, (e) => [e.status, e.message])).toEqual([503, UNREADABLE])
+    expect((await readdir(root)).sort()).toEqual(before)
+    expect(existsSync(join(root, '_papelera', entry))).toBe(true)
+  } finally {
+    errors.mockRestore()
+  }
+}))
+
+test('a typeface comes back under its own free id though the trash cannot be read', () => alone(async (store, root, listing) => {
+  await store.create('Vuelve', 'vuelve')
+  const { entry } = await store.remove('vuelve')
+  listing((path) => (path === join(root, '_papelera') ? denied() : undefined))
+  expect(await store.recover(entry).then((p) => p.id, (e) => [e.status, e.message])).toBe('vuelve')
+  expect((await store.get('vuelve')).meta.family).toBe('Vuelve')
+}))
+
+const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
+const busy = () => Object.assign(new Error('EMFILE: too many open files, scandir'), { code: 'EMFILE' })
+/** `demo` with work in it, and its file as it stands. */
+const worked = async (store: ReturnType<typeof createStore>, root: string) => {
+  await store.create('Demo')
+  const made = await store.get('demo')
+  await store.save({ ...made, kerning: { ...made.kerning, manual: { 'n o': -5 } } }, { author: 'designer', message: 'work' })
+  return { file: join(root, 'demo', 'project.json'), was: await Bun.file(join(root, 'demo', 'project.json')).text() }
+}
+
+test('a projects folder that could not be read, once, is not an empty one: nothing is listed, and nothing is written over', () => alone(async (store, root, listing) => {
+  const { file, was } = await worked(store, root), errors = spyOn(console, 'error').mockImplementation(() => {})
+  let failing = false
+  listing((path) => (path === root && failing ? ((failing = false), busy()) : undefined))
+  try {
+    for (const ask of [() => store.create('Demo'), () => store.list()]) {
+      failing = true
+      expect(await ask().then((done) => done, (e) => [e.status, e.message])).toEqual([503, UNLISTED])
+    }
+    expect(await Bun.file(file).text()).toBe(was)
+    expect(await readdir(root)).toEqual(['demo'])
+  } finally {
+    errors.mockRestore()
+  }
+}))
+
+test('a lab whose projects folder is not there yet makes its first typeface', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), store = createStore(join(root, 'projects'))
+  try {
+    expect([await store.list(), (await store.create('Primera')).id]).toEqual([[], 'primera'])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('a lab with no trash yet gives ids as ever', () => alone(async (store) => {
+  expect((await store.create('Primera')).id).toBe('primera')
+}))
+
+test('a server that cannot read the trash starts, says so, and makes no first typeface', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fontlab-ids-'))
+  // a file where the folder should be: listing it fails, whoever runs this and wherever
+  await Bun.write(join(root, '_papelera'), '')
+  const server = Bun.spawn([process.execPath, '--no-env-file', resolve(import.meta.dir, 'index.ts')], { env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', PORT: '0', FONTLAB_PROJECTS_DIR: root }, stdout: 'pipe', stderr: 'pipe' })
+  try {
+    const started = await server.stdout.getReader().read()
+    expect(new TextDecoder().decode(started.value)).toContain('Font Lab server on')
+    server.kill()
+    expect(await new Response(server.stderr).text()).toContain(UNREADABLE)
+    expect(await readdir(root)).toEqual(['_papelera'])
+  } finally {
+    server.kill()
+    await server.exited
+    await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)
+
+test('a server that cannot read the projects folder starts, says so, and writes nothing over the typeface that is there', async () => {
+  const at = await mkdtemp(join(tmpdir(), 'fontlab-ids-')), root = join(at, 'projects'), unreadable = join(at, 'unreadable.ts')
+  const { file, was } = await worked(createStore(root), root)
+  // the server is a process of its own: the listing of that one folder is made to fail in it
+  await Bun.write(unreadable, `import { mock } from 'bun:test'
+import * as fs from 'node:fs/promises'
+const real = fs.readdir as (...a: unknown[]) => Promise<string[]>, all = { ...fs }
+mock.module('node:fs/promises', () => ({ ...all, readdir: (path: string, ...rest: unknown[]) => path === ${JSON.stringify(root)} ? Promise.reject(Object.assign(new Error('EMFILE: too many open files'), { code: 'EMFILE' })) : real(path, ...rest) }))
+`)
+  const server = Bun.spawn([process.execPath, '--no-env-file', '--preload', unreadable, resolve(import.meta.dir, 'index.ts')], { env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', PORT: '0', FONTLAB_PROJECTS_DIR: root }, stdout: 'pipe', stderr: 'pipe' })
+  try {
+    const started = await server.stdout.getReader().read()
+    expect(new TextDecoder().decode(started.value)).toContain('Font Lab server on')
+    server.kill()
+    expect(await new Response(server.stderr).text()).toContain(`no first typeface: ${UNLISTED}`)
+    expect(await Bun.file(file).text()).toBe(was)
+    expect(await readdir(root)).toEqual(['demo'])
+  } finally {
+    server.kill()
+    await server.exited
+    await rm(at, { recursive: true, force: true })
+  }
+}, 30_000)
+
+/** `base` and its variants up to `-last`, cut as the store cuts them. */
+const takenTo = (base: string, last: number) => [base, ...Array.from({ length: last - 1 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`)]
+/** Those ids, half of them projects and half waiting in the trash, as the folders would name them: none is made. */
+const held = (root: string, ids: string[]) => (path: string) =>
+  path === root ? ids.filter((_, i) => i % 2 === 0) : path === join(root, '_papelera') ? ids.filter((_, i) => i % 2).map((id) => `${id}--20260101T000000000Z`) : undefined
+
+test('however many variants of an id are held, the next free one is found', () => alone(async (store, root, listing) => {
+  listing(held(root, takenTo('demo', 998)))
+  expect((await store.create('Demo')).id).toBe('demo-999')
+  listing(held(root, takenTo('otra', 1000)))
+  expect((await store.create('Otra')).id).toBe('otra-1001')
+}))
+
+test('a long id is cut further only when its number needs the room, and stays one the lab can open', () => alone(async (store, root, listing) => {
+  const long = 'a'.repeat(61), other = 'b'.repeat(61)
+  listing(held(root, takenTo(long, 998)))
+  expect((await store.create('Larga', long)).id).toBe(`${'a'.repeat(60)}-999`)
+  listing(held(root, takenTo(other, 999)))
+  const made = await store.create('Larguisima', other)
+  expect([made.id, validId(made.id)]).toEqual([`${'b'.repeat(59)}-1000`, true])
+  expect((await store.get(made.id)).id).toBe(made.id)
+}))
+
+test('a typeface whose id the lab could not open is refused before anything is written', () => alone(async (store, root) => {
+  const id = 'c'.repeat(65)
+  expect(await store.create('Imposible', 'posible', () => newProject(id, 'Imposible')).then((p) => p.id, (e) => [e.status, e.message])).toEqual([400, `invalid project id "${id}"`])
+  expect(await readdir(root)).toEqual([])
+}))

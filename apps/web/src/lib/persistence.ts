@@ -2,7 +2,7 @@ import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
 import { letterReason, refusal, wrongLetters } from './limits'
-import { backUpPiece, catchUpLettering, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
+import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
@@ -141,12 +141,27 @@ export const goOffline = async (reason?: string) => {
     try {
       await api.health()
       clearInterval(healthTimer)
-      S.getState().toast({ text: 'Servidor disponible: reconectado.' })
       await reconnect()
+      // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
+      if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
     } catch {
       /* still offline */
     }
   }, 2500)
+}
+
+// Lists may answer in another order than they were asked for, and an older one must not undo what a newer one told.
+let listsAsked = 0, listApplied = 0
+/** Taken as a list is asked for. It takes the answer: false, and nothing is done, when one asked for later is already in; else what
+ * was read of typeface copies under the older list is dropped, and the caller publishes this one. */
+const listTurn = () => {
+  const turn = ++listsAsked
+  return (list: { id: string; updatedAt?: string }[]) => {
+    if (turn < listApplied) return false
+    listApplied = turn
+    forgetFontsBut(list)
+    return true
+  }
 }
 
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
@@ -167,8 +182,9 @@ export const reconnect = async () => {
 const resume = async (id: string) => {
   S.setState({ server: 'connecting' })
   try {
-    const [projects, health, remote] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })]))
-    const readOnly = !!health?.readOnly, mine = S.getState()
+    let take!: ReturnType<typeof listTurn>
+    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
+    const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev, saved: sanitize(remote) } : {}) })
     if (!readOnly) stopEvents ??= startEvents()
     await (remote ? saveNow() : syncProjects())
@@ -187,8 +203,9 @@ export const boot = async (): Promise<void> => {
   if (S.getState().dirty && S.getState().project.id !== 'local') return resume(S.getState().project.id)
   S.setState({ server: 'connecting' })
   try {
-    const [list, health] = await retrying(() => Promise.all([api.listProjects(), api.health().catch(() => null)]))
-    const readOnly = !!health?.readOnly
+    let take!: ReturnType<typeof listTurn>
+    const [answered, health] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null)])))
+    const readOnly = !!health?.readOnly, list = take(answered) ? answered : S.getState().projects
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
     const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
@@ -303,8 +320,10 @@ export const openAnother = async (id: string) => {
 
 /** The list again, after typefaces came or went elsewhere. The open one may be among them. */
 export const syncProjects = async () => {
-  const list = await api.listProjects().catch(() => null)
-  if (!list) return
+  // a lone failure would leave a typeface that is there marked missing until the next event: read through a short one, then give up
+  let take!: ReturnType<typeof listTurn>
+  const list = await retrying(() => (take = listTurn(), api.listProjects())).catch(() => null)
+  if (!list || !take(list)) return
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return
@@ -375,10 +394,12 @@ export const startEvents = () =>
       const pid = String(data.projectId ?? data.id ?? '')
       if (type.startsWith('lettering:')) return onLetteringEvent(type, data)
       if (type === 'project:updated' && s.projects.some((p) => p.id === data.id)) {
+        // the list is not read here: a failed read of this typeface for a piece is dropped by hand
+        forgetFailure(String(data.id))
         S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
       }
-      if (type.startsWith('project:')) return void syncProjects()
+      if (type.startsWith('project:')) return void (forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return
