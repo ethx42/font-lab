@@ -59,6 +59,12 @@ export const seed = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => 
   store.setState(asked)
 }
 
+/**
+ * For a teardown: what it says is put in the store, whatever the body left there. It never refuses, since a refusal would take the place of the body's
+ * failure and skip the rest of the teardown. A state a test starts from goes through `seed`.
+ */
+export const reset = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => Partial<S>)>) => store.setState(state)
+
 /** A typeface on screen as it was opened: the lab's document, or with no lab the one this browser begins with. */
 export const begin = <T extends { rev?: number }>(project: T) => ({ project, saved: project, serverRev: project.rev ?? 0, serverMark: markOf(project) })
 

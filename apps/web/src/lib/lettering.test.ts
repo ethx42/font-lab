@@ -10,7 +10,7 @@ import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { begin, noRefusal, seed } from './state.fixture'
+import { begin, noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -356,7 +356,7 @@ test('the autosave sends nothing when the edit was already saved', async () => {
   } finally {
     stop()
     had ? Object.assign(globalThis, { window: had }) : delete (globalThis as { window?: unknown }).window
-    seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
+    reset(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
   }
 })
 
@@ -722,7 +722,7 @@ const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise
     await run(lab, async () => { fontsFor(cartel); await sleep(1); return fontsFor(cartel)?.[0] ?? null })
   } finally {
     Object.assign(api, { getProject, listProjects })
-    seed(useStore, { project, saved, serverRev, serverMark, projects })
+    reset(useStore, { project, saved, serverRev, serverMark, projects })
   }
 }
 
@@ -987,7 +987,7 @@ const failedThenReadBy = async (letters: () => Promise<{ project: Project } | nu
     expect((await letters())?.project.meta.family).toBe('Marea')
   } finally {
     Object.assign(api, { health, proposals })
-    seed(useStore, { booted, toasts, dirty: false, conflict: null })
+    reset(useStore, { booted, toasts, dirty: false, conflict: null })
     if (!had) delete (globalThis as { location?: unknown }).location
   }
 }

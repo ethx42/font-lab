@@ -6,7 +6,7 @@ import { disk, windowId } from './copies'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
-import { begin, flat, noRefusal, seed } from './state.fixture'
+import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => flat(S.getState())
@@ -297,13 +297,16 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     await loadLettering('a')
     await run(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })
   } finally {
-    stops.forEach((stop) => stop())
-    timers.forEach(clearTimeout)
-    globalThis.setTimeout = set
-    Object.assign(api.lettering, realLettering)
-    seed(L, { projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, dirty: false, conflict: null, error: null })
-    await Bun.sleep(5)
-    for (const [k, v] of Object.entries(had)) v === undefined ? delete (globalThis as never)[k] : Object.assign(globalThis, { [k]: v })
+    try {
+      stops.forEach((stop) => stop())
+      timers.forEach(clearTimeout)
+      globalThis.setTimeout = set
+      Object.assign(api.lettering, realLettering)
+      reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, list: [], past: [], future: [], gestureStart: null, dirty: false, saving: false, conflict: null, error: null })
+      await Bun.sleep(5)
+    } finally {
+      for (const [k, v] of Object.entries(had)) v === undefined ? delete (globalThis as never)[k] : Object.assign(globalThis, { [k]: v })
+    }
   }
 }
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
