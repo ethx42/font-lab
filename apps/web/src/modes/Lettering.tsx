@@ -387,9 +387,9 @@ export const Lettering = () => {
 }
 
 const Brood = ({ comp }: { comp: Composition }) => {
-  // the typeface may leave the lab with a litter open
-  const lack = useLacking(comp)
-  const kind = useMemo(() => letteringKind(comp), [comp, lack?.id])
+  // a typeface may leave the lab, or change, with a litter open: the kind reads both of these
+  const projects = useStore((s) => s.projects), project = useStore((s) => s.project)
+  const kind = useMemo(() => letteringKind(comp), [comp, projects, project])
   if (typeof kind !== 'string') return <Criadero kind={kind} />
   return (
     <div className="stage-pad lt-empty">

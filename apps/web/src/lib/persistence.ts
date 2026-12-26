@@ -320,7 +320,9 @@ export const openAnother = async (id: string) => {
 
 /** The list again, after typefaces came or went elsewhere. The open one may be among them. */
 export const syncProjects = async () => {
-  const take = listTurn(), list = await api.listProjects().catch(() => null)
+  // a lone failure would leave a typeface that is there marked missing until the next event: read through a short one, then give up
+  let take!: ReturnType<typeof listTurn>
+  const list = await retrying(() => (take = listTurn(), api.listProjects())).catch(() => null)
   if (!list || !take(list)) return
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
