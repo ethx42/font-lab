@@ -236,7 +236,13 @@ const STEPS: Record<string, (arg: string) => unknown> = {
   mine: () => { const c = st().conflict; if (c) { consent.add(base(c.remote)); void resolveConflict('mine') } },
   theirs: () => { if (st().conflict) void resolveConflict('theirs') },
   // it says it can be undone, and that is where the work is
-  tosaved: () => { if (onA() && st().unsaved && !st().conflict) { mine(); backToSaved() } },
+  tosaved: () => {
+    if (!onA() || !st().unsaved || st().conflict) return
+    mine()
+    // as `undo`: with a save out, what is on screen arrives, and going back writes over it by choice
+    if (st().saving) consent.add(base(st().project))
+    backToSaved()
+  },
   open: (id) => void switchProject(id).catch(() => {}), plain: (id) => void openProject(id).catch(() => {}),
   // what a window that is gone left unsaved, with the mark of what it was made on, or `bare`
   twin: (how) => { const t = ++tok; held.set(`open/a/dead${++dead}`, { at: now, project: withGlyphEdit(there, 'n', { lsb: t }), ...(how !== 'bare' && { mark: markOf(there) }) }); track.add(t) },
