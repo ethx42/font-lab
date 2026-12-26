@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from 'bun:test'
+import { afterAll, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -137,4 +137,22 @@ test('the room of a forgotten key\'s answer is given back: it does not push out 
   // the third key forgets the first and its 600 bytes; with them given back, the fourth answer fits beside the third
   for (const [k, size] of [['r1', 600], ['r2', 100], ['r3', 100], ['r4', 350]] as const) await once(k, 'print', undefined, answer(size))
   expect((await once('r3', 'print', run, answer(0))).bytes.length).toBe(100)
+})
+test('a body that says its size is read once, for the key and for the route; one that does not is still counted by the route', async () => {
+  const body = JSON.stringify({ composition: { ...newComposition('medida', 'ns'), rev: 0 } }), json = { 'Content-Type': 'application/json' }, copied = spyOn(Request.prototype, 'clone')
+  const server = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: app.fetch }), url = `http://127.0.0.1:${server.port}/api/projects/demo/lettering/medida`
+  // a stream of 300 kB, over what this route takes and under what a key may carry
+  const long = () => new Response(' '.repeat(300 * 1024) + body).body!
+  try {
+    const put = (k: string, sent: string | ReadableStream) => fetch(url, { method: 'PUT', headers: { ...json, ...key(k) }, body: sent, keepalive: false })
+    expect((await put('sized', body)).status).toBe(200)
+    expect(copied).not.toHaveBeenCalled()
+    expect((await put('sized', body)).headers.get('idempotent-replayed')).toBe('1')
+    expect((await put('streamed', new Response(JSON.stringify({ composition: { ...newComposition('medida', 'nsn'), rev: 1 } })).body!)).status).toBe(200)
+    const refused = await put('long', long())
+    expect([refused.status, ((await refused.json()) as { error: string }).error]).toEqual([400, 'Request body too large'])
+  } finally {
+    copied.mockRestore()
+    server.stop(true)
+  }
 })

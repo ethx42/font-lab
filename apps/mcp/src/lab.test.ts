@@ -112,3 +112,16 @@ test('a change is not sent again while the lab does not say which start it is', 
 test('a lab that did not say for a moment, or did not answer in time, is asked again and then sent the change', async () => {
   for (const once of [unwell, () => new Promise<Response>(() => {})]) expect(await resent((asked) => (asked === 1 ? once() : well()))).toEqual({ state: 'answered', sent: 2, asked: 2 })
 }, 30_000)
+test('a call that only reads is one request: no key, and the lab is not asked which it is', async () => {
+  const seen: [string, string | null, string | null][] = []
+  const s = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => (seen.push([new URL(req.url).pathname, req.headers.get('idempotency-key'), req.headers.get('x-lab-run')]), Response.json({}, { headers: { 'X-Lab-Run': 'one' } })) })
+  const send = createLabClient(`http://127.0.0.1:${s.port}`)
+  for (let i = 0; i < 2; i++) await send('/work', { method: 'POST', body: '{}' })
+  expect(seen).toEqual([['/work', null, null], ['/work', null, null]])
+  // a change asks which lab it is the first time only, and has a key
+  seen.length = 0
+  await createLabClient(`http://127.0.0.1:${s.port}`)('/work', { method: 'POST', body: '{}' }, {}, true)
+  await send('/work', { method: 'POST', body: '{}' }, {}, true)
+  s.stop(true)
+  expect(seen).toEqual([['/api/health', null, null], ['/work', expect.any(String), null], ['/work', expect.any(String), null]])
+})
