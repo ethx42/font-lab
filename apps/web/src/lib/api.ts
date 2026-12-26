@@ -203,7 +203,8 @@ export const api = {
       })
     },
     proposals: (id: string, signal?: AbortSignal) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`, { signal }),
-    accept: (pid: string) => req<{ composition?: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
+    /** `rev`: the piece as it is on screen (0 when there is none); 409 → ApiError when the saved one is another */
+    accept: (pid: string, rev: number) => req<{ composition: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { rev } }),
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
     /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */
     propose: (id: string, input: { name: string; patch: Record<string, unknown>; title: string; rationale: string }) =>
@@ -214,7 +215,7 @@ export const api = {
 export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`
 
 export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string }
-export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; status: string; createdAt: string }
+export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; baseRev: number; status: string; createdAt: string }
 
 export type ServerEvent = { type: string; data: Record<string, unknown> }
 
