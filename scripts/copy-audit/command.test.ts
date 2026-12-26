@@ -32,7 +32,7 @@ const check = (args: string[], cwd = dir) => start('check.ts', args, cwd)
 const start = async (tool: string, args: string[], cwd = dir, more: Record<string, string> = {}) => {
   const ran = Bun.spawn([process.execPath, join(import.meta.dir, tool), ...args], { cwd, env: { ...env, ...more }, stdout: 'pipe', stderr: 'pipe' })
   const [out, err, code] = await Promise.all([new Response(ran.stdout).text(), new Response(ran.stderr).text(), ran.exited])
-  return { code, said: out + err }
+  return { code, said: out + err, last: out.trimEnd().split('\n').at(-1), problems: err.trimEnd().split('\n').filter(Boolean) }
 }
 
 let kept = '', swapped = ''
@@ -102,5 +102,8 @@ test('the other tools: the files of the repository, their own lexicon, and the l
   const [findability, spanish, walk] = await Promise.all([start('findability.ts', ['--check']), start('spanish.ts', ['--check']), start('walk.ts', ['--list'])])
   expect(findability.said.replaceAll('\\', '/')).toContain(`${slash(dir)}/docs/copy-audit/`)
   expect(spanish.said).not.toContain('spanish-lexicon.json')
+  // its totals count what it found, not what is wrong: the lexicon names files of this repository, which the small one lacks
+  expect(spanish.problems.length).toBeGreaterThan(0)
+  expect([spanish.code, spanish.last]).toEqual([1, `spanish.ts: failed, ${spanish.problems.length} problems`])
   expect([walk.code, walk.said]).toEqual([2, expect.stringContaining('runs the lab of its own checkout')])
 })

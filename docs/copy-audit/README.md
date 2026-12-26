@@ -61,8 +61,8 @@ bun scripts/copy-audit/figures.ts --against origin/main # the rows a change adds
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory |
-| `spanish.ts --check` | A last line of JSON totals |
+| `extract.ts`, `--check`, `--strict` | `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory. With `--check` or `--strict`, then `extract.ts: passed` |
+| `spanish.ts --check` | A line of JSON totals, then `spanish.ts: passed` |
 | `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`, then `reconcile.ts: passed`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
 | `check.ts` | Last line: `N rows, compared with <commit>: 0 errors, W warnings`. A warning does not fail it: the walk is a recording, and only another walk clears a recorded text that was reworded. A row without a reason and a reason no longer needed are errors, here and in `reconcile.ts --check` |

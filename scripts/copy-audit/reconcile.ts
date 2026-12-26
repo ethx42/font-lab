@@ -7,7 +7,7 @@
  * The walk is a recording: a text it recorded and that was reworded since has no explanation until the next walk.
  */
 import { extractAll } from './lib/inventory'
-import { commandRoot, onDisk, outOfDate, writeAll, type Tree, type Write } from './lib/tree'
+import { commandRoot, onDisk, outOfDate, verdict, writeAll, type Tree, type Write } from './lib/tree'
 import { carries, createExplainer, RULES, tidy, type Row } from './walk/explain'
 import type { Data, Rendered } from './walk/outputs'
 import { reasonFor } from './walk/unseen'
@@ -53,11 +53,11 @@ export const reconcile = async (tree: Tree, rows: Row[]) => {
     const hit = haystack.find((h) => same(h.text)) ?? (c && haystack.find((h) => c(h.text)))
     if (hit) mark(row.key, hit.states)
   }
-  const verdict = people.map((row) => {
+  const verdicts = people.map((row) => {
     const seen = states.get(row.key)
     return { key: row.key, text: row.text, at: `${row.file}:${row.line}`, package: row.package, surface: row.surface, kind: row.kind, ...(seen ? { seen: [...seen].sort().slice(0, 5) } : { reason: byHand[row.key] ?? reasonFor(row) ?? 'none' }) }
   })
-  const lacking = verdict.filter((v) => 'reason' in v && v.reason === 'none'), unseen = verdict.filter((v) => 'reason' in v)
+  const lacking = verdicts.filter((v) => 'reason' in v && v.reason === 'none'), unseen = verdicts.filter((v) => 'reason' in v)
   const stale = Object.keys(byHand).filter((k) => !byKey.has(k) || states.has(k))
   const reasonKind = (v: { reason?: string }) => (v.reason ?? '').split(':')[0]
 
@@ -76,8 +76,8 @@ export const reconcile = async (tree: Tree, rows: Row[]) => {
     rendered: rendered.length, renderedBy: count(told, (r) => r.how), unexplained: unexplained.length,
     rows: people.length, seen: people.length - unseen.length, unseenBy: count(unseen, reasonKind), lacking: lacking.length,
   }
-  const tally = (by: 'package' | 'surface') => Object.entries(count(verdict, (v) => v[by])).map(([name, n]) => { const mine = verdict.filter((v) => v[by] === name), seen = mine.filter((v) => 'seen' in v).length; return { name, rows: n, seen, unseen: n - seen, lacking: mine.filter((v) => 'reason' in v && v.reason === 'none').length } })
-  const result = { totals, unexplained: open, fromFragments: told.filter((r) => r.how === 'fragments').map((r) => ({ text: r.text, state: r.states[0] })), unseen, seen: verdict.filter((v) => 'seen' in v), staleReasons: stale }
+  const tally = (by: 'package' | 'surface') => Object.entries(count(verdicts, (v) => v[by])).map(([name, n]) => { const mine = verdicts.filter((v) => v[by] === name), seen = mine.filter((v) => 'seen' in v).length; return { name, rows: n, seen, unseen: n - seen, lacking: mine.filter((v) => 'reason' in v && v.reason === 'none').length } })
+  const result = { totals, unexplained: open, fromFragments: told.filter((r) => r.how === 'fragments').map((r) => ({ text: r.text, state: r.states[0] })), unseen, seen: verdicts.filter((v) => 'seen' in v), staleReasons: stale }
 
   const cell = (s: string, n = 160) => (s.length > n ? `${s.slice(0, n)}…` : s).replace(/\|/g, '\\|').replace(/\s+/g, ' ')
   const table = (head: string[], body: (string | number)[][]) => [`| ${head.join(' | ')} |`, `|${head.map(() => ' --- |').join('')}`, ...body.map((r) => `| ${r.map((c) => cell(String(c))).join(' | ')} |`), '']
@@ -117,7 +117,7 @@ export const run = async (args: string[], tree: Tree, write: Write): Promise<num
   const { errors, warnings } = openPoints(found), problems = [...errors, ...outOfDate(tree, found.outputs, 'reconcile.ts')]
   if (warnings.length) console.error(warnings.map((w) => `warning: ${w}`).join('\n'))
   if (problems.length) console.error(problems.join('\n'))
-  return problems.length ? 1 : 0
+  return verdict('reconcile.ts', problems)
 }
 
 if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(commandRoot({ installed: true })), writeAll))

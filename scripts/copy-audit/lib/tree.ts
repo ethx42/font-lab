@@ -107,3 +107,9 @@ export const outOfDate = (tree: Tree, outputs: Record<string, string>, tool: str
   Object.entries(outputs).flatMap(([file, text]) => (tree.has(file) && tree.read(file) === text ? [] : [`${file} is out of date: run bun scripts/copy-audit/${tool}`]))
 export const writeAll = (outputs: Record<string, string>, root: string) => { for (const [file, text] of Object.entries(outputs)) writeFileSync(join(root, file), text) }
 export type Write = typeof writeAll
+
+/** The last line of a command, and its exit code, from one list: the totals a command prints do not count all that fails it. */
+export const verdict = (tool: string, problems: string[]) => {
+  console.log(`${tool}: ${problems.length ? `failed, ${problems.length} problems` : 'passed'}`)
+  return problems.length ? 1 : 0
+}

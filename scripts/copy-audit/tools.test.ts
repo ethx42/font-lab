@@ -6,8 +6,8 @@ import { extractAll, type Decision } from './lib/inventory'
 import { atRevision, git, onDisk, OWN as ROOT, slash, type Tree } from './lib/tree'
 import { run as reconcile } from './reconcile'
 
-const quiet = async <T>(work: () => Promise<T>) => {
-  const said: string[] = [], out = spyOn(console, 'log').mockImplementation(() => {}), err = spyOn(console, 'error').mockImplementation((s) => { said.push(String(s)) })
+const quiet = async <T>(work: () => Promise<T>, told: string[] = []) => {
+  const said: string[] = [], out = spyOn(console, 'log').mockImplementation((s) => { told.push(String(s)) }), err = spyOn(console, 'error').mockImplementation((s) => { said.push(String(s)) })
   try { return { value: await work(), said: said.join('\n') } } finally { out.mockRestore(); err.mockRestore() }
 }
 const BODY = `export const save = () => { throw new Error('No hay nada que guardar todavía.') }\n`
@@ -32,6 +32,28 @@ test('reconcile --check names a row without a reason and a reason nobody needs',
   const { value, said } = await quiet(() => reconcile(['--check'], sample(BODY, web, { ...walk, [`${WALK}unseen.json`]: '{"web:gone.ts:00000000":"not-reached: x"}' }), never))
   expect(value).toBe(1)
   expect(said).toContain('reason no longer needed in unseen.json: web:gone.ts:00000000')
+})
+
+test('totals that are all zero do not hide a problem: the last line says the command failed, and how many times', async () => {
+  const last = async (run: typeof reconcile, args: string[], tree: Tree) => {
+    const told: string[] = [], { value, said } = await quiet(() => run(args, tree, never), told)
+    return { value, last: told.at(-1), said, told: told.join('\n') }
+  }
+  const reasons = { [key]: 'not-reached: a test' }, bare = sample(BODY, web, { ...walk, [`${WALK}unseen.json`]: JSON.stringify(reasons) })
+  let made: Record<string, string> = {}, walked: Record<string, string> = {}
+  await quiet(() => extract([], bare, (files) => { made = files }))
+  await quiet(() => reconcile([], bare, (files) => { walked = files }))
+  const good = { ...walk, [`${WALK}unseen.json`]: JSON.stringify(reasons), ...made, ...walked }
+  expect(await last(reconcile, ['--check'], sample(BODY, web, good))).toMatchObject({ value: 0, last: 'reconcile.ts: passed' })
+  for (const args of [['--check'], ['--strict']]) expect(await last(extract, args, sample(BODY, web, good))).toMatchObject({ value: 0, last: 'extract.ts: passed' })
+  // a reason nobody needs, which is in no total; and the two files that would now list it are old
+  const over = await last(reconcile, ['--check'], sample(BODY, web, { ...good, [`${WALK}unseen.json`]: JSON.stringify({ ...reasons, 'web:gone.ts:00000000': 'not-reached: x' }) }))
+  expect(over.told).toMatch(/"unexplained": 0,[\s\S]*"lacking": 0/)
+  expect([over.value, over.last]).toEqual([1, 'reconcile.ts: failed, 3 problems'])
+  // a generated file that is old, and no orphan and no row without a decision
+  const old = await last(extract, ['--strict'], sample(BODY, web, { ...good, 'docs/copy-audit/inventory.json': 'old' }))
+  expect(old.told).toContain('rows without one: 0, orphans: 0')
+  expect([old.value, old.last]).toEqual([1, 'extract.ts: failed, 1 problems'])
 })
 
 test('extract --check writes nothing and reports a file that is out of date', async () => {

@@ -16,7 +16,7 @@ import { serverFS } from 'typescript/fs'
 import { SyntaxKind as K, type Node } from 'typescript/ast'
 import { extractAll, type Row } from './lib/inventory'
 import { parsePy, parseTs, type Parsed, type Program } from './lib/parse'
-import { commandRoot, git, onDisk } from './lib/tree'
+import { commandRoot, git, onDisk, verdict } from './lib/tree'
 
 type N = Node & Record<string, any>
 type Lexicon = {
@@ -422,4 +422,5 @@ const outputs = { 'docs/copy-audit/spanish-in-code.json': json, 'docs/copy-audit
 if (unknown.size) console.log(`unknown words (${unknown.size}): ${[...unknown].sort(([a, x], [b, y]) => y - x || byText(a, b)).map(([w]) => w).join(' ')}`)
 console.log(JSON.stringify(totals))
 if (!process.argv.includes('--check')) for (const [f, text] of Object.entries(outputs)) writeFileSync(join(root, f), text)
-if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
+if (problems.length) console.error(problems.join('\n'))
+process.exit(verdict('spanish.ts', problems))
