@@ -90,7 +90,11 @@ export const fieldOf = (find: () => Fake) => {
 
 const heard: Record<string, ((e: object) => void)[]> = {}
 /** What the window hears while something is on screen. */
-export const toWindow = (type: string, e: object) => act(async () => heard[type]?.forEach((on) => on({ preventDefault() {}, ...e })))
+export const toWindow = (type: string, e: object) =>
+  act(async () => {
+    let over = false
+    for (const on of heard[type] ?? []) if (!over) on({ preventDefault() {}, stopImmediatePropagation: () => void (over = true), ...e })
+  })
 
 /** `run` with this element as the one that has the keyboard. */
 export const withActive = async (run: (is: (active: object) => void) => Promise<void>) => {

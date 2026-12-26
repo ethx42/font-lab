@@ -6,6 +6,9 @@ import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
 import { CommandPalette } from '../components/CommandPalette'
 import { TopBar } from '../components/TopBar'
+import { Criadero } from '../modes/Criadero'
+import { advanceLitter, applyCriadero, clearPicks, openCriadero, pick, useCriadero, type Kind } from './criadero'
+import { letteringKind } from './criadero-lettering'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
 import { useStore } from './store'
@@ -80,3 +83,47 @@ test('a way back offered by another message is told once', () => {
   S().toasts[0].action!.run()
   expect([said(), S().past.length]).toEqual([['Cambio hecho.'], 0])
 })
+
+/** The Criadero of the open piece, with the keys of the lab behind, once a child is applied and the session goes on from it. */
+const inCriadero = (then: (child: string) => Promise<void>) =>
+  withActive(async (is) => {
+    is({ tagName: 'BODY' })
+    const comp = newComposition('rotulo', 'nasqa', { seed: 7, source: { kind: 'organic' } })
+    // drawn here and not by workers
+    const kind = () => { const k = letteringKind(L().comp!) as Kind<unknown>; return { ...k, prepare: undefined, measure: undefined, breed: { ...k.breed, describe: undefined, accept: undefined } } }
+    const Screen = () => (useGlobalKeys(), createElement(Criadero, { kind: useCriadero((s) => s.kind)! }))
+    useStore.setState({ mode: 'lettering', toasts: [] })
+    useLettering.setState({ projectId: 'espina', comp, past: [], future: [], composeWith: null })
+    try {
+      openCriadero(kind())
+      while (advanceLitter());
+      // a session of this piece is found as it was left
+      clearPicks()
+      pick(1)
+      applyCriadero()
+      openCriadero(kind())
+      await onScreen(createElement(Screen), () => then(L().past.at(-1)!.label))
+    } finally { useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0 }) }
+  })
+
+test('in the Criadero they say the child taken back; going back a generation says nothing', () =>
+  inCriadero(async (child) => {
+    await press()
+    expect([child, said(), L().comp!.seed, L().past]).toEqual(['Criadero G0 #2', ['Criadero G0 #2: aplicada a la pieza.', 'Se deshizo: Criadero G0 #2.'], 7, []])
+    const { toasts } = S()
+    await press()
+    expect(S().toasts).toBe(toasts)
+  }))
+
+test('a child that cannot be taken back is not said to be', () =>
+  inCriadero(async () => {
+    await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'sol' })))
+    await press()
+    expect([said().slice(1), L().comp!.text]).toEqual([[expect.stringMatching(/^La pieza cambió después de aplicar «Criadero G0 #2»/)], 'sol'])
+  }))
+
+test('nor is it told twice when its own message takes it back', () =>
+  inCriadero(async (child) => {
+    await act(async () => S().toasts[0]!.action!.run())
+    expect([said(), L().comp!.seed]).toEqual([[`${child}: aplicada a la pieza.`], 7])
+  }))
