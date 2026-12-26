@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { disk, flush, isFolder, readJson, readText, writeJson, writeWhole } from './disk'
+import { disk, flush, readJson, readText, writeJson, writeWhole } from './disk'
 
 export type HistoryEntry = { rev: number; author: string; message: string; at: string }
 type Alone = <T>(fn: () => Promise<T>) => Promise<T>
@@ -80,10 +80,5 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
 
 /** One save, or undefined when there is none. A damaged file is not looked into here: whoever asked for it gets the error, or what the file says. */
 export const readSave = async (folder: string, rev: number) => {
-  if (!Number.isInteger(rev)) return undefined
-  const path = join(folder, `${rev}.json`)
-  // a folder of that name is no save
-  return readJson(path).catch(async (e) => {
-    if (!(await isFolder(path))) throw e
-  })
+  if (Number.isInteger(rev)) return readJson(join(folder, `${rev}.json`))
 }

@@ -39,6 +39,8 @@ const move = async (from: string, to: string) => {
 }
 
 const jsonAt = (path: string) => readJson(path).catch(() => null)
+/** For whoever writes back what it read. One that is damaged stays as it is; one that could not be read stops everything, and the entry stays in the trash. */
+const toChange = (path: string) => readJson(path).catch((e) => { if (!(e instanceof SyntaxError)) throw e })
 
 /** Sixteen at a time, and none left running when one fails. */
 const each = async (files: string[], fn: (file: string) => Promise<void>) => {
@@ -59,17 +61,17 @@ const relabel = async (dir: string, was: string[], id: string) => {
     : key === 'id' && own(v) ? `${id}${v.slice(own(v)!.length)}`
     : v
   // first, so that a try cut short is known by its id and finished by the next one
-  await writeJson(join(dir, 'project.json'), { ...(await jsonAt(join(dir, 'project.json'))), id })
+  await writeJson(join(dir, 'project.json'), { ...(await readJson(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
   await moveInTurn(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
   // hundreds of files, a few at a time: each is on the disk before it takes its place, and their folders once, at the end, before any of it leaves the trash
   const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
   await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
-    const data = await jsonAt(f)
+    const data = await toChange(f)
     if (data) await write(f, fix(data))
   })
   await each((await readdir(join(dir, 'history')).catch(() => [] as string[])).filter((x) => x.endsWith('.json')), async (f) => {
-    const snap = await jsonAt(join(dir, 'history', f))
+    const snap = await toChange(join(dir, 'history', f))
     if (snap?.project) await write(join(dir, 'history', f), { ...snap, project: { ...snap.project, id } })
   })
   for (const f of folders) await flush(f)

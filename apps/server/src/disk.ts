@@ -148,21 +148,22 @@ const read = async <T>(path: string, how: (path: string) => Promise<T>) => {
   }
 }
 
+/** There is nothing to read there. A folder of that name is no file: each system has its own error for opening one, so it is asked what it is. */
+const unlessNone = (path: string) => async (e: unknown): Promise<undefined> => {
+  if (!absent(e) && !(await stat(path).then((s) => s.isDirectory(), () => false))) throw e
+}
+
 /**
  * The one way of reading a document: undefined when there is none, and an error when what is there cannot be read.
  * Never `exists()` before reading the same Bun.file: the first keeps the size, and the second then reads that much of a newer file.
  */
 export const readJson = (path: string): Promise<any> =>
-  read(path, disk.json).catch((e) => {
-    if (!absent(e)) throw e
-  })
+  read(path, disk.json).catch(unlessNone(path))
 
-export const isFolder = (path: string) => stat(path).then((s) => s.isDirectory(), () => false)
-
-/** The same for a file that is not a document. A folder is not a file, and neither is a name too long to be one. */
+/** The same for a file that is not a document. A name too long to be one is no file either. */
 export const readBytes = (path: string) =>
-  read(path, disk.read).catch(async (e) => {
-    if (!absent(e) && code(e) !== 'ENAMETOOLONG' && !(await isFolder(path))) throw e
+  read(path, disk.read).catch((e) => {
+    if (code(e) !== 'ENAMETOOLONG') return unlessNone(path)(e)
   })
 
 /** The list of a history, which is lines and not a document: undefined when there is none. */
