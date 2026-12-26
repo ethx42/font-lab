@@ -117,8 +117,12 @@ test('a project that comes back under another id has every file on the disk befo
   await store.recover(entry)
   expect(calls.filter((s) => /^place \d+\.json$/.test(s)).length).toBe(13 + 13)
   for (const [i, s] of calls.entries()) if (s.startsWith('place')) expect(calls.slice(0, i).filter((x) => x === s.replace('place', 'keep')).length).toBeGreaterThanOrEqual(calls.slice(0, i + 1).filter((x) => x === s).length)
-  expect(calls.filter((s) => s.startsWith('keep folder')).sort()).toEqual(steps('keep folder history', 'keep folder lettering', 'keep folder rotulo', `keep folder ${entry}`).sort())
-  if (!windows) expect(calls.slice(-3).every((s) => s.startsWith('keep folder'))).toBe(true)
+  // the folders of what was written, once, after the last file and before it leaves the trash
+  const last = calls.reduce((at, s, i) => (s.startsWith('place') ? i : at), -1)
+  expect(calls.slice(last + 1).sort()).toEqual(steps('keep folder history', 'keep folder lettering', 'keep folder rotulo'))
+  // before, that of the project's own document, and the name of each folder in the one above, which is new to this process: once each too, however many files there are
+  const names = ['_papelera', entry, entry, 'lettering', 'history'].map((above) => `keep folder ${above}`)
+  expect(calls.slice(0, last).filter((s) => s.startsWith('keep folder')).sort()).toEqual(steps(`keep folder ${entry}`, ...names).sort())
 })
 
 test('one file that will not be written keeps the project in the trash, and the next try finishes it', async () => {

@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 29906,
+    "literals": 30030,
     "text": 3617,
     "rows": 3574,
     "skipped": {
-      "comparison-operand": 1681,
+      "comparison-operand": 1682,
       "css-class": 965,
       "css-value": 159,
       "dom-attribute": 218,
@@ -23,7 +23,7 @@
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1402,
+      "no-letters": 1403,
       "object-key": 501,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 9480,
+      "test-file": 9602,
       "type-position": 968,
       "url/path": 178
     }
@@ -1424,11 +1424,11 @@
       }
     },
     "server": {
-      "literals": 5898,
+      "literals": 6022,
       "text": 491,
       "rows": 498,
       "skipped": {
-        "comparison-operand": 156,
+        "comparison-operand": 157,
         "css-value": 24,
         "dom-event-name": 30,
         "env-variable": 9,
@@ -1440,7 +1440,7 @@
         "literal-union": 183,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 253,
+        "no-letters": 254,
         "object-key": 34,
         "process-argument": 11,
         "protocol-field": 27,
@@ -1448,7 +1448,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 4137,
+        "test-file": 4259,
         "type-position": 73,
         "url/path": 122
       },
@@ -1556,15 +1556,15 @@
           }
         },
         "apps/server/src/disk.ts": {
-          "literals": 27,
+          "literals": 29,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "comparison-operand": 18,
+            "comparison-operand": 19,
             "identifier": 1,
             "import-specifier": 2,
             "literal-union": 4,
-            "no-letters": 1
+            "no-letters": 2
           }
         },
         "apps/server/src/documents.test.ts": {
@@ -1657,11 +1657,11 @@
           }
         },
         "apps/server/src/history.test.ts": {
-          "literals": 138,
+          "literals": 142,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 138
+            "test-file": 142
           }
         },
         "apps/server/src/history.ts": {
@@ -1856,6 +1856,14 @@
           "rows": 0,
           "skipped": {
             "test-file": 198
+          }
+        },
+        "apps/server/src/links.test.ts": {
+          "literals": 118,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 118
           }
         },
         "apps/server/src/live.fixture.ts": {
@@ -4367,7 +4375,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1681,
+      "count": 1682,
       "samples": [
         "http:",
         "https:",
@@ -4391,7 +4399,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1402,
+      "count": 1403,
       "samples": [
         "../../..",
         "",
@@ -4667,7 +4675,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 9480,
+      "count": 9602,
       "samples": [
         "bun:test",
         "node:fs",

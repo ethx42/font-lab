@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { HttpError, notFound, refusing } from './errors'
-import { readJson, writeJson } from './disk'
+import { answerFor, readJson, writeJson } from './disk'
 import { checkProject } from './gate'
 import { appliedIn, readHistory, readSave, saveWithHistory, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
@@ -20,6 +20,7 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
 export const createStore = (root: string, bus?: Bus, readOnly = false) => {
+  answerFor(root)
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
     const run = (locks.get(key) ?? Promise.resolve()).then(fn)
