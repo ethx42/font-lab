@@ -24,8 +24,14 @@ const plain = (text: string) => text.replace(/^\ufeff/, '').replace(/\r\n/g, '\n
 // a file in conflict is listed once per version
 const names = (out: string) => [...new Set(out.split('\0').filter(Boolean).map(slash))].sort(byText)
 
-// the repository is found from the folder. A git hook sets GIT_DIR, and then git takes the folder it is in for its top
-export const git = (root: string, args: string[], input?: string) => execFileSync('git', args, { cwd: root, input, env: { ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined }, maxBuffer: 1 << 29, stdio: ['pipe', 'pipe', 'pipe'] })
+// the repository and its index are found from the folder. A git hook sets GIT_DIR, GIT_INDEX_FILE and more, which say others: git names them
+// itself. Those of the configuration stay, since they point at nothing
+let local: string[] | undefined
+const inFolder = () => {
+  local ??= execFileSync('git', ['rev-parse', '--local-env-vars']).toString().split('\n').map((n) => n.trim()).filter((n) => n && !n.startsWith('GIT_CONFIG'))
+  return { ...process.env, ...Object.fromEntries(local.map((n) => [n, undefined])) }
+}
+export const git = (root: string, args: string[], input?: string) => execFileSync('git', args, { cwd: root, input, env: inFolder(), maxBuffer: 1 << 29, stdio: ['pipe', 'pipe', 'pipe'] })
 
 /** A path as it is on this system, with `/`: the compiler's names are compared with the root, and two roots with each other. */
 const real = (path: string) => slash(realpathSync.native(path))

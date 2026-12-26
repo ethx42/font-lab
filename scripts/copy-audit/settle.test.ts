@@ -2,6 +2,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { gitEnv } from './git.fixture'
 
 const WEB = 'docs/copy-audit/decisions/web.json', UNSEEN = 'docs/copy-audit/browser-walk/unseen.json', CODE = 'apps/web/src/a.ts'
 const made: string[] = []
@@ -11,7 +12,7 @@ const text = (o: object, indent = 2) => `${JSON.stringify(o, null, indent)}\n`
 
 /** A repository where `ours` and `theirs` change `base`, stopped in the merge of the second into the first. */
 const merging = (base: Files, ours: Files, theirs: Files, how = 'merge') => {
-  const dir = mkdtempSync(join(tmpdir(), 'settle-')), env = { ...process.env, GIT_CONFIG_GLOBAL: join(dir, 'none'), GIT_CONFIG_NOSYSTEM: '1', GIT_EDITOR: 'true' }
+  const dir = mkdtempSync(join(tmpdir(), 'settle-')), env = { ...gitEnv(dir), GIT_EDITOR: 'true' }
   made.push(dir)
   const git = (...args: string[]) => { const r = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', ...args], { cwd: dir, env }); return { code: r.exitCode, out: r.stdout.toString() } }
   const put = (files: Files) => {

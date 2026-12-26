@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { mergeBase } from './check'
 import { FILE, sample } from './fixture'
+import { gitEnv } from './git.fixture'
 import { extractAll } from './lib/inventory'
 import { atRevision, onDisk, slash } from './lib/tree'
 
-const dir = mkdtempSync(join(tmpdir(), 'tree-')), env = { ...process.env, GIT_CONFIG_GLOBAL: join(dir, 'none'), GIT_CONFIG_NOSYSTEM: '1' }
+const dir = mkdtempSync(join(tmpdir(), 'tree-')), env = gitEnv(dir)
 afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
 const git = (...args: string[]) => Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', ...args], { cwd: dir, env }).stdout.toString().trim()
 const commit = (body: string) => { writeFileSync(join(dir, 'package.json'), body); git('add', '-A'); git('commit', '-qm', 'x'); return git('rev-parse', 'HEAD') }

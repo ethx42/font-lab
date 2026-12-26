@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { run } from './check'
 import { decided, extracted, sample } from './fixture'
+import { gitEnv } from './git.fixture'
 import { extractAll } from './lib/inventory'
 import { MEANT } from './lib/places'
 import { onDisk, slash } from './lib/tree'
@@ -18,7 +19,7 @@ const KEPT = { [first]: propose, [`${first}~1`]: apply }, SWAPPED = { [first]: a
 
 // a repository that holds the sample and nothing else. The long name, where Windows gives a short one
 const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'check-')))
-const env = { ...process.env, GIT_CONFIG_GLOBAL: join(dir, 'none'), GIT_CONFIG_NOSYSTEM: '1' }
+const env = gitEnv(dir)
 const git = (...args: string[]) => Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', ...args], { cwd: dir, env }).stdout.toString().trim()
 const write = (files: Record<string, string>) => { for (const [file, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, file)), { recursive: true }); writeFileSync(join(dir, file), text) } }
 /** The files of the sample with these decisions, and the generated files that go with them. */
