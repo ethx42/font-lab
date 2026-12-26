@@ -2,7 +2,7 @@ import { expect, spyOn, test } from 'bun:test'
 import { run as extract } from './extract'
 import { changes, figures, report } from './figures'
 import { decided, extracted, FILE, sample } from './fixture'
-import { extractAll } from './lib/inventory'
+import { extractAll, type Decision } from './lib/inventory'
 import { atRevision, git, onDisk, OWN as ROOT, slash, type Tree } from './lib/tree'
 import { run as reconcile } from './reconcile'
 
@@ -84,4 +84,31 @@ test('figures --against shows what is added, removed, reworded and edited, with 
   expect(page).toContain(`| ${FILE}:3 | ${old[1]} | ${now[1]} | m.1 | en 1 |`)
   expect(report(changes(before, await extracted(`\n\n${say(...old)}`, Object.fromEntries(old.map((t, i) => [a.get(t), decided(`m.${i}`, `en ${i}`)])))), 'main')).toContain('No row changes')
   expect(figures(before)).toContain('| web | 0 | 4 | 0 | 0 | 4 |')
+})
+
+/** The lines of a table of the report, as their cells. */
+const lines = (page: string, title: string) => page.split(`### ${title}`)[1]?.split('\n###')[0].split('\n').filter((l) => l.startsWith('| apps/')).map((l) => l.slice(2, -2).split(' | ')) ?? []
+const report1 = async (old: string, now: string, was: Decision, is: Decision) => {
+  const at = async (text: string, d: Decision) => extracted(say(text), { [(await rowsOf(sample(say(text), {}))).get(text)!]: d })
+  return report(changes(await at(old, was), await at(now, is)), 'main')
+}
+
+test('figures --against never shows a change as two equal cells', async () => {
+  const long = 'A long sentence, of the kind the panels hold. '.repeat(8), d = decided('m.long', `${long}The end.`)
+  const [en] = lines(await report1('Se perdió la conexión.', 'Se perdió la conexión.', d, { ...d, en: `${long}The very end.` }), 'Decisions and facts changed')
+  expect([en[2], en[3].endsWith('The end.'), en[4].endsWith('The very end.')]).toEqual(['en', true, true])
+  // a no-break space where there was a space: the same key, and the cells must tell them apart
+  const nbsp = lines(await report1('Pesa 3 kB en total.', 'Pesa 3\u00a0kB en total.', d, d), 'Decisions and facts changed')
+  expect(nbsp.map((c) => c[2])).toEqual(['text'])
+  expect(nbsp[0][3]).not.toBe(nbsp[0][4])
+  expect(nbsp[0][4]).toContain('u00a0')
+})
+
+test('a reworded or moved row says what changed in it', async () => {
+  const d = decided('m.lost', 'The connection was lost.')
+  const [row] = lines(await report1('Se perdió la conexión.', 'Se cortó la conexión.', d, { ...d, decision: 'keep', es: 'Se cortó.', en: 'The connection dropped.' }), 'Texts reworded or moved to another file')
+  expect(row[5]).toBe('text; decision: change → keep; en: The connection was lost. → The connection dropped.; es: es: The connection was lost. → Se cortó.')
+  const FAR = 'apps/web/src/lib/far.ts', key = (await rowsOf(sample(say('Se perdió la conexión.'), {}))).get('Se perdió la conexión.')!
+  const before = await extracted(say('Se perdió la conexión.'), { [key]: d }), after = await extracted('', { [key.replace('sample.ts', 'far.ts')]: d }, { [FAR]: say('Se perdió la conexión.') })
+  expect(lines(report(changes(before, after), 'main'), 'Texts reworded or moved to another file')[0][5]).toBe(`place: was ${FILE}`)
 })

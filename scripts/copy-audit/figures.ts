@@ -11,8 +11,9 @@ import { movedDecisions, sameRows } from './lib/places'
 import { atRevision, commandRoot, onDisk } from './lib/tree'
 
 const n = (x: number) => x.toLocaleString('en-US')
-const cell = (s: string, max = 200) => (s.length > max ? `${s.slice(0, max)}…` : s).replace(/\s+/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;')
-const table = (head: string[], body: string[][]) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---|').join('')}`, ...body.map((r) => `| ${r.map((c) => cell(c)).join(' | ')} |`), '']
+// whole: what changed may be at the end
+const cell = (s: string) => s.replace(/\s+/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;')
+const table = (head: string[], body: string[][]) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---|').join('')}`, ...body.map((r) => `| ${r.map(cell).join(' | ')} |`), '']
 
 export const figures = ({ rows, summary: { totals }, scanned }: Pick<Extraction, 'rows' | 'summary' | 'scanned'>) => {
   const has = (of: (r: Row) => unknown) => n(rows.filter(of).length), ids = (list: Row[]) => new Set(list.flatMap((r) => r.id ?? [])).size
@@ -27,6 +28,16 @@ export const figures = ({ rows, summary: { totals }, scanned }: Pick<Extraction,
 
 const FACTS = ['kind', 'surface', 'audience', 'persisted', 'fragment', 'context'] as const, WORDS = ['id', 'decision', 'en', 'es', 'note', 'gender'] as const
 const place = (r: Row) => `${r.file}:${r.line}`
+const value = (v: unknown) => (v === undefined || v === null ? '(none)' : String(v) || '(empty)')
+const spaces = (s: string) => s.replace(/\s/g, (c) => (c === ' ' ? '·' : `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`))
+/** Two values that differ, as two cells that differ: when only their spaces do, the spaces are written out. */
+const both = (a: unknown, b: unknown): [string, string] => (cell(value(a)) === cell(value(b)) ? [spaces(value(a)), spaces(value(b))] : [value(a), value(b)])
+/** What changed from a row to the one it became. */
+const changed = (a: Row, b: Row) => [
+  ...(a.text === b.text ? [] : ['text']),
+  ...(a.file === b.file ? [] : [`place: was ${a.file}`]),
+  ...[...WORDS, ...FACTS].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => `${k}: ${both(a[k], b[k]).join(' → ')}`),
+].join('; ') || `key: was ${a.key}`
 /** The change between two trees, row by row. Only positions changed: nothing to say. */
 export const changes = (before: Extraction, after: Extraction) => {
   const { was, gone } = sameRows(before, after), { moved, unsure } = movedDecisions(before, after), told = new Set(moved.map((m) => m.to.key))
@@ -35,7 +46,7 @@ export const changes = (before: Extraction, after: Extraction) => {
   const reworded: [Row, Row][] = [], left = new Set(gone)
   const twin = (r: Row, same: (g: Row) => boolean) => { const found = [...left].filter(same); if (found.length !== 1) return false; left.delete(found[0]); reworded.push([found[0], r]); return true }
   const news = added.filter((r) => !twin(r, (g) => g.text === r.text && g.id === r.id)).filter((r) => !twin(r, (g) => !!r.id && g.id === r.id && g.file === r.file)).filter((r) => !twin(r, (g) => !!r.id && g.id === r.id))
-  const edited = after.rows.flatMap((r) => { const o = was.get(r.key); if (!o || told.has(r.key)) return []; const what = [...WORDS, ...FACTS].filter((k) => JSON.stringify(o[k]) !== JSON.stringify(r[k])); return what.length ? [{ from: o, to: r, what }] : [] })
+  const edited = after.rows.flatMap((r) => { const o = was.get(r.key); if (!o || told.has(r.key)) return []; const what = (['text', ...WORDS, ...FACTS] as const).filter((k) => JSON.stringify(o[k]) !== JSON.stringify(r[k])); return what.length ? [{ from: o, to: r, what }] : [] })
   return { added: news, removed: [...left], reworded, edited, moved, unsure }
 }
 
@@ -43,12 +54,12 @@ export const report = (c: ReturnType<typeof changes>, against: string) => {
   const part = (title: string, head: string[], body: string[][]) => (body.length ? [`### ${title} (${body.length})`, '', ...table(head, body)] : [])
   const row = (r: Row) => [place(r), r.text, r.decision ?? 'none', r.id ?? '', r.en ?? '', r.es ?? '']
   const HEAD = ['Where', 'Text today', 'Decision', 'Id', 'English', 'Spanish'], out = [
-    ...part('Decisions on another row', ['Where', 'Text', 'It had', 'It has', 'Key'], c.moved.map((m) => [place(m.to), m.to.text, `${m.from.id}: ${m.from.en ?? ''}`, `${m.to.id}: ${m.to.en ?? ''}`, m.to.key])),
+    ...part('Decisions on another row', ['Where', 'Text', 'It had', 'It has', 'Key'], c.moved.map((m) => [place(m.to), m.to.text, ...both(`${m.from.id}: ${m.from.en ?? ''}`, `${m.to.id}: ${m.to.en ?? ''}`), m.to.key])),
     ...part('Repeated texts to look at: not every row could be told apart', ['Text', 'Where'], c.unsure.map((u) => [u.rows[0]?.text ?? u.text, u.rows.map(place).join(', ')])),
     ...part('Rows added', HEAD, c.added.map(row)),
     ...part('Rows removed', HEAD, c.removed.map(row)),
-    ...part('Texts reworded or moved to another file', ['Where', 'Before', 'Text today', 'Id', 'English'], c.reworded.map(([a, b]) => [`${place(b)}${a.file === b.file ? '' : ` (was ${a.file})`}`, a.text, b.text, b.id ?? '', b.en ?? ''])),
-    ...part('Decisions and facts changed', ['Where', 'Text today', 'What', 'Before', 'Now'], c.edited.flatMap(({ from, to, what }) => what.map((k) => [place(to), to.text, k, String(from[k] ?? ''), String(to[k] ?? '')]))),
+    ...part('Texts reworded or moved to another file', ['Where', 'Before', 'Text today', 'Id', 'English', 'What changed'], c.reworded.map(([a, b]) => [`${place(b)}${a.file === b.file ? '' : ` (was ${a.file})`}`, ...(a.text === b.text ? [a.text, b.text] : both(a.text, b.text)), b.id ?? '', b.en ?? '', changed(a, b)])),
+    ...part('Decisions and facts changed', ['Where', 'Text today', 'What', 'Before', 'Now'], c.edited.flatMap(({ from, to, what }) => what.map((k) => [place(to), to.text, k, ...both(from[k], to[k])]))),
   ]
   return [`## Texts, against ${against}`, '', ...(out.length ? out : ['No row changes: at most, positions.'])].join('\n')
 }
