@@ -122,6 +122,12 @@ class Fake {
 const on = (node: Fake) => (node as unknown as Record<string, Record<string, (e: object) => void>>)[Object.keys(node).find((k) => k.startsWith('__reactProps$'))!]
 const pointer = (x: number, buttons: number) => ({ clientX: x, clientY: 0, buttons, pointerId: 1, stopPropagation() {} })
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+/** Once React has done what it was asked. Its scheduler takes its turns with `setImmediate`, in the order they were asked for. A wait
+ * by the clock is no wait for React: on a busy machine the timer comes due first, and the screen is read undrawn, or `window` goes
+ * from under a turn still to run. */
+const drained = async () => {
+  for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r))
+}
 /** `element` on screen, in the lab of `show`, for as long as `run` takes; `lists` is the lab telling of a new list. */
 const mounted = async (element: ReactElement, comp: Composition, listed: string[], run: (screen: Fake, lists: (ids: string[]) => Promise<void>) => Promise<void>) => {
   show(comp, listed, createElement('p'))
@@ -130,11 +136,11 @@ const mounted = async (element: ReactElement, comp: Composition, listed: string[
   const screen = new Fake('div'), root = createRoot(screen as never)
   try {
     root.render(element)
-    await sleep(20)
-    await run(screen, async (ids) => (useStore.setState({ projects: ids.map((id) => ({ id, family: id })) }), await sleep(20)))
+    await drained()
+    await run(screen, async (ids) => (useStore.setState({ projects: ids.map((id) => ({ id, family: id })) }), await drained()))
   } finally {
     root.unmount()
-    await sleep(5)
+    await drained()
     for (const [name, was] of had) was ? Object.defineProperty(globalThis, name, was) : Reflect.deleteProperty(globalThis, name)
   }
 }
@@ -171,7 +177,7 @@ test('an open Criadero breeds with the caption typeface as the list last told of
   return mounted(createElement(Lettering), captioned, ['demo', 'espina'], async () => {
     const dated = async (demo: string, otra: string) => {
       useStore.setState({ projects: [{ id: 'demo', family: 'demo', updatedAt: demo }, { id: 'espina', family: 'espina' }, { id: 'otra', family: 'otra', updatedAt: otra }] })
-      await sleep(20)
+      await drained()
       return useCriadero.getState().kind!
     }
     const before = await dated('2026-01-01', '2026-01-01')
@@ -179,7 +185,7 @@ test('an open Criadero breeds with the caption typeface as the list last told of
     const after = await dated('2026-02-02', '2026-02-02')
     expect(after.skin).not.toBe(before.skin)
     useStore.setState({ server: 'offline', saveError: 'x' })
-    await sleep(20)
+    await drained()
     expect(useCriadero.getState().kind).toBe(after)
   }).finally(() => (had ? Object.defineProperty(globalThis, 'requestAnimationFrame', had) : Reflect.deleteProperty(globalThis, 'requestAnimationFrame')))
 })
