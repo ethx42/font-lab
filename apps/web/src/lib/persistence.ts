@@ -5,6 +5,7 @@ import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
+import { wayBack } from './way-back'
 
 const S = useStore
 
@@ -374,7 +375,7 @@ const applyRemote = async (id: string, rev: number, author: string) => {
     return
   }
   now.replaceProject(sanitize(remote), `Cambio remoto (${author || 'agente'})`, { serverRev: remote.rev ?? rev })
-  now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: wayBack(S) })
 }
 
 /** What changed while no events arrived. */

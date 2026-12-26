@@ -5,12 +5,15 @@ import { newComposition, type Composition } from '@lab/lettering'
 import { createElement, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { Toasts } from '../components/Chrome'
 import { LetterRail } from '../components/LetterRail'
 import { api } from '../lib/api'
 import { useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { forgetFont, useLettering, type StageRender } from '../lib/lettering'
 import { useStore } from '../lib/store'
+import { onLetteringEvent } from '../lib/lettering'
+import { catchUp } from '../lib/persistence'
 import { Lettering, LetteringView } from './Lettering'
 
 const stores = [useStore, useLettering, useCriadero] as unknown as { getState: () => object; getInitialState: () => object; setState: (s: object, replace: true) => void }[]
@@ -275,4 +278,36 @@ test('a move with no button held is a release that was not heard: nothing moves,
     hit().onPointerMove(pointer(50, 0))
     hit().onPointerMove(pointer(60, 1))
     expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])
+  }))
+
+test('the message of an agent’s save keeps its «Deshacer» while that save is the last step, and stays without it after', () =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const has = () => [screen.textContent.includes('actualizó'), screen.all('BUTTON').some((b) => b.textContent === 'Deshacer')], { lettering } = api
+    const typeface = useStore.getState().project, get = lettering.get, list = lettering.list
+    try {
+      useStore.setState({ toasts: [], past: [], serverRev: 1 })
+      useLettering.setState({ projectId: 'espina', serverRev: 1, past: [], future: [], dirty: false })
+      api.getProject = async () => ({ ...typeface, rev: 2 })
+      lettering.get = async () => ({ ...mono, rev: 2 })
+      lettering.list = async () => []
+      const cases: [() => unknown, () => unknown][] = [
+        [() => catchUp(), () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'Mía' } }))],
+        [() => onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' }), () => useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'mía' }))],
+      ]
+      for (const [save, edit] of cases) {
+        useStore.setState({ toasts: [] })
+        await save()
+        await drained()
+        expect(has()).toEqual([true, true])
+        edit()
+        await drained()
+        expect(has()).toEqual([true, false])
+      }
+      // one of another kind does not depend on the steps
+      useStore.getState().toast({ text: 'Creada.', action: { label: 'Ver', run: () => {} } })
+      await drained()
+      expect(screen.all('BUTTON').some((b) => b.textContent === 'Ver')).toBe(true)
+    } finally {
+      Object.assign(lettering, { get, list })
+    }
   }))
