@@ -63,13 +63,13 @@ const changesShapes = (patch: ProposalPatch) => patch.restore !== undefined || !
 
 /** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws, adds or takes away letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
-  const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : null
-  if (p) {
+  const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : 'drawn'
+  if (typeof p === 'object') {
     return { text: `Applied as rev ${p.rev} (auto mode): ${title}`, data: { rev: p.rev } }
   }
   const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
   return {
-    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}${changesShapes(patch) ? `, and see what it makes worse and better with run_checks {"proposalId": "${prop.id}"}` : ''}.`,
+    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' && p === 'drawn' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}${changesShapes(patch) ? `, and see what it makes worse and better with run_checks {"proposalId": "${prop.id}"}` : ''}.`,
     data: { proposalId: prop.id },
   }
 }

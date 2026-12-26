@@ -5,7 +5,7 @@ import type { Bus } from './events'
 import { HttpError, notFound, refusing } from './errors'
 import { answerFor, readJson, writeJson } from './disk'
 import { checkProject } from './gate'
-import { appliedIn, readHistory, readSave, saveWithHistory, type HistoryEntry } from './history'
+import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
 import { pairAt, trashOf, type Half, type Pair } from './trash'
@@ -18,6 +18,9 @@ export type SaveMeta = { author: string; message: string; proposal?: string }
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
+
+/** What a client says of the document it changes, when it may say nothing. */
+export const madeOn = (mark?: string | null): Basis => (mark === undefined ? { unsaid: true } : { mark })
 
 /** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
 const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
@@ -66,13 +69,18 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return found.map((p, i) => ({ id: p.id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt, ...(pairs[i] && { pair: pairs[i]! }), ...(isItalic(p) && { italic: true }), ...(isStatic(p) && { fixed: true }) }))
   }
 
-  const write = async (p: Project, meta: SaveMeta) => {
-    const at = new Date().toISOString()
-    const entry: HistoryEntry = { rev: p.rev, author: meta.author, message: meta.message, at, ...(meta.proposal && { proposal: meta.proposal }) }
-    await saveWithHistory(join(dir(p.id), 'history'), entry, { project: p }, { path: projectFile(p.id), data: p })
-    bus?.emit('project:updated', { id: p.id, rev: p.rev, fixed: isStatic(p), author: meta.author, message: meta.message })
-    return p
-  }
+  const kept = { of: (save: Partial<Snapshot>) => save.project, as: (project: Project) => ({ project }) }
+  /** Every save of a typeface, the first one too. */
+  const write = (id: string, basedOn: Basis, next: (cur: Project | null) => Project | Promise<Project>, meta: SaveMeta) => replace<Project>({
+    folder: join(dir(id), 'history'),
+    path: projectFile(id),
+    basedOn,
+    read: async () => (await readJson(projectFile(id))) ?? null,
+    kept,
+    next,
+    entry: (p) => ({ rev: p.rev, author: meta.author, message: meta.message, at: new Date().toISOString(), ...(meta.proposal && { proposal: meta.proposal }) }),
+    emit: (p, marks) => bus?.emit('project:updated', { id: p.id, rev: p.rev, fixed: isStatic(p), author: meta.author, message: meta.message, ...marks }),
+  })
 
   /** An id nobody has, in the lab or in the bin: a typeface comes back under its own, and the pieces set in its letters wait for it. */
   const freeId = async (base: string, back = false) => {
@@ -122,7 +130,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     // one the lab could not open would be written and never seen again
     if (!validId(made.id)) throw new HttpError(400, `invalid project id "${made.id}"`)
     await before?.(free)
-    return write(made, meta)
+    return write(made.id, { mark: null }, () => made, meta)
   }
   /** The italic of an upright family, as a project of its own tied to it. The upright's project is only read. */
   const createItalic = (id: string) => withLock(' create', () => using(id, async () => {
@@ -169,21 +177,18 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return get(back.id)
   })
 
-  /** Apply `fn` to the latest project and store it as a new rev (no conflict check: used by accept/restore/auto). */
-  const update = (id: string, fn: (p: Project) => Project | Promise<Project>, meta: SaveMeta) =>
-    using(id, () => withLock(id, async () => {
-      const cur = await get(id)
-      const next = await fn(cur)
-      return write(checkProject({ ...next, id, rev: cur.rev + 1, updatedAt: new Date().toISOString() }), meta)
-    }))
+  const there = (cur: Project | null, id: string) => { if (!cur) throw notFound(`project "${id}"`); return cur }
+  /** Apply `fn` to the project as it is by then and store it as a new rev: whoever accepts, restores, or changes it in auto mode. */
+  const update = (id: string, fn: (p: Project) => Project | Promise<Project>, meta: SaveMeta, basedOn: Basis = { unsaid: true }) =>
+    using(id, () => withLock(id, () => write(id, basedOn, async (cur) => {
+      const p = there(cur, id)
+      return checkProject({ ...(await fn(p)), id, rev: p.rev + 1, updatedAt: new Date().toISOString() })
+    }, meta)))
 
-  /** Optimistic save: `project.rev` must equal the stored rev, else 409. */
-  const save = (project: Project, meta: SaveMeta) =>
-    using(project.id, () => withLock(project.id, async () => {
-      const cur = await get(project.id)
-      if (project.rev !== cur.rev) throw new HttpError(409, `rev conflict: you sent rev ${project.rev}, current is ${cur.rev}`, { rev: cur.rev })
-      return write({ ...checkProject(project), rev: cur.rev + 1, updatedAt: new Date().toISOString() }, meta)
-    }))
+  /** Optimistic save: `project.rev` must equal the stored rev and `mark`, when it is said, be that of the stored document, else 409. */
+  const save = (project: Project, meta: SaveMeta, mark?: string | null) =>
+    using(project.id, () => withLock(project.id, () =>
+      write(project.id, { number: project.rev, mark }, (cur) => ({ ...checkProject(project), rev: there(cur, project.id).rev + 1, updatedAt: new Date().toISOString() }), meta)))
 
   const historyOf = (readOnly: boolean) => async (id: string): Promise<HistoryEntry[]> => {
     const { rev } = await get(id)
@@ -196,9 +201,9 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return snap
   }
 
-  const restore = async (id: string, rev: number, author = 'designer') => {
+  const restore = async (id: string, rev: number, author = 'designer', mark?: string) => {
     const snap = await snapshot(id, rev)
-    return update(id, () => snap.project, { author, message: `Restore rev ${rev}` })
+    return update(id, () => snap.project, { author, message: `Restore rev ${rev}` }, madeOn(mark))
   }
 
   // proposals: projects/<id>/proposals.json
@@ -233,29 +238,37 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
-  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, check?: (from: Project, to: Project) => void) => {
+  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
     const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
     return update(id, (p) => {
       // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
       const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
       check?.(p, next)
       return next
-    }, meta)
+    }, meta, basedOn)
   }
-  /** The same without the designer (auto mode): null, and nothing written, when it would change what is drawn. Told on the very project it applies to. */
-  const applyUndrawn = (id: string, patch: ProposalPatch, meta: SaveMeta): Promise<Project | null> => {
+  /**
+   * The same without the designer (auto mode). It says why, and writes nothing, when it would change what is `drawn`, told on the very project it applies to,
+   * or when that project is not the one that was saved here last (`replaced`): both are for the designer to see.
+   */
+  const applyUndrawn = (id: string, patch: ProposalPatch, meta: SaveMeta): Promise<Project | 'drawn' | 'replaced'> => {
     const drawn = new Error('changes what is drawn')
-    return applyProposalPatch(id, patch, meta, (from, to) => { if (redraws(from, to)) throw drawn }).catch((e) => { if (e === drawn) return null; throw e })
+    return applyProposalPatch(id, patch, meta, undefined, (from, to) => { if (redraws(from, to)) throw drawn }).catch((e) => {
+      if (e === drawn) return 'drawn'
+      if (e instanceof Replaced) return 'replaced'
+      throw e
+    })
   }
 
-  const resolve = async (pid: string, status: 'accepted' | 'rejected') => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
+  /** `mark`: of the typeface as the designer has it in view. */
+  const resolve = async (pid: string, status: 'accepted' | 'rejected', mark?: string) => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
     // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
     // one that cannot be read shows no save, which does not keep its proposal from being rejected
     const done = await history(prop.projectId).then((saves) => appliedIn(saves, pid), (e) => { if (status === 'accepted') throw e; return undefined })
     const project = done !== undefined ? await get(prop.projectId) : status === 'accepted'
-      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }).catch((e) => {
+      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }, madeOn(mark)).catch((e) => {
           if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)
           throw e
         })

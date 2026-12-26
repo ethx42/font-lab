@@ -2,8 +2,9 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
-import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
+import { api, ApiError, isAbort, isReplaced, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
+import { markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
 import { goToType, useStore } from './store'
 
@@ -14,6 +15,8 @@ type LState = {
   list: LetteringSummary[]
   comp: Composition | null
   serverRev: number
+  /** which piece of the lab this one is made on: the number alone is not enough. Null: there is none, or the lab did not say */
+  serverMark: string | null
   past: Entry[]
   future: Entry[]
   gestureStart: Composition | null
@@ -51,6 +54,7 @@ export const useLettering = create<LState>()((set, get) => ({
   list: [],
   comp: null,
   serverRev: 0,
+  serverMark: null,
   past: [],
   future: [],
   gestureStart: null,
@@ -222,8 +226,8 @@ export const openComposition = async (name: string, left?: LeftPiece) => {
     const kept = left?.comp ?? (own && validComposition(own.comp)), over = kept && !sameContent(kept, saved) ? kept : null, { comp } = L.getState()
     // recovered over the piece that is open: its undo steps stay
     const open = left && over && comp?.name === name
-    L.setState({ ...(open ? { saved: sameContent(comp, saved) ? comp : saved } : { comp: saved, saved, past: [], future: [] }), copied: null, serverRev: saved.rev ?? 0, dirty: false, gestureStart: null, selected: null, conflict: null, error: null, previewProposal: null })
-    if (over) putBack(over, saved)
+    L.setState({ ...(open ? { saved: sameContent(comp, saved) ? comp : saved } : { comp: saved, saved, past: [], future: [] }), copied: null, serverRev: saved.rev ?? 0, serverMark: markOf(saved), dirty: false, gestureStart: null, selected: null, conflict: null, error: null, previewProposal: null })
+    if (over) putBack(over, saved, (left ?? own)?.mark)
     if (own && over) L.setState({ copied: over })
     else if (own && kept) forgetCopy()
     return true
@@ -242,18 +246,24 @@ let preparing = false
 const replacePiece = (next: Composition, label: string) => {
   L.getState().endGesture()
   const { comp, past } = L.getState()
-  L.setState({ comp: next, saved: next, serverRev: next.rev ?? 0, past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
+  L.setState({ comp: next, saved: next, serverRev: next.rev ?? 0, serverMark: markOf(next), past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
   forgetCopy()
 }
 
 /** The open piece as someone else saved it. Only while the designer is not on it, checked again when the answer arrives: an edit made meanwhile stays, and its save reports the conflict. */
-const adoptSaved = async (name: string, rev: number, author = '') => {
-  const { projectId, comp } = L.getState()
-  const idle = () => !accepting && ((s) => s.projectId === projectId && s.comp === comp && rev > s.serverRev && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
+const adoptSaved = async (name: string, rev: number, author = '', mark?: string) => {
+  const { projectId, comp, serverRev, serverMark } = L.getState()
+  // what is here already, as far as it can be told: a lab that sends no marks has only numbers
+  if (mark ? mark === serverMark : !serverMark && rev <= serverRev) return
+  const idle = () => !accepting && ((s) => s.projectId === projectId && s.comp === comp && s.serverRev === serverRev && s.serverMark === serverMark && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
   if (!projectId || comp?.name !== name || !idle()) return
   const saved = await api.lettering.get(projectId, name).catch(() => null)
   if (!saved || !idle()) return
-  const theirs = { ...saved, rev: saved.rev ?? rev }
+  const now = saved.rev ?? rev, its = markOf(saved)
+  if (its && its === serverMark) return
+  // the same work, saved again or brought by another folder: only its number and its mark are new
+  if (sameContent(saved, comp)) return L.setState({ serverRev: now, serverMark: its })
+  const theirs = marked({ ...saved, rev: now }, its)
   // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
   L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
@@ -261,10 +271,10 @@ const adoptSaved = async (name: string, rev: number, author = '') => {
   // only this change: not a later edit, nor a piece of the same name in another typeface
   const undo = () => {
     L.getState().endGesture()
-    const now = L.getState()
-    if (now.projectId === projectId && now.comp?.name === name && now.past.at(-1) === step) now.undo()
+    const s = L.getState()
+    if (s.projectId === projectId && s.comp?.name === name && s.past.at(-1) === step) s.undo()
   }
-  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${saved.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
+  useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */
@@ -291,7 +301,7 @@ export const createComposition = async (name: string, text: string, source?: Com
     if (taken.includes(name)) free = freeName(name, taken)
   }
   const comp = newComposition(free, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, saved: null, copied: null, serverRev: 0, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
+  L.setState({ comp, saved: null, copied: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
   void saveLettering()
 }
 
@@ -331,16 +341,16 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (!kept && !L.getState().dirty) await dropPiece(projectId, old)
 }
 
-export const saveLettering = async (attempt = 1) => {
+export const saveLettering = async (attempt = 1): Promise<void> => {
   clearTimeout(retry)
   const s = L.getState()
   if (!s.comp || !s.projectId || s.saving || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
   const sent = s.comp
   L.setState({ saving: true })
-  const done = (rev: number) => {
+  const done = (rev: number, mark: string | null) => {
     const now = L.getState(), kept = { ...sent, rev }
     // edits made while saving stay dirty, and go out next
-    L.setState({ saving: false, serverRev: rev, dirty: now.comp !== sent, error: null, saved: kept, ...(now.comp === sent ? { comp: kept } : {}) })
+    L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: now.comp !== sent, error: null, saved: kept, ...(now.comp === sent ? { comp: kept } : {}) })
     // the copy says which revision its edits were made on
     if (now.comp !== sent) void backUpPiece(), resave()
     else forgetCopy()
@@ -348,8 +358,8 @@ export const saveLettering = async (attempt = 1) => {
   }
   const t0 = performance.now()
   try {
-    const saved = await api.lettering.put(s.projectId, { ...sent, rev: s.serverRev }, s.lastLabel || 'Editar lettering', attempt)
-    const now = done(saved.rev ?? s.serverRev + 1)
+    const saved = await api.lettering.put(s.projectId, { ...sent, rev: s.serverRev }, s.lastLabel || 'Editar lettering', attempt, s.serverMark ?? (s.serverRev ? undefined : null))
+    const now = done(saved.rev ?? s.serverRev + 1, markOf(saved))
     if (!now.list.some((x) => x.name === sent.name)) void api.lettering.list(s.projectId).then((list) => L.setState({ list })).catch(() => {})
   } catch (e) {
     const line = { method: 'PUT', path: letteringPath(s.projectId, sent.name), status: outcomeOf(e), ms: performance.now() - t0, attempt }
@@ -357,7 +367,9 @@ export const saveLettering = async (attempt = 1) => {
     if (e instanceof ApiError && e.status === 409) {
       const remote = await api.lettering.get(s.projectId, sent.name).catch(() => null)
       // a save that timed out here can still have landed: the server already holds exactly these changes
-      if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1))
+      if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1, markOf(remote)))
+      // the lab holds the very work these edits were made on, under another number or date: there is nothing to choose
+      if (remote && s.saved && sameContent(remote, s.saved) && attempt <= SAVE_RETRY.max) return L.setState({ saving: false, serverRev: remote.rev ?? 0, serverMark: markOf(remote) }), saveLettering(attempt + 1)
       // never saved: theirs is another piece, so there is nothing to choose between
       if (remote && !s.saved && !s.serverRev && !sent.rev) {
         // without a fresh list no name is known to be free, and no more names are tried than a save is sent: both are a failed save
@@ -386,7 +398,7 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   if (!conflict || !comp) return
   // the other side may have saved again while the strip was open
   if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`), void catchUpLettering()
-  L.setState({ serverRev: conflict.rev ?? 0, saved: conflict, conflict: null, dirty: true })
+  L.setState({ serverRev: conflict.rev ?? 0, serverMark: markOf(conflict), saved: conflict, conflict: null, dirty: true })
   void saveLettering()
 }
 
@@ -404,9 +416,9 @@ const forgetCopy = () => {
 
 /** The open piece's unsaved edits into this browser, those of a gesture in course too. False when they could not be kept. */
 export const backUpPiece = async () => {
-  const { projectId, comp, serverRev, dirty, gestureStart } = L.getState(), before = drops
+  const { projectId, comp, serverRev, serverMark, dirty, gestureStart } = L.getState(), before = drops
   if (!projectId || !comp || !(dirty || gestureStart) || isGone(projectId)) return true
-  const kept = await keepPiece(projectId, { ...comp, rev: serverRev }), now = L.getState()
+  const kept = await keepPiece(projectId, { ...comp, rev: serverRev }, serverMark), now = L.getState()
   if (now.projectId !== projectId || now.comp?.name !== comp.name) return kept
   L.setState({ uncopied: !kept, ...(kept && before === drops ? { copied: comp } : {}) })
   // saved, or undone, while the copy was being written
@@ -442,9 +454,11 @@ const readable = async (projectId: string) =>
     return comp ? [{ ...c, comp }] : []
   })
 
-/** A copy over the piece as saved, as one more edit. Made on an older revision, it waits for the designer to choose instead of being saved. */
-const putBack = (comp: Composition, saved: Composition) => {
-  if ((comp.rev ?? 0) < (saved.rev ?? 0)) L.setState({ serverRev: comp.rev ?? 0, conflict: saved })
+/** A copy over the piece as saved, as one more edit. Made on another document than the saved one, it waits for the designer to choose instead of being saved. */
+const putBack = (comp: Composition, saved: Composition, mark: string | null = null) => {
+  const its = markOf(saved)
+  // a copy kept by an older version of this page has only its number
+  if (mark && its ? mark !== its : (comp.rev ?? 0) < (saved.rev ?? 0)) L.setState({ serverRev: comp.rev ?? 0, serverMark: mark, conflict: saved })
   L.getState().edit('Recuperar lo que no se guardó', () => comp)
 }
 
@@ -500,7 +514,7 @@ export const recoverLeft = async (left: LeftPiece) => {
     const comp = own && !another ? left.comp : { ...left.comp, name: freeName(left.comp.name, names) }
     // with no server, or before the list is in, nothing says what was saved: the piece keeps the revision it was made on
     const serverRev = own && (!online() || L.getState().loading) ? comp.rev ?? 0 : 0
-    L.setState({ comp, saved: null, copied: null, serverRev, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, previewProposal: null, composeWith: null })
+    L.setState({ comp, saved: null, copied: null, serverRev, serverMark: serverRev ? left.mark ?? null : null, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, previewProposal: null, composeWith: null })
     if (another) tellRenamed(left.comp.name, comp.name)
   }
   if (await backUpPiece()) {
@@ -542,7 +556,7 @@ const openLeft = async (projectId: string) => {
   if (L.getState().comp || L.getState().projectId !== projectId) return
   if (!left) return L.setState({ uncopied: !(await canKeep()) })
   // what is on the table is no longer on offer
-  L.setState((s) => ({ comp: left.comp, saved: null, copied: null, serverRev: left.comp.rev ?? 0, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, left: s.left.filter((x) => x.project !== projectId || x.comp.name !== left.comp.name) }))
+  L.setState((s) => ({ comp: left.comp, saved: null, copied: null, serverRev: left.comp.rev ?? 0, serverMark: left.mark ?? null, past: [], future: [], gestureStart: null, dirty: true, conflict: null, error: null, selected: null, left: s.left.filter((x) => x.project !== projectId || x.comp.name !== left.comp.name) }))
   // nobody has answered anything: the older copies of the piece stay, to be offered
   if ((await backUpPiece()) && left.window !== windowId) await dropPiece(projectId, left.comp.name, left.window)
 }
@@ -597,12 +611,12 @@ export const acceptLetteringProposal = async (pid: string) => {
   } finally {
     preparing = false
   }
-  const { comp, serverRev, list } = L.getState(), open = comp?.name === prop.name
+  const { comp, serverRev, serverMark, list } = L.getState(), open = comp?.name === prop.name
   // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
   if (L.getState().projectId !== projectId || accepting || (!open && list.some((x) => x.name === prop.name))) return
   accepting = true
   try {
-    const { composition } = await api.lettering.accept(pid, open ? serverRev : 0), now = L.getState()
+    const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
     toast('Propuesta de lettering aceptada.')
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
     const same = open ? now.comp?.name === prop.name && now.serverRev === serverRev : now.comp === comp && !now.dirty
@@ -610,7 +624,8 @@ export const acceptLetteringProposal = async (pid: string) => {
     if (!open) L.setState({ comp: null })
     replacePiece(composition, `Aceptar: ${prop.title}`)
   } catch (e) {
-    toast(errText(e), 'error')
+    // another piece took the place of the one in view: it is shown below, and accepting takes another click
+    toast(isReplaced(e) ? ACCEPT_OUTDATED : errText(e), 'error')
   } finally {
     accepting = false
     // from the answer: that is when the proposal's row leaves the list
@@ -635,7 +650,7 @@ export const onLetteringEvent = (type: string, data: Record<string, unknown>) =>
   if (type.startsWith('lettering:proposal')) return void refreshProposals(s.projectId)
   if (type === 'lettering:updated') {
     void refreshList(s.projectId)
-    void adoptSaved(String(data.name), Number(data.rev), String(data.author ?? ''))
+    void adoptSaved(String(data.name), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? data.mark : undefined)
   }
 }
 

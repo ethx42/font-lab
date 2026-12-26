@@ -3,6 +3,7 @@ import { newProject, defaultMaster, masterParams, PARAM_LIMITS, PARAM_SPECS, typ
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
+import { markOf } from './mark'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
@@ -106,6 +107,8 @@ export type State = {
   project: Project
   baseline: Project
   serverRev: number
+  /** Which document of the lab this work is made on: the number alone is not enough, since another folder counts its own. Null: the lab did not say. Undefined: this came from a copy that does not say either. */
+  serverMark: string | null | undefined
   past: Entry[]
   future: Entry[]
   gestureStart: Project | null
@@ -174,6 +177,7 @@ export const useStore = create<State>()((set, get) => ({
   project: initial,
   baseline: initial,
   serverRev: 0,
+  serverMark: null,
   past: [],
   future: [],
   gestureStart: null,
@@ -288,7 +292,7 @@ export const useStore = create<State>()((set, get) => ({
       project: p,
       ...(opts.history === false ? { past: [], future: [] } : { past: [...s.past, { project: s.project, label }].slice(-300), future: [] }),
       ...(opts.asBaseline ? { baseline: p } : {}),
-      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev, saved: p, unsaved: null, saveError: null } : {}),
+      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev, serverMark: markOf(p), saved: p, unsaved: null, saveError: null } : {}),
       dirty: false,
       gestureStart: null,
     })

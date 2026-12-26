@@ -1,5 +1,6 @@
 import type { Project } from '@lab/engine'
 import type { Composition } from '@lab/lettering'
+import { markOf, marked } from './mark'
 
 /** Every assumption about apps/server lives here; parsing is tolerant on purpose. */
 const BASE: string = import.meta.env.VITE_API_URL ?? ''
@@ -83,6 +84,9 @@ const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeou
         /* plain text body */
       }
       if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
+      // of the document in the answer, which is the answer or is inside it
+      const inside = body as { project?: unknown; composition?: unknown } | null, mark = res.headers.get('x-document-mark')
+      if (mark) for (const document of [body, inside?.project, inside?.composition]) if (document && typeof document === 'object') marked(document, mark)
       return { status: res.status, value: body as T }
     } catch (e) {
       if (timer.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
@@ -148,15 +152,17 @@ export const api = {
   /** Out of the trash and off the disk: nothing brings it back. */
   erase: (entry: string) => req<TrashEntry>(`/api/trash/${encodeURIComponent(entry)}`, { method: 'DELETE', json: {} }),
   untrash: (entry: string) => req<Project>(`/api/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST', json: {} }),
-  /** Returns the new rev. 409 → ApiError with the server copy in body (when provided). */
-  putProject: async (project: Project, message: string) => {
-    const body = await req<unknown>(`/api/projects/${encodeURIComponent(project.id)}`, { method: 'PUT', json: { project, author: 'designer', message } })
+  /** Returns the new rev and mark. `basedOn`: the mark of the document this work was made on. 409 → ApiError: the lab has another, in body when provided. */
+  putProject: async (project: Project, message: string, basedOn?: string | null) => {
+    const body = await req<unknown>(`/api/projects/${encodeURIComponent(project.id)}`, { method: 'PUT', json: { project, author: 'designer', message, ...(basedOn && { basedOn }) } })
     const p = pick<Partial<Project> | undefined>(body, 'project')
     const rev = (body as { rev?: number })?.rev ?? p?.rev
-    return { rev: typeof rev === 'number' ? rev : project.rev + 1, project: p && 'masters' in p ? (p as Project) : undefined }
+    return { rev: typeof rev === 'number' ? rev : project.rev + 1, mark: markOf(body as object | null), project: p && 'masters' in p ? (p as Project) : undefined }
   },
   history: async (id: string) => pick<HistoryEntry[]>(await req(`/api/projects/${encodeURIComponent(id)}/history`), 'history', 'items') ?? [],
-  restore: async (id: string, rev: number) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}/restore`, { method: 'POST', json: { rev } }), 'project'),
+  /** The typeface as that save left it. */
+  revision: async (id: string, rev: number, timeout?: number) => (await req<{ project: Project }>(`/api/projects/${encodeURIComponent(id)}/history/${rev}`, { timeout })).project,
+  restore: async (id: string, rev: number, basedOn?: string | null) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}/restore`, { method: 'POST', json: { rev, ...(basedOn && { basedOn }) } }), 'project'),
   /** Real font for FontFace. Sends the local project too so the server can compile unsaved state if it supports it. */
   preview: (project: Project, location: Record<string, number>, signal?: AbortSignal) => {
     const path = `/api/projects/${encodeURIComponent(project.id)}/preview`
@@ -180,15 +186,16 @@ export const api = {
   agentRun: (projectId: string, goal: string, mode: 'propose' | 'auto', role?: string) => req<Record<string, unknown>>('/api/agent/run', { method: 'POST', json: { projectId, goal, mode, role }, timeout: 30000 }),
   agentStatus: () => req<AgentStatus>('/api/agent/status', { timeout: 4000 }),
   agentStop: (runId: string) => req<unknown>(`/api/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST', json: {} }),
-  accept: (pid: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: {} }),
+  /** `basedOn`: the mark of the typeface on screen; 409 → ApiError when the lab has another */
+  accept: (pid: string, basedOn?: string | null) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { ...(basedOn && { basedOn }) } }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
   lettering: {
     encargos: (letters: string) => req<Encargo[]>(`/api/encargos/${encodeURIComponent(letters)}`),
     markEncargo: (letters: string, char: string, status: 'pedido' | 'descartado') => req<Encargo[]>(`/api/encargos/${encodeURIComponent(letters)}`, { method: 'POST', json: { char, status } }),
     list: (id: string, signal?: AbortSignal) => req<LetteringSummary[]>(`/api/projects/${encodeURIComponent(id)}/lettering`, { signal }),
     get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
-    /** rev-checked: 409 → ApiError whose body carries the current rev */
-    put: (id: string, comp: Composition, message: string, attempt?: number) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message }, attempt }),
+    /** checked by rev and by `basedOn`, the mark of the piece these edits were made on (null: there was none): 409 → ApiError whose body carries the current rev */
+    put: (id: string, comp: Composition, message: string, attempt?: number, basedOn?: string | null) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message, basedOn }, attempt }),
     render: (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
       const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`
       return logged('POST', path, undefined, async () => {
@@ -203,14 +210,17 @@ export const api = {
       })
     },
     proposals: (id: string, signal?: AbortSignal) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`, { signal }),
-    /** `rev`: the piece as it is on screen (0 when there is none); 409 → ApiError when the saved one is another */
-    accept: (pid: string, rev: number) => req<{ composition: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { rev } }),
+    /** `rev` and `basedOn`: the piece as it is on screen (0 and null when there is none); 409 → ApiError when the saved one is another */
+    accept: (pid: string, rev: number, basedOn?: string | null) => req<{ composition: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { rev, basedOn } }),
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
     /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */
     propose: (id: string, input: { name: string; patch: Record<string, unknown>; title: string; rationale: string }) =>
       req<{ text: string; data?: { proposalId?: string } }>('/api/tools/compose_lettering', { method: 'POST', json: { projectId: id, input, mode: 'propose', author: 'designer' }, timeout: 60000 }),
   },
 }
+
+/** Refused because the lab has another document in the place of the one it was made on. */
+export const isReplaced = (e: unknown) => e instanceof ApiError && e.status === 409 && !!(e.body as { mark?: unknown } | null)?.mark
 
 export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`
 
