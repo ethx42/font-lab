@@ -78,7 +78,7 @@ None.
 
 ## Inventory rows a person can meet
 
-3273 rows: 2778 seen, 495 not seen, 4 of them without a reason.
+3277 rows: 2782 seen, 495 not seen, 4 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -97,7 +97,7 @@ None.
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1903 | 1782 | 121 | 0 |
+| web | 1907 | 1786 | 121 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 319 | 92 | 4 |
 | server | 231 | 137 | 94 | 0 |
@@ -148,6 +148,7 @@ None.
 | Release build and specimen page | 28 | 24 | 4 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
+| Dashboard logic | 25 | 16 | 9 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 2 |
 | Glyph rail | 23 | 23 | 0 | 0 |
@@ -156,7 +157,6 @@ None.
 | Projects and history | 22 | 17 | 5 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
-| Dashboard logic | 21 | 12 | 9 | 0 |
 | Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
@@ -679,7 +679,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| sin título | apps/web/src/App.tsx:89 |
+| sin título | apps/web/src/App.tsx:90 |
 | sin título | apps/web/src/modes/Lettering.tsx:406 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
@@ -938,13 +938,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Se deshizo: {done}. | apps/web/src/lib/history.ts:8 |
+| Se deshizo: {done}. | apps/web/src/lib/history.ts:13 |
 
 #### not-reached: the message after redo; the recorded walk was made before the message existed (1)
 
 | Text | Source |
 | --- | --- |
-| Se rehízo: {done}. | apps/web/src/lib/history.ts:8 |
+| Se rehízo: {done}. | apps/web/src/lib/history.ts:13 |
 
 #### not-reached: shown only outside macOS, in place of the command key (1)
 

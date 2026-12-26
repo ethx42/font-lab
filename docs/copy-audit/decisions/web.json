@@ -13467,5 +13467,33 @@
     "en": "Download a copy",
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the piece as a file"
+  },
+  "web:lib/view.ts:5d807d6c": {
+    "id": "tester.lineHeight.label",
+    "decision": "keep",
+    "en": "Line height",
+    "es": "Interlínea",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/view.ts:6394c1ce": {
+    "id": "tester.sampleText.label",
+    "decision": "change",
+    "en": "Sample text",
+    "es": "Texto de muestra",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/view.ts:78c6e9b4": {
+    "id": "tester.size.label",
+    "decision": "keep",
+    "en": "Size",
+    "es": "Tamaño",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/view.ts:e81a151b": {
+    "id": "tester.tracking.label",
+    "decision": "keep",
+    "en": "Tracking",
+    "es": "Tracking",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
   }
 }
