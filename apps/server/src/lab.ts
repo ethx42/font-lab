@@ -2,6 +2,7 @@ import { createAgents, type Agents } from './agent'
 import { createCalls, type Calls } from './calls'
 import { PORT, PROJECTS_DIR, READONLY } from './config'
 import { createBus, type Bus } from './events'
+import { vetFeatures } from './features'
 import { restDrawing } from './ir'
 import { createPreview, type Preview } from './preview'
 import { createReleaser, type Releaser } from './release'
@@ -17,8 +18,8 @@ export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: 
  */
 export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: boolean } = {}): Lab & { agents: Agents } => {
   const bus = createBus()
-  const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY)
-  const fast = createWorker('preview')
+  const fast = createWorker('preview'), preview = createPreview(fast)
+  const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY, vetFeatures(preview))
   const batch = createWorker('batch')
   const lab: Lab = {
     bus,
@@ -26,7 +27,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     reader: store.reader,
     fast,
     batch,
-    preview: createPreview(fast),
+    preview,
     releaser: createReleaser(store, batch),
     calls: createCalls(),
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,

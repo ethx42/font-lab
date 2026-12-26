@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { allDefs, asleep, canAccept, CHARSETS, defsOf, isEmptyDrawing, isSkin, openLetters, outerLibrary, owedChars, wanted, type Check, type Finding, type Project } from '@lab/engine'
+import { allDefs, asleep, canAccept, CHARSETS, defsOf, isEmptyDrawing, isSkin, openLetters, owedChars, owesAll, wanted, type Check, type Finding, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { glyphDef } from '../lib/engine'
 import { skinLabel } from '../lib/skin'
@@ -13,7 +13,7 @@ type Item = { key: string; level: Level; title: string; detail?: string; fix?: s
 const readiness = (p: Project, found: Check[] | null): Item[] => {
   const inked = (ds: ReturnType<typeof defsOf>) => ds.filter((d) => d.name !== '.notdef' && d.category !== 'space' && !isEmptyDrawing(p, d.name)).length
   const defs = defsOf(p), wanted = CHARSETS[p.charset as keyof typeof CHARSETS], owed = p.blank ? 0 : owedChars(p).length
-  const total = outerLibrary(p.library) ? defs.length + owed : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
+  const total = owesAll(p.library) ? defs.length + owed : Array.isArray(wanted) ? Math.max(wanted.length, defs.length) : defs.length
   const say = (key: string, ok: boolean, title: string, detail: string, level: Level = 'warn'): Item => ({ key, level: ok ? 'ok' : level, title, ...(!ok && { detail }) })
   const inPanel = 'en «Familia y metadatos», en el inspector.', { family, license, licenseUrl, vendor, version, designer } = p.meta
   return [

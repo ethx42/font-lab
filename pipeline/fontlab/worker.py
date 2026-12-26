@@ -42,7 +42,7 @@ def build_release(p: dict) -> dict:
 
     def write(name: str, data: bytes, kind: str):
         path = out_dir / name
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(exist_ok=True)  # not its parents: a folder taken away meanwhile stays away
         path.write_bytes(data)
         files.append({"name": name, "path": str(path), "bytes": len(data), "kind": kind})
 
@@ -92,7 +92,7 @@ def handle(req: dict) -> dict:
     if cmd == "build_release":
         return build_release(p)
     if cmd == "qa":
-        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"))
+        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"), p.get("without"))
     if cmd == "metrics":
         return font_metrics(p)
     raise ValueError(f"unknown cmd {cmd}")
@@ -137,7 +137,7 @@ def main():
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
         except FeatureError as e:  # the client's own input: a safe message, no trace
-            resp = {"id": req.get("id"), "ok": False, "error": str(e), "user": True}
+            resp = {"id": req.get("id"), "ok": False, "error": str(e), "user": True, "features": e.info}
         except Exception as e:  # report every failure back to the caller
             resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:]}
         sys.stdout.write(json.dumps(resp) + "\n")

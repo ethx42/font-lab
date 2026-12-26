@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'b
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { breedLitter, outerLibrary, registerLibrary, type Project } from '@lab/engine'
+import { breedLitter, libraryOf, registerLibrary, type Project } from '@lab/engine'
 import {
   LIQUID_START, VARIATION, compose, criaderoProposal, isSafeSvg, liquidBreed, liquidChild, liquidProposal, liquidRoot, liquidSource, liquidStyle, litter, organicChild, organicGenomeBreed, organicProposal, organicRoot,
   organicSource, mergeComposition, renderSvg, rootGenome, tileComposition, type Composition,
@@ -25,7 +25,7 @@ const tool = (name: string, input: unknown, mode = 'propose') => req(`/api/tools
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-lettering-'))
   lab = createLab({ root })
-  app = createApp(lab)
+  app = createApp(lab, { allowAuto: true })
   await lab.store.create('Lab Sans', 'demo')
 })
 
@@ -131,7 +131,7 @@ describe('from piece to typeface', () => {
   })
 
   test('a family that owes characters is not released', async () => {
-    const whole = outerLibrary('liquid')!, p = (await (await convert('Incompleta', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).json()) as Project
+    const whole = libraryOf('liquid')!, p = (await (await convert('Incompleta', { source: { kind: 'liquid' }, liquid: LIQUID_START } as never)).json()) as Project
     registerLibrary('liquid', { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1) })
     try {
       const res = await req(`/api/projects/${p.id}/release`, { method: 'POST', json: {} })

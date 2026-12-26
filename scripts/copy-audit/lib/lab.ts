@@ -81,6 +81,8 @@ export const startLab = async (
     readonly?: boolean
     web?: 'dev' | 'preview' | 'none'
     env?: Record<string, string>
+    /** ms it has to be ready */
+    limit?: number
   } = {},
 ): Promise<Lab> => {
   const { apiPort = 4427, webPort = 5427, seed = 'samples', readonly = false, web: mode = 'dev' } = opts
@@ -106,6 +108,7 @@ export const startLab = async (
     FONTLAB_PROJECTS_DIR: projectsDir,
     FONTLAB_CORS: `${web},http://localhost:${webPort}`,
     FONTLAB_READONLY: readonly ? '1' : '0',
+    FONTLAB_ALLOW_AUTO: '1',
     LAB_API: api,
     ...opts.env,
   }
@@ -116,7 +119,7 @@ export const startLab = async (
   }
   // vite 8 allows one dev server per project folder unless told otherwise, and several audit labs may run at once
   const vite = (...args: string[]) => run(['x', 'vite', ...args, '--bypass-lock'], WEB)
-  const deadline = Date.now() + (mode === 'preview' ? 180_000 : 60_000)
+  const deadline = Date.now() + (opts.limit ?? (mode === 'preview' ? 180_000 : 60_000))
   const fail = (why: string) => new Error(`Lab did not start: ${why}\n${children.map((child) => child.output()).join('\n--\n')}`)
 
   const until = async (done: () => Promise<boolean> | boolean, what: string) => {

@@ -1,8 +1,9 @@
-import { readdir } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound, refusing } from '../errors'
 import { readJson, writeJson } from '../disk'
+import { damagedPiece, documentAt, glance, lastGood, recover } from '../repair'
 import { appliedIn, readHistory, readSave, saveWithHistory } from '../history'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { validId } from '../store'
@@ -36,6 +37,15 @@ export const checkComposition = (raw: unknown) => {
     throw e
   }
 }
+/** What is stored, when it is a composition. */
+const readable = (raw: unknown): Composition | null => {
+  try {
+    return parseComposition(raw)
+  } catch (e) {
+    if (e instanceof CompositionError) return null
+    throw e
+  }
+}
 
 /**
  * Compositions live beside the font they may use: projects/<id>/lettering/<name>.json, with the same
@@ -54,28 +64,53 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   const histDir = (id: string, name: string) => join(dir(id), 'history', name)
 
   const check = async (id: string, name?: string) => {
-    await store.get(id)
+    await store.exists(id)
     if (name !== undefined && !validName(name)) throw badRequest(`invalid composition name "${name}"`)
   }
 
+  const past = (id: string, name: string) => ({ path: file(id, name), folder: histDir(id, name), proposals: proposalsFile(id), read: (save: { composition?: unknown }) => readable(save.composition) })
+  /** Being created: its history is there before its file is. */
+  const coming = new Set<string>()
+  const stored = async (id: string, name: string) => (coming.has(`${id}/${name}`) ? null : documentAt(past(id, name), readable))
+
   const find = async (id: string, name: string): Promise<Composition | null> => {
     await check(id, name)
-    const c = await readJson(file(id, name))
-    return c === undefined ? null : checkComposition(c)
+    const c = await stored(id, name)
+    if (c === 'damaged') throw damagedPiece(name, await lastGood(past(id, name)))
+    return c
   }
 
   const get = async (id: string, name: string) => (await find(id, name)) ?? Promise.reject(notFound(`composition "${name}"`))
 
   const list = async (id: string) => {
     await check(id)
-    const names = (await readdir(dir(id)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter(validName)
-    const all = await Promise.all(names.map((n) => find(id, n).catch(() => null)))
-    return all.filter((c): c is Composition => !!c).map((c) => ({ name: c.name, text: c.text, source: c.source, finish: c.finish.kind, rev: c.rev ?? 0, updatedAt: c.updatedAt }))
+    // one whose file is lost is known by its history
+    const [files, pasts] = await Promise.all([dir(id), join(dir(id), 'history')].map((d) => readdir(d).catch(() => [] as string[])))
+    const names = [...new Set([...files.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)), ...pasts])].filter(validName)
+    const rows = await Promise.all(names.map(async (name) => {
+      const seen = await glance(() => stored(id, name), past(id, name))
+      if (!seen) return []
+      const c = seen.content
+      return [{
+        name, text: c?.text ?? '', source: c?.source ?? { kind: 'organic' as const }, finish: c?.finish.kind ?? 'mono', rev: c?.rev ?? 0, updatedAt: c?.updatedAt, ...seen.flags,
+      }]
+    }))
+    return rows.flat()
   }
 
   const write = async (id: string, c: Composition, meta: SaveMeta) => {
     const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt!, ...(meta.proposal && { proposal: meta.proposal }) }
-    await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
+    const key = `${id}/${c.name}`, first = c.rev === 1
+    if (first) coming.add(key)
+    try {
+      await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
+    } catch (e) {
+      // one that was never made leaves no past, or trying again would find a damaged piece
+      if (first && !(await readdir(dir(id)).catch(() => [`${c.name}.json`])).includes(`${c.name}.json`)) await rm(join(histDir(id, c.name), '1.json'), { force: true }).catch(() => {})
+      throw e
+    } finally {
+      coming.delete(key)
+    }
     // the piece is saved either way: a note that fails is only a missing line in the list
     await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
     bus?.emit('lettering:updated', { projectId: id, name: c.name, rev: c.rev, author: meta.author, message: meta.message })
@@ -102,6 +137,19 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       const c = checkComposition({ ...fn(cur), name })
       return write(id, next(c, (cur?.rev ?? 0) + 1), typeof meta === 'function' ? meta(c) : meta)
     }))
+
+  /** As a damaged project is: from its latest readable revision, or the one chosen. For the designer: no tool reaches it. */
+  const repair = (id: string, name: string, rev?: number) => store.using(id, () => withLock(`${id}/${name}`, async () => {
+    await check(id, name)
+    const state = await stored(id, name)
+    if (!state) throw notFound(`composition "${name}"`)
+    if (state !== 'damaged') throw new HttpError(409, `La pieza «${name}» se puede abrir: no hace falta recuperarla.`)
+    const last = await lastGood(past(id, name))
+    if (!last) throw damagedPiece(name, null)
+    const { doc: composition, entry, from, kept } = await recover(past(id, name), last, rev, (c, rev, updatedAt) => ({ ...c, name, rev, updatedAt }), (composition) => ({ composition }))
+    bus?.emit('lettering:updated', { projectId: id, name, rev: composition.rev, author: entry.author, message: entry.message })
+    return { composition, from, kept }
+  }))
 
   /** The same, by a save that says which proposal it applies. */
   const updateFor = (proposal: string) => (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) => update(id, name, fn, { ...meta, proposal })
@@ -195,12 +243,12 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   const usersOf = async (id: string) => {
     const others = (await store.list()).filter((p) => p.id !== id)
     return (await Promise.all(others.map(async (p) => {
-      const names = (await list(p.id)).map((c) => c.name), pieces = await Promise.all(names.map((n) => find(p.id, n).catch(() => null)))
+      const names = (await list(p.id).catch(() => [])).map((c) => c.name), pieces = await Promise.all(names.map((n) => find(p.id, n).catch(() => null)))
       return pieces.filter((c): c is Composition => !!c && speciesOf(c).needs(c).some((f) => f.project === id)).map((c) => ({ project: p.id, family: p.family, name: c.name, text: c.text }))
     }))).flat()
   }
 
-  const writes = { save, update, propose, resolve }
+  const writes = { save, update, repair, propose, resolve }
   return { get, find, list, usersOf, history, snapshot, proposals, standing, proposalById, dir, encargos, ...(store.readOnly ? refusing(writes) : writes) }
 }
 

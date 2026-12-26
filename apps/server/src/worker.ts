@@ -51,7 +51,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean; features?: object }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -62,7 +62,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     current = null
     clearTimeout(job.timer)
     // `user`: the request's own input was rejected (e.g. feature code) with a message safe to show the client
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace))))
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!, msg.features && { features: msg.features }) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace))))
     pump()
   }
 
@@ -107,7 +107,12 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   const pump = () => {
     if (current || stopped || !queue.length) return
-    if (!proc) start()
+    try {
+      if (!proc) start()
+    } catch (e) {
+      const why = new WorkerError(`the font compiler (${name}) did not start, because "${cmd[0]}" could not be run: ${e instanceof Error ? e.message : e}`)
+      return queue.splice(0).forEach((job) => settle(job, (w) => w.reject(why)))
+    }
     const job = queue.shift()!
     const id = nextId++
     current = {
@@ -131,12 +136,16 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     }
   }
 
-  const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal) =>
+  const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal, begun = false) =>
     new Promise<unknown>((resolve, reject) => {
       if (stopped) return reject(new WorkerError(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
-        if (i >= 0) queue.splice(i, 1), reject(new HttpError(503, 'Request abandoned'))
+        if (i >= 0) return queue.splice(i, 1), reject(new HttpError(503, 'Request abandoned'))
+        if (!begun || current?.waiters !== job.waiters) return
+        fail(new HttpError(503, 'Request abandoned'))
+        kill()
+        pump()
       }
       queue.push(job)
       if (signal?.aborted) return abandon()
@@ -153,8 +162,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   return {
     name,
-    /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. */
-    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal) => (await enqueue({ cmd, payload, timeout }, signal)) as T,
+    /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. With `begun` one that had is ended too, and its process with it. */
+    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal, begun = false) => (await enqueue({ cmd, payload, timeout }, signal, begun)) as T,
     get busy() {
       return !!current || queue.length > 0
     },

@@ -1,6 +1,7 @@
 import { openAddGlyph } from './AddGlyph'
 import { openComplete } from './Complete'
 import { goToPair, usePair } from './Italic'
+import { wordsOf } from '../lib/damaged'
 import { titleOf } from '../lib/pair'
 import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -83,7 +84,7 @@ export const CommandPalette = () => {
       ...(pair ? [{ id: pair.kind === 'mate' ? 'pair-open' : 'pair', group: 'Proyectos', label: pair.label, sub: pair.kind === 'mate' ? pair.mate.id : pair.kind === 'create' ? 'una tipografía nueva, unida a esta' : 'para publicarlas juntas', run: () => goToPair(pair) }] : []),
       { id: 'delete-project', group: 'Proyectos', label: 'Eliminar tipografía…', sub: s.project.meta.family, run: () => askDelete({ id: s.project.id, family: s.project.meta.family }) },
       { id: 'trash', group: 'Proyectos', label: 'Papelera…', sub: 'recuperar una tipografía eliminada', run: openTrash },
-      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${titleOf(p)}`, sub: p.id, run: () => void switchProject(p.id) })),
+      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `${p.damaged ? wordsOf(p).label : 'Abrir'} ${titleOf(p)}`, sub: p.damaged ? wordsOf(p).why : p.id, run: () => void switchProject(p.id) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project)
         const ch = d?.unicode != null ? String.fromCodePoint(d.unicode) : ''

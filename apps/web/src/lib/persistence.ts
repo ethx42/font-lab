@@ -1,9 +1,11 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
+import { askRepair, brokenType, isDamaged, wordsOf } from './damaged'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
 import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
+import { titleOf } from './pair'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
@@ -137,7 +139,11 @@ export const goOffline = async (reason?: string) => {
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
   if (reason) console.info('[font-lab] offline:', reason)
   clearInterval(healthTimer)
+  // one at a time: an answer may take longer than the wait between them
+  let asking = false
   healthTimer = setInterval(async () => {
+    if (asking) return
+    asking = true
     try {
       await api.health()
       clearInterval(healthTimer)
@@ -146,6 +152,8 @@ export const goOffline = async (reason?: string) => {
       if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
     } catch {
       /* still offline */
+    } finally {
+      asking = false
     }
   }, 2500)
 }
@@ -179,24 +187,25 @@ export const reconnect = async () => {
 }
 
 /** The server is back and the open project has work it never saw: that is saved, or compared if someone else saved first. */
-const resume = async (id: string) => {
+export const resume = async (id: string) => {
   S.setState({ server: 'connecting' })
   try {
     let take!: ReturnType<typeof listTurn>
-    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
+    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; if (isDamaged(e)) return undefined; throw e })])))
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev, saved: sanitize(remote) } : {}) })
     if (!readOnly) stopEvents ??= startEvents()
-    await (remote ? saveNow() : syncProjects())
+    // damaged there: the try to save tells why, and the work stays here
+    await (remote === null ? syncProjects() : saveNow())
   } catch (err) {
     await goOffline(err instanceof Error ? err.message : String(err))
   }
 }
 
-/** Nothing to open: the gallery asks where to begin. */
+/** Nothing to open: the gallery asks where to begin, unless there is something to recover. */
 const emptyLab = () => {
   adopt(newProject('local', 'Lab Sans'))
-  S.setState({ proposals: [], startsOpen: true })
+  S.setState({ proposals: [], startsOpen: !S.getState().projects.length })
 }
 
 export const boot = async (): Promise<void> => {
@@ -208,11 +217,13 @@ export const boot = async (): Promise<void> => {
     const readOnly = !!health?.readOnly, list = take(answered) ? answered : S.getState().projects
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
-    const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
+    const wanted = list.find((p) => p.id === want), sound = list.filter((p) => !p.damaged), id = sound.find((p) => p === wanted)?.id ?? sound[0]?.id
     if (id) await retrying(() => openProject(id))
     else if (readOnly) throw new Error('no projects on a read-only server')
     else emptyLab()
     S.setState({ booted: true })
+    const notice = wanted?.damaged && `«${titleOf(wanted)}» no se pudo abrir: ${wordsOf(wanted).why}.`
+    if (id && notice && !S.getState().toasts.some((t) => t.text === notice)) S.getState().toast({ text: notice, tone: 'error', action: { label: `${wordsOf(wanted).label}…`, run: () => askRepair(brokenType(wanted)) } })
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
     if (!readOnly) stopEvents ??= startEvents()
   } catch (err) {
@@ -251,9 +262,12 @@ export const saveNow = async (): Promise<void> => {
         S.setState({ saving: false })
         void syncProjects()
       } else if (err instanceof ApiError) {
+        const broken = isDamaged(err)
         console.warn('[font-lab] save refused:', err.message)
+        // the list says it too, and offers to recover it
+        if (broken) void syncProjects()
         const kept = await keepPending(project)
-        S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...explain(s.project, S.getState().saved, err.status), kept } }) })
+        S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: broken ? wordsOf(err.body as object).why : err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...(broken ? { why: `${err.message} Tus cambios siguen aquí.`, letters: [] } : explain(s.project, S.getState().saved, err.status)), kept } }) })
       } else {
         S.setState({ saving: false, saveError: 'Sin conexión con el servidor' })
         await goOffline('save failed')
@@ -313,7 +327,7 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
 export const openAnother = async (id: string) => {
   const { projects } = S.getState(), i = projects.findIndex((p) => p.id === id), rest = projects.filter((p) => p.id !== id)
   S.setState({ projects: rest, conflict: null })
-  const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
+  const next = [...rest.slice(Math.max(i, 0)), ...rest.slice(0, Math.max(i, 0)).reverse()].find((p) => !p.damaged)
   S.setState({ dirty: false })
   await (next ? openProject(next.id).catch(boot) : emptyLab())
 }
@@ -327,7 +341,8 @@ export const syncProjects = async () => {
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return
-  if (id === 'local') return void (list[0] && (await openProject(list[0].id)))
+  const first = list.find((p) => !p.damaged)
+  if (id === 'local') return void (first && (await openProject(first.id)))
   // the list may be older than a typeface just created: only a 404 says it is gone
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
@@ -359,28 +374,33 @@ export const resolveConflict = async (choice: 'mine' | 'theirs') => {
 
 // ---------- remote changes ----------
 
+/** What the lab holds now takes the place of what is on screen, unless there is work here that it lacks: then the designer chooses. */
+export const meet = async (remote: Project, label: string, author: string) => {
+  // what it holds may be our own save, not answered yet
+  if (inflight) await inflight
+  const now = S.getState()
+  if (now.project.id !== remote.id || (remote.rev ?? 0) <= now.serverRev) return false
+  if (now.dirty || now.gestureStart || now.saving || now.conflict) {
+    S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
+    return false
+  }
+  now.replaceProject(sanitize(remote), label, { serverRev: remote.rev })
+  return true
+}
+
 const applyRemote = async (id: string, rev: number, author: string) => {
   const s = S.getState()
   // our own save echoes back before the PUT resolves: skip designer events while saving (other tabs still apply)
   if (id !== s.project.id || rev <= s.serverRev || (author === 'designer' && s.saving) || expect.accepting) return
   const remote = await api.getProject(id).catch(() => null)
-  if (!remote) return
-  // what the server holds may be our own save, not answered yet
-  if (inflight) await inflight
-  const now = S.getState()
-  if (now.project.id !== id || (remote.rev ?? rev) <= now.serverRev || expect.accepting) return
-  if (now.dirty || now.gestureStart || now.saving) {
-    S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
-    return
-  }
-  now.replaceProject(sanitize(remote), `Cambio remoto (${author || 'agente'})`, { serverRev: remote.rev ?? rev })
-  now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  if (!remote || expect.accepting || !(await meet(remote, `Cambio remoto (${author || 'agente'})`, author))) return
+  S.getState().toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
 }
 
 /** What changed while no events arrived. */
 export const catchUp = async () => {
   const { id } = S.getState().project
-  if (id === 'local' && !S.getState().projects.length) return syncProjects()
+  if (id === 'local' && S.getState().projects.every((p) => p.damaged)) return syncProjects()
   void loadProposals(id)
   void catchUpLettering()
   void syncProjects()

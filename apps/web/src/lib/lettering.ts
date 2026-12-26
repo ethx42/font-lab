@@ -3,8 +3,10 @@ import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
+import { askRepair, brokenPiece, brokenType, isDamaged } from './damaged'
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
-import { isGone, openProject, settle } from './persistence'
+import { titleOf } from './pair'
+import { isGone, openProject, settle, syncProjects } from './persistence'
 import { goToType, useStore } from './store'
 
 type Entry = { comp: Composition; label: string }
@@ -121,6 +123,8 @@ const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
 const why = (e: unknown) => {
+  // it already says what to do, and ends in a full stop
+  if (isDamaged(e)) return errText(e).replace(/\.$/, '')
   const o = outcomeOf(e)
   return o === 'timeout' ? 'el servidor tardó demasiado' : o === 'network' ? 'no hay conexión con el servidor' : typeof o === 'number' && o >= 500 ? `el servidor falló (${o})` : `el servidor lo rechazó (${o}): ${errText(e)}`
 }
@@ -155,7 +159,8 @@ export const loadLettering = async (projectId: string) => {
     const [list, proposals] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : []))])
     // an error left by a failed save stays until the save goes through
     L.setState({ list, proposals, loading: false, ...(L.getState().dirty ? {} : { error: null }) })
-    if (!L.getState().comp && list[0]) await openComposition(list[0].name)
+    const first = list.find((x) => !x.damaged)
+    if (!L.getState().comp && first) await openComposition(first.name)
     // edits made while there was no server
     resave()
     await findLeft(projectId)
@@ -192,14 +197,23 @@ export const leavePiece = async () => {
   return false
 }
 
+/** One that cannot be opened: the question is whether to recover it. */
+const offerRepair = (id: string) => {
+  const p = useStore.getState().projects.find((x) => x.id === id)
+  if (p?.damaged) askRepair(brokenType(p))
+  return !!p?.damaged
+}
 export const switchProject = async (id: string) => {
   try {
+    if (offerRepair(id)) return false
     if (useStore.getState().project.id === id) return true
     if (!(await leavePiece())) return false
     // an edit of the last second is not saved yet
     if (!isGone(useStore.getState().project.id) && (await settle()) === 'lost') return false
     return await openProject(id)
   } catch (e) {
+    // damaged since the list was read
+    if (isDamaged(e) && (await syncProjects(), offerRepair(id))) return false
     useStore.getState().toast({ text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
     return false
   }
@@ -215,6 +229,8 @@ export const openTypeface = async (id: string) => {
 export const openComposition = async (name: string, left?: LeftPiece) => {
   const { projectId } = L.getState()
   if (!projectId) return false
+  const known = L.getState().list.find((x) => x.name === name)
+  if (known?.damaged) return askRepair(brokenPiece(projectId, known)), false
   const ctrl = (openCtrl = supersede(openCtrl))
   try {
     const [saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
@@ -229,6 +245,8 @@ export const openComposition = async (name: string, left?: LeftPiece) => {
     return true
   } catch (e) {
     if (!isAbort(e)) L.setState({ error: `No se pudo abrir «${name}»: ${why(e)}.` })
+    // the way to recover it is in the list
+    if (isDamaged(e)) void refreshList(projectId)
     return false
   }
 }
@@ -369,6 +387,7 @@ export const saveLettering = async (attempt = 1) => {
         return L.setState({ saving: false, conflict, error: conflict ? null : 'Conflicto de revisión' })
       }
     }
+    if (isDamaged(failure)) void refreshList(s.projectId)
     const again = transient(failure) && attempt <= SAVE_RETRY.max
     if (again) {
       logApi('warn', 'save retry scheduled', line)

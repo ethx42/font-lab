@@ -29,7 +29,7 @@ const drawn = (p: Project, name: string, k = 1) => buildMaster(p, p.masters[k], 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-drawing-'))
   lab = createLab({ root })
-  app = createApp(lab)
+  app = createApp(lab, { allowAuto: true })
   await lab.store.create('Lab Sans', 'demo')
 })
 afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })

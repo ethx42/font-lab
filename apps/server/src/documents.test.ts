@@ -309,7 +309,7 @@ test.skipIf(process.platform !== 'linux')('a disk with no room left leaves what 
   // it comes back under another id, so everything inside is written again
   expect(await short(`await store.recover(${JSON.stringify(entry)}).then(() => console.log('done'), (e) => console.log(e.code))`)).toBe('EFBIG')
   expect((await store.trashed()).map((e) => [e.entry, e.rev])).toEqual([[entry, p.rev]])
-  const back = await store.recover(entry)
+  const back = (await store.recover(entry)) as Project
   expect([back.id, back.rev, Object.keys(back.glyphEdits).length]).toEqual(['llena-2', p.rev, Object.keys(p.glyphEdits).length])
   expect((await readdir(root, { recursive: true })).filter((f) => f.endsWith('.tmp'))).toEqual([])
 }, 60_000)

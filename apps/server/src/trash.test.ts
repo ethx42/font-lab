@@ -188,7 +188,7 @@ describe('nothing brings the folder back', () => {
   test('a real release refuses the delete and leaves its files where they were', async () => {
     await lab.store.create('Fragua', 'fragua')
     const release = call('POST', '/api/projects/fragua/release', {})
-    while (!existsSync(at('fragua', 'build'))) await Bun.sleep(5)
+    while (!(await readdir(at('fragua'))).some((f) => f.startsWith('build'))) await Bun.sleep(5)
     expect((await call('DELETE', '/api/projects/fragua')).status).toBe(409)
     expect((await release).status).toBe(200)
     expect((await call('DELETE', '/api/projects/fragua')).status).toBe(200)

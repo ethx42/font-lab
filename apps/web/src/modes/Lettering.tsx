@@ -1,8 +1,10 @@
 import { FitnessPanel } from '../components/FitnessPanel'
+import { BrokenButtons, BrokenList } from '../components/Repair'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf } from '@lab/lettering'
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
+import { brokenPiece, wordsOf } from '../lib/damaged'
 import { inField } from '../lib/nav'
 import { hour } from '../lib/persistence'
 import { useBlobUrl } from '../lib/hooks'
@@ -44,6 +46,7 @@ const useSize = (ref: React.RefObject<HTMLElement | null>) => {
 }
 
 const Empty = () => {
+  const projectId = useLettering((s) => s.projectId)
   const font = useLettering((s) => s.composeWith), list = useLettering((s) => s.list), hasPiece = useLettering((s) => !!s.comp)
   const family = useStore((s) => s.project.meta.family)
   // until it is typed over, the suggestion follows the list, which may still be loading
@@ -74,6 +77,7 @@ const Empty = () => {
         <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
         {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>
+      {projectId && <BrokenList all={list.filter((x) => x.damaged).map((x) => brokenPiece(projectId, x))} />}
     </div>
   )
 }
@@ -122,9 +126,10 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         void leavePiece().then((safe) => safe && (to === '+' ? useLettering.setState({ comp: null }) : void openComposition(to)))
       }} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
-        {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+        {list.map((x) => <option key={x.name} value={x.name}>{x.name}{x.damaged ? ` (${wordsOf(x).tag})` : ''}</option>)}
         <option value="+">+ Nueva…</option>
       </select>
+      <BrokenButtons project={projectId} list={list} />
       <input
         className="field"
         style={{ width: 150 }}
@@ -143,7 +148,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         aria-label="Fuente de letras"
       >
         {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
+        {projects.filter((p) => !p.damaged || (comp.source.kind === 'font' && p.id === comp.source.project)).map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
         {/* without an option of its own the select would show the first one, which the piece does not have */}
         {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
       </select>

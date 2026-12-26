@@ -24,7 +24,7 @@ bun run dev     # API on http://127.0.0.1:4317, dashboard on http://localhost:53
    - **The built-in agent.** Copy `.env.example` to `.env`, set one key (for example `DEEPSEEK_API_KEY`), then launch a run from the Agents panel.
 4. Review the proposals in the Agents panel. Preview each one on the canvas, then accept or reject it.
 
-Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test`.
+Checks: `bunx tsc -p tsconfig.json` · `bunx tsc -p apps/web` · `bun run test` · `bun run e2e`.
 
 ## Use with your agent harness
 
@@ -60,7 +60,7 @@ The MCP server itself is checked over raw stdio (`initialize` → `tools/list` �
 | Variable | Purpose |
 |---|---|
 | `FONTLAB_PROJECT` | project active at session start (default `demo`); `use_project` changes it for the session |
-| `FONTLAB_MODE` | `propose` (changes become proposals, the default) or `auto` (applied as new revisions) |
+| `FONTLAB_MODE` | `propose` (changes become proposals, the default) or `auto` (applied as new revisions; the server must run with `FONTLAB_ALLOW_AUTO=1`) |
 | `FONTLAB_AUTHOR` | author recorded in the history, e.g. `agent:codex` |
 | `FONTLAB_URL` | lab API (default `http://127.0.0.1:<PORT from .env, or 4317>`); loopback only unless `FONTLAB_ALLOW_REMOTE=1` |
 
@@ -169,7 +169,7 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 - The API has no auth and binds to `127.0.0.1` (set `HOST` to expose it).
 - Mutating routes require `Content-Type: application/json` and reject foreign `Origin` headers. Add extra origins with `FONTLAB_CORS`.
 - OpenType `include` statements are refused, and release files are served with a script-free CSP.
-- Agents propose by default. Autonomous in-app runs (`mode: "auto"`) are disabled unless `FONTLAB_ALLOW_AUTO=1`.
+- Agents propose by default. Applying changes directly (`mode: "auto"`), in the app or through the tools, is refused unless the server runs with `FONTLAB_ALLOW_AUTO=1`.
 - Provider keys are read only from the repo's `.env` (git-ignored), never from the process environment. Each key goes only to its provider's host: `FONTLAB_BASE_URL` (read from `.env` only) selects openai-compatible with `FONTLAB_API_KEY`, and a key needs https off loopback.
 - MCP entries run `bun --cwd=<repo> --no-env-file` with an explicit `FONTLAB_URL`, so a `bunfig.toml` or `.env` in the agent's launch directory is never loaded, and the server refuses a non-loopback `FONTLAB_URL` unless `FONTLAB_ALLOW_REMOTE=1`. Regenerate entries installed earlier with `bun run mcp:config <harness> --write`.
 - `FONTLAB_READONLY=1` (`bun run share:prep`) answers 403 on every mutating route, for public demos.
@@ -185,6 +185,7 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 | `bun run mcp:config <harness> [--write]` | print or install the MCP entry for a harness |
 | `bun run share:prep` | the whole lab in read-only mode |
 | `bun run test` / `bun run test:server` | all tests, in parallel by file / server tests only |
+| `bun run e2e` | the dashboard in a real browser, over a throwaway lab (needs Chrome) |
 
 Scripts in `scripts/` run from the repo root and write to `out/`. `proof.ts` makes sans proof sheets, `deco-proof.ts` and `deco-release.ts` cover the deco directions, and `cubierta.ts` produces Cubierta proofs and its variable release.
 

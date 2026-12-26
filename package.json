@@ -10,6 +10,7 @@
     "setup": "bun install && cd pipeline && uv sync",
     "spike": "bun scripts/spike.ts",
     "test": "bun scripts/test.ts",
+    "e2e": "bun scripts/e2e.ts",
     "typecheck": "tsc -b",
     "dev": "bun run --parallel server web",
     "share:prep": "FONTLAB_READONLY=1 bun run dev",

@@ -375,6 +375,8 @@ select.field { padding-right: 4px; }
 .add-glyph { width: 420px; }
 .empty-lab { height: 100vh; display: grid; place-content: center; justify-items: center; gap: var(--s4); }
 .empty-lab h1 { margin: 0; font-size: 15px; font-weight: 600; }
+.damaged { flex: none; color: var(--red); }
+.empty-lab .trash-list { margin: 0; min-width: 320px; }
 .empty-lab div { display: flex; gap: var(--s2); }
 .trash { width: 460px; margin-top: 18vh; }
 .trash.wide { width: 620px; margin-top: 10vh; }
@@ -388,6 +390,9 @@ select.field { padding-right: 4px; }
 .trash-body { padding: var(--s4); display: grid; gap: var(--s3); line-height: 1.5; overflow: auto; }
 .trash-body p, .trash-body ul { margin: 0; }
 .trash-body .seg { justify-self: start; }
+.ways { display: grid; gap: var(--s2); }
+.ways label { display: flex; align-items: baseline; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: 6px; background: var(--active); cursor: pointer; }
+.ways .muted { color: var(--text-2); }
 .trash-body .uses { padding: var(--s3); border-radius: 6px; border-left: 3px solid var(--yellow); background: var(--active); }
 .uses ul { margin-top: var(--s2); padding-left: var(--s4); }
 .trash-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
@@ -557,6 +562,8 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .help h4 { grid-column: 1 / -1; margin: var(--s2) 0 0; font-size: 12px; color: var(--text-2); }
 .help .hk { display: flex; justify-content: space-between; gap: var(--s2); align-items: center; }
 .menu { position: absolute; z-index: 40; min-width: 220px; max-width: min(420px, 90vw); padding: 4px; border-radius: 8px; background: var(--raised); box-shadow: var(--shadow); }
+/* a name must not give way to what is said of it */
+.menu:has(.damaged) { width: max-content; }
 .menu button { width: 100%; display: flex; align-items: center; gap: var(--s2); height: 28px; padding: 0 var(--s2); border: 0; border-radius: 4px; background: transparent; text-align: left; }
 .menu button:hover, .menu-row:hover, .menu-row:focus-within { background: var(--active); }
 .menu .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

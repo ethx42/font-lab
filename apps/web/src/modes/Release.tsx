@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue } from '../lib/api'
-import { useJob, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
+import { useJob, runQa, runRelease, stopWork, runAgent, copyText, checkAgent } from '../lib/actions'
 import { leftOut } from '../lib/leftout'
 import { filesOf } from '../lib/skin'
 import * as Ic from '../components/Icons'
@@ -110,6 +110,12 @@ const Pair = () => {
   )
 }
 
+/** The way out of a wait of minutes. */
+const Stop = ({ work }: { work: 'qa' | 'release' }) => {
+  const { status, stopping } = useJob(work)
+  return status === 'running' && <button className="btn" disabled={stopping} onClick={() => void stopWork(work)}>{stopping ? 'Deteniendo…' : work === 'qa' ? 'Detener el QA' : 'Detener el release'}</button>
+}
+
 export default function Release() {
   const qa = useJob('qa')
   const rel = useJob('release')
@@ -140,11 +146,12 @@ export default function Release() {
           <div className="card-h">
             <span className="grow">Control de calidad</span>
             {qa.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(qa) ? 'Desactualizado · ' : ''}{ago(qa.at)} · {Math.round((qa.ms ?? 0) / 1000)} s</span>}
+            <Stop work="qa" />
             <button className="btn primary" disabled={!online || qa.status === 'running'} onClick={() => void runQa()}><Ic.Play /> {qa.status === 'done' ? 'Repetir QA' : 'Ejecutar QA'}</button>
           </div>
           <div className="card-b">
             {qa.status === 'idle' && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
-            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Compilando y revisando. Font Bakery tarda unos segundos…</p><Skeleton rows={6} /></>}
+            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Preparando y comprobando los archivos. Puede tardar unos minutos…</p><Skeleton rows={6} /></>}
             {qa.status === 'error' && <p style={{ color: 'var(--red)', margin: 0 }}>{qa.error}</p>}
             {qa.result && qa.status !== 'running' && (
               <>
@@ -167,6 +174,7 @@ export default function Release() {
             <div className="card-h">
               <span className="grow">Release web</span>
               {rel.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(rel) ? 'Desactualizado · ' : ''}rev {rel.result?.rev ?? rel.rev}</span>}
+              <Stop work="release" />
               <button className="btn primary" disabled={!online || rel.status === 'running'} onClick={() => void runRelease()}><Ic.Download /> {rel.status === 'done' ? 'Regenerar' : 'Generar release'}</button>
             </div>
             <div className="card-b">

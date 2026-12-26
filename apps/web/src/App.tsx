@@ -13,6 +13,7 @@ import { Starts } from './components/Starts'
 import { AddGlyph } from './components/AddGlyph'
 import { Complete } from './components/Complete'
 import { Italic } from './components/Italic'
+import { Repair } from './components/Repair'
 import { EmptyLab, Trash } from './components/Trash'
 import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
@@ -102,7 +103,7 @@ export const App = () => {
   const leftOpen = useStore((s) => s.leftOpen)
   const agentOpen = useStore((s) => s.agentOpen)
   const mode = useStore((s) => s.mode)
-  const booted = useStore((s) => s.booted), empty = useStore((s) => s.server === 'online' && !s.projects.length)
+  const booted = useStore((s) => s.booted), empty = useStore((s) => s.server === 'online' && !s.projects.some((p) => !p.damaged || p.id === s.project.id))
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
@@ -142,6 +143,7 @@ export const App = () => {
       {/* outside the shell: they outlive the step from an empty lab to a full one, and back */}
       <Starts />
       <Trash />
+      <Repair />
       <Italic />
       <Toasts />
     </>

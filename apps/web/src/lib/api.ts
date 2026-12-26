@@ -18,8 +18,13 @@ export class TimeoutError extends Error {
 /** A request its caller cancelled because a newer one replaced it: never an error to show. */
 export const isAbort = (e: unknown) => (e as { name?: unknown } | null)?.name === 'AbortError'
 
+/** Nobody answered, or the proxy in between did: its words («502 Bad Gateway», «Failed to fetch») tell the designer nothing. */
+const GONE = 'El laboratorio dejó de responder: puede haberse cerrado o estar reiniciándose. Comprueba que `bun run dev` sigue en marcha y vuelve a intentarlo.'
+/** The lab always says why in JSON. */
+const said = (body: unknown) => typeof body === 'object' && !!body && ('error' in body || 'message' in body)
+
 const errMessage = (body: unknown, fallback: string) =>
-  typeof body === 'object' && body && ('error' in body || 'message' in body)
+  said(body)
     ? String((body as { error?: unknown; message?: unknown }).error ?? (body as { message?: unknown }).message)
     : typeof body === 'string' && body
       ? body.slice(0, 300)
@@ -64,14 +69,17 @@ const logged = async <T>(method: string, path: string, attempt: number | undefin
   }
 }
 
+/** For work of minutes: the lab stops it at its own limits (DRAW_LIMITS, TIMEOUTS in worker.ts) and says so. One here would give up on work still running. */
+const LAB_DECIDES = 0
+
 const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number; attempt?: number } = {}): Promise<T> => {
   const { json, timeout = 15000, attempt, ...rest } = init
-  const timer = AbortSignal.timeout(timeout)
+  const timer = timeout === LAB_DECIDES ? undefined : AbortSignal.timeout(timeout)
   return logged(rest.method ?? 'GET', path, attempt, async () => {
     try {
       const res = await fetch(BASE + path, {
         ...rest,
-        signal: rest.signal ? AbortSignal.any([rest.signal, timer]) : timer,
+        signal: rest.signal && timer ? AbortSignal.any([rest.signal, timer]) : rest.signal ?? timer,
         headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
         body: json !== undefined ? JSON.stringify(json) : rest.body,
       })
@@ -82,11 +90,11 @@ const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeou
       } catch {
         /* plain text body */
       }
-      if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
+      if (!res.ok) throw new ApiError(res.status, body, res.status >= 500 && !said(body) ? GONE : errMessage(body, `${res.status} ${res.statusText}`))
       return { status: res.status, value: body as T }
     } catch (e) {
-      if (timer.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
-      throw e
+      if (timer?.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
+      throw e instanceof TypeError ? new Error(GONE, { cause: e }) : e
     }
   })
 }
@@ -98,7 +106,10 @@ const pick = <T>(body: unknown, ...keys: string[]): T => {
 
 /** An upright family and its italic share the token. */
 export type Pair = { id: string; half: 'upright' | 'italic' }
-export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean; /** its skin leaves it without a variable font */ fixed?: boolean }
+export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean; /** its skin leaves it without a variable font */ fixed?: boolean } & Damage
+/** Where a damaged file can go back to: `rev`, or one of `choices` when nothing tells which was the last one applied. */
+export type Recover = { rev: number; at: string; choices?: { rev: number; at: string; message: string; sure: boolean }[] }
+type Damage = { damaged?: boolean; recover?: Recover; unreadable?: string }
 
 export type QaIssue = { id: string; status: string; title: string; file?: string; messages: string[] }
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
@@ -107,6 +118,8 @@ export type Companion = { id: string; family: string; rev: number; half: Pair['h
 export type QaResult = { rev?: number; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
+/** A release or a QA that was stopped: what happened, and the release that is there. */
+export type Stopped = { stopped: true; error: string; release?: ReleaseResult }
 export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 
@@ -120,6 +133,8 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   ...(x.pair ? { pair: x.pair as Pair } : {}),
   ...(x.italic === true && { italic: true }),
   ...(x.fixed === true && { fixed: true }),
+  ...(x.damaged === true && { damaged: true, recover: x.recover as Damage['recover'] }),
+  ...(typeof x.unreadable === 'string' && { unreadable: x.unreadable }),
 })
 
 /** A piece of another project that uses a typeface's letters. */
@@ -131,7 +146,7 @@ export type Encargo = { char: string; pieces: string[]; at: string; status: 'ped
 
 export const api = {
   base: BASE,
-  health: () => req<{ ok?: boolean; readOnly?: boolean }>('/api/health', { timeout: 2500 }),
+  health: () => req<{ ok?: boolean; readOnly?: boolean }>('/api/health'),
   listProjects: async () => (pick<Record<string, unknown>[]>(await req('/api/projects'), 'projects', 'items') ?? []).map(normSummary),
   /** The letters of a piece as a new typeface project. */
   fromPiece: async (family: string, composition: Composition) => pick<Project>(await req('/api/projects/from-piece', { method: 'POST', json: { family, composition } }), 'project'),
@@ -140,6 +155,8 @@ export const api = {
   createItalic: (id: string) => req<Project>(`/api/projects/${encodeURIComponent(id)}/italic`, { method: 'POST', json: {} }),
   pair: (id: string, other: string) => req<{ upright: string; italic: string }>(`/api/projects/${encodeURIComponent(id)}/pair`, { method: 'POST', json: { with: other } }),
   getProject: async (id: string) => pick<Project>(await req(`/api/projects/${encodeURIComponent(id)}`), 'project'),
+  /** Back to the latest revision that can be read; the damaged file is kept aside. */
+  repair: (id: string, rev: number) => req<{ project: Project; from: number }>(`/api/projects/${encodeURIComponent(id)}/repair`, { method: 'POST', json: { rev } }),
   /** Moves it to the trash; the answer names the entry that brings it back. */
   deleteProject: (id: string) => req<TrashEntry>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE', json: {} }),
   projectUses: async (id: string) => (await req<{ usedBy: Use[] }>(`/api/projects/${encodeURIComponent(id)}/uses`)).usedBy,
@@ -168,11 +185,13 @@ export const api = {
       return { status: res.status, value: { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) } }
     })
   },
-  release: (id: string) => req<ReleaseResult>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 180000 }),
-  qa: async (id: string) => {
-    const body = await req<Partial<QaResult>>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 300000 })
-    return { ...body, ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult
+  release: (id: string, signal?: AbortSignal) => req<ReleaseResult | Stopped>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: LAB_DECIDES, signal }),
+  qa: async (id: string, signal?: AbortSignal) => {
+    const body = await req<Partial<QaResult> | Stopped>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: LAB_DECIDES, signal })
+    return 'stopped' in body ? body : { ...body, ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult & { release?: ReleaseResult }
   },
+  /** Ends a release or a QA in the lab, whoever asked for it. `stopped` false: none was there, or it came too late, and the answer to the work itself tells. */
+  stopWork: (work: 'release' | 'qa', id: string) => req<Stopped | { stopped: false }>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: {}, timeout: 5000 }),
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
   /** An ordinary proposal from the dashboard (the Criadero): the designer accepts or rejects it like any other. */
@@ -189,6 +208,7 @@ export const api = {
     get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** rev-checked: 409 → ApiError whose body carries the current rev */
     put: (id: string, comp: Composition, message: string, attempt?: number) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message }, attempt }),
+    repair: (id: string, name: string, rev: number) => req<{ composition: Composition; from: number }>(`${letteringPath(id, name)}/repair`, { method: 'POST', json: { rev } }),
     render: (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
       const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`
       return logged('POST', path, undefined, async () => {
@@ -214,7 +234,7 @@ export const api = {
 
 export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`
 
-export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string }
+export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string } & Damage
 export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; baseRev: number; status: string; createdAt: string }
 
 export type ServerEvent = { type: string; data: Record<string, unknown> }

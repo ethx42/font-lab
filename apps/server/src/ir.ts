@@ -13,13 +13,13 @@ export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, ch
 const cmd = [process.execPath, join(import.meta.dir, 'ir.cli.ts')]
 const lanes = { preview: createWorker('dibujo', { cmd }), png: createWorker('muestra', { cmd }), batch: createWorker('familia', { cmd }) }
 const lane = { preview: lanes.preview, png: lanes.png, complete: lanes.batch, checks: lanes.batch, compare: lanes.batch, spacing: lanes.batch, ir: lanes.batch, release: lanes.batch }
-const draw = <T, K extends keyof DrawJobs = keyof DrawJobs>(job: K, payload: DrawJobs[K], limit: number = DRAW_LIMITS[job], signal?: AbortSignal) => lane[job].request<T>(job, payload, limit, signal)
+const draw = <T, K extends keyof DrawJobs = keyof DrawJobs>(job: K, payload: DrawJobs[K], limit: number = DRAW_LIMITS[job], signal?: AbortSignal, begun = false) => lane[job].request<T>(job, payload, limit, signal, begun)
 
 /** The IR of a project, or of one design location (its process keeps drawn glyphs between jobs). */
 export const drawIR = (project: Project, location?: Record<string, number>, limit?: number, signal?: AbortSignal) =>
   location ? draw<FontIR>('preview', { project, location }, limit, signal) : draw<FontIR>('ir', { project }, limit)
 /** The IR a release compiles: the project's, and the supports that keep its variable font on what the screen shows. */
-export const drawRelease = (project: Project) => draw<FontIR>('release', { project })
+export const drawRelease = (project: Project, signal?: AbortSignal) => draw<FontIR>('release', { project }, undefined, signal, true)
 /** The letters nobody has drawn, in the hand of the ones there are. */
 export const complete = (project: Project, limit?: number) => draw<Completion>('complete', { project }, limit)
 /** The lab checks and the spacing solver kern whole families, so they are drawn away from the server too. */

@@ -26,6 +26,7 @@ const EXACT: Record<string, string> = {
   'apps/web/src/components/LetterRail.tsx': 'Lettering letter rail',
   'apps/web/src/components/LetteringInspector.tsx': 'Lettering inspector',
   'apps/web/src/components/ParamRow.tsx': 'Inspector parameter row',
+  'apps/web/src/components/Repair.tsx': 'Recovery dialog',
   'apps/web/src/components/Review.tsx': 'Release review list',
   'apps/web/src/components/SkinSection.tsx': 'Inspector skin section',
   'apps/web/src/components/Starts.tsx': 'New typeface dialog',

@@ -1,4 +1,4 @@
-import { type Library, outerLibrary } from './libraries'
+import { type Library, libraryOf } from './libraries'
 import { type Home, type Skin, isSkin, skinDef, withSkin } from './skin'
 import { type Drawing, type Mix, type Retouch, overBase, withDrawing, withRetouch } from './drawing'
 import { add, bounds, type Pt } from './geometry'
@@ -10,10 +10,7 @@ import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
 import { glyphToIR, cmapOf, type FontIR } from './ir'
-import { DECO_GLYPHS } from './styles/deco'
-import { ELASTIC_GLYPHS, elasticFeatures, inkMetrics } from './styles/elastic'
-import { FRACTURA_GLYPHS, fracturaFea } from './styles/fractura'
-import { ORGANIC_GLYPHS, organicFea } from './styles/organic'
+import './styles'
 
 export type Axis = { tag: string; name: string; min: number; default: number; max: number }
 export type Master = { id: string; name: string; location: Record<string, number>; params: Params }
@@ -111,14 +108,10 @@ export const newProject = (id: string, family = 'Untitled Sans'): Project => ({
 })
 
 export const glyphDefs = (charset: CharsetId, library: Library = 'sans'): GlyphDef[] => {
-  if (library === 'deco') return DECO_GLYPHS
-  if (library === 'elastic') return ELASTIC_GLYPHS
-  if (library === 'fractura') return FRACTURA_GLYPHS
-  if (library === 'organic') return ORGANIC_GLYPHS
   if (library !== 'sans') {
-    const outer = outerLibrary(library)
-    if (!outer) throw new Error(`Unknown glyph library "${library}"`)
-    return outer.glyphs()
+    const lib = libraryOf(library)
+    if (!lib) throw new Error(`Unknown glyph library "${library}"`)
+    return lib.glyphs()
   }
   const names = new Set(CHARSETS[charset])
   return GLYPHS.filter((g) => names.has(g.name))
@@ -212,7 +205,7 @@ export const mixAt = (p: Project, location: Record<string, number>): Mix => {
 }
 
 /** Params with the heights the library sets by itself. */
-const standing = (p: Project, q: Params): Params => { const own = outerLibrary(p.library)?.heights; return own ? { ...q, ...own(q) } : q }
+const standing = (p: Project, q: Params): Params => { const own = libraryOf(p.library)?.heights; return own ? { ...q, ...own(q) } : q }
 
 /** A master's params as the builders take them. */
 export const paramsOf = (p: Project, m: Master): Params => { const q = standing(p, masterParams(m)); return hasOutlines(p) && !m.params.mix ? { ...q, mix: { [m.id]: 1 } } : q }
@@ -398,19 +391,23 @@ const glyphOrder = (glyphs: Glyph[]) => {
 /** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
 export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
 
+/** The feature code of the font: what the lab writes for it, and the project's own at the end. */
+export const featureCode = (p: Project, defs = defsOf(p)): string => {
+  const names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
+  return [libraryOf(p.library)?.features?.(resolve(defaultMaster(p).params), has) ?? '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n')
+}
+
 /** Full production IR: every master, kerning per master over a shared pair set. `drawn`: the masters, when somebody already drew them. */
 export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
   const built = p.masters.map((m, i) => ({ m, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
-  const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
+  const defs = defsOf(p)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p), home = paramsOf(p, dm)
-  // fractura is slanted by design (no roman to pair with): upright names and metadata, the lean lives in the outlines
-  const leans = (q: Params) => p.library !== 'fractura' && q.slant > 0
+  const lib = libraryOf(p.library), leans = (q: Params) => !lib?.upright && q.slant > 0
   const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
-  // the elastic library ignores the sans ascender/descender params: take its line from the ink like cubiertaIR
-  const vertical = p.library === 'elastic' ? inkMetrics((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: home.ascender, descender: home.descender }
+  const vertical = lib?.line ? lib.line((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: home.ascender, descender: home.descender }
   return {
     family: p.meta.family,
     version: p.meta.version,
@@ -420,12 +417,12 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     licenseUrl: p.meta.licenseUrl,
     description: p.meta.description,
     upm: 1000,
-    slant: p.library === 'fractura' ? 0 : dm.params.slant,
+    slant: lib?.upright ? 0 : dm.params.slant,
     metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(home.capHeight), stem: Math.round(dm.params.weight) },
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [p.library === 'elastic' ? elasticFeatures(resolve(dm.params), has) : '', p.library === 'fractura' ? fracturaFea(has) : '', p.library === 'organic' ? organicFea(has) : '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: featureCode(p, defs) || undefined,
     axes: isStatic(p) ? [] : p.axes,
     instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: i.location })),
     masters: sortedMasters.map(({ m, glyphs }) => {

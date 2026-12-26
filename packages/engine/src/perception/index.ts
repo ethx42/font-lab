@@ -1,4 +1,5 @@
 import type { BuiltMaster } from '../checks'
+import { libraryOf } from '../libraries'
 import { type Master, type Project, defaultMaster, glyphDefs } from '../project'
 import { type ColourOpts, typographicColour } from './colour'
 import { type ConfusionOpts, confusionMatrix } from './confusion'
@@ -24,8 +25,8 @@ export const heaviestMaster = (p: Project): Master => {
   return p.masters.reduce((a, b) => (b.params.weight > a.params.weight || (b.params.weight === a.params.weight && shared(b) > shared(a)) ? b : a))
 }
 
-/** Organic families draw ornament (tendrils, webs) around the letter: their white is measured on the body. */
-export const measureBody = (p: Project) => p.library === 'organic'
+/** Whether the family draws ornament around the letter, and its white is measured on the body. */
+export const measureBody = (p: Project) => !!libraryOf(p.library)?.ornate
 
 export type PerceiveOpts = { colour?: ColourOpts; confusion?: ConfusionOpts; white?: WhiteOpts }
 

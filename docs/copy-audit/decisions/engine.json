@@ -3135,13 +3135,6 @@
     "es": "Solo actúa si las letras tienen serifas.",
     "note": "L338. Engine returns code `knob.unavailable.anySerifs`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
   },
-  "engine:params.ts:e2c858f5": {
-    "id": "engine.knob.unavailable.roundTerminals.reason",
-    "decision": "change",
-    "en": "Works only with round terminals (Órbita).",
-    "es": "Solo actúa con terminales redondos (Órbita).",
-    "note": "L840. Órbita is a name. Engine returns code `knob.unavailable.roundTerminals`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
-  },
   "engine:params.ts:e3dd9188": {
     "id": "engine.knob.serifBracket.hint",
     "decision": "change",
@@ -3155,13 +3148,6 @@
     "en": "Width of the lines cut into the thick strokes",
     "es": "Ancho de las líneas caladas en los trazos gruesos",
     "note": "Hint of Engraved lines.  Not true in Osario: show `parameters.skin.bone.barbs.hint` there. Agent-facing side in English only under the current rule; people read it in their language."
-  },
-  "engine:params.ts:e7046878": {
-    "id": "engine.knob.unavailable.singleLine.reason",
-    "decision": "change",
-    "en": "Has no effect with the construction “Single line” (Sigilo).",
-    "es": "No actúa con la construcción «Una línea» (Sigilo).",
-    "note": "L840. Construction and Single line are labels; Sigilo is a name. Engine returns code `knob.unavailable.singleLine`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
   },
   "engine:params.ts:e97c8642": {
     "id": "engine.knob.unavailable.bracketedSerifs.reason",
@@ -4905,5 +4891,26 @@
     "en": "",
     "es": "",
     "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much). An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
+  "engine:styles/deco/index.ts:e7046878": {
+    "id": "engine.knob.unavailable.singleLine.reason",
+    "decision": "change",
+    "en": "Has no effect with the construction “Single line” (Sigilo).",
+    "es": "No actúa con la construcción «Una línea» (Sigilo).",
+    "note": "L840. Construction and Single line are labels; Sigilo is a name. Engine returns code `knob.unavailable.singleLine`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
+  },
+  "engine:styles/deco/index.ts:e2c858f5": {
+    "id": "engine.knob.unavailable.roundTerminals.reason",
+    "decision": "change",
+    "en": "Works only with round terminals (Órbita).",
+    "es": "Solo actúa con terminales redondos (Órbita).",
+    "note": "L840. Órbita is a name. Engine returns code `knob.unavailable.roundTerminals`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
+  },
+  "engine:styles/organic/index.ts:e11238b7": {
+    "id": "breeding.unavailable.slow.error",
+    "decision": "change",
+    "en": "“Breeding” can’t use this typeface yet: because of how your letters are built, each variant takes several seconds.",
+    "es": "«Criadero» no puede usar esta tipografía todavía: por cómo están construidas tus letras, cada variante tarda varios segundos.",
+    "note": "The drawing system is not named to people (L281)."
   }
 }

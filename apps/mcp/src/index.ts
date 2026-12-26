@@ -151,18 +151,18 @@ const image = async (path: string, asked: Asked) => {
 }
 
 type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
-type Summary = { id: string; family: string; rev: number; updatedAt?: string }
+type Summary = { id: string; family: string; rev: number; updatedAt?: string; damaged?: boolean; unreadable?: string }
 
 const build = () => {
   const server = new McpServer({ name: 'font-lab', version: '0.2.0' }, { instructions: INSTRUCTIONS })
 
   server.registerTool(
     'list_projects',
-    { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
+    { description: 'List the lab projects (id, family, revision, or why it cannot be opened) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
     async (_: object, ctx: ServerContext) => {
       const r = await api<Summary[]>('/api/projects', asking('list_projects', 'reads', ctx))
       if (!r.ok) return text(r.error, true)
-      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · rev ${p.rev}`).join('\n') + `\n(* = active project; switch with use_project)`)
+      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · ${p.unreadable ? `the lab cannot read its file: ${p.unreadable}` : p.damaged ? 'damaged file: it cannot be opened until the designer recovers it from the dashboard' : `rev ${p.rev}`}`).join('\n') + `\n(* = active project; switch with use_project)`)
     },
   )
 

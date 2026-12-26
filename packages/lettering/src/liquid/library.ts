@@ -1,5 +1,6 @@
 /** Líquida as a glyph library of the engine: importing this module signs it in. Projects keep its knobs and seed, never an outline. */
 import { CHARSETS, GLYPHS, TARGET_CODEPOINTS, type Contour, type Ctx, type Drawn, type GlyphDef, bounds, glyphCodepoints, registerLibrary } from '@lab/engine'
+import { z } from 'zod'
 import { fitContour } from './curves'
 import { liquidGlyphs } from './glyph'
 import { skeletonsOf } from './letter'
@@ -65,5 +66,6 @@ const glyphs = (() => {
 registerLibrary('liquid', {
   glyphs,
   reads: ['ascender', 'descender', 'spacing'],
+  problem: ({ species }) => { const e = species && LiquidStyleSchema.safeParse(species.style).error; return e ? `species.style: ${z.prettifyError(e)}` : null },
   noBreed: 'Esta tipografía nació de una pieza de Líquida: se cría en Composición, en el Criadero de piezas.',
 })

@@ -1,15 +1,11 @@
 import { z } from 'zod'
-import { allDefs, projectProblem, type Project } from '@lab/engine'
-import { LiquidStyleSchema } from '@lab/lettering'
+import { allDefs, libraryOf, projectProblem, type Project } from '@lab/engine'
+import '@lab/lettering'
 import { badRequest } from './errors'
 import { ProjectSchema } from './specs'
 
 /** What only the library's own module knows of its knobs. */
-const speciesProblem = (p: Project): string | null => {
-  if (p.library !== 'liquid') return null
-  const r = p.masters.map((m) => m.params.species && LiquidStyleSchema.safeParse(m.params.species.style)).find((x) => x?.error)
-  return r?.error ? `species.style: ${z.prettifyError(r.error)}` : null
-}
+const speciesProblem = (p: Project) => p.masters.map((m) => libraryOf(p.library)?.problem?.(m.params)).find(Boolean) ?? null
 
 /** The door of every project that is stored or drawn from outside (client, patch, history, bin): 400 with the reason, or the same object untouched. */
 export const checkProject = (p: Project, what = 'invalid project'): Project => {
