@@ -37,13 +37,13 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3290,
-  "seen": 2792,
+  "rows": 3274,
+  "seen": 2780,
   "unseenBy": {
    "agent-only-path": 159,
    "needs-data": 103,
-   "log-only": 71,
-   "not-reached": 66,
+   "log-only": 69,
+   "not-reached": 64,
    "needs-external-failure": 42,
    "needs-provider-key": 25,
    "export-only": 21,
@@ -4442,42 +4442,6 @@
    "reason": "log-only"
   },
   {
-   "key": "server:lettering/store.ts:3dfa0782",
-   "text": "encargos: {0}",
-   "at": "apps/server/src/lettering/store.ts:80",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
-   "key": "server:lettering/store.ts:3dfa0782",
-   "text": "encargos: {0}",
-   "at": "apps/server/src/lettering/store.ts:80",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "log",
-   "reason": "log-only"
-  },
-  {
-   "key": "server:lettering/store.ts:1cdb66a3",
-   "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:152",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "reason": "not-reached: needs a lettering proposal resolved elsewhere at the moment of the click"
-  },
-  {
-   "key": "server:lettering/store.ts:1cdb66a3",
-   "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:152",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "reason": "not-reached: needs a lettering proposal resolved elsewhere at the moment of the click"
-  },
-  {
    "key": "server:lettering/store.ts:1cdb66a3",
    "text": "proposal already {status}",
    "at": "apps/server/src/lettering/store.ts:152",
@@ -4696,7 +4660,7 @@
   {
    "key": "server:trash.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:98",
+   "at": "apps/server/src/trash.ts:100",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -4705,7 +4669,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:99",
+   "at": "apps/server/src/trash.ts:101",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -4714,7 +4678,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:107",
+   "at": "apps/server/src/trash.ts:109",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -32030,50 +31994,6 @@
    ]
   },
   {
-   "key": "server:lettering/store.ts:6a54c462",
-   "text": "invalid composition: {message}",
-   "at": "apps/server/src/lettering/store.ts:35",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:6a54c462",
-   "text": "invalid composition: {message}",
-   "at": "apps/server/src/lettering/store.ts:35",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:c8a14135",
-   "text": "invalid composition name \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:58",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "mcp:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:c8a14135",
-   "text": "invalid composition name \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:58",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "mcp:error"
-   ]
-  },
-  {
    "key": "server:lettering/store.ts:c8a14135",
    "text": "invalid composition name \"{name}\"",
    "at": "apps/server/src/lettering/store.ts:58",
@@ -32088,50 +32008,6 @@
    "key": "server:lettering/store.ts:ab934dbf",
    "text": "composition \"{name}\"",
    "at": "apps/server/src/lettering/store.ts:67",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:ab934dbf",
-   "text": "composition \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:67",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:ab934dbf",
-   "text": "composition \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:67",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:8570ebf0",
-   "text": "rev conflict: you sent rev {rev}, current is {have}",
-   "at": "apps/server/src/lettering/store.ts:93",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "http:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:8570ebf0",
-   "text": "rev conflict: you sent rev {rev}, current is {have}",
-   "at": "apps/server/src/lettering/store.ts:93",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -32163,58 +32039,6 @@
     "release-canvas",
     "release-pair",
     "release-results"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:66c01836",
-   "text": "rev {rev} of \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:114",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "palette-commands",
-    "release-build",
-    "release-canvas",
-    "release-pair",
-    "release-results"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:66c01836",
-   "text": "rev {rev} of \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:114",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "palette-commands",
-    "release-build",
-    "release-canvas",
-    "release-pair",
-    "release-results"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:5aaf0d22",
-   "text": "lettering proposal \"{pid}\"",
-   "at": "apps/server/src/lettering/store.ts:144",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "mcp:error"
-   ]
-  },
-  {
-   "key": "server:lettering/store.ts:5aaf0d22",
-   "text": "lettering proposal \"{pid}\"",
-   "at": "apps/server/src/lettering/store.ts:144",
-   "package": "server",
-   "surface": "Lettering API",
-   "kind": "error",
-   "seen": [
-    "mcp:error"
    ]
   },
   {

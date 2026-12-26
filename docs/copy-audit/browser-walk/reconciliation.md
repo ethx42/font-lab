@@ -78,14 +78,14 @@ None.
 
 ## Inventory rows a person can meet
 
-3290 rows: 2792 seen, 498 not seen, 4 of them without a reason.
+3274 rows: 2780 seen, 494 not seen, 4 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 159 |
 | needs-data | 103 |
-| log-only | 71 |
-| not-reached | 66 |
+| log-only | 69 |
+| not-reached | 64 |
 | needs-external-failure | 42 |
 | needs-provider-key | 25 |
 | export-only | 21 |
@@ -100,7 +100,7 @@ None.
 | web | 1901 | 1784 | 117 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 319 | 92 | 4 |
-| server | 250 | 149 | 101 | 0 |
+| server | 234 | 137 | 97 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -137,7 +137,6 @@ None.
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
-| Lettering API | 36 | 21 | 15 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Proposal card | 34 | 30 | 4 | 0 |
 | HTTP API | 33 | 18 | 15 | 0 |
@@ -161,6 +160,7 @@ None.
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
+| Lettering API | 20 | 9 | 11 | 0 |
 | Tester samples | 20 | 18 | 2 | 0 |
 | Dashboard logic | 19 | 12 | 7 | 0 |
 | Refused edits | 19 | 16 | 3 | 0 |
@@ -200,7 +200,7 @@ None.
 
 ### Rows not seen, by reason
 
-#### log-only (71)
+#### log-only (69)
 
 | Text | Source |
 | --- | --- |
@@ -240,8 +240,6 @@ None.
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
-| encargos: {0} | apps/server/src/lettering/store.ts:80 |
-| encargos: {0} | apps/server/src/lettering/store.ts:80 |
 | encargos: {0} | apps/server/src/lettering/store.ts:80 |
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
 | [{name}] output ended | apps/server/src/worker.ts:66 |
@@ -603,8 +601,8 @@ None.
 | with: a project id | apps/server/src/app.ts:141 |
 | trash entry "{entry}" | apps/server/src/app.ts:161 |
 | invalid project id "{base}" | apps/server/src/store.ts:103 |
-| trash entry "{entry}" | apps/server/src/trash.ts:98 |
-| trash entry "{entry}" | apps/server/src/trash.ts:107 |
+| trash entry "{entry}" | apps/server/src/trash.ts:100 |
+| trash entry "{entry}" | apps/server/src/trash.ts:109 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
@@ -679,14 +677,6 @@ None.
 | letra conservada | apps/web/src/lib/proposals.ts:175 |
 | letras conservadas | apps/web/src/lib/proposals.ts:175 |
 | alfabeto completo | apps/web/src/lib/proposals.ts:175 |
-
-#### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (3)
-
-| Text | Source |
-| --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:152 |
-| proposal already {status} | apps/server/src/lettering/store.ts:152 |
-| proposal already {status} | apps/server/src/lettering/store.ts:152 |
 
 #### not-reached: fallback for a proposal that left the list while it is shown on the canvas (2)
 
@@ -1145,6 +1135,12 @@ None.
 | --- | --- |
 | Todavía no: {checks} | apps/server/src/app.ts:101 |
 
+#### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
+
+| Text | Source |
+| --- | --- |
+| proposal already {status} | apps/server/src/lettering/store.ts:152 |
+
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
 | Text | Source |
@@ -1191,7 +1187,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:99 |
+| not restored | apps/server/src/trash.ts:101 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
