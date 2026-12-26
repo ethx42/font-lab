@@ -33,6 +33,8 @@ export type GlyphDef = {
   alts?: number[]
   /** base glyph for composites (edits and kerning groups inherit from it) */
   base?: string
+  /** what the library takes off the base to fit its marks; the base redrawn by the designer loses the same */
+  trim?: (ink: Contour[], c: Ctx) => Contour[]
   /** proportional figure reached by OpenType pnum from `base`: the base's drawing and edits, its own spacing and kerning */
   feature?: 'pnum'
   /** kerning group of the left side (as the right glyph of a pair) */
