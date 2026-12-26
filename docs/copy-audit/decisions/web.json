@@ -13526,25 +13526,45 @@
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the typeface as a file"
   },
-  "web:lib/actions.ts:ec5c627c": {
-    "id": "proposals.acceptUnreadable.toast",
-    "decision": "keep",
-    "en": "Could not accept: the lab now has another version of this typeface and it could not be read. Nothing was changed. Try again.",
-    "es": "No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.",
-    "note": "New wording, awaiting the owner’s approval."
-  },
-  "web:lib/actions.ts:f84e336f": {
-    "id": "proposals.acceptChangedAgain.toast",
-    "decision": "keep",
-    "en": "Could not accept: the typeface changed while you were accepting. You are now seeing the latest version: look at it and accept again.",
-    "es": "No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.",
-    "note": "New wording, awaiting the owner’s approval."
-  },
   "web:lib/api.ts:a70cb72a": {
     "id": "app.request.replaced.error",
     "decision": "keep",
     "en": "The lab now has another version.",
     "es": "El laboratorio tiene ahora otra versión.",
     "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, awaiting the owner’s approval."
+  },
+  "web:lib/store.ts:96f754e2": {
+    "id": "proposals.acceptUnreadable.toast",
+    "decision": "keep",
+    "en": "Could not accept: the lab now has another version of {kind, select, piece {this piece} other {this typeface}} and it could not be read. Nothing was changed. Try again.",
+    "es": "No se pudo aceptar: el laboratorio tiene ahora otra versión de {kind, select, piece {esta pieza} other {esta tipografía}} y no se pudo leer. No se cambió nada. Vuelve a intentarlo.",
+    "note": "An accept refused because the lab has another document, which could not be read. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+  },
+  "web:lib/store.ts:b7e97c77": {
+    "id": "proposals.acceptChangedAgain.toast",
+    "decision": "keep",
+    "en": "Could not accept: {kind, select, piece {the piece} other {the typeface}} changed while you were accepting. You are now seeing the latest version: look at it and accept again.",
+    "es": "No se pudo aceptar: {kind, select, piece {la pieza} other {la tipografía}} cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.",
+    "note": "An accept refused because the document changed; the latest one is on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+  },
+  "web:lib/store.ts:d11aeb2b": {
+    "id": "proposals.acceptKind.typefaceThis",
+    "decision": "remove",
+    "note": "word of a kind with its article: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
+  },
+  "web:lib/store.ts:e52ac963": {
+    "id": "proposals.acceptKind.typefaceThe",
+    "decision": "remove",
+    "note": "word of a kind with its article: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
+  },
+  "web:lib/store.ts:9d7e2bc6": {
+    "id": "proposals.acceptKind.pieceThis",
+    "decision": "remove",
+    "note": "word of a kind with its article: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
+  },
+  "web:lib/store.ts:9b68b271": {
+    "id": "proposals.acceptKind.pieceThe",
+    "decision": "remove",
+    "note": "word of a kind with its article: it goes into the select of proposals.acceptUnreadable.toast and proposals.acceptChangedAgain.toast, not into a message of its own"
   }
 }
