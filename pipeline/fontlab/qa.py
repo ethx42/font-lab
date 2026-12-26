@@ -65,7 +65,10 @@ def stop_children():
 def run_ots(path: str) -> dict:
     tmp = Path(tempfile.mkdtemp())
     try:
-        proc = ots.sanitize(path, str(tmp / "sanitized.ttf"), stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        # the binding's program run here, and not by the binding, so that it ends as everything we start does
+        proc = run([ots.OTS_SANITIZE, path, str(tmp / "sanitized.ttf")], timeout=60)
+    except subprocess.TimeoutExpired as e:  # this font did not pass, and the others are still checked
+        return {"file": Path(path).name, "pass": False, "message": f"{type(e).__name__}: {e}"[-2000:]}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     msg = (proc.stderr or proc.stdout or "").strip()
