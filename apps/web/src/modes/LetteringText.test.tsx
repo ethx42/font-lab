@@ -289,6 +289,11 @@ test('Ctrl+Z after leaving a caption with Tab, in the next one, undoes the whole
     is(line.active)
     await undo()
     expect([line.shown, L().past.length]).toEqual([`${was[1]}x`, 1])
+    // back at its own word by the browser's undo: the keys are still the browser's, which can bring it again
+    await line.browserUndo(String(was[1]))
+    is(line.active)
+    await undo()
+    expect([line.shown, lead.shown, L().past.length]).toEqual([String(was[1]), 'hola', 1])
   }))
 })
 
@@ -302,7 +307,7 @@ test('the browser’s undo that goes on into a field already left changes nothin
     expect(lead.shown).toBe('hol')
     await lead.put('hola')
     await lead.blur()
-    await lead.browserUndo('hol')
+    for (const how of ['historyUndo', 'historyRedo']) await lead.browserUndo(how === 'historyUndo' ? 'hol' : 'holas', how)
     await lead.focus()
     await lead.blur()
     expect([lead.shown, L().comp!.liquid!.caption!.lead, L().past.length, L().gestureStart]).toEqual(['hola', 'hola', 1, null])
@@ -323,10 +328,24 @@ test('a note is never over the controls of the bar: it hangs from the bar, below
     expect([await css('.subbar'), await css('.subbar .draft')]).toEqual([expect.stringContaining('position: relative'), expect.stringContaining('position: static')])
     const at = await css('.subbar .draft-note')
     for (const rule of ['left: var(--s3)', 'top: calc(100% +', 'max-width: calc(100% - 2 * var(--s3))']) expect(at).toContain(rule)
+    // a letter under it can still be dragged
+    expect(await css('.draft-note')).toContain('pointer-events: none')
     // in the form of a new piece the field is in the last row, and nothing follows
     await act(async () => useLettering.setState({ comp: null }))
     const row = screen.all('INPUT')[0]!.parentNode!.parentNode!
     expect([row.attributes.class, row.parentNode!.childNodes.at(-1) === row]).toEqual(['row', true])
+  }))
+
+test('nor over words a person needs: every strip is above the bar, and only the drawing is below it', () =>
+  typing(async (_, screen) => {
+    const bar = screen.all('DIV').find((n) => n.attributes.class === 'subbar')!, before = () => bar.parentNode!.childNodes.slice(0, bar.parentNode!.childNodes.indexOf(bar)).map((n) => n.textContent)
+    const { stage } = L(), strips = { left: [{ window: 'otra', project: 'espina', comp: piece, at: 0, rev: 3 }], conflict: { ...piece, rev: 4 } }
+    await act(async () => useLettering.setState({ stage: { ...stage!, chars: ['ж'], letters: [] }, ...strips } as never))
+    expect(before()).toEqual([expect.stringContaining('«rotulo» tiene cambios'), expect.stringContaining('El servidor tiene la rev 4'), expect.stringContaining('Sin dibujo todavía: ж')])
+    expect(bar.parentNode!.childNodes.slice(bar.parentNode!.childNodes.indexOf(bar) + 1).map((n) => n.attributes.role)).not.toContain('status')
+    // the bar is the same one, so the field keeps the keyboard when a strip comes or goes
+    await act(async () => useLettering.setState({ stage, left: [], conflict: null }))
+    expect([screen.all('DIV').find((n) => n.attributes.class === 'subbar') === bar, before().length]).toEqual([true, 0])
   }))
 
 test('a save that lands while the field is empty leaves no step and no other save', () =>

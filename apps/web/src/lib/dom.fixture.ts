@@ -65,7 +65,7 @@ export const fieldOf = (find: () => Fake) => {
     key: (key: string, nativeEvent: object = {}, more: object = {}) => send('onKeyDown', { key, nativeEvent, ...more }),
     put,
     /** The browser's own undo, which reaches the last field typed in: it is already the active one, but the keyboard only gets there afterwards. */
-    browserUndo: (value: string) => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onChange', { target: box, currentTarget: box, nativeEvent: { inputType: 'historyUndo' } }) },
+    browserUndo: (value: string, inputType = 'historyUndo') => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onChange', { target: box, currentTarget: box, nativeEvent: { inputType } }) },
     /** What the page takes for the element with the keyboard. */
     get active() { return { tagName: find().tagName, type: 'text', dataset: { idle: get('data-idle') } } },
     release: (key: string) => send('onKeyUp', { key }),

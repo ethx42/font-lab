@@ -98,6 +98,7 @@ test('what the check takes for a rule', () => {
     '<input {...props} />',
     '<input value={n} onChange={(e) => setN(e.target.value)} onBeforeInput={only} />',
     '<textarea defaultValue={note} key={note} onBlur={(e) => save(e.target.value)} />',
+    '<input type="number" value={n} onChange={(e) => setN(e.target.value)} />',
   ]) expect([code, one(code)]).toEqual([code, expect.any(String)])
   for (const code of [
     '<input value={q} onChange={(e) => setQ(e.target.value)} />',
@@ -113,5 +114,7 @@ test('what the check takes for a rule', () => {
     `import { change } from './rules'\n${field}`,
     `const { text, change } = useRuled()\n${field}`,
     `const [text, change] = useRuled('')\n${field}`,
-  ].map(from)).toEqual([null, ...Array(3).fill('what it calls is not state of this file')])
+    `const A = () => { const [text, change] = useState('') }\nconst change = (t: string) => save(t.trim())\n${field}`,
+    `const A = () => { const [text, change] = useState('') }\nfunction change(t: string) { save(t.trim()) }\n${field}`,
+  ].map(from)).toEqual([null, ...Array(5).fill('what it calls is not state of this file')])
 })
