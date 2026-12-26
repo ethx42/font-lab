@@ -54,7 +54,7 @@
     "state": "bad-family"
   },
   {
-    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "http:error",
     "where": "POST /api/projects",
     "state": "bad-start"
@@ -714,6 +714,12 @@
     "state": "rev-conflict"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "add_glyph",
+    "state": "add_glyph:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool add_glyph: name: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "add_glyph",
@@ -724,6 +730,12 @@
     "channel": "mcp:error",
     "where": "add_glyph",
     "state": "add_glyph:bad-name"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "add_glyph",
+    "state": "add_glyph:unknown-project"
   },
   {
     "text": "[project demo] \"a\" already exists: change it with draw_glyph",
@@ -750,6 +762,18 @@
     "state": "add_glyph:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "build_release",
+    "state": "build_release:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "build_release",
+    "state": "build_release:unknown-project"
+  },
+  {
     "text": "[project audit-canvas] Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.",
     "channel": "mcp:error",
     "where": "build_release",
@@ -768,10 +792,22 @@
     "state": "build_release:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "complete_alphabet",
+    "state": "complete_alphabet:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool complete_alphabet: rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "complete_alphabet",
     "state": "complete_alphabet:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "complete_alphabet",
+    "state": "complete_alphabet:unknown-project"
   },
   {
     "text": "[project audit-canvas] not in this typeface: nope",
@@ -792,6 +828,18 @@
     "state": "complete_alphabet:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:bad-composition"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool compose_lettering: name: Invalid input: expected string, received undefined, patch: Invalid input: expected object, received undefined",
     "channel": "mcp:error",
     "where": "compose_lettering",
@@ -808,6 +856,18 @@
     "channel": "mcp:error",
     "where": "compose_lettering",
     "state": "compose_lettering:too-long"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:unknown-project"
+  },
+  {
+    "text": "The letters would come from \"no-such-project\", which is not in the lab.",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:bad-composition"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -840,12 +900,6 @@
     "state": "compose_lettering:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "create_project",
-    "state": "create_project:offline"
-  },
-  {
     "text": "Input validation error: Invalid arguments for tool create_project: family: Invalid input: expected string, received undefined, start: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "create_project",
@@ -858,22 +912,40 @@
     "state": "create_project:read-only"
   },
   {
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "create_project",
+    "state": "create_project:offline"
+  },
+  {
     "text": "family: ✖ letters, digits, spaces and - _ . only",
     "channel": "mcp:error",
     "where": "create_project",
     "state": "create_project:bad-family"
   },
   {
-    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "start: \"nope\" is not one of lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "mcp:error",
     "where": "create_project",
     "state": "create_project:unknown-start"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "draw_glyph",
+    "state": "draw_glyph:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool draw_glyph: glyph: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "draw_glyph",
     "state": "draw_glyph:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "draw_glyph",
+    "state": "draw_glyph:unknown-project"
   },
   {
     "text": "[project demo] \"light\" and \"regular\" differ in structure, so weights cannot interpolate: LLLL vs LLL. Use the same commands in the same order on every master.",
@@ -924,6 +996,12 @@
     "state": "draw_glyph:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "export_lettering",
+    "state": "export_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool export_lettering: formats.0: Invalid option: expected one of \"svg\"|\"png\"|\"pdf\"",
     "channel": "mcp:error",
     "where": "export_lettering",
@@ -934,6 +1012,12 @@
     "channel": "mcp:error",
     "where": "export_lettering",
     "state": "export_lettering:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "export_lettering",
+    "state": "export_lettering:unknown-project"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -954,10 +1038,22 @@
     "state": "export_lettering:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "generate_variations",
+    "state": "generate_variations:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool generate_variations: n: Too big: expected number to be <=12",
     "channel": "mcp:error",
     "where": "generate_variations",
     "state": "generate_variations:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "generate_variations",
+    "state": "generate_variations:unknown-project"
   },
   {
     "text": "[project demo] unknown master \"nope\" (have: light, regular, bold)",
@@ -972,10 +1068,22 @@
     "state": "generate_variations:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "get_outline",
+    "state": "get_outline:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool get_outline: glyph: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "get_outline",
     "state": "get_outline:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "get_outline",
+    "state": "get_outline:unknown-project"
   },
   {
     "text": "[project demo] glyph \"nope\" is not in this typeface (get_project lists its glyphs; add_glyph adds one)",
@@ -996,7 +1104,19 @@
     "state": "get_outline:unknown-project"
   },
   {
-    "text": "[project demo] Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "get_project",
+    "state": "get_project:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "get_project",
+    "state": "get_project:unknown-project"
+  },
+  {
+    "text": "[project demo] The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
     "channel": "mcp:error",
     "where": "get_project",
     "state": "get_project:offline"
@@ -1014,10 +1134,22 @@
     "state": "list_commissions:unknown-letters"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_history",
+    "state": "list_history:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool list_history: limit: Too small: expected number to be >=1",
     "channel": "mcp:error",
     "where": "list_history",
     "state": "list_history:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_history",
+    "state": "list_history:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1026,16 +1158,34 @@
     "state": "list_history:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_lettering",
+    "state": "list_lettering:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_lettering",
+    "state": "list_lettering:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "list_lettering",
     "state": "list_lettering:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
     "channel": "mcp:error",
     "where": "list_projects",
     "state": "list_projects:offline"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_proposals",
+    "state": "list_proposals:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool list_proposals: status: Invalid option: expected one of \"open\"|\"accepted\"|\"rejected\"",
@@ -1044,10 +1194,28 @@
     "state": "list_proposals:bad-status"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_proposals",
+    "state": "list_proposals:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "list_proposals",
     "state": "list_proposals:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_skins",
+    "state": "list_skins:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_skins",
+    "state": "list_skins:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1056,22 +1224,28 @@
     "state": "list_skins:unknown-project"
   },
   {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "list_starts",
-    "state": "list_starts:offline"
-  },
-  {
     "text": "Input validation error: Invalid arguments for tool list_starts: draw: Too big: expected array to have <=4 items",
     "channel": "mcp:error",
     "where": "list_starts",
     "state": "list_starts:too-many"
   },
   {
-    "text": "Unknown starting point: nope. Available: lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario",
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "list_starts",
+    "state": "list_starts:offline"
+  },
+  {
+    "text": "Unknown starting point: nope. Available: lienzo, neutra, humanista, redonda, egipcia, romana, didona, condensada, prisma, orbita, sigilo, fractura, espina, osario, menguante",
     "channel": "mcp:error",
     "where": "list_starts",
     "state": "list_starts:unknown-start"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "propose_params",
+    "state": "propose_params:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool propose_params: master: Invalid input: expected string, received undefined, params: Invalid input: expected object, received undefined, rationale: Invalid input: expected string, received undefined",
@@ -1086,6 +1260,12 @@
     "state": "propose_params:out-of-range"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "propose_params",
+    "state": "propose_params:unknown-project"
+  },
+  {
     "text": "[project demo] unknown master \"nope\" (have: light, regular, bold)",
     "channel": "mcp:error",
     "where": "propose_params",
@@ -1098,10 +1278,22 @@
     "state": "propose_params:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "render_lettering",
+    "state": "render_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool render_lettering: width: Too big: expected number to be <=2000",
     "channel": "mcp:error",
     "where": "render_lettering",
     "state": "render_lettering:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "render_lettering",
+    "state": "render_lettering:unknown-project"
   },
   {
     "text": "[project demo] composition \"nope\" not found",
@@ -1128,6 +1320,12 @@
     "state": "render_lettering:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "render_specimen",
+    "state": "render_specimen:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool render_specimen: locations.1: Invalid input",
     "channel": "mcp:error",
     "where": "render_specimen",
@@ -1138,6 +1336,12 @@
     "channel": "mcp:error",
     "where": "render_specimen",
     "state": "render_specimen:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "render_specimen",
+    "state": "render_specimen:unknown-project"
   },
   {
     "text": "[project demo] proposal \"demo~<id>\" not found",
@@ -1158,10 +1362,22 @@
     "state": "render_specimen:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "reroll_letter",
+    "state": "reroll_letter:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool reroll_letter: name: Invalid input: expected string, received undefined, index: Invalid input: expected number, received undefined",
     "channel": "mcp:error",
     "where": "reroll_letter",
     "state": "reroll_letter:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "reroll_letter",
+    "state": "reroll_letter:unknown-project"
   },
   {
     "text": "[project demo] composition \"nope\" not found",
@@ -1200,6 +1416,18 @@
     "state": "restore:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "run_checks",
+    "state": "run_checks:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "run_checks",
+    "state": "run_checks:unknown-project"
+  },
+  {
     "text": "[project demo] proposal \"demo~<id>\" not found",
     "channel": "mcp:error",
     "where": "run_checks",
@@ -1210,6 +1438,18 @@
     "channel": "mcp:error",
     "where": "run_checks",
     "state": "run_checks:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "run_qa",
+    "state": "run_qa:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "run_qa",
+    "state": "run_qa:unknown-project"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -1224,10 +1464,22 @@
     "state": "run_qa:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_brief",
+    "state": "set_brief:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_brief: brief: Invalid input: expected object, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_brief",
     "state": "set_brief:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_brief",
+    "state": "set_brief:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1236,16 +1488,34 @@
     "state": "set_brief:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_features",
+    "state": "set_features:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_features: extra: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:missing-field"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_features",
+    "state": "set_features:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_glyph_edit",
+    "state": "set_glyph_edit:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool set_glyph_edit: edit.lsb: Too big: expected number to be <=5000",
@@ -1258,6 +1528,12 @@
     "channel": "mcp:error",
     "where": "set_glyph_edit",
     "state": "set_glyph_edit:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_glyph_edit",
+    "state": "set_glyph_edit:unknown-project"
   },
   {
     "text": "[project audit-canvas] \"n\" has an outline of its own: move its points with draw_glyph",
@@ -1284,6 +1560,12 @@
     "state": "set_glyph_edit:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_kerning",
+    "state": "set_kerning:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_kerning: rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_kerning",
@@ -1296,10 +1578,22 @@
     "state": "set_kerning:out-of-range"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_kerning",
+    "state": "set_kerning:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "set_kerning",
     "state": "set_kerning:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_meta",
+    "state": "set_meta:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool set_meta: meta.version: Invalid string: must match pattern /^\\d+\\.\\d{3}$/",
@@ -1314,6 +1608,12 @@
     "state": "set_meta:missing-field"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_meta",
+    "state": "set_meta:unknown-project"
+  },
+  {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
     "channel": "mcp:error",
     "where": "set_meta",
@@ -1326,10 +1626,22 @@
     "state": "set_meta:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_skin",
+    "state": "set_skin:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_skin: id: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_skin",
     "state": "set_skin:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_skin",
+    "state": "set_skin:unknown-project"
   },
   {
     "text": "[project demo] \"facetas\" has no knob nope (have: filo, bisel, pulso)",
@@ -1356,6 +1668,18 @@
     "state": "set_skin:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "solve_spacing",
+    "state": "solve_spacing:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "solve_spacing",
+    "state": "solve_spacing:unknown-project"
+  },
+  {
     "text": "[project demo] Internal server error (see the server log)",
     "channel": "mcp:error",
     "where": "solve_spacing",
@@ -1374,22 +1698,22 @@
     "state": "solve_spacing:unknown-project"
   },
   {
-    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
     "channel": "mcp:error",
     "where": "use_project",
     "state": "use_project:unknown-project"
-  },
-  {
-    "text": "Font Lab server is not reachable at <api>. Start it from the lab repo root with `bun run dev` (or `bun run server`).",
-    "channel": "mcp:error",
-    "where": "use_project",
-    "state": "use_project:offline"
   },
   {
     "text": "Input validation error: Invalid arguments for tool use_project: project: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "use_project",
     "state": "use_project:missing-field"
+  },
+  {
+    "text": "The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "channel": "mcp:error",
+    "where": "use_project",
+    "state": "use_project:offline"
   },
   {
     "text": "project \"no-such-project\" not found",
@@ -1441,6 +1765,12 @@
   },
   {
     "text": "- Server: <api>.",
+    "channel": "mcp:instructions",
+    "where": "initialize.instructions",
+    "state": "initialize"
+  },
+  {
+    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects). If it is not there, it may still be at work: look again after a while, and only if it is still not there make the same call again, with the same arguments.",
     "channel": "mcp:instructions",
     "where": "initialize.instructions",
     "state": "initialize"
@@ -3732,13 +4062,13 @@
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.24%. Specimen: <api>/files/audit-canvas/build/specimen.html",
+    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 98.72%. Specimen: <api>/files/audit-canvas/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 101.82%. Specimen: <api>/files/demo/build/specimen.html",
+    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.88%. Specimen: <api>/files/demo/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:demo"
@@ -3882,7 +4212,7 @@
     "state": "compose_lettering:new"
   },
   {
-    "text": "Lettering proposal demo~L<id> created (\"Compose \"nasqa\"\"); it is saved only when the designer accepts it. Preview attached.",
+    "text": "Lettering proposal demo~L<id> created (\"Compose \"nasqa\"\"); it is saved only when the designer accepts it. Preview attached. Also open for this piece: demo~L<id>. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
     "channel": "mcp:result",
     "where": "compose_lettering",
     "state": "compose_lettering:change"
@@ -4590,6 +4920,48 @@
     "state": "list_proposals:open"
   },
   {
+    "text": "Compose \"audit\" · lettering piece \"audit\", made as a new piece, not saved yet",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Compose \"audit\" · lettering piece \"audit\", made as a new piece, not saved yet",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Compose \"nasqa\" · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Compose \"nasqa\" · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo-none"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
     "text": "DNA regular: serifLength, cutWidth",
     "channel": "mcp:result",
     "where": "list_proposals",
@@ -4842,6 +5214,18 @@
     "state": "list_proposals:open"
   },
   {
+    "text": "Reroll letter 1 (\"a\") · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Reroll letter 1 (\"a\") · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
     "text": "Restore rev 0",
     "channel": "mcp:result",
     "where": "list_proposals",
@@ -4849,6 +5233,18 @@
   },
   {
     "text": "Restore rev 0",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Several open for the same piece (nasqa): each holds the whole piece, so accepting one puts the others out of date.",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Several open for the same piece (nasqa): each holds the whole piece, so accepting one puts the others out of date.",
     "channel": "mcp:result",
     "where": "list_proposals",
     "state": "list_proposals:open"
@@ -4888,6 +5284,18 @@
     "channel": "mcp:result",
     "where": "list_proposals",
     "state": "list_proposals:open"
+  },
+  {
+    "text": "Telarañas crecidas ancladas en tinta + campo de contraformas · lettering piece \"nasqa\", made on rev 16",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Telarañas crecidas ancladas en tinta + campo de contraformas · lettering piece \"nasqa\", made on rev 16",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo-none"
   },
   {
     "text": "cuánta esquina pierden las puntas, en proporción al asta",
@@ -5646,6 +6054,12 @@
     "state": "list_starts:all"
   },
   {
+    "text": "menguante · titular · Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. (library menguante; axes wght; masters thin, regular, black)",
+    "channel": "mcp:result",
+    "where": "list_starts",
+    "state": "list_starts:all"
+  },
+  {
     "text": "neutra · texto · Sans limpia, de Light a ExtraBold. Para interfaces y texto corrido. (library sans; axes wght; masters light, regular, bold)",
     "channel": "mcp:result",
     "where": "list_starts",
@@ -5796,7 +6210,7 @@
     "state": "render_specimen:proposal"
   },
   {
-    "text": "Lettering proposal demo~L<id> created (\"Reroll letter 1 (\"a\")\"); it is saved only when the designer accepts it. Preview attached.",
+    "text": "Lettering proposal demo~L<id> created (\"Reroll letter 1 (\"a\")\"); it is saved only when the designer accepts it. Preview attached. Also open for this piece: demo~L<id>, demo~L<id>. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
     "channel": "mcp:result",
     "where": "reroll_letter",
     "state": "reroll_letter:demo"
@@ -7350,19 +7764,19 @@
     "state": "tools/list"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. (applies immediately)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (applies immediately)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list:auto"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. (creates a proposal for the designer)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list"
   },
   {
-    "text": "Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.",
+    "text": "Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name, or one held by a deleted typeface in the trash, gets a new id. Only when the designer asked for a new typeface.",
     "channel": "mcp:tool-description",
     "where": "create_project",
     "state": "tools/list"
@@ -7392,7 +7806,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and pending proposals count. On an empty canvas, \"glyphs\" is what is drawn and \"toDraw\" the rest.",
+    "text": "Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and how many proposals are open (those for lettering pieces are counted apart). On an empty canvas, \"glyphs\" is what is drawn and \"toDraw\" the rest.",
     "channel": "mcp:tool-description",
     "where": "get_project",
     "state": "tools/list"
@@ -7422,7 +7836,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Proposals for this project and their status (open / accepted / rejected).",
+    "text": "Proposals for this project and their status (open / accepted / rejected), for the typeface and for its lettering pieces. One for a piece says the revision it was made on and the one the piece has now: when they differ it is out of date. Look at it with render_lettering (MCP only).",
     "channel": "mcp:tool-description",
     "where": "list_proposals",
     "state": "tools/list"
@@ -7464,13 +7878,13 @@
     "state": "tools/list"
   },
   {
-    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering. (applies immediately)",
+    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (applies immediately)",
     "channel": "mcp:tool-description",
     "where": "reroll_letter",
     "state": "tools/list:auto"
   },
   {
-    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering. (creates a proposal for the designer)",
+    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "reroll_letter",
     "state": "tools/list"

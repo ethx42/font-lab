@@ -200,7 +200,7 @@ Scripts in `scripts/` run from the repo root and write to `out/`. `proof.ts` mak
 | Dashboard shows "Sin servidor en :4317" | The API is down, so the dashboard falls back to the local engine and browser storage. Start it with `bun run dev` and the banner clears by itself. |
 | `uv: command not found`, or the real font / release fails | Install [uv](https://docs.astral.sh/uv/), then run `bun run setup` (it runs `uv sync` in `pipeline/`). |
 | `run_qa` takes minutes | Font Bakery is slow by design. It runs on its own worker, so the tester stays responsive. Run it once per release candidate. |
-| An MCP tool says "server is not reachable" | Start the lab (`bun run dev`) or point `FONTLAB_URL` at it. |
+| An MCP tool says "server does not answer" | Start the lab (`bun run dev`) or point `FONTLAB_URL` at it. |
 | The harness doesn't list `font-lab` | Approve the project server in the harness, or run `bun run mcp:config <harness> --write` (absolute `bun` path), then restart the harness. |
 | Agents panel says "Sin configurar" | No provider in `.env` (see the providers table). `GET /api/agent/status` says what is missing. |
 

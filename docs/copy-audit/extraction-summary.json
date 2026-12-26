@@ -1,30 +1,30 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 30957,
-    "text": 3631,
-    "rows": 3588,
+    "literals": 31964,
+    "text": 3663,
+    "rows": 3620,
     "skipped": {
-      "comparison-operand": 1687,
+      "comparison-operand": 1704,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
-      "dom-event-name": 97,
+      "dom-event-name": 98,
       "dom-selector": 132,
       "env-variable": 9,
       "glyph-data": 2223,
       "html-attribute": 12,
-      "http-header": 65,
-      "identifier": 617,
-      "import-specifier": 1427,
+      "http-header": 69,
+      "identifier": 618,
+      "import-specifier": 1433,
       "jsx-whitespace": 1555,
       "known-key": 55,
-      "literal-union": 3480,
+      "literal-union": 3501,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1408,
-      "object-key": 501,
+      "no-letters": 1423,
+      "object-key": 502,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 11,
@@ -35,24 +35,24 @@
       "storage-key": 52,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 10478,
-      "type-position": 968,
-      "url/path": 178
+      "test-file": 11370,
+      "type-position": 981,
+      "url/path": 182
     }
   },
   "inventory": {
-    "rows": 3588,
+    "rows": 3620,
     "byPackage": {
       "engine": 699,
       "lettering": 411,
-      "mcp": 43,
+      "mcp": 56,
       "pipeline": 26,
-      "server": 503,
+      "server": 522,
       "web": 1906
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 156,
+      "agent-result": 181,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 193,
@@ -60,7 +60,7 @@
       "description": 168,
       "document-title": 1,
       "empty-state": 5,
-      "error": 353,
+      "error": 360,
       "export": 40,
       "generated-project-data": 189,
       "heading": 32,
@@ -80,21 +80,21 @@
       "warning": 8
     },
     "byAudience": {
-      "agent": 303,
-      "both": 1303,
+      "agent": 328,
+      "both": 1310,
       "person": 1982
     },
     "byLanguage": {
-      "en": 780,
+      "en": 811,
       "es": 2507,
       "mixed": 8,
-      "neutral": 293
+      "neutral": 294
     },
     "persisted": 545,
     "logicReads": 245,
     "plural": 91,
-    "fragment": 475,
-    "withVariables": 972
+    "fragment": 496,
+    "withVariables": 987
   },
   "packages": {
     "web": {
@@ -1441,23 +1441,23 @@
       }
     },
     "server": {
-      "literals": 6396,
-      "text": 496,
-      "rows": 503,
+      "literals": 6688,
+      "text": 515,
+      "rows": 522,
       "skipped": {
-        "comparison-operand": 158,
+        "comparison-operand": 166,
         "css-value": 24,
         "dom-event-name": 30,
         "env-variable": 9,
         "glyph-data": 2,
-        "http-header": 27,
-        "identifier": 57,
-        "import-specifier": 176,
+        "http-header": 32,
+        "identifier": 48,
+        "import-specifier": 181,
         "known-key": 20,
-        "literal-union": 183,
+        "literal-union": 191,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 255,
+        "no-letters": 264,
         "object-key": 34,
         "process-argument": 11,
         "protocol-field": 27,
@@ -1465,9 +1465,9 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 4621,
-        "type-position": 73,
-        "url/path": 122
+        "test-file": 4856,
+        "type-position": 83,
+        "url/path": 124
       },
       "files": {
         "apps/server/src/agent-chat.test.ts": {
@@ -1505,21 +1505,37 @@
           }
         },
         "apps/server/src/app.ts": {
-          "literals": 198,
-          "text": 30,
-          "rows": 30,
+          "literals": 203,
+          "text": 32,
+          "rows": 32,
           "skipped": {
-            "comparison-operand": 13,
+            "comparison-operand": 14,
             "dom-event-name": 2,
-            "http-header": 16,
-            "identifier": 19,
-            "import-specifier": 20,
+            "http-header": 21,
+            "identifier": 9,
+            "import-specifier": 22,
             "known-key": 2,
             "literal-union": 30,
-            "no-letters": 7,
+            "no-letters": 10,
             "object-key": 15,
             "string-operation": 3,
-            "url/path": 41
+            "url/path": 43
+          }
+        },
+        "apps/server/src/calls.test.ts": {
+          "literals": 184,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 184
+          }
+        },
+        "apps/server/src/calls.ts": {
+          "literals": 5,
+          "text": 4,
+          "rows": 4,
+          "skipped": {
+            "import-specifier": 1
           }
         },
         "apps/server/src/compare.test.ts": {
@@ -1734,11 +1750,11 @@
           }
         },
         "apps/server/src/lab.ts": {
-          "literals": 11,
+          "literals": 12,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "import-specifier": 8,
+            "import-specifier": 9,
             "url/path": 1
           }
         },
@@ -1835,33 +1851,41 @@
             "no-letters": 3
           }
         },
+        "apps/server/src/lettering/standing.test.ts": {
+          "literals": 51,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 51
+          }
+        },
         "apps/server/src/lettering/store.ts": {
-          "literals": 48,
+          "literals": 52,
           "text": 9,
           "rows": 9,
           "skipped": {
-            "comparison-operand": 5,
+            "comparison-operand": 7,
             "dom-event-name": 3,
             "identifier": 3,
             "import-specifier": 9,
-            "literal-union": 2,
+            "literal-union": 3,
             "no-letters": 3,
             "storage-key": 2,
             "string-operation": 3,
-            "type-position": 5,
+            "type-position": 6,
             "url/path": 4
           }
         },
         "apps/server/src/lettering/tools.ts": {
-          "literals": 52,
-          "text": 22,
-          "rows": 22,
+          "literals": 58,
+          "text": 24,
+          "rows": 24,
           "skipped": {
             "comparison-operand": 2,
             "http-header": 1,
             "import-specifier": 10,
-            "literal-union": 3,
-            "no-letters": 7,
+            "literal-union": 4,
+            "no-letters": 10,
             "seed-name": 1,
             "type-position": 3,
             "url/path": 3
@@ -2000,15 +2024,16 @@
           }
         },
         "apps/server/src/specs.ts": {
-          "literals": 106,
+          "literals": 123,
           "text": 86,
           "rows": 86,
           "skipped": {
+            "comparison-operand": 4,
             "import-specifier": 2,
             "known-key": 5,
-            "literal-union": 8,
+            "literal-union": 13,
             "no-letters": 3,
-            "type-position": 2
+            "type-position": 10
           }
         },
         "apps/server/src/store.ts": {
@@ -2029,19 +2054,19 @@
           }
         },
         "apps/server/src/tools.ts": {
-          "literals": 213,
-          "text": 91,
-          "rows": 91,
+          "literals": 232,
+          "text": 102,
+          "rows": 102,
           "skipped": {
-            "comparison-operand": 17,
+            "comparison-operand": 18,
             "http-header": 1,
-            "identifier": 7,
-            "import-specifier": 14,
-            "literal-union": 1,
-            "no-letters": 76,
+            "identifier": 8,
+            "import-specifier": 15,
+            "literal-union": 2,
+            "no-letters": 79,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 3,
+            "type-position": 4,
             "url/path": 1
           }
         },
@@ -2115,24 +2140,58 @@
       }
     },
     "mcp": {
-      "literals": 315,
-      "text": 43,
-      "rows": 43,
+      "literals": 1030,
+      "text": 56,
+      "rows": 56,
       "skipped": {
-        "comparison-operand": 8,
+        "comparison-operand": 17,
         "css-value": 1,
-        "http-header": 5,
-        "identifier": 6,
-        "import-specifier": 6,
+        "dom-event-name": 1,
+        "http-header": 4,
+        "identifier": 16,
+        "import-specifier": 7,
         "known-key": 1,
-        "literal-union": 1,
-        "no-letters": 26,
-        "object-key": 2,
+        "literal-union": 14,
+        "no-letters": 32,
+        "object-key": 3,
         "protocol-field": 5,
-        "test-file": 201,
-        "url/path": 10
+        "test-file": 858,
+        "type-position": 3,
+        "url/path": 12
       },
       "files": {
+        "apps/mcp/src/asked.fixture.ts": {
+          "literals": 7,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 7
+          }
+        },
+        "apps/mcp/src/door.fixture.ts": {
+          "literals": 2,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 2
+          }
+        },
+        "apps/mcp/src/gone.test.ts": {
+          "literals": 80,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 80
+          }
+        },
+        "apps/mcp/src/hints.test.ts": {
+          "literals": 29,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 29
+          }
+        },
         "apps/mcp/src/index.test.ts": {
           "literals": 201,
           "text": 0,
@@ -2142,21 +2201,84 @@
           }
         },
         "apps/mcp/src/index.ts": {
-          "literals": 114,
-          "text": 43,
-          "rows": 43,
+          "literals": 151,
+          "text": 56,
+          "rows": 56,
           "skipped": {
-            "comparison-operand": 8,
+            "comparison-operand": 15,
             "css-value": 1,
-            "http-header": 5,
-            "identifier": 6,
-            "import-specifier": 6,
+            "http-header": 4,
+            "identifier": 13,
+            "import-specifier": 7,
             "known-key": 1,
-            "literal-union": 1,
-            "no-letters": 26,
-            "object-key": 2,
+            "literal-union": 9,
+            "no-letters": 28,
+            "object-key": 1,
             "protocol-field": 5,
-            "url/path": 10
+            "url/path": 11
+          }
+        },
+        "apps/mcp/src/lab.test.ts": {
+          "literals": 94,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 94
+          }
+        },
+        "apps/mcp/src/lab.ts": {
+          "literals": 21,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "comparison-operand": 2,
+            "dom-event-name": 1,
+            "identifier": 3,
+            "literal-union": 5,
+            "no-letters": 4,
+            "object-key": 2,
+            "type-position": 3,
+            "url/path": 1
+          }
+        },
+        "apps/mcp/src/lettering-proposals.test.ts": {
+          "literals": 102,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 102
+          }
+        },
+        "apps/mcp/src/mcp.fixture.ts": {
+          "literals": 85,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 85
+          }
+        },
+        "apps/mcp/src/once.test.ts": {
+          "literals": 186,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 186
+          }
+        },
+        "apps/mcp/src/resend.test.ts": {
+          "literals": 21,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 21
+          }
+        },
+        "apps/mcp/src/waiting.test.ts": {
+          "literals": 51,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 51
           }
         }
       }
@@ -4379,7 +4501,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1427,
+      "count": 1433,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4389,27 +4511,27 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 968,
+      "count": 981,
       "samples": [
-        "input_schema",
-        "image/png",
-        "function"
+        "answered",
+        "lost",
+        "offline"
       ]
     },
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 501,
+      "count": 502,
       "samples": [
         "Content-Type",
-        "art-director",
-        "error"
+        "Idempotency-Key",
+        "X-Lab-Run"
       ]
     },
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1687,
+      "count": 1704,
       "samples": [
         "http:",
         "https:",
@@ -4433,11 +4555,11 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1408,
+      "count": 1423,
       "samples": [
         "../../..",
         "",
-        "{BASE}{path}"
+        ","
       ]
     },
     {
@@ -4483,11 +4605,11 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 97,
+      "count": 98,
       "samples": [
+        "abort",
         "agent:done",
-        "agent:stopped",
-        "agent:error"
+        "agent:stopped"
       ]
     },
     {
@@ -4523,7 +4645,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 178,
+      "count": 182,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -4533,11 +4655,11 @@
     {
       "rule": "http-header",
       "reason": "a header, method or content type",
-      "count": 65,
+      "count": 69,
       "samples": [
+        "notifications/progress",
         "POST",
-        "application/json",
-        "image/png"
+        "application/json"
       ]
     },
     {
@@ -4579,11 +4701,11 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3480,
+      "count": 3501,
       "samples": [
         "base64",
-        "get_project",
-        "render_specimen"
+        "reads",
+        "adds"
       ]
     },
     {
@@ -4599,11 +4721,11 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 617,
+      "count": 618,
       "samples": [
         "demo",
-        "font-lab",
-        "list_projects"
+        "list_projects",
+        "list_proposals"
       ]
     },
     {
@@ -4709,11 +4831,11 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 10478,
+      "count": 11370,
       "samples": [
-        "bun:test",
         "node:fs",
-        "node:fs/promises"
+        "{line}",
+        "{method} {pathname}"
       ]
     }
   ],
@@ -4812,7 +4934,7 @@
   "logicReaders": [
     {
       "file": "apps/server/src/app.ts",
-      "line": 123,
+      "line": 152,
       "how": "the use of a starting point becomes the intent of the new project",
       "rows": 10
     },
@@ -4836,7 +4958,7 @@
     },
     {
       "file": "apps/server/src/tools.ts",
-      "line": 88,
+      "line": 92,
       "how": "regular expressions with Spanish words read the brief to bias the variations",
       "rows": 46
     },
