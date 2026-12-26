@@ -1,0 +1,378 @@
+/// <reference types="bun" />
+import { afterAll, afterEach, beforeEach, expect, test } from 'bun:test'
+import { newProject, type Project } from '@lab/engine'
+import { newComposition, type Composition } from '@lab/lettering'
+import { acceptProposal } from './actions'
+import { api, ApiError } from './api'
+import { disk, windowId } from './copies'
+import { ACCEPT_HOLD, acceptLetteringProposal, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
+import { backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
+import { useStore, withGlyphEdit } from './store'
+
+/**
+ * Another document with the id of the one that is open: another folder, a branch, a backup put back. Its number says nothing.
+ * The lab here is one answer for each path, with the header of the real one, so what is under test is all that the dashboard sends and does with it.
+ */
+type Saved = Project | Composition
+const S = useStore, st = () => S.getState(), lt = () => useLettering.getState()
+const markOf = (d: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(d)).digest('hex').slice(0, 32)
+const real = { fetch: globalThis.fetch, disk: { ...disk } }, had = { location: 'location' in globalThis, history: 'history' in globalThis, EventSource: 'EventSource' in globalThis }
+const answer = (body: unknown, document?: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(document && marks ? { 'x-document-mark': markOf(document) } : {}) } })
+
+let there: Project, piece: Composition | null, past: Map<number, Project>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
+const saves = () => asked.filter((x) => x.path.startsWith('PUT'))
+const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
+/** The lab's own rule: by number, and by mark when it is said. */
+const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown) => {
+  if (rev !== undefined && rev !== (cur?.rev ?? 0)) return answer({ error: 'rev conflict', rev: cur?.rev ?? 0 }, undefined, 409)
+  if (marks && basedOn !== undefined && basedOn !== (cur && markOf(cur))) return answer({ error: CHANGED, rev: cur?.rev ?? 0, mark: cur && markOf(cur) }, undefined, 409)
+}
+const store = (p: Project) => { there = p; past.set(p.rev, p) }
+/** An agent saves on what the lab has. */
+const agent = (designer: string) => store({ ...there, rev: there.rev + 1, updatedAt: designer, meta: { ...there.meta, designer } })
+/** Another document in its place, and what came with it. */
+const swap = (p: Project) => { past.clear(); store(p) }
+const other = (rev: number, family = 'Otra'): Project => ({ ...newProject('a', family), rev })
+
+const serve = async (url: string, init?: RequestInit) => {
+  const path = decodeURIComponent(String(url).replace(/^https?:\/\/[^/]+/, '')).split('?')[0]!, method = init?.method ?? 'GET', body = init?.body ? JSON.parse(String(init.body)) : undefined
+  asked.push({ path: `${method} ${path}`, body })
+  const first = await before(path, method)
+  if (first) return first
+  const rev = path.match(/^\/api\/projects\/a\/history\/(\d+)$/)?.[1]
+  if (path === '/api/projects') return answer([{ id: 'a', family: there.meta.family }, { id: 'b', family: 'Beta' }])
+  if (path === '/api/projects/b') return answer(newProject('b', 'Beta'), newProject('b', 'Beta'))
+  if (rev) return past.has(+rev) ? answer({ rev: +rev, project: past.get(+rev) }, past.get(+rev)) : answer({ error: 'no' }, undefined, 404)
+  if (path === '/api/projects/a') {
+    if (method === 'GET') return answer(there, there)
+    const no = checked(there, body.project.rev, body.basedOn)
+    return no ?? (store({ ...body.project, rev: there.rev + 1, updatedAt: `saved ${there.rev + 1}` }), answer(there, there))
+  }
+  if (path === '/api/proposals/a~P/accept') {
+    const no = checked(there, undefined, body.basedOn)
+    return no ?? (agent('aceptada'), answer({ status: 'accepted', project: there }, there))
+  }
+  if (path === '/api/projects/a/lettering') return answer(piece ? [{ name: 'rotulo', text: piece.text, rev: piece.rev ?? 0 }] : [])
+  if (path === '/api/projects/a/lettering/rotulo') {
+    if (method === 'GET') return piece ? answer(piece, piece) : answer({ error: 'no' }, undefined, 404)
+    const no = checked(piece, body.composition.rev ?? 0, body.basedOn)
+    return no ?? (piece = { ...body.composition, rev: (piece?.rev ?? 0) + 1 }, answer(piece, piece))
+  }
+  if (path === '/api/lettering-proposals/a~L/accept') {
+    const no = checked(piece, body.rev, body.basedOn)
+    return no ?? (piece = { ...piece!, text: 'propuesta', rev: (piece?.rev ?? 0) + 1 }, answer({ status: 'accepted', composition: piece }, piece))
+  }
+  return answer(path === '/api/health' ? { ok: true, readOnly: false } : [])
+}
+
+let source: { emit: (type: string, data: unknown) => void } | null = null
+class Events {
+  on = new Map<string, (e: { data: string }) => void>()
+  onopen?: () => void; onmessage?: (e: { data: string }) => void; onerror?: () => void
+  constructor() { source = this }
+  addEventListener(type: string, fn: (e: { data: string }) => void) { this.on.set(type, fn) }
+  emit(type: string, data: unknown) { const e = { data: JSON.stringify(data), type }; (this.on.get(type) ?? this.onmessage)?.(e) }
+  close() {}
+}
+const settled = () => Bun.sleep(30)
+const said = () => st().toasts.map((t) => t.text).join(' | ')
+const REPLACED = 'El laboratorio tiene ahora otra versión de «Alfa». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.'
+const kept = () => [...held].filter(([k]) => k.startsWith('snap/a/')).map(([, v]) => (v as { project: Project }).project)
+const local = () => held.get('local/a') as Project
+const edit = (lsb: number) => S.setState({ project: withGlyphEdit(st().project, 'n', { lsb }), dirty: true, lastLabel: 'n' })
+const lsb = (p: Project) => p.glyphEdits.n?.lsb
+
+beforeEach(async () => {
+  ACCEPT_HOLD.at = 0
+  marks = true; piece = null; asked = []; held = new Map(); past = new Map(); before = () => {}
+  store({ ...newProject('a', 'Alfa'), rev: 5 })
+  Object.assign(disk, {
+    put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)), get: async (k: string) => held.get(k), drop: async (k: string) => void held.delete(k),
+    all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)), alive: async () => new Set([windowId]),
+  })
+  if (!had.location) Object.assign(globalThis, { location: { hash: '' } })
+  if (!had.history) Object.assign(globalThis, { history: { replaceState: () => {} } })
+  Object.assign(globalThis, { fetch: serve, EventSource: Events })
+  const none = newProject('local', 'Lab Sans')
+  S.setState({ server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], project: none, saved: none })
+  useLettering.setState({ projectId: null, comp: null, dirty: false, saving: false, error: null, conflict: null, proposals: [] })
+  await openProject('a')
+  await backUp()
+  await settled()
+  asked = []
+})
+afterEach(() => {
+  Object.assign(globalThis, { fetch: real.fetch })
+  Object.assign(disk, real.disk)
+  for (const k of ['location', 'history', 'EventSource'] as const) if (!had[k]) delete (globalThis as Record<string, unknown>)[k]
+})
+afterAll(() => void saveLettering())
+
+for (const [name, rev] of [['lower', 4], ['equal', 5], ['higher', 6]] as const) {
+  test(`${name} number, unsaved work: a reconnection asks, and writes over nothing`, async () => {
+    edit(33)
+    await goOffline()
+    swap(other(rev))
+    await reconnect()
+    await settled()
+    expect([there.meta.family, st().conflict?.remote.meta.family, lsb(st().project), st().dirty, saves().length]).toEqual(['Otra', 'Otra', 33, true, 0])
+  })
+
+  test(`${name} number, nothing unsaved: what was here is a snapshot, and then the other is on screen and in this browser`, async () => {
+    await goOffline()
+    swap(other(rev))
+    await reconnect()
+    await backUp()
+    expect([st().project.meta.family, st().serverRev, local().meta.family, st().conflict]).toEqual(['Otra', rev, 'Otra', null])
+    expect([kept().map((p) => p.meta.family), st().snapshots[0]?.label.startsWith('Lo que tenías aquí, ')]).toEqual([['Alfa'], true])
+    expect(said()).toContain(REPLACED)
+  })
+
+  test(`${name} number: a save made meanwhile on the other one is met, whatever it says`, async () => {
+    const stop = startEvents()
+    try {
+      const swapped = other(rev - 1)
+      swap({ ...swapped, rev, meta: { ...swapped.meta, designer: 'agente' } })
+      source!.emit('project:updated', { id: 'a', rev, author: 'agente', mark: markOf(there), from: markOf(swapped) })
+      await settled()
+      expect([st().project.meta.designer, st().serverRev, kept().length]).toEqual(['agente', rev, 1])
+    } finally { stop() }
+  })
+}
+
+test('the same work under another date is nothing to ask about: it is sent once, on what the lab has', async () => {
+  edit(33)
+  await goOffline()
+  there = { ...there, updatedAt: 'otra fecha' }
+  const mark = markOf(there)
+  await reconnect()
+  await settled()
+  expect([st().conflict, st().dirty, lsb(there), saves().map((x) => x.body.basedOn)]).toEqual([null, false, 33, [mark]])
+})
+
+test('the lab has already what was not saved: there is nothing left to save, nor to ask', async () => {
+  edit(33)
+  await goOffline()
+  store({ ...there, rev: 7, glyphEdits: st().project.glyphEdits })
+  await reconnect()
+  await settled()
+  expect([st().conflict, st().dirty, st().serverRev, lsb(st().project), saves().length, kept().length]).toEqual([null, false, 7, 33, 0, 0])
+})
+
+test('a save over a file that changed underneath, with its number: refused, and asked', async () => {
+  edit(33)
+  swap(other(5))
+  await saveNow()
+  expect([there.meta.family, st().conflict?.remote.meta.family, st().dirty, saves().length]).toEqual(['Otra', 'Otra', true, 1])
+  await resolveConflict('mine')
+  await settled()
+  // sent once more, and said to be on what was shown
+  expect([lsb(there), there.meta.family, there.rev, st().conflict, st().dirty, saves().length]).toEqual([33, 'Alfa', 6, null, false, 2])
+})
+
+test('«mine» goes over what was shown: if that changed meanwhile, it is asked again', async () => {
+  edit(33)
+  swap(other(5))
+  await saveNow()
+  swap(other(5, 'Tercera'))
+  await resolveConflict('mine')
+  await settled()
+  expect([there.meta.family, st().conflict?.remote.meta.family]).toEqual(['Tercera', 'Tercera'])
+})
+
+test('an agent that saved twice meanwhile is an ordinary step: nothing kept, nothing said', async () => {
+  agent('uno'); agent('dos')
+  await catchUp()
+  expect([st().project.meta.designer, st().serverRev, kept().length, said().includes('otra versión')]).toEqual(['dos', 7, 0, false])
+})
+
+test('an event that follows from what is here is taken without asking for its history, with its undo', async () => {
+  const stop = startEvents()
+  try {
+    const from = markOf(there)
+    agent('uno')
+    source!.emit('project:updated', { id: 'a', rev: 6, author: 'agente', mark: markOf(there), from })
+    await settled()
+    expect([st().project.meta.designer, kept().length, asked.some((x) => x.path.includes('/history/')), st().toasts.at(-1)?.action?.label]).toEqual(['uno', 0, false, 'Deshacer'])
+    asked = []
+    source!.emit('project:updated', { id: 'a', rev: 6, author: 'agente', mark: markOf(there), from })
+    await settled()
+    expect(asked.filter((x) => x.path === 'GET /api/projects/a')).toEqual([])
+  } finally { stop() }
+})
+
+test('a lab that went back is another version, though it still has the file of the later one', async () => {
+  // here 5; the lab is at 3 and has history/5 from before
+  there = other(3, 'Vuelta')
+  await catchUp()
+  expect([st().project.meta.family, kept().length]).toEqual(['Vuelta', 1])
+})
+test('and so it is when it reached the number again', async () => {
+  // from 3 it saved twice more, and its own 5 took the place of the one here
+  store(other(4, 'Vuelta')); store(other(5, 'Vuelta'))
+  await catchUp()
+  expect([st().project.meta.family, kept().length]).toEqual(['Vuelta', 1])
+})
+
+test('the file alone changed, with its number, and the history still has the save of what was here: another version', async () => {
+  there = other(5)
+  await catchUp()
+  expect([st().project.meta.family, kept().length]).toEqual(['Otra', 1])
+})
+
+test('a history that cannot be read is not taken for a yes', async () => {
+  agent('uno'); agent('dos')
+  before = (path) => (path.includes('/history/') ? answer({ error: 'EIO' }, undefined, 500) : undefined)
+  await catchUp()
+  expect([st().project.meta.designer, kept().length]).toEqual(['dos', 1])
+})
+
+test('what was here could not be kept: it stays on screen, and is offered', async () => {
+  swap(other(6))
+  disk.put = async (k: string) => { if (k.startsWith('snap/')) throw new Error('QuotaExceededError') }
+  await catchUp()
+  expect([st().project.meta.family, st().serverRev, st().toasts.at(-1)?.action?.label, st().toasts.at(-1)?.text]).toEqual(['Alfa', 5, 'Descargar copia', 'No se puede dejar «Alfa»: lo último no está guardado ni en el laboratorio ni en este navegador.'])
+})
+
+test('an edit made while the history is asked is not lost: it is asked instead', async () => {
+  swap(other(6))
+  before = async (path) => { if (path.includes('/history/')) { edit(44); await Bun.sleep(5) } }
+  await catchUp()
+  expect([lsb(st().project), st().project.meta.family, st().conflict?.remote.meta.family]).toEqual([44, 'Alfa', 'Otra'])
+})
+
+test('opening a typeface whose copy in this browser is another: the copy is kept first', async () => {
+  await openProject('b')
+  swap(other(5))
+  await openProject('a')
+  await backUp()
+  expect([st().project.meta.family, local().meta.family, kept().map((p) => p.meta.family), said().includes(REPLACED)]).toEqual(['Otra', 'Otra', ['Alfa'], true])
+})
+
+test('saved, closed without the last write, and an agent saves: opening it says nothing', async () => {
+  edit(33)
+  await saveNow()
+  // the copy says the number and the mark of the save, though nothing else was written since
+  expect([local().rev, (held.get('mark/a') as { mark: string }).mark, 'mark' in local()]).toEqual([6, markOf(there), false])
+  await openProject('b')
+  agent('uno')
+  await openProject('a')
+  expect([st().project.meta.designer, lsb(st().project), kept().length]).toEqual(['uno', 33, 0])
+})
+
+test('work of a window that died has its own offer, and is not kept twice', async () => {
+  edit(33)
+  await backUp()
+  held.set('open/a/muerta', held.get(`open/a/${windowId}`))
+  held.delete(`open/a/${windowId}`)
+  S.setState({ dirty: false })
+  await openProject('b')
+  swap(other(6))
+  await openProject('a')
+  await recover('a')
+  await settled()
+  expect([kept().length, said().includes(REPLACED)]).toEqual([1, false])
+})
+
+test('an offline start with unsaved work remembers what it was made on', async () => {
+  edit(33)
+  await backUp()
+  held.set('open/a/muerta', held.get(`open/a/${windowId}`))
+  held.delete(`open/a/${windowId}`)
+  swap(other(5))
+  S.setState({ booted: false, dirty: false })
+  Object.assign(globalThis.location, { hash: '#/p=a' })
+  await goOffline()
+  Object.assign(globalThis.location, { hash: '' })
+  await reconnect()
+  await settled()
+  expect([there.meta.family, st().conflict?.remote.meta.family, lsb(st().project)]).toEqual(['Otra', 'Otra', 33])
+})
+
+test('accepting while another window has just saved: taken and accepted, one click', async () => {
+  agent('otra ventana')
+  await acceptProposal('a~P')
+  expect([st().project.meta.designer, there.rev, st().serverRev, kept().length]).toEqual(['aceptada', 7, 7, 0])
+  expect(asked.filter((x) => x.path.includes('/accept')).length).toBe(2)
+})
+
+test('accepting over another document: nothing is accepted, and what the lab has is in view', async () => {
+  swap(other(5))
+  await acceptProposal('a~P')
+  expect([there.meta.designer === 'aceptada', st().project.meta.family, kept().length, asked.filter((x) => x.path.includes('/accept')).length]).toEqual([false, 'Otra', 1, 1])
+  await acceptProposal('a~P')
+  expect(st().project.meta.designer).toBe('aceptada')
+})
+
+test('accepting when the lab cannot say what it has: the refusal is said', async () => {
+  swap(other(5))
+  before = (path, method) => (path === '/api/projects/a' && method === 'GET' ? answer({ error: 'no' }, undefined, 404) : undefined)
+  await acceptProposal('a~P')
+  expect(said()).toContain(CHANGED)
+})
+
+test('a lab that sends no marks goes by the number, and by the work', async () => {
+  marks = false
+  await openProject('b'); await openProject('a')
+  asked = []
+  edit(33)
+  await saveNow()
+  expect([st().dirty, there.rev, 'basedOn' in saves()[0]!.body]).toEqual([false, 6, false])
+  edit(44)
+  await goOffline()
+  swap(other(6))
+  await reconnect()
+  await settled()
+  expect([there.meta.family, st().conflict?.remote.meta.family]).toEqual(['Otra', 'Otra'])
+})
+
+// ---- pieces ----
+const text = (value: string) => lt().edit('Texto', (c) => ({ ...c, text: value }))
+const openPiece = async (rev = 5) => {
+  piece = { ...newComposition('rotulo', 'mina', {}), rev }
+  useLettering.setState({ projectId: 'a' })
+  await openComposition('rotulo')
+  asked = []
+}
+for (const [name, rev] of [['lower', 4], ['equal', 5], ['higher', 6]] as const) {
+  test(`a piece, ${name} number: unsaved work is not saved over another`, async () => {
+    await openPiece()
+    text('mía')
+    piece = { ...piece!, text: 'otra', rev }
+    await saveLettering()
+    expect([piece.text, lt().conflict?.text, lt().comp?.text]).toEqual(['otra', 'otra', 'mía'])
+    // hers goes over what she was shown
+    resolveLetteringConflict('mine')
+    await saveLettering()
+    await settled()
+    expect([piece.text, lt().conflict, saves().length]).toEqual(['mía', null, 2])
+  })
+  test(`a piece, ${name} number, nothing unsaved: the other one opens, and an undo brings back what was here`, async () => {
+    await openPiece()
+    const from = markOf(piece)
+    piece = { ...piece!, text: 'otra', rev }
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev, author: 'agente', mark: markOf(piece), from })
+    await settled()
+    expect([lt().comp?.text, lt().serverRev, lt().past.at(-1)?.comp.text]).toEqual(['otra', rev, 'mina'])
+  })
+}
+test('a piece believed new does not go over one with no number', async () => {
+  await openPiece()
+  const { rev: _, ...bare } = piece!
+  useLettering.setState({ comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
+  await saveLettering()
+  expect(saves()[0]!.body.basedOn).toBeNull()
+})
+test('a proposal for a piece is not accepted over another with the number in view', async () => {
+  await openPiece()
+  const offered = () => useLettering.setState({ proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: 5, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
+  offered()
+  piece = { ...piece!, text: 'otra' }
+  await acceptLetteringProposal('a~L')
+  await settled()
+  expect([piece.text, lt().comp?.text]).toEqual(['otra', 'otra'])
+  offered()
+  ACCEPT_HOLD.at = 0
+  await acceptLetteringProposal('a~L')
+  expect([piece.text, lt().comp?.text]).toEqual(['propuesta', 'propuesta'])
+})
