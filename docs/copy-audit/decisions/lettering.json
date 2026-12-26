@@ -775,10 +775,10 @@
   },
   "lettering:menguante/library.ts:35f9acf0": {
     "id": "breeding.unavailable.menguante.error",
-    "decision": "keep",
-    "en": "“Breeding” can’t use Sagat yet: change its weight and x-height.",
-    "es": "El Criadero aún no cría Sagat: mueve su peso y su altura de x.",
-    "note": "Sagat is a proper name, not translated. Agent-facing side: English only under the current rule."
+    "decision": "change",
+    "en": "“Breeding” can’t use Sagat yet: change its Stem thickness and its x-height.",
+    "es": "«Criadero» no puede usar Sagat todavía: mueve su «Grosor del asta» y su «Altura de x».",
+    "note": "Sagat is a proper name, not translated. Stem thickness and x-height are the labels of the parameters. Agent-facing side: English only under the current rule."
   },
   "lettering:menguante/library.ts:027f0b07": {
     "id": "engine.style.thin.name",
