@@ -44,6 +44,58 @@ test('catching up brings what was missed', async () => {
   expect([s.serverRev, s.project.meta.designer, s.conflict]).toEqual([2, 'agente', null])
 })
 
+/** Opened with nothing left to save by what came before. */
+const fresh = (id: string) => (useStore.setState({ dirty: false, gestureStart: null }), open(id))
+/** An agent's save of the open typeface, and the message it leaves. */
+const agentSaves = async (rev: number) => {
+  api.getProject = async () => at('a', rev, `agente ${rev}`)
+  await catchUp()
+  return useStore.getState().toasts.at(-1)!.action!
+}
+const designer = () => useStore.getState().project.meta.designer
+const rename = (family: string) => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family } }))
+
+test('«Deshacer» in the message of an agent’s save takes back that save, and is saved', async () => {
+  await fresh('a')
+  const back = await agentSaves(2)
+  back.run()
+  const s = useStore.getState()
+  expect([designer(), s.past.length, s.future.length, s.dirty]).toEqual(['', 0, 1, true])
+  useStore.setState({ dirty: false })
+})
+
+test('… and nothing else: not an edit made after, nor one in hand, nor a step of another typeface', async () => {
+  await fresh('a')
+  const back = await agentSaves(2)
+  rename('Mía')
+  back.run()
+  expect([useStore.getState().project.meta.family, designer(), useStore.getState().past.length]).toEqual(['Mía', 'agente 2', 2])
+  // once the edit is taken back, it is the last one again
+  useStore.getState().undo()
+  back.run()
+  expect(designer()).toBe('')
+  await fresh('a')
+  const again = await agentSaves(2)
+  useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'A medias' } }), { transient: true })
+  again.run()
+  expect([useStore.getState().project.meta.family, designer()]).toEqual(['A medias', 'agente 2'])
+  await fresh('b')
+  rename('De b')
+  again.run()
+  expect(useStore.getState().project.meta.family).toBe('De b')
+  useStore.setState({ dirty: false })
+})
+
+test('of two saves by agents, each message answers for its own', async () => {
+  await fresh('a')
+  const first = await agentSaves(2), second = await agentSaves(3)
+  first.run()
+  expect(designer()).toBe('agente 3')
+  second.run()
+  expect(designer()).toBe('agente 2')
+  useStore.setState({ dirty: false })
+})
+
 test('catching up during our own save is not a conflict', async () => {
   await open('a')
   useStore.setState({ dirty: true })
