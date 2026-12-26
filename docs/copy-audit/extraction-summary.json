@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 32802,
-    "text": 3676,
-    "rows": 3634,
+    "literals": 33002,
+    "text": 3677,
+    "rows": 3635,
     "skipped": {
-      "comparison-operand": 1724,
+      "comparison-operand": 1727,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -19,11 +19,11 @@
       "import-specifier": 1446,
       "jsx-whitespace": 1553,
       "known-key": 56,
-      "literal-union": 3532,
+      "literal-union": 3533,
       "locale-format": 21,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1432,
+      "no-letters": 1434,
       "object-key": 507,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,19 +35,19 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 12099,
+      "test-file": 12292,
       "type-position": 1001,
       "url/path": 183
     }
   },
   "inventory": {
-    "rows": 3634,
+    "rows": 3635,
     "byPackage": {
       "engine": 699,
       "lettering": 411,
       "mcp": 56,
       "pipeline": 26,
-      "server": 524,
+      "server": 525,
       "web": 1918
     },
     "byKind": {
@@ -70,7 +70,7 @@
       "label": 825,
       "log": 75,
       "option": 32,
-      "other": 30,
+      "other": 31,
       "placeholder": 14,
       "sample-text": 105,
       "shortcut": 60,
@@ -81,12 +81,12 @@
     },
     "byAudience": {
       "agent": 328,
-      "both": 1312,
+      "both": 1313,
       "person": 1994
     },
     "byLanguage": {
-      "en": 812,
-      "es": 2518,
+      "en": 811,
+      "es": 2520,
       "mixed": 8,
       "neutral": 296
     },
@@ -94,15 +94,15 @@
     "logicReads": 245,
     "plural": 92,
     "fragment": 500,
-    "withVariables": 993
+    "withVariables": 994
   },
   "packages": {
     "web": {
-      "literals": 11210,
+      "literals": 11397,
       "text": 1967,
       "rows": 1918,
       "skipped": {
-        "comparison-operand": 777,
+        "comparison-operand": 780,
         "css-class": 966,
         "css-value": 131,
         "dom-attribute": 219,
@@ -114,15 +114,15 @@
         "import-specifier": 509,
         "jsx-whitespace": 1553,
         "known-key": 25,
-        "literal-union": 398,
+        "literal-union": 399,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 404,
+        "no-letters": 406,
         "object-key": 52,
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3259,
+        "test-file": 3440,
         "type-position": 304,
         "url/path": 47
       },
@@ -834,11 +834,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 453,
+          "literals": 634,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 453
+            "test-file": 634
           }
         },
         "apps/web/src/lib/hooks.ts": {
@@ -927,7 +927,7 @@
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 158,
+          "literals": 159,
           "text": 51,
           "rows": 51,
           "skipped": {
@@ -939,7 +939,7 @@
             "import-specifier": 9,
             "known-key": 4,
             "literal-union": 21,
-            "no-letters": 18,
+            "no-letters": 19,
             "object-key": 1,
             "string-operation": 1,
             "type-position": 20,
@@ -1019,17 +1019,17 @@
           }
         },
         "apps/web/src/lib/persistence.ts": {
-          "literals": 242,
+          "literals": 247,
           "text": 50,
           "rows": 50,
           "skipped": {
-            "comparison-operand": 46,
+            "comparison-operand": 49,
             "dom-event-name": 8,
             "identifier": 44,
             "import-specifier": 8,
             "known-key": 1,
-            "literal-union": 36,
-            "no-letters": 23,
+            "literal-union": 37,
+            "no-letters": 24,
             "storage-key": 4,
             "type-position": 22
           }
@@ -1480,9 +1480,9 @@
       }
     },
     "server": {
-      "literals": 6889,
-      "text": 517,
-      "rows": 524,
+      "literals": 6902,
+      "text": 518,
+      "rows": 525,
       "skipped": {
         "comparison-operand": 168,
         "css-value": 24,
@@ -1504,7 +1504,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 5037,
+        "test-file": 5049,
         "type-position": 85,
         "url/path": 124
       },
@@ -1544,11 +1544,11 @@
           }
         },
         "apps/server/src/another.test.ts": {
-          "literals": 181,
+          "literals": 193,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 181
+            "test-file": 193
           }
         },
         "apps/server/src/app.ts": {
@@ -1972,9 +1972,9 @@
           }
         },
         "apps/server/src/mark.ts": {
-          "literals": 6,
-          "text": 1,
-          "rows": 1,
+          "literals": 7,
+          "text": 2,
+          "rows": 2,
           "skipped": {
             "identifier": 1,
             "import-specifier": 4
@@ -4589,7 +4589,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1724,
+      "count": 1727,
       "samples": [
         "http:",
         "https:",
@@ -4613,7 +4613,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1432,
+      "count": 1434,
       "samples": [
         "../../..",
         "",
@@ -4759,7 +4759,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3532,
+      "count": 3533,
       "samples": [
         "base64",
         "reads",
@@ -4889,7 +4889,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 12099,
+      "count": 12292,
       "samples": [
         "node:fs",
         "{line}",
@@ -5076,7 +5076,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 505,
+      "line": 521,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },

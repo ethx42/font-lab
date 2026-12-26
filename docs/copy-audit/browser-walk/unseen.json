@@ -132,6 +132,7 @@
  "server:lab.ts:7f01fe78": "not-reached: inner name, never printed; not copy",
  "server:lettering/store.ts:1cdb66a3": "not-reached: needs a lettering proposal resolved elsewhere at the moment of the click",
  "server:lettering/store.ts:1cdb66a3~1": "needs-external-failure: rejecting a lettering proposal that was applied when the lab stopped before noting it",
+ "server:mark.ts:c340c923": "agent-only-path: the dashboard says the mark whenever it has one, and answers this refusal with its own words; only another client of the API gets it",
  "server:mark.ts:2ab98a8d": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",
  "server:patch.ts:705f1729": "agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it",
  "server:release.ts:398f6118": "needs-external-failure: a compile that ends well without a file",

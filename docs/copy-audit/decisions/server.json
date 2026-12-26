@@ -1727,6 +1727,13 @@
     "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
     "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
   },
+  "server:mark.ts:c340c923": {
+    "id": "server.error.document.sayMark",
+    "decision": "keep",
+    "en": "{message} This request did not say which one it was made on: when you repeat it, send in basedOn the mark of the document you read, which comes in the {header} header of that read.",
+    "es": "{message} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera {header} de esa lectura.",
+    "note": "HTTP: a save, an accept or a restore with no basedOn, refused because the history has another document under that number. {message} = server.error.document.changed; {header} = {MARK}. For whoever writes a script: the dashboard does not show it. New wording, awaiting the owner’s approval."
+  },
   "server:mark.ts:2ab98a8d": {
     "id": "server.error.invalidInput",
     "decision": "change",
