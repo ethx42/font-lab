@@ -141,15 +141,16 @@ test('the room of a forgotten key\'s answer is given back: it does not push out 
 test('a body that says its size is read once, for the key and for the route; one that does not is still counted by the route', async () => {
   const body = JSON.stringify({ composition: { ...newComposition('medida', 'ns'), rev: 0 } }), json = { 'Content-Type': 'application/json' }, copied = spyOn(Request.prototype, 'clone')
   const server = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: app.fetch }), url = `http://127.0.0.1:${server.port}/api/projects/demo/lettering/medida`
-  // a stream of 300 kB, over what this route takes and under what a key may carry
-  const long = () => new Response(' '.repeat(300 * 1024) + body).body!
+  // a stream made by hand goes out without a size; the body of a Response goes out with one
+  const flow = (t: string) => new ReadableStream({ async pull(c) { await Bun.sleep(1); c.enqueue(new TextEncoder().encode(t)); c.close() } })
   try {
     const put = (k: string, sent: string | ReadableStream) => fetch(url, { method: 'PUT', headers: { ...json, ...key(k) }, body: sent, keepalive: false })
     expect((await put('sized', body)).status).toBe(200)
     expect(copied).not.toHaveBeenCalled()
     expect((await put('sized', body)).headers.get('idempotent-replayed')).toBe('1')
-    expect((await put('streamed', new Response(JSON.stringify({ composition: { ...newComposition('medida', 'nsn'), rev: 1 } })).body!)).status).toBe(200)
-    const refused = await put('long', long())
+    expect((await put('streamed', flow(JSON.stringify({ composition: { ...newComposition('medida', 'nsn'), rev: 1 } })))).status).toBe(200)
+    // 300 kB: over what this route takes and under what a key may carry
+    const refused = await put('long', flow(' '.repeat(300 * 1024) + body))
     expect([refused.status, ((await refused.json()) as { error: string }).error]).toEqual([400, 'Request body too large'])
   } finally {
     copied.mockRestore()
