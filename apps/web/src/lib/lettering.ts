@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { ACCEPT_OUTDATED, compose, fontSource, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
 import { api, ApiError, isAbort, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { isGone, openProject, settle } from './persistence'
@@ -653,44 +653,84 @@ export const catchUpLettering = async () => {
 // ---- local render (fast path) -----------------------------------------------------------------
 
 const fonts = new Map<string, LetterSource>()
-const remote = new Map<string, Project | Promise<Project | null>>()
+/** Typefaces read for pieces: the copy, the read on its way, or null for one that failed. */
+const remote = new Map<string, Project | Promise<Project | null> | null>()
 
 /** Letter source for a composition; a font source uses the live (unsaved) project when it is the open one. */
-export const sourceFor = (comp: Composition, onReady: () => void): LetterSource | null => {
-  const species = speciesOf(comp), got = species.needs(comp).map((f) => fontFor(f.project, f.location, onReady))
+export const sourceFor = (comp: Composition): LetterSource | null => {
+  const species = speciesOf(comp), got = species.needs(comp).map((f) => fontFor(f.project, f.location))
   return got.some((f) => !f) ? null : species.source(comp, got as LetterSource[])
 }
 
-const fetchProject = (id: string, onReady?: () => void) => {
-  const got = api.getProject(id).then((x) => (remote.set(id, x), onReady?.(), x)).catch(() => null)
+/** Read again the next time a piece needs it: a deleted typeface may come back, and another may have its id by then. */
+export const forgetFont = (id: string) => void remote.delete(id)
+/** A failed read is kept, so that a change of the piece asks for nothing; this drops it and leaves a good copy. */
+export const forgetFailure = (id: string) => { if (remote.get(id) === null) forgetFont(id) }
+/** For each read of the list (`projects` as the lab gives it): drops every failure, and the copies of those that left it or that it dates otherwise. */
+export const forgetFontsBut = (projects: { id: string; updatedAt?: string }[]) => {
+  for (const [id, got] of remote) {
+    const listed = projects.find((p) => p.id === id)
+    if (!listed || got === null || (!(got instanceof Promise) && listed.updatedAt && listed.updatedAt !== got.updatedAt)) forgetFont(id)
+  }
+}
+
+const fetchProject = (id: string) => {
+  // forgotten while it was on its way: neither the copy nor the failure is kept
+  const mine = () => remote.get(id) === got
+  const got: Promise<Project | null> = api.getProject(id).then((x) => { if (mine()) remote.set(id, x); return x }, () => { if (mine()) remote.set(id, null); return null })
   remote.set(id, got)
   return got
+}
+/** Not in the lab, as far as the list tells: in the trash, or erased. */
+const unlisted = (id: string) => {
+  const { projects } = useStore.getState()
+  return !!projects.length && !projects.some((x) => x.id === id)
+}
+/** A typeface a piece takes letters from that is not in the lab: its source, or only that of its caption. */
+export type Lack = { id: string; caption: boolean }
+/** The typeface the piece lacks, if any: never the open one, and none while the list is unread. Nothing is drawn or asked for then. */
+export const lacking = (comp: Composition): Lack | null => {
+  const need = speciesOf(comp).needs(comp).find(({ project }) => project !== useStore.getState().project.id && unlisted(project))
+  return need ? { id: need.project, caption: comp.source.kind !== 'font' } : null
+}
+/** `lacking` for a component: it is drawn again when the list or the open typeface changes. */
+export const useLacking = (comp: Composition) => {
+  useStore((s) => s.projects)
+  useStore((s) => s.project.id)
+  return lacking(comp)
+}
+/** What the stage, and every control it disables, says of a typeface the lab does not have. */
+export const lackSays = ({ id, caption }: Lack) =>
+  caption
+    ? `El pie de esta pieza usa “${id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.`
+    : `Esta pieza toma sus letras de “${id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.`
+/** The one way to a typeface that is not open. One that is not in the list is never asked for. */
+const remoteOf = (id: string) => {
+  if (unlisted(id)) return null
+  const got = remote.get(id)
+  return got === undefined ? fetchProject(id) : got
 }
 /** A project for a caption or a font source: the open one as it is now, else the server's (null if it cannot be had). */
 export const projectFor = async (id: string): Promise<Project | null> => {
   const { project: live } = useStore.getState()
-  return live.id === id ? live : (remote.get(id) ?? fetchProject(id))
+  return live.id === id ? live : remoteOf(id)
 }
 
-/** The project behind a font source and the key of its letters (null while it loads; `onReady` then fires). */
-const fontProject = (id: string, location: Record<string, number> | undefined, onReady: () => void): { p: Project; key: string } | null => {
+/** The project behind a font source and the key of its letters (null while it loads, and when it cannot be had). */
+const fontProject = (id: string, location: Record<string, number> | undefined): { p: Project; key: string } | null => {
   const { project: live } = useStore.getState()
   let p: Project | undefined
   if (live.id === id) p = live
   else {
-    const got = remote.get(id)
-    if (!got) {
-      fetchProject(id, onReady)
-      return null
-    }
-    if (got instanceof Promise) return null
+    const got = remoteOf(id)
+    if (!got || got instanceof Promise) return null
     p = got
   }
-  return { p, key: `${p.id}@${p.rev}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
+  return { p, key: `${p.id}@${p.rev}@${p.updatedAt}@${JSON.stringify(location ?? null)}@${live.id === id ? fingerprint(p) : ''}` }
 }
 
-const fontFor = (id: string, location: Record<string, number> | undefined, onReady: () => void): LetterSource | null => {
-  const got = fontProject(id, location, onReady)
+const fontFor = (id: string, location: Record<string, number> | undefined): LetterSource | null => {
+  const got = fontProject(id, location)
   if (!got) return null
   const { p, key } = got
   if (!fonts.has(key)) {
@@ -733,11 +773,41 @@ export type StageJob = { comp: Composition; fonts: FontData[] }
 /** One letter of a piece, for the strip of forms. */
 export type FormJob = StageJob & { letter: number }
 
-/** The fonts of a piece as plain data (null while one loads; `onReady` then fires). */
-export const fontsFor = (comp: Composition, onReady: () => void): FontData[] | null => {
-  const got = speciesOf(comp).needs(comp).map(({ project, location }) => ((f) => f && { key: f.key, project: f.p, location })(fontProject(project, location, onReady)))
+/** The fonts of a piece as plain data (null while one loads, and when one cannot be had). */
+export const fontsFor = (comp: Composition): FontData[] | null => {
+  const got = speciesOf(comp).needs(comp).map(({ project, location }) => ((f) => f && { key: f.key, project: f.p, location })(fontProject(project, location)))
   return got.some((f) => !f) ? null : (got as FontData[])
 }
+
+/** Calls `tell` as each read the piece is waiting for arrives or fails; returns how to stop listening.
+ * A read holds its listeners until it settles, which the API's timeout sees to. */
+const whenRead = (comp: Composition, tell: () => void) => {
+  let listening = true
+  for (const id of new Set(speciesOf(comp).needs(comp).map((f) => f.project))) {
+    const got = remote.get(id)
+    if (got instanceof Promise) void got.then(() => { if (listening) tell() })
+  }
+  return () => void (listening = false)
+}
+
+/** `fontsFor` for a component: it is drawn again as each typeface it waits for is read, whoever asked for it first, and when the list changes. */
+export const useFonts = (comp: Composition, live: unknown): FontData[] | null => {
+  const [tick, bump] = useReducer((x: number) => x + 1, 0), projects = useStore((s) => s.projects)
+  const read = [comp, live, tick, projects]
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const fonts = useMemo(() => fontsFor(comp), read)
+  useEffect(() => {
+    if (fonts) return
+    // one may have arrived between drawing and here, with nobody yet listening
+    if (fontsFor(comp)) return bump()
+    return whenRead(comp, bump)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, read)
+  return fonts
+}
+
+/** The key of a render: the piece and the keys of its typefaces, so that one that comes back or is replaced is drawn again. */
+export const renderKey = (comp: Composition, fonts: FontData[] | null) => `${fonts?.map((f) => f.key).join() ?? ''}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
 
 // renders kept across visits to the tab, keyed by content
 const stageCache = new Map<string, StageRender>()
@@ -764,22 +834,73 @@ const runStage = () => {
 }
 
 /** The stage's fast render, drawn in a worker: the cached one for this exact piece, else the last one shown until it arrives
- * (null at first). While a render runs, only the latest piece waits; the ones in between are skipped. */
-export const useStageRender = (comp: Composition, live: unknown): StageRender | null => {
-  const [tick, bump] = useReducer((x: number) => x + 1, 0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const fonts = useMemo(() => fontsFor(comp, bump), [comp, live, tick])
-  const key = fonts && `${fonts.map((f) => f.key).join()}#${JSON.stringify({ ...comp, rev: 0, updatedAt: '' })}`
+ * (null at first, and while a typeface of the piece is not in the lab). While a render runs, only the latest piece waits; the ones in between are skipped. With it, the fonts. */
+export const useStageRender = (comp: Composition, live: unknown): [StageRender | null, FontData[] | null] => {
+  const [, drawn] = useReducer((x: number) => x + 1, 0), fonts = useFonts(comp, live)
+  const key = fonts && renderKey(comp, fonts)
   const hit = key ? stageCache.get(key) : undefined
   const last = useRef<StageRender | null>(null)
+  // the last drawing stands in for one on its way, never for one of a typeface that is gone
   if (hit) last.current = hit
+  else if (lacking(comp)) last.current = null
   useEffect(() => {
     if (!fonts || !key || stageCache.has(key)) return
-    stageNext = { comp, fonts, key, done: bump }
+    stageNext = { comp, fonts, key, done: drawn }
     runStage()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  return hit ?? last.current
+  return [hit ?? last.current, fonts]
+}
+
+// ---- full render -------------------------------------------------------------------------------
+
+export type HeavyState = 'idle' | 'busy' | 'done' | 'local' | 'error'
+/** The last full render, so coming back to the tab shows it at once instead of asking the server again. */
+let lastHeavy: { key: string; blob: Blob } | null = null
+
+/** The stage's full render of the piece keyed `key`, `pxWidth` wide: the last image, how it is going and whether that image is this piece's.
+ * Heavy Cromo líquido: server resvg on a debounce (matches the export); offline → full SVG rendered by the browser. */
+export const useFullRender = (comp: Composition, key: string, pxWidth: number) => {
+  const projectId = useStore((s) => s.project.id), server = useStore((s) => s.server), events = useStore((s) => s.events)
+  const gone = !!useLacking(comp)
+  const [again, askAgain] = useReducer((x: number) => x + 1, 0)
+  const twoPass = FINISHES[comp.finish.kind].heavy && !isMaterial(comp.finish)
+  const [heavy, setHeavy] = useState(() => lastHeavy)
+  const [heavyState, setHeavyState] = useState<HeavyState>('idle')
+  // re-render the heavy image only when the needed width changes by a 200 px step
+  const widthStep = Math.ceil(pxWidth / 200)
+  // the lab is back: what failed while it was away is asked again
+  useEffect(() => {
+    if (events && heavyState === 'error') askAgain()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events])
+  useEffect(() => {
+    if (!twoPass) return setHeavyState('idle')
+    if (gone) return
+    if (heavy?.key === key) return setHeavyState(server === 'online' ? 'done' : 'local')
+    setHeavyState('busy')
+    const ctrl = new AbortController()
+    const t = setTimeout(async () => {
+      try {
+        if (server !== 'online') {
+          const src = sourceFor(comp)
+          const r = src && renderLocal(comp, src, false)
+          if (!r || 'error' in r) throw new Error('local')
+          setHeavy((lastHeavy = { key, blob: new Blob([r.svg], { type: 'image/svg+xml' }) }))
+          return setHeavyState('local')
+        }
+        const { blob } = await api.lettering.render(projectId, { composition: comp, format: 'png', width: pxWidth }, ctrl.signal)
+        setHeavy((lastHeavy = { key, blob }))
+        setHeavyState('done')
+      } catch {
+        if (!ctrl.signal.aborted) setHeavyState('error')
+      }
+    }, 450)
+    return () => (clearTimeout(t), ctrl.abort())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, server, projectId, widthStep, gone, again])
+  // a typeface the lab does not have is not asked of it, and is no error of the render: the stage says it
+  return { heavy, heavyState: gone ? ('idle' as const) : heavyState, showHeavy: !gone && !!heavy && heavy.key === key && twoPass }
 }
 
 /** What a render left out: every character that is not a space and got no letter, once each. */

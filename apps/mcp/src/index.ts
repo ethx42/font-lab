@@ -52,13 +52,40 @@ const api = async <T>(path: string, init?: RequestInit): Promise<{ ok: true; bod
   return res.ok ? { ok: true, body } : { ok: false, error: body.error ?? `HTTP ${res.status}` }
 }
 
+/** The ids in the lab, as a line to add to an error about one that is not among them. */
+const available = async () => {
+  const r = await api<Summary[]>('/api/projects')
+  return r.ok && r.body.length ? `\nAvailable projects: ${r.body.map((p) => p.id).join(', ')}` : ''
+}
+
+const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
+/** Whether the call's own patch asks for letters of `id`, as the piece's source or as its caption. */
+const asksFor = (input: unknown, id: string) => {
+  const patch = (input as { patch?: { source?: { project?: unknown }; liquid?: { caption?: { font?: unknown } | null } } }).patch
+  return patch?.source?.project === id || patch?.liquid?.caption?.font === id
+}
+/**
+ * What to add when the lab answers that a typeface is not in it. For the one the call was made on: which are, and how to switch.
+ * For another, that letters are taken from: which one it is, since switching would not bring it back, and which there are.
+ * One the call itself asks for was never taken from anywhere: the id is as likely a slip.
+ */
+const aboutMissing = async (name: string, projectId: string, input: unknown, error: string) => {
+  const missing = error.match(/^project "(.*)" not found$/)?.[1]
+  if (missing === undefined) return ''
+  if (name === 'list_commissions') return `\nThe commissioned letters come from "${missing}", which is not in the lab. ${GONE}`
+  const ids = await available()
+  if (missing === projectId) return `${ids}\n${ids ? 'Switch with use_project, or pass "project". ' : ''}${GONE}`
+  if (asksFor(input, missing)) return `\nThe letters would come from "${missing}", which is not in the lab.${ids}`
+  return `\nThis piece of "${projectId}" takes its letters from "${missing}", which is not in the lab. ${GONE}${ids}`
+}
+
 const call = async (name: string, projectId: string, input: unknown) => {
   const r = await api<ToolResult>(`/api/tools/${name}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectId, input, mode: MODE, author: AUTHOR }),
   })
-  if (!r.ok) return text(`[project ${projectId}] ${r.error}`, true)
+  if (!r.ok) return text(`[project ${projectId}] ${r.error}${await aboutMissing(name, projectId, input, r.error)}`, true)
   return {
     content: [{ type: 'text' as const, text: r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
   }
@@ -96,10 +123,7 @@ const build = () => {
     },
     async ({ project }: { project: string }) => {
       const r = await api<{ id: string; rev: number; library?: string; meta: { family: string }; masters: { id: string }[]; axes: { tag: string; min: number; max: number }[] }>(`/api/projects/${encodeURIComponent(project)}`)
-      if (!r.ok) {
-        const list = await api<Summary[]>('/api/projects')
-        return text(`${r.error}${list.ok ? `\nAvailable projects: ${list.body.map((p) => p.id).join(', ')}` : ''}`, true)
-      }
+      if (!r.ok) return text(`${r.error}${await available()}`, true)
       active = r.body.id
       const p = r.body
       return text(`Active project: ${p.id} (${p.meta.family}, library ${p.library ?? 'sans'}, rev ${p.rev}; masters ${p.masters.map((m) => m.id).join(', ')}; axes ${p.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(', ') || 'none'}).`)
@@ -128,7 +152,7 @@ const build = () => {
   server.registerTool(
     'create_project',
     {
-      description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.',
+      description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name, or one held by a deleted typeface in the trash, gets a new id. Only when the designer asked for a new typeface.',
       inputSchema: z.object({ family: z.string().min(1).describe('Family name'), start: z.string().describe('Starting point id from list_starts'), brief: BriefPatch.optional().describe('What it is for, in the designer\'s words') }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
