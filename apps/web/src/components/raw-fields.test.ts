@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 
 /** Fields written before the rule. Only taken away from. */
-const LATER = ['components/AddGlyph.tsx', 'components/Inspector.tsx', 'components/LetterFields.tsx', 'components/ParamRow.tsx', 'components/TopBar.tsx', 'modes/Tester.tsx', 'modes/Variations.tsx', 'modes/glyph/Tools.tsx']
+const LATER: string[] = []
 
 /** Where the quote at `at` has its pair. */
 const pair = (s: string, at: number) => {
@@ -86,7 +86,7 @@ const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = (
 /** A file's name under `src`, written with `/` on every system: Windows gives it with `\\`. */
 const named = (path: string) => path.replaceAll('\\', '/')
 
-test('a field with a rule is a DraftField', async () => {
+test('a field with a rule is a DraftField, a DraftArea or a NumberField', async () => {
   const root = join(import.meta.dir, '..'), found: string[] = [], seen = new Set<string>()
   let count = 0
   for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].map(named).sort()) {

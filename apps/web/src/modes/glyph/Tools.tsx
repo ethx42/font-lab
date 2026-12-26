@@ -7,6 +7,7 @@ import { isEnd, nodesIn, segsIn } from '../../lib/draw'
 import { gradeOf, pathsOf } from '../../lib/letter'
 import { TOOLS, erase, isSmoothSel, mirror, setEnd, setGrade, setKind, setSmooth, setThickness, setTool, turn, useDraw, type Tool } from '../../lib/drawing'
 import { addSketch, setSketch, useSketch } from '../../lib/sketch'
+import { NumberField } from '../../components/DraftField'
 import * as Ic from '../../components/Icons'
 
 const ICON: Record<Tool, () => React.JSX.Element> = { mover: Ic.Cursor, pluma: Ic.Pen, trazo: Ic.Stroke, rect: Ic.Rect, elipse: Ic.Ellipse, boceto: Ic.Image }
@@ -32,11 +33,9 @@ const ENDS: [StrokeEnd, string][] = [['auto', 'Automático'], ['flat', 'Plano'],
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 const Thickness = ({ value }: { value: number }) => {
-  const [text, setText] = useState<string | null>(null)
-  const send = () => { const v = parseFloat((text ?? '').replace(',', '.')); setText(null); if (Number.isFinite(v) && v !== value) setThickness(v) }
   return (
     <label className="ctl" title="Cuánto aprieta la pluma aquí: 1 es el grosor de las perillas. También se arrastra en el lienzo">
-      Grosor ×<input className="field num" aria-label="Grosor del trazo en los puntos elegidos" value={text ?? String(value)} onFocus={(e) => (setText(String(value)), e.target.select())} onChange={(e) => setText(e.target.value)} onBlur={send} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      Grosor ×<NumberField aria-label="Grosor del trazo en los puntos elegidos" value={value} min={0.1} max={4} step={0.1} onSet={setThickness} />
     </label>
   )
 }

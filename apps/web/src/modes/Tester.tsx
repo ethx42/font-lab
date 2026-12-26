@@ -8,6 +8,7 @@ import { fontKey } from '../lib/preview'
 import { useWarmFirst } from '../lib/warm'
 import { PARAGRAPHS, WATERFALL_SIZES, adhesion, spacingStrings, TESTER_PRESETS } from '../lib/texts'
 import { FontDefs, TextLine, Paragraph } from '../components/EngineText'
+import { NumberField } from '../components/DraftField'
 import * as Ic from '../components/Icons'
 
 const SECTIONS: { id: TesterSection; label: string }[] = [
@@ -214,18 +215,18 @@ const Body = ({ font, css }: { font: FontView; css: boolean }) => {
   return <TextSection font={font} css={css} />
 }
 
-const Num = ({ label, value, min, max, step, onChange, suffix }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; suffix?: string }) => (
+const Num = ({ label, value, min, max, top, step, onChange, suffix }: { label: string; value: number; min: number; max: number; /** where a typed number ends, if it does */ top?: number; step: number; onChange: (v: number) => void; suffix?: string }) => (
   <label className="ctl">
     {label}
     <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} aria-label={label} />
-    <input className="field num" style={{ width: 48, height: 20 }} value={value} onChange={(e) => Number.isFinite(+e.target.value) && onChange(+e.target.value)} aria-label={`${label} valor`} />
+    <NumberField style={{ width: 48, height: 20 }} value={value} min={min} max={top} step={step} live onSet={onChange} aria-label={`${label} valor`} />
     {suffix && <span className="muted">{suffix}</span>}
   </label>
 )
 
 export const Tester = () => {
   const t = useStore((s) => s.tester)
-  const setTester = useStore((s) => s.setTester)
+  const setTester = useStore((s) => s.setTester), setLocation = useStore((s) => s.setLocation)
   const snapshots = useStore((s) => s.snapshots)
   const takeSnapshot = useStore((s) => s.takeSnapshot)
   const server = useStore((s) => s.server)
@@ -294,7 +295,7 @@ export const Tester = () => {
         )}
         {t.section !== 'ui' && <Num label="Tamaño" value={t.size} min={8} max={300} step={1} onChange={(v) => setTester({ size: v })} suffix="px" />}
         {t.section !== 'ui' && t.section !== 'waterfall' && <Num label="Interlínea" value={t.lineHeight} min={0.8} max={2.4} step={0.05} onChange={(v) => setTester({ lineHeight: v })} />}
-        {axis && <Num label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} step={1} onChange={(v) => useStore.setState({ location: { ...loc, [axis.tag]: v } })} />}
+        {axis && <Num label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} top={axis.max} step={1} onChange={(v) => setLocation({ [axis.tag]: v })} />}
         {t.section !== 'ui' && <Num label="Tracking" value={t.tracking} min={-100} max={200} step={1} onChange={(v) => setTester({ tracking: v })} suffix="‰" />}
         <label className="ctl" title="Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva)">
           <input type="checkbox" checked={t.missing === 'box'} onChange={(e) => setTester({ missing: e.target.checked ? 'box' : 'hide' })} /> Faltantes

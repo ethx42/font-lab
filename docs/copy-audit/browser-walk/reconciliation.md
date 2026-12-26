@@ -78,7 +78,7 @@ None.
 
 ## Inventory rows a person can meet
 
-3287 rows: 2778 seen, 509 not seen, 0 of them without a reason.
+3291 rows: 2782 seen, 509 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -96,7 +96,7 @@ None.
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1907 | 1782 | 125 | 0 |
+| web | 1911 | 1786 | 125 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 319 | 92 | 0 |
 | server | 241 | 137 | 104 | 0 |
@@ -147,6 +147,7 @@ None.
 | Release build and specimen page | 28 | 24 | 4 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
+| Dashboard logic | 25 | 16 | 9 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
@@ -156,7 +157,6 @@ None.
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
-| Dashboard logic | 21 | 12 | 9 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | Lettering API | 21 | 9 | 12 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
@@ -569,7 +569,7 @@ None.
 | ink | apps/web/src/components/LetteringInspector.tsx:170 |
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:288 |
-| multi | apps/web/src/modes/Tester.tsx:84 |
+| multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | batch | apps/server/src/lab.ts:21 |
@@ -647,11 +647,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:200 |
+| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:201 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
-| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
-| nodos | apps/web/src/modes/glyph/Tools.tsx:122 |
+| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
+| nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -674,7 +674,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| sin título | apps/web/src/App.tsx:89 |
+| sin título | apps/web/src/App.tsx:90 |
 | sin título | apps/web/src/modes/Lettering.tsx:385 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
@@ -765,7 +765,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Escribe un solo carácter. | apps/web/src/components/AddGlyph.tsx:26 |
+| Escribe un solo carácter. | apps/web/src/components/AddGlyph.tsx:27 |
 
 #### not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read (1)
 
@@ -783,7 +783,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:84 |
+| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:85 |
 
 #### needs-external-failure: the completion worker stops without a message (1)
 
@@ -837,7 +837,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Editar parámetro | apps/web/src/components/Inspector.tsx:56 |
+| Editar parámetro | apps/web/src/components/Inspector.tsx:57 |
 
 #### needs-data: a retouched letter whose italic form has another structure; the letters retouched here keep theirs (1)
 
@@ -849,7 +849,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:65 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:50 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
@@ -939,13 +939,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Se deshizo: {done}. | apps/web/src/lib/history.ts:5 |
+| Se deshizo: {done}. | apps/web/src/lib/history.ts:9 |
 
 #### not-reached: the message after redo; the recorded walk was made before the message existed (1)
 
 | Text | Source |
 | --- | --- |
-| Se rehízo: {done}. | apps/web/src/lib/history.ts:5 |
+| Se rehízo: {done}. | apps/web/src/lib/history.ts:9 |
 
 #### not-reached: shown only outside macOS, in place of the command key (1)
 

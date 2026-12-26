@@ -1,4 +1,5 @@
-import { memo, useEffect, useState } from 'react'
+import { memo } from 'react'
+import { NumberField } from './DraftField'
 import * as Ic from './Icons'
 
 export const decimals = (step = 1) => (step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(step) - 1e-9)))
@@ -28,22 +29,10 @@ type Props = {
 }
 
 export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, max, step, lo = min, hi = max, base, agent, modified, onChange, onCommit, onReset, resetTitle, extra, inactive }: Props) {
-  const [text, setText] = useState(fmtNum(value, step))
-  const [editing, setEditing] = useState(false)
-  useEffect(() => {
-    if (!editing) setText(fmtNum(value, step))
-  }, [value, step, editing])
   const exp = value < min - 1e-9 || value > max + 1e-9
   const pct = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100}%`
   // a param this project's masters lack (an organic knob in a sans) has no value: its disabled slider rests at the start
   const at = Number.isFinite(value) ? value : lo
-  const commitText = () => {
-    setEditing(false)
-    const v = parseFloat(text.replace(',', '.'))
-    if (Number.isFinite(v) && Math.abs(v - value) > 1e-12) {
-      onChange(v, false)
-    } else setText(fmtNum(value, step))
-  }
   const nudge = (dir: number, big: boolean) => onChange(+(value + dir * step * (big ? 10 : 1)).toFixed(6), true)
   return (
     <div className={`prow${inactive ? ' na' : ''}`}>
@@ -52,23 +41,16 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
         {label}
         {exp && <span className="exp-tag">experimental</span>}
       </label>
-      <input
+      <NumberField
         className={`field num${exp ? ' exp' : ''}`}
         aria-label={`${label} valor`}
         disabled={!!inactive}
-        value={text}
-        onFocus={(e) => (setEditing(true), e.target.select())}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => (commitText(), onCommit())}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-          if (e.key === 'Escape') (setText(fmtNum(value, step)), setEditing(false), (e.target as HTMLInputElement).blur())
-          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-            e.preventDefault()
-            setEditing(false)
-            nudge(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey)
-          }
-        }}
+        value={value}
+        shown={fmtNum(value, step)}
+        onSet={(v) => onChange(v, false)}
+        onStep={nudge}
+        // also a held arrow whose release was not heard
+        onDone={onCommit}
         onKeyUp={(e) => (e.key === 'ArrowUp' || e.key === 'ArrowDown') && onCommit()}
       />
       <button className="reset" data-on={!!onReset && !!modified && !inactive} onClick={onReset} title={resetTitle ?? 'Restablecer'} aria-label={`Restablecer ${label}`} tabIndex={onReset && modified ? 0 : -1}>

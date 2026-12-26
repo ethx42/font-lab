@@ -8,6 +8,7 @@ import { GlyphShape } from './EngineText'
 import { openAddGlyph } from './AddGlyph'
 import { Notice, NoticeCount } from './Judge'
 import { useMarked } from '../lib/judge'
+import { composes } from './DraftField'
 import * as Ic from './Icons'
 
 export const CATEGORY_LABEL: Record<GlyphCategory, string> = {
@@ -117,6 +118,7 @@ const Rail = memo(function Rail({ font }: { font: FontView }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
+            if (composes(e)) return
             if (e.key === 'Escape') (setQ(''), (e.target as HTMLInputElement).blur())
             if (e.key === 'Enter') {
               const first = groups[0]?.names[0]

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
 /** What a typed text is worth. `value`: the document can take it as it is typed. `near`: it cannot yet, and gets this if the field is left so. Neither: nothing. `note`: said under the field. */
@@ -117,5 +117,59 @@ export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Om
       <input {...rest} {...on} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
       <span id={noteId} role="status" className="draft-note">{note}</span>
     </span>
+  )
+}
+
+/** The same for several lines. */
+export const DraftArea = ({ value, read = asTyped, gesture, live, ...rest }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Own> & TextRules) => {
+  const { on } = useField({ value, shown: value, read, gesture, live })
+  return <textarea {...rest} {...on} />
+}
+
+const nearest = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+/** A typed number; a comma is a point. Under a range, one too small may be the first figures of another: it waits. One too big can only grow, and is the end of the range. */
+export const readNumber = (typed: string, min = -Infinity, max = Infinity): Reading<number> => {
+  const v = parseFloat(typed.replace(',', '.')), near = nearest(v, min, max)
+  if (!Number.isFinite(v)) return {}
+  return v === near || Math.abs(v) > Math.abs(near) ? { value: near } : { near }
+}
+
+type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'max' | 'step'> & {
+  value: number
+  shown?: string
+  min?: number
+  max?: number
+  live?: boolean
+  onSet: (v: number) => void
+  /** what an arrow does (`big`: with Shift): so many steps, unless the field has its own way */
+  step?: number
+  onStep?: (dir: 1 | -1, big: boolean) => void
+  onDone?: () => void
+}
+export const NumberField = ({ value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onDone, className, ...rest }: NumberProps) => {
+  const { draft, drop, on } = useField({ value, shown, live, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, done: onDone } })
+  const box = useRef<HTMLInputElement>(null)
+  // visited, and changed from outside or by an arrow: the next figure starts a number, as on arriving
+  useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown])
+  return (
+    <input
+      {...rest}
+      {...on}
+      ref={box}
+      className={className ?? 'field num'}
+      inputMode="decimal"
+      // back from another window, what was half typed goes on
+      onFocus={(e) => (on.onFocus(), draft || e.currentTarget.select())}
+      onKeyDown={(e) => {
+        on.onKeyDown(e)
+        if (composes(e) || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+        e.preventDefault()
+        // counted from the value, not from what was half typed
+        drop()
+        const dir = e.key === 'ArrowUp' ? 1 : -1
+        if (onStep) onStep(dir, e.shiftKey)
+        else onSet(nearest(+(value + dir * step * (e.shiftKey ? 10 : 1)).toFixed(6), min ?? -Infinity, max ?? Infinity))
+      }}
+    />
   )
 }

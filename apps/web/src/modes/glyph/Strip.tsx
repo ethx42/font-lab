@@ -10,7 +10,7 @@ import type { Project } from '@lab/engine'
 
 const Weight = memo(function Weight({ g, label, asc, desc, here, location }: { g: RGlyph | null; label: string; asc: number; desc: number; here: boolean; location: Record<string, number> }) {
   return (
-    <button className="m" aria-pressed={here} onClick={() => useStore.setState({ location: { ...location } })} title={`Ver en ${label}`}>
+    <button className="m" aria-pressed={here} onClick={() => useStore.getState().setLocation(location)} title={`Ver en ${label}`}>
       <GlyphShape g={g} asc={asc} desc={desc} pad={40} className="mini" />
       <span>{label}</span>
     </button>
