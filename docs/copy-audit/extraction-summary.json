@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 31041,
+    "literals": 31082,
     "text": 3631,
     "rows": 3588,
     "skipped": {
-      "comparison-operand": 1687,
+      "comparison-operand": 1692,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -15,11 +15,11 @@
       "glyph-data": 2223,
       "html-attribute": 12,
       "http-header": 65,
-      "identifier": 617,
-      "import-specifier": 1427,
+      "identifier": 606,
+      "import-specifier": 1428,
       "jsx-whitespace": 1555,
       "known-key": 55,
-      "literal-union": 3480,
+      "literal-union": 3489,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
@@ -35,8 +35,8 @@
       "storage-key": 52,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 10562,
-      "type-position": 968,
+      "test-file": 10591,
+      "type-position": 976,
       "url/path": 178
     }
   },
@@ -1441,20 +1441,20 @@
       }
     },
     "server": {
-      "literals": 6396,
+      "literals": 6404,
       "text": 496,
       "rows": 503,
       "skipped": {
-        "comparison-operand": 158,
+        "comparison-operand": 163,
         "css-value": 24,
         "dom-event-name": 30,
         "env-variable": 9,
         "glyph-data": 2,
         "http-header": 27,
-        "identifier": 57,
-        "import-specifier": 176,
+        "identifier": 46,
+        "import-specifier": 177,
         "known-key": 20,
-        "literal-union": 183,
+        "literal-union": 188,
         "markup": 25,
         "model-id": 5,
         "no-letters": 255,
@@ -1466,7 +1466,7 @@
         "string-operation": 26,
         "svg-path-data": 4,
         "test-file": 4621,
-        "type-position": 73,
+        "type-position": 81,
         "url/path": 122
       },
       "files": {
@@ -1505,15 +1505,15 @@
           }
         },
         "apps/server/src/app.ts": {
-          "literals": 198,
+          "literals": 189,
           "text": 30,
           "rows": 30,
           "skipped": {
-            "comparison-operand": 13,
+            "comparison-operand": 14,
             "dom-event-name": 2,
             "http-header": 16,
-            "identifier": 19,
-            "import-specifier": 20,
+            "identifier": 8,
+            "import-specifier": 21,
             "known-key": 2,
             "literal-union": 30,
             "no-letters": 7,
@@ -2000,15 +2000,16 @@
           }
         },
         "apps/server/src/specs.ts": {
-          "literals": 106,
+          "literals": 123,
           "text": 86,
           "rows": 86,
           "skipped": {
+            "comparison-operand": 4,
             "import-specifier": 2,
             "known-key": 5,
-            "literal-union": 8,
+            "literal-union": 13,
             "no-letters": 3,
-            "type-position": 2
+            "type-position": 10
           }
         },
         "apps/server/src/store.ts": {
@@ -2115,7 +2116,7 @@
       }
     },
     "mcp": {
-      "literals": 399,
+      "literals": 432,
       "text": 43,
       "rows": 43,
       "skipped": {
@@ -2125,14 +2126,22 @@
         "identifier": 6,
         "import-specifier": 6,
         "known-key": 1,
-        "literal-union": 1,
+        "literal-union": 5,
         "no-letters": 26,
         "object-key": 2,
         "protocol-field": 5,
-        "test-file": 285,
+        "test-file": 314,
         "url/path": 10
       },
       "files": {
+        "apps/mcp/src/hints.test.ts": {
+          "literals": 29,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 29
+          }
+        },
         "apps/mcp/src/index.test.ts": {
           "literals": 201,
           "text": 0,
@@ -2142,7 +2151,7 @@
           }
         },
         "apps/mcp/src/index.ts": {
-          "literals": 114,
+          "literals": 118,
           "text": 43,
           "rows": 43,
           "skipped": {
@@ -2152,7 +2161,7 @@
             "identifier": 6,
             "import-specifier": 6,
             "known-key": 1,
-            "literal-union": 1,
+            "literal-union": 5,
             "no-letters": 26,
             "object-key": 2,
             "protocol-field": 5,
@@ -4395,7 +4404,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1427,
+      "count": 1428,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4405,7 +4414,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 968,
+      "count": 976,
       "samples": [
         "input_schema",
         "image/png",
@@ -4425,7 +4434,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1687,
+      "count": 1692,
       "samples": [
         "http:",
         "https:",
@@ -4595,11 +4604,11 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3480,
+      "count": 3489,
       "samples": [
         "base64",
-        "get_project",
-        "render_specimen"
+        "reads",
+        "adds"
       ]
     },
     {
@@ -4615,7 +4624,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 617,
+      "count": 606,
       "samples": [
         "demo",
         "font-lab",
@@ -4725,11 +4734,11 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 10562,
+      "count": 10591,
       "samples": [
         "bun:test",
-        "node:fs",
-        "node:fs/promises"
+        "./mcp.fixture",
+        "**/*"
       ]
     }
   ],
@@ -4828,7 +4837,7 @@
   "logicReaders": [
     {
       "file": "apps/server/src/app.ts",
-      "line": 123,
+      "line": 124,
       "how": "the use of a starting point becomes the intent of the new project",
       "rows": 10
     },
