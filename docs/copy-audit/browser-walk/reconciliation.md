@@ -213,10 +213,10 @@ None.
 | GET | apps/web/src/lib/api.ts:71 |
 | POST | apps/web/src/lib/api.ts:170 |
 | POST | apps/web/src/lib/api.ts:202 |
-| [font-lab] no copy kept: | apps/web/src/lib/copies.ts:49 |
+| [font-lab] no copy kept: | apps/web/src/lib/copies.ts:50 |
 | [font-lab] paste | apps/web/src/lib/drawing.ts:340 |
-| [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:160 |
-| [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:237 |
+| [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:149 |
+| [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:226 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
 | warn | apps/web/src/lib/lettering.ts:393 |
@@ -228,9 +228,9 @@ None.
 | save retry scheduled | apps/web/src/lib/lettering.ts:411 |
 | save gave up | apps/web/src/lib/lettering.ts:413 |
 | [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:478 |
-| [font-lab] offline: | apps/web/src/lib/persistence.ts:207 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:345 |
-| save failed | apps/web/src/lib/persistence.ts:350 |
+| [font-lab] offline: | apps/web/src/lib/persistence.ts:210 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:353 |
+| save failed | apps/web/src/lib/persistence.ts:358 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:170 |
@@ -701,14 +701,14 @@ None.
 
 | Text | Source |
 | --- | --- |
-| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:138 |
+| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:141 |
 | Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:44 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:516 |
+| Un agente | apps/web/src/lib/persistence.ts:525 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -905,7 +905,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| {family} {toLocaleString}.json | apps/web/src/lib/copies.ts:105 |
+| {family} {toLocaleString}.json | apps/web/src/lib/copies.ts:108 |
 
 #### not-reached: needs a save that fails between the click on propose and the proposal; the store refuses earlier in the states tried (1)
 
@@ -1079,31 +1079,31 @@ None.
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:244 |
+| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:247 |
 
 #### needs-data: a read-only server with no typefaces (1)
 
 | Text | Source |
 | --- | --- |
-| no projects on a read-only server | apps/web/src/lib/persistence.ts:288 |
+| no projects on a read-only server | apps/web/src/lib/persistence.ts:291 |
 
 #### not-reached: fallback message of a save without a label, sent to the server (1)
 
 | Text | Source |
 | --- | --- |
-| Edición del diseñador | apps/web/src/lib/persistence.ts:313 |
+| Edición del diseñador | apps/web/src/lib/persistence.ts:316 |
 
 #### not-reached: needs a 409 with no project in it and a second request that fails too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/persistence.ts:339 |
+| Conflicto de revisión | apps/web/src/lib/persistence.ts:347 |
 
 #### not-reached: name of a local copy; shows in the list of copies only after another window deletes a font with unsaved changes (1)
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:430 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:438 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 

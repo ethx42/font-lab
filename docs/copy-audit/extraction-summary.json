@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 33175,
+    "literals": 33253,
     "text": 3677,
     "rows": 3635,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 69,
       "identifier": 621,
-      "import-specifier": 1446,
+      "import-specifier": 1448,
       "jsx-whitespace": 1553,
       "known-key": 56,
       "literal-union": 3533,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 12463,
+      "test-file": 12539,
       "type-position": 1001,
       "url/path": 183
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 11570,
+      "literals": 11648,
       "text": 1967,
       "rows": 1918,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 509,
+        "import-specifier": 511,
         "jsx-whitespace": 1553,
         "known-key": 25,
         "literal-union": 399,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3611,
+        "test-file": 3687,
         "type-position": 304,
         "url/path": 47
       },
@@ -635,15 +635,15 @@
           }
         },
         "apps/web/src/lib/copies.test.ts": {
-          "literals": 33,
+          "literals": 41,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 33
+            "test-file": 41
           }
         },
         "apps/web/src/lib/copies.ts": {
-          "literals": 48,
+          "literals": 49,
           "text": 2,
           "rows": 2,
           "skipped": {
@@ -651,7 +651,7 @@
             "dom-selector": 1,
             "http-header": 1,
             "identifier": 6,
-            "import-specifier": 4,
+            "import-specifier": 5,
             "literal-union": 3,
             "locale-format": 1,
             "no-letters": 4,
@@ -717,6 +717,14 @@
             "comparison-operand": 2,
             "import-specifier": 3,
             "type-position": 2
+          }
+        },
+        "apps/web/src/lib/digest.ts": {
+          "literals": 1,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "no-letters": 1
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -785,10 +793,10 @@
             "comparison-operand": 9,
             "dom-selector": 1,
             "identifier": 8,
-            "import-specifier": 2,
+            "import-specifier": 3,
             "known-key": 2,
             "literal-union": 4,
-            "no-letters": 38,
+            "no-letters": 37,
             "object-key": 3,
             "string-operation": 2,
             "svg-path-data": 4,
@@ -834,11 +842,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 801,
+          "literals": 869,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 801
+            "test-file": 869
           }
         },
         "apps/web/src/lib/hooks.ts": {
@@ -4559,7 +4567,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1446,
+      "count": 1448,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4889,7 +4897,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 12463,
+      "count": 12539,
       "samples": [
         "node:fs",
         "{line}",
@@ -4924,7 +4932,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 105,
+      "line": 108,
       "col": 185,
       "code": "toLocaleString('sv')"
     },
@@ -5076,7 +5084,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 548,
+      "line": 557,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },
