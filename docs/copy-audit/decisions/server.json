@@ -565,6 +565,11 @@
     "es": "No hay ningún agente conectado. El laboratorio funciona sin él. <link>Cómo conectarlo</link>",
     "note": "L306. The steps, with the names of the keys (today {Object}), FONTLAB_PROVIDER=ollama and FONTLAB_BASE_URL, move behind the link (agent.setup.key.hint, agent.setup.localModel.hint)"
   },
+  "server:disk.ts:4a57e10b": {
+    "id": "server.log.folderNotFlushed",
+    "decision": "remove",
+    "note": "console output: the document is in its place and the save is done; only its folder could not be flushed. Stays in the code, in English"
+  },
   "server:draw.ts:01bada15": {
     "id": "server.tool.getOutline.line.baseline",
     "decision": "keep",
@@ -1080,6 +1085,16 @@
     "es": "",
     "note": "Only glue: {what} is now a whole message of its own (server.error.invalidInput, proposals.changeInvalid.error, server.error.trash.restoreInvalid) and {why} is its reason or its detail."
   },
+  "server:history.ts:908fd235": {
+    "id": "server.log.historyUnreadable",
+    "decision": "remove",
+    "note": "console output: a revision whose save and whose line are both damaged. Said once each. Stays in the code, in English"
+  },
+  "server:history.ts:c8d5afff": {
+    "id": "server.log.historyIndex",
+    "decision": "remove",
+    "note": "console output: the list of the history could not be written; the save itself is done. Stays in the code, in English"
+  },
   "server:index.ts:1976c4f5": {
     "id": "server.log.started",
     "decision": "change",
@@ -1431,6 +1446,13 @@
     "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "L769"
+  },
+  "server:lettering/store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "L769 Also said when the one being rejected had been applied and the lab stopped before noting it"
   },
   "server:lettering/store.ts:3dfa0782": {
     "id": "server.log.commissions",
@@ -2571,6 +2593,13 @@
     "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule"
+  },
+  "server:store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule Also said when the one being rejected had been applied and the lab stopped before noting it"
   },
   "server:store.ts:1ec1e366": {
     "id": "app.author.id.data",
