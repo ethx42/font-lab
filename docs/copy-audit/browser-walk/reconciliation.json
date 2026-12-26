@@ -37,14 +37,14 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3274,
+  "rows": 3276,
   "seen": 2780,
   "unseenBy": {
    "agent-only-path": 159,
    "needs-data": 103,
    "log-only": 69,
    "not-reached": 64,
-   "needs-external-failure": 42,
+   "needs-external-failure": 44,
    "needs-provider-key": 25,
    "export-only": 21,
    "unreachable": 6,
@@ -4309,7 +4309,7 @@
   {
    "key": "server:history.ts:c8d5afff",
    "text": "[font-lab] history index: {0}",
-   "at": "apps/server/src/history.ts:23",
+   "at": "apps/server/src/history.ts:30",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -4318,7 +4318,7 @@
   {
    "key": "server:history.ts:908fd235",
    "text": "[font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list",
-   "at": "apps/server/src/history.ts:68",
+   "at": "apps/server/src/history.ts:75",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -4444,11 +4444,20 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:152",
+   "at": "apps/server/src/lettering/store.ts:160",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
    "reason": "not-reached: needs a lettering proposal resolved elsewhere at the moment of the click"
+  },
+  {
+   "key": "server:lettering/store.ts:1cdb66a3~1",
+   "text": "proposal already {status}",
+   "at": "apps/server/src/lettering/store.ts:172",
+   "package": "server",
+   "surface": "Lettering API",
+   "kind": "error",
+   "reason": "needs-external-failure: rejecting a lettering proposal that was applied when the lab stopped before noting it"
   },
   {
    "key": "server:lettering/tools.ts:da32baf4",
@@ -4579,7 +4588,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:104",
+   "at": "apps/server/src/store.ts:105",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4588,7 +4597,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:119",
+   "at": "apps/server/src/store.ts:120",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4597,7 +4606,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:121",
+   "at": "apps/server/src/store.ts:122",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4606,7 +4615,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:231",
+   "at": "apps/server/src/store.ts:232",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4615,11 +4624,20 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:237",
+   "at": "apps/server/src/store.ts:238",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
    "reason": "not-reached: needs a proposal resolved elsewhere at the moment of the click"
+  },
+  {
+   "key": "server:store.ts:1cdb66a3~1",
+   "text": "proposal already {status}",
+   "at": "apps/server/src/store.ts:254",
+   "package": "server",
+   "surface": "Projects and history",
+   "kind": "error",
+   "reason": "needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it"
   },
   {
    "key": "server:tools.ts:986b458e",
@@ -32029,7 +32047,7 @@
   {
    "key": "server:lettering/store.ts:66c01836",
    "text": "rev {rev} of \"{name}\"",
-   "at": "apps/server/src/lettering/store.ts:114",
+   "at": "apps/server/src/lettering/store.ts:117",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -32044,7 +32062,7 @@
   {
    "key": "server:lettering/store.ts:5aaf0d22",
    "text": "lettering proposal \"{pid}\"",
-   "at": "apps/server/src/lettering/store.ts:144",
+   "at": "apps/server/src/lettering/store.ts:147",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -32488,7 +32506,7 @@
   {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:34",
+   "at": "apps/server/src/store.ts:35",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32499,7 +32517,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:42",
+   "at": "apps/server/src/store.ts:43",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32510,7 +32528,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:92",
+   "at": "apps/server/src/store.ts:93",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32521,7 +32539,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:92",
+   "at": "apps/server/src/store.ts:93",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32535,7 +32553,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:92",
+   "at": "apps/server/src/store.ts:93",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32550,7 +32568,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:101",
+   "at": "apps/server/src/store.ts:102",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32561,7 +32579,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:101",
+   "at": "apps/server/src/store.ts:102",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32576,7 +32594,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:116",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32590,7 +32608,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:116",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32605,7 +32623,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:116",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32620,7 +32638,7 @@
   {
    "key": "server:store.ts:e4316065",
    "text": "Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.",
-   "at": "apps/server/src/store.ts:134",
+   "at": "apps/server/src/store.ts:135",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32631,7 +32649,7 @@
   {
    "key": "server:store.ts:b5a1da54",
    "text": "rev conflict: you sent rev {rev}, current is {rev2}",
-   "at": "apps/server/src/store.ts:168",
+   "at": "apps/server/src/store.ts:169",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32642,7 +32660,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:179",
+   "at": "apps/server/src/store.ts:180",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32657,7 +32675,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:183",
+   "at": "apps/server/src/store.ts:184",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32672,7 +32690,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:185",
+   "at": "apps/server/src/store.ts:186",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32683,7 +32701,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:215",
+   "at": "apps/server/src/store.ts:216",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32694,7 +32712,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:240",
+   "at": "apps/server/src/store.ts:244",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
