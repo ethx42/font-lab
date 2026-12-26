@@ -59,10 +59,12 @@ bun scripts/copy-audit/findability.ts --check # tasks against trees
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: 3561, rows without one: 27, orphans: 0` |
+| `extract.ts`, `--check`, `--strict` | Last line: `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory |
 | `spanish.ts --check` | A last line of JSON totals |
 | `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
+
+Today `extract.ts --strict` and `reconcile.ts --check` do not pass: both exit 1. The 27 rows that came with the Sagat typeface have no decision, and 4 of them have no reason for not being seen either; a separate change decides them. `extract.ts --strict` lists the 27 and ends with `27 problems`. `extract.ts` and `--check` pass, and print `decisions: 3561, rows without one: 27, orphans: 0`. `reconcile.ts --check` prints `"unexplained": 0` and `"lacking": 4`.
 
 The next commands write files or start a lab. They were not run while writing this page.
 
@@ -93,7 +95,7 @@ The table counts the 3,561 rows that have a decision. The other 27 are of the Sa
 | pipeline | 20 | 3 | 0 | 3 | 26 |
 | **All** | **806** | **2,435** | **103** | **217** | **3,561** |
 
-The rows share 2,497 distinct ids; 2,405 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
+The rows share 2,497 distinct ids; 2,405 of them belong to rows that are not removed. No decided row that is not removed lacks English or Spanish. The 27 rows that came with the Sagat typeface have neither yet; a separate change decides them.
 
 ### Walk against inventory
 
@@ -149,7 +151,7 @@ Seven reviewers gave 2,867 verdicts on 1,531 targets; 1,727 object. The log has 
 | locale hard coded | 3 | | | |
 | performance | 1 | | | |
 
-Three figures about code that reads text measure different things: 245 inventory rows are marked as read by code, `extraction-summary.json` lists 27 readers, and the plan names eight places that block translation (`B001` to `B006`, `B067`, `B068`).
+Three figures about code that reads text measure different things: 245 inventory rows are marked as read by code, `extraction-summary.json` lists 31 readers, and the plan names eight places that block translation (`B001` to `B006`, `B067`, `B068`).
 
 ### Findability
 
