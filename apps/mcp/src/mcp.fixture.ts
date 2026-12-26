@@ -66,8 +66,8 @@ export const startMcp = async (url: string, env: Record<string, string> = {}) =>
   }
 }
 
-/** What stands between the MCP server and the lab, and what it does with an answer of the lab (never of its health): `cut` closes without it, `half` in the middle of it, `page` puts its own error page in its place. */
-export type Fault = 'none' | 'cut' | 'half' | 'page'
+/** What stands between the MCP server and the lab, and what it does with an answer of the lab (never of its health): `cut` closes without it, `half` in the middle of it, `page` puts its own error page in its place, `error` the lab's own words for a failure of its own. */
+export type Fault = 'none' | 'cut' | 'half' | 'page' | 'error'
 export const startGate = (to: string) => {
   const gate = { fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
@@ -89,9 +89,9 @@ export const startGate = (to: string) => {
         if (isCall) await Bun.sleep(gate.delay)
         if (fault !== 'none') gate.times--
         if (fault === 'cut') return void s.end()
-        const page = Buffer.from('<h1>Bad gateway</h1>'), out = fault === 'page' ? page : bytes
+        const out = fault === 'page' ? Buffer.from('<h1>Bad gateway</h1>') : fault === 'error' ? Buffer.from('{"error":"Internal server error (see the server log)"}') : bytes
         const extra = [...r.headers].filter(([k]) => /^(x-|content-type)/i.test(k)).map(([k, v]) => `${k}: ${fault === 'page' && k === 'content-type' ? 'text/html' : v}\r\n`).join('')
-        s.write(Buffer.concat([Buffer.from(`HTTP/1.1 ${fault === 'page' ? 502 : r.status} -\r\n${extra}content-length: ${out.length}\r\nconnection: keep-alive\r\n\r\n`), fault === 'half' ? out.subarray(0, out.length >> 1) : out]))
+        s.write(Buffer.concat([Buffer.from(`HTTP/1.1 ${fault === 'page' ? 502 : fault === 'error' ? 500 : r.status} -\r\n${extra}content-length: ${out.length}\r\nconnection: keep-alive\r\n\r\n`), fault === 'half' ? out.subarray(0, out.length >> 1) : out]))
         if (fault === 'half') s.end()
       },
     },

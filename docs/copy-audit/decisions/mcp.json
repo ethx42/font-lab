@@ -1,4 +1,11 @@
 {
+  "mcp:index.ts:00fc47cf": {
+    "id": "mcp.error.lost",
+    "decision": "change",
+    "en": "The answer to {tool} did not arrive: the connection to the lab was cut, or the lab went silent. {effect, select, reads {It changes nothing: call it again.} builds {Its files may be half made: call it again to have them whole.} other {The change may have been made all the same. Look with {places} before you call it again: if it is there, do not repeat it.}}",
+    "es": "La respuesta de {tool} no llegó: se cortó la conexión con el laboratorio o el laboratorio dejó de responder. {effect, select, reads {No cambia nada: vuelve a llamarla.} builds {Sus archivos pueden estar a medias: vuelve a llamarla para tenerlos completos.} other {Puede que el cambio se haya hecho de todos modos. Míralo con {places} antes de volver a llamarla: si está, no lo repitas.}}",
+    "note": "part of one message. {tool} = {name}, a tool id; {places} = {placesOf}, one or two tool ids. The lab was reached: mcp.error.offline is for a lab that is not there. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:01ff3fbd": {
     "id": "mcp.tool.createProject.param.start",
     "decision": "change",
@@ -55,6 +62,13 @@
     "es": "{tag} {min}–{max}",
     "note": "Axis tag and its range: data, not translated; numbers without grouping. agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:2b05721c": {
+    "id": "mcp.error.offline",
+    "decision": "keep",
+    "en": "The Font Lab server does not answer at {url}. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
+    "es": "El servidor de Font Lab no responde en {url}. Pide a quien diseña que lo arranque con `bun run dev` (o `bun run server`) desde la raíz del repositorio del laboratorio, y vuelve a llamar a la herramienta. No arranques una segunda copia.",
+    "note": "{url} = {BASE}. Today’s text tells the agent to start the server; AGENTS.md says to ask the user. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:2dcf6778": {
     "id": "mcp.error.noExplanation",
     "decision": "change",
@@ -69,12 +83,12 @@
     "es": "El laboratorio respondió con un error y sin explicación (HTTP {status}). Inténtalo de nuevo; si se repite, dile a quien diseña que mire el registro del servidor.",
     "note": "{status} = the HTTP status code, printed as it is. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:3f449c24": {
-    "id": "mcp.error.offline",
-    "decision": "change",
-    "en": "The Font Lab server does not answer at {url}. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
-    "es": "El servidor de Font Lab no responde en {url}. Pide a quien diseña que lo arranque con `bun run dev` (o `bun run server`) desde la raíz del repositorio del laboratorio, y vuelve a llamar a la herramienta. No arranques una segunda copia.",
-    "note": "{url} = {BASE}. Today’s text tells the agent to start the server; AGENTS.md says to ask the user. agent-facing: English only under the current rule"
+  "mcp:index.ts:482372b5": {
+    "id": "mcp.error.lost.places",
+    "decision": "keep",
+    "en": "list_history and list_proposals",
+    "es": "list_history y list_proposals",
+    "note": "Two tool ids, for {places} in mcp.error.lost. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:46c72f2f": {
     "id": "mcp.error.lettering.newSource",
@@ -105,6 +119,13 @@
     "es": "Lista los puntos de partida para una tipografía nueva (id, uso previsto, cómo es, biblioteca, ejes y másteres), de las de texto a las experimentales. Pasa hasta cuatro ids en \"draw\" para verlos con tu texto antes de elegir. No crea nada.",
     "note": "agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:6fb36f32": {
+    "id": "mcp.error.lost",
+    "decision": "change",
+    "en": "The answer to {tool} did not arrive: the connection to the lab was cut, or the lab went silent. {effect, select, reads {It changes nothing: call it again.} builds {Its files may be half made: call it again to have them whole.} other {The change may have been made all the same. Look with {places} before you call it again: if it is there, do not repeat it.}}",
+    "es": "La respuesta de {tool} no llegó: se cortó la conexión con el laboratorio o el laboratorio dejó de responder. {effect, select, reads {No cambia nada: vuelve a llamarla.} builds {Sus archivos pueden estar a medias: vuelve a llamarla para tenerlos completos.} other {Puede que el cambio se haya hecho de todos modos. Míralo con {places} antes de volver a llamarla: si está, no lo repitas.}}",
+    "note": "part of one message. {tool} = {name}, a tool id; {places} = {placesOf}, one or two tool ids. The lab was reached: mcp.error.offline is for a lab that is not there. agent-facing: English only under the current rule"
+    },
   "mcp:index.ts:6dd8c24d": {
     "id": "mcp.result.errorInProject",
     "decision": "change",
@@ -183,12 +204,19 @@
     "es": "Texto con el que se dibujan los puntos de partida; por ejemplo, el nombre para el que se hace la tipografía",
     "note": "agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:b7aa03fd": {
-    "id": "mcp.instructions",
+  "mcp:index.ts:b37ab227": {
+    "id": "mcp.progress.waiting",
     "decision": "change",
-    "en": "Font Lab: a parametric type design lab. The designer keeps authorship; you speed up the foundry work. Read AGENTS.md in the lab repo for roles and rules.\n- Typefaces: each one is a project. list_projects shows them, and use_project changes the active one for this session (it edits no file). Every tool that works on a typeface also takes an optional \"project\". Active at start: \"{active}\".\n- New typefaces: list_starts shows the starting points (and draws them, if you ask for up to four), and create_project starts one. Create one only when the designer asks for a new typeface.\n- Look before you judge: call render_specimen (or generate_variations) and study the image before you propose changes to shapes, spacing or kerning, and render your proposals ('{'\"proposalId\": \"…\"'}') to verify them.\n- Glyphs come from a parametric engine: change parameters, adjustments of one glyph, kerning, font info and OpenType features through the tools. The designer may also draw letters, and so may you, with draw_glyph, add_glyph and complete_alphabet (the rest of the alphabet from n o H O): always as a proposal, whatever the mode. Never write project files by hand. Lettering pieces never store geometry.\n- To draw: {drawingAdvice}\n- Lettering (logos and titles drawn as one piece, e.g. “nasqa”): list_lettering, compose_lettering (the patch is merged section by section), reroll_letter, render_lettering, export_lettering. Always look at the image you get back before the next change.\n- {modeRule} Give a rationale that cites what you saw.\n- Server: {url}.",
-    "es": "Font Lab: un laboratorio paramétrico de diseño de tipografías. Quien diseña conserva la autoría; tú aceleras el trabajo de la fundición. Lee AGENTS.md en el repositorio del laboratorio para conocer los roles y las reglas.\n- Tipografías: cada una es un proyecto. list_projects las muestra y use_project cambia la activa en esta sesión (no edita ningún archivo). Todas las herramientas que trabajan sobre una tipografía admiten también un \"project\" opcional. Activa al empezar: \"{active}\".\n- Tipografías nuevas: list_starts muestra los puntos de partida (y los dibuja, si pides hasta cuatro) y create_project empieza una. Créala solo cuando quien diseña pida una tipografía nueva.\n- Mira antes de juzgar: llama a render_specimen (o a generate_variations) y estudia la imagen antes de proponer cambios de forma, espaciado o kerning, y dibuja tus propuestas ('{'\"proposalId\": \"…\"'}') para comprobarlas.\n- Los glifos salen de un motor paramétrico: cambia los parámetros, los ajustes de un glifo, el kerning, la información de la fuente y las funciones OpenType con las herramientas. Quien diseña también puede dibujar letras, y tú también, con draw_glyph, add_glyph y complete_alphabet (el resto del alfabeto a partir de n o H O): siempre como propuesta, en cualquier modo. Nunca escribas a mano los archivos del proyecto. Las piezas de lettering nunca guardan geometría.\n- Para dibujar: {drawingAdvice}\n- Lettering (logotipos y títulos dibujados como una sola pieza, por ejemplo «nasqa»): list_lettering, compose_lettering (el cambio se combina sección por sección), reroll_letter, render_lettering, export_lettering. Mira siempre la imagen que recibes antes del siguiente cambio.\n- {modeRule} Da una justificación que cite lo que viste.\n- Servidor: {url}.",
-    "note": "Placeholders: {drawingAdvice} = the five messages server.prompt.drawing.*, whole sentences ({DRAWING_ADVICE} today); {modeRule} = server.prompt.modeRule, a whole sentence ({0} today); {url} = {BASE}. “nasqa” is a sample name. index.test.ts checks three of its phrases: Active at start, create proposals, Server. Literal braces are quoted for ICU: '{' and '}'. agent-facing: English only under the current rule"
+    "en": "Waiting for {tool}: {seconds, number} s so far",
+    "es": "Esperando a {tool}: {seconds, number} s hasta ahora",
+    "note": "Progress notice, every few seconds, to a client that asked for it; some show it to the person. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:b625df59": {
+    "id": "mcp.error.lost",
+    "decision": "change",
+    "en": "The answer to {tool} did not arrive: the connection to the lab was cut, or the lab went silent. {effect, select, reads {It changes nothing: call it again.} builds {Its files may be half made: call it again to have them whole.} other {The change may have been made all the same. Look with {places} before you call it again: if it is there, do not repeat it.}}",
+    "es": "La respuesta de {tool} no llegó: se cortó la conexión con el laboratorio o el laboratorio dejó de responder. {effect, select, reads {No cambia nada: vuelve a llamarla.} builds {Sus archivos pueden estar a medias: vuelve a llamarla para tenerlos completos.} other {Puede que el cambio se haya hecho de todos modos. Míralo con {places} antes de volver a llamarla: si está, no lo repitas.}}",
+    "note": "part of one message. {tool} = {name}, a tool id; {places} = {placesOf}, one or two tool ids. The lab was reached: mcp.error.offline is for a lab that is not there. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:b8ff645d": {
     "id": "mcp.tool.useProject.error.available",
@@ -239,12 +267,26 @@
     "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
     "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {rev}."
   },
+  "mcp:index.ts:dfc2b873": {
+    "id": "mcp.instructions",
+    "decision": "change",
+    "en": "Font Lab: a parametric type design lab. The designer keeps authorship; you speed up the foundry work. Read AGENTS.md in the lab repo for roles and rules.\n- Typefaces: each one is a project. list_projects shows them, and use_project changes the active one for this session (it edits no file). Every tool that works on a typeface also takes an optional \"project\". Active at start: \"{active}\".\n- New typefaces: list_starts shows the starting points (and draws them, if you ask for up to four), and create_project starts one. Create one only when the designer asks for a new typeface.\n- Look before you judge: call render_specimen (or generate_variations) and study the image before you propose changes to shapes, spacing or kerning, and render your proposals ('{'\"proposalId\": \"…\"'}') to verify them.\n- Glyphs come from a parametric engine: change parameters, adjustments of one glyph, kerning, font info and OpenType features through the tools. The designer may also draw letters, and so may you, with draw_glyph, add_glyph and complete_alphabet (the rest of the alphabet from n o H O): always as a proposal, whatever the mode. Never write project files by hand. Lettering pieces never store geometry.\n- To draw: {drawingAdvice}\n- Lettering (logos and titles drawn as one piece, e.g. “nasqa”): list_lettering, compose_lettering (the patch is merged section by section), reroll_letter, render_lettering, export_lettering. Always look at the image you get back before the next change.\n- {modeRule} Give a rationale that cites what you saw.\n- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: look at what it left (list_proposals, list_history, list_projects) before you make it again.\n- Server: {url}.",
+    "es": "Font Lab: un laboratorio paramétrico de diseño de tipografías. Quien diseña conserva la autoría; tú aceleras el trabajo de la fundición. Lee AGENTS.md en el repositorio del laboratorio para conocer los roles y las reglas.\n- Tipografías: cada una es un proyecto. list_projects las muestra y use_project cambia la activa en esta sesión (no edita ningún archivo). Todas las herramientas que trabajan sobre una tipografía admiten también un \"project\" opcional. Activa al empezar: \"{active}\".\n- Tipografías nuevas: list_starts muestra los puntos de partida (y los dibuja, si pides hasta cuatro) y create_project empieza una. Créala solo cuando quien diseña pida una tipografía nueva.\n- Mira antes de juzgar: llama a render_specimen (o a generate_variations) y estudia la imagen antes de proponer cambios de forma, espaciado o kerning, y dibuja tus propuestas ('{'\"proposalId\": \"…\"'}') para comprobarlas.\n- Los glifos salen de un motor paramétrico: cambia los parámetros, los ajustes de un glifo, el kerning, la información de la fuente y las funciones OpenType con las herramientas. Quien diseña también puede dibujar letras, y tú también, con draw_glyph, add_glyph y complete_alphabet (el resto del alfabeto a partir de n o H O): siempre como propuesta, en cualquier modo. Nunca escribas a mano los archivos del proyecto. Las piezas de lettering nunca guardan geometría.\n- Para dibujar: {drawingAdvice}\n- Lettering (logotipos y títulos dibujados como una sola pieza, por ejemplo «nasqa»): list_lettering, compose_lettering (el cambio se combina sección por sección), reroll_letter, render_lettering, export_lettering. Mira siempre la imagen que recibes antes del siguiente cambio.\n- {modeRule} Da una justificación que cite lo que viste.\n- Algunas llamadas tardan minutos (build_release, run_qa, un dibujo). Si tu cliente deja de esperar una, sigue en el laboratorio: mira lo que dejó (list_proposals, list_history, list_projects) antes de volver a hacerla.\n- Servidor: {url}.",
+    "note": "Placeholders: {drawingAdvice} = the five messages server.prompt.drawing.*, whole sentences ({DRAWING_ADVICE} today); {modeRule} = server.prompt.modeRule, a whole sentence ({0} today); {url} = {BASE}. “nasqa” is a sample name. index.test.ts checks three of its phrases: Active at start, create proposals, Server. Literal braces are quoted for ICU: '{' and '}'. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:e03b8a87": {
     "id": "mcp.tool.createProject.result",
     "decision": "change",
     "en": "Created, and now the active typeface: {id} (“{family}”, library {library}). Look at it with render_specimen, then propose changes.",
     "es": "Creada, y ahora es la tipografía activa: {id} («{family}», biblioteca {library}). Mírala con render_specimen y después propón cambios.",
     "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:e429890a": {
+    "id": "mcp.error.lost",
+    "decision": "change",
+    "en": "The answer to {tool} did not arrive: the connection to the lab was cut, or the lab went silent. {effect, select, reads {It changes nothing: call it again.} builds {Its files may be half made: call it again to have them whole.} other {The change may have been made all the same. Look with {places} before you call it again: if it is there, do not repeat it.}}",
+    "es": "La respuesta de {tool} no llegó: se cortó la conexión con el laboratorio o el laboratorio dejó de responder. {effect, select, reads {No cambia nada: vuelve a llamarla.} builds {Sus archivos pueden estar a medias: vuelve a llamarla para tenerlos completos.} other {Puede que el cambio se haya hecho de todos modos. Míralo con {places} antes de volver a llamarla: si está, no lo repitas.}}",
+    "note": "part of one message. {tool} = {name}, a tool id; {places} = {placesOf}, one or two tool ids. The lab was reached: mcp.error.offline is for a lab that is not there. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:e54e12bf": {
     "id": "server.prompt.modeRule",

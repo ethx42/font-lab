@@ -4,7 +4,7 @@ Font Lab is a type-design lab. A human designer owns the font; agents speed up t
 
 ## Connect
 
-1. The lab must be running: `bun run dev` (API on http://127.0.0.1:4317, dashboard on http://localhost:5317). If a tool says the server is not reachable, ask the user to start it. Don't start a second copy.
+1. The lab must be running: `bun run dev` (API on http://127.0.0.1:4317, dashboard on http://localhost:5317). If a tool says the server does not answer, ask the user to start it. Don't start a second copy. If it says the answer did not arrive, the lab is there and the change may have been made: look before you call the tool again.
 2. Use the `font-lab` MCP server. Project-level configs are committed for the harnesses that support them, and `bun run mcp:config <harness>` prints the entry for the rest (see README, "Use with your agent harness").
 3. Pick the project by asking: call `list_projects`, then `use_project {"project": "<id>"}`. Every tool also accepts an optional `project`. Never edit `.mcp.json`, `.env` or `projects/` to switch projects.
 4. A new typeface: when the designer asks for one, `list_starts` (pass ids in `draw` to see them in their own word), then `create_project`. It never touches an existing project. The starting points live in `packages/lettering/src/starts.ts`; the gallery, the API and the MCP server all read that list.

@@ -4893,7 +4893,7 @@
   {
    "key": "mcp:index.ts:5d8dfab7",
    "text": "FONTLAB_URL must be an http(s) URL, got \"{BASE}\".",
-   "at": "apps/mcp/src/index.ts:20",
+   "at": "apps/mcp/src/index.ts:21",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -4902,7 +4902,7 @@
   {
    "key": "mcp:index.ts:70494e31",
    "text": "FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab.",
-   "at": "apps/mcp/src/index.ts:21",
+   "at": "apps/mcp/src/index.ts:22",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -4911,7 +4911,7 @@
   {
    "key": "mcp:index.ts:a757b00e",
    "text": "font-lab MCP: {refused}",
-   "at": "apps/mcp/src/index.ts:24",
+   "at": "apps/mcp/src/index.ts:25",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "log",
