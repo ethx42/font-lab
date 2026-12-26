@@ -1,20 +1,32 @@
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
-import { startGate, startLab, startMcp } from './mcp.fixture'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { startDoor, startGate, startLab, startMcp } from './mcp.fixture'
 
 type Mcp = Awaited<ReturnType<typeof startMcp>>
-let lab: Awaited<ReturnType<typeof startLab>>, gate: ReturnType<typeof startGate>, mcp: Mcp, auto: Mcp
-beforeAll(async () => {
+// all of it new for each test, on ports of its own: when a test takes too long, Bun ends every process that this file started
+let lab: Awaited<ReturnType<typeof startLab>>, gate: ReturnType<typeof startGate>, mcp: Mcp, started: { stop: () => unknown }[] = []
+const open = async (url: string, env?: Record<string, string>) => {
+  const own = await startMcp(url, env)
+  started.push(own)
+  return own
+}
+beforeEach(async () => {
   lab = await startLab()
   gate = startGate(lab.url)
-  ;[mcp, auto] = await Promise.all([startMcp(gate.url), startMcp(gate.url, { FONTLAB_MODE: 'auto' })])
+  mcp = await open(gate.url)
 })
-afterEach(() => void Object.assign(gate, { fault: 'none', times: Infinity, delay: 0, old: false }))
-afterAll(async () => {
-  await Promise.all([mcp.stop(), auto.stop()])
+afterEach(async () => {
+  for (const one of started.splice(0)) await one.stop()
   gate.stop()
   await lab.stop()
   await lab.remove()
 })
+/** The lab stops and starts again, with the same projects and another port. Until it has, nobody is behind the gate. */
+const startAgain = async () => {
+  gate.to = ''
+  await lab.stop()
+  lab = await startLab({ root: lab.root })
+  gate.to = lab.url
+}
 const brief = (purpose: string) => ({ brief: { purpose }, rationale: 'test' })
 const proposals = async () => (await lab.store.proposals('demo')).length
 /** A call that the client stops waiting for after the lab did its work and before its answer arrives. */
@@ -59,11 +71,13 @@ describe('a call that the client stopped waiting for, made again', () => {
     expect((await mcp.call('set_brief', brief('b'))).text).toMatch(/^Proposal demo~/)
     expect(await proposals()).toBe(before + 2)
     // in auto mode there is a revision to name
+    const auto = await open(gate.url, { FONTLAB_MODE: 'auto' })
     await giveUp(auto, 'set_brief', brief('c'))
     const { rev } = await lab.store.get('demo')
     expect((await auto.call('set_brief', brief('c'))).text).toContain(`did not reach you. It is of rev ${rev}. The project may have changed since`)
   }, 30_000)
   test('does not get a refusal of before: what it refused may be right by now', async () => {
+    const auto = await open(gate.url, { FONTLAB_MODE: 'auto' })
     await auto.call('set_features', { extra: 'feature zzzz { sub nope by nada; } zzzz;', rationale: 'test' })
     const refused = await auto.call('build_release')
     expect(refused).toMatchObject({ isError: true })
@@ -79,7 +93,7 @@ describe('a call that the client stopped waiting for, made again', () => {
     expect(await mcp.call('set_brief', brief('d'))).toMatchObject({ isError: true, text: expect.stringMatching(/^\[project demo\] This answers the same call .*\nInternal server error/) })
   }, 30_000)
   test('against a lab from before the keys, says once that nobody knows, and sends nothing', async () => {
-    const old = await startMcp(gate.url), before = await proposals()
+    const old = await open(gate.url), before = await proposals()
     gate.old = true
     await giveUp(old, 'set_brief', brief('e'))
     const again = await old.call('set_brief', brief('e'))
@@ -87,7 +101,6 @@ describe('a call that the client stopped waiting for, made again', () => {
     expect(await proposals()).toBe(before + 1)
     expect((await old.call('set_brief', brief('e'))).isError).toBe(false)
     expect(await proposals()).toBe(before + 2)
-    await old.stop()
   }, 30_000)
 })
 
@@ -151,23 +164,27 @@ test('a lab that started again cannot know: nothing is done, and the agent is to
   Object.assign(gate, { fault: 'cut', times: 1 })
   const asked = mcp.call('set_brief', brief('f'))
   while (gate.times) await Bun.sleep(10)
-  await lab.stop()
-  lab = await startLab({ root: lab.root, port: lab.port })
+  await startAgain()
   const r = await asked
   expect(r.isError).toBe(true)
   expect(r.text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. If it is not, it may still be at work: look again after a while before you call it\.$/)
   expect(await proposals()).toBe(before + 1)
 }, 30_000)
 
+/** An MCP server that has heard the lab through something that can be taken away: its process is killed. */
+const behindADoor = async (tool: string) => {
+  const door = await startDoor(gate.url, `/api/tools/${tool}`)
+  started.push(door)
+  const own = await open(door.url)
+  expect((await own.call('get_project')).isError).toBe(false)
+  return { own, door }
+}
 test('a lab that is not there any more is said to be off', async () => {
-  const door = startGate(lab.url), own = await startMcp(door.url)
-  await own.call('get_project')
-  Object.assign(door, { fault: 'cut', sent: 0 })
+  const { own, door } = await behindADoor('build_release')
   const asked = own.call('build_release')
-  while (!door.sent) await Bun.sleep(5)
-  door.stop()
+  await door.cut()
+  await door.stop()
   expect((await asked).text).toMatch(/Its files may be half made: call it again to have them whole\. The lab is not running now: ask the designer to start it first\.$/)
-  await own.stop()
 }, 60_000)
 
 test('nothing an agent is told beforehand, or after, has it repeat a change before it has looked', async () => {
@@ -190,14 +207,13 @@ test('a client that stops waiting without saying so, or a harness that starts th
   expect((await mcp.call('set_brief', brief('silent'))).text).toMatch(/^Proposal demo~/)
   expect(await proposals()).toBe(before + 2)
   before = await proposals()
-  const first = await startMcp(gate.url)
+  const first = await open(gate.url)
   await giveUp(first, 'set_brief', brief('restarted'), async () => (await proposals()) > before)
   await first.stop()
-  const next = await startMcp(gate.url)
+  const next = await open(gate.url)
   expect(next.instructions).toContain('For a change, look first')
   expect((await next.call('set_brief', brief('restarted'))).text).toMatch(/^Proposal demo~/)
   expect(await proposals()).toBe(before + 2)
-  await next.stop()
 }, 60_000)
 
 test('two equal calls, both given up, are both remembered: made again, neither is done a third time', async () => {
@@ -232,23 +248,35 @@ test('a lab from before the keys that takes the place while a change is asked fo
 
 test('a lab that started again between two calls is sent the second like any other', async () => {
   await mcp.call('get_project')
-  await lab.stop()
-  lab = await startLab({ root: lab.root, port: lab.port })
+  await startAgain()
   expect(await mcp.call('set_brief', brief('after'))).toMatchObject({ isError: false, text: expect.stringMatching(/^Proposal demo~/) })
 }, 30_000)
 
 test('a change to a lab that is not there any more is not said to be known to it', async () => {
-  const door = startGate(lab.url), own = await startMcp(door.url)
-  await own.call('get_project')
-  Object.assign(door, { fault: 'cut', sent: 0 })
+  const { own, door } = await behindADoor('set_brief')
   const asked = own.call('set_brief', brief('off'))
-  while (!door.sent) await Bun.sleep(5)
-  door.stop()
+  await door.cut()
+  await door.stop()
   const { text } = await asked
   expect(text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. The lab is not running now/)
   expect(text).not.toContain('the lab knows this call')
-  await own.stop()
 }, 60_000)
+
+test('a lab from before the keys that is not there any more is said to be off too: its change is not said to be still at work', async () => {
+  gate.old = true
+  const { own, door } = await behindADoor('set_brief'), asked = own.call('set_brief', brief('older and off'))
+  await door.cut()
+  await door.stop()
+  expect((await asked).text).toMatch(/may have been made all the same\. Look with list_proposals before you call it again: if it is there, do not repeat it\. The lab is not running now: ask the designer to start it first\.$/)
+}, 60_000)
+
+test('a lab from before the keys that is still there is not sent a change again: it would do it twice', async () => {
+  const before = await proposals()
+  Object.assign(gate, { old: true, fault: 'cut', only: /set_brief/, sent: 0 })
+  const { text } = await mcp.call('set_brief', brief('older and there'))
+  expect(text).toMatch(/may have been made all the same\. Look with list_proposals .* it may still be at work: look again after a while before you call it\.$/)
+  expect([gate.sent, await proposals()]).toEqual([1, before + 1])
+}, 30_000)
 
 test('a project whose answer was owed says so, as a change does', async () => {
   await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' }, async () => (await lab.store.list()).some((p) => p.id === 'tarde'))
