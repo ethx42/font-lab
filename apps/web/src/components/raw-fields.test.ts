@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 
 /** Fields written before the rule. Only taken away from. */
-const LATER = ['components/AddGlyph.tsx', 'components/Inspector.tsx', 'components/LetterFields.tsx', 'components/ParamRow.tsx', 'components/TopBar.tsx', 'modes/Tester.tsx', 'modes/Variations.tsx', 'modes/glyph/Tools.tsx']
+const LATER: string[] = []
 
 /** Where a tag or a value that opens at `from` closes: braces and quotes inside it do not count. */
 const end = (s: string, from: number, close: string) => {
@@ -63,7 +63,7 @@ const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = (
   return keeps.length === 1 && all.every((p) => keeps.includes(p) || !new RegExp(`\\b${e}\\b|&&|\\|\\||\\?`).test(p)) ? null : 'its handler does something with what is typed'
 }
 
-test('a field with a rule is a DraftField', async () => {
+test('a field with a rule is a DraftField, a DraftArea or a NumberField', async () => {
   const root = join(import.meta.dir, '..'), found: string[] = [], seen = new Set<string>()
   let count = 0
   for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].sort()) {

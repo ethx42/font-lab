@@ -1,0 +1,365 @@
+/// <reference types="bun" />
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { newProject } from '@lab/engine'
+import { act, createElement, useState } from 'react'
+import { closeCriadero } from '../lib/criadero'
+import { useStore } from '../lib/store'
+import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
+import { setGrade, useDraw } from '../lib/drawing'
+import { ContextBar } from '../modes/glyph/Tools'
+import { Tester } from '../modes/Tester'
+import { Variations } from '../modes/Variations'
+import { openAddGlyph, AddGlyph } from './AddGlyph'
+import { CommandPalette } from './CommandPalette'
+import { GlyphRail } from './GlyphRail'
+import { Inspector } from './Inspector'
+import { DrawnMargins } from './LetterFields'
+import { ParamRow } from './ParamRow'
+import { TopBar } from './TopBar'
+import { useGlobalKeys } from '../App'
+
+const S = useStore.getState, was = S()
+beforeEach(() => useStore.setState({ project: newProject('espina', 'Espina'), location: { wght: 400 }, glyph: 'n', mode: 'tester', server: 'offline' }))
+afterEach(() => (closeCriadero(), useStore.setState(was, true)))
+const named = (screen: Fake, name: string, tag = 'INPUT') => fieldOf(() => screen.all(tag).find((n) => n.attributes['aria-label'] === name)!)
+
+test('a weight is typed whole: drawn as soon as it can be one, and its first figures are not pulled to the end of the axis', () =>
+  onScreen(createElement(TopBar), async (screen) => {
+    const field = named(screen, 'Valor wght'), at = () => [field.shown, S().location.wght]
+    await field.put('')
+    const seen = []
+    for (const ch of '550') (await field.type(ch), seen.push(at()))
+    expect(seen).toEqual([['5', 400], ['55', 400], ['550', 550]])
+    // no more figures can bring this one back: it is the end of the axis, and the field still says what was typed
+    await field.type('0')
+    expect(at()).toEqual(['5500', 800])
+    await field.key('Escape')
+    expect(at()).toEqual(['400', 400])
+    // left too small, it is the nearest; left empty, nothing
+    await field.put('20')
+    expect(at()).toEqual(['20', 400])
+    await field.away()
+    expect(at()).toEqual(['20', 400])
+    await field.blur()
+    expect(at()).toEqual(['300', 300])
+    await field.put('')
+    await field.blur()
+    expect(at()).toEqual(['300', 300])
+    await field.key('ArrowUp')
+    expect(at()).toEqual(['301', 301])
+    await field.key('ArrowUp', {}, { shiftKey: true })
+    expect(at()).toEqual(['311', 311])
+    await act(async () => useStore.setState({ location: { wght: 795 } }))
+    await field.key('ArrowUp', {}, { shiftKey: true })
+    expect(at()).toEqual(['800', 800])
+  }))
+
+test('the numbers of the Tester follow what is typed: decimals, signs, a comma, empty', () =>
+  onScreen(createElement(Tester), async (screen) => {
+    const size = named(screen, 'Tamaño valor'), tracking = named(screen, 'Tracking valor'), weight = named(screen, 'Peso valor')
+    const { size: before } = S().tester, sizes: number[] = [], stop = useStore.subscribe((s) => { if (s.tester.size !== (sizes.at(-1) ?? before)) sizes.push(s.tester.size) })
+    await size.put('')
+    expect([size.shown, S().tester.size]).toEqual(['', before])
+    await size.type('200')
+    stop()
+    // 2 is under the smallest there is
+    expect([size.shown, sizes]).toEqual(['200', [20, 200]])
+    await size.put('3')
+    await size.key('Enter')
+    expect([size.shown, S().tester.size]).toEqual(['8', 8])
+    await size.key('ArrowDown')
+    expect(S().tester.size).toBe(8)
+    await tracking.put('')
+    await tracking.type('-15')
+    expect([tracking.shown, S().tester.tracking]).toEqual(['-15', -15])
+    await tracking.put('0,02')
+    expect([tracking.shown, S().tester.tracking]).toEqual(['0,02', 0.02])
+    await tracking.key('ArrowUp', {}, { shiftKey: true })
+    expect([tracking.shown, S().tester.tracking]).toEqual(['10.02', 10.02])
+    await weight.put('900')
+    expect([weight.shown, S().location.wght]).toEqual(['900', 800])
+    await weight.blur()
+    expect(weight.shown).toBe('800')
+  }))
+
+test('the sample word of the variations can be emptied to type another; meanwhile the usual one is drawn', () =>
+  onScreen(createElement(Variations), async (screen) => {
+    const field = named(screen, 'Texto de muestra'), usual = field.shown
+    const drawn = () => new Set(['SVG', 'SPAN'].flatMap((tag) => screen.all(tag)).filter((n) => n.attributes.role === 'img').map((n) => n.attributes['aria-label']))
+    expect(drawn()).toEqual(new Set([usual]))
+    await field.put('')
+    expect([field.shown, field.prop('placeholder'), drawn()]).toEqual(['', usual, new Set([usual])])
+    await field.type('sol')
+    expect([field.shown, drawn()]).toEqual(['sol', new Set(['sol'])])
+    // the Criadero has its own, and a brood of no letters is no brood
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent.includes('Criadero'))!).click()
+    const other = named(screen, 'Texto de muestra del Criadero')
+    const letters = () => screen.all('BUTTON').filter((n) => n.attributes.title?.startsWith('Fijar «')).length, all = letters()
+    await other.put('')
+    expect([other.shown, all > 0, letters()]).toEqual(['', true, all])
+  }))
+
+test('a number field that was only visited gives back nothing: what changed meanwhile stays', async () => {
+  let set = (_: number) => {}
+  const sent: number[] = [], done = mock(() => {})
+  const Row = () => {
+    const [value, setValue] = useState(0.1)
+    set = setValue
+    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(Math.min(1, v))), onCommit: done })
+  }
+  await onScreen(createElement(Row), async (screen) => {
+    const field = named(screen, 'X valor')
+    await field.focus()
+    await act(async () => set(0.5))
+    expect(field.shown).toBe('0.50')
+    await field.blur()
+    expect([sent, done.mock.calls.length]).toEqual([[], 1])
+    await field.focus()
+    await field.put('0,7')
+    await field.key('Enter')
+    expect([sent, field.shown]).toEqual([[0.7], '0.70'])
+    await field.put('0.9')
+    await field.key('Escape')
+    expect([sent, field.shown]).toEqual([[0.7], '0.70'])
+    // an arrow counts from the value, not from what was half typed
+    await field.put('0.2')
+    await field.key('ArrowUp')
+    await field.blur()
+    expect([sent, field.shown]).toEqual([[0.7, 0.71], '0.71'])
+    // also at the end of the range, where the value does not move
+    await act(async () => set(1))
+    await field.put('0.2')
+    await field.key('ArrowUp')
+    expect(field.shown).toBe('1.00')
+    await field.blur()
+    expect(sent).toEqual([0.7, 0.71, 1.01])
+  })
+})
+
+test('a number half typed when another arrives from outside is never mixed with it', async () => {
+  let set = (_: number) => {}
+  const sent: number[] = []
+  const Row = () => {
+    const [value, setValue] = useState(0.1)
+    set = setValue
+    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(v)), onCommit() {} })
+  }
+  await onScreen(createElement(Row), async (screen) => {
+    const field = named(screen, 'X valor')
+    await field.put('0.3')
+    await act(async () => set(0.55))
+    expect(field.shown).toBe('0.3')
+    await field.type('5')
+    await field.blur()
+    expect([sent, field.shown]).toEqual([[0.35], '0.35'])
+    // Escape keeps the one that arrived
+    await field.put('0.7')
+    await act(async () => set(0.6))
+    await field.key('Escape')
+    expect([sent, field.shown]).toEqual([[0.35], '0.60'])
+    // another window: what is typed is safe, and goes on
+    await field.put('0.4')
+    await field.away()
+    await field.type('5')
+    await field.blur()
+    expect([sent, field.shown]).toEqual([[0.35, 0.4, 0.45], '0.45'])
+    // more figures than it shows: typed back as shown, it stays as it was
+    await act(async () => set(0.12345))
+    await field.put('0.1')
+    await field.put('0.12')
+    await field.blur()
+    expect([sent.at(-1), field.shown]).toEqual([0.45, '0.12'])
+    // sent then, it is not sent again over what came later
+    await field.put('0.8')
+    await field.away()
+    await act(async () => set(0.9))
+    await field.blur()
+    expect([sent.at(-1), field.shown]).toEqual([0.8, '0.90'])
+    await field.key('ArrowUp', {}, { shiftKey: true })
+    expect(sent.at(-1)).toBe(1)
+  })
+})
+
+test('on a number the next figure starts another: on arriving, and when the value changes under it; not on coming back to one half typed', () => {
+  let set = (_: number) => {}
+  const Row = () => {
+    const [value, setValue] = useState(0.1)
+    set = setValue
+    return createElement(ParamRow, { id: 'n', label: 'n', value, min: 0, max: 1, step: 0.01, onChange: setValue, onCommit() {} })
+  }
+  return onScreen(createElement(Row), async (screen) => {
+    const field = named(screen, 'n valor'), node = screen.all('INPUT')[0], select = mock(() => {}), taken = () => select.mock.calls.splice(0).length
+    Object.assign(node, { select })
+    Object.assign(node.ownerDocument, { activeElement: node })
+    await field.focus({ select })
+    expect([taken(), field.prop('inputMode')]).toEqual([1, 'decimal'])
+    await act(async () => set(0.5))
+    expect(taken()).toBe(1)
+    await field.put('0.')
+    await act(async () => set(0.6))
+    await field.focus({ select })
+    expect(taken()).toBe(0)
+  })
+})
+
+test('nor do the margins of a drawn letter', () =>
+  onScreen(createElement(DrawnMargins, { name: 'n' }), async (screen) => {
+    const field = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith('Izq.'))!.all('INPUT')[0]), first = field.shown
+    await field.focus()
+    await act(async () => S().setGlyphEdit('n', (e) => ({ ...e, lsb: 40 }), 'aire'))
+    const { project } = S()
+    expect(field.shown).not.toBe(first)
+    await field.blur()
+    expect(S().project).toBe(project)
+    const at = +field.shown
+    await field.key('ArrowUp', {}, { shiftKey: true })
+    expect(+field.shown).toBe(at + 10)
+    // no letter is that wide: not even tried
+    const { past } = S()
+    await field.put('20000')
+    await field.blur()
+    expect([+field.shown, S().past, S().toasts]).toEqual([at + 10, past, was.toasts])
+  }))
+
+test('the note of a glyph and the data of the family: what an agent writes shows, another window keeps the field, Escape drops what is typed', () => {
+  useStore.setState({ mode: 'glyph' })
+  return onScreen(createElement(Inspector), async (screen) => {
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent.includes('Familia y metadatos'))!).click()
+    const boxes: [() => Fake, (v: string) => void, () => string][] = [
+      [() => screen.all('TEXTAREA').find((n) => n.attributes['aria-label'] === 'Nota del glifo')!, (note) => S().setGlyphEdit('n', (e) => ({ ...e, note }), 'nota'), () => S().project.glyphEdits.n?.note ?? ''],
+      [() => screen.all('INPUT').find((n) => n.attributes.id === 'meta-family')!, (family) => void S().edit('familia', (p) => ({ ...p, meta: { ...p.meta, family } })), () => S().project.meta.family],
+    ]
+    for (const [find, write, now] of boxes) {
+      const field = fieldOf(find), first = find()
+      await act(async () => write('de un agente'))
+      expect(field.shown).toBe('de un agente')
+      await field.put('mas ancha')
+      await field.away()
+      await field.type(' 3 y 5')
+      expect([find() === first, field.shown]).toEqual([true, 'mas ancha 3 y 5'])
+      await field.blur()
+      expect(now()).toBe('mas ancha 3 y 5')
+      await field.put('nada')
+      await field.key('Escape')
+      await field.blur()
+      expect([field.shown, now()]).toEqual(['mas ancha 3 y 5', 'mas ancha 3 y 5'])
+    }
+    // a line of a note ends with Enter; a name is left with it
+    const [note, family] = boxes.map(([find]) => fieldOf(find))
+    await note.put('una')
+    await note.key('Enter')
+    expect(S().project.glyphEdits.n?.note).toBe('mas ancha 3 y 5')
+    await family.put('Otra')
+    await family.key('Enter')
+    expect(S().project.meta.family).toBe('Otra')
+  })
+})
+
+test('Ctrl+Z after leaving with Tab undoes the whole note, name or number, in whatever field the keyboard is now', () => {
+  useStore.setState({ mode: 'glyph', past: [], future: [] })
+  const Keys = () => (useGlobalKeys(), createElement(Inspector))
+  return withActive((is) => onScreen(createElement(Keys), async (screen) => {
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent.includes('Familia y metadatos'))!).click()
+    const byId = (id: string) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === id)!)
+    const note = named(screen, 'Nota del glifo', 'TEXTAREA'), family = byId('meta-family'), designer = byId('meta-designer')
+    const weight = fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Peso (asta) valor')!)
+    const press = (more = {}) => toWindow('keydown', { key: 'z', ctrlKey: true, ...more })
+    for (const [field, next, typed] of [[note, weight, 'mas ancha'], [family, designer, 'Otra'], [weight, note, '95']] as const) {
+      const before = field.shown
+      await field.focus()
+      await field.put(typed)
+      await field.blur()
+      await next.focus()
+      is(next.active)
+      await press()
+      expect([field.shown, S().past.length]).toEqual([before, 0])
+      await press({ shiftKey: true })
+      expect([field.shown, S().past.length]).toEqual([typed, 1])
+      await press()
+      // the browser's, going on into the field that was left, is not a draft there
+      await field.browserUndo(typed.slice(0, -1))
+      await field.focus()
+      await field.blur()
+      expect([field.shown, S().past.length]).toEqual([before, 0])
+      // half typed, it is the browser's
+      await next.put('9')
+      is(next.active)
+      await press({ shiftKey: true })
+      expect(S().past.length).toBe(0)
+      // and it goes on in the field it is in
+      await next.put('95')
+      await next.browserUndo('9')
+      expect(next.shown).toBe('9')
+      await next.key('Escape')
+    }
+  }))
+})
+
+test('beside a slider each press of an arrow is one step, closed when the key is released', async () => {
+  const done = mock(() => {}), Row = () => {
+    const [value, setValue] = useState(5)
+    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 100, step: 1, onChange: setValue, onCommit: done })
+  }
+  await onScreen(createElement(Row), async (screen) => {
+    const field = named(screen, 'X valor')
+    for (const [key, steps] of [['ArrowUp', 1], ['ArrowDown', 2]] as const) {
+      await field.key(key)
+      await field.key(key)
+      expect(done).toHaveBeenCalledTimes(steps - 1)
+      await field.release(key)
+      expect(done).toHaveBeenCalledTimes(steps)
+    }
+    await field.release('Shift')
+    expect([field.shown, done.mock.calls.length]).toEqual(['5', 2])
+  })
+})
+
+test('the thickness of a stroke is the one typed', () => {
+  useStore.setState({ mode: 'glyph', target: S().project.masters[0].id, location: { ...S().project.masters[0].location } })
+  setGrade('trazo')
+  useDraw.setState({ tool: 'mover', draft: null, fresh: null, loose: new Set(), sel: new Set(['0:0']) })
+  return onScreen(createElement(ContextBar), async (screen) => {
+    const field = named(screen, 'Grosor del trazo en los puntos elegidos')
+    expect(field.shown).toBe('1')
+    await field.put('1,5')
+    await field.key('Enter')
+    expect(field.shown).toBe('1.5')
+    await field.key('ArrowDown')
+    expect(field.shown).toBe('1.4')
+  })
+})
+
+test('a letter and its accent, typed apart, are one character', () => {
+  openAddGlyph()
+  return onScreen(createElement(AddGlyph), async (screen) => {
+    const field = fieldOf(() => screen.all('INPUT').find((n) => fieldOf(() => n).prop('placeholder') === '₿')!)
+    await field.put('e\u0301')
+    await field.blur()
+    expect(field.shown).toBe('é')
+    // Enter is the form's: it adds the glyph
+    const left = mock(() => {}), box = { form: {}, tagName: 'INPUT', blur: left }
+    await field.key('Enter', {}, { currentTarget: box })
+    expect(left).not.toHaveBeenCalled()
+  })
+})
+
+test('the Enter that ends a composition runs no command and opens no glyph', async () => {
+  useStore.setState({ paletteOpen: true })
+  await onScreen(createElement(CommandPalette), async (screen) => {
+    const field = fieldOf(() => screen.all('INPUT')[0])
+    await field.put('tema')
+    await field.key('Enter', { isComposing: true })
+    expect([S().paletteOpen, S().theme]).toEqual([true, was.theme])
+  })
+  await onScreen(createElement(GlyphRail), async (screen) => {
+    const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'glyph-search')!)
+    await field.put('a')
+    await field.key('Enter', { isComposing: true })
+    expect(S().glyph).toBe('n')
+    // Safari ends it with this one
+    await field.key('Enter', {}, { keyCode: 229 })
+    expect(S().glyph).toBe('n')
+    await field.key('Enter')
+    expect(S().glyph).not.toBe('n')
+  })
+})
