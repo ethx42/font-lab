@@ -3,7 +3,7 @@
  * its files come from git, and the dependencies are the ones of the working folder.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 type Folder = { files: Set<string>; entries: Map<string, { files: string[]; directories: string[] }> }
@@ -17,7 +17,6 @@ export type Tree = {
   folder?: Folder
 }
 
-export const ROOT = resolve(import.meta.dir, '../../..').replaceAll('\\', '/')
 /** One spelling of a path on every system: keys, positions and lists hold `/`. */
 export const slash = (path: string) => path.replaceAll('\\', '/')
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
@@ -26,6 +25,17 @@ const plain = (text: string) => text.replace(/^\ufeff/, '').replace(/\r\n/g, '\n
 const names = (out: string) => [...new Set(out.split('\0').filter(Boolean).map(slash))].sort(byText)
 
 export const git = (root: string, args: string[], input?: string) => execFileSync('git', args, { cwd: root, input, maxBuffer: 1 << 29, stdio: ['pipe', 'pipe', 'pipe'] })
+
+/**
+ * The repository the audit's commands work on: the one they are started in, and outside any, the one they sit in.
+ * In one spelling, since the compiler's names are compared with it: `/`, and on Windows the long names and the drive letter of the system.
+ */
+const rootOf = (from: string) => {
+  let top: string
+  try { top = git(from, ['rev-parse', '--show-toplevel']).toString().trim() } catch { top = resolve(import.meta.dir, '../../..') }
+  return slash(realpathSync.native(top))
+}
+export const ROOT = rootOf(process.cwd())
 
 export const onDisk = (root = ROOT): Tree => {
   // a file deleted and not yet staged is still in the list

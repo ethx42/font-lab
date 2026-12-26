@@ -9,6 +9,7 @@
  * --decisions checks only the texts and their decisions, in a fifth of the time: neither the generated files nor the warnings of the walk. CI runs it.
  * <commit> is what the rows are compared with; without it, where this branch left origin/main.
  */
+import { join } from 'node:path'
 import { extractAll, lacking } from './lib/inventory'
 import { MEANT, movedDecisions, tellMove, tellRepeated, type Meant } from './lib/places'
 import { atRevision, git, onDisk, outOfDate, ROOT, type Tree } from './lib/tree'
@@ -19,11 +20,11 @@ export const mergeBase = (root = ROOT) => {
   try { return git(root, ['merge-base', 'HEAD', 'origin/main']).toString().trim() } catch { return null }
 }
 /** What the tools that read no text of the rows say; they only warn. */
-const otherTools = () => ['findability.ts', 'spanish.ts'].flatMap((tool) => {
-  const ran = Bun.spawnSync([process.execPath, `scripts/copy-audit/${tool}`, '--check'], { cwd: ROOT, stdout: 'ignore', stderr: 'pipe' })
+const otherTools = (root: string) => ['findability.ts', 'spanish.ts'].flatMap((tool) => {
+  const ran = Bun.spawnSync([process.execPath, join(import.meta.dir, tool), '--check'], { cwd: root, stdout: 'ignore', stderr: 'pipe' })
   return ran.exitCode ? ran.stderr.toString().trim().split('\n').map((line) => `${tool}: ${line}`) : []
 })
-type World = { base: () => string | null; at: (commit: string) => Tree; others: () => string[]; meant: Meant[] }
+type World = { base: (root: string) => string | null; at: (commit: string, root: string) => Tree; others: (root: string) => string[]; meant: Meant[] }
 const HERE: World = { base: mergeBase, at: atRevision, others: otherTools, meant: MEANT }
 
 export const run = async (args: string[], tree: Tree, { base: found, at, others, meant }: World = HERE): Promise<number> => {
@@ -32,11 +33,11 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
     console.error('usage: bun scripts/copy-audit/check.ts [--decisions] [--against <commit>]')
     return 2
   }
-  const base = asked ?? found(), now = await extractAll(tree), errors: string[] = [], warnings: string[] = []
+  const base = asked ?? found(tree.root), now = await extractAll(tree), errors: string[] = [], warnings: string[] = []
 
   errors.push(...now.problems, ...now.orphans.map((k) => `orphan decision ${k}`), ...lacking(now.rows), ...tellRepeated(now, [...now.orphans, ...now.undecided.map((r) => r.key)]))
   if (base) {
-    const { moved, unsure } = movedDecisions(await extractAll(at(base)), now), said = (m: (typeof moved)[number]) => meant.find((x) => x.key === m.to.key && x.id === m.to.id)
+    const { moved, unsure } = movedDecisions(await extractAll(at(base, tree.root)), now), said = (m: (typeof moved)[number]) => meant.find((x) => x.key === m.to.key && x.id === m.to.id)
     errors.push(...moved.filter((m) => !said(m)).map(tellMove))
     warnings.push(...meant.filter((x) => !moved.some((m) => said(m) === x)).map((x) => `${x.key} did not change its decision since ${base.slice(0, 9)}: delete its line of MEANT in lib/places.ts`))
     warnings.push(...unsure.map((u) => `${u.text}: the rows of this text changed and not every one could be told apart from ${base.slice(0, 9)}; check their decisions: ${u.rows.map((r) => `line ${r.line} ${r.id}`).join(', ')}`))
@@ -45,7 +46,7 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
   if (all) {
     const walk = await reconcile(tree, now.rows)
     errors.push(...outOfDate(tree, now.outputs, 'extract.ts'), ...outOfDate(tree, walk.outputs, 'reconcile.ts'))
-    warnings.push(...openPoints(walk), ...others())
+    warnings.push(...openPoints(walk), ...others(tree.root))
   }
 
   const tell = (title: string, list: string[]) => list.length && console.error(`\n${title} (${list.length})\n${list.slice(0, 60).map((p) => `  ${p.replaceAll('\n', '\n  ')}`).join('\n')}${list.length > 60 ? `\n  … and ${list.length - 60} more` : ''}`)

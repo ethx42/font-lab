@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, copyFileSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+// the lab that runs is the one beside this file, not that of the folder a command was started in
 const REPO = join(import.meta.dir, '../../..')
 const WEB = join(REPO, 'apps/web')
 
