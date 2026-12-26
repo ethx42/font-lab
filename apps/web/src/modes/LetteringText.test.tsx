@@ -4,7 +4,7 @@ import { newProject } from '@lab/engine'
 import { newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { LetteringInspector } from '../components/LetteringInspector'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { onLetteringEvent, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
@@ -446,3 +446,27 @@ test('what an agent saves while the field is empty waits, and arrives when it is
     await act(async () => { for (const end = Date.now() + 5000; L().comp!.text !== 'agente' && Date.now() < end; ) await sleep(5) })
     expect([L().comp!.text, L().serverRev]).toEqual(['agente', 4])
   }))
+
+test('a new piece whose name is taken while its field is empty is renamed as one piece: no step, nothing left to save', () => {
+  const sent: string[] = [], answered = Promise.withResolvers<void>()
+  Object.assign(api.lettering, {
+    put: async (_: string, c: Composition) => {
+      sent.push(`${c.name}: ${c.text}`)
+      if (sent.length > 1) return { ...c, rev: 1 }
+      await answered.promise
+      throw new ApiError(409, { error: 'revision conflict' }, 'revision conflict')
+    },
+    get: async () => ({ ...piece, text: 'ajena', rev: 2 }),
+    list: async () => [{ name: 'rotulo', text: 'ajena', source: piece.source, finish: 'mono', rev: 2 }],
+  })
+  useLettering.setState({ comp: { ...piece, rev: 0 }, serverRev: 0, saved: null, dirty: true })
+  return typing(async (field) => {
+    let saving!: Promise<void>
+    await act(async () => void (saving = saveLettering()))
+    await field.backspace(5)
+    await act(async () => (answered.resolve(), await saving))
+    expect([L().comp!.name, field.shown, sent]).toEqual(['rotulo-2', '', ['rotulo: nasqa', 'rotulo-2: nasqa']])
+    await field.blur()
+    expect([field.shown, ...state(), L().dirty]).toEqual(['nasqa', 'nasqa', [], true, false])
+  })
+})
