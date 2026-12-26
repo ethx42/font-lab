@@ -160,3 +160,20 @@ test('a decision that is still on one of as many equal lines as before is not to
   // one of them changed places and the other has a decision written again: neither is another row's
   expect(await judged(before, lines(body, 'QN'))).toEqual([0, 1])
 })
+
+test('a row held back for equal lines of another function still asks for a look', async () => {
+  const fn = (name: string, ...body: string[]) => `export const ${name} = (a: boolean) => {\n${body.join('')}}\n`
+  const at = async (code: string, decisions: string) => {
+    const keys = (await extracted(code, {})).rows.map((r) => r.key)
+    return extracted(code, Object.fromEntries(keys.map((k, i) => [k, decided(`id.${decisions[i]}`, `en ${decisions[i]}`)])))
+  }
+  const save = 'const save = (text: string) => { throw new Error(text) }\n'
+  expect(await judged(at(save + fn('B', said(SAID)) + fn('A', said(SAID, 'a')), 'RQ'), at(save + fn('B', said(SAID), said(SAID)), 'QQ'))).toEqual([0, 1])
+})
+
+test('a file renamed is a change of the rows: equal lines decided differently ask for a look', async () => {
+  const code = `const save = (text: string) => { throw new Error(text) }\nexport const all = () => {\n${said(SAID)}${said(SAID)}}\n`
+  const FAR = 'apps/web/src/lib/far.ts', far = first.replace('lib/sample.ts', 'lib/far.ts')
+  const renamed = extractAll(sample('', { [far]: propose, [`${far}~1`]: apply }, { [FAR]: code }))
+  expect(await judged(extracted(code, { [first]: propose, [second]: apply }), renamed)).toEqual([0, 1])
+})
