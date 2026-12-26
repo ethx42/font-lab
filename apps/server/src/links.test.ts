@@ -93,6 +93,12 @@ all('a typeface that went to the trash and came back, or that another program ma
   expect(await save()).toEqual([])
   await lab.store.recover((await lab.store.remove('a')).entry)
   expect([(await save()).includes('.'), await save()]).toEqual([true, []])
+  // and what is inside is asked again: where the disk gives no birth time, a typeface erased and made again may have folders with the same numbers
+  expect(await put('a', 'uno')).toBe(200)
+  await lab.store.recover((await lab.store.remove('a')).entry)
+  const seen = listen()
+  expect([await put('a', 'dos'), before(seen, 'a/lettering/history/dos/1.json').includes('a')]).toEqual([200, true])
+  Object.assign(disk, real)
   await cp(join(root, 'a'), join(root, 'copy'), { recursive: true })
   await rm(join(root, 'a'), { recursive: true })
   await rename(join(root, 'copy'), join(root, 'a'))
