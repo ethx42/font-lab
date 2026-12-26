@@ -3449,8 +3449,8 @@
   "server:trash.ts:a43861f9": {
     "id": "server.error.trash.unreadable",
     "decision": "change",
-    "en": "The Trash can’t be read, so no typeface can be created or restored without risking one that is in it. Check that the server may read the _papelera folder in the projects folder, then try again.",
-    "es": "No se puede leer la papelera, así que no se puede crear ni restaurar ninguna tipografía sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer la carpeta _papelera, dentro de la carpeta de proyectos, y vuelve a intentarlo.",
+    "en": "The Trash can’t be read, so this typeface can’t be created or restored without risking one that is in it. Check that the server may read the _papelera folder in the projects folder, then try again.",
+    "es": "No se puede leer la papelera, así que esta tipografía no se puede crear ni restaurar sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer la carpeta _papelera, dentro de la carpeta de proyectos, y vuelve a intentarlo.",
     "note": "given by creating a typeface, an italic or one from a piece, and by restoring one; the server also writes it at start when it cannot make the first typeface"
   },
   "server:trash.ts:fa98c1fc": {
