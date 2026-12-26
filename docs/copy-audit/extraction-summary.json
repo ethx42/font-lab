@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 31887,
+    "literals": 32067,
     "text": 3637,
     "rows": 3594,
     "skipped": {
@@ -29,13 +29,13 @@
       "pdf-syntax": 40,
       "process-argument": 11,
       "protocol-field": 32,
-      "python-data": 465,
-      "python-docstring": 19,
+      "python-data": 477,
+      "python-docstring": 23,
       "seed-name": 46,
       "storage-key": 52,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 11352,
+      "test-file": 11516,
       "type-position": 982,
       "url/path": 178
     }
@@ -1517,7 +1517,7 @@
       }
     },
     "server": {
-      "literals": 6232,
+      "literals": 6396,
       "text": 496,
       "rows": 503,
       "skipped": {
@@ -1541,7 +1541,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 4457,
+        "test-file": 4621,
         "type-position": 73,
         "url/path": 122
       },
@@ -2164,6 +2164,14 @@
           "rows": 0,
           "skipped": {
             "test-file": 27
+          }
+        },
+        "apps/server/src/worker-ends.test.ts": {
+          "literals": 164,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 164
           }
         },
         "apps/server/src/worker.ts": {
@@ -4398,12 +4406,12 @@
       }
     },
     "pipeline": {
-      "literals": 510,
+      "literals": 526,
       "text": 26,
       "rows": 26,
       "skipped": {
-        "python-data": 465,
-        "python-docstring": 19
+        "python-data": 477,
+        "python-docstring": 23
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -4431,21 +4439,21 @@
           }
         },
         "pipeline/fontlab/qa.py": {
-          "literals": 70,
+          "literals": 82,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "python-data": 68,
-            "python-docstring": 2
+            "python-data": 77,
+            "python-docstring": 5
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 110,
+          "literals": 114,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 106,
-            "python-docstring": 2
+            "python-data": 109,
+            "python-docstring": 3
           }
         }
       }
@@ -4765,7 +4773,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 465,
+      "count": 477,
       "samples": [
         "Regular",
         "Italic",
@@ -4775,7 +4783,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 19,
+      "count": 23,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "Build one TT glyph per master with jointly converted quadratic curves.",
@@ -4785,7 +4793,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 11352,
+      "count": 11516,
       "samples": [
         "bun:test",
         "node:fs",
