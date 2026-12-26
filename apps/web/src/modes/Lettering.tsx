@@ -433,10 +433,11 @@ const LetteringView = ({ comp }: { comp: Composition }) => {
   const missing = stage ? missingChars(stage) : []
   return (
     <>
-      <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
+      {/* with the other strips, above the bar: right below it the note of its field shows */}
       {missing.length > 0 && (
         <div className="lt-missing" role="status">Sin dibujo todavía: <b>{missing.join(' ')}</b> · No aparecen en la pieza ni al exportarla.</div>
       )}
+      <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
       <Stage comp={comp} onStats={setStats} />
     </>
   )

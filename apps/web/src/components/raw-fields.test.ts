@@ -44,11 +44,13 @@ const STORES = ['setTester']
 /** What a file keeps as it is typed: only its own state. A function from another file, or a hook's, may have a rule. */
 const kept = (code: string) => {
   const own = [...code.matchAll(/\[\s*\w+\s*,\s*(\w+)\s*\]\s*=\s*useState\b/g)].map((m) => m[1]!)
-  return (name: string) => own.includes(name) || STORES.includes(name)
+  // the same name given to something else further on: which of the two the field calls cannot be read here
+  return (name: string) => (own.includes(name) && !new RegExp(`\\b(?:const|let|var|function)\\s+${name}\\b`).test(code)) || STORES.includes(name)
 }
 /** What is wrong with a field written by hand; null when it only keeps what is typed, as it is. */
 const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = () => true) => {
   if (['range', 'checkbox', 'radio', 'color', 'file'].includes(at.type ?? '')) return null
+  if (at.type === 'number') return 'the browser hides what it cannot read as a number'
   if ('...' in at) return 'its handlers are out of sight'
   if ('onBeforeInput' in at) return 'it refuses keys'
   if ('onBlur' in at) return 'it settles on leaving'
@@ -83,7 +85,9 @@ test('a field with a rule is a DraftField', async () => {
 
 /* What this cannot see: a rule inside a setter of a store, a field made with `createElement` or by a component of a library, a component of this project whose rule is given where it is used,
  * a `<select>` (it only gives values that are valid), an `onKeyDown` that refuses keys (those here move through a list or keep a form from being sent), what is listened to through a `ref`,
- * an element with `contentEditable`, a `maxLength` that counts otherwise than the document, and a `read` that says less than the schema. */
+ * an element with `contentEditable`, a `maxLength` that counts otherwise than the document, a `read` that says less than the schema, and a prop called like a setter of the same file
+ * (`Variations.tsx` hands one down with its own name).
+ * It also refuses three shapes that keep what is typed: `e.currentTarget.value`, a handler with a block for a body, and a list of calls with a last comma. Write them the short way. */
 test('what the check takes for a rule', () => {
   const one = (code: string) => wrong(tags(code)[0]!)
   for (const code of [
