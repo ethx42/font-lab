@@ -1,7 +1,7 @@
 # Copy audit of Font Lab
 
 - **Question** (issue #34): what does every text, name and control of Font Lab say, is it the right name in the right place, and how should the lab ship in English and Spanish?
-- **Answer:** 3,523 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
+- **Answer:** 3,556 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
 - **Plan:** [plan.md](plan.md). The part above its `CUT HERE` marker is written to replace the "Action plan" section of issue #35; the rest stays here.
 - **Product code:** none changed.
 - **Read with care:** the reviewers and the findability readers are models, not people. They are a stress test, not user research.
@@ -59,7 +59,7 @@ bun scripts/copy-audit/findability.ts --check # tasks against trees
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: 3523, rows without one: 0, orphans: 0` |
+| `extract.ts`, `--check`, `--strict` | Last line: `decisions: 3556, rows without one: 0, orphans: 0` |
 | `spanish.ts --check` | A last line of JSON totals |
 | `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
@@ -79,19 +79,19 @@ The next commands write files or start a lab. They were not run while writing th
 
 ### Inventory and decisions
 
-27,124 literals in 347 files; 3,564 are text and make 3,523 rows. 1,953 rows are read by a person, 1,272 by a person and an agent, 298 only by an agent. 521 are saved in data, 236 are read by code, 91 are plurals and 952 carry variables.
+28,277 literals in 348 files; 3,599 are text and make 3,556 rows. 1,977 rows are read by a person, 1,276 by a person and an agent, 303 only by an agent. 524 are saved in data, 236 are read by code, 91 are plurals and 966 carry variables.
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
-| web | 496 | 1,162 | 99 | 121 | 1,878 |
+| web | 504 | 1,177 | 99 | 126 | 1,906 |
 | engine | 127 | 513 | 4 | 55 | 699 |
-| server | 43 | 430 | 0 | 21 | 494 |
-| lettering | 106 | 272 | 0 | 5 | 383 |
+| server | 47 | 430 | 0 | 21 | 498 |
+| lettering | 107 | 272 | 0 | 5 | 384 |
 | mcp | 1 | 38 | 0 | 4 | 43 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | **793** | **2,418** | **103** | **209** | **3,523** |
+| **All** | **806** | **2,433** | **103** | **214** | **3,556** |
 
-The rows share 2,479 distinct ids; 2,390 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
+The rows share 2,494 distinct ids; 2,405 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
 
 ### Walk against inventory
 
@@ -100,9 +100,9 @@ The rows share 2,479 distinct ids; 2,390 of them belong to rows that are not rem
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
 | Distinct rendered texts | 18,256 | all, 700 of them only as `fragments` | 0 unexplained |
-| Inventory rows a person can meet | 3,214 | 2,753 seen | 461 not seen, 0 without a reason |
+| Inventory rows a person can meet | 3,253 | 2,764 seen | 489 not seen, 0 without a reason |
 
-The reasons for the 461: agent-only path 151, needs data 95, not reached 64, log only 62, needs an external failure 36, needs a provider key 25, export only 21, unreachable 6, shown inside another 1.
+The reasons for the 489: agent-only path 152, needs data 107, not reached 64, log only 68, needs an external failure 44, needs a provider key 25, export only 21, unreachable 7, shown inside another 1.
 
 ### Interface map, names, glossary, proposals
 
@@ -189,7 +189,7 @@ Outside that list, two other deliverables of the issue also come after this page
 
 No two documents are known to disagree on a current number. Two older counts look different and are dated:
 
-- The copy pass read 3,476 entries, not 3,523: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
+- The copy pass read 3,476 entries, not 3,556: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
 - `i18n/review.md` counts the 1,853 dashboard texts the inventory had before those templates; `i18n-decision.md` says so.
 
 ## What changed outside this folder

@@ -621,7 +621,7 @@ Counts are rows of `docs/copy-audit/inventory.json`, by its field `file`. Paths 
 
 | PR | Goal: what can now be said in any language | Files | Rows |
 | --- | --- | --- | --- |
-| **PR 13** | The window: bars, glyph list, toasts, modes | `apps/web/index.html`, `styles.css`, `App.tsx`, `components/TopBar.tsx`, `components/Chrome.tsx`, `components/GlyphRail.tsx`, `lib/store.ts`, `lib/hooks.ts`, `lib/warm.ts`, `lib/engine.ts`, `lib/preview.ts` | 232 |
+| **PR 13** | The window: bars, glyph list, toasts, modes | `apps/web/index.html`, `styles.css`, `App.tsx`, `components/TopBar.tsx`, `components/Chrome.tsx`, `components/GlyphRail.tsx`, `lib/store.ts`, `lib/hooks.ts`, `lib/warm.ts`, `lib/engine.ts`, `lib/preview.ts` | 236 |
 | **PR 14** | Command palette, new typeface, italic, saving and connection | `components/CommandPalette.tsx`, `lib/actions.ts`, `components/Starts.tsx`, `components/Italic.tsx`, `lib/pair.ts`, `lib/copies.ts`, `lib/persistence.ts`, `lib/api.ts` | 221 |
 | **PR 15** | Parameters, skin, the selected glyph | `components/Inspector.tsx`, `components/ParamRow.tsx`, `components/SkinSection.tsx`, `components/DrawnLetters.tsx`, `lib/skin.ts`, `lib/limits.ts` | 169 |
 | **PR 16** | The glyph editor | `modes/glyph/`, `lib/drawing.ts`, `lib/sketch.ts`, `components/DrawingNotes.tsx` | 216 |
@@ -630,20 +630,20 @@ Counts are rows of `docs/copy-audit/inventory.json`, by its field `file`. Paths 
 | **PR 19** | The Tester | `modes/Tester.tsx`, `lib/texts.ts` | 137 |
 | **PR 20** | Review, judgement and release | `components/Review.tsx`, `components/Judge.tsx`, `lib/judge.ts`, `modes/Release.tsx` | 182 |
 | **PR 21** | Agents and proposals, with a label for every key of a proposal (B047) | `components/AgentPanel.tsx`, `lib/proposals.ts` | 131 |
-| **PR 22** | Lettering pieces | `modes/Lettering.tsx`, `components/LetteringInspector.tsx`, `components/LetterFields.tsx`, `components/LetterRail.tsx`, `components/FormStrip.tsx`, `components/FitnessPanel.tsx`, `components/Encargos.tsx`, `lib/lettering.ts`, `lib/lettering.worker.ts` | 261 |
+| **PR 22** | Lettering pieces | `modes/Lettering.tsx`, `components/LetteringInspector.tsx`, `components/LetterFields.tsx`, `components/LetterRail.tsx`, `components/FormStrip.tsx`, `components/FitnessPanel.tsx`, `components/Encargos.tsx`, `lib/lettering.ts`, `lib/lettering.worker.ts` | 285 |
 | (PR 10) | The trash | `components/Trash.tsx` | 55 |
-| | **Dashboard** | | **1,878** |
+| | **Dashboard** | | **1,906** |
 | **PR 23** | The engine's judge, checks, remarks and problems, as notes | `packages/engine/src/`: `judge.ts`, `accepted.ts` (78 rows, in `words.ts` since PR 7), `checks.ts`, `drawing.ts`, `drawing-lint.ts`, `problems.ts`, `supports.ts`, `perception/` | 289 |
 | **PR 24** | The engine's parameters, spacing, completion and breeding | the rest of `packages/engine/src/`, except `styles/`, `project.ts`, `italic.ts` | 261 |
-| **PR 25** | The lettering package | `packages/lettering/src/`, except `starts.ts` | 312 |
-| **PR 26** | What the server and the pipeline say to people | `apps/server/src/` where `audience` is `person` or `both` (237), `pipeline/fontlab/` (26), `apps/mcp/src/index.ts` where it is `person` (3) | 266 |
+| **PR 25** | The lettering package | `packages/lettering/src/`, except `starts.ts` | 313 |
+| **PR 26** | What the server and the pipeline say to people | `apps/server/src/` where `audience` is `person` or `both` (236), `pipeline/fontlab/` (26), `apps/mcp/src/index.ts` where it is `person` (3) | 265 |
 | **PR 27** | Starting points and presets | `packages/lettering/src/starts.ts` (71), `packages/engine/src/styles/`, `packages/engine/src/project.ts`, `packages/engine/src/italic.ts` (149) | 220 |
-| (PR 40, PR 41) | Texts only agents read: they do not enter the catalog | `apps/server/src/` (257), `apps/mcp/src/index.ts` (40) | 297 |
-| | **All** | | **3,523** |
+| (PR 40, PR 41) | Texts only agents read: they do not enter the catalog | `apps/server/src/` (262), `apps/mcp/src/index.ts` (40) | 302 |
+| | **All** | | **3,556** |
 
 **Rows with no letters.** 31 of these rows are templates made only of values and punctuation, such as `{label}: {value}`. `docs/copy-audit/extraction.md`, “Templates with no letters”, lists them. Eleven are only glue and go away when their messages are whole; the others keep a message, because a language may need another order.
 
-**How the split is proved complete.** Every row belongs to one line of the table: 1,878 + 289 + 261 + 312 + 266 + 220 + 297 = 3,523, the total of `docs/copy-audit/extraction.md`. From PR 11 the gate proves it by itself: at the end of PR 27 its count is zero outside the allowlist. If the code changed since the audit, the gate decides and not this table.
+**How the split is proved complete.** Every row belongs to one line of the table: 1,906 + 289 + 261 + 313 + 265 + 220 + 302 = 3,556, the total of `docs/copy-audit/extraction.md`. From PR 11 the gate proves it by itself: at the end of PR 27 its count is zero outside the allowlist. If the code changed since the audit, the gate decides and not this table.
 
 **What is particular to some.**
 
