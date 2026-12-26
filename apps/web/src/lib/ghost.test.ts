@@ -5,7 +5,7 @@ import { newComposition, type Composition } from '@lab/lettering'
 import { acceptProposal } from './actions'
 import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
-import { ACCEPT_HOLD, acceptLetteringProposal, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
+import { ACCEPT_HOLD, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
 import { backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
@@ -326,6 +326,52 @@ test('a lab that sends no marks goes by the number, and by the work', async () =
   expect([there.meta.family, st().conflict?.remote.meta.family]).toEqual(['Otra', 'Otra'])
 })
 
+test('«Usar la del servidor»: what comes after is made on that one, and says so', async () => {
+  edit(33)
+  swap(other(5))
+  await saveNow()
+  await resolveConflict('theirs')
+  const mark = markOf(there)
+  edit(44)
+  await saveNow()
+  expect([saves().at(-1)!.body.basedOn, there.meta.family, lsb(there)]).toEqual([mark, 'Otra', 44])
+})
+
+test('a lab whose document is written again before every save is asked about, and not sent for ever', async () => {
+  edit(33)
+  let n = 0
+  before = (path, method) => { if (method === 'PUT' && path === '/api/projects/a' && ++n < 6) there = { ...there, updatedAt: `otra fecha ${n}` } }
+  await saveNow()
+  await settled()
+  expect([saves().length, !!st().conflict, st().dirty, lsb(st().project)]).toEqual([2, true, true, 33])
+})
+
+test('a document read before our own save was answered says nothing after it', async () => {
+  let release!: () => void, reads = 0
+  before = async (path, method) => {
+    if (method !== 'GET' || path !== '/api/projects/a' || reads++) return
+    const old = answer(there, there)
+    await new Promise<void>((done) => { release = done })
+    return old
+  }
+  const back = catchUp()
+  await settled()
+  edit(44)
+  await saveNow()
+  release()
+  await back
+  expect([lsb(st().project), st().serverRev, kept().length, st().conflict, said().includes('otra versión')]).toEqual([44, 6, 0, null, false])
+})
+
+test('a save missing from the history does not end the search: what was here is in the next one', async () => {
+  const mine = there
+  store({ ...mine, rev: 6, updatedAt: 'otra' })
+  agent('uno')
+  past.delete(5)
+  await catchUp()
+  expect([st().project.meta.designer, kept().length]).toEqual(['uno', 0])
+})
+
 // ---- pieces ----
 const text = (value: string) => lt().edit('Texto', (c) => ({ ...c, text: value }))
 const openPiece = async (rev = 5) => {
@@ -375,4 +421,14 @@ test('a proposal for a piece is not accepted over another with the number in vie
   ACCEPT_HOLD.at = 0
   await acceptLetteringProposal('a~L')
   expect([piece.text, lt().comp?.text]).toEqual(['propuesta', 'propuesta'])
+})
+test('unsaved work of a piece, put back after another took its place with its number, still says what it was made on', async () => {
+  await openPiece()
+  text('mía')
+  await backUpPiece()
+  piece = { ...piece!, text: 'otra' }
+  await openComposition('rotulo')
+  await saveLettering()
+  await settled()
+  expect([piece.text, lt().comp?.text, lt().conflict?.text]).toEqual(['otra', 'mía', 'otra'])
 })

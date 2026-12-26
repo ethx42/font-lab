@@ -181,6 +181,28 @@ test('a typeface back from the trash under another id is still told from another
   expect((await accept({})).status).toBe(200)
 })
 
+test('whoever changes the document as it is by then waits for the ones before: none is written over', async () => {
+  const p = await lab.store.create('Turno', 'turno'), who = { author: 'agent', message: 'x' }
+  await Promise.all(Array.from({ length: 12 }, () => lab.store.update('turno', async (q) => { await Bun.sleep(1); return { ...q, meta: { ...q.meta, description: `${q.meta.description ?? ''}.` } } }, who)))
+  const now = await lab.store.get('turno')
+  expect([now.rev, now.meta.description]).toEqual([p.rev + 12, `${p.meta.description ?? ''}${'.'.repeat(12)}`])
+})
+
+test('a save and an accept on the same document, at once: one goes, the other is refused, and nothing of the first is lost', async () => {
+  const k = await kinds.typeface('juntos'), mine = await k.get()
+  const [saved, accepted] = await Promise.all([k.put(mine.body, { basedOn: mine.mark }), k.accept({ basedOn: mine.mark })]), now = (await k.get()).body
+  expect([saved.status, accepted.status].sort()).toEqual([200, 409])
+  expect([now.rev, now.meta.description === 'editada', now.meta.designer === 'agent']).toEqual([3, saved.status === 200, accepted.status === 200])
+})
+
+test('the same work saved here under another date is not another document for whoever says nothing', async () => {
+  for (const [kind, make] of Object.entries(kinds)) {
+    const k = await make(`fecha-${kind}`), { body } = await k.get()
+    await Bun.write(k.file, JSON.stringify({ ...body, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    expect([kind, (await k.accept()).status]).toEqual([kind, 200])
+  }
+})
+
 test('the dashboard may read the mark from another origin', async () => {
   const r = await app.request('/api/health', { headers: { origin: 'http://localhost:5317' } })
   expect(r.headers.get('access-control-expose-headers')).toContain(MARK)
