@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Composition } from '@lab/lettering'
 import { HttpError, badRequest } from '../errors'
 import type { Lab } from '../lab'
+import { Mark, withBasis, withMark } from '../mark'
 import { renderComposition } from './render'
 import { checkComposition, letteringOf } from './store'
 import { runLetteringTool } from './tools'
@@ -17,9 +18,9 @@ const RenderBody = z.object({
   fast: z.boolean().default(false),
 })
 const MarkBody = z.object({ char: z.string().min(1).max(8), status: z.enum(['pedido', 'descartado']) })
-const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit') })
-/** `rev`: the piece as the designer has it in view. */
-const AcceptBody = z.object({ rev: z.int().min(0).optional() })
+const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit'), basedOn: Mark.nullable().optional() })
+/** `rev`: the piece as the designer has it in view, and `basedOn` its mark (null: there is none). */
+const AcceptBody = z.object({ rev: z.int().min(0).optional(), basedOn: Mark.nullable().optional() })
 const ExportBody = z.object({ formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png', 'pdf']), width: z.int().min(16).max(4000).optional() })
 
 const parse = async <S extends z.ZodType>(c: Context, schema: S): Promise<z.output<S>> => {
@@ -75,13 +76,14 @@ export const mountLettering = (app: Hono, lab: Lab) => {
     return c.json((await L.proposals(c.req.param('id')!)).filter((x) => !status || x.status === status).reverse())
   })
 
-  app.get(`${base}/:name`, async (c) => c.json(await L.get(c.req.param('id')!, c.req.param('name')!)))
+  app.get(`${base}/:name`, async (c) => { const piece = await L.get(c.req.param('id')!, c.req.param('name')!); return withMark(c, piece, piece) })
 
   app.put(`${base}/:name`, async (c) => {
     const b = await parse(c, SaveBody)
     const name = c.req.param('name')!
     if ((b.composition as { name?: unknown } | null)?.name !== name) throw badRequest('composition.name does not match the URL')
-    return c.json(await L.save(c.req.param('id')!, b.composition, { author: b.author, message: b.message }))
+    const saved = await withBasis(b.basedOn, (mark) => L.save(c.req.param('id')!, b.composition, { author: b.author, message: b.message }, mark))
+    return withMark(c, saved, saved)
   })
 
   app.get(`${base}/:name/history`, async (c) => c.json(await L.history(c.req.param('id')!, c.req.param('name')!)))
@@ -96,6 +98,9 @@ export const mountLettering = (app: Hono, lab: Lab) => {
     return c.json(r.data)
   })
 
-  app.post('/api/lettering-proposals/:pid/accept', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'accepted', (await parse(c, AcceptBody)).rev)))
+  app.post('/api/lettering-proposals/:pid/accept', async (c) => {
+    const { rev, basedOn } = await parse(c, AcceptBody), done = await withBasis(basedOn, (mark) => L.resolve(c.req.param('pid')!, 'accepted', rev, mark))
+    return withMark(c, done, done.composition)
+  })
   app.post('/api/lettering-proposals/:pid/reject', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'rejected')))
 }

@@ -3,6 +3,7 @@ import { newProject, defaultMaster, masterParams, PARAM_LIMITS, PARAM_SPECS, typ
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
+import { type Basis, markOf } from './mark'
 import type { Proposal } from './proposals'
 import type { ProjectSummary } from './api'
 
@@ -31,10 +32,30 @@ export type TesterState = {
   compare: string | null
 }
 
-export type Snapshot = { id: string; label: string; project: Project; at: number }
+/** What a snapshot with a time in its name is: the lab replaced what was here, the work was never saved, or the designer took it. */
+export type SnapshotKind = 'was' | 'unsaved' | 'taken'
+/** `label`: the name as it was when it was made. It is what shows for one without a kind, those kept before there were kinds among them. */
+export type Snapshot = { id: string; label: string; project: Project; at: number; kind?: SnapshotKind }
+/** The time alone while recent, the date too after. */
+export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
+/** The name of a snapshot, as of now. */
+export const snapshotName = ({ kind, at, label }: Pick<Snapshot, 'kind' | 'at' | 'label'>) =>
+  kind === 'was' ? `Lo que tenías aquí, ${hour(at)}` : kind === 'unsaved' ? `Sin guardar, ${hour(at)}` : kind === 'taken' ? `Instantánea ${hour(at)}` : label
+export const newSnapshot = (project: Project, what: { kind: SnapshotKind } | { label: string }, at = Date.now()): Snapshot => ({
+  id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, project, at,
+  ...('kind' in what ? { kind: what.kind, label: snapshotName({ kind: what.kind, at, label: '' }) } : what),
+})
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
 export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
 type Entry = { project: Project; label: string }
+
+/** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */
+const KINDS = { typeface: 'esta tipografía', piece: 'esta pieza' }
+/** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one did not get here, and nothing is claimed of the screen. `changed`: it is on screen. Neither says when the other one got there, nor that it differs. */
+export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed') => {
+  const of = KINDS[kind]
+  useStore.getState().toast({ text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
+}
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
 
@@ -106,6 +127,8 @@ export type State = {
   project: Project
   baseline: Project
   serverRev: number
+  /** Which document of the lab this work is made on: the number alone is not enough, since another folder counts its own. Null: the lab did not say. Undefined: this came from a copy that does not say either. */
+  serverMark: Basis
   past: Entry[]
   future: Entry[]
   gestureStart: Project | null
@@ -174,6 +197,7 @@ export const useStore = create<State>()((set, get) => ({
   project: initial,
   baseline: initial,
   serverRev: 0,
+  serverMark: null,
   past: [],
   future: [],
   gestureStart: null,
@@ -288,7 +312,7 @@ export const useStore = create<State>()((set, get) => ({
       project: p,
       ...(opts.history === false ? { past: [], future: [] } : { past: [...s.past, { project: s.project, label }].slice(-300), future: [] }),
       ...(opts.asBaseline ? { baseline: p } : {}),
-      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev, saved: p, unsaved: null, saveError: null } : {}),
+      ...(opts.serverRev !== undefined ? { serverRev: opts.serverRev, serverMark: markOf(p), saved: p, unsaved: null, saveError: null } : {}),
       dirty: false,
       gestureStart: null,
     })
@@ -309,7 +333,7 @@ export const useStore = create<State>()((set, get) => ({
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
   takeSnapshot: (label) => {
     const s = get()
-    const snap: Snapshot = { id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
+    const snap = newSnapshot(s.project, label === undefined ? { kind: 'taken' } : { label })
     const snapshots = [snap, ...s.snapshots].slice(0, 20)
     set({ snapshots })
     void keepSnapshot(s.project.id, snap).then((ok) => ok || get().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } }))

@@ -1,6 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { disk, flush, readJson, readText, writeJson, writeWhole } from './disk'
+import { HttpError } from './errors'
 
 export type HistoryEntry = {
   rev: number
@@ -40,6 +41,59 @@ export const saveWithHistory = async (folder: string, entry: HistoryEntry, body:
   await flush(folder)
   await writeJson(document.path, document.data)
   await disk.append(indexOf(folder), JSON.stringify(entry) + '\n').catch(unlisted)
+}
+
+/** Which document this is: two with the same mark are the same, number and date included. Worked out from what was read, and stored nowhere. */
+export const markOf = (document: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(document)).digest('hex').slice(0, 32)
+
+/**
+ * The document that a change was made on, as whoever asks for it knows it. A revision number is not enough: two folders, two branches or two labs count from 1 each.
+ *   - `mark`: of the document they had; null when they had none.
+ *   - `number`: its revision, compared too when it is given, and refused with `outdated` when that says it better.
+ *   - `unsaid`: they cannot tell. It goes on whatever is there, unless its own history says that something else was saved under that number.
+ * One of `mark` and `unsaid` is always there: a number by itself is not a basis.
+ */
+export type Basis = { outdated?: string } & (
+  | { mark: string | null; number?: number; unsaid?: undefined }
+  | { unsaid: true; number?: number; mark?: undefined }
+)
+
+/** Another document took the place of the one a change was made on, and nothing was written. */
+export class Replaced extends HttpError {}
+
+type Versioned = { rev?: number; updatedAt?: string }
+const work = ({ rev: _, updatedAt: __, ...rest }: Versioned) => rest
+
+/**
+ * The only way to put a document in the place of another, and of putting the first one there: whoever calls it says what the change was made on.
+ * Inside the turn of whoever saves here, so nothing comes between the comparison and the save. `emit` is told the marks of both.
+ */
+export const replace = async <T extends Versioned>({ folder, path, basedOn, read, kept, next, entry, emit }: {
+  folder: string
+  path: string
+  basedOn: Basis
+  /** The document there now, or null. */
+  read: () => Promise<T | null>
+  /** The document inside a save of the history, and the other way round. */
+  kept: { of: (save: any) => T | undefined; as: (document: T) => object }
+  next: (cur: T | null) => T | Promise<T>
+  entry: (document: T) => HistoryEntry
+  emit?: (document: T, marks: { mark: string; from: string | null }) => void
+}): Promise<T> => {
+  const cur = await read(), rev = cur?.rev ?? 0, from = cur && markOf(cur)
+  if (basedOn.number !== undefined && basedOn.number !== rev) throw new HttpError(409, basedOn.outdated ?? `rev conflict: you sent rev ${basedOn.number}, current is ${rev}`, { rev })
+  if (basedOn.mark !== undefined ? basedOn.mark !== from : basedOn.unsaid && cur && (await denied(folder, cur, kept.of)))
+    throw new Replaced(409, 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.', { rev, mark: from })
+  const document = await next(cur)
+  await saveWithHistory(folder, entry(document), kept.as(document), { path, data: document })
+  emit?.(document, { mark: markOf(document), from })
+  return document
+}
+/** The history has another document under this one's number. A save that is not there, or is damaged, says nothing; one that cannot be read stops the change. */
+const denied = async <T extends Versioned>(folder: string, cur: T, of: (save: any) => T | undefined) => {
+  const save = await readSave(folder, cur.rev ?? 0).catch((e) => { if (!(e instanceof SyntaxError)) throw e })
+  const was = save && of(save)
+  return !!was && !Bun.deepEquals(work(was), work(cur))
 }
 
 const look = async (folder: string, upTo: number) => {

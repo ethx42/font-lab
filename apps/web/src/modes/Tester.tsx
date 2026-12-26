@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useDressed } from '../lib/dress'
 import { recoverSnapshot } from '../lib/persistence'
-import { useStore, type TesterSection, type Renderer } from '../lib/store'
+import { snapshotName, useStore, type TesterSection, type Renderer } from '../lib/store'
 import { useFont, useViewProject, useFontAt } from '../lib/hooks'
 import { fontAt, drawnChars, type FontView } from '../lib/engine'
 import { fontKey } from '../lib/preview'
@@ -270,10 +270,10 @@ export const Tester = () => {
         <div style={{ flex: 1 }} />
         <label className="ctl">
           A/B
-          <select className="field" style={{ width: 150 }} value={t.compare ?? ''} onChange={(e) => setTester({ compare: e.target.value || null })} aria-label="Comparar con instantánea">
+          <select className="field" style={{ minWidth: 150, maxWidth: 320 }} value={t.compare ?? ''} onChange={(e) => setTester({ compare: e.target.value || null })} aria-label="Comparar con instantánea">
             <option value="">Sin comparar</option>
             {snapshots.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
+              <option key={s.id} value={s.id}>{snapshotName(s)}</option>
             ))}
           </select>
         </label>
@@ -310,7 +310,7 @@ export const Tester = () => {
             {comparing && snapFont ? (
               <div className="ab">
                 <div>
-                  <div className="ab-label"><span className="dot dim" />A · {snap!.label}</div>
+                  <div className="ab-label"><span className="dot dim" />A · {snapshotName(snap!)}</div>
                   <Body font={snapFont} css={false} />
                 </div>
                 <div>

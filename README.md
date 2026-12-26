@@ -138,6 +138,8 @@ The worker (`python -m fontlab.worker`, JSON lines over stdin/stdout) compiles t
 
 `POST /api/projects {family}` creates a sans project. To switch library, `PUT /api/projects/:id` with the project and `library`.
 
+A script that saves over a typeface or a piece says which document it read: the answer that brought it has its mark in the `X-Document-Mark` header, and it goes back as `basedOn` in the body of the `PUT`, of an accept or of a `restore`. If another document is there by then, the answer is 409 and nothing changes: read it again. With no `basedOn`, the lab compares what is there with its own history, and refuses in the same way when they differ.
+
 ## Working with agents
 
 The roles are the stages of a type foundry. Each one reads the project and looks at renders before giving an opinion. In the in-app agent, each role only gets the tools of its stage. [`AGENTS.md`](AGENTS.md) has the full rules.

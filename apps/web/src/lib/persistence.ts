@@ -1,22 +1,23 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
-import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, signIn, snapshotsOf } from './copies'
+import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
+import { type Basis, asking, markOf, marked } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
-import { useStore, closeGesture, letGo, ls, type Snapshot, type TesterState, type Mode } from './store'
+import { useStore, closeGesture, letGo, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
 
 const isProject = (p: unknown): p is Project => !!p && typeof p === 'object' && Array.isArray((p as Project).masters)
 
-export const sanitize = (p: Project): Project => ({
+export const sanitize = (p: Project): Project => marked({
   ...newProject(p.id, p.meta?.family),
   ...p,
   glyphEdits: p.glyphEdits ?? {},
   kerning: { ...{ auto: true, strength: 1, manual: {} }, ...(p.kerning ?? {}) },
   features: p.features ?? { extra: '' },
-})
+}, markOf(p))
 
 const loadProposals = async (id: string) => {
   try {
@@ -61,14 +62,11 @@ const adopt = (p: Project) => {
 
 /** The work itself, without what every save changes. */
 const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
-export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
-const asSnapshot = (project: Project, label: string, at = Date.now()): Snapshot => ({ id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, label, project, at })
-
 /** Puts a kept copy back as one more edit: undoing it returns to what there was. */
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
-  const s = S.getState()
-  S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${snap.label}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${snap.label}»` })
+  const s = S.getState(), name = snapshotName(snap)
+  S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${name}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${name}»` })
 }
 
 const offered = new Set<string>()
@@ -80,7 +78,7 @@ export const recover = async (id: string) => {
     if (s.project.id !== id) return
     if (work(sanitize(project)) === work(s.saved)) { await dropPending(id, window); continue }
     // the same id whoever finds it: two windows, or this one twice
-    const snap = { ...asSnapshot(project, `Sin guardar, ${hour(at)}`, at), id: `s${at.toString(36)}${window}` }
+    const snap = { ...newSnapshot(project, { kind: 'unsaved' }, at), id: `s${at.toString(36)}${window}` }
     if (!(await keepSnapshot(id, snap))) continue
     await dropPending(id, window)
     if (S.getState().project.id !== id) return
@@ -108,18 +106,67 @@ const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
   }
 }
 
-export const openProject = async (id: string) => {
+// ---------- the lab has another document ----------
+
+/** How much of a history is looked through, and for how long, before what was here is taken for lost. */
+const PAST = { saves: 20, ms: 5000 }
+type Had = { project: Project; rev: number; mark: Basis }
+const same = (a: Project, b: Project) => work(sanitize(a)) === work(sanitize(b))
+/** Whether the lab went on from what was here: it is further on, and what was here is one of its saves. A lab that went back may still have the file of a later one, until it writes over it. */
+const wentOn = async (had: Had, now: Project) => {
+  const until = Date.now() + PAST.ms
+  // the copy in this browser may carry the number of before its last save
+  for (let rev = had.rev; rev < Math.min(now.rev, had.rev + PAST.saves); rev++) {
+    try {
+      const save = await api.revision(now.id, rev, Math.max(1, until - Date.now()))
+      if ((had.mark && markOf(save) === had.mark) || same(save, had.project)) return true
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 404)) return false
+    }
+    if (Date.now() >= until) return false
+  }
+  return false
+}
+const wasHere = (p: Project) => newSnapshot(p, { kind: 'was' })
+const sayReplaced = (was: Project) => S.getState().toast({ text: `El laboratorio tiene ahora otra versión de «${was.meta.family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.` })
+
+/** What this browser has of a typeface about to open, when the lab has something else and did not go on from it. Work not saved yet is not looked at: it has its own offer. */
+const leftBehind = async (id: string, now: Project): Promise<{ was: Project; shown: boolean } | null> => {
+  const { saved, serverRev, serverMark, dirty } = S.getState(), shown = saved.id === id
+  if (shown && dirty) return null
+  const copy = shown ? null : await localOf(id)
+  if (!shown && !isProject(copy)) return null
+  const had: Had = shown ? { project: saved, rev: serverRev, mark: serverMark } : { project: copy!, rev: copy!.rev ?? 0, mark: markOf(copy) }
+  // an older lab sends no marks: with it, as always
+  if (!markOf(now) || had.mark === markOf(now) || same(had.project, now)) return null
+  if (!shown && (await pendingOf(id)).some((p) => same(p, had.project))) return null
+  return (await wentOn(had, now)) ? null : { was: had.project, shown }
+}
+
+let opening = 0
+/** The last one asked for is the one that opens. False: another was, or what is here could not be left. */
+export const openProject = async (id: string): Promise<boolean> => {
+  const turn = ++opening, still = here()
   const p = await api.getProject(id)
+  const left = await leftBehind(id, p), snap = left && wasHere(left.was), kept = !snap || (await keepSnapshot(id, snap))
+  // what is on screen is nowhere else: it stays
+  if (!kept && left!.shown) return offerCopy(onlyHere(left!.was)), false
   // an edit made while it was loading
   if (S.getState().dirty && !isGone(S.getState().project.id) && (await settle()) === 'lost') return false
+  if (turn !== opening) return false
+  // the same one, saved or replaced while it was read
+  if (S.getState().project.id === id && !still()) return openProject(id)
   adopt(p)
+  if (snap && kept) sayReplaced(left!.was)
+  // the copy of before is about to be written over: this window has it, and offers it
+  else if (snap) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] })), S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } })
   void recover(id)
   await loadProposals(id)
   return true
 }
 
-/** Set while accepting a proposal: its project:updated echo is applied by the accept response instead. */
-export const expect = { accepting: false }
+/** `accepting`: set while a proposal's accept is out, its project:updated echo is applied by the accept response instead. `quiet`: a refused accept says what happened itself, so what it meets is not announced. */
+export const expect = { accepting: false, quiet: false }
 let healthTimer: ReturnType<typeof setInterval> | undefined
 let stopEvents: (() => void) | null = null
 
@@ -128,10 +175,11 @@ export const goOffline = async (reason?: string) => {
     // this tab's own project first: fontlab:lastProject is shared by every tab
     const lastId = readUrl().project ?? ls.get<string>('fontlab:lastProject', 'local')
     const [left] = await orphans(lastId), local = left?.project ?? (await localOf(lastId)) ?? (await localOf('local'))
-    adopt(isProject(local) ? local : newProject('local', 'Lab Sans'))
+    adopt(isProject(local) ? marked(local, left?.mark) : newProject('local', 'Lab Sans'))
+    if (!markOf(S.getState().saved)) S.setState({ serverMark: undefined })
     if (left) {
       S.setState({ dirty: true, lastLabel: 'Trabajo sin conexión' })
-      if (await keepPending(left.project)) await dropPending(lastId, left.window)
+      if (await keepPending(left.project, left.mark)) await dropPending(lastId, left.window)
     }
   }
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
@@ -172,7 +220,7 @@ export const reconnect = async () => {
   const { dirty, project: { id } } = S.getState()
   if (!dirty) return boot()
   if (id !== 'local') return resume(id)
-  if ((await stash('Trabajo sin conexión')) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
+  if ((await stash({ label: 'Trabajo sin conexión' })) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
   offerCopy('Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.')
   S.setState({ dirty: false })
   await boot()
@@ -181,11 +229,13 @@ export const reconnect = async () => {
 /** The server is back and the open project has work it never saw: that is saved, or compared if someone else saved first. */
 const resume = async (id: string) => {
   S.setState({ server: 'connecting' })
+  const still = here()
   try {
     let take!: ReturnType<typeof listTurn>
     const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
-    S.setState({ projects, server: 'online', readOnly, saveError: null, ...(remote && (remote.rev ?? 0) > mine.serverRev && ![mine.saved, mine.project].some((p) => work(p) === work(sanitize(remote))) ? { conflict: { remote: sanitize(remote), reason: '409' as const, author: undefined } } : remote ? { serverRev: remote.rev ?? mine.serverRev, saved: sanitize(remote) } : {}) })
+    S.setState({ projects, server: 'online', readOnly, saveError: null })
+    if (remote && (await meet(remote, still, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
     if (!readOnly) stopEvents ??= startEvents()
     await (remote ? saveNow() : syncProjects())
   } catch (err) {
@@ -225,34 +275,50 @@ export const boot = async (): Promise<void> => {
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let inflight: Promise<void> | null = null
 
-export const saveNow = async (): Promise<void> => {
+/** `again`: the lab had moved in a way that asks nothing of the designer, and it is sent once more. */
+export const saveNow = async (again = false): Promise<void> => {
   const s = S.getState()
   if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || s.project.id === 'local' || gone.has(s.project.id)) return
   if (inflight) return inflight
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
+  let resend = false
   inflight = (async () => {
     try {
-      const { rev } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador'))
+      const { rev, mark = null } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador', s.serverMark))
       const now = S.getState()
       const same = now.project === s.project
-      if (now.project.id === project.id) S.setState({ serverRev: rev, saved: s.project, unsaved: null, dirty: same ? false : now.dirty })
+      if (now.project.id === project.id) S.setState({ serverRev: rev, serverMark: mark, saved: s.project, unsaved: null, dirty: same ? false : now.dirty })
       S.setState({ saving: false })
-      if (same) await dropPending(project.id)
+      // the copy in this browser says which document it is now, and what is still pending which one it is made on
+      if (now.project.id === project.id) await backUp()
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         S.setState({ saving: false, readOnly: true })
         S.getState().toast({ text: 'Solo lectura — demo pública: tus cambios se quedan en este navegador.' })
       } else if (err instanceof ApiError && err.status === 409) {
         const body = err.body as { project?: Project } | Project
-        const remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
-        S.setState({ saving: false, conflict: remote ? { remote: sanitize(remote), reason: '409', author: undefined } : null, saveError: remote ? null : 'Conflicto de revisión' })
+        let still = here(), remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
+        S.setState({ saving: false, ...(!remote && { conflict: null }) })
+        let met = remote && (await meet(remote, still, { reason: '409', refused: true }))
+        // what is offered to choose is what the lab has now, not what was read for another place
+        for (let i = 0; again && met === 'stale' && i < 2 && S.getState().project.id === project.id; i++) {
+          still = here()
+          remote = await api.getProject(project.id).catch(() => null)
+          met = remote && (await meet(remote, still, { reason: '409', refused: true }))
+        }
+        if (S.getState().project.id === project.id) {
+          if (!again) resend = met === 'send' || met === 'stale'
+          else if (met === 'send') S.setState({ conflict: { remote: sanitize(remote!), reason: '409' } })
+          // it could not be read, or did not hold still: nothing to offer, and the work stays unsaved
+          if (!met || (again && met === 'stale')) S.setState({ saveError: 'Conflicto de revisión' })
+        }
       } else if (err instanceof ApiError && err.status === 404) {
         S.setState({ saving: false })
         void syncProjects()
       } else if (err instanceof ApiError) {
         console.warn('[font-lab] save refused:', err.message)
-        const kept = await keepPending(project)
+        const kept = await keepPending(project, s.serverMark)
         S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...explain(s.project, S.getState().saved, err.status), kept } }) })
       } else {
         S.setState({ saving: false, saveError: 'Sin conexión con el servidor' })
@@ -261,6 +327,7 @@ export const saveNow = async (): Promise<void> => {
     } finally {
       inflight = null
     }
+    if (resend) await saveNow(true)
   })()
   return inflight
 }
@@ -285,10 +352,11 @@ export const backToSaved = (letters?: string[]) => {
 }
 
 export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', run: () => download(project) } }) }
+const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`
 let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
-const stash = async (label: string): Promise<'kept' | 'lost'> => {
-  const { project } = S.getState(), snap = asSnapshot(project, label)
+const stash = async (what: Parameters<typeof newSnapshot>[1]): Promise<'kept' | 'lost'> => {
+  const { project } = S.getState(), snap = newSnapshot(project, what)
   if (!(await keepSnapshot(project.id, snap))) return 'lost'
   if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
   stashed = project
@@ -303,8 +371,8 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   const { dirty, project } = S.getState()
   if (!dirty) return 'saved'
   if (project === stashed) return 'kept'
-  const at = await stash(`Sin guardar, ${hour(Date.now())}`)
-  if (at === 'lost') offerCopy(`No se puede dejar «${project.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`)
+  const at = await stash({ kind: 'unsaved' })
+  if (at === 'lost') offerCopy(onlyHere(project))
   else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.` })
   return at
 }
@@ -332,7 +400,7 @@ export const syncProjects = async () => {
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
   letGo()
-  if (S.getState().dirty && (await stash('Antes de eliminarse')) === 'lost') {
+  if (S.getState().dirty && (await stash({ label: 'Antes de eliminarse' })) === 'lost') {
     S.setState({ unsaved: { why: `«${meta.family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.`, letters: [], kept: false, gone: true } })
     return
   }
@@ -344,37 +412,115 @@ export const syncProjects = async () => {
   S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.` })
 }
 
+/** The «Usar la del servidor» under way. One at a time: a second click would keep the same work twice. */
+let taking: object | null = null
 export const resolveConflict = async (choice: 'mine' | 'theirs') => {
   const s = S.getState()
   const c = s.conflict
   if (!c) return
-  if (choice === 'theirs') {
-    s.replaceProject(c.remote, `Usar versión del servidor (rev ${c.remote.rev})`, { serverRev: c.remote.rev })
-    S.setState({ conflict: null })
-  } else {
-    S.setState({ conflict: null, serverRev: c.remote.rev, saved: c.remote, dirty: true })
-    await saveNow()
+  if (choice === 'mine') {
+    // it keeps nothing, so it waits for nothing: one still waiting for the browser is left behind, and takes nothing when it ends
+    taking = null
+    S.setState({ conflict: null, ...held(c.remote), dirty: true })
+    return saveNow()
+  }
+  if (taking) return
+  const turn = (taking = {})
+  try {
+    await takeTheirs(c.remote.id, () => taking === turn)
+  } finally {
+    if (taking === turn) taking = null
+  }
+}
+/** The lab's version in the place of what is here, which is kept first as it is when it is written: an edit made while the browser was writing means writing again. */
+const takeTheirs = async (id: string, wanted: () => boolean) => {
+  let snap: Snapshot | undefined
+  for (;;) {
+    closeGesture()
+    const { project, conflict } = S.getState()
+    if (project.id !== id || !conflict) return
+    // the same id each time: one entry, whatever it takes
+    snap = snap ? { ...snap, project } : wasHere(project)
+    const written = await keepSnapshot(id, snap)
+    if (!wanted()) return
+    if (!written) return offerCopy(onlyHere(project))
+    const now = S.getState()
+    if (now.project !== project) continue
+    // the lab may have saved again meanwhile
+    const remote = now.conflict?.remote
+    if (!remote) return
+    now.replaceProject(remote, `Usar versión del servidor (rev ${remote.rev})`, { serverRev: remote.rev })
+    return S.setState({ conflict: null, snapshots: [snap, ...now.snapshots] })
   }
 }
 
 // ---------- remote changes ----------
 
-const applyRemote = async (id: string, rev: number, author: string) => {
+/** What the lab holds of the open typeface: its number, its mark and the work, always the three together. */
+const held = (remote: Project) => ({ serverRev: remote.rev ?? 0, serverMark: markOf(remote), saved: remote })
+/** `follows`: whether that document was made on the one here, as far as an event tells. Without it, its history is asked. `refused`: the lab has just said no to what is here, so that is not sent again as it is. */
+type How = { reason: Conflict['reason']; author?: string; follows?: (now: Project, mark: Basis, rev: number) => boolean; refused?: boolean }
+/** `send`: there is nothing to choose, and what is not saved can go. `taken`: what is here is what the lab has. `forward`: the lab had gone on, and its document is here.
+ * `replaced`: another one is here, and what there was in a snapshot. `conflict`: the designer chooses. `refused`: it could not be kept, so it stays. `stale`: something changed meanwhile, ask again. */
+type Met = 'send' | 'taken' | 'forward' | 'replaced' | 'conflict' | 'refused' | 'stale'
+
+/**
+ * The one rule for a document that comes from the lab and is not the answer to a save: after a reconnection, a 409, or an event.
+ * A revision number says nothing by itself: another folder, a branch or a backup may have it with other work.
+ */
+const compare = async (remote: Project, how: How): Promise<Met> => {
+  const s = S.getState(), now = sanitize(remote), working = s.dirty || !!s.gestureStart
+  if (s.project.id !== now.id) return 'stale'
+  // work that does not say what it was made on goes to the lab as it is, once, if the number is its own: the lab asks its history. What was read here is no answer
+  const unsaid = working && s.serverMark === undefined
+  if (unsaid && now.rev === s.serverRev && !how.refused && !s.conflict) return S.setState({ saved: now }), void backUp(), 'send'
+  if ((markOf(now) && markOf(now) === s.serverMark) || (!unsaid && work(now) === work(s.saved))) return S.setState({ ...held(now), conflict: null }), void backUp(), working ? 'send' : 'taken'
+  if (work(now) === work(s.project) && !s.gestureStart) return S.setState({ ...held(now), dirty: false, conflict: null, unsaved: null, saveError: null }), void backUp(), 'taken'
+  if (working) {
+    if (!s.conflict || work(s.conflict.remote) !== work(now)) S.setState({ conflict: { remote: now, author: how.author, reason: how.reason } })
+    return 'conflict'
+  }
+  const had = { project: s.project, rev: s.serverRev, mark: s.serverMark }, follows = how.follows?.(now, had.mark, had.rev) || (await wentOn(had, now)), snap = follows ? null : wasHere(s.project)
+  if (snap && !(await keepSnapshot(now.id, snap))) return offerCopy(onlyHere(s.project)), 'refused'
+  const then = S.getState()
+  if (then.project !== s.project || then.dirty || then.gestureStart || then.serverRev !== s.serverRev || then.serverMark !== s.serverMark) return 'stale'
+  then.replaceProject(now, `Cambio remoto (${how.author || 'agente'})`, { serverRev: now.rev })
+  if (snap) return S.setState({ snapshots: [snap, ...then.snapshots] }), sayReplaced(s.project), 'replaced'
+  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  return 'forward'
+}
+/** Which document of the lab is here. */
+const place = () => { const { project, serverRev, serverMark } = S.getState(); return `${project.id} ${serverRev} ${serverMark}` }
+const here = asking(place)
+let meeting: Promise<unknown> = Promise.resolve()
+/** One at a time: two events in a row are two questions about the same place. `still`: whether the place `remote` was asked for is here. If it is another when its turn comes, what was read says nothing any more. */
+const meet = (remote: Project, still: () => boolean, how: How): Promise<Met> => {
+  const met = meeting.then(() => (still() ? compare(remote, how) : 'stale'))
+  meeting = met.catch(() => {})
+  return met
+}
+/** Reads what the lab has now, and meets it. Null: it could not be read. `gone`: it is not the one to ask about any more. `stale`: it did not stop changing long enough to be met. */
+export const look = async (id: string, how: How): Promise<Met | 'gone' | null> => {
+  const away = () => S.getState().project.id !== id
+  for (let i = 0; i < 3; i++) {
+    const still = here(), remote = await api.getProject(id).catch(() => null)
+    if (!remote) return away() ? 'gone' : null
+    // what the server holds may be our own save, not answered yet
+    if (inflight) await inflight
+    if (away() || expect.accepting) return 'gone'
+    const met = await meet(remote, still, how)
+    if (met !== 'stale') return met
+  }
+  return 'stale'
+}
+
+/** `rev`: Infinity when nobody told of a save. `marks`: of the document that was saved, and of the one it was made on; a lab that is older sends none. */
+const applyRemote = async (id: string, rev: number, author: string, marks?: { mark: string; from: string | null }) => {
   const s = S.getState()
   // our own save echoes back before the PUT resolves: skip designer events while saving (other tabs still apply)
-  if (id !== s.project.id || rev <= s.serverRev || (author === 'designer' && s.saving) || expect.accepting) return
-  const remote = await api.getProject(id).catch(() => null)
-  if (!remote) return
-  // what the server holds may be our own save, not answered yet
-  if (inflight) await inflight
-  const now = S.getState()
-  if (now.project.id !== id || (remote.rev ?? rev) <= now.serverRev || expect.accepting) return
-  if (now.dirty || now.gestureStart || now.saving) {
-    S.setState({ conflict: { remote: sanitize(remote), author, reason: 'remote' } })
-    return
-  }
-  now.replaceProject(sanitize(remote), `Cambio remoto (${author || 'agente'})`, { serverRev: remote.rev ?? rev })
-  now.toast({ text: `${author || 'Un agente'} actualizó el proyecto (rev ${remote.rev ?? rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  if (id !== s.project.id || (marks ? marks.mark === s.serverMark : rev <= s.serverRev) || (author === 'designer' && s.saving) || expect.accepting) return
+  const follows: How['follows'] = marks ? (now, mark) => !!mark && marks.from === mark && markOf(now) === marks.mark : (now, _, had) => rev !== Infinity && now.rev > had
+  if ((await look(id, { author, reason: 'remote', follows })) === 'send') await saveNow()
 }
 
 /** What changed while no events arrived. */
@@ -397,7 +543,7 @@ export const startEvents = () =>
         // the list is not read here: a failed read of this typeface for a piece is dropped by hand
         forgetFailure(String(data.id))
         S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
-        return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''))
+        return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? { mark: data.mark, from: typeof data.from === 'string' ? data.from : null } : undefined)
       }
       if (type.startsWith('project:')) return void (forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
@@ -432,9 +578,9 @@ export const startEvents = () =>
 let backed: Project | null = null
 /** This browser's copy of the open project; as a pending one too while the server does not have it. */
 export const backUp = async () => {
-  const { project, serverRev, dirty } = S.getState()
+  const { project, serverRev, serverMark, dirty } = S.getState()
   if (gone.has(project.id)) return
-  const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepLocal(copy), dirty && project.id !== 'local' ? keepPending(copy) : true])
+  const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepLocal(copy, serverMark), dirty && project.id !== 'local' ? keepPending(copy, serverMark) : true])
   if (kept) backed = project
   // saved while the copy was being written
   if (!S.getState().dirty) await dropPending(project.id)

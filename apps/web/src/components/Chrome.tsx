@@ -1,7 +1,7 @@
 import { useStore, MODES } from '../lib/store'
 import { download } from '../lib/copies'
 import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persistence'
-import { diffProjects } from '../lib/proposals'
+import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
@@ -14,17 +14,13 @@ export const Banner = () => {
   const conflict = useStore((s) => s.conflict)
   const project = useStore((s) => s.project)
   const unsaved = useStore((s) => s.unsaved)
+  const serverRev = useStore((s) => s.serverRev)
   if (conflict) {
     const n = diffProjects(project, conflict.remote).length
     return (
       <div className="banner conflict" role="alert">
         <span className="dot magenta" />
-        <span className="grow">
-          {conflict.reason === '409'
-            ? `El servidor tiene una versión más nueva (rev ${conflict.remote.rev}) que no incluye tus últimos cambios.`
-            : `${conflict.author || 'Un agente'} guardó la rev ${conflict.remote.rev} mientras editabas.`}{' '}
-          {n} diferencia{n === 1 ? '' : 's'} con tu copia.
-        </span>
+        <span className="grow">{conflictText(conflict, serverRev, n)}</span>
         <button className="btn" onClick={() => void resolveConflict('theirs')}>Usar la del servidor</button>
         <button className="btn primary" onClick={() => void resolveConflict('mine')}>Mantener la mía</button>
       </div>

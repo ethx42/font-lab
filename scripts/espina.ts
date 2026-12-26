@@ -17,9 +17,10 @@ const local = organicProject('espina', 'Espina')
 /** Params at a location, with OVER (JSON, e.g. '{"field":1}') laid on top: the spikes' params are off by default. */
 const OVER: Partial<Params> = JSON.parse(process.env.OVER ?? '{}')
 const pat = (p: Project, loc: Record<string, number>): Params => ({ ...paramsAt(p, loc), ...OVER })
-const remote = async (): Promise<Project | null> => {
+/** The live project, and its mark: what a save says it was made on. Without it, a file the history does not know would refuse every sync. */
+const remote = async (): Promise<{ project: Project; mark: string | null } | null> => {
   const r = await fetch(`${API}/api/projects/espina`).catch(() => null)
-  return r?.ok ? r.json() : null
+  return r?.ok ? { project: await r.json(), mark: r.headers.get('X-Document-Mark') } : null
 }
 
 type Face = { p: Project; params: Params }
@@ -103,10 +104,11 @@ const create = async () => {
 
 /** Push the preset's design space and library onto the live project (keeps edits, kerning, proposals). */
 const sync = async (message = 'Espina: espacio de diseño') => {
-  const cur = await remote()
-  if (!cur) throw new Error('no espina project')
+  const live = await remote()
+  if (!live) throw new Error('no espina project')
+  const { project: cur, mark } = live
   const project = { ...cur, library: 'organic', axes: local.axes, masters: local.masters, instances: local.instances, charset: local.charset, kerning: { ...cur.kerning, auto: false }, meta: { ...cur.meta, family: 'Espina', description: local.meta.description }, brief: local.brief }
-  const r = await fetch(`${API}/api/projects/espina`, { method: 'PUT', headers: json, body: JSON.stringify({ project, author: 'agent:engineer', message }) })
+  const r = await fetch(`${API}/api/projects/espina`, { method: 'PUT', headers: json, body: JSON.stringify({ project, author: 'agent:engineer', message, ...(mark && { basedOn: mark }) }) })
   console.log('sync', r.status, r.ok ? '' : await r.text())
 }
 

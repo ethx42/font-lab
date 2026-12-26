@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { api, type QaResult, type ReleaseResult } from './api'
-import { useStore } from './store'
-import { saveNow, sanitize, expect } from './persistence'
+import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
+import { acceptRefused, useStore } from './store'
+import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
 
 type Job<T> = { status: 'idle' | 'running' | 'done' | 'error'; result?: T; error?: string; at?: number; ms?: number; rev?: number; /** the project it was asked for */ project?: string }
@@ -91,21 +91,40 @@ const resolveLocal = (id: string, status: string) => {
   useStore.setState({ proposals: s.proposals.map((p) => (p.id === id ? { ...p, status } : p)), previewProposal: s.previewProposal === id ? null : s.previewProposal })
 }
 
+/** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. Nothing else is announced from here, and nothing at all of a typeface that is no longer open. */
+const acceptOn = async (project: string, id: string) => {
+  for (let again = false; ; again = true) {
+    expect.accepting = true
+    await saveNow()
+    try {
+      return await api.accept(id, useStore.getState().serverMark)
+    } catch (e) {
+      if (!isReplaced(e)) throw e
+      expect.accepting = false
+      expect.quiet = true
+      const met = await look(project, { reason: '409' })
+      if (met === 'replaced' || met === 'refused' || met === 'conflict' || met === 'gone' || useStore.getState().project.id !== project) return null
+      // `stale`: it was still changing after every try to read it
+      if (!met || met === 'stale') return acceptRefused('typeface', 'unread'), null
+      if (again) return acceptRefused('typeface', 'changed'), null
+    }
+  }
+}
+
 /** Accepting is one undo step: the server applies the patch on the latest rev and returns the project. */
 export const acceptProposal = async (id: string) => {
   const s = useStore.getState()
   const pr = s.proposals.find((p) => p.id === id)
   if (readOnlyBlocked('aceptar propuestas')) return
-  expect.accepting = true
   try {
-    await saveNow()
-    const res = await api.accept(id)
+    const res = await acceptOn(s.project.id, id)
+    if (!res) return
     resolveLocal(id, 'accepted')
-    if (res?.project) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+    if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
   } catch (e) {
     s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
   } finally {
-    expect.accepting = false
+    expect.accepting = expect.quiet = false
   }
 }
 
