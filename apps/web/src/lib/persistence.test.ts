@@ -5,6 +5,7 @@ import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
+import { seed } from './state.fixture'
 import { useStore } from './store'
 
 const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
@@ -20,7 +21,7 @@ test('opening another project drops the proposal preview of the previous one', a
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   api.getProject = async (id) => newProject(id, 'Otra')
   api.proposals = async () => []
-  useStore.setState({ previewProposal: 'p-anterior' })
+  seed(useStore, { previewProposal: 'p-anterior' })
   await openProject('otra')
   expect(useStore.getState().project.id).toBe('otra')
   expect(useStore.getState().previewProposal).toBeNull()
@@ -33,7 +34,7 @@ const open = async (id: string) => {
   api.getProject = async () => at(id, 1)
   api.proposals = async () => []
   await openProject(id)
-  useStore.setState({ server: 'online', readOnly: false, conflict: null, dirty: false, saving: false })
+  seed(useStore, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false })
 }
 
 test('catching up brings what was missed', async () => {
@@ -46,7 +47,7 @@ test('catching up brings what was missed', async () => {
 
 test('catching up during our own save is not a conflict', async () => {
   await open('a')
-  useStore.setState({ dirty: true })
+  seed(useStore, { dirty: true })
   api.putProject = (async () => later(40, { rev: 2 })) as never
   const saving = saveNow()
   // the server already holds the save; its answer has not arrived
@@ -73,19 +74,19 @@ test('a deleted project is never saved again, until it is opened anew', async ()
   await open('a')
   let puts = 0
   api.putProject = (async () => (puts++, { rev: 2 })) as never
-  useStore.setState({ dirty: true })
+  seed(useStore, { dirty: true })
   forget('a')
   await saveNow()
   expect(puts).toBe(0)
   await open('a')
-  useStore.setState({ dirty: true })
+  seed(useStore, { dirty: true })
   await saveNow()
   expect(puts).toBe(1)
 })
 
 test('deleting opens the neighbour in the list', async () => {
   await open('b')
-  useStore.setState({ projects: [row('a'), row('b'), row('c')] })
+  seed(useStore, { projects: [row('a'), row('b'), row('c')] })
   forget('b')
   api.getProject = async (id) => at(id, 1)
   await openAnother('b')
@@ -94,7 +95,7 @@ test('deleting opens the neighbour in the list', async () => {
 
 test('a project deleted in another window gives way, and what was not saved stays in a snapshot', async () => {
   await open('a')
-  useStore.setState({ dirty: true, snapshots: [], toasts: [] })
+  seed(useStore, { dirty: true, snapshots: [], toasts: [] })
   api.listProjects = async () => [row('b')]
   api.getProject = async (id) => (id === 'a' ? missing() : at(id, 1))
   let kept = 0
@@ -116,14 +117,14 @@ test('what is not saved goes to the server before leaving', async () => {
   await open('a')
   let sent = 0
   api.putProject = (async () => (sent++, { rev: 2 })) as never
-  useStore.setState({ dirty: true, snapshots: [] })
+  seed(useStore, { dirty: true, snapshots: [] })
   await settle()
   expect([sent, useStore.getState().dirty, useStore.getState().snapshots.length]).toEqual([1, false, 0])
 })
 
 test('with no typeface left the gallery opens; the first to appear is opened', async () => {
   await open('a')
-  useStore.setState({ projects: [row('a')], startsOpen: false })
+  seed(useStore, { projects: [row('a')], startsOpen: false })
   forget('a')
   await openAnother('a')
   expect([useStore.getState().projects.length, useStore.getState().startsOpen]).toEqual([0, true])
@@ -131,14 +132,14 @@ test('with no typeface left the gallery opens; the first to appear is opened', a
   api.getProject = async (id) => at(id, 1)
   await syncProjects()
   expect(useStore.getState().project.id).toBe('una-2')
-  useStore.setState({ startsOpen: false })
+  seed(useStore, { startsOpen: false })
 })
 
 test('a skin saved on the other half reaches the list without a reload', async () => {
   const real = globalThis.EventSource, heard = new Map<string, (m: { data: string }) => void>()
   globalThis.EventSource = class { addEventListener(name: string, f: never) { heard.set(name, f) } close() {} } as never
   await open('a')
-  useStore.setState({ projects: [{ id: 'a', family: 'X' }, { id: 'b', family: 'X' }] })
+  seed(useStore, { projects: [{ id: 'a', family: 'X' }, { id: 'b', family: 'X' }] })
   const stop = startEvents()
   try {
     await later(5, null)

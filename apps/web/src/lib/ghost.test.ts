@@ -7,6 +7,7 @@ import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
+import { flat, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 /**
@@ -14,7 +15,7 @@ import { useStore, withGlyphEdit } from './store'
  * The lab here is one answer for each path, with the header of the real one, so what is under test is all that the dashboard sends and does with it.
  */
 type Saved = Project | Composition
-const S = useStore, st = () => S.getState(), lt = () => useLettering.getState()
+const S = useStore, st = () => flat(S.getState()), lt = () => flat(useLettering.getState())
 const markOf = (d: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(d)).digest('hex').slice(0, 32)
 const real = { fetch: globalThis.fetch, disk: { ...disk } }, had = { location: 'location' in globalThis, history: 'history' in globalThis, EventSource: 'EventSource' in globalThis }
 const answer = (body: unknown, document?: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(document && marks ? { 'x-document-mark': markOf(document) } : {}) } })
@@ -88,7 +89,7 @@ const said = () => st().toasts.map((t) => t.text).join(' | ')
 const REPLACED = 'El laboratorio tiene ahora otra versión de «Alfa». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.'
 const kept = () => [...held].filter(([k]) => k.startsWith('snap/a/')).map(([, v]) => (v as { project: Project }).project)
 const local = () => held.get('local/a') as Project
-const edit = (lsb: number) => S.setState({ project: withGlyphEdit(st().project, 'n', { lsb }), dirty: true, lastLabel: 'n' })
+const edit = (lsb: number) => seed(S, { project: withGlyphEdit(st().project, 'n', { lsb }), dirty: true, lastLabel: 'n' })
 const lsb = (p: Project) => p.glyphEdits.n?.lsb
 
 beforeEach(async () => {
@@ -104,8 +105,8 @@ beforeEach(async () => {
   if (!had.history) Object.assign(globalThis, { history: { replaceState: () => {} } })
   Object.assign(globalThis, { fetch: serve, EventSource: Events })
   const none = newProject('local', 'Lab Sans')
-  S.setState({ server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], project: none, saved: none })
-  useLettering.setState({ projectId: null, comp: null, dirty: false, saving: false, error: null, conflict: null, proposals: [] })
+  seed(S, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], project: none, saved: none })
+  seed(useLettering, { projectId: null, comp: null, dirty: false, saving: false, error: null, conflict: null, proposals: [] })
   await openProject('a')
   await backUp()
   await settled()
@@ -275,7 +276,7 @@ test('work of a window that died has its own offer, and is not kept twice', asyn
   await backUp()
   held.set('open/a/muerta', held.get(`open/a/${windowId}`))
   held.delete(`open/a/${windowId}`)
-  S.setState({ dirty: false })
+  seed(S, { dirty: false })
   await openProject('b')
   swap(other(6))
   await openProject('a')
@@ -290,7 +291,7 @@ test('an offline start with unsaved work remembers what it was made on', async (
   held.set('open/a/muerta', held.get(`open/a/${windowId}`))
   held.delete(`open/a/${windowId}`)
   swap(other(5))
-  S.setState({ booted: false, dirty: false })
+  seed(S, { booted: false, dirty: false })
   Object.assign(globalThis.location, { hash: '#/p=a' })
   await goOffline()
   Object.assign(globalThis.location, { hash: '' })
@@ -411,7 +412,7 @@ test('a save missing from the history does not end the search: what was here is 
 const text = (value: string) => lt().edit('Texto', (c) => ({ ...c, text: value }))
 const openPiece = async (rev = 5) => {
   piece = { ...newComposition('rotulo', 'mina', {}), rev }
-  useLettering.setState({ projectId: 'a' })
+  seed(useLettering, { projectId: 'a' })
   await openComposition('rotulo')
   asked = []
 }
@@ -440,13 +441,13 @@ for (const [name, rev] of [['lower', 4], ['equal', 5], ['higher', 6]] as const) 
 test('a piece believed new does not go over one with no number', async () => {
   await openPiece()
   const { rev: _, ...bare } = piece!
-  useLettering.setState({ comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
+  seed(useLettering, { comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
   await saveLettering()
   expect(saves()[0]!.body.basedOn).toBeNull()
 })
 test('a proposal for a piece is not accepted over another with the number in view', async () => {
   await openPiece()
-  const offered = () => useLettering.setState({ proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: 5, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
+  const offered = () => seed(useLettering, { proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: 5, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
   offered()
   piece = { ...piece!, text: 'otra' }
   await acceptLetteringProposal('a~L')
@@ -482,7 +483,7 @@ test('«Usar la del servidor» keeps what there was here as a snapshot, which a 
   await resolveConflict('theirs')
   await settled()
   expect([st().project.meta.family, st().conflict, st().snapshots.map((s) => [s.kind, lsb(s.project)])]).toEqual(['Otra', null, [['was', 33]]])
-  S.setState({ snapshots: [] })
+  seed(S, { snapshots: [] })
   await openProject('a')
   await settled()
   expect(st().snapshots.map((s) => [s.kind, s.project.meta.family, lsb(s.project)])).toEqual([['was', 'Alfa', 33]])
@@ -534,12 +535,12 @@ test('accepting while another typeface is opened: nothing is said of the one tha
 test('accepting when the typeface keeps changing while it is read: it was not read, and nothing is claimed of the screen', async () => {
   swap(other(5))
   let n = 0
-  before = (path, method) => void (method === 'GET' && path === '/api/projects/a' && S.setState({ serverMark: `otra-${++n}` }))
+  before = (path, method) => void (method === 'GET' && path === '/api/projects/a' && seed(S, { serverMark: `otra-${++n}` }))
   await acceptProposal('a~P')
   expect([toasts(), n, there.meta.designer === 'aceptada']).toEqual([[UNREADABLE], 3, false])
 })
 
-const offer = (rev = 5) => useLettering.setState({ proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: rev, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
+const offer = (rev = 5) => seed(useLettering, { proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: rev, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
 const atAccept = (act: () => void) => void (before = (path) => {
   if (path !== '/api/lettering-proposals/a~L/accept') return
   before = () => {}
@@ -579,7 +580,7 @@ test('a piece refused when another one is on the table: nothing is said', async 
   offer()
   atAccept(() => {
     piece = { ...piece!, text: 'otra', rev: 6 }
-    useLettering.setState({ comp: newComposition('aparte', 'x', {}), saved: null })
+    seed(useLettering, { comp: newComposition('aparte', 'x', {}), saved: null })
   })
   await acceptPiece()
   expect([toasts(), lt().comp?.name]).toEqual([[], 'aparte'])
@@ -598,7 +599,7 @@ test('a piece edited while its accept was refused: the edit stays, and the desig
 
 test('a proposal for a piece the list did not have yet, and the lab does: it is opened, and then said', async () => {
   piece = null
-  useLettering.setState({ projectId: 'a', comp: null, list: [] })
+  seed(useLettering, { projectId: 'a', comp: null, list: [] })
   asked = []
   piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
   offer(0)
@@ -631,7 +632,7 @@ test('another typeface opened while the snapshot is written: nothing is replaced
   const put = disk.put
   disk.put = async (k, v) => {
     await put(k, v)
-    if (k.startsWith('snap/')) S.setState({ project: newProject('b', 'Beta'), conflict: null })
+    if (k.startsWith('snap/')) seed(S, { project: newProject('b', 'Beta'), conflict: null })
   }
   await resolveConflict('theirs')
   expect(st().project.meta.family).toBe('Beta')
@@ -670,7 +671,7 @@ for (const [how, open] of [
   test(`an edit of the piece on the table while another, ${how}, is read: it is saved before that one takes its place`, async () => {
     const aparte = { ...newComposition('aparte', 'x', {}), rev: 3 }
     piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
-    useLettering.setState({ projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [], list: [{ name: 'aparte' }] as never })
+    seed(useLettering, { projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [], list: [{ name: 'aparte' }] as never })
     offer(0)
     let sent: string | undefined
     const reads = how === 'picked from the list' ? 1 : 2
@@ -686,7 +687,7 @@ for (const [how, open] of [
 test('an edit made while another piece is read, and that cannot be saved: the piece stays', async () => {
   const aparte = { ...newComposition('aparte', 'x', {}), rev: 3 }
   piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
-  useLettering.setState({ projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [] })
+  seed(useLettering, { projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [] })
   before = (path, method) => {
     if (method === 'PUT') return answer({ error: 'no' }, undefined, 400)
     if (path.endsWith('/rotulo')) text('mía')
@@ -695,7 +696,7 @@ test('an edit made while another piece is read, and that cannot be saved: the pi
 })
 
 test('a proposal for a piece the list did not have, saved again while it is opened: no choice is asked for', async () => {
-  useLettering.setState({ projectId: 'a', comp: null, list: [], conflict: null })
+  seed(useLettering, { projectId: 'a', comp: null, list: [], conflict: null })
   piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
   offer(0)
   let n = 0
@@ -707,7 +708,7 @@ test('a proposal for a piece the list did not have, saved again while it is open
 test('the words of the lab for programs end a save message with one full stop', async () => {
   await openPiece()
   const { rev: _, ...bare } = piece!
-  useLettering.setState({ comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
+  seed(useLettering, { comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
   before = (path, method) => (method === 'PUT' ? answer({ error: CHANGED, rev: 5, mark: 'x' }, undefined, 409) : undefined)
   await saveLettering(SAVE_RETRY.max + 1)
   expect(lt().error).toContain('(409): El laboratorio tiene ahora otra versión. Los cambios')
@@ -775,7 +776,7 @@ const leftUnsaid = async (mark?: string) => {
   held.clear()
   held.set('open/a/vieja', { at: Date.now(), project, ...(mark && { mark }) })
   Object.assign(globalThis.location, { hash: '#/p=a' })
-  S.setState({ booted: false })
+  seed(S, { booted: false })
   await goOffline()
   expect([lsb(st().project), st().dirty, st().serverRev]).toEqual([33, true, 5])
   asked = []
@@ -878,7 +879,7 @@ test('refused twice, and what was read is no longer what to ask about: the one t
       const old = there
       // what is here changes place while that answer is on its way
       replacedUnder(other(5, 'Tercera'))
-      S.setState({ serverMark: '0'.repeat(32) })
+      seed(S, { serverMark: '0'.repeat(32) })
       return answer(old, old)
     }
   }
@@ -892,7 +893,7 @@ const pieceUnsaid = async (rev = 5) => {
   await openPiece()
   pieces.set(5, piece!)
   held.set(`pieza/a/rotulo/${windowId}`, { at: Date.now(), comp: { ...piece!, text: 'mía', rev } })
-  useLettering.setState({ comp: null, dirty: false })
+  seed(useLettering, { comp: null, dirty: false })
 }
 const openAndSave = async () => { await openComposition('rotulo'); await saveLettering(); await settled() }
 
@@ -971,7 +972,7 @@ test('a refused accept reads the piece, and an agent saves meanwhile: what was r
 test('a copy recovered over the open piece, and an agent saves meanwhile: it is put over what the lab has now', async () => {
   await openPiece()
   pieces.set(5, piece!)
-  useLettering.setState({ list: [{ name: 'rotulo', text: 'mina', source: piece!.source, finish: 'mono', rev: 5 }] })
+  seed(useLettering, { list: [{ name: 'rotulo', text: 'mina', source: piece!.source, finish: 'mono', rev: 5 }] })
   const read = late(`GET ${PIECE}`, () => answer(piece, piece)), made = markOf(piece)
   const done = recoverLeft({ at: 1, window: 'vieja', project: 'a', comp: { ...piece!, text: 'mía' }, mark: made })
   while (!read.asked()) await Bun.sleep(1)
@@ -987,7 +988,7 @@ test('a piece saved while another typeface opened: the answer says nothing of wh
   const put = late(`PUT ${PIECE}`, () => { piece = { ...piece!, text: 'mía', rev: 6 }; return answer(piece, piece) }), done = saveLettering()
   while (!put.asked()) await Bun.sleep(1)
   const another = { ...newComposition('rotulo', 'de beta', {}), rev: 2 }
-  useLettering.setState({ projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
+  seed(useLettering, { projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
   await put.arrive(); await done
   expect([lt().comp?.text, lt().saved?.text, lt().serverRev, lt().serverMark, lt().dirty, lt().saving, lt().list]).toEqual(['de beta', 'de beta', 2, 'b'.repeat(32), false, false, []])
 })
@@ -999,7 +1000,7 @@ for (const [how, status] of [['goes in', 200], ['is refused', 500]] as const)
     const put = late(`PUT ${PIECE}`, () => (status === 200 ? ((piece = { ...piece!, text: 'mía', rev: 6 }), answer(piece, piece)) : answer({ error: 'no' }, undefined, status))), done = saveLettering()
     while (!put.asked()) await Bun.sleep(1)
     const another = { ...newComposition('otra', 'de beta', {}), rev: 2 }
-    useLettering.setState({ projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
+    seed(useLettering, { projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
     text('editada en beta')
     // its own autosave comes while the other is still on its way, and does nothing
     await saveLettering()
@@ -1011,7 +1012,7 @@ test('a rejected proposal reads the list again: it is not shown under another ty
   await openPiece()
   const list = late('GET /api/projects/a/lettering/proposals', () => answer([{ id: 'a~L', name: 'rotulo' }])), done = rejectLetteringProposal('a~L')
   while (!list.asked()) await Bun.sleep(1)
-  useLettering.setState({ projectId: 'b', proposals: [] })
+  seed(useLettering, { projectId: 'b', proposals: [] })
   await list.arrive(); await done
   expect(lt().proposals).toEqual([])
 })
@@ -1094,7 +1095,7 @@ const BETA = newProject('b', 'Beta')
 const starting = (booted = false) => {
   const none = newProject('local', 'Lab Sans')
   Object.assign(globalThis.location, { hash: '#/p=b' })
-  S.setState({ booted, server: 'offline', project: none, saved: none, serverRev: 0, serverMark: null, dirty: false })
+  seed(S, { booted, server: 'offline', project: none, saved: none, serverRev: 0, serverMark: null, dirty: false })
 }
 const nothingLocal = (path: string) => (path === '/api/projects/local' ? answer({ error: 'no' }, undefined, 404) : undefined)
 
@@ -1153,7 +1154,7 @@ const leftAndOpened = async (after: () => void, mark = true) => {
   held.set('open/a/vieja', { at: Date.now(), project: withGlyphEdit(there, 'n', { lsb: 33 }), ...(mark && { mark: markOf(there) }) })
   after()
   const none = newProject('local', 'Lab Sans')
-  S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, toasts: [], snapshots: [] })
+  seed(S, { project: none, saved: none, serverRev: 0, serverMark: null, toasts: [], snapshots: [] })
   await openProject('a')
   await settled()
   asked = []
@@ -1222,7 +1223,7 @@ for (const [how, mark] of [['unsaid', false], ['with its mark', true]] as const)
     held.clear()
     held.set('open/a/vieja', { at: Date.now(), project, ...(mark && { mark: markOf(there) }) })
     Object.assign(globalThis.location, { hash: '#/p=a' })
-    S.setState({ booted: false })
+    seed(S, { booted: false })
     await goOffline()
     Object.assign(globalThis.location, { hash: '' })
     agent('seis')
@@ -1263,7 +1264,7 @@ const sentToBeta = () => saves().filter((x) => x.path.endsWith('/b/lettering/car
 /** A save of «rotulo» is refused, and while the lab's piece is read the other typeface opens. `meanwhile` is done there. */
 const refusedAndLeft = async (there: (mine: Composition) => Composition, meanwhile?: () => unknown) => {
   await openPiece()
-  useLettering.setState({ list: [] })
+  seed(useLettering, { list: [] })
   text('mía')
   piece = there(piece!)
   let go!: () => void, reading = false
@@ -1299,7 +1300,7 @@ test('a save refused of a piece that was left: an edit of the one on the table t
 })
 
 test('a piece never saved, its name taken, left while the names are read: an edit of the one on the table is sent', async () => {
-  useLettering.setState({ projectId: 'a', list: [], comp: newComposition('rotulo', 'nueva', {}), saved: null, serverRev: 0, serverMark: null, dirty: true, saving: false, conflict: null })
+  seed(useLettering, { projectId: 'a', list: [], comp: newComposition('rotulo', 'nueva', {}), saved: null, serverRev: 0, serverMark: null, dirty: true, saving: false, conflict: null })
   piece = { ...newComposition('rotulo', 'YA', {}), rev: 3 }
   let go!: () => void, reading = false
   const gate = new Promise<void>((r) => (go = r))
@@ -1505,7 +1506,7 @@ test('offline, the copy an older page wrote over is not taken for the document o
   // and the file of the lab was changed under it, so its history has another document under this number: what says nothing is asked
   replacedUnder({ ...there, meta: { ...there.meta, designer: 'a mano' } })
   const none = newProject('local', 'Lab Sans')
-  S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, booted: false })
+  seed(S, { project: none, saved: none, serverRev: 0, serverMark: null, booted: false })
   Object.assign(globalThis.location, { hash: '#/p=a' })
   await goOffline()
   Object.assign(globalThis.location, { hash: '' })
@@ -1543,7 +1544,7 @@ for (const [how, fail, says] of [
 /** A lab that is not there when the window opens: the typeface on screen is this browser's own. */
 const startWithNoLab = async () => {
   const none = newProject('local', 'Lab Sans')
-  S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, dirty: false, booted: false, toasts: [], snapshots: [], past: [], future: [] })
+  seed(S, { project: none, saved: none, serverRev: 0, serverMark: null, dirty: false, booted: false, toasts: [], snapshots: [], past: [], future: [] })
   Object.assign(globalThis.location, { hash: '#/p=a' })
   await goOffline()
   Object.assign(globalThis.location, { hash: '' })
@@ -1581,7 +1582,7 @@ test('with no lab, «Recuperar» offers nothing as the lab\'s: what is not saved
 
 test('the server state goes online before the lab is read: what this browser had is still not offered as the lab\'s', async () => {
   await unsavedAtStart()
-  S.setState({ server: 'online' })
+  seed(S, { server: 'online' })
   recoverOlder()
   expect([st().conflict, lsb(st().project)]).toEqual([null, 22])
 })
@@ -1629,7 +1630,7 @@ test('a lab lost in mid-session is still known: the band offers the document it 
 
 // ---- nothing is accepted while something is not saved ----
 
-const proposed = () => S.setState({ proposals: [{ id: 'a~P', title: 'T' } as any] })
+const proposed = () => seed(S, { proposals: [{ id: 'a~P', title: 'T' } as any] })
 const accepts = () => asked.filter((x) => x.path.startsWith('POST')).length
 
 test('«Aceptar» before the page has seen the lab again, with work and no failed save: nothing is accepted', async () => {
