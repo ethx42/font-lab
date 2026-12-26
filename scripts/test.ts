@@ -10,6 +10,7 @@ import { availableParallelism, tmpdir } from 'node:os'
 import { closeSync, openSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { FILE_LIMIT_S, TEST_LIMIT_MS } from './test-limits'
 
 const REPO = resolve(import.meta.dir, '..')
 const PRELOAD = join(import.meta.dir, 'test-preload.ts')
@@ -37,7 +38,7 @@ const filters = args.filter((a) => !a.startsWith('--')).map((a) => a.replaceAll(
 const asked = Number(flags.find((f) => f.startsWith('--jobs='))?.slice(7) ?? availableParallelism())
 // A bound of our own on each file: the limit of a test does not reach a process that blocks, or one that Bun fails to end. The slowest file,
 // apps/server/src/italic.test.ts, took 236 s on the Windows runner; with one file held this long a run there still ends within the job's 30 minutes
-const limit = Number(flags.find((f) => f.startsWith('--file-limit='))?.slice(13) ?? 600)
+const limit = Number(flags.find((f) => f.startsWith('--file-limit='))?.slice(13) ?? FILE_LIMIT_S)
 if (flags.some((f) => !/^--(jobs|file-limit)=/.test(f)) || !Number.isInteger(asked) || asked < 1 || !(limit > 0)) {
   console.error('usage: bun run test [path filter…] [--jobs=N] [--file-limit=SECONDS]')
   process.exit(2)
@@ -81,7 +82,7 @@ const run = async (file: string, i: number) => {
   // 60 s: tests that share the CPU take 2 to 3 times as long as alone (12 s became 29 s on the Windows runner)
   // `./`: an exact path, not a substring filter. One descriptor for both streams keeps their order
   // the preload makes the time limit work on Windows
-  const proc = Bun.spawn([process.execPath, 'test', '--timeout', '60000', '--preload', PRELOAD, `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd], env: ENV })
+  const proc = Bun.spawn([process.execPath, 'test', '--timeout', String(TEST_LIMIT_MS), '--preload', PRELOAD, `./${file}`], { cwd: REPO, stdio: ['ignore', fd, fd], env: ENV })
   let stopped = false
   // this one process, by its pid; what it started itself is left
   const late = setTimeout(() => { stopped = true; proc.kill('SIGKILL') }, limit * 1000)
