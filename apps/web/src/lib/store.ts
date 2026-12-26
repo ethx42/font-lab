@@ -35,7 +35,8 @@ export type TesterState = {
 /** What a snapshot with a time in its name is: the lab replaced what was here, the work was never saved, or the designer took it. */
 export type SnapshotKind = 'was' | 'unsaved' | 'taken'
 /** `label`: the name as it was when it was made. It is what shows for one without a kind, those kept before there were kinds among them. */
-export type Snapshot = { id: string; label: string; project: Project; at: number; kind?: SnapshotKind }
+/** `basis`: the document of the lab that work never saved was made on, its number and mark. A state the designer took, or one the lab replaced, has none. */
+export type Snapshot = { id: string; label: string; project: Project; at: number; kind?: SnapshotKind; basis?: { rev: number; mark: Basis } }
 /** The time alone while recent, the date too after. */
 export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
 /** The name of a snapshot, as of now. */

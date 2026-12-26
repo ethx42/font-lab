@@ -66,6 +66,13 @@ const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
   const s = S.getState(), name = snapshotName(snap)
+  if (snap.basis) {
+    const { rev, mark } = snap.basis, lab = s.conflict?.remote, its = lab ? markOf(lab) : s.serverMark
+    // with no mark on one side there is only the number, and that is no proof: it stays unsaid, and the lab asks its history
+    const another = mark && its ? mark !== its : rev !== (lab ? lab.rev ?? 0 : s.serverRev)
+    // made on another document than the lab has, it waits for the designer to choose, as a piece does
+    S.setState({ serverRev: rev, serverMark: mark ?? undefined, ...(another && { conflict: s.conflict ?? { remote: marked({ ...s.saved, rev: s.serverRev }, s.serverMark), reason: '409' } }) })
+  }
   S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${name}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${name}»` })
 }
 
@@ -73,12 +80,12 @@ const offered = new Set<string>()
 /** Work that a window closed or broken left unsaved becomes a snapshot, and is offered. */
 export const recover = async (id: string) => {
   const left = await orphans(id)
-  for (const { window, project, at } of left) {
+  for (const { window, project, at, mark } of left) {
     const s = S.getState()
     if (s.project.id !== id) return
     if (work(sanitize(project)) === work(s.saved)) { await dropPending(id, window); continue }
     // the same id whoever finds it: two windows, or this one twice
-    const snap = { ...newSnapshot(project, { kind: 'unsaved' }, at), id: `s${at.toString(36)}${window}` }
+    const snap = { ...newSnapshot(project, { kind: 'unsaved' }, at), id: `s${at.toString(36)}${window}`, basis: { rev: project.rev, mark } }
     if (!(await keepSnapshot(id, snap))) continue
     await dropPending(id, window)
     if (S.getState().project.id !== id) return
@@ -143,9 +150,19 @@ const leftBehind = async (id: string, now: Project): Promise<{ was: Project; sho
   return (await wentOn(had, now)) ? null : { was: had.project, shown }
 }
 
-let opening = 0
+let opening = 0, underWay = 0
+/** Copies of before that this browser could not keep, by typeface: the copy under `local/` is the only other one, and is not written over until this is kept. */
+const owed = new Map<string, Snapshot>()
 /** The last one asked for is the one that opens. False: another was, or what is here could not be left. */
 export const openProject = async (id: string): Promise<boolean> => {
+  underWay++
+  try {
+    return await readAndOpen(id)
+  } finally {
+    underWay--
+  }
+}
+const readAndOpen = async (id: string): Promise<boolean> => {
   const turn = ++opening, still = here()
   const p = await api.getProject(id)
   const left = await leftBehind(id, p), snap = left && wasHere(left.was), kept = !snap || (await keepSnapshot(id, snap))
@@ -156,10 +173,14 @@ export const openProject = async (id: string): Promise<boolean> => {
   if (turn !== opening) return false
   // the same one, saved or replaced while it was read
   if (S.getState().project.id === id && !still()) return openProject(id)
+  if (snap && kept) owed.delete(id)
+  else if (snap) owed.set(id, snap)
   adopt(p)
+  const due = owed.get(id)
+  // not in the browser yet: this window has it in its list
+  if (due) S.setState((s) => ({ snapshots: [due, ...s.snapshots] }))
   if (snap && kept) sayReplaced(left!.was)
-  // the copy of before is about to be written over: this window has it, and offers it
-  else if (snap) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] })), S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } })
+  else if (snap) S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } })
   void recover(id)
   await loadProposals(id)
   return true
@@ -249,7 +270,10 @@ const emptyLab = () => {
   S.setState({ proposals: [], startsOpen: true })
 }
 
-export const boot = async (): Promise<void> => {
+let booting: Promise<void> | null = null
+/** One at a time: of two, the later one's request would win, and the first would say it is over with nothing open. A call while one is under way is that one. */
+export const boot = (): Promise<void> => (booting ??= start().finally(() => (booting = null)))
+const start = async (): Promise<void> => {
   if (S.getState().dirty && S.getState().project.id !== 'local') return resume(S.getState().project.id)
   S.setState({ server: 'connecting' })
   try {
@@ -259,6 +283,7 @@ export const boot = async (): Promise<void> => {
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
     const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
+    // false: another was asked for meanwhile, and that one opens, or what is here stays, with its offer. Nothing else is opened in its place
     if (id) await retrying(() => openProject(id))
     else if (readOnly) throw new Error('no projects on a read-only server')
     else emptyLab()
@@ -356,7 +381,7 @@ const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo úl
 let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
 const stash = async (what: Parameters<typeof newSnapshot>[1]): Promise<'kept' | 'lost'> => {
-  const { project } = S.getState(), snap = newSnapshot(project, what)
+  const { project, serverRev, serverMark } = S.getState(), snap = { ...newSnapshot(project, what), ...(project.id !== 'local' && { basis: { rev: serverRev, mark: serverMark } }) }
   if (!(await keepSnapshot(project.id, snap))) return 'lost'
   if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
   stashed = project
@@ -383,7 +408,8 @@ export const openAnother = async (id: string) => {
   S.setState({ projects: rest, conflict: null })
   const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
   S.setState({ dirty: false })
-  await (next ? openProject(next.id).catch(boot) : emptyLab())
+  // a boot under way may be what brought us here: waiting for another from inside it would be waiting for itself
+  await (next ? openProject(next.id).catch(() => (booting ? void booting.then(boot) : boot())) : emptyLab())
 }
 
 /** The list again, after typefaces came or went elsewhere. The open one may be among them. */
@@ -395,7 +421,8 @@ export const syncProjects = async () => {
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return
-  if (id === 'local') return void (list[0] && (await openProject(list[0].id)))
+  // one already being opened was asked for: the first of the list does not take its place
+  if (id === 'local') return void (list[0] && !underWay && (await openProject(list[0].id)))
   // the list may be older than a typeface just created: only a 404 says it is gone
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
@@ -576,11 +603,20 @@ export const startEvents = () =>
 // ---------- autosave + local backup ----------
 
 let backed: Project | null = null
+/** The copy under `local/`, after the snapshot of what it had before, when that is owed. */
+const keepCopy = async (copy: Project, mark: Basis) => {
+  const due = owed.get(copy.id)
+  if (due) {
+    if (!(await keepSnapshot(copy.id, due))) return
+    owed.delete(copy.id)
+  }
+  return keepLocal(copy, mark)
+}
 /** This browser's copy of the open project; as a pending one too while the server does not have it. */
 export const backUp = async () => {
   const { project, serverRev, serverMark, dirty } = S.getState()
   if (gone.has(project.id)) return
-  const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepLocal(copy, serverMark), dirty && project.id !== 'local' ? keepPending(copy, serverMark) : true])
+  const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepCopy(copy, serverMark), dirty && project.id !== 'local' ? keepPending(copy, serverMark) : true])
   if (kept) backed = project
   // saved while the copy was being written
   if (!S.getState().dirty) await dropPending(project.id)

@@ -345,7 +345,7 @@ const tellRenamed = (was: string, now: string) => toast(`Ya había otra pieza ll
 /** The open piece was never saved, and the server has another of its name: it takes a free one, in all its steps, and is saved under it. */
 const saveRenamed = async (projectId: string, old: string, listed: LetteringSummary[], attempt: number): Promise<void> => {
   // another piece or typeface took its place meanwhile
-  if (L.getState().projectId !== projectId || L.getState().comp?.name !== old) return L.setState({ saving: false })
+  if (L.getState().projectId !== projectId || L.getState().comp?.name !== old) return L.setState({ saving: false }), resave()
   // the old name counts as taken even by a list that lacks it: the save never goes to it again
   const name = freeName(old, [...listed.map((x) => x.name), old])
   const as = (c: Composition) => (c.name === old ? { ...c, name } : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
@@ -387,6 +387,8 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
     let failure = e
     if (e instanceof ApiError && e.status === 409) {
       const remote = await api.lettering.get(s.projectId, sent.name).catch(() => null)
+      // another piece or typeface took its place while it was read: none of this is about what is on the table, and what waited behind is sent
+      if (!onTable()) return L.setState({ saving: false }), resave()
       // a save that timed out here can still have landed: the server already holds exactly these changes
       if (remote && sameContent(remote, sent)) return void (logApi('warn', 'save adopted: an earlier attempt had landed', line), done(remote.rev ?? s.serverRev + 1, markOf(remote)))
       // the lab holds the very work these edits were made on, under another number or date: there is nothing to choose. Unsaid, nothing tells what they were made on

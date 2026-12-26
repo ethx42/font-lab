@@ -96,6 +96,8 @@ const acceptOn = async (project: string, id: string) => {
   for (let again = false; ; again = true) {
     expect.accepting = true
     await saveNow()
+    // with something to choose nothing is accepted: it would go over the work the band asks about, and the band says why
+    if (useStore.getState().conflict) return null
     try {
       return await api.accept(id, useStore.getState().serverMark)
     } catch (e) {
