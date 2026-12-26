@@ -22,10 +22,10 @@ const answer = (body: unknown, document?: unknown, status = 200) => new Response
 let there: Project, piece: Composition | null, past: Map<number, Project>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
 const saves = () => asked.filter((x) => x.path.startsWith('PUT'))
 const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
-const UNREADABLE = 'No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.'
-const CHANGED_AGAIN = 'No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.'
-const PIECE_UNREADABLE = 'No se pudo aceptar: el laboratorio tiene ahora otra versión de esta pieza y no se pudo leer. No se cambió nada. Vuelve a intentarlo.'
-const PIECE_CHANGED = 'No se pudo aceptar: la pieza cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.'
+const UNREADABLE = 'No se pudo aceptar: el laboratorio tiene otra versión de esta tipografía y no se pudo traer aquí. Vuelve a intentarlo.'
+const CHANGED_AGAIN = 'No se pudo aceptar: el laboratorio tenía otra versión de esta tipografía. Ya está en pantalla: mírala y vuelve a aceptar.'
+const PIECE_UNREADABLE = 'No se pudo aceptar: el laboratorio tiene otra versión de esta pieza y no se pudo traer aquí. Vuelve a intentarlo.'
+const PIECE_CHANGED = 'No se pudo aceptar: el laboratorio tenía otra versión de esta pieza. Ya está en pantalla: mírala y vuelve a aceptar.'
 const toasts = () => st().toasts.map((t) => t.text)
 /** The lab's own rule: by number, and by mark when it is said. */
 const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown) => {
@@ -640,4 +640,58 @@ test('the words of the lab for programs end a save message with one full stop', 
   before = (path, method) => (method === 'PUT' ? answer({ error: CHANGED, rev: 5, mark: 'x' }, undefined, 409) : undefined)
   await saveLettering(SAVE_RETRY.max + 1)
   expect(lt().error).toContain('(409): El laboratorio tiene ahora otra versión. Los cambios')
+})
+
+/** A browser whose storage takes a write and never answers. `answer` lets every one so far end. */
+const silent = (only = '') => {
+  const put = disk.put, waiting: (() => void)[] = []
+  let asked = 0
+  disk.put = (k, v) => (k.startsWith(only) ? new Promise<void>((done) => (asked++, waiting.push(() => void put(k, v).then(done)))) : put(k, v))
+  return { asked: () => asked, answer: async () => { disk.put = put; waiting.splice(0).forEach((f) => f()); await settled() } }
+}
+
+test('«Mantener la mía» does not wait for a browser that never answers about «Usar la del servidor»', async () => {
+  await inConflict()
+  const storage = silent('snap/')
+  void resolveConflict('theirs')
+  await Promise.race([resolveConflict('mine'), Bun.sleep(500)])
+  expect([st().conflict, saves().length, lsb(there), lsb(st().project)]).toEqual([null, 1, 33, 33])
+  await storage.answer()
+})
+
+test('«Mantener la mía» sends the work when the browser answers nothing at all', async () => {
+  await inConflict()
+  const storage = silent()
+  void resolveConflict('theirs')
+  void resolveConflict('mine')
+  await settled()
+  expect([st().conflict, saves().length, lsb(there)]).toEqual([null, 1, 33])
+  await storage.answer()
+})
+
+test('«Usar la del servidor» stays one at a time while the browser does not answer', async () => {
+  await inConflict()
+  const storage = silent('snap/')
+  void resolveConflict('theirs')
+  void resolveConflict('theirs')
+  await settled()
+  expect(storage.asked()).toBe(1)
+  await storage.answer()
+  expect([kept().map(lsb), st().project.meta.family]).toEqual([[33], 'Otra'])
+})
+
+test('a «Usar la del servidor» left behind by «Mantener la mía» takes nothing later, and does not hold the next one', async () => {
+  await inConflict()
+  const storage = silent('snap/')
+  void resolveConflict('theirs')
+  await resolveConflict('mine')
+  // another document takes its place again
+  edit(55)
+  swap(other(20, 'Tercera'))
+  await saveNow()
+  expect(st().conflict?.remote.meta.family).toBe('Tercera')
+  await storage.answer()
+  expect([st().conflict?.remote.meta.family, lsb(st().project), st().project.meta.family]).toEqual(['Tercera', 55, 'Alfa'])
+  await resolveConflict('theirs')
+  expect([st().conflict, st().project.meta.family]).toEqual([null, 'Tercera'])
 })
