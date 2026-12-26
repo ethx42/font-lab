@@ -8637,7 +8637,7 @@
     "es": "Lo último que hiciste en «{family}» no se pudo guardar en el laboratorio. Está entre sus instantáneas, en este navegador, que solo guarda las 20 últimas.",
     "note": "joins two decisions of the review: this structure and the limit of 20"
   },
-  "web:lib/persistence.ts:5c727d4a": {
+  "web:lib/persistence.ts:a057c645": {
     "id": "history.snapshotRecovered.undoLabel",
     "decision": "change",
     "en": "Go back to the snapshot “{snapshot}”",
@@ -8647,7 +8647,7 @@
     "persisted": true,
     "audience": "both"
   },
-  "web:lib/persistence.ts:5c727d4a~1": {
+  "web:lib/persistence.ts:a057c645~1": {
     "id": "history.snapshotRecovered",
     "decision": "change",
     "en": "Went back to the snapshot of {when, dateTime}",
@@ -8761,20 +8761,12 @@
     "es": "No se abrió otra tipografía: lo que hiciste sin conexión solo está en esta ventana. No la cierres: descarga antes una copia.",
     "note": "with the button Download a copy"
   },
-  "web:lib/persistence.ts:bc1584ef": {
+  "web:lib/store.ts:bc1584ef": {
     "id": "tester.snapshot.unsaved.name",
     "decision": "change",
     "en": "Not saved, {when, dateTime}",
     "es": "Sin guardar, {when, dateTime}",
-    "note": "name of a snapshot in a list. {when} is today’s {hour}, printed by the locale. The snapshot is kept in this browser: save its kind (unsaved) and {when}, never the text; render at display. persisted changed for that reason",
-    "persisted": true
-  },
-  "web:lib/persistence.ts:bc1584ef~1": {
-    "id": "tester.snapshot.unsaved.name",
-    "decision": "change",
-    "en": "Not saved, {when, dateTime}",
-    "es": "Sin guardar, {when, dateTime}",
-    "note": "name of a snapshot in a list. {when} is today’s {hour}, printed by the locale. The snapshot is kept in this browser: save its kind (unsaved) and {when}, never the text; render at display. persisted changed for that reason",
+    "note": "name of a snapshot in a list. {when} is the snapshot’s {hour}, printed by the locale. Kept in this browser with its kind (unsaved) and moment; rendered at display",
     "persisted": true
   },
   "web:lib/persistence.ts:c3910b5c": {
@@ -9240,12 +9232,12 @@
     "es": "{parameter} va de {min, number} a {max, number}: se queda en el límite.",
     "note": "{parameter}: name of the parameter (today {label}); {min} and {max} are today’s {range} and {range2}"
   },
-  "web:lib/store.ts:229e477a": {
+  "web:lib/store.ts:815cf4e8": {
     "id": "tester.snapshot.name",
     "decision": "change",
     "en": "Snapshot, {when, time}",
     "es": "Instantánea, {when, time}",
-    "note": "name of a snapshot in a list. {when} is today’s {toLocaleTimeString}. After a comma: «de las» fails at one o’clock. Kept in this browser: save its kind (auto) and the moment, never the text. persisted changed for that reason",
+    "note": "name of a snapshot in a list. {when} is the snapshot’s {hour}. After a comma: «de las» fails at one o’clock. Kept in this browser with its kind (taken) and moment; rendered at display",
     "persisted": true
   },
   "web:lib/store.ts:2b3a4f83": {
@@ -12008,7 +12000,7 @@
     "note": "Sample text of the Interface sheet, a made-up website in Spanish. It is not translated with the interface: ready texts follow the languages of the typeface (P110). The sample carries lang=\"es\".",
     "kind": "sample-text"
   },
-  "web:modes/Tester.tsx:cd596691": {
+  "web:modes/Tester.tsx:83af313b": {
     "id": "tester.compare.snapshot.caption",
     "decision": "change",
     "en": "A · {snapshot}",
@@ -13506,12 +13498,12 @@
     "es": "{hasAuthor, select, yes {{author} actualizó la pieza (revisión {revision}).} other {Un agente actualizó la pieza (revisión {revision}).}}",
     "note": "part of one message. app.remoteChange.toast, said of a piece (L1, B008 and part of B025). {hasAuthor}: yes or no, chosen in code. {author}: name of who saved; the id designer needs a name from the catalog. {revision} is today’s {now}. With the button Undo. New wording, not seen by the reviewers."
   },
-  "web:lib/persistence.ts:4196aac2": {
+  "web:lib/store.ts:4196aac2": {
     "id": "tester.snapshot.beforeReplaced.name",
     "decision": "change",
     "en": "What you had here, {when, dateTime}",
     "es": "Lo que tenías aquí, {when, dateTime}",
-    "note": "{when} is today’s {hour}. The name of the automatic snapshot that is kept before another document takes the place of the one here. New wording, approved by the owner."
+    "note": "{when} is the snapshot’s {hour}. The name of the automatic snapshot that is kept before another document takes the place of the one here. New wording, approved by the owner."
   },
   "web:lib/persistence.ts:c35d89be": {
     "id": "projects.replaced.toast",
@@ -13533,5 +13525,26 @@
     "en": "Download a copy",
     "es": "Descargar una copia",
     "note": "verb on a button; downloads the typeface as a file"
+  },
+  "web:lib/actions.ts:ec5c627c": {
+    "id": "proposals.acceptUnreadable.toast",
+    "decision": "keep",
+    "en": "Could not accept: the lab now has another version of this typeface and it could not be read. Nothing was changed. Try again.",
+    "es": "No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.",
+    "note": "New wording, awaiting the owner’s approval."
+  },
+  "web:lib/actions.ts:f84e336f": {
+    "id": "proposals.acceptChangedAgain.toast",
+    "decision": "keep",
+    "en": "Could not accept: the typeface changed while you were accepting. You are now seeing the latest version: look at it and accept again.",
+    "es": "No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.",
+    "note": "New wording, awaiting the owner’s approval."
+  },
+  "web:lib/api.ts:a70cb72a": {
+    "id": "app.request.replaced.error",
+    "decision": "keep",
+    "en": "The lab now has another version.",
+    "es": "El laboratorio tiene ahora otra versión.",
+    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, awaiting the owner’s approval."
   }
 }

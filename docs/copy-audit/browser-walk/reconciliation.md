@@ -78,12 +78,12 @@ None.
 
 ## Inventory rows a person can meet
 
-3295 rows: 2785 seen, 510 not seen, 0 of them without a reason.
+3297 rows: 2784 seen, 513 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 160 |
-| needs-data | 112 |
+| needs-data | 115 |
 | log-only | 71 |
 | not-reached | 67 |
 | needs-external-failure | 46 |
@@ -96,7 +96,7 @@ None.
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1913 | 1789 | 124 | 0 |
+| web | 1915 | 1788 | 127 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 319 | 92 | 0 |
 | server | 243 | 137 | 106 | 0 |
@@ -128,8 +128,8 @@ None.
 | Top bar and project menu | 58 | 58 | 0 | 0 |
 | Trash dialog | 55 | 54 | 1 | 0 |
 | Release review list | 53 | 51 | 2 | 0 |
-| Saving and opening | 53 | 41 | 12 | 0 |
 | Lettering mode, saving | 52 | 28 | 24 | 0 |
+| Saving and opening | 50 | 39 | 11 | 0 |
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
 | Lettering knobs | 45 | 41 | 4 | 0 |
@@ -147,12 +147,12 @@ None.
 | Release build and specimen page | 28 | 24 | 4 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
+| Modes and undo history | 25 | 24 | 1 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
 | Drawing processes | 24 | 6 | 18 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
-| Modes and undo history | 23 | 23 | 0 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
@@ -160,17 +160,17 @@ None.
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
 | Lettering API | 20 | 8 | 12 | 0 |
+| Server request errors | 20 | 6 | 14 | 0 |
 | Tester samples | 20 | 18 | 2 | 0 |
 | Dashboard logic | 19 | 12 | 7 | 0 |
 | Refused edits | 19 | 16 | 3 | 0 |
 | Rhythm mode | 19 | 15 | 4 | 0 |
-| Server request errors | 19 | 6 | 13 | 0 |
 | Breeding room proposal, typefaces | 17 | 17 | 0 | 0 |
+| Release and QA jobs | 17 | 14 | 3 | 0 |
 | Letter fields | 16 | 15 | 1 | 0 |
 | Breeding room proposal, liquid lettering | 15 | 11 | 4 | 0 |
 | Lettering finishes | 15 | 15 | 0 | 0 |
 | New typeface dialog | 15 | 15 | 0 | 0 |
-| Release and QA jobs | 15 | 14 | 1 | 0 |
 | Osario library | 13 | 4 | 9 | 0 |
 | SVG safety check | 13 | 0 | 13 | 0 |
 | Lettering species | 12 | 11 | 1 | 0 |
@@ -211,26 +211,26 @@ None.
 | warn | apps/web/src/lib/api.ts:62 |
 | request failed | apps/web/src/lib/api.ts:63 |
 | GET | apps/web/src/lib/api.ts:71 |
-| POST | apps/web/src/lib/api.ts:169 |
-| POST | apps/web/src/lib/api.ts:201 |
+| POST | apps/web/src/lib/api.ts:170 |
+| POST | apps/web/src/lib/api.ts:202 |
 | [font-lab] no copy kept: | apps/web/src/lib/copies.ts:44 |
 | [font-lab] paste | apps/web/src/lib/drawing.ts:340 |
 | [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:160 |
 | [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:237 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:370 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:370 |
-| warn | apps/web/src/lib/lettering.ts:377 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:377 |
-| save conflict | apps/web/src/lib/lettering.ts:379 |
-| warn | apps/web/src/lib/lettering.ts:386 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:386 |
-| save gave up | apps/web/src/lib/lettering.ts:388 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:453 |
-| [font-lab] offline: | apps/web/src/lib/persistence.ts:183 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:308 |
-| save failed | apps/web/src/lib/persistence.ts:313 |
+| warn | apps/web/src/lib/lettering.ts:371 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:371 |
+| warn | apps/web/src/lib/lettering.ts:378 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:378 |
+| save conflict | apps/web/src/lib/lettering.ts:380 |
+| warn | apps/web/src/lib/lettering.ts:387 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:387 |
+| save gave up | apps/web/src/lib/lettering.ts:389 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:454 |
+| [font-lab] offline: | apps/web/src/lib/persistence.ts:180 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:305 |
+| save failed | apps/web/src/lib/persistence.ts:310 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:170 |
@@ -568,7 +568,7 @@ None.
 | --- | --- |
 | ink | apps/web/src/components/LetteringInspector.tsx:169 |
 | qa | apps/web/src/lib/actions.ts:40 |
-| fontlab-events {BASE} | apps/web/src/lib/api.ts:298 |
+| fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:84 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
@@ -676,7 +676,7 @@ None.
 | Text | Source |
 | --- | --- |
 | sin título | apps/web/src/App.tsx:90 |
-| sin título | apps/web/src/modes/Lettering.tsx:378 |
+| sin título | apps/web/src/modes/Lettering.tsx:377 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
@@ -689,14 +689,14 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Lo que tenías aquí, {hour} | apps/web/src/lib/persistence.ts:133 |
-| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:134 |
+| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:131 |
+| Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:43 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:447 |
+| Un agente | apps/web/src/lib/persistence.ts:450 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -871,17 +871,35 @@ None.
 | --- | --- |
 | «{family}» está de vuelta como {id}, porque otra tipografía usa {id2}. | apps/web/src/components/Trash.tsx:30 |
 
+#### needs-data: an accept refused because the lab has another document, and the typeface cannot be read (1)
+
+| Text | Source |
+| --- | --- |
+| No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:108 |
+
+#### needs-data: another window saves just before each of the two tries of an accept (1)
+
+| Text | Source |
+| --- | --- |
+| No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar. | apps/web/src/lib/actions.ts:109 |
+
+#### needs-data: an error of a request is shown that was refused because the lab has another document: a new piece whose every free name is taken as it saves (1)
+
+| Text | Source |
+| --- | --- |
+| El laboratorio tiene ahora otra versión. | apps/web/src/lib/api.ts:87 |
+
 #### needs-external-failure: a server that takes the request and never answers for the whole timeout (1)
 
 | Text | Source |
 | --- | --- |
-| El servidor no respondió en {Math} s | apps/web/src/lib/api.ts:92 |
+| El servidor no respondió en {Math} s | apps/web/src/lib/api.ts:93 |
 
 #### needs-external-failure: the render of a release image fails (1)
 
 | Text | Source |
 | --- | --- |
-| Render falló ({status}) | apps/web/src/lib/api.ts:207 |
+| Render falló ({status}) | apps/web/src/lib/api.ts:208 |
 
 #### not-reached: name of a downloaded copy, built when the browser saves the file; the walk does not record file names of downloads (1)
 
@@ -989,49 +1007,49 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Editar lettering | apps/web/src/lib/lettering.ts:361 |
+| Editar lettering | apps/web/src/lib/lettering.ts:362 |
 
 #### needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/lettering.ts:381 |
+| Conflicto de revisión | apps/web/src/lib/lettering.ts:382 |
 
 #### needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:445 |
+| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:446 |
 
 #### needs-data: recovering unsaved changes kept in this browser over the saved piece; the name of that undo step then shows in the tooltip of the undo button and goes with the save (1)
 
 | Text | Source |
 | --- | --- |
-| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:462 |
+| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:463 |
 
 #### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
 
 | Text | Source |
 | --- | --- |
-| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:588 |
+| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:589 |
 
 #### not-reached: fallback for a proposal with no author; the server always names one (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:649 |
+| Un agente | apps/web/src/lib/lettering.ts:650 |
 
 #### needs-data: a piece of drawn letters whose caption is set in another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:720 |
+| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:721 |
 
 #### needs-data: a piece that takes its letters from another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:721 |
+| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:722 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 
@@ -1061,31 +1079,31 @@ None.
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:220 |
+| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:217 |
 
 #### needs-data: a read-only server with no typefaces (1)
 
 | Text | Source |
 | --- | --- |
-| no projects on a read-only server | apps/web/src/lib/persistence.ts:259 |
+| no projects on a read-only server | apps/web/src/lib/persistence.ts:256 |
 
 #### not-reached: fallback message of a save without a label, sent to the server (1)
 
 | Text | Source |
 | --- | --- |
-| Edición del diseñador | apps/web/src/lib/persistence.ts:284 |
+| Edición del diseñador | apps/web/src/lib/persistence.ts:281 |
 
 #### not-reached: needs a 409 with no project in it and a second request that fails too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/persistence.ts:298 |
+| Conflicto de revisión | apps/web/src/lib/persistence.ts:295 |
 
 #### not-reached: name of a local copy; shows in the list of copies only after another window deletes a font with unsaved changes (1)
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:391 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:388 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 
@@ -1115,37 +1133,37 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Sin servidor: la composición se renderiza aquí y se guarda en este navegador. | apps/web/src/modes/Lettering.tsx:70 |
+| Sin servidor: la composición se renderiza aquí y se guarda en este navegador. | apps/web/src/modes/Lettering.tsx:69 |
 
 #### not-reached: needs an export without a server of a piece made from a font that has not loaded yet (1)
 
 | Text | Source |
 | --- | --- |
-| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:106 |
+| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:105 |
 
 #### needs-data: the bar of a piece that takes its letters from a typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:148 |
+| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:147 |
 
 #### needs-data: an open lettering proposal for a piece that exists, in the inspector's list or previewed on the canvas (1)
 
 | Text | Source |
 | --- | --- |
-| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:335 |
+| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:334 |
 
 #### needs-data: unsaved changes to a piece kept in this browser by a window that closed or moved on before they were saved, then Composición opened again (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:343 |
+| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:342 |
 
 #### needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved (1)
 
 | Text | Source |
 | --- | --- |
-| Descartar | apps/web/src/modes/Lettering.tsx:344 |
+| Descartar | apps/web/src/modes/Lettering.tsx:343 |
 
 #### not-reached: shows only with an empty sample text (1)
 
