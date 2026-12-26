@@ -142,6 +142,13 @@ button { cursor: pointer; }
 
 .field { height: 24px; border: 1px solid var(--line); background: var(--sunken); border-radius: var(--r-ctl); padding: 0 var(--s2); min-width: 0; }
 .field:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px var(--cyan-soft); }
+.field[aria-invalid='true'] { border-color: var(--red); }
+.draft { position: relative; display: grid; min-width: 0; }
+.draft-note { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: max-content; max-width: 260px; padding: 4px 8px; border-radius: var(--r-ctl); background: var(--raised); color: var(--text); box-shadow: var(--shadow); font-weight: 400; pointer-events: none; }
+.draft-note:empty { padding: 0; box-shadow: none; }
+/* below the last row of a bar and no wider: over the next row, or past the end of the bar, it would hide controls that still act */
+.subbar .draft { position: static; }
+.subbar .draft-note { left: var(--s3); top: calc(100% + 1px); max-width: calc(100% - 2 * var(--s3)); }
 textarea.field { height: auto; padding: 6px var(--s2); resize: vertical; line-height: 16px; }
 .num { width: 56px; text-align: right; font-variant-numeric: tabular-nums; padding: 0 6px; }
 select.field { padding-right: 4px; }
@@ -221,7 +228,7 @@ select.field { padding-right: 4px; }
 .modes button:hover { background: var(--hover); color: var(--text); }
 .modes button[aria-current='page'] { color: var(--text); background: var(--active); }
 .modes button .k { font-size: 10px; color: var(--text-3); }
-.subbar { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); flex-wrap: wrap; flex: none; background: var(--stage); }
+.subbar { position: relative; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); flex-wrap: wrap; flex: none; background: var(--stage); }
 .subbar .ctl { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
 .subbar input[type='range'] { width: 84px; }
 .stage-pad { padding: var(--s5) var(--s6); }
@@ -615,7 +622,7 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .lt-empty { max-width: 560px; }
 .lt-empty h3 { margin: 0 0 8px; font-size: 14px; }
 .lt-empty .row { display: flex; gap: var(--s2); margin-top: var(--s3); }
-.lt-empty .row .field { flex: 1; }
+.lt-empty .row .field, .lt-empty .row .draft { flex: 1; }
 
 /* ---- criadero (selection over the lettering genome) ---------------------------------------- */
 .cr-stage { flex: 1; min-height: 0; display: flex; padding: var(--s3); background: var(--app); }

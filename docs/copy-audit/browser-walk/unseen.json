@@ -220,6 +220,8 @@
  "web:modes/Lettering.tsx:6269d5be": "not-reached: needs an export without a server of a piece made from a font that has not loaded yet",
  "web:modes/Lettering.tsx:63a77c77": "needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved",
  "web:modes/Lettering.tsx:c74ae823": "needs-data: unsaved changes to a piece kept in this browser by a window that closed or moved on before they were saved, then Composición opened again",
+ "web:modes/Lettering.tsx:d7f5c316": "not-reached: the note under the text of a piece once the field is emptied; the recorded walk was made before the note existed",
+ "web:modes/Lettering.tsx:e0f88c51": "not-reached: the note under the text of a piece, or of a new one, with more characters than a piece holds; the recorded walk was made before the note existed",
  "web:modes/Lettering.tsx:ef87a3cc": "needs-external-failure: no server while the new-piece form is up, in a browser that can keep copies",
  "web:modes/Rhythm.tsx:141781db": "not-reached: shows only with an empty sample text",
  "web:modes/Rhythm.tsx:93a2a4d8": "not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit",

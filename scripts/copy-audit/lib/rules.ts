@@ -216,7 +216,7 @@ const SINKS: Rule[] = [
   [/call:(toast|undoable|refused|offerCopy)#\d/, text('toast'), /^apps\/web/],
   [/^call:(copyText|tooMany|readOnlyBlocked)#\d/, text('toast'), /^apps\/web/],
   [/^call:move#1/, text('toast'), /^apps\/web/],
-  [/^call:(edit|change|endGesture|addPaths|store|stash|run|undo)#0|^call:(adopt|setK|replaceProject|replacePiece|asSnapshot)#1|^call:(setGlyphEdit|put)#2|^prop:lastLabel|^call:putProject#1/, text('history-message'), /^apps\/web/],
+  [/^call:(edit|typing|change|endGesture|addPaths|store|stash|run|undo)#0|^call:(adopt|setK|replaceProject|replacePiece|asSnapshot)#1|^call:(setGlyphEdit|put)#2|^prop:lastLabel|^call:putProject#1/, text('history-message'), /^apps\/web/],
   [/^call:(commit|create|proposeDrawn|born)#[1-4]|^default:(title|message)\b|^prop:message\b|^call:default#0 < prop:message/, text('history-message'), /^apps\/server/, /[ A-Z{]/],
 
   // ---- errors

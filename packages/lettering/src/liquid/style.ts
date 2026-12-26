@@ -1,12 +1,13 @@
 /** Knobs of the liquid species (Spanish labels in the dashboard). Every value scales lengths and radii continuously. */
 import { z } from 'zod'
 import { describeKnobs } from '../knobs'
+import { visible } from '../visible'
 
 const unit = z.number().min(0).max(1)
 const CaptionText = z
   .string()
   .max(48)
-  .refine((s) => !/[\p{Cc}\p{Cf}]/u.test(s), 'no control characters')
+  .refine((s) => visible(s) === s, 'no control characters')
 
 export const LiquidCaptionSchema = z.object({
   /** two lines; the second follows a rule */
