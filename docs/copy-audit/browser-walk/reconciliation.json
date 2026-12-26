@@ -3417,7 +3417,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:391",
+   "at": "apps/web/src/lib/lettering.ts:393",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3426,7 +3426,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:391",
+   "at": "apps/web/src/lib/lettering.ts:393",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3435,7 +3435,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:398",
+   "at": "apps/web/src/lib/lettering.ts:400",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3444,7 +3444,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:398",
+   "at": "apps/web/src/lib/lettering.ts:400",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3453,7 +3453,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:400",
+   "at": "apps/web/src/lib/lettering.ts:402",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3462,7 +3462,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:402",
+   "at": "apps/web/src/lib/lettering.ts:404",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3471,7 +3471,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:409",
+   "at": "apps/web/src/lib/lettering.ts:411",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3480,7 +3480,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:409",
+   "at": "apps/web/src/lib/lettering.ts:411",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3489,7 +3489,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:411",
+   "at": "apps/web/src/lib/lettering.ts:413",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3498,7 +3498,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:468",
+   "at": "apps/web/src/lib/lettering.ts:470",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3507,7 +3507,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:476",
+   "at": "apps/web/src/lib/lettering.ts:478",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3516,7 +3516,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:486",
+   "at": "apps/web/src/lib/lettering.ts:488",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3525,7 +3525,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:612",
+   "at": "apps/web/src/lib/lettering.ts:614",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3534,7 +3534,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:704",
+   "at": "apps/web/src/lib/lettering.ts:706",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3543,7 +3543,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:775",
+   "at": "apps/web/src/lib/lettering.ts:777",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3552,7 +3552,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:776",
+   "at": "apps/web/src/lib/lettering.ts:778",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3597,7 +3597,7 @@
   {
    "key": "web:lib/persistence.ts:c35d89be",
    "text": "El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.",
-   "at": "apps/web/src/lib/persistence.ts:131",
+   "at": "apps/web/src/lib/persistence.ts:138",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3606,7 +3606,7 @@
   {
    "key": "web:lib/persistence.ts:f5afb20a",
    "text": "[font-lab] offline:",
-   "at": "apps/web/src/lib/persistence.ts:186",
+   "at": "apps/web/src/lib/persistence.ts:207",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3615,7 +3615,7 @@
   {
    "key": "web:lib/persistence.ts:b15d1dcd",
    "text": "No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.",
-   "at": "apps/web/src/lib/persistence.ts:223",
+   "at": "apps/web/src/lib/persistence.ts:244",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3624,7 +3624,7 @@
   {
    "key": "web:lib/persistence.ts:ef441353",
    "text": "no projects on a read-only server",
-   "at": "apps/web/src/lib/persistence.ts:263",
+   "at": "apps/web/src/lib/persistence.ts:288",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -3633,7 +3633,7 @@
   {
    "key": "web:lib/persistence.ts:c55303d3",
    "text": "Edición del diseñador",
-   "at": "apps/web/src/lib/persistence.ts:288",
+   "at": "apps/web/src/lib/persistence.ts:313",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -3642,7 +3642,7 @@
   {
    "key": "web:lib/persistence.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/persistence.ts:314",
+   "at": "apps/web/src/lib/persistence.ts:339",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -3651,7 +3651,7 @@
   {
    "key": "web:lib/persistence.ts:4776ca08",
    "text": "[font-lab] save refused:",
-   "at": "apps/web/src/lib/persistence.ts:320",
+   "at": "apps/web/src/lib/persistence.ts:345",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3660,7 +3660,7 @@
   {
    "key": "web:lib/persistence.ts:69efb810",
    "text": "save failed",
-   "at": "apps/web/src/lib/persistence.ts:325",
+   "at": "apps/web/src/lib/persistence.ts:350",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3669,7 +3669,7 @@
   {
    "key": "web:lib/persistence.ts:d145d2d5",
    "text": "Antes de eliminarse",
-   "at": "apps/web/src/lib/persistence.ts:403",
+   "at": "apps/web/src/lib/persistence.ts:430",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -3678,7 +3678,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:489",
+   "at": "apps/web/src/lib/persistence.ts:516",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3741,7 +3741,7 @@
   {
    "key": "web:lib/store.ts:4196aac2",
    "text": "Lo que tenías aquí, {hour}",
-   "at": "apps/web/src/lib/store.ts:43",
+   "at": "apps/web/src/lib/store.ts:44",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -3750,7 +3750,7 @@
   {
    "key": "web:lib/store.ts:9d7e2bc6",
    "text": "esta pieza",
-   "at": "apps/web/src/lib/store.ts:53",
+   "at": "apps/web/src/lib/store.ts:54",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -3759,7 +3759,7 @@
   {
    "key": "web:lib/store.ts:9043aaf9",
    "text": "No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/store.ts:57",
+   "at": "apps/web/src/lib/store.ts:58",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -3768,7 +3768,7 @@
   {
    "key": "web:lib/store.ts:1d284de9",
    "text": "No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar.",
-   "at": "apps/web/src/lib/store.ts:57",
+   "at": "apps/web/src/lib/store.ts:58",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -20678,7 +20678,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:118",
+   "at": "apps/web/src/lib/actions.ts:120",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -20689,7 +20689,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:123",
+   "at": "apps/web/src/lib/actions.ts:125",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -20700,7 +20700,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:123",
+   "at": "apps/web/src/lib/actions.ts:125",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -20715,7 +20715,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:125",
+   "at": "apps/web/src/lib/actions.ts:127",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -20727,7 +20727,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:132",
+   "at": "apps/web/src/lib/actions.ts:134",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -20738,7 +20738,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:137",
+   "at": "apps/web/src/lib/actions.ts:139",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22719,7 +22719,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:400",
+   "at": "apps/web/src/lib/lettering.ts:402",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -22730,7 +22730,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:411",
+   "at": "apps/web/src/lib/lettering.ts:413",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -22741,7 +22741,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:414",
+   "at": "apps/web/src/lib/lettering.ts:416",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22754,7 +22754,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:414",
+   "at": "apps/web/src/lib/lettering.ts:416",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22765,7 +22765,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:414",
+   "at": "apps/web/src/lib/lettering.ts:416",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -22776,7 +22776,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:423",
+   "at": "apps/web/src/lib/lettering.ts:425",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22787,7 +22787,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:468",
+   "at": "apps/web/src/lib/lettering.ts:470",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -22801,7 +22801,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:629",
+   "at": "apps/web/src/lib/lettering.ts:631",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22812,7 +22812,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:633",
+   "at": "apps/web/src/lib/lettering.ts:635",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22823,7 +22823,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:646",
+   "at": "apps/web/src/lib/lettering.ts:648",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22834,7 +22834,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:651",
+   "at": "apps/web/src/lib/lettering.ts:653",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -22845,7 +22845,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:655",
+   "at": "apps/web/src/lib/lettering.ts:657",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22856,7 +22856,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:693",
+   "at": "apps/web/src/lib/lettering.ts:695",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22867,7 +22867,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:704",
+   "at": "apps/web/src/lib/lettering.ts:706",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -22878,7 +22878,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:704",
+   "at": "apps/web/src/lib/lettering.ts:706",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -22889,7 +22889,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:958",
+   "at": "apps/web/src/lib/lettering.ts:960",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23171,7 +23171,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:69",
+   "at": "apps/web/src/lib/persistence.ts:76",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23182,7 +23182,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645~1",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:69",
+   "at": "apps/web/src/lib/persistence.ts:76",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23193,7 +23193,7 @@
   {
    "key": "web:lib/persistence.ts:df3eb6e5",
    "text": "Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester.",
-   "at": "apps/web/src/lib/persistence.ts:88",
+   "at": "apps/web/src/lib/persistence.ts:95",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23204,7 +23204,7 @@
   {
    "key": "web:lib/persistence.ts:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/lib/persistence.ts:88",
+   "at": "apps/web/src/lib/persistence.ts:95",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23219,7 +23219,7 @@
   {
    "key": "web:lib/persistence.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/persistence.ts:162",
+   "at": "apps/web/src/lib/persistence.ts:183",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23231,7 +23231,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:162",
+   "at": "apps/web/src/lib/persistence.ts:183",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23245,7 +23245,7 @@
   {
    "key": "web:lib/persistence.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:178",
+   "at": "apps/web/src/lib/persistence.ts:199",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -23260,7 +23260,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:181",
+   "at": "apps/web/src/lib/persistence.ts:202",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23271,7 +23271,7 @@
   {
    "key": "web:lib/persistence.ts:2f5ab07e",
    "text": "Servidor disponible: reconectado.",
-   "at": "apps/web/src/lib/persistence.ts:194",
+   "at": "apps/web/src/lib/persistence.ts:215",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23283,7 +23283,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d~1",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:223",
+   "at": "apps/web/src/lib/persistence.ts:244",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -23294,7 +23294,7 @@
   {
    "key": "web:lib/persistence.ts:2271883b",
    "text": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.",
-   "at": "apps/web/src/lib/persistence.ts:224",
+   "at": "apps/web/src/lib/persistence.ts:245",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23305,7 +23305,7 @@
   {
    "key": "web:lib/persistence.ts:906deada~1",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:248",
+   "at": "apps/web/src/lib/persistence.ts:269",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -23320,7 +23320,7 @@
   {
    "key": "web:lib/persistence.ts:297ee07a",
    "text": "Solo lectura — demo pública: tus cambios se quedan en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:298",
+   "at": "apps/web/src/lib/persistence.ts:323",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23331,7 +23331,7 @@
   {
    "key": "web:lib/persistence.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/web/src/lib/persistence.ts:322",
+   "at": "apps/web/src/lib/persistence.ts:347",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23342,7 +23342,7 @@
   {
    "key": "web:lib/persistence.ts:b061d27f",
    "text": "el laboratorio no aceptó el cambio",
-   "at": "apps/web/src/lib/persistence.ts:322",
+   "at": "apps/web/src/lib/persistence.ts:347",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23357,7 +23357,7 @@
   {
    "key": "web:lib/persistence.ts:2c4b7706",
    "text": "Sin conexión con el servidor",
-   "at": "apps/web/src/lib/persistence.ts:324",
+   "at": "apps/web/src/lib/persistence.ts:349",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23368,7 +23368,7 @@
   {
    "key": "web:lib/persistence.ts:c8b4b659",
    "text": "El laboratorio falló al guardar. Tus cambios siguen aquí.",
-   "at": "apps/web/src/lib/persistence.ts:337",
+   "at": "apps/web/src/lib/persistence.ts:362",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23379,7 +23379,7 @@
   {
    "key": "web:lib/persistence.ts:c3910b5c",
    "text": "El laboratorio no aceptó el último cambio de «{changed}».",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:367",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23390,7 +23390,7 @@
   {
    "key": "web:lib/persistence.ts:dfb3eb77",
    "text": "El laboratorio no aceptó los últimos cambios{0}.",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:367",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23405,7 +23405,7 @@
   {
    "key": "web:lib/persistence.ts:95171726",
    "text": " ({changed}{0})",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:367",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23417,7 +23417,7 @@
   {
    "key": "web:lib/persistence.ts:163484a7",
    "text": "«{n}»",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:367",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23428,7 +23428,7 @@
   {
    "key": "web:lib/persistence.ts:df316e17",
    "text": "…",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:367",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23443,7 +23443,7 @@
   {
    "key": "web:lib/persistence.ts:551473ce",
    "text": "Volver a lo guardado: {letters}",
-   "at": "apps/web/src/lib/persistence.ts:347",
+   "at": "apps/web/src/lib/persistence.ts:372",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23454,7 +23454,7 @@
   {
    "key": "web:lib/persistence.ts:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/lib/persistence.ts:347",
+   "at": "apps/web/src/lib/persistence.ts:372",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23469,7 +23469,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348~1",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:354",
+   "at": "apps/web/src/lib/persistence.ts:379",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23483,7 +23483,7 @@
   {
    "key": "web:lib/persistence.ts:aa47d2b1",
    "text": "No se puede dejar «{family}»: lo último no está guardado ni en el laboratorio ni en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:355",
+   "at": "apps/web/src/lib/persistence.ts:380",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23494,7 +23494,7 @@
   {
    "key": "web:lib/persistence.ts:57673eec",
    "text": "Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:376",
+   "at": "apps/web/src/lib/persistence.ts:401",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23507,7 +23507,7 @@
   {
    "key": "web:lib/persistence.ts:3ef06a62",
    "text": "«{family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.",
-   "at": "apps/web/src/lib/persistence.ts:404",
+   "at": "apps/web/src/lib/persistence.ts:431",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23518,7 +23518,7 @@
   {
    "key": "web:lib/persistence.ts:4924d6ab",
    "text": "«{family}» se eliminó desde otra ventana. Está en la papelera.",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:439",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23529,7 +23529,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:452",
+   "at": "apps/web/src/lib/persistence.ts:479",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23540,7 +23540,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:487",
+   "at": "apps/web/src/lib/persistence.ts:514",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23551,7 +23551,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:487",
+   "at": "apps/web/src/lib/persistence.ts:514",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23562,7 +23562,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:489",
+   "at": "apps/web/src/lib/persistence.ts:516",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23574,7 +23574,7 @@
   {
    "key": "web:lib/persistence.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/persistence.ts:489",
+   "at": "apps/web/src/lib/persistence.ts:516",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23589,7 +23589,7 @@
   {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:560",
+   "at": "apps/web/src/lib/persistence.ts:587",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23601,7 +23601,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:560",
+   "at": "apps/web/src/lib/persistence.ts:587",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -23612,7 +23612,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:564",
+   "at": "apps/web/src/lib/persistence.ts:591",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23623,7 +23623,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:564",
+   "at": "apps/web/src/lib/persistence.ts:591",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23634,7 +23634,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:564",
+   "at": "apps/web/src/lib/persistence.ts:591",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24456,7 +24456,7 @@
   {
    "key": "web:lib/store.ts:bc1584ef",
    "text": "Sin guardar, {hour}",
-   "at": "apps/web/src/lib/store.ts:43",
+   "at": "apps/web/src/lib/store.ts:44",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -24469,7 +24469,7 @@
   {
    "key": "web:lib/store.ts:815cf4e8",
    "text": "Instantánea {hour}",
-   "at": "apps/web/src/lib/store.ts:43",
+   "at": "apps/web/src/lib/store.ts:44",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -24483,7 +24483,7 @@
   {
    "key": "web:lib/store.ts:d11aeb2b",
    "text": "esta tipografía",
-   "at": "apps/web/src/lib/store.ts:53",
+   "at": "apps/web/src/lib/store.ts:54",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "description",
@@ -24494,7 +24494,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:193",
+   "at": "apps/web/src/lib/store.ts:194",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -24509,7 +24509,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:227",
+   "at": "apps/web/src/lib/store.ts:228",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -24524,7 +24524,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:252",
+   "at": "apps/web/src/lib/store.ts:253",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24535,7 +24535,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:252",
+   "at": "apps/web/src/lib/store.ts:253",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24547,7 +24547,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:261",
+   "at": "apps/web/src/lib/store.ts:262",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24558,7 +24558,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:273",
+   "at": "apps/web/src/lib/store.ts:274",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24570,7 +24570,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:279",
+   "at": "apps/web/src/lib/store.ts:280",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24581,7 +24581,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:284",
+   "at": "apps/web/src/lib/store.ts:285",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24593,7 +24593,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:286",
+   "at": "apps/web/src/lib/store.ts:287",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24607,7 +24607,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:287",
+   "at": "apps/web/src/lib/store.ts:288",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24619,7 +24619,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:292",
+   "at": "apps/web/src/lib/store.ts:293",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24634,7 +24634,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:302",
+   "at": "apps/web/src/lib/store.ts:303",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24649,7 +24649,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:302",
+   "at": "apps/web/src/lib/store.ts:303",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -24664,7 +24664,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:339",
+   "at": "apps/web/src/lib/store.ts:340",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -24676,7 +24676,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:339",
+   "at": "apps/web/src/lib/store.ts:340",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",

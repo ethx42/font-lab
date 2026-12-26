@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 33002,
+    "literals": 33175,
     "text": 3677,
     "rows": 3635,
     "skipped": {
-      "comparison-operand": 1727,
+      "comparison-operand": 1728,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -23,7 +23,7 @@
       "locale-format": 21,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1434,
+      "no-letters": 1435,
       "object-key": 507,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 12292,
+      "test-file": 12463,
       "type-position": 1001,
       "url/path": 183
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 11397,
+      "literals": 11570,
       "text": 1967,
       "rows": 1918,
       "skipped": {
-        "comparison-operand": 780,
+        "comparison-operand": 781,
         "css-class": 966,
         "css-value": 131,
         "dom-attribute": 219,
@@ -117,12 +117,12 @@
         "literal-union": 399,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 406,
+        "no-letters": 407,
         "object-key": 52,
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3440,
+        "test-file": 3611,
         "type-position": 304,
         "url/path": 47
       },
@@ -635,11 +635,11 @@
           }
         },
         "apps/web/src/lib/copies.test.ts": {
-          "literals": 29,
+          "literals": 33,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 29
+            "test-file": 33
           }
         },
         "apps/web/src/lib/copies.ts": {
@@ -834,11 +834,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 634,
+          "literals": 801,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 634
+            "test-file": 801
           }
         },
         "apps/web/src/lib/hooks.ts": {
@@ -1019,17 +1019,17 @@
           }
         },
         "apps/web/src/lib/persistence.ts": {
-          "literals": 247,
+          "literals": 249,
           "text": 50,
           "rows": 50,
           "skipped": {
-            "comparison-operand": 49,
+            "comparison-operand": 50,
             "dom-event-name": 8,
             "identifier": 44,
             "import-specifier": 8,
             "known-key": 1,
             "literal-union": 37,
-            "no-letters": 24,
+            "no-letters": 25,
             "storage-key": 4,
             "type-position": 22
           }
@@ -4589,7 +4589,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1727,
+      "count": 1728,
       "samples": [
         "http:",
         "https:",
@@ -4613,7 +4613,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1434,
+      "count": 1435,
       "samples": [
         "../../..",
         "",
@@ -4889,7 +4889,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 12292,
+      "count": 12463,
       "samples": [
         "node:fs",
         "{line}",
@@ -4942,13 +4942,13 @@
     },
     {
       "file": "apps/web/src/lib/store.ts",
-      "line": 40,
+      "line": 41,
       "col": 37,
       "code": "toLocaleString('es', …)"
     },
     {
       "file": "apps/web/src/lib/store.ts",
-      "line": 227,
+      "line": 228,
       "col": 147,
       "code": "default language of the sample or the brief: lang 'es'"
     },
@@ -5076,7 +5076,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 521,
+      "line": 548,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 10
     },
