@@ -18,6 +18,8 @@ const RenderBody = z.object({
 })
 const MarkBody = z.object({ char: z.string().min(1).max(8), status: z.enum(['pedido', 'descartado']) })
 const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit') })
+/** `rev`: the piece as the designer has it in view. */
+const AcceptBody = z.object({ rev: z.int().min(0).optional() })
 const ExportBody = z.object({ formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png', 'pdf']), width: z.int().min(16).max(4000).optional() })
 
 const parse = async <S extends z.ZodType>(c: Context, schema: S): Promise<z.output<S>> => {
@@ -94,6 +96,6 @@ export const mountLettering = (app: Hono, lab: Lab) => {
     return c.json(r.data)
   })
 
-  app.post('/api/lettering-proposals/:pid/accept', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'accepted')))
+  app.post('/api/lettering-proposals/:pid/accept', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'accepted', (await parse(c, AcceptBody)).rev)))
   app.post('/api/lettering-proposals/:pid/reject', async (c) => c.json(await L.resolve(c.req.param('pid')!, 'rejected')))
 }
