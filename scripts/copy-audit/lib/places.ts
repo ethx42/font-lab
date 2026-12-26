@@ -21,7 +21,6 @@ export const placesOf = ({ rows, lineOf }: Pick<Extraction, 'rows' | 'lineOf'>) 
 
 // the surest sign first; each pairs only what is alone on both sides
 const SIGNS: ((r: Placed) => string[])[] = [
-  (r) => [r.file, r.component ?? '', r.context, r.code, r.before, r.after],
   (r) => [r.component ?? '', r.context, r.code, r.before, r.after],
   (r) => [r.component ?? '', r.context, r.before, r.after],
   (r) => [r.component ?? '', r.code],
@@ -32,7 +31,8 @@ const SIGNS: ((r: Placed) => string[])[] = [
 ]
 const pairs = (before: Placed[], after: Placed[]) => {
   const found = new Map<Placed, Placed>(), taken = new Set<Placed>()
-  for (const sign of SIGNS) {
+  // a row that stayed in its file pairs there first: in a group of two files, one carried over may look like it
+  for (const sign of SIGNS.flatMap((s) => [(r: Placed) => [r.file, ...s(r)], s])) {
     const by = (list: Placed[]) => list.reduce((m, r) => m.set(JSON.stringify(sign(r)), [...(m.get(JSON.stringify(sign(r))) ?? []), r]), new Map<string, Placed[]>())
     const [old, now] = [by(before.filter((r) => !found.has(r))), by(after.filter((r) => !taken.has(r)))]
     for (const [k, a] of old) { const b = now.get(k); if (a.length === 1 && b?.length === 1) { found.set(a[0], b[0]); taken.add(b[0]) } }
@@ -42,7 +42,8 @@ const pairs = (before: Placed[], after: Placed[]) => {
 
 /**
  * Decisions that change rows on purpose: the repair of one that was on the wrong row looks the same as the fault. `check.ts` lets these through;
- * a line goes in the pull request that needs it, with its reason, and is deleted in a later one.
+ * a line goes in the pull request that needs it, with its reason, and is deleted in a later one. A line names a key and an id: it does not tell
+ * apart two decisions of one id, so read the rows of one that has them before adding it.
  */
 export type Meant = { key: string; id: string; reason: string }
 export const MEANT: Meant[] = []
@@ -59,6 +60,9 @@ const compared = (old: Map<string, Placed[]>, now: Map<string, Placed[]>) => {
   return [...groups.values()].map((of) => ({ of, a: of.flatMap((t) => old.get(t) ?? []), b: of.flatMap((t) => now.get(t) ?? []) }))
 }
 
+/** Whether only the order of the lines tells this row from another: then a line more or less says nothing sure. */
+const alike = (rows: Placed[], r: Placed) => rows.filter((x) => x.component === r.component && x.code === r.code).length > 1
+
 export type Move = { text: string; from: Placed; to: Placed }
 /** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
 export const movedDecisions = (before: Extraction, after: Extraction) => {
@@ -71,17 +75,21 @@ export const movedDecisions = (before: Extraction, after: Extraction) => {
     // its keys do not say which row had which: that is for a person to look at
     if (of.some((t) => odd.has(t))) { unsure.push({ text, rows: b }); continue }
     const pair = pairs(a, b), back = new Map([...pair].map(([x, y]) => [y, x]))
+    let doubt = false
     for (const [from, to] of [...pair].sort(([, x], [, y]) => x.line - y.line || x.col - y.col)) {
       if (decided(from) === decided(to)) continue
       // rewording a row is not a move: what it had is gone, or stays only where it already was
       const went = b.some((r) => decided(r) === decided(from) && (!back.has(r) || decided(back.get(r)!) !== decided(r)))
       const came = a.some((r) => decided(r) === decided(to) && (!pair.has(r) || decided(pair.get(r)!) !== decided(r)))
       const ids = from.id !== to.id && (b.some((r) => r.id === from.id && back.get(r)?.id !== r.id) || a.some((r) => r.id === to.id && pair.get(r)?.id !== r.id))
-      if (went || came || ids) moved.push({ text, from, to })
+      if (!(went || came || ids)) continue
+      // rather a warning than advice that would spoil decisions that are right
+      if (a.length !== b.length && (alike(a, from) || alike(b, to))) doubt = true
+      else moved.push({ text, from, to })
     }
     // what pairs with nothing on one side only was added or is gone; on both, and not decided alike in the same order, nobody can say
     const lost = a.filter((r) => !pair.has(r)).map(decided), fresh = b.filter((r) => !back.has(r)).map(decided)
-    if (lost.length && fresh.length && lost.join('\n') !== fresh.join('\n')) unsure.push({ text, rows: b })
+    if (doubt || (lost.length && fresh.length && lost.join('\n') !== fresh.join('\n'))) unsure.push({ text, rows: b })
   }
   return { moved, unsure }
 }

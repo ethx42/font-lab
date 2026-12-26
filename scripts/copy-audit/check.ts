@@ -24,10 +24,10 @@ const otherTools = (root: string) => ['findability.ts', 'spanish.ts'].flatMap((t
   const ran = Bun.spawnSync([process.execPath, join(import.meta.dir, tool), '--check'], { cwd: root, stdout: 'ignore', stderr: 'pipe' })
   return ran.exitCode ? ran.stderr.toString().trim().split('\n').map((line) => `${tool}: ${line}`) : []
 })
-type World = { base: (root: string) => string | null; at: (commit: string, root: string) => Tree; others: (root: string) => string[]; meant: Meant[] }
-const HERE: World = { base: mergeBase, at: atRevision, others: otherTools, meant: MEANT }
+type World = { base: (root: string) => string | null; at: (commit: string, root: string) => Tree; others: (root: string) => string[]; meant: Meant[]; actions?: boolean }
+const HERE: World = { base: mergeBase, at: atRevision, others: otherTools, meant: MEANT, actions: process.env.GITHUB_ACTIONS === 'true' }
 
-export const run = async (args: string[], tree: Tree, { base: found, at, others, meant }: World = HERE): Promise<number> => {
+export const run = async (args: string[], tree: Tree, { base: found, at, others, meant, actions }: World = HERE): Promise<number> => {
   const i = args.indexOf('--against'), asked = i >= 0 ? args[i + 1] : null, all = !args.includes('--decisions')
   if ((i >= 0 && (!asked || asked.startsWith('--'))) || args.some((a, j) => a !== '--decisions' && a !== '--against' && (i < 0 || j !== i + 1))) {
     console.error('usage: bun scripts/copy-audit/check.ts [--decisions] [--against <commit>]')
@@ -37,8 +37,10 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
 
   errors.push(...now.problems, ...now.orphans.map((k) => `orphan decision ${k}`), ...lacking(now.rows), ...tellRepeated(now, [...now.orphans, ...now.undecided.map((r) => r.key)]))
   if (base) {
-    const { moved, unsure } = movedDecisions(await extractAll(at(base, tree.root)), now), said = (m: (typeof moved)[number]) => meant.find((x) => x.key === m.to.key && x.id === m.to.id)
+    const was = await extractAll(at(base, tree.root)), { moved, unsure } = movedDecisions(was, now), said = (m: (typeof moved)[number]) => meant.find((x) => x.key === m.to.key && x.id === m.to.id)
     errors.push(...moved.filter((m) => !said(m)).map(tellMove))
+    const n = was.problems.length
+    if (n) warnings.push(`the base ${base.slice(0, 9)} was read with ${n} problem${n > 1 ? 's' : ''}, so a moved decision may be missed: ${was.problems[0]}`)
     warnings.push(...meant.filter((x) => !moved.some((m) => said(m) === x)).map((x) => `${x.key} did not change its decision since ${base.slice(0, 9)}: delete its line of MEANT in lib/places.ts`))
     warnings.push(...unsure.map((u) => `${u.text}: the rows of this text changed and not every one could be told apart from ${base.slice(0, 9)}; check their decisions: ${u.rows.map((r) => `line ${r.line} ${r.id}`).join(', ')}`))
   } else errors.push('no commit to compare the rows with: fetch origin/main, or give one with --against')
@@ -50,7 +52,9 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
   }
 
   const tell = (title: string, list: string[]) => list.length && console.error(`\n${title} (${list.length})\n${list.slice(0, 60).map((p) => `  ${p.replaceAll('\n', '\n  ')}`).join('\n')}${list.length > 60 ? `\n  … and ${list.length - 60} more` : ''}`)
-  tell('Warnings', warnings)
+  // a step that passes hides its log: GitHub shows these beside the run
+  if (actions) for (const w of warnings) console.log(`::warning::${w.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`)
+  else tell('Warnings', warnings)
   tell('Errors', errors)
   console.log(`${now.rows.length} rows, compared with ${base?.slice(0, 9) ?? 'nothing'}: ${errors.length} errors, ${warnings.length} warnings`)
   return errors.length ? 1 : 0

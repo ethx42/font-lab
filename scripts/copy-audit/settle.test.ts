@@ -112,3 +112,10 @@ test('with nothing in conflict it does nothing, and in a rebase it refuses', () 
   expect(code).toBe(2)
   expect(said).toContain('git rebase --abort')
 })
+
+test('a settled file keeps the layout of our side', () => {
+  const layout = (o: object, indent: number) => JSON.stringify(o, null, indent)
+  const m = merging({ [UNSEEN]: text({ a: 'a', z: 'z' }) }, { [UNSEEN]: layout({ a: 'a', m: 'm', z: 'z' }, 1) }, { [UNSEEN]: text({ a: 'a', n: 'n', z: 'z' }, 4) })
+  expect(m.settle().code).toBe(0)
+  expect(m.read(UNSEEN)).toBe(layout({ a: 'a', n: 'n', m: 'm', z: 'z' }, 1))
+})

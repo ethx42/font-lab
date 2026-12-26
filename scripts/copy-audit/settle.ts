@@ -4,6 +4,8 @@
  *   bun scripts/copy-audit/settle.ts                               merge the decisions and the reasons by key
  *   bun scripts/copy-audit/settle.ts --take ours|theirs <key>…     the same, and answer the clashes of those keys
  *
+ * A key is answered in every file where it clashes: `unseen.json` and the decisions share keys.
+ *
  * It touches only files git left in conflict, and only the ones it understands: an entry one side changed is that side's, whatever is
  * next to it in the file. An entry both sides changed in different ways is a clash: it is printed, its file stays as git left it, and
  * the others are settled. Everything else is listed for you. It never commits, and running it again is harmless.
@@ -17,7 +19,7 @@ const MAPS = /^docs\/copy-audit\/(decisions\/[^/]+|browser-walk\/unseen)\.json$/
 const GENERATED = /^docs\/copy-audit\/(inventory|extraction-summary|browser-walk\/reconciliation)\.(json|md)$/
 const args = process.argv.slice(2), side = args[1]
 if (args.length && (args[0] !== '--take' || (side !== 'ours' && side !== 'theirs') || args.length < 3)) {
-  console.error('usage: bun scripts/copy-audit/settle.ts [--take ours|theirs <key>…]')
+  console.error('usage: bun scripts/copy-audit/settle.ts [--take ours|theirs <key>…]   (a key is answered in every file where it clashes)')
   process.exit(2)
 }
 const root = commandRoot()

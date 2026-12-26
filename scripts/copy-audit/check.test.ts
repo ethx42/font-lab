@@ -15,10 +15,10 @@ const walk = (reasons: object = {}, rendered: object[] = []) => ({ [`${WALK}rend
 const REASONS = { [first]: 'not-reached: a test', [`${first}~1`]: 'not-reached: a test' }
 
 /** The verdict on a tree, against its base. */
-const checked = async (tree: Tree, { args = ['--decisions'], base = sample(TWO, web), found = 'c0ffee00c0ffee' as string | null, others = [] as string[], meant = [] as Meant[] } = {}) => {
+const checked = async (tree: Tree, { args = ['--decisions'], base = sample(TWO, web), found = 'c0ffee00c0ffee' as string | null, others = [] as string[], meant = [] as Meant[], actions = false } = {}) => {
   const said: string[] = [], asked: string[] = [], out = spyOn(console, 'log').mockImplementation((s) => { said.push(String(s)) }), err = spyOn(console, 'error').mockImplementation((s) => { said.push(String(s)) })
   try {
-    const code = await run(args, tree, { base: () => found, at: (commit) => { asked.push(commit); return base }, others: () => others, meant })
+    const code = await run(args, tree, { base: () => found, at: (commit) => { asked.push(commit); return base }, others: () => others, meant, actions })
     const part = (title: string) => said.find((s) => s.startsWith(`\n${title} (`)) ?? ''
     return { code, errors: part('Errors'), warnings: part('Warnings'), last: said.at(-1), asked }
   } finally { out.mockRestore(); err.mockRestore() }
@@ -134,4 +134,73 @@ test('a decision that moves and is reworded in the same change stops it', async 
   // added above two, and every decision reworded on the way
   const above = await checked(sample(use('open') + TWO, { [first]: reworded(propose), [`${first}~1`]: reworded(apply), [`${first}~2`]: open }))
   expect([above.code, above.errors]).toEqual([1, expect.stringContaining('is another row')])
+})
+
+/** Three throws on equal lines of one function: nothing but their order tells them apart. */
+const equal = (n: number) => `const save = (text: string) => { throw new Error(text) }\nexport const all = () => {\n${`  save(${JSON.stringify(SAID)})\n`.repeat(n)}}\n`
+const decisions = (...list: object[]) => Object.fromEntries(list.map((d, i) => [`${first}${i ? `~${i}` : ''}`, d]))
+
+test('when rows on equal lines change in number, it says to look and never to move a decision', async () => {
+  const base = sample(equal(3), decisions(propose, apply, open))
+  // the first removed and the decisions carried right: the places alone would say the second became the first
+  const right = await checked(sample(equal(2), decisions(apply, open)), { base })
+  expect([right.code, right.errors]).toEqual([0, ''])
+  expect(right.warnings).toContain(`${first}: the rows of this text changed and not every one could be told apart`)
+  // as many as before: the order tells them, and a swap stops it
+  expect((await checked(sample(equal(3), decisions(apply, propose, open)), { base })).code).toBe(1)
+})
+
+test('in GitHub Actions each warning is an annotation, on one line', async () => {
+  const said: string[] = [], out = spyOn(console, 'log').mockImplementation((s) => { said.push(String(s)) }), err = spyOn(console, 'error').mockImplementation((s) => { said.push(String(s)) })
+  try {
+    expect(await run(['--decisions'], sample(TWO, web), { base: () => 'c0ffee00c0ffee', at: () => sample(TWO, web), others: () => [], meant: [{ key: first, id: propose.id!, reason: 'a test' }], actions: true })).toBe(0)
+    expect(said).toContain(`::warning::${first} did not change its decision since c0ffee00c: delete its line of MEANT in lib/places.ts`)
+  } finally { out.mockRestore(); err.mockRestore() }
+})
+
+test('a base read with problems is said, since a move may be missed there', async () => {
+  const base = sample(`${TWO}const typing = (x: string) => x.length\nexport const n = typing('Pie')\n`, web)
+  const { code, warnings } = await checked(sample(TWO, web), { base })
+  expect([code, warnings]).toEqual([0, expect.stringContaining(`the base c0ffee00c was read with 1 problem, so a moved decision may be missed: no rule for ${FILE}`)])
+})
+
+test('a decision is all of it: two rows with one id that change places stop it when only the decision, the gender or the wording differs', async () => {
+  const one = { id: 'bar.delete', decision: 'change', en: 'Delete', es: 'Borrar' } as const
+  for (const other of [{ id: one.id, decision: 'remove' }, { ...one, gender: 'f' }]) {
+    const { code, errors } = await checked(sample(TWO, decisions(other, one)), { base: sample(TWO, decisions(one, other)) })
+    expect([other, code, errors.match(/is another row's/g)?.length]).toEqual([other, 1, 2])
+  }
+  // one takes the other’s wording and the other gets a new one: nothing the second had appears from nowhere, and both are told
+  const two = { ...one, en: 'Delete it' }, taken = await checked(sample(TWO, decisions({ ...one, en: 'Erase' }, one)), { base: sample(TWO, decisions(one, two)) })
+  expect([taken.code, taken.errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+})
+
+test('a row is followed by its code, or by its function alone, when what is around it changed', async () => {
+  // three texts around two uses in one function, each use on a line of its own kind
+  const around = (t: string[], uses: string[]) => `const save = (text: string) => { throw new Error(text) }\nexport const all = (a: boolean) => {\n  save(${JSON.stringify(t[0])})\n  ${uses[0]}\n  save(${JSON.stringify(t[1])})\n  ${uses[1]}\n  save(${JSON.stringify(t[2])})\n}\n`
+  const uses = [`if (a) save(${JSON.stringify(SAID)})`, `if (!a) save(${JSON.stringify(SAID)})`], was = ['Uno de antes.', 'Dos de antes.', 'Tres de antes.'], is = ['Uno de ahora.', 'Dos de ahora.', 'Tres de ahora.']
+  const rest = Object.fromEntries((await extracted(around(was, uses), {})).rows.filter((r) => r.text !== SAID).map((r) => [r.key, decided('other.text', 'x')]))
+  const now = Object.fromEntries((await extracted(around(is, uses), {})).rows.filter((r) => r.text !== SAID).map((r) => [r.key, decided('other.text', 'x')]))
+  const byCode = await checked(sample(around(is, uses), { ...now, ...decisions(apply, propose) }), { base: sample(around(was, uses), { ...rest, ...decisions(propose, apply) }) })
+  expect([byCode.code, byCode.errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+  // and in two functions whose lines were written again: the function is the only sign left
+  const lines = (name: string, line: string, t: string) => `export const ${name} = (a: boolean) => {\n  if (a) throw new Error(${JSON.stringify(t)})\n  ${line}\n}\n`
+  const two = (t: string[], a: string) => lines('propose', `if (${a}) throw new Error(${JSON.stringify(SAID)})`, t[0]) + lines('apply', `if (${a}) throw new Error(${JSON.stringify(SAID)})`, t[1])
+  const texts = async (body: string) => Object.fromEntries((await extracted(body, {})).rows.filter((r) => r.text !== SAID).map((r) => [r.key, decided('other.text', 'x')]))
+  const byName = await checked(sample(two(is, '!a'), { ...await texts(two(is, '!a')), ...decisions(apply, propose) }), { base: sample(two(was, 'a'), { ...await texts(two(was, 'a')), ...decisions(propose, apply) }) })
+  expect([byName.code, byName.errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+})
+
+test('a row that stayed in its file is paired with itself when another of the text goes to a file that says it alike', async () => {
+  // the new one is written as the one that stayed, in a function of the same name
+  const body = use('propose'), there = use('propose'), before = sample(TWO, decisions(propose, apply))
+  const { code, errors } = await checked(sample(body, { [first]: propose, [far]: apply }, { [FAR]: there }), { base: before })
+  expect([code, errors]).toEqual([0, ''])
+  const wrong = await checked(sample(body, { [first]: apply, [far]: propose }, { [FAR]: there }), { base: before })
+  expect(wrong.code).toBe(1)
+})
+
+test('a decision without its English is not a decision', async () => {
+  const { code, errors } = await checked(sample(TWO, { ...web, [first]: { id: propose.id, decision: 'change', es: 'x' } }))
+  expect([code, errors]).toEqual([1, expect.stringContaining(`${first} (${FILE}:2) lacks en`)])
 })

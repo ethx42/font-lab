@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
-import { decided, extracted } from './fixture'
+import { decided, extracted, sample } from './fixture'
 import { changes } from './figures'
-import { movedDecisions, tellMove, tellRepeated } from './lib/places'
+import { extractAll } from './lib/inventory'
+import { movedDecisions, placesOf, tellMove, tellRepeated } from './lib/places'
 
 // the case that passed every check on 26 December: one sentence said by two actions, which say different things in English
 const SAID = 'La fuente cambió mientras criabas: la camada se rehace.'
@@ -85,4 +86,9 @@ test('a key written twice, in one file or in two, is a problem', async () => {
   expect(twice.problems.filter((p) => p.includes('twice'))).toEqual([`docs/copy-audit/decisions/web.json has the key ${first} twice: keep one`])
   const two = await extracted(body, { ...rest, [first]: propose }, { 'docs/copy-audit/decisions/mcp.json': `{ "${first}": ${one} }` })
   expect(two.problems.some((p) => p.includes('decisions/web.json and in docs/copy-audit/decisions/mcp.json'))).toBe(true)
+})
+
+test('the rows around a row are those of its own file', async () => {
+  const FAR = 'apps/web/src/lib/far.ts', e = await extractAll(sample(use('propose'), {}, { [FAR]: use('apply', 'No hay nada que guardar.') }))
+  expect([...placesOf(e).values()].flat().map((r) => [r.before, r.after])).toEqual([['', ''], ['', '']])
 })
