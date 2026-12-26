@@ -45,24 +45,27 @@ The scripts are in `scripts/copy-audit/`, with their shared parts in `lib/`, `wa
 
 ## Reproduce it
 
-Run from the root of the repository, with Bun. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
+Run from the root of the repository, with Bun. A command works on the repository it is started in: it refuses a checkout that has its own copy of the tools (run that one), and `walk.ts`, `agent-surface.ts` and `measure.ts`, which run the lab, start only in their own. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
 
 ```sh
 bun install
 bun scripts/copy-audit/extract.ts             # rewrites inventory.json and extraction-summary.json
 bun scripts/copy-audit/extract.ts --check     # the two generated JSON files are current
 bun scripts/copy-audit/extract.ts --strict    # the same, and every row is decided
-bun scripts/copy-audit/spanish.ts --check     # spanish-in-code.* are current
-bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory
+bun scripts/copy-audit/spanish.ts --check     # its lexicon still speaks of this code; spanish-in-code.* are a dated list
+bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory; its two files are current
 bun scripts/copy-audit/findability.ts --check # tasks against trees
+bun scripts/copy-audit/check.ts               # all of them, and no decision went to another row since main
+bun scripts/copy-audit/figures.ts --against origin/main # the rows a change adds, removes, moves or rewords, with their texts
 ```
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory |
-| `spanish.ts --check` | A last line of JSON totals |
-| `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
+| `extract.ts`, `--check`, `--strict` | `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory. With `--check` or `--strict`, then `extract.ts: passed` |
+| `spanish.ts --check` | A line of JSON totals, then `spanish.ts: passed` |
+| `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`, then `reconcile.ts: passed`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
+| `check.ts` | Last line: `N rows, compared with <commit>: 0 errors, W warnings`. A warning does not fail it: the walk is a recording, and only another walk clears a recorded text that was reworded. A row without a reason and a reason no longer needed are errors, here and in `reconcile.ts --check` |
 
 The next commands write files or start a lab. They were not run while writing this page.
 

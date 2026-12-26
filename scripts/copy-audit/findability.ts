@@ -9,6 +9,7 @@
  */
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { commandRoot } from './lib/tree'
 
 type Lang = 'es' | 'en'
 type Label = { today: string | null; en: string | null; es: string | null }
@@ -23,7 +24,7 @@ type Task = { id: string; about: string; audit: string; control: boolean; en: st
 type Choice = { mode?: string | null; control?: string | null } | null
 type Answer = { task: string; first: Choice; second?: Choice; confidence?: string }
 
-const DOCS = join(import.meta.dir, '../../docs/copy-audit'), OUT = join(DOCS, 'findability')
+const DOCS = join(commandRoot(), 'docs/copy-audit'), OUT = join(DOCS, 'findability')
 const read = <T>(path: string): Promise<T> => Bun.file(path).json()
 const groupBy = <T, K>(xs: T[], by: (x: T) => K) => xs.reduce((m, x) => m.set(by(x), [...(m.get(by(x)) ?? []), x]), new Map<K, T[]>())
 const write = (name: string, x: unknown) => Bun.write(join(OUT, name), typeof x === 'string' ? x : `${JSON.stringify(x, null, 2)}\n`)
