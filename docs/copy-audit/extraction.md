@@ -48,14 +48,14 @@ A piece inside another literal follows the literal that holds it: `` `Se ${heavy
 
 ## Totals
 
-28277 literals in 348 files: 3599 are text and 24678 are skipped. They make 3556 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
+30777 literals in 364 files: 3631 are text and 27146 are skipped. They make 3588 rows. The figures count what the decisions correct (kind, audience, saved). `extraction-summary.json` holds the current ones.
 
-- **Package**: web 1906, engine 699, server 498, lettering 384, mcp 43, pipeline 26
-- **Audience**: person 1977, both 1276, agent 303
-- **Language**: es 2484, en 771, neutral 293, mixed 8
-- **Kind**: label 811, error 351, hint 231, history-message 222, check 207, button 193, generated-project-data 168, description 166, tooltip 165, agent-result 155, aria-label 131, agent-tool-description 112, sample-text 105, judge-sentence 84, toast 82, log 72, shortcut 60, status 57, export 40, heading 32, option 31, agent-prompt 26, other 27, placeholder 14, warning 8, empty-state 5, document-title 1
-- **Persisted** 524, **read by code** 236, **plural** 91, **fragment** 475, **with data** 966
-- **Skipped**: test-file 8638, literal-union 2982, glyph-data 2202, comparison-operand 1616, jsx-whitespace 1555, import-specifier 1402, no-letters 1376, css-class 966, type-position 934, identifier 612, python-data 465, object-key 390, dom-attribute 219, url/path 184, css-value 159, svg-path-data 137, dom-selector 132, string-operation 98, dom-event-name 97, markup 85, http-header 65, opentype-code 59, known-key 55, storage-key 52, seed-name 46, pdf-syntax 40, protocol-field 32, locale-format 24, python-docstring 19, html-attribute 12, process-argument 11, env-variable 9, model-id 5
+- **Package**: web 1906, engine 699, server 503, lettering 411, mcp 43, pipeline 26
+- **Audience**: person 1982, both 1303, agent 303
+- **Language**: es 2507, en 780, neutral 293, mixed 8
+- **Kind**: label 811, error 353, hint 231, history-message 222, check 207, button 193, generated-project-data 189, description 168, tooltip 165, agent-result 156, aria-label 131, agent-tool-description 112, sample-text 105, judge-sentence 84, toast 82, log 75, shortcut 60, status 57, export 40, heading 32, option 32, other 29, agent-prompt 26, placeholder 14, warning 8, empty-state 5, document-title 1
+- **Persisted** 545, **read by code** 245, **plural** 91, **fragment** 475, **with data** 972
+- **Skipped**: test-file 10314, literal-union 3480, glyph-data 2223, comparison-operand 1687, jsx-whitespace 1555, import-specifier 1427, no-letters 1408, type-position 968, css-class 966, identifier 617, object-key 501, python-data 465, dom-attribute 219, url/path 178, css-value 159, svg-path-data 137, dom-selector 132, string-operation 99, dom-event-name 97, markup 85, http-header 65, opentype-code 59, known-key 55, storage-key 52, seed-name 46, pdf-syntax 40, protocol-field 32, locale-format 24, python-docstring 19, html-attribute 12, process-argument 11, env-variable 9, model-id 5
 
 There are more rows than Spanish interface texts because tool contracts, prompts, tool answers and server errors, mostly in English, count too, and so do fragments and names that go into the fonts.
 

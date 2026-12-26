@@ -9,6 +9,7 @@ import { newComposition } from '@lab/lettering'
 import { createAgents } from './agent'
 import { createApp } from './app'
 import { providerFrom } from './config'
+import { disk } from './disk'
 import type { LabEvent } from './events'
 import { createLab } from './lab'
 import { LETTERING_TOOL_SPECS } from './lettering/specs'
@@ -113,6 +114,31 @@ test('with its id taken it comes back under a free one, and everything inside kn
   expect([open.projectId, open.id.startsWith('una-2~')]).toEqual(['una-2', true])
   expect((await call('POST', `/api/proposals/${open.id}/accept`, {})).body.project).toMatchObject({ id: 'una-2', rev: 1 })
   expect((await call('GET', '/api/projects/una')).body.rev).toBe(0)
+})
+
+test('a restore writes back nothing it could not read: it stops, and what is in the trash stays whole', async () => {
+  await lab.store.create('Dura', 'dura')
+  await piece('dura', 'a', 'dura')
+  const { entry } = (await call('DELETE', '/api/projects/dura')).body, inside = (f: string) => at('_papelera', entry, f), error = spyOn(console, 'error').mockImplementation(() => {})
+  await squat('dura', 'Otra dura')
+  const json = disk.json, before = await Bun.file(inside('project.json')).json()
+  try {
+    // it is read to say what the entry is and which id it holds, and then to change it
+    for (const [f, nth] of [['project.json', 3], ['lettering/a.json', 1], ['history/0.json', 1]] as const) {
+      let reads = 0
+      disk.json = async (path) => { if (path === inside(f) && ++reads === nth) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return json(path) }
+      expect([f, (await call('POST', `/api/trash/${entry}/restore`, {})).status, existsSync(inside(f))]).toEqual([f, 500, true])
+      expect((await Bun.file(inside('project.json')).json()).meta).toEqual(before.meta)
+    }
+  } finally {
+    disk.json = json
+    error.mockRestore()
+  }
+  // a damaged one stays as it is, and stops nobody
+  await Bun.write(inside('history/0.json'), '{')
+  const { body } = await call('POST', `/api/trash/${entry}/restore`, {})
+  expect([body.id, await Bun.file(at(body.id, 'history/0.json')).text()]).toEqual(['dura-2', '{'])
+  expect((await call('GET', '/api/projects/dura-2/lettering/a')).body.source.project).toBe('dura-2')
 })
 
 test('a restore cut short after the relabel is finished by the next one, under whatever id is free', async () => {
