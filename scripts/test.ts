@@ -61,6 +61,8 @@ const run = async (file: string, i: number) => {
   const tests = Number(ran?.[1] ?? 0), adds = pass + fail + skip + todo === tests
   const result = { file, slow, tests, pass, fail, skip: skip + todo, ok: code === 0 && ran?.[2] === '1' && adds }
   if (!result.ok) console.log(`\n${text.trimEnd()}`)
+  // what a test measured of this system is worth reading when it passes too
+  else for (const [line] of text.matchAll(/^\[measured\] .*$/gm)) console.log(line.trimEnd())
   const why = result.ok ? '' : !ran ? ` (exit ${proc.signalCode ?? code}, no summary: the process died)` : adds ? ` (exit ${code})` : ' (its counts do not add up)'
   console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${file}: ${result.tests} tests in ${seconds(t)}${why}`)
   return result
