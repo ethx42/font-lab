@@ -1279,13 +1279,6 @@
     "es": "composition.name no coincide con el nombre de la URL. Envía el mismo nombre en los dos.",
     "note": ""
   },
-  "server:lettering/specs.ts:06572bc5": {
-    "id": "server.tool.lettering.reroll.description",
-    "decision": "change",
-    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode.",
-    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto.",
-    "note": "agent-facing: English only under the current rule"
-  },
   "server:lettering/specs.ts:2580adf8": {
     "id": "server.tool.lettering.seed.description",
     "decision": "change",
@@ -1377,11 +1370,25 @@
     "es": "Exporta una pieza guardada a la carpeta build del proyecto (build/lettering/'<'name>.svg|png|pdf) y devuelve las URL de los archivos. Los anteriores del mismo nombre se reemplazan. El SVG no necesita ningún otro archivo. Los acabados silver y chrome se sombrean píxel a píxel, así que su SVG y su PDF llevan esa imagen a tamaño de impresión; para contornos vectoriales usa mono o engrave.",
     "note": "the quoted '<' is literal, not a tag. agent-facing: English only under the current rule"
   },
+  "server:lettering/specs.ts:c99c4095": {
+    "id": "server.tool.lettering.reroll.description",
+    "decision": "change",
+    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode: it starts from the saved piece, and the proposal holds the whole piece.",
+    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto: parte de la pieza guardada, y la propuesta contiene la pieza entera.",
+    "note": "agent-facing: English only under the current rule"
+  },
   "server:lettering/specs.ts:d254d994": {
     "id": "server.tool.lettering.export.width.description",
     "decision": "change",
     "en": "Width of the PNG in px (by default, the width of the artboard)",
     "es": "Ancho del PNG en px (por defecto, el de la pieza)",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "server:lettering/specs.ts:d87963e4": {
+    "id": "server.tool.lettering.compose.description",
+    "decision": "change",
+    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode. Returns an image of the piece: look at it before the next change. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces.",
+    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto. Devuelve una imagen de la pieza: mírala antes del siguiente cambio. El cambio se aplica sobre la pieza guardada, no sobre una propuesta abierta, y una propuesta contiene la pieza entera, no solo tu cambio: pon todos los cambios en un solo patch y, cuando una propuesta corrija otra, di a cuál reemplaza.",
     "note": "agent-facing: English only under the current rule"
   },
   "server:lettering/specs.ts:dd3ed24e": {
@@ -1425,13 +1432,6 @@
     "en": "Draw a lettering piece as a PNG you can look at: a saved piece (name) or an open or resolved proposal (proposalId). Send one of the two. `patch` tries a change on top without saving it.",
     "es": "Dibuja una pieza de lettering como un PNG que puedes mirar: una pieza guardada (name) o una propuesta, abierta o resuelta (proposalId). Envía una de las dos. `patch` prueba un cambio encima sin guardarlo.",
     "note": "says that one of the two is required (B056); the code applies `patch` to proposals too. agent-facing: English only under the current rule"
-  },
-  "server:lettering/specs.ts:fe2d1567": {
-    "id": "server.tool.lettering.compose.description",
-    "decision": "change",
-    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode. Returns an image of the piece: look at it before the next change.",
-    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto. Devuelve una imagen de la pieza: mírala antes del siguiente cambio.",
-    "note": "agent-facing: English only under the current rule"
   },
   "server:lettering/specs.ts:fead4697": {
     "id": "server.tool.lettering.liquid.description",
@@ -1594,13 +1594,6 @@
     "es": "{source, select, font {{name} · «{text}» · tipografía {project} · {finish} · revisión {rev}} other {{name} · «{text}» · {source} · {finish} · revisión {rev}}}",
     "note": "part of one message. one line per piece. {source}: id of the source: font, liquid, organic (today {0}); {project}: id of the project whose letters it uses; {finish}: id of the finish. agent-facing: English only under the current rule"
   },
-  "server:lettering/tools.ts:6f415c05": {
-    "id": "server.tool.lettering.proposed",
-    "decision": "change",
-    "en": "Created the proposal {id} for this piece: “{title}”. It is saved only if the designer accepts it. The image is attached.",
-    "es": "Se creó la propuesta {id} para esta pieza: «{title}». Solo se guarda si quien diseña la acepta. La imagen va adjunta.",
-    "note": "{title}: English title. agent-facing: English only under the current rule"
-  },
   "server:lettering/tools.ts:75770834": {
     "id": "server.tool.lettering.render.result",
     "decision": "change",
@@ -1657,6 +1650,13 @@
     "es": "El texto cambió mientras se dibujaba: la letra {index} ahora es «{now}», no «{read}». Vuelve a leer la pieza y repite la llamada.",
     "note": "reroll_letter in auto mode refuses with status 409 and writes nothing. {index}: from 0, as the tool takes it; {now}: the letter at that position in the saved text; {read}: the letter there when the tool read the piece. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
   },
+  "server:lettering/tools.ts:dcec5e14": {
+    "id": "server.tool.lettering.proposed.rivals",
+    "decision": "change",
+    "en": "Also open for this piece: {rivals, list}{more, plural, =0 {} other { and {more, number} more}}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
+    "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
+    "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
+  },
   "server:lettering/tools.ts:dd8219d5": {
     "id": "server.error.proposalOtherProject",
     "decision": "change",
@@ -1664,6 +1664,20 @@
     "es": "La propuesta «{proposalId}» es del proyecto «{projectId}». Usa ese proyecto o una propuesta de este.",
     "note": "one message for every file that says it (L844)"
   },
+  "server:lettering/tools.ts:e67d35b9": {
+    "id": "server.tool.lettering.proposed",
+    "decision": "change",
+    "en": "Created the proposal {id} for this piece: “{title}”. It is saved only if the designer accepts it. The image is attached.",
+    "es": "Se creó la propuesta {id} para esta pieza: «{title}». Solo se guarda si quien diseña la acepta. La imagen va adjunta.",
+    "note": "{title}: English title. {note} is server.tool.lettering.proposed.rivals, a sentence of its own after this one, or nothing. agent-facing: English only under the current rule"
+  },
+  "server:lettering/tools.ts:fc429aeb": {
+    "id": "server.tool.lettering.proposed.rivals",
+    "decision": "change",
+    "en": "Also open for this piece: {rivals, list}{more, plural, =0 {} other { and {more, number} more}}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
+    "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
+    "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
+    },
   "server:names.ts:8840a917": {
     "id": "server.log.folderUnreadable",
     "decision": "remove",
@@ -2202,6 +2216,13 @@
     "es": "Actualiza la información de la fuente: family, designer, vendor (código de la fundición, cuatro caracteres como máximo), version (como \"1.000\"), license, licenseUrl, description. Envía solo los campos que cambian.",
     "note": "The words after the colon are field names. agent-facing: English only under the current rule"
   },
+  "server:specs.ts:4f753568": {
+    "id": "server.tool.listProposals.description",
+    "decision": "change",
+    "en": "List the proposals for this typeface and for its lettering pieces with their id, status (open, accepted or rejected), author and title. One for a piece says the revision it was made on and the one the piece has now: when they differ it is out of date. Look at it with render_lettering (MCP only).",
+    "es": "Lista las propuestas de esta tipografía y de sus piezas de lettering con su id, estado (open, accepted o rejected), autor y título. La de una pieza dice sobre qué revisión se hizo y cuál tiene la pieza ahora: si no coinciden, está desactualizada. Mírala con render_lettering (solo por MCP).",
+    "note": "The three statuses are values of the contract. render_lettering is not among the tools of the agents of the lab. agent-facing: English only under the current rule"
+  },
   "server:specs.ts:519b9597": {
     "id": "server.tool.generateVariations.param.lock",
     "decision": "change",
@@ -2277,6 +2298,13 @@
     "decision": "change",
     "en": "Only with \"strokes\": id of the master whose heights and widths you drew on (default: the default master)",
     "es": "Solo con \"strokes\": id del máster cuyas alturas y anchos usaste al dibujar (si falta, el máster por defecto)",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "server:specs.ts:7e2a50b9": {
+    "id": "server.tool.getProject.description",
+    "decision": "change",
+    "en": "Read the typeface (project): font info (meta), brief, axes, masters with their parameters, instances, glyph edits (drawings are summarized; read one with get_outline), kerning, OpenType features, the list of glyphs and the number of open proposals (those for lettering pieces are counted apart). In a blank typeface, \"glyphs\" is what is drawn and \"toDraw\" is the rest.",
+    "es": "Lee la tipografía (proyecto): información de la fuente (meta), brief, ejes, másteres con sus parámetros, instancias, ajustes por glifo (los dibujos van resumidos; lee uno con get_outline), kerning, funciones OpenType, lista de glifos y número de propuestas abiertas (las de piezas de lettering se cuentan aparte). En una tipografía vacía, \"glyphs\" es lo que está dibujado y \"toDraw\", lo que falta.",
     "note": "agent-facing: English only under the current rule"
   },
   "server:specs.ts:85c43b94": {
@@ -2369,13 +2397,6 @@
     "en": "Master id (default: the default master; the others are added when they fit)",
     "es": "Id del máster (si falta, el máster por defecto; los demás se añaden cuando caben)",
     "note": "agent-facing: English only under the current rule"
-  },
-  "server:specs.ts:a8c1015e": {
-    "id": "server.tool.listProposals.description",
-    "decision": "change",
-    "en": "List the proposals for this typeface with their id, status (open, accepted or rejected), author and title. Proposals for lettering pieces are not included.",
-    "es": "Lista las propuestas de esta tipografía con su id, estado (open, accepted o rejected), autor y título. No incluye las propuestas de piezas de lettering.",
-    "note": "The three statuses are values of the contract. agent-facing: English only under the current rule"
   },
   "server:specs.ts:afb275da": {
     "id": "server.prompt.drawing.start",
@@ -2501,13 +2522,6 @@
     "decision": "change",
     "en": "Move points of the outline from where they are; null puts the moved points back",
     "es": "Mueve nodos del contorno desde donde están; null devuelve a su sitio los nodos movidos",
-    "note": "agent-facing: English only under the current rule"
-  },
-  "server:specs.ts:e62918cf": {
-    "id": "server.tool.getProject.description",
-    "decision": "change",
-    "en": "Read the typeface (project): font info (meta), brief, axes, masters with their parameters, instances, glyph edits (drawings are summarized; read one with get_outline), kerning, OpenType features, the list of glyphs and the number of open proposals. In a blank typeface, \"glyphs\" is what is drawn and \"toDraw\" is the rest.",
-    "es": "Lee la tipografía (proyecto): información de la fuente (meta), brief, ejes, másteres con sus parámetros, instancias, ajustes por glifo (los dibujos van resumidos; lee uno con get_outline), kerning, funciones OpenType, lista de glifos y número de propuestas abiertas. En una tipografía vacía, \"glyphs\" es lo que está dibujado y \"toDraw\", lo que falta.",
     "note": "agent-facing: English only under the current rule"
   },
   "server:specs.ts:e6636d13": {
@@ -2783,6 +2797,13 @@
     "es": "{op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}}",
     "note": "Default title of a proposal; here op = brief. Saved: code `proposal.title` with {op, target, changes: [{key, from, to}]}; the sentence is said when shown, and the card draws the values (review log L750). Placeholders: {op}, {master}, {glyph}, {skin} (name of the skin)."
   },
+  "server:tools.ts:0dbdd142": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:0dcd9cfb": {
     "id": "proposals.title.skinRemoved",
     "decision": "keep",
@@ -3006,6 +3027,13 @@
     "es": "No hay nada que completar: todas las letras que pediste están dibujadas o ya están en la tipografía.",
     "note": "One of three first lines of the answer. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:5c230047": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:5df96399": {
     "id": "server.tool.result.noEffect.adjustments",
     "decision": "change",
@@ -3027,6 +3055,13 @@
     "es": "No existe la piel «{id}». Ids posibles: {skins, list}.",
     "note": "Only set_skin gives it, so agents are the readers. {skins} = {engine}. For people the code is { kind, value, options } (review log L762). agent-facing: English only under the current rule",
     "audience": "agent"
+  },
+  "server:tools.ts:65b624d6": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
   },
   "server:tools.ts:65b6917f": {
     "id": "server.tool.renderSpecimen.result",
@@ -3157,6 +3192,13 @@
     "es": "Volver a la revisión {rev}",
     "note": "Default title of a proposal: a request, not something done. Saved: code `project.restore` with {rev}; said when shown (review log L742)."
   },
+  "server:tools.ts:96e1f30b": {
+    "id": "server.error.proposalOfPiece",
+    "decision": "change",
+    "en": "The proposal “{id}” is for the lettering piece “{name}”. Look at it with render_lettering '{'\"proposalId\": \"{id}\"'}'.",
+    "es": "La propuesta «{id}» es para la pieza de lettering «{name}». Mírala con render_lettering '{'\"proposalId\": \"{id}\"'}'.",
+    "note": "agent-facing: English only under the current rule"
+  },
   "server:tools.ts:986b458e": {
     "id": "server.error.proposalOtherProject",
     "decision": "change",
@@ -3213,6 +3255,20 @@
     "es": "Completar el alfabeto: {group}",
     "note": "Default title. The code adds “: ” and the name of the group after it: now one message. {group} = name of the kind of letters. Saved: code `alphabet.completed` with {group, letters}; said when shown. Not covered by review log L750."
   },
+  "server:tools.ts:a87e5cee": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:a8996ddb": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:a9bfc71a": {
     "id": "server.tool.runQa.result.fontBakery",
     "decision": "change",
@@ -3241,12 +3297,33 @@
     "es": "{id} {group} ({count, plural, one {# letra} other {# letras}})",
     "note": "Item of a list. Placeholders: {group} = {label}, in English; {count} = {length}. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:b58252dd": {
+    "id": "server.tool.listProposals.result.rivals",
+    "decision": "change",
+    "en": "Several open for the same piece ({pieces, list}): each holds the whole piece, so accepting one puts the others out of date.",
+    "es": "Hay varias abiertas para la misma pieza ({pieces, list}): cada una contiene la pieza entera, así que aceptar una deja desactualizadas las demás.",
+    "note": "Said once, before the list. {pieces} = {shared}, names of pieces. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:b5a5bdea": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:bdfae16c": {
     "id": "server.tool.buildRelease.result",
     "decision": "change",
     "en": "{half, select, italic {Exported revision {rev} together with its italic “{id}” (revision {companionRev}), as one family} upright {Exported revision {rev} together with its upright “{id}” (revision {companionRev}), as one family} other {Exported revision {rev}}}: {files, list}. Fallback font: size-adjust {sizeAdjust}%. Specimen: {specimenUrl}{count, plural, =0 {} one {\n\nNot drawn, so left out of the files (# character): {missing}. If only one case of a letter is drawn, typing the other case gives the drawn one.} other {\n\nNot drawn, so left out of the files (# characters): {missing}{more, select, yes { …} other {}}. If only one case of a letter is drawn, typing the other case gives the drawn one.}}\n\nfonts.css:\n{css}",
     "es": "{half, select, italic {Exportada la revisión {rev} junto con su cursiva «{id}» (revisión {companionRev}), como una familia} upright {Exportada la revisión {rev} junto con su redonda «{id}» (revisión {companionRev}), como una familia} other {Exportada la revisión {rev}}}: {files, list}. Fuente de reserva: size-adjust {sizeAdjust}%. Espécimen: {specimenUrl}{count, plural, =0 {} one {\n\nSin dibujar, así que no está en los archivos (# carácter): {missing}. Si solo está dibujada la mayúscula o la minúscula de una letra, al escribir la otra sale la dibujada.} other {\n\nSin dibujar, así que no están en los archivos (# caracteres): {missing}{more, select, yes { …} other {}}. Si solo está dibujada la mayúscula o la minúscula de una letra, al escribir la otra sale la dibujada.}}\n\nfonts.css:\n{css}",
     "note": "part of one message. Placeholders: {half} = italic, upright or none; {id} and {companionRev} = the other half; {files} = items of server.tool.buildRelease.result.file; {specimenUrl} = {baseUrl} and {specimenUrl} together; {count} = characters not drawn; {more} = yes past 120. size-adjust is CSS: its number is printed as it is. agent-facing: English only under the current rule. Placeholders from the other parts: {missing}."
+  },
+  "server:tools.ts:c01a3f73": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
   },
   "server:tools.ts:c1d6f1bb": {
     "id": "proposals.title.change",
@@ -3340,6 +3417,13 @@
     "es": "{sides, plural, one {# lado medido} other {# lados medidos}}: {proposed, plural, one {# propuesto} other {# propuestos}}, {blocked, plural, one {# bloqueado} other {# bloqueados}}, {within} dentro de la diferencia entre los controles, {usual} sin nada que destaque.",
     "note": "Placeholders: {sides} = {length}, {proposed} = {length2}, {blocked} = {length3}, {within} = {length4}, {usual} = {length5}. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:dcffc505": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:dd1f0056": {
     "id": "server.tool.runChecks.result.worse.title",
     "decision": "keep",
@@ -3396,6 +3480,13 @@
     "en": "{master} (white of the controls: lowercase {x} ±{xSpread} units, capitals {cap} ±{capSpread} units{state, select, blind {; it does not decide, because its controls show no white to measure} noisy {; it does not decide, because its controls differ by {noise, number, percent}} other {}})",
     "es": "{master} (blanco de los controles: minúsculas {x} ±{xSpread} unidades, mayúsculas {cap} ±{capSpread} unidades{state, select, blind {; no decide, porque sus controles no muestran un blanco que medir} noisy {; no decide, porque sus controles difieren un {noise, number, percent}} other {}})",
     "note": "part of one message; item of a list. Placeholders: {master} = {id}, {xSpread} = {x2}, {capSpread} = {cap2}, {state} = ok, blind or noisy, {noise} = fraction. “Does not decide” = the master has no say in the solution, but its pairs still have to clear. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:f1de9b46": {
+    "id": "server.tool.listProposals.result.outdated",
+    "decision": "keep",
+    "en": "Out of date: the piece has been saved since the revision that proposal was made on. A proposal holds the whole piece, so accepting it would undo what was saved since. If it is yours, propose the change again and say which one it replaces; if not, tell the designer.",
+    "es": "Desactualizada: la pieza se ha guardado desde la revisión sobre la que se hizo esa propuesta. Una propuesta contiene la pieza entera, así que aceptarla desharía lo guardado desde entonces. Si es tuya, vuelve a proponer el cambio y di a cuál reemplaza; si no, díselo a quien diseña.",
+    "note": "Said once, before the list. agent-facing: English only under the current rule"
   },
   "server:tools.ts:f6caf70d": {
     "id": "server.tool.result.drawnImage",

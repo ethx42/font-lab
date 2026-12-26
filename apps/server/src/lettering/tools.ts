@@ -58,7 +58,9 @@ const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) =>
   }
   const title = titled(next)
   const p = await L.propose(ctx.projectId, { author: ctx.author, title, rationale, composition: next })
-  return { text: `Lettering proposal ${p.id} created ("${title}"); it is saved only when the designer accepts it. Preview attached.`, data: { proposalId: p.id }, images }
+  const rivals = (await L.standing(ctx.projectId, 'open')).filter((x) => x.name === p.name && x.id !== p.id).map((x) => x.id)
+  const note = rivals.length ? ` Also open for this piece: ${rivals.slice(-3).join(', ')}${rivals.length > 3 ? ` and ${rivals.length - 3} more` : ''}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.` : ''
+  return { text: `Lettering proposal ${p.id} created ("${title}"); it is saved only when the designer accepts it. Preview attached.${note}`, data: { proposalId: p.id }, images }
 }
 
 const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<N>) => Promise<ToolResult> } = {

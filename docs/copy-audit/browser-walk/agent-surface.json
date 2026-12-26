@@ -4206,7 +4206,7 @@
     "state": "compose_lettering:new"
   },
   {
-    "text": "Lettering proposal demo~L<id> created (\"Compose \"nasqa\"\"); it is saved only when the designer accepts it. Preview attached.",
+    "text": "Lettering proposal demo~L<id> created (\"Compose \"nasqa\"\"); it is saved only when the designer accepts it. Preview attached. Also open for this piece: demo~L<id>. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
     "channel": "mcp:result",
     "where": "compose_lettering",
     "state": "compose_lettering:change"
@@ -4914,6 +4914,48 @@
     "state": "list_proposals:open"
   },
   {
+    "text": "Compose \"audit\" · lettering piece \"audit\", made as a new piece, not saved yet",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Compose \"audit\" · lettering piece \"audit\", made as a new piece, not saved yet",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Compose \"nasqa\" · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Compose \"nasqa\" · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo-none"
+  },
+  {
+    "text": "Criadero: generación 3, cría #6 · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
     "text": "DNA regular: serifLength, cutWidth",
     "channel": "mcp:result",
     "where": "list_proposals",
@@ -5166,6 +5208,18 @@
     "state": "list_proposals:open"
   },
   {
+    "text": "Reroll letter 1 (\"a\") · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Reroll letter 1 (\"a\") · lettering piece \"nasqa\", made on rev 17, now at rev 17",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
     "text": "Restore rev 0",
     "channel": "mcp:result",
     "where": "list_proposals",
@@ -5173,6 +5227,18 @@
   },
   {
     "text": "Restore rev 0",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:open"
+  },
+  {
+    "text": "Several open for the same piece (nasqa): each holds the whole piece, so accepting one puts the others out of date.",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Several open for the same piece (nasqa): each holds the whole piece, so accepting one puts the others out of date.",
     "channel": "mcp:result",
     "where": "list_proposals",
     "state": "list_proposals:open"
@@ -5212,6 +5278,18 @@
     "channel": "mcp:result",
     "where": "list_proposals",
     "state": "list_proposals:open"
+  },
+  {
+    "text": "Telarañas crecidas ancladas en tinta + campo de contraformas · lettering piece \"nasqa\", made on rev 16",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo"
+  },
+  {
+    "text": "Telarañas crecidas ancladas en tinta + campo de contraformas · lettering piece \"nasqa\", made on rev 16",
+    "channel": "mcp:result",
+    "where": "list_proposals",
+    "state": "list_proposals:demo-none"
   },
   {
     "text": "cuánta esquina pierden las puntas, en proporción al asta",
@@ -6126,7 +6204,7 @@
     "state": "render_specimen:proposal"
   },
   {
-    "text": "Lettering proposal demo~L<id> created (\"Reroll letter 1 (\"a\")\"); it is saved only when the designer accepts it. Preview attached.",
+    "text": "Lettering proposal demo~L<id> created (\"Reroll letter 1 (\"a\")\"); it is saved only when the designer accepts it. Preview attached. Also open for this piece: demo~L<id>, demo~L<id>. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
     "channel": "mcp:result",
     "where": "reroll_letter",
     "state": "reroll_letter:demo"
@@ -7680,13 +7758,13 @@
     "state": "tools/list"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. (applies immediately)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (applies immediately)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list:auto"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. (creates a proposal for the designer)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list"
@@ -7722,7 +7800,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and pending proposals count. On an empty canvas, \"glyphs\" is what is drawn and \"toDraw\" the rest.",
+    "text": "Read the project: meta, brief, axes, masters (params per master), instances, glyph edits (drawings summarised: read one with get_outline), kerning, features, glyph list and how many proposals are open (those for lettering pieces are counted apart). On an empty canvas, \"glyphs\" is what is drawn and \"toDraw\" the rest.",
     "channel": "mcp:tool-description",
     "where": "get_project",
     "state": "tools/list"
@@ -7752,7 +7830,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Proposals for this project and their status (open / accepted / rejected).",
+    "text": "Proposals for this project and their status (open / accepted / rejected), for the typeface and for its lettering pieces. One for a piece says the revision it was made on and the one the piece has now: when they differ it is out of date. Look at it with render_lettering (MCP only).",
     "channel": "mcp:tool-description",
     "where": "list_proposals",
     "state": "tools/list"
@@ -7794,13 +7872,13 @@
     "state": "tools/list"
   },
   {
-    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering. (applies immediately)",
+    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (applies immediately)",
     "channel": "mcp:tool-description",
     "where": "reroll_letter",
     "state": "tools/list:auto"
   },
   {
-    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering. (creates a proposal for the designer)",
+    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "reroll_letter",
     "state": "tools/list"

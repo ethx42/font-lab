@@ -124,6 +124,24 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     await check(id)
     return (await readJson(proposalsFile(id))) ?? []
   }
+  /**
+   * The proposals, and for the open ones the revision their piece has now (0: it is not there). `outdated`: it is not the one the proposal was made on, so accepting would undo what was saved since.
+   * One that a save of its piece says it applied is answered as accepted, noted or not yet (see `resolve`): it is not open, and not out of date by its own save.
+   */
+  const standing = async (id: string, status?: LetteringProposal['status']): Promise<(LetteringProposal & { rev?: number; outdated?: boolean })[]> => {
+    const all = await proposals(id), names = [...new Set(all.filter((p) => p.status === 'open').map((p) => p.name))]
+    // a piece that cannot be read says nothing of its proposals, and hides none
+    const now = new Map(await Promise.all(names.map(async (n) => {
+      const rev = await find(id, n).then((c) => c?.rev ?? 0, () => undefined)
+      return [n, { rev, saves: rev ? await history(id, n).catch(() => []) : [] }] as const
+    })))
+    return all.map((p) => {
+      if (p.status !== 'open') return p
+      const { rev, saves } = now.get(p.name)!, applied = appliedIn(saves, p.id)
+      if (applied !== undefined) return { ...p, status: 'accepted' as const, appliedRev: applied }
+      return rev === undefined ? p : { ...p, rev, outdated: rev !== p.baseRev }
+    }).filter((p) => !status || p.status === status)
+  }
   const mutate = <T>(id: string, fn: (all: LetteringProposal[]) => T) =>
     store.using(id, () => withLock(`${id}:lettering-proposals`, async () => {
       const all = await proposals(id)
@@ -183,7 +201,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   }
 
   const writes = { save, update, propose, resolve }
-  return { get, find, list, usersOf, history, snapshot, proposals, proposalById, dir, encargos, ...(store.readOnly ? refusing(writes) : writes) }
+  return { get, find, list, usersOf, history, snapshot, proposals, standing, proposalById, dir, encargos, ...(store.readOnly ? refusing(writes) : writes) }
 }
 
 export type LetteringStore = ReturnType<typeof createLetteringStore>

@@ -78,11 +78,11 @@ None.
 
 ## Inventory rows a person can meet
 
-3285 rows: 2781 seen, 504 not seen, 0 of them without a reason.
+3286 rows: 2781 seen, 505 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 159 |
+| agent-only-path | 160 |
 | needs-data | 108 |
 | log-only | 71 |
 | not-reached | 66 |
@@ -99,7 +99,7 @@ None.
 | web | 1905 | 1784 | 121 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 241 | 137 | 104 | 0 |
+| server | 242 | 137 | 105 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -153,8 +153,8 @@ None.
 | Drawing processes | 23 | 6 | 17 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
+| Tool answers | 23 | 19 | 4 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
-| Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | Lettering API | 21 | 9 | 12 | 0 |
@@ -275,7 +275,7 @@ None.
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
 
-#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (69)
+#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
 | Text | Source |
 | --- | --- |
@@ -287,8 +287,8 @@ None.
 | Request body too large | apps/server/src/lettering/routes.ts:36 |
 | proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/routes.ts:58 |
 | composition.name does not match the URL | apps/server/src/lettering/routes.ts:83 |
-| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:87 |
-| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:102 |
+| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:89 |
+| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:104 |
 | invalid location {JSON} | apps/server/src/preview.ts:12 |
 | invalid location {s} | apps/server/src/preview.ts:19 |
 | invalid location {JSON} | apps/server/src/preview.ts:25 |
@@ -296,8 +296,9 @@ None.
 | repeated names | apps/server/src/specs.ts:56 |
 | at most 40 knobs | apps/server/src/specs.ts:83 |
 | unknown glyph library | apps/server/src/specs.ts:110 |
-| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:40 |
-| invalid specimen options: {z} | apps/server/src/tools.ts:47 |
+| proposal {id} is for the lettering piece "{name}": look at it with render_lettering {"proposalId": "{id}"} | apps/server/src/tools.ts:42 |
+| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:44 |
+| invalid specimen options: {z} | apps/server/src/tools.ts:51 |
 | path over {MAX_PATH} characters | packages/engine/src/drawing.ts:40 |
 | a path starts with M | packages/engine/src/drawing.ts:45 |
 | path coordinates must be finite and within ±20000 | packages/engine/src/drawing.ts:53 |
@@ -482,7 +483,7 @@ None.
 | Empieza en {label} | apps/server/src/app.ts:125 |
 | Edit | apps/server/src/app.ts:131 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
-| Brief: {describeChange} | apps/server/src/tools.ts:181 |
+| Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
 |  (balanced white needs {sgn} u; cut back where {limitPair} would come too close) | packages/engine/src/spacing/solve.ts:426 |
 |  Still too close after the cut-back: {clashes}. | packages/engine/src/spacing/solve.ts:434 |
@@ -1155,13 +1156,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:160 |
+| proposal already {status} | apps/server/src/lettering/store.ts:178 |
 
 #### needs-external-failure: rejecting a lettering proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:172 |
+| proposal already {status} | apps/server/src/lettering/store.ts:190 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 

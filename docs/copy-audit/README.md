@@ -95,7 +95,7 @@ The rows share 2,506 distinct ids; 2,413 of them belong to rows that are not rem
 
 ### Walk against inventory
 
-91 states. 1,265 records of what agents receive.
+91 states. 1,278 records of what agents receive.
 
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
