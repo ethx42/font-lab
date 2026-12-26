@@ -4821,7 +4821,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:50",
+   "at": "apps/server/src/worker.ts:58",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4830,7 +4830,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:66",
+   "at": "apps/server/src/worker.ts:74",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4839,7 +4839,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:67",
+   "at": "apps/server/src/worker.ts:75",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4848,7 +4848,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:95",
+   "at": "apps/server/src/worker.ts:103",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4857,7 +4857,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:110",
+   "at": "apps/server/src/worker.ts:118",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4866,7 +4866,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:111",
+   "at": "apps/server/src/worker.ts:119",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4875,7 +4875,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:120",
+   "at": "apps/server/src/worker.ts:128",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4884,7 +4884,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:128",
+   "at": "apps/server/src/worker.ts:136",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4893,7 +4893,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:131",
+   "at": "apps/server/src/worker.ts:139",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4902,7 +4902,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:141",
+   "at": "apps/server/src/worker.ts:149",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4911,7 +4911,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:142",
+   "at": "apps/server/src/worker.ts:150",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -7431,7 +7431,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:3afe6767",
    "text": "unknown cmd {cmd}",
-   "at": "pipeline/fontlab/worker.py:91",
+   "at": "pipeline/fontlab/worker.py:98",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -33023,7 +33023,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:57",
+   "at": "apps/server/src/worker.ts:65",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -44690,7 +44690,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:a505269e",
    "text": "{__name__}: {e}",
-   "at": "pipeline/fontlab/worker.py:106",
+   "at": "pipeline/fontlab/worker.py:142",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",

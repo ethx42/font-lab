@@ -1,3 +1,4 @@
+import { createWorker } from '../apps/server/src/worker'
 import { DEFAULT_PARAMS, buildGlyphs, glyphToIR, cmapOf, type FontIR, type GlyphDef, type Params } from '@lab/engine'
 import * as C from '../packages/engine/src/glyphs/control'
 
@@ -26,16 +27,11 @@ const ir: FontIR = {
   instances: [{ name: 'Light', location: { wght: 300 } }, { name: 'Regular', location: { wght: 400 } }, { name: 'Bold', location: { wght: 700 } }],
 }
 const out = `${import.meta.dir}/../out/slice`
-const reqs = [
-  { id: 1, cmd: 'build_release', payload: { ir, outDir: out, subsets: true } },
-]
-const proc = Bun.spawn(['uv', 'run', 'python', '-u', '-m', 'fontlab.worker'], { cwd: `${import.meta.dir}/../pipeline`, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
-proc.stdin.write(reqs.map((r) => JSON.stringify(r)).join('\n') + '\n')
-proc.stdin.end()
-const text = await new Response(proc.stdout).text()
-for (const line of text.trim().split('\n')) {
-  const r = JSON.parse(line)
-  if (!r.ok) { console.error(r.error, r.trace); process.exit(1) }
-  console.log(JSON.stringify(r.result.files.map((f: any) => [f.name, f.bytes]), null, 0))
-  await Bun.write(out + '/files.json', JSON.stringify(r.result.files))
+const worker = createWorker('slice')
+try {
+  const { files } = await worker.request<{ files: { name: string; bytes: number }[] }>('build_release', { ir, outDir: out, subsets: true })
+  console.log(JSON.stringify(files.map((f) => [f.name, f.bytes])))
+  await Bun.write(out + '/files.json', JSON.stringify(files))
+} finally {
+  worker.stop()
 }
