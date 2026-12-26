@@ -189,7 +189,7 @@ Outside that list, two other deliverables of the issue also come after this page
 
 No two documents are known to disagree on a current number. Two older counts look different and are dated:
 
-- The copy pass read 3,476 entries, not 3,588: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
+- The copy pass read 3,476 entries, not 3,587: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
 - `i18n/review.md` counts the 1,853 dashboard texts the inventory had before those templates; `i18n-decision.md` says so.
 
 ## What changed outside this folder
