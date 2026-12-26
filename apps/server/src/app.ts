@@ -1,5 +1,6 @@
 import { resolve, sep } from 'node:path'
 import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
@@ -12,11 +13,12 @@ import { MARK, markIn, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
 import { mountLettering } from './lettering/routes'
+import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { checkComposition, letteringOf } from './lettering/store'
 import { checkProject } from './gate'
 import { parseLocation } from './preview'
 import { renderPng } from './ir'
-import { BriefPatch, Family, ProposalPatchSchema } from './specs'
+import { BriefPatch, Family, ProposalPatchSchema, TOOL_SPECS, effectOf, type ToolSpec } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
@@ -35,10 +37,12 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'get_outline', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_skins', 'list_lettering', 'list_commissions', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+/** The most that a request with a key may carry: all of it is read before its route sees it. The drawings of a whole alphabet fit. */
+const KEYED_BODY = 16 * 1024 * 1024
 /** API requests slower than this are logged. */
 const SLOW_MS = 2000
 /** Request text in a log line: control characters escaped and the length capped, so a request cannot forge lines or send terminal escapes. */
@@ -58,6 +62,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const t0 = performance.now()
     await next()
     const ms = Math.round(performance.now() - t0), { status } = c.res
+    c.header('X-Lab-Run', lab.calls.run)
     if (c.req.path === '/api/events' || (status < 500 && ms <= SLOW_MS)) return
     console[status >= 500 ? 'error' : 'warn'](`[font-lab] ${logSafe(c.req.method)} ${logSafe(new URL(c.req.url).pathname)} ${status} ${ms} ms`)
   })
@@ -78,6 +83,30 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const tool = c.req.path.match(/^\/api\/tools\/([^/]+)$/)?.[1]
     if (tool && READ_ONLY_TOOLS.has(tool)) return next()
     throw readOnlyError()
+  })
+
+  // a request with a key is done once, however many times it is sent (calls.ts). In the read-only demo there is nothing to do twice
+  const keyOf = (c: Context) => (readOnly || SAFE_METHODS.has(c.req.method) ? undefined : c.req.header('idempotency-key'))
+  const small = bodyLimit({ maxSize: KEYED_BODY, onError: () => { throw badRequest('Request body too large') } })
+  app.use('/api/*', (c, next) => (keyOf(c) ? small(c, next) : next()))
+  app.use('/api/*', async (c, next) => {
+    const key = keyOf(c)
+    if (!key) return next()
+    if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
+    // read once, for here and for the route: a copy of a request is slow. So a route reads `c.req`, never `c.req.raw`.
+    // Only a request that did not say its size is copied, because a route with a limit of its own counts it again
+    const sized = c.req.header('content-length') !== undefined && c.req.header('transfer-encoding') === undefined
+    const sent = await (sized ? c.req : c.req.raw.clone()).arrayBuffer()
+    // hashed: what is remembered of a key is small, however long its route
+    const { pathname, search } = new URL(c.req.url), print = `${Bun.hash(`${c.req.method} ${pathname}${search}`)} ${Bun.hash(sent)}`
+    let first = false
+    const { status, headers, bytes, before } = await lab.calls.once(key, print, c.req.header('x-lab-run'), async () => {
+      first = true
+      await next()
+      // what was said about the answer goes with it; who may read it is said anew to each that asks
+      return { status: c.res.status, headers: [...c.res.headers].filter(([k]) => !/^(access-control-|vary$)/.test(k)), bytes: new Uint8Array(await c.res.clone().arrayBuffer()) }
+    })
+    if (!first) return new Response(bytes, { status, headers: [...headers, ...(before ? [['Idempotent-Replayed', '1'] as [string, string]] : [])] })
   })
 
   app.onError((err, c) => {

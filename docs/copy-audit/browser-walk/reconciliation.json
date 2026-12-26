@@ -37,13 +37,13 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3301,
-  "seen": 2787,
+  "rows": 3308,
+  "seen": 2788,
   "unseenBy": {
-   "agent-only-path": 160,
+   "agent-only-path": 167,
    "needs-data": 116,
    "log-only": 71,
-   "not-reached": 67,
+   "not-reached": 66,
    "needs-external-failure": 46,
    "needs-provider-key": 25,
    "export-only": 21,
@@ -4155,16 +4155,34 @@
   {
    "key": "server:app.ts:e06d5331",
    "text": "agent:claude",
-   "at": "apps/server/src/app.ts:25",
+   "at": "apps/server/src/app.ts:27",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
    "reason": "not-reached: author name when a request brings none, never printed as such"
   },
   {
+   "key": "server:app.ts:09dbbe2e",
+   "text": "Request body too large",
+   "at": "apps/server/src/app.ts:90",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
+   "key": "server:app.ts:9ced480e",
+   "text": "Idempotency-Key: up to 200 characters",
+   "at": "apps/server/src/app.ts:95",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:102",
+   "at": "apps/server/src/app.ts:131",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4173,7 +4191,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:103",
+   "at": "apps/server/src/app.ts:132",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4182,7 +4200,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:122",
+   "at": "apps/server/src/app.ts:151",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4191,7 +4209,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:123",
+   "at": "apps/server/src/app.ts:152",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4200,7 +4218,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:125",
+   "at": "apps/server/src/app.ts:154",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4209,7 +4227,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:131",
+   "at": "apps/server/src/app.ts:160",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4218,7 +4236,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:133",
+   "at": "apps/server/src/app.ts:162",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4227,7 +4245,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:143",
+   "at": "apps/server/src/app.ts:172",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4236,7 +4254,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:163",
+   "at": "apps/server/src/app.ts:192",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4245,7 +4263,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:248",
+   "at": "apps/server/src/app.ts:277",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4254,7 +4272,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:276",
+   "at": "apps/server/src/app.ts:305",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4263,11 +4281,47 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:282",
+   "at": "apps/server/src/app.ts:311",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
    "reason": "not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file"
+  },
+  {
+   "key": "server:calls.ts:ab9f305f",
+   "text": "This was already done, and its answer is no longer kept. Look at the project before you send it again.",
+   "at": "apps/server/src/calls.ts:28",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
+   "key": "server:calls.ts:98daba36",
+   "text": "This Idempotency-Key belongs to another request",
+   "at": "apps/server/src/calls.ts:49",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
+   "key": "server:calls.ts:d725068e",
+   "text": "The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again.",
+   "at": "apps/server/src/calls.ts:51",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
+  },
+  {
+   "key": "server:calls.ts:454da6ae",
+   "text": "This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again.",
+   "at": "apps/server/src/calls.ts:53",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
   },
   {
    "key": "server:config.ts:f71444a8",
@@ -4461,7 +4515,7 @@
   {
    "key": "server:lab.ts:7f01fe78",
    "text": "batch",
-   "at": "apps/server/src/lab.ts:21",
+   "at": "apps/server/src/lab.ts:22",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4560,7 +4614,7 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:163",
+   "at": "apps/server/src/lettering/store.ts:181",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -4569,7 +4623,7 @@
   {
    "key": "server:lettering/store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/lettering/store.ts:172",
+   "at": "apps/server/src/lettering/store.ts:190",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -4578,7 +4632,7 @@
   {
    "key": "server:lettering/tools.ts:da32baf4",
    "text": "the text changed while this was drawn: letter {index} is now \"{now}\", not \"{read}\". Read the piece again and call again.",
-   "at": "apps/server/src/lettering/tools.ts:90",
+   "at": "apps/server/src/lettering/tools.ts:92",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -4587,7 +4641,7 @@
   {
    "key": "server:lettering/tools.ts:dd8219d5",
    "text": "proposal {proposalId} belongs to {projectId}",
-   "at": "apps/server/src/lettering/tools.ts:105",
+   "at": "apps/server/src/lettering/tools.ts:107",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -4792,9 +4846,18 @@
    "reason": "needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it"
   },
   {
+   "key": "server:tools.ts:96e1f30b",
+   "text": "proposal {id} is for the lettering piece \"{name}\": look at it with render_lettering {\"proposalId\": \"{id}\"}",
+   "at": "apps/server/src/tools.ts:42",
+   "package": "server",
+   "surface": "Tool answers",
+   "kind": "error",
+   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
    "key": "server:tools.ts:986b458e",
    "text": "proposal {id} belongs to {projectId}",
-   "at": "apps/server/src/tools.ts:40",
+   "at": "apps/server/src/tools.ts:44",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -4803,7 +4866,7 @@
   {
    "key": "server:tools.ts:69557f58",
    "text": "invalid specimen options: {z}",
-   "at": "apps/server/src/tools.ts:47",
+   "at": "apps/server/src/tools.ts:51",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -4812,7 +4875,7 @@
   {
    "key": "server:tools.ts:03db43d5",
    "text": "Brief: {describeChange}",
-   "at": "apps/server/src/tools.ts:181",
+   "at": "apps/server/src/tools.ts:199",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -4965,7 +5028,7 @@
   {
    "key": "mcp:index.ts:5d8dfab7",
    "text": "FONTLAB_URL must be an http(s) URL, got \"{BASE}\".",
-   "at": "apps/mcp/src/index.ts:20",
+   "at": "apps/mcp/src/index.ts:21",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -4974,7 +5037,7 @@
   {
    "key": "mcp:index.ts:70494e31",
    "text": "FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab.",
-   "at": "apps/mcp/src/index.ts:21",
+   "at": "apps/mcp/src/index.ts:22",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -4983,7 +5046,7 @@
   {
    "key": "mcp:index.ts:a757b00e",
    "text": "font-lab MCP: {refused}",
-   "at": "apps/mcp/src/index.ts:24",
+   "at": "apps/mcp/src/index.ts:25",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "log",
@@ -7427,15 +7490,6 @@
    "surface": "Starting points",
    "kind": "option",
    "reason": "not-reached: name on a card of Nueva tipografía; the recorded walk predates this starting point"
-  },
-  {
-   "key": "lettering:starts.ts:c6b965b6",
-   "text": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
-   "at": "packages/lettering/src/starts.ts:51",
-   "package": "lettering",
-   "surface": "Starting points",
-   "kind": "description",
-   "reason": "not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point"
   },
   {
    "key": "pipeline:pipeline/fontlab/compile.py:3bb0a6e9",
@@ -31679,7 +31733,7 @@
   {
    "key": "server:app.ts:58fcf317",
    "text": "{what} must be JSON",
-   "at": "apps/server/src/app.ts:32",
+   "at": "apps/server/src/app.ts:34",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31690,7 +31744,7 @@
   {
    "key": "server:app.ts:8e6022a8",
    "text": "[font-lab] {logSafe} {logSafe2} {status} {ms} ms",
-   "at": "apps/server/src/app.ts:62",
+   "at": "apps/server/src/app.ts:67",
    "package": "server",
    "surface": "HTTP API",
    "kind": "log",
@@ -31705,7 +31759,7 @@
   {
    "key": "server:app.ts:9d020e8e",
    "text": "Origin not allowed",
-   "at": "apps/server/src/app.ts:71",
+   "at": "apps/server/src/app.ts:76",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31716,7 +31770,7 @@
   {
    "key": "server:app.ts:8066ca8b",
    "text": "Content-Type must be application/json",
-   "at": "apps/server/src/app.ts:72",
+   "at": "apps/server/src/app.ts:77",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31727,7 +31781,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:87",
+   "at": "apps/server/src/app.ts:116",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31738,7 +31792,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:99",
+   "at": "apps/server/src/app.ts:128",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31750,7 +31804,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:111",
+   "at": "apps/server/src/app.ts:140",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31761,7 +31815,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:118",
+   "at": "apps/server/src/app.ts:147",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31776,7 +31830,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:120",
+   "at": "apps/server/src/app.ts:149",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31787,7 +31841,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:121",
+   "at": "apps/server/src/app.ts:150",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31798,7 +31852,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:131",
+   "at": "apps/server/src/app.ts:160",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -31813,7 +31867,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:132",
+   "at": "apps/server/src/app.ts:161",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31824,7 +31878,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:175",
+   "at": "apps/server/src/app.ts:204",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31835,7 +31889,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:206",
+   "at": "apps/server/src/app.ts:235",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31846,7 +31900,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:212",
+   "at": "apps/server/src/app.ts:241",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -31857,7 +31911,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:247",
+   "at": "apps/server/src/app.ts:276",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32177,7 +32231,7 @@
   {
    "key": "server:lab.ts:1aa787fe",
    "text": "preview",
-   "at": "apps/server/src/lab.ts:20",
+   "at": "apps/server/src/lab.ts:21",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -32311,7 +32365,7 @@
   {
    "key": "server:lettering/store.ts:5aaf0d22",
    "text": "lettering proposal \"{pid}\"",
-   "at": "apps/server/src/lettering/store.ts:151",
+   "at": "apps/server/src/lettering/store.ts:169",
    "package": "server",
    "surface": "Lettering API",
    "kind": "error",
@@ -32344,7 +32398,7 @@
   {
    "key": "server:lettering/tools.ts:cfcde9a3",
    "text": "index {index} is past the end of \"{text}\"",
-   "at": "apps/server/src/lettering/tools.ts:87",
+   "at": "apps/server/src/lettering/tools.ts:89",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32355,7 +32409,7 @@
   {
    "key": "server:lettering/tools.ts:407e8fa5",
    "text": "name or proposalId is required",
-   "at": "apps/server/src/lettering/tools.ts:108",
+   "at": "apps/server/src/lettering/tools.ts:110",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32366,7 +32420,7 @@
   {
    "key": "server:lettering/tools.ts:9034ced6",
    "text": "unknown tool \"{name}\"",
-   "at": "apps/server/src/lettering/tools.ts:129",
+   "at": "apps/server/src/lettering/tools.ts:131",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32377,7 +32431,7 @@
   {
    "key": "server:lettering/tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/lettering/tools.ts:131",
+   "at": "apps/server/src/lettering/tools.ts:133",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32972,7 +33026,7 @@
   {
    "key": "server:tools.ts:a11ef20e",
    "text": "DNA {master}: {describeChange}",
-   "at": "apps/server/src/tools.ts:186",
+   "at": "apps/server/src/tools.ts:204",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -32983,7 +33037,7 @@
   {
    "key": "server:tools.ts:87d570e8",
    "text": "Dibujo de {glyph}",
-   "at": "apps/server/src/tools.ts:217",
+   "at": "apps/server/src/tools.ts:235",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -32994,7 +33048,7 @@
   {
    "key": "server:tools.ts:4df1a9c9",
    "text": "Glifo propio {name}",
-   "at": "apps/server/src/tools.ts:222",
+   "at": "apps/server/src/tools.ts:240",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33005,7 +33059,7 @@
   {
    "key": "server:tools.ts:a6f32224",
    "text": "Completar el alfabeto",
-   "at": "apps/server/src/tools.ts:225",
+   "at": "apps/server/src/tools.ts:243",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33016,7 +33070,7 @@
   {
    "key": "server:tools.ts:174f686e",
    "text": "{title}: {label}",
-   "at": "apps/server/src/tools.ts:228",
+   "at": "apps/server/src/tools.ts:246",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33027,7 +33081,7 @@
   {
    "key": "server:tools.ts:10739061",
    "text": "Glyph {glyph}: {0}",
-   "at": "apps/server/src/tools.ts:234",
+   "at": "apps/server/src/tools.ts:252",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33038,7 +33092,7 @@
   {
    "key": "server:tools.ts:2f355d36",
    "text": "clear edit",
-   "at": "apps/server/src/tools.ts:234",
+   "at": "apps/server/src/tools.ts:252",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33049,7 +33103,7 @@
   {
    "key": "server:tools.ts:add962fc",
    "text": "Kerning: {0}{1}{2}",
-   "at": "apps/server/src/tools.ts:251",
+   "at": "apps/server/src/tools.ts:269",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33060,7 +33114,7 @@
   {
    "key": "server:tools.ts:c1d6f1bb",
    "text": "{length} pairs",
-   "at": "apps/server/src/tools.ts:251",
+   "at": "apps/server/src/tools.ts:269",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33071,7 +33125,7 @@
   {
    "key": "server:tools.ts:f8230c7c",
    "text": " auto {auto}",
-   "at": "apps/server/src/tools.ts:251",
+   "at": "apps/server/src/tools.ts:269",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33082,7 +33136,7 @@
   {
    "key": "server:tools.ts:18f4af79",
    "text": " strength {strength}",
-   "at": "apps/server/src/tools.ts:251",
+   "at": "apps/server/src/tools.ts:269",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33093,7 +33147,7 @@
   {
    "key": "server:tools.ts:8dd7f2bc",
    "text": "Meta: {describeChange}",
-   "at": "apps/server/src/tools.ts:278",
+   "at": "apps/server/src/tools.ts:296",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33104,7 +33158,7 @@
   {
    "key": "server:tools.ts:b4786d49",
    "text": "the project wears no skin: there is nothing to take off",
-   "at": "apps/server/src/tools.ts:287",
+   "at": "apps/server/src/tools.ts:305",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -33115,7 +33169,7 @@
   {
    "key": "server:tools.ts:0dcd9cfb",
    "text": "Quitar la piel",
-   "at": "apps/server/src/tools.ts:288",
+   "at": "apps/server/src/tools.ts:306",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33130,7 +33184,7 @@
   {
    "key": "server:tools.ts:e36cc41b",
    "text": "Piel: {label}{0}",
-   "at": "apps/server/src/tools.ts:295",
+   "at": "apps/server/src/tools.ts:313",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33141,7 +33195,7 @@
   {
    "key": "server:tools.ts:27b99447",
    "text": " ({describeChange})",
-   "at": "apps/server/src/tools.ts:295",
+   "at": "apps/server/src/tools.ts:313",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33153,7 +33207,7 @@
   {
    "key": "server:tools.ts:41685bc8",
    "text": "OpenType features",
-   "at": "apps/server/src/tools.ts:306",
+   "at": "apps/server/src/tools.ts:324",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33164,7 +33218,7 @@
   {
    "key": "server:tools.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/tools.ts:370",
+   "at": "apps/server/src/tools.ts:393",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33175,7 +33229,7 @@
   {
    "key": "server:tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/tools.ts:381",
+   "at": "apps/server/src/tools.ts:404",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -44579,6 +44633,17 @@
    ]
   },
   {
+   "key": "lettering:starts.ts:c6b965b6",
+   "text": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
+   "at": "packages/lettering/src/starts.ts:51",
+   "package": "lettering",
+   "surface": "Starting points",
+   "kind": "description",
+   "seen": [
+    "mcp:result"
+   ]
+  },
+  {
    "key": "pipeline:pipeline/fontlab/compile.py:027f0b07",
    "text": "Thin",
    "at": "pipeline/fontlab/compile.py:38",
@@ -44862,5 +44927,7 @@
    ]
   }
  ],
- "staleReasons": []
+ "staleReasons": [
+  "lettering:starts.ts:c6b965b6"
+ ]
 }

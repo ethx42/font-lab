@@ -78,14 +78,14 @@ None.
 
 ## Inventory rows a person can meet
 
-3301 rows: 2787 seen, 514 not seen, 0 of them without a reason.
+3308 rows: 2788 seen, 520 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 160 |
+| agent-only-path | 167 |
 | needs-data | 116 |
 | log-only | 71 |
-| not-reached | 67 |
+| not-reached | 66 |
 | needs-external-failure | 46 |
 | needs-provider-key | 25 |
 | export-only | 21 |
@@ -98,8 +98,8 @@ None.
 | --- | --- | --- | --- | --- |
 | web | 1919 | 1791 | 128 | 0 |
 | engine | 699 | 519 | 180 | 0 |
-| lettering | 411 | 319 | 92 | 0 |
-| server | 243 | 137 | 106 | 0 |
+| lettering | 411 | 320 | 91 | 0 |
+| server | 250 | 137 | 113 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -121,7 +121,7 @@ None.
 | Command palette | 88 | 87 | 1 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
-| Starting points | 74 | 52 | 22 | 0 |
+| Starting points | 74 | 53 | 21 | 0 |
 | Lettering mode | 72 | 65 | 7 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
@@ -137,24 +137,24 @@ None.
 | Proposal card | 43 | 37 | 6 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
-| HTTP API | 35 | 19 | 16 | 0 |
+| HTTP API | 37 | 19 | 18 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Modes and undo history | 31 | 27 | 4 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Breeding room, typefaces | 28 | 23 | 5 | 0 |
+| Drawing processes | 28 | 6 | 22 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Release build and specimen page | 28 | 24 | 4 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
-| Drawing processes | 24 | 6 | 18 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
+| Tool answers | 23 | 19 | 4 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
-| Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
@@ -245,9 +245,9 @@ None.
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:58 |
 | [{name}] output ended | apps/server/src/worker.ts:74 |
 | [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:118 |
-| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
-| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
-| font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
+| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
+| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
+| font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
 | fixated text at the nominal distance | packages/engine/src/perception/raster.ts:188 |
 | twice the nominal distance (slides, signage) | packages/engine/src/perception/raster.ts:189 |
 | parafoveal preview of the next word, as in Bouma (1971) | packages/engine/src/perception/raster.ts:190 |
@@ -275,7 +275,7 @@ None.
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
 
-#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (69)
+#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
 | Text | Source |
 | --- | --- |
@@ -287,8 +287,8 @@ None.
 | Request body too large | apps/server/src/lettering/routes.ts:37 |
 | proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/routes.ts:59 |
 | composition.name does not match the URL | apps/server/src/lettering/routes.ts:84 |
-| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:90 |
-| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:105 |
+| the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:92 |
+| proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:107 |
 | invalid location {JSON} | apps/server/src/preview.ts:12 |
 | invalid location {s} | apps/server/src/preview.ts:19 |
 | invalid location {JSON} | apps/server/src/preview.ts:25 |
@@ -296,8 +296,9 @@ None.
 | repeated names | apps/server/src/specs.ts:56 |
 | at most 40 knobs | apps/server/src/specs.ts:83 |
 | unknown glyph library | apps/server/src/specs.ts:110 |
-| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:40 |
-| invalid specimen options: {z} | apps/server/src/tools.ts:47 |
+| proposal {id} is for the lettering piece "{name}": look at it with render_lettering {"proposalId": "{id}"} | apps/server/src/tools.ts:42 |
+| proposal {id} belongs to {projectId} | apps/server/src/tools.ts:44 |
+| invalid specimen options: {z} | apps/server/src/tools.ts:51 |
 | path over {MAX_PATH} characters | packages/engine/src/drawing.ts:40 |
 | a path starts with M | packages/engine/src/drawing.ts:45 |
 | path coordinates must be finite and within ±20000 | packages/engine/src/drawing.ts:53 |
@@ -478,11 +479,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:103 |
-| Empieza en {label} | apps/server/src/app.ts:125 |
-| Edit | apps/server/src/app.ts:131 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:132 |
+| Empieza en {label} | apps/server/src/app.ts:154 |
+| Edit | apps/server/src/app.ts:160 |
 | Edit | apps/server/src/lettering/routes.ts:21 |
-| Brief: {describeChange} | apps/server/src/tools.ts:181 |
+| Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
 |  (balanced white needs {sgn} u; cut back where {limitPair} would come too close) | packages/engine/src/spacing/solve.ts:426 |
 |  Still too close after the cut-back: {clashes}. | packages/engine/src/spacing/solve.ts:434 |
@@ -572,7 +573,7 @@ None.
 | multi | apps/web/src/modes/Tester.tsx:84 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
-| batch | apps/server/src/lab.ts:21 |
+| batch | apps/server/src/lab.ts:22 |
 | construction | packages/engine/src/checks.ts:110 |
 | cuts | packages/engine/src/supports.ts:243 |
 | room | packages/engine/src/supports.ts:256 |
@@ -581,11 +582,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:122 |
-| brief: {z} | apps/server/src/app.ts:123 |
-| project.id does not match the URL | apps/server/src/app.ts:133 |
-| with: a project id | apps/server/src/app.ts:143 |
-| trash entry "{entry}" | apps/server/src/app.ts:163 |
+| author: a short name | apps/server/src/app.ts:151 |
+| brief: {z} | apps/server/src/app.ts:152 |
+| project.id does not match the URL | apps/server/src/app.ts:162 |
+| with: a project id | apps/server/src/app.ts:172 |
+| trash entry "{entry}" | apps/server/src/app.ts:192 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
 | invalid project id "{base}" | apps/server/src/store.ts:127 |
 | trash entry "{entry}" | apps/server/src/trash.ts:106 |
@@ -643,6 +644,17 @@ None.
 | Las letras recuperan su ancho | packages/engine/src/judge.ts:301 |
 | Hay trazos rotos | packages/engine/src/judge.ts:302 |
 | Los trazos rotos se arreglan | packages/engine/src/judge.ts:302 |
+
+#### agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none (6)
+
+| Text | Source |
+| --- | --- |
+| Request body too large | apps/server/src/app.ts:90 |
+| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:95 |
+| This was already done, and its answer is no longer kept. Look at the project before you send it again. | apps/server/src/calls.ts:28 |
+| This Idempotency-Key belongs to another request | apps/server/src/calls.ts:49 |
+| The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:51 |
+| This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:53 |
 
 #### not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit (5)
 
@@ -710,15 +722,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| agent:claude | apps/server/src/app.ts:25 |
-| agent:claude-code | apps/server/src/app.ts:248 |
+| agent:claude | apps/server/src/app.ts:27 |
+| agent:claude-code | apps/server/src/app.ts:277 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:276 |
-| file | apps/server/src/app.ts:282 |
+| file | apps/server/src/app.ts:305 |
+| file | apps/server/src/app.ts:311 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1187,7 +1199,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:102 |
+| Todavía no: {checks} | apps/server/src/app.ts:131 |
 
 #### needs-data: another document in the place of the one a proposal is accepted on, and the read that follows failing too; the dashboard asks what to do instead (1)
 
@@ -1199,13 +1211,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:163 |
+| proposal already {status} | apps/server/src/lettering/store.ts:181 |
 
 #### needs-external-failure: rejecting a lettering proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:172 |
+| proposal already {status} | apps/server/src/lettering/store.ts:190 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
@@ -1417,8 +1429,6 @@ None.
 | --- | --- |
 | Sagat | packages/lettering/src/starts.ts:51 |
 
-#### not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+### Reasons no longer needed
 
-| Text | Source |
-| --- | --- |
-| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
+- `lettering:starts.ts:c6b965b6`
