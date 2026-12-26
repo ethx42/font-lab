@@ -402,8 +402,14 @@ export const resolveConflict = async (choice: 'mine' | 'theirs') => {
   const c = s.conflict
   if (!c) return
   if (choice === 'theirs') {
-    s.replaceProject(c.remote, `Usar versión del servidor (rev ${c.remote.rev})`, { serverRev: c.remote.rev })
-    S.setState({ conflict: null })
+    closeGesture()
+    const { project } = S.getState(), snap = wasHere(project)
+    if (!(await keepSnapshot(project.id, snap))) return offerCopy(onlyHere(project))
+    // the lab may have saved again while this browser was keeping it, or another click got here first
+    const now = S.getState(), remote = now.project.id === project.id && now.conflict?.remote
+    if (!remote) return
+    now.replaceProject(remote, `Usar versión del servidor (rev ${remote.rev})`, { serverRev: remote.rev })
+    S.setState({ conflict: null, snapshots: [snap, ...now.snapshots] })
   } else {
     S.setState({ conflict: null, ...held(c.remote), dirty: true })
     await saveNow()
