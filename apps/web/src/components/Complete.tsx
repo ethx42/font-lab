@@ -93,7 +93,7 @@ const Review = ({ project, completion, onClose }: { project: Project; completion
         <span><FontDefs font={chosen} text={word} /><TextLine font={chosen} text={word} size={52} missing="box" /></span>
         {masters.length > 1 && (
           <div className="seg" role="group" aria-label="Peso en que se revisan">
-            {masters.map((m) => <button key={m.id} aria-pressed={Object.entries(m.location).every(([k, v]) => location[k] === v)} onClick={() => useStore.setState({ location: { ...location, ...m.location } })}>{m.name}</button>)}
+            {masters.map((m) => <button key={m.id} aria-pressed={Object.entries(m.location).every(([k, v]) => location[k] === v)} onClick={() => useStore.getState().setLocation(m.location)}>{m.name}</button>)}
           </div>
         )}
       </div>

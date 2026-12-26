@@ -226,7 +226,7 @@ const Num = ({ label, value, min, max, top, step, onChange, suffix }: { label: s
 
 export const Tester = () => {
   const t = useStore((s) => s.tester)
-  const setTester = useStore((s) => s.setTester)
+  const setTester = useStore((s) => s.setTester), setLocation = useStore((s) => s.setLocation)
   const snapshots = useStore((s) => s.snapshots)
   const takeSnapshot = useStore((s) => s.takeSnapshot)
   const server = useStore((s) => s.server)
@@ -295,7 +295,7 @@ export const Tester = () => {
         )}
         {t.section !== 'ui' && <Num label="Tamaño" value={t.size} min={8} max={300} step={1} onChange={(v) => setTester({ size: v })} suffix="px" />}
         {t.section !== 'ui' && t.section !== 'waterfall' && <Num label="Interlínea" value={t.lineHeight} min={0.8} max={2.4} step={0.05} onChange={(v) => setTester({ lineHeight: v })} />}
-        {axis && <Num label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} top={axis.max} step={1} onChange={(v) => useStore.setState({ location: { ...loc, [axis.tag]: v } })} />}
+        {axis && <Num label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} top={axis.max} step={1} onChange={(v) => setLocation({ [axis.tag]: v })} />}
         {t.section !== 'ui' && <Num label="Tracking" value={t.tracking} min={-100} max={200} step={1} onChange={(v) => setTester({ tracking: v })} suffix="‰" />}
         <label className="ctl" title="Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva)">
           <input type="checkbox" checked={t.missing === 'box'} onChange={(e) => setTester({ missing: e.target.checked ? 'box' : 'hide' })} /> Faltantes

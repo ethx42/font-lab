@@ -6,7 +6,7 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { NumberField } from './DraftField'
-import { step } from '../lib/history'
+import { nextStep, step } from '../lib/history'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
@@ -86,7 +86,8 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
   const raf = useRef(0)
   const v = loc[axis.tag] ?? axis.default
   const pct = (x: number) => ((x - axis.min) / (axis.max - axis.min)) * 100
-  const setV = (x: number) => useStore.setState({ location: { ...useStore.getState().location, [axis.tag]: Math.round(Math.min(axis.max, Math.max(axis.min, x))) } })
+  const at = (x: number) => ({ [axis.tag]: Math.round(Math.min(axis.max, Math.max(axis.min, x))) })
+  const setV = (x: number) => useStore.getState().setLocation(at(x))
   const fromPointer = (e: RPE) => {
     const r = trackRef.current!.getBoundingClientRect()
     setV(axis.min + ((e.clientX - r.left) / r.width) * (axis.max - axis.min))
@@ -108,7 +109,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
     const t0 = performance.now()
     const tick = (t: number) => {
       const ph = ((t - t0) / 4000) % 1
-      setV(axis.min + (axis.max - axis.min) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2)))
+      useStore.setState({ location: { ...useStore.getState().location, ...at(axis.min + (axis.max - axis.min) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2))) } })
       raf.current = requestAnimationFrame(tick)
     }
     raf.current = requestAnimationFrame(tick)
@@ -158,7 +159,7 @@ const InstancePicker = ({ named, label }: { named?: string; label: string }) => 
   return (
     <select className="field" style={{ width: 104 }} value={named ?? ''} onChange={(e) => {
       const i = instances.find((x) => x.name === e.target.value)
-      if (i) useStore.setState({ location: { ...useStore.getState().location, ...i.location } })
+      if (i) useStore.getState().setLocation(i.location)
     }} aria-label="Instancia">
       {!named && <option value="">{label}</option>}
       {instances.map((i) => (
@@ -200,7 +201,7 @@ export const TopBar = () => {
   // the buttons follow the mode like ⌘Z does: lettering keeps its own history
   const lettering = s.mode === 'lettering'
   const lt = useLettering(useShallow((l) => ({ undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
-  const { undoLabel, redoLabel } = lettering ? lt : { undoLabel: s.past.at(-1)?.label, redoLabel: s.future[0]?.label }
+  const { undoLabel, redoLabel } = lettering ? lt : { undoLabel: nextStep(s, 'undo'), redoLabel: nextStep(s, 'redo') }
   return (
     <header className="topbar">
       <div className="brand">

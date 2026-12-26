@@ -4,6 +4,7 @@ import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
 import type { Proposal } from './proposals'
+import { NO_STEPS, goneTo, lookedAt, viewOver, type ViewSteps } from './view'
 import type { ProjectSummary } from './api'
 
 export type Mode = 'tester' | 'glyphs' | 'glyph' | 'rhythm' | 'variations' | 'release' | 'lettering'
@@ -137,6 +138,8 @@ export type State = {
   /** the gallery of starting points for a new typeface */
   startsOpen: boolean
   tester: TesterState
+  /** What the person did with `tester` and `location` since the last thing done to the typeface. In memory only. */
+  views: ViewSteps
   snapshots: Snapshot[]
   preview: PreviewState
   proposals: Proposal[]
@@ -161,6 +164,8 @@ export type State = {
   replaceProject: (p: Project, label: string, opts?: { asBaseline?: boolean; serverRev?: number; history?: boolean }) => void
   set: (partial: Partial<State>) => void
   setTester: (partial: Partial<TesterState>) => void
+  /** The person goes to a point of the axes. When the lab itself moves there, `set` is enough: that is no step of theirs. */
+  setLocation: (at: Record<string, number>) => void
   setMode: (m: Mode) => void
   stepGlyph: (dir: 1 | -1, names: string[]) => void
   toast: (t: Omit<Toast, 'id'>) => void
@@ -202,6 +207,7 @@ export const useStore = create<State>()((set, get) => ({
   helpOpen: false,
   startsOpen: false,
   tester: { section: 'text', text: 'Handgloves Hamburgefonstiv', size: 96, lineHeight: 1.25, tracking: 0, renderer: 'auto', missing: 'box', lang: 'es', compare: null },
+  views: NO_STEPS,
   snapshots: [],
   preview: { status: 'idle' },
   proposals: [],
@@ -297,7 +303,8 @@ export const useStore = create<State>()((set, get) => ({
     })
   },
   set: (partial) => set(partial),
-  setTester: (partial) => set({ tester: { ...get().tester, ...partial } }),
+  setTester: (partial) => set((s) => lookedAt(s, partial)),
+  setLocation: (at) => set((s) => goneTo(s, at)),
   setMode: (mode) => set({ mode }),
   stepGlyph: (dir, names) => {
     const i = names.indexOf(get().glyph)
@@ -337,3 +344,4 @@ export const inHand = new Set<() => void>()
 export const letGo = () => (closeGesture(), inHand.forEach((put) => put()))
 // a gesture belongs to what was on screen when it began
 useStore.subscribe((s, was) => { if (s.gestureStart && (s.glyph !== was.glyph || s.mode !== was.mode || s.previewProposal !== was.previewProposal)) closeGesture() })
+useStore.subscribe((s, was) => { if (s.views.past.length + s.views.future.length && viewOver(s, was)) useStore.setState({ views: NO_STEPS }) })

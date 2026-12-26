@@ -6,7 +6,7 @@ import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
-import { step } from '../lib/history'
+import { nextStep, step } from '../lib/history'
 import { glyphDef } from '../lib/engine'
 import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
@@ -57,11 +57,11 @@ export const CommandPalette = () => {
     const set = useStore.setState
     const st = useStore.getState
     // like ⌘Z and ⌘S, these act on the space in view
-    const lettering = s.mode === 'lettering', hist = lettering ? useLettering.getState() : s
+    const lettering = s.mode === 'lettering', piece = useLettering.getState()
     const out: Cmd[] = [
       ...MODES.map((m) => ({ id: `mode:${m.id}`, group: 'Modos', label: `Ir a ${m.label}`, keys: m.key, run: () => s.setMode(m.id) })),
-      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: hist.past.at(-1)?.label, keys: `${MOD}Z`, run: () => step('undo') },
-      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: hist.future[0]?.label, keys: `⇧${MOD}Z`, run: () => step('redo') },
+      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: lettering ? piece.past.at(-1)?.label : nextStep(s, 'undo'), keys: `${MOD}Z`, run: () => step('undo') },
+      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: lettering ? piece.future[0]?.label : nextStep(s, 'redo'), keys: `⇧${MOD}Z`, run: () => step('redo') },
       { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveLettering() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
       { id: 'pin', group: 'Edición', label: 'Fijar ahora: comparar los avisos desde aquí', sub: 'qué empeora y qué mejora a partir de este momento', run: () => void pinReference() },
@@ -75,7 +75,7 @@ export const CommandPalette = () => {
       { id: 'release', group: 'Producción', label: 'Generar release (TTF, WOFF2, CSS)', run: () => (s.setMode('release'), void runRelease()) },
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
-      ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => set({ location: { ...i.location } }) })),
+      ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => st().setLocation(i.location) })),
       ...skinList().map((k) => ({ id: `skin:${k.id}`, group: 'Piel', label: s.project.skin?.id === k.id ? `Ajustar la piel ${k.label}` : `Vestir con ${k.label}…`, sub: k.static ? 'una fuente por peso' : 'con eje variable', run: () => openSkins(k.id) })),
       ...(s.project.skin ? [{ id: 'skin:off', group: 'Piel', label: 'Quitar la piel', sub: 'las letras quedan como las dibujaste', run: takeOff }] : []),
       ...(canReroll(s.project.skin) ? [{ id: 'skin:again', group: 'Piel', label: 'Otra versión de la piel', sub: 'otra tirada de lo que deja al azar', run: reroll }] : []),
