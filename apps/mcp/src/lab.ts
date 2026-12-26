@@ -59,7 +59,7 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000,
         if (there) unheard = 0
       })
     }, beat)
-    const print = `${path} ${Bun.hash(String(init.body))}`, earlier: Sent | undefined = changes ? unanswered.get(print)?.values().next().value : undefined
+    const print = changes ? `${path} ${Bun.hash(String(init.body))}` : '', earlier: Sent | undefined = changes ? unanswered.get(print)?.values().next().value : undefined
     try {
       if (changes && !run) await health()
       const call = earlier ?? { key: crypto.randomUUID(), run, at: performance.now() }

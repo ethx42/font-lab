@@ -89,8 +89,10 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const key = keyOf(c)
     if (!key) return next()
     if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
+    // read once, for here and for the route: a copy of a request is slow. Only one that did not say its size is copied, because a route with a limit of its own counts it again
+    const sized = c.req.header('content-length') !== undefined && c.req.header('transfer-encoding') === undefined, sent = await (sized ? c.req : c.req.raw.clone()).arrayBuffer()
     // hashed: what is remembered of a key is small, however long its route
-    const { pathname, search } = new URL(c.req.url), print = `${Bun.hash(`${c.req.method} ${pathname}${search}`)} ${Bun.hash(await c.req.raw.clone().arrayBuffer())}`
+    const { pathname, search } = new URL(c.req.url), print = `${Bun.hash(`${c.req.method} ${pathname}${search}`)} ${Bun.hash(sent)}`
     let first = false
     const { status, headers, bytes, before } = await lab.calls.once(key, print, c.req.header('x-lab-run'), async () => {
       first = true
