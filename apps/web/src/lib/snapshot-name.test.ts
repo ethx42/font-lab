@@ -46,6 +46,7 @@ test('the three places that keep a snapshot with a time say what kind it is', as
   Object.assign(disk, {
     put: async (k: string, v: unknown) => void held.set(k, v), get: async (k: string) => held.get(k), drop: async (k: string) => void held.delete(k),
     all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)), alive: async () => new Set<string>(),
+    write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
   })
   try {
     useStore.setState({ project, saved: project, snapshots: [], toasts: [] })

@@ -77,6 +77,15 @@ for (const [kind, make] of Object.entries(kinds)) {
     expect((await k.put(mine.body)).status).toBe(200)
   })
 
+  test(`${kind}: without a mark, a save is refused when the history has another document under that number`, async () => {
+    const k = await make(`muda-${kind}`), mine = await k.get(), there = await swap(k), now = await k.get()
+    const r = await k.put(mine.body)
+    expect([r.status, r.body, await bytes(k.file)]).toEqual([409, { error: CHANGED, rev: 2, mark: now.mark }, there])
+    // the refusal and the reading say its mark: with it, the save is told apart, and goes
+    expect((await k.put(now.body, { basedOn: r.body.mark })).status).toBe(200)
+    expect((await k.put((await k.get()).body)).status).toBe(200)
+  })
+
   test(`${kind}: a proposal is not accepted over another document with the number in view`, async () => {
     const k = await make(`acepta-${kind}`), mine = await k.get(), there = await swap(k)
     const r = await k.accept({ basedOn: mine.mark })

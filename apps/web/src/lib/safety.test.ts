@@ -37,6 +37,7 @@ beforeEach(async () => {
     get: async (k: string) => held.get(k),
     all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)),
     drop: async (k: string) => void held.delete(k),
+    write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
     alive: async () => new Set([windowId]),
   })
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })

@@ -95,6 +95,7 @@ beforeEach(async () => {
   Object.assign(disk, {
     put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)), get: async (k: string) => held.get(k), drop: async (k: string) => void held.delete(k),
     all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)), alive: async () => new Set([windowId]),
+    write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
   })
   if (!had.location) Object.assign(globalThis, { location: { hash: '' } })
   if (!had.history) Object.assign(globalThis, { history: { replaceState: () => {} } })
@@ -631,6 +632,73 @@ test('another typeface opened while the snapshot is written: nothing is replaced
   }
   await resolveConflict('theirs')
   expect(st().project.meta.family).toBe('Beta')
+})
+
+// ---- an answer that arrives late ----
+test('two reads that arrive the other way round: the screen never goes back, and nothing is announced as replaced', async () => {
+  const stop = startEvents()
+  try {
+    await settled()
+    const first = Promise.withResolvers<void>(), compared = Promise.withResolvers<void>(), at = there
+    let reads = 0
+    before = async (path, method) => {
+      if (method !== 'GET') return
+      // the first read is answered once the second is being compared, and that comparison waits for the history
+      if (path === '/api/projects/a' && ++reads === 1) { const old = there; await first.promise; return answer(old, old) }
+      if (path === '/api/projects/a/history/5') { first.resolve(); await compared.promise }
+    }
+    const event = (from: Project) => source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from: markOf(from) })
+    agent('seis')
+    event(at)
+    const six = there
+    agent('siete')
+    event(six)
+    await settled()
+    compared.resolve()
+    await settled()
+    expect([st().serverRev, st().project.meta.designer, kept().length, said().includes('otra versión')]).toEqual([7, 'siete', 0, false])
+  } finally { stop() }
+})
+
+for (const [how, open] of [
+  ['picked from the list', () => openComposition('rotulo')],
+  ['shown by a refused accept', () => acceptPiece()],
+] as const)
+  test(`an edit of the piece on the table while another, ${how}, is read: it is saved before that one takes its place`, async () => {
+    const aparte = { ...newComposition('aparte', 'x', {}), rev: 3 }
+    piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
+    useLettering.setState({ projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [], list: [{ name: 'aparte' }] as never })
+    offer(0)
+    let sent: string | undefined
+    const reads = how === 'picked from the list' ? 1 : 2
+    let n = 0
+    before = async (path, method) => {
+      if (method === 'PUT' && path.endsWith('/aparte')) return (sent = asked.at(-1)!.body.composition.text), answer({ ...aparte, text: sent, rev: 4 })
+      if (method === 'GET' && path.endsWith('/rotulo') && ++n === reads) text('mía')
+    }
+    await open()
+    expect([sent, lt().comp?.name, lt().comp?.text, lt().dirty]).toEqual(['mía', 'rotulo', 'ya estaba', false])
+  })
+
+test('an edit made while another piece is read, and that cannot be saved: the piece stays', async () => {
+  const aparte = { ...newComposition('aparte', 'x', {}), rev: 3 }
+  piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
+  useLettering.setState({ projectId: 'a', comp: aparte, saved: aparte, serverRev: 3, serverMark: null, dirty: false, past: [], future: [] })
+  before = (path, method) => {
+    if (method === 'PUT') return answer({ error: 'no' }, undefined, 400)
+    if (path.endsWith('/rotulo')) text('mía')
+  }
+  expect([await openComposition('rotulo'), lt().comp?.name, lt().comp?.text, lt().dirty]).toEqual([false, 'aparte', 'mía', true])
+})
+
+test('a proposal for a piece the list did not have, saved again while it is opened: no choice is asked for', async () => {
+  useLettering.setState({ projectId: 'a', comp: null, list: [], conflict: null })
+  piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
+  offer(0)
+  let n = 0
+  before = (path, method) => { if (method === 'GET' && path.endsWith('/rotulo') && ++n === 2) piece = { ...piece!, text: 'y otra vez', rev: 3 } }
+  await acceptPiece()
+  expect([lt().conflict, lt().comp?.text, toasts()]).toEqual([null, 'y otra vez', [PIECE_CHANGED]])
 })
 
 test('the words of the lab for programs end a save message with one full stop', async () => {
