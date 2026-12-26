@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { runInNewContext } from 'node:vm'
 
 /** Fields written before the rule. Only taken away from. */
 const LATER = ['components/AddGlyph.tsx', 'components/Inspector.tsx', 'components/LetterFields.tsx', 'components/ParamRow.tsx', 'components/TopBar.tsx', 'modes/Tester.tsx', 'modes/Variations.tsx', 'modes/glyph/Tools.tsx']
@@ -128,4 +129,22 @@ test('what the check takes for a rule', () => {
 
 test('a file is named the same on every system', () => {
   expect(['components\\DraftField.tsx', 'modes\\glyph\\Tools.tsx', 'components/DraftField.tsx'].map(named)).toEqual(['components/DraftField.tsx', 'modes/glyph/Tools.tsx', 'components/DraftField.tsx'])
+})
+
+test('a field the check cannot read is said, with its file and line, and never stalls it', () => {
+  // valid TSX all of it; the limit of time is that of the machine that runs JavaScript, which alone stops a loop that never ends
+  const said = (field: string) => {
+    try {
+      runInNewContext('read()', { read: () => tags(`const A = () => (\n  ${field}\n)`, 'modes/X.tsx') }, { timeout: 1000 })
+      return 'read without a word'
+    } catch (e) {
+      return (e as Error).message
+    }
+  }
+  expect([
+    `<input value={t} onChange={(e) => setT(e.target.value.replace(/"/g, ''))} />`,
+    `<input value={t} onChange={(e) => setT(e.target.value.replace(/\\{/g, ''))} />`,
+    `<input value={t} title="open />`,
+    `<input value={t} title=<b /> />`,
+  ].map(said)).toEqual(Array(4).fill(expect.stringMatching(/^modes\/X\.tsx:2: the field that opens here cannot be read/)))
 })
