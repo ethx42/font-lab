@@ -65,8 +65,8 @@ const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 /** Puts a kept copy back as one more edit: undoing it returns to what there was. */
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
-  const s = S.getState(), label = `Recuperar «${snapshotName(snap)}»`
-  S.setState({ past: [...s.past, { project: s.project, label }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: label })
+  const s = S.getState(), name = snapshotName(snap)
+  S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${name}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${name}»` })
 }
 
 const offered = new Set<string>()
