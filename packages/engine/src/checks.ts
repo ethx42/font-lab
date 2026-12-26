@@ -8,7 +8,7 @@ import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
 import { OWN_NAME } from './own-glyphs'
 import { type Strayed, supportsOf } from './supports'
-import { type Master, type Project, allDefs, bare, buildMaster, defaultMaster, defsOf, glyphDefs, isStatic, kernFor } from './project'
+import { type Master, type Project, allDefs, bare, buildMaster, defaultMaster, defsOf, glyphDefs, isStatic, kernFor, paramsOf } from './project'
 
 export type Severity = 'error' | 'warn' | 'info'
 export type Check = { id: string; severity: Severity; title: string; detail: string; glyphs?: string[]; fix?: string }
@@ -82,22 +82,22 @@ export const checkCoverage = (p: Project, built: BuiltMaster[]): Check[] => {
 export const checkMetrics = (p: Project, built: BuiltMaster[]): Check[] => {
   const out: Check[] = []
   for (const { master: m } of built) {
-    const q = m.params
+    const q = paramsOf(p, m)
     if (q.ascender < q.capHeight) out.push({ id: 'metrics.ascender', severity: 'error', title: `Ascendente < altura de mayúsculas (${m.name})`, detail: `ascender ${Math.round(q.ascender)} < capHeight ${Math.round(q.capHeight)}.`, fix: 'Sube el ascendente al menos a la altura de mayúsculas.' })
     if (q.xHeight >= q.capHeight) out.push({ id: 'metrics.xheight', severity: 'error', title: `Altura de x ≥ mayúsculas (${m.name})`, detail: `xHeight ${Math.round(q.xHeight)} ≥ capHeight ${Math.round(q.capHeight)}.` })
     if (q.descender >= 0) out.push({ id: 'metrics.descender', severity: 'error', title: `Descendente no negativo (${m.name})`, detail: `descender ${q.descender}.` })
   }
-  const dm = defaultMaster(p)
+  const dm = defaultMaster(p), line = paramsOf(p, dm)
   const def = built.find((b) => b.master.id === dm.id) ?? built[0]
   const inked = (gs: Glyph[]) => gs.filter((g) => g.contours.length)
-  const yMax = (gs: Glyph[]) => Math.max(dm.params.ascender, ...inked(gs).map((g) => g.yMax))
-  const yMin = (gs: Glyph[]) => Math.min(dm.params.descender, ...inked(gs).map((g) => g.yMin))
+  const yMax = (gs: Glyph[]) => Math.max(line.ascender, ...inked(gs).map((g) => g.yMax))
+  const yMin = (gs: Glyph[]) => Math.min(line.descender, ...inked(gs).map((g) => g.yMin))
   const winAsc = Math.round(yMax(def.glyphs)), winDesc = Math.round(-yMin(def.glyphs))
   const clipped = [...new Set(built.flatMap((b) => inked(b.glyphs).filter((g) => g.yMax > winAsc + 0.5 || g.yMin < -winDesc - 0.5).map((g) => g.name)))]
   if (clipped.length && !isStatic(p))
     out.push({ id: 'metrics.clip', severity: 'warn', title: 'Riesgo de recorte en la variable', detail: `Glifos de otros masters exceden win/hhea del master por defecto (${winAsc}/${-winDesc}): ${list(clipped)}`, glyphs: clipped, fix: 'Baja acentos/ascendentes en el master extremo o sube el ascendente.' })
   const lh = (winAsc + winDesc) / 1000
-  const tall = inked(def.glyphs).filter((g) => g.yMax > dm.params.ascender + 0.5 || g.yMin < dm.params.descender - 0.5).map((g) => g.name)
+  const tall = inked(def.glyphs).filter((g) => g.yMax > line.ascender + 0.5 || g.yMin < line.descender - 0.5).map((g) => g.name)
   if (Math.abs(lh - 1.2) > 0.1)
     out.push({ id: 'metrics.lineHeight', severity: 'warn', title: `Interlineado por defecto ${lh.toFixed(2)} em (objetivo ≈ 1.2)`, detail: `win/hhea = ${winAsc}/${-winDesc}.${tall.length ? ` Exceden asc/desc: ${list(tall)}` : ''}`, glyphs: tall, fix: lh > 1.3 ? 'Reduce ascendente/descendente o la altura de acentos.' : 'Aumenta ascendente/descendente.' })
   return out

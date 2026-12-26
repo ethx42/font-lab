@@ -172,7 +172,7 @@ They need a place in the catalog and in the code; the inventory has no key for t
 |---|---|---|---|
 | `proposals.accepted.toast` | “{title}” is now in your typeface and saved. | «{title}» ya está en tu tipografía, y guardada. | After Accept, with Undo (L414) |
 | `proposals.rejected.toast` | You rejected “{title}”. | Rechazaste «{title}». | After Reject, with Undo, once it can be undone (B014) |
-| `lettering.proposal.accept.hint` | Accepting replaces the whole piece, with anything you changed after this proposal. You can’t undo it. | Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. No se puede deshacer. | Beside Accept (L415) |
+| `lettering.proposal.accept.hint` | Accepting replaces the whole piece, with anything you changed after this proposal. | Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | Beside Accept, always in view (L415). It has its row since L1, `web:modes/Lettering.tsx:475b385f` |
 | `glyphEditor.backgroundImage.remove.description` | This can’t be undone. | No se puede deshacer. | Description of Remove, until it can be undone (L419) |
 | `export.fonts.slow.error` | The export is taking longer than usual and may still be running in the lab. The previous files are gone. | La exportación tarda más de lo normal y puede que siga en marcha en el laboratorio. Los archivos anteriores ya no están. | When the page stops waiting (L423, B010) |
 | `parameters.value.default.hint` | Default: {value} | Valor por defecto: {value} | Mark of the slider, in pieces and skins |

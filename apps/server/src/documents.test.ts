@@ -9,7 +9,9 @@ import { disk } from './disk'
 import { createLab } from './lab'
 import { takeId } from './live.fixture'
 import { createStore, type Store } from './store'
+import { encargoId } from './lettering/encargos'
 import { letteringOf } from './lettering/store'
+import { going, watchDisk, within } from './watch.fixture'
 
 let root: string, store: Store
 const at = (...p: string[]) => join(root, ...p)
@@ -25,33 +27,48 @@ beforeAll(async () => {
 })
 afterAll(() => rm(root, { recursive: true, force: true }))
 
+/** What it can take, all told: well before the 60 s of the runner, which would stop it without a word. */
+const END = 50_000
 test('whoever reads during a save finds the document before or the one after, never a part', async () => {
-  let p = await store.save(drawn(await store.create('Grande', 'grande')), who), on = true
-  const why = (e: any) => `${e?.code ?? e?.name}: ${e?.message}`, bad = new Map<string, number>(), refused = new Map<string, number>()
-  const count = (all: Map<string, number>, what: string) => all.set(what, (all.get(what) ?? 0) + 1)
-  let reads = 0, renames = 0, slowest = 0
-  const see = async (what: string, look: () => Promise<boolean>) => { while (on) { const said = await look().then((ok) => (ok ? '' : 'an answer that is not whole'), why); reads++; if (said) count(bad, `${what}: ${said}`) } }
-  // each try of a rename, as the disk answers it
-  const { rename } = disk
-  disk.rename = (async (from: string, to: string) => { renames++; await rename(from, to).catch((e) => { count(refused, e.code); throw e }) }) as typeof rename
-  const readers = [see('list', async () => (await store.list()).some((x) => x.id === 'grande')), see('get', async () => !!(await store.get('grande')).masters), see('history', async () => (await store.history('grande')).length > 1)]
-  // its size changes with every save; some seconds of it, since a read meets a rename by chance
-  const t0 = performance.now(), past = () => performance.now() - t0
-  let saves = 0
-  try {
-    // it ends by itself before its time is up: a body that goes on after that reads and writes under the tests that follow, and fails in their name
-    for (; (saves < 40 || (past() < 3000 && saves < 1000)) && past() < 40_000; saves++) {
-      const t = performance.now()
-      p = await store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((saves * 37) % 480) } }, who)
-      slowest = Math.max(slowest, performance.now() - t)
+  const watch = watchDisk(), { past } = watch, left = () => END - past()
+  const why = (e: any) => `${e?.code ?? e?.name}: ${e?.message}`, bad = new Map<string, number>(), done = { list: 0, get: 0, history: 0 }
+  const count = (what: string) => void bad.set(what, (bad.get(what) ?? 0) + 1)
+  const asked = new Map<string, number>()
+  const readersOn = going()
+  let saves = 0, first = 0, last = 0, slowest = { from: 0, to: 0 }, readers: Promise<void>[] = []
+  const see = async (what: keyof typeof done, look: () => Promise<boolean>) => {
+    while (readersOn.on) {
+      asked.set(what, past())
+      const said = await look().then((ok) => (ok ? '' : 'an answer that is not whole'), why)
+      done[what]++
+      if (said) count(`${what}: ${said}`)
     }
-  } finally {
-    // a save that fails must not leave them reading through the tests that follow, which move folders
-    on = false
-    await Promise.all(readers)
-    disk.rename = rename
+    asked.delete(what)
   }
-  const facts = `${saves} saves in ${past().toFixed(0)} ms, the slowest ${slowest.toFixed(0)} ms; ${reads} reads; ${renames} tries of a rename, refused ${JSON.stringify(Object.fromEntries(refused))}`
+  try {
+    let p = await within(left(), 'the first save', store.create('Grande', 'grande').then((made) => store.save(drawn(made), who)))
+    readers = [see('list', async () => (await store.list()).some((x) => x.id === 'grande')), see('get', async () => !!(await store.get('grande')).masters), see('history', async () => (await store.history('grande')).length > 1)]
+    first = last = past()
+    // its size changes with every save; some seconds of it, since a read meets a rename by chance
+    for (; (saves < 40 || (past() - first < 3000 && saves < 1000)) && past() - first < 40_000; saves++) {
+      const from = past()
+      slowest = slowest.to ? slowest : { from, to: from }
+      try {
+        p = await within(left(), `save ${saves + 1}`, store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((saves * 37) % 480) } }, who))
+      } finally {
+        last = past()
+        if (last - from > slowest.to - slowest.from) slowest = { from, to: last }
+      }
+    }
+  } catch (e) {
+    count(why(e))
+  }
+  // a save that fails must not leave them reading through the tests that follow, which move folders
+  readersOn.off()
+  await within(Math.min(left() + 2000, 25_000), 'the readers', Promise.all(readers)).catch((e) => count(why(e)))
+  watch.restore()
+  const waiting = [...[...asked].map(([what, since]) => `${what} for ${(past() - since).toFixed(0)} ms`), ...watch.waiting()]
+  const facts = `${saves} saves in ${(last - first).toFixed(0)} ms, the slowest ${(slowest.to - slowest.from).toFixed(0)} ms (${watch.steps(slowest.from, slowest.to)}); reads ${JSON.stringify(done)}, failed ${JSON.stringify(Object.fromEntries(bad))}; ${watch.tries.renames} tries of a rename, refused ${JSON.stringify(watch.tries.refused)}; without an answer: ${waiting.join(', ') || 'nothing'}`
   console.log(`[measured] saves under steady reads: ${facts}`)
   expect([Object.fromEntries(bad), saves >= 40 ? 'enough saves' : facts]).toEqual([{}, 'enough saves'])
 }, 60_000)
@@ -162,6 +179,22 @@ test('what a stop leaves of a save is not counted as that save', async () => {
 })
 
 // item 1
+test('a folder where a document should be is no document, for every one who reads one', async () => {
+  const lab = createLab({ root: at('carpetas') }), app = createApp(lab), pieces = letteringOf(lab), dir = (...p: string[]) => at('carpetas', ...p)
+  const ask = async (path: string) => { const r = await app.request(path); return [r.status, await r.json()] }
+  try {
+    await lab.store.create('Ficha', 'ficha')
+    const species = encargoId((await pieces.save('ficha', newComposition('rotulo', 'nano', {}), who)).source)
+    for (const f of ['ficha/pair.json', 'ficha/proposals.json', 'ficha/lettering/proposals.json', 'ficha/lettering/otra.json', `_encargos/${species}.json`, 'sola/project.json']) await rm(dir(f), { force: true }), await mkdir(dir(f), { recursive: true })
+    const face = '/api/projects/ficha', none = (what: string) => [404, { error: `${what} not found` }]
+    expect(await Promise.all([ask(`${face}/proposals`), ask(`${face}/lettering/proposals`), ask(`${face}/lettering/otra`), ask('/api/projects/sola')])).toEqual([[200, []], [200, []], none('composition "otra"'), none('project "sola"')] as never)
+    expect([(await lab.store.list()).map((p) => [p.id, p.pair]), (await pieces.list('ficha')).map((c) => c.name)]).toEqual([[['ficha', undefined]], ['rotulo']])
+    expect(await pieces.encargos.list(species)).toEqual([])
+  } finally {
+    lab.stop()
+  }
+})
+
 test('a typeface or a piece without its history folder, or with its project alone, is saved and takes a proposal', async () => {
   const p = await store.create('Pelada', 'pelada'), pieces = letteringOf({ store }), c = await pieces.save('pelada', newComposition('rotulo', 'nano', {}), who)
   await rm(at('pelada', 'history'), { recursive: true })

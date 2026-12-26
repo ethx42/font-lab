@@ -6,6 +6,7 @@ import { newComposition } from '@lab/lettering'
 import { disk, move, readBytes, readJson, turns, writeJson } from './disk'
 import { createStore, type Store } from './store'
 import { letteringOf } from './lettering/store'
+import { going } from './watch.fixture'
 
 /**
  * Windows' rule, on every system: a file that is open is not replaced, nor a folder moved with an open file inside.
@@ -51,12 +52,12 @@ afterAll(() => rm(root, { recursive: true, force: true }))
 
 /** Asks all the time, several at once, until `fn` is done. A question that fails is a failure. */
 const whileAsking = async <T>(ask: (() => Promise<unknown>)[], fn: () => Promise<T>): Promise<T> => {
-  let on = true
-  const asking = ask.map(async (one) => { while (on) await one() }).map((p) => p.catch((e) => e))
+  const askers = going()
+  const asking = ask.map(async (one) => { while (askers.on) await one() }).map((p) => p.catch((e) => e))
   try {
     return await fn()
   } finally {
-    on = false
+    askers.off()
     expect((await Promise.all(asking)).filter(Boolean)).toEqual([])
   }
 }
@@ -118,7 +119,8 @@ test('a write waits for the one asked for before it, and so does whoever moves t
   const f = join(root, 'order', 'f.json'), steps: string[] = [], slow = Promise.withResolvers<void>()
   await writeJson(f, { n: 0 })
   disk.rename = async (from, to) => {
-    const n = (await Bun.file(String(from)).json()).n
+    // not with `Bun.file`, which on Windows can still have it open when it is moved
+    const { n } = await real.json(String(from))
     steps.push(`place ${n}`)
     if (n === 1) await slow.promise
     await real.rename(from, to)

@@ -256,10 +256,10 @@ const moveStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => ({ ...s, nodes: s.no
 export const overBase = (def: GlyphDef, knobs: GlyphDef, base: GlyphDef, live = false): GlyphDef => ({
   ...def,
   draw: (c) => {
-    const full = def.draw(c), k = knobs.draw(c), b = base.draw(c), bc = contoursOf(b, c)
+    const full = def.draw(c), k = knobs.draw(c), b = base.draw(c), trim = (cs: Contour[]) => def.trim?.(cs, c) ?? cs, bc = trim(contoursOf(b, c))
     const markStrokes = full.strokes.slice(k.strokes.length), markContours = (full.contours ?? []).slice(k.contours?.length ?? 0)
     const marks: Contour[] = [...markStrokes.flatMap((s) => expandStroke(s, c.pen)), ...markContours]
-    const kb = bounds(contoursOf(k, c)), bb = bounds(bc)
+    const kb = bounds(trim(contoursOf(k, c))), bb = bounds(bc)
     if (!kb || !bb) return full
     const dx = (bb.xMin + bb.xMax - kb.xMin - kb.xMax) / 2, dy = bb.yMax - kb.yMax
     const shift = (m: Contour) => { const box = bounds([m])!, above = box.yMin + box.yMax > kb.yMin + kb.yMax, x = box.xMin >= kb.xMax ? bb.xMax - kb.xMax : dx; return (p: Pt) => ({ x: p.x + x, y: p.y + (above ? dy : 0) }) }
