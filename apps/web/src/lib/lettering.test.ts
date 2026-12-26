@@ -10,7 +10,7 @@ import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { seed } from './state.fixture'
+import { begin, seed } from './state.fixture'
 import { useStore } from './store'
 
 const real = { ...api.lettering, fetch: globalThis.fetch, timeout: AbortSignal.timeout, retry: { ...SAVE_RETRY } }
@@ -33,7 +33,7 @@ const said = (level: keyof typeof log) => log[level].mock.calls.map((c) => Strin
 beforeEach(() => {
   log = { error: spyOn(console, 'error').mockImplementation(() => {}), warn: spyOn(console, 'warn').mockImplementation(() => {}), debug: spyOn(console, 'debug').mockImplementation(() => {}) }
   seed(useStore, { server: 'online', readOnly: false })
-  seed(useLettering, { projectId: 'espina', list: [], proposals: [], comp: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
+  seed(useLettering, { projectId: 'espina', list: [], proposals: [], comp: piece, saved: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
   SAVE_RETRY.ms = 5
   rested()
 })
@@ -284,7 +284,7 @@ test('taking the server\'s piece after a conflict is one undo step', () => {
   expect([s().comp?.text, s().serverRev, s().dirty, s().conflict, s().past.length]).toEqual(['suya', 5, false, null, 2])
   s().undo()
   expect([s().comp?.text, s().dirty, s().past]).toEqual(['mía', true, [before]])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 /** A lab that holds one piece and one proposal for it; `calls` is what reached it, in order. */
@@ -314,7 +314,7 @@ test('accepting a proposal saves first and is one undo step, also when its echo 
   expect([s().comp?.text, s().dirty]).toEqual(['sin guardar', true])
   s().undo()
   expect(s().comp?.text).toBe(piece.text)
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a proposal is not accepted over edits that could not be saved', async () => {
@@ -328,7 +328,7 @@ test('a proposal is not accepted over edits that could not be saved', async () =
     ['«naswa» tiene cambios sin guardar: sigue abierta para no perderlos.', 'error'],
     ['La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.', 'error'],
   ])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('refused because someone saved meanwhile: the newer piece is shown and nothing is replaced', async () => {
@@ -356,7 +356,7 @@ test('the autosave sends nothing when the edit was already saved', async () => {
   } finally {
     stop()
     had ? Object.assign(globalThis, { window: had }) : delete (globalThis as { window?: unknown }).window
-    seed(useLettering, { dirty: false, past: [], future: [] })
+    seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
   }
 })
 
@@ -375,7 +375,7 @@ test('what the server\'s piece replaced is still there when the other side saves
   said.action!.run()
   s().undo()
   expect([s().comp?.text, s().dirty]).toEqual(['mía', true])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('an accept whose answer is lost still leaves the old piece one undo away', async () => {
@@ -385,7 +385,7 @@ test('an accept whose answer is lost still leaves the old piece one undo away', 
   expect([useLettering.getState().comp?.text, useLettering.getState().serverRev]).toEqual(['propuesta', 5])
   useLettering.getState().undo()
   expect(useLettering.getState().comp?.text).toBe(piece.text)
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a proposal knows when the piece on the table is not the one it was made on', () => {
@@ -419,10 +419,10 @@ test('a proposal for a piece that is not open: one that moved on is opened as sa
   }
   // not changed since the proposal: one click
   rested()
-  seed(useLettering, { comp: piece, serverRev: 3, dirty: false, past: [], proposals: [{ id: 'espina~L3', name: 'otra', title: 'T', baseRev: 9, composition: other }] as never })
+  seed(useLettering, { comp: piece, saved: piece, serverRev: 3, dirty: false, past: [], proposals: [{ id: 'espina~L3', name: 'otra', title: 'T', baseRev: 9, composition: other }] as never })
   await acceptLetteringProposal('espina~L3')
   expect([calls.at(-1), s().comp?.name, s().past.length]).toEqual(['accept over 9', 'otra', 1])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 /** A save by an agent arrives for the open piece; returns what «Deshacer» in its toast does. */
@@ -437,11 +437,12 @@ const announced = async () => {
 
 test('«Deshacer» of a remote change does not undo an edit in a piece of the same name in another typeface', async () => {
   const s = () => useLettering.getState(), undo = await announced()
-  seed(useLettering, { projectId: 'b', comp: { ...piece, text: 'de b' }, serverRev: 3, past: [], future: [], dirty: false })
+  const inB = { ...piece, text: 'de b' }
+  seed(useLettering, { projectId: 'b', comp: inB, saved: inB, serverRev: 3, past: [], future: [], dirty: false })
   s().edit('Texto', (c) => ({ ...c, text: 'trabajo en b' }))
   undo()
   expect([s().comp?.text, s().past.length, s().future.length]).toEqual(['trabajo en b', 1, 0])
-  seed(useLettering, { projectId: 'espina', dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ projectId: 'espina', saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('«Deshacer» of a remote change does nothing after a later edit of the same piece', async () => {
@@ -449,7 +450,7 @@ test('«Deshacer» of a remote change does nothing after a later edit of the sam
   s().edit('Texto', (c) => ({ ...c, text: 'después' }))
   undo()
   expect([s().comp?.text, s().past.map((e) => e.label), s().future.length]).toEqual(['después', ['Cambio remoto (agent:x)', 'Texto'], 0])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a proposal for a new piece leaves the open one alone if it is edited meanwhile, and else opens with an empty undo stack', async () => {
@@ -457,7 +458,7 @@ test('a proposal for a new piece leaves the open one alone if it is edited meanw
   const before = { comp: { ...piece, text: 'antes' }, label: 'Texto' }
   let meanwhile = () => {}
   const { calls } = proposing(async () => (meanwhile(), { composition: made }))
-  const offer = () => seed(useLettering, { comp: piece, serverRev: 3, dirty: false, past: [before], future: [], proposals: [{ id: 'espina~N1', name: 'nueva', title: 'Nueva', baseRev: 0, composition: made }] as never })
+  const offer = () => seed(useLettering, { comp: piece, saved: piece, serverRev: 3, dirty: false, past: [before], future: [], proposals: [{ id: 'espina~N1', name: 'nueva', title: 'Nueva', baseRev: 0, composition: made }] as never })
   offer()
   meanwhile = () => s().edit('Texto', (c) => ({ ...c, text: 'mientras' }))
   await acceptLetteringProposal('espina~N1')
@@ -469,7 +470,7 @@ test('a proposal for a new piece leaves the open one alone if it is edited meanw
   meanwhile = () => {}
   await acceptLetteringProposal('espina~N1')
   expect([s().comp?.name, s().comp?.text, s().serverRev, s().past, s().future]).toEqual(['nueva', 'recién hecha', 1, [], []])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a proposal for a piece that fails to open is not sent', async () => {
@@ -490,7 +491,7 @@ test('a gesture in course when the accept is answered is its own undo step, unde
   })
   await acceptLetteringProposal('espina~L1')
   expect([s().comp?.text, s().gestureStart, s().past.map((e) => [e.label, e.comp.text])]).toEqual(['propuesta', null, [['Tracking', 'araña'], ['Aceptar: Más aire', 'arrastrando']]])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a proposal is not sent once another typeface has taken the place of its own', async () => {
@@ -499,7 +500,7 @@ test('a proposal is not sent once another typeface has taken the place of its ow
   useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'sin guardar' }))
   await acceptLetteringProposal('espina~L1')
   expect(calls.filter((c) => c.startsWith('accept'))).toEqual([])
-  seed(useLettering, { projectId: 'espina', dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ projectId: 'espina', saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a double click whose second half lands on the next proposal accepts only the first', async () => {
@@ -521,7 +522,7 @@ test('a double click whose second half lands on the next proposal accepts only t
   } finally {
     setSystemTime()
   }
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a second Accept does nothing while the first is still opening its piece', async () => {
@@ -546,7 +547,7 @@ test('a second Accept does nothing while the first is still opening its piece', 
   await first
   expect(calls).toEqual(['accept espina~A over 9'])
   expect([s().proposals.map((p) => p.id), s().comp?.name, s().past.map((e) => e.label)]).toEqual([['espina~B'], 'otra', ['Aceptar: A']])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('Accept while an accept is unanswered says nothing of a save that was not tried', async () => {
@@ -564,7 +565,7 @@ test('Accept while an accept is unanswered says nothing of a save that was not t
   await going
   await sleep(5)
   expect(seen).toEqual([['accept over 3'], []])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('the note beside Accept is shown once, and only where a piece is replaced', () => {
@@ -587,7 +588,7 @@ test('after taking the server\'s piece, a revision saved while the strip was ope
   resolveLetteringConflict('theirs')
   await sleep(10)
   expect([s().comp?.text, s().serverRev, s().past.map((e) => e.comp.text)]).toEqual(['la más nueva', 6, ['mía', 'suya']])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('another piece or typeface opened while the accept is on its way is not touched', async () => {
@@ -602,15 +603,16 @@ test('another piece or typeface opened while the accept is on its way is not tou
   s().edit('Texto', (c) => ({ ...c, text: 'B editada' }))
   await going
   expect([s().comp?.name, s().comp?.text, s().past.map((e) => e.comp.name), useStore.getState().toasts[0].text]).toEqual(['otra', 'B editada', ['otra'], 'Propuesta de lettering aceptada.'])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 
   // the same name in another typeface
   rested()
-  proposing(async () => (seed(useLettering, { projectId: 'b', comp: { ...piece, text: 'de b' }, serverRev: 3, past: [] }), { composition: { ...piece, text: 'de a', rev: 4 } }))
-  seed(useLettering, { comp: piece, serverRev: 3 })
+  const inB = { ...piece, text: 'de b' }
+  proposing(async () => (seed(useLettering, { projectId: 'b', comp: inB, saved: inB, serverRev: 3, past: [] }), { composition: { ...piece, text: 'de a', rev: 4 } }))
+  seed(useLettering, { comp: piece, saved: piece, serverRev: 3 })
   await acceptLetteringProposal('espina~L1')
   expect([s().comp?.text, s().past.length]).toEqual(['de b', 0])
-  seed(useLettering, { projectId: 'espina', dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ projectId: 'espina', saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('while an accept is on its way a second click does nothing, and an edit waits: refused, it is saved', async () => {
@@ -627,7 +629,7 @@ test('while an accept is on its way a second click does nothing, and an edit wai
   await going
   await sleep(5)
   expect([calls.filter((c) => c !== 'get'), s().comp?.text, s().dirty]).toEqual([['accept over 3', 'put mientras'], 'mientras', false])
-  seed(useLettering, { dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
 test('a conflict whose other side cannot be read says so, and one already on screen stays', async () => {
@@ -641,7 +643,7 @@ test('a conflict whose other side cannot be read says so, and one already on scr
   seed(useLettering, { conflict: theirs, error: null })
   await saveLettering()
   expect([s().conflict, s().error]).toEqual([theirs, null])
-  seed(useLettering, { conflict: null, dirty: false, past: [], future: [] })
+  seed(useLettering, (s) => ({ saved: s.comp, conflict: null, dirty: false, past: [], future: [] }))
 })
 
 test('edits that ran out of retries are sent when the lab is back', async () => {
@@ -692,7 +694,8 @@ test('an old slow list of proposals does not replace a newer one', async () => {
 })
 
 test('a gesture on a piece cut short by a change of mode is kept', () => {
-  seed(useLettering, { comp: { name: 'p', text: 'a' } as never, gestureStart: null, dirty: false, past: [] })
+  const p = { name: 'p', text: 'a' } as never
+  seed(useLettering, { comp: p, saved: p, serverRev: 0, gestureStart: null, dirty: false, past: [] })
   seed(useStore, { mode: 'lettering' })
   useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'ab' }), { transient: true })
   useStore.getState().setMode('glyphs')
@@ -704,13 +707,13 @@ test('a gesture on a piece cut short by a change of mode is kept', () => {
 const born = '2026-01-01T00:00:00.000Z', cartel = newComposition('cartel', 'nano', { source: { kind: 'font', project: 'marea' } }), marea = { ...newProject('marea', 'Marea'), updatedAt: born }
 /** A lab with «Espina» open and «Marea», whose letters the piece uses. */
 const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise<{ key: string; project: Project } | null>) => Promise<void>) => {
-  const { getProject, listProjects } = api, { project, projects } = useStore.getState(), lab = new Map<string, Project>([['espina', newProject('espina', 'Espina')], ['marea', marea]])
+  const { getProject, listProjects } = api, { project, saved, serverRev, serverMark, projects } = useStore.getState(), lab = new Map<string, Project>([['espina', newProject('espina', 'Espina')], ['marea', marea]])
   Object.assign(api, {
     listProjects: async () => [...lab].map(([id, p]) => ({ id, family: p.meta.family, rev: p.rev, updatedAt: p.updatedAt })),
     getProject: async (id: string) => { if (!lab.has(id)) throw new ApiError(404, null, '404'); return lab.get(id)! },
   })
   try {
-    seed(useStore, { project: lab.get('espina')! })
+    seed(useStore, begin(lab.get('espina')!))
     // nothing left of an earlier test
     lab.delete('marea')
     await syncProjects()
@@ -719,7 +722,7 @@ const withMarea = async (run: (lab: Map<string, Project>, letters: () => Promise
     await run(lab, async () => { fontsFor(cartel); await sleep(1); return fontsFor(cartel)?.[0] ?? null })
   } finally {
     Object.assign(api, { getProject, listProjects })
-    seed(useStore, { project, projects })
+    seed(useStore, { project, saved, serverRev, serverMark, projects })
   }
 }
 
@@ -957,7 +960,7 @@ test('a failure forgotten on its way does not take the place of the read after i
 
 test('a caption in the open typeface is another tile after that typeface is replaced', () => withMarea(async () => {
   const skin = (updatedAt: string) => {
-    seed(useStore, { project: { ...marea, updatedAt } })
+    seed(useStore, begin({ ...marea, updatedAt }))
     return (letteringKind(captioned) as { skin: string }).skin
   }
   expect(skin(later)).not.toBe(skin(born))

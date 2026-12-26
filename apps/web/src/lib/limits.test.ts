@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { DRAWING_LIMITS as L, PARAM_LIMITS, PARAM_SPECS, letterProblem, newProject, projectProblem, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
-import { flat, seed } from './state.fixture'
+import { begin, flat, seed } from './state.fixture'
 import { useStore } from './store'
 import { addPaths, change, pastePaths, setGrade, setMargin, useDraw } from './drawing'
 import { move, rectangle } from './draw'
@@ -12,7 +12,7 @@ import { extent } from '../components/Inspector'
 
 const S = useStore, st = () => flat(S.getState())
 const start = (project: Project) => {
-  seed(S, { project, past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline' })
+  seed(S, { ...begin(project), past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline' })
   useDraw.setState({ tool: 'mover', draft: null, fresh: null, note: null, sel: new Set(), loose: new Set() })
 }
 beforeEach(() => start(newProject('x', 'X')))

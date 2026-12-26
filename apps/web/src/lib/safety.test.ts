@@ -6,7 +6,7 @@ import { disk, windowId } from './copies'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
-import { flat, seed } from './state.fixture'
+import { begin, flat, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => flat(S.getState())
@@ -44,7 +44,7 @@ beforeEach(async () => {
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   lab()
   api.proposals = async () => []
-  seed(S, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, gestureStart: null })
+  seed(S, (s) => ({ project: s.saved, server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, gestureStart: null }))
   seed(useLettering, { comp: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
@@ -119,7 +119,7 @@ test('a window that died with unsaved work gives it back', async () => {
   const [key, copy] = [...held].find(([k]) => k.startsWith('open/a/'))!
   held.delete(key)
   held.set('open/a/muerta', copy)
-  seed(S, { dirty: false })
+  seed(S, (s) => ({ project: s.saved, dirty: false }))
   await openProject('a')
   await recover('a')
   expect([!!st().project.glyphEdits.n, held.has('open/a/muerta'), st().snapshots.length]).toEqual([false, false, 1])
@@ -289,7 +289,7 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     put: async (_: string, c: Composition) => (saved[c.name] = { ...c, rev: (c.rev ?? 0) + 1 }),
     proposals: async () => [], ...over,
   })
-  seed(L, { projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, left: [] })
+  seed(L, { projectId: null, comp: null, saved: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, left: [] })
   const stops = [startPersistence(), startLetteringAutosave()], { setTimeout: set } = globalThis, timers: ReturnType<typeof set>[] = []
   // stopping persistence leaves its timers running: those set while the page is followed go with it, or they would copy and save the typeface during a later test, or file
   globalThis.setTimeout = ((...args: Parameters<typeof set>) => (timers.push(set(...args)), timers.at(-1)!)) as typeof set
@@ -312,7 +312,7 @@ const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
 const die = () => {
   rested()
   for (const k of copies()) { held.set(k.replace(/[^/]+$/, 'muerta'), held.get(k)); held.delete(k) }
-  seed(L, { projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, dirty: false, error: null, conflict: null })
+  seed(L, { projectId: null, comp: null, saved: null, list: [], past: [], future: [], gestureStart: null, dirty: false, error: null, conflict: null })
 }
 const fails = { put: async () => { throw new ApiError(500, null, 'boom') } }
 
@@ -511,7 +511,7 @@ test('with no server at start the unsaved piece opens; back online it is saved, 
 test('a piece made with no typeface at all is offered in the one that opens, and never over a piece of the same name', () => withPiece(async () => {
   die()
   // made in this window, and not copied yet when the typeface opens
-  seed(L, { projectId: 'local', comp: { ...piece, text: 'suelta', rev: 0 }, dirty: true })
+  seed(L, { projectId: 'local', comp: { ...piece, text: 'suelta', rev: 0 }, saved: null, serverRev: 0, serverMark: null, dirty: true })
   await loadLettering('a')
   expect([lt().comp?.text, offers()]).toEqual(['nasqa', ['local/logo: suelta']])
   await recoverLeft(lt().left[0])
@@ -913,7 +913,7 @@ const serverWith = (...pieces: Composition[]) => {
 }
 /** Another piece saved on the server, besides the open one. */
 const alsoSaved = (name: string) => api.lettering.put('a', { ...piece, name, text: name, rev: 0 }, '')
-const nothingOpen = () => seed(L, { projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, dirty: false, conflict: null, error: null })
+const nothingOpen = () => seed(L, { projectId: null, comp: null, saved: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, dirty: false, conflict: null, error: null })
 const toasted = (part: string) => st().toasts.filter((t) => t.text.includes(part)).map((t) => t.text)
 const renamed = 'Ya había otra pieza llamada «logo»: la tuya ahora se llama «logo-2».'
 
@@ -1097,7 +1097,7 @@ test('reconnecting with no typeface and a piece this browser cannot keep: it sta
   const { put } = disk
   full()
   nothingOpen()
-  seed(S, { server: 'offline', project: newProject('local', 'Lab Sans'), dirty: false })
+  seed(S, { server: 'offline', ...begin(newProject('local', 'Lab Sans')), dirty: false })
   await loadLettering('local')
   await createComposition('logo', 'pieza nueva')
   seed(S, { toasts: [] })
@@ -1370,7 +1370,7 @@ test('a saved piece with no revision is not taken for a new one', () => withPiec
 
 test('a piece held on a revision of the server is not taken for a new one', () => withPiece(async () => {
   const at = serverWith({ ...piece, text: 'suya', rev: 5 })
-  seed(L, { comp: unnumbered, saved: null, serverRev: 3, dirty: true })
+  seed(L, { comp: unnumbered, saved: null, serverRev: 3, serverMark: undefined, dirty: true })
   await saveLettering()
   expect([lt().comp?.name, lt().conflict?.text, [...at.keys()]]).toEqual(['logo', 'suya', ['logo']])
 }))

@@ -7,7 +7,8 @@ import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
-import { flat, seed } from './state.fixture'
+import { begin, flat, seed } from './state.fixture'
+import { marked } from './mark'
 import { useStore, withGlyphEdit } from './store'
 
 /**
@@ -105,7 +106,7 @@ beforeEach(async () => {
   if (!had.history) Object.assign(globalThis, { history: { replaceState: () => {} } })
   Object.assign(globalThis, { fetch: serve, EventSource: Events })
   const none = newProject('local', 'Lab Sans')
-  seed(S, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], project: none, saved: none })
+  seed(S, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], ...begin(none) })
   seed(useLettering, { projectId: null, comp: null, dirty: false, saving: false, error: null, conflict: null, proposals: [] })
   await openProject('a')
   await backUp()
@@ -276,7 +277,7 @@ test('work of a window that died has its own offer, and is not kept twice', asyn
   await backUp()
   held.set('open/a/muerta', held.get(`open/a/${windowId}`))
   held.delete(`open/a/${windowId}`)
-  seed(S, { dirty: false })
+  seed(S, (s) => ({ project: s.saved, dirty: false }))
   await openProject('b')
   swap(other(6))
   await openProject('a')
@@ -291,7 +292,7 @@ test('an offline start with unsaved work remembers what it was made on', async (
   held.set('open/a/muerta', held.get(`open/a/${windowId}`))
   held.delete(`open/a/${windowId}`)
   swap(other(5))
-  seed(S, { booted: false, dirty: false })
+  seed(S, (s) => ({ project: s.saved, booted: false, dirty: false }))
   Object.assign(globalThis.location, { hash: '#/p=a' })
   await goOffline()
   Object.assign(globalThis.location, { hash: '' })
@@ -580,7 +581,8 @@ test('a piece refused when another one is on the table: nothing is said', async 
   offer()
   atAccept(() => {
     piece = { ...piece!, text: 'otra', rev: 6 }
-    seed(useLettering, { comp: newComposition('aparte', 'x', {}), saved: null })
+    const aparte = newComposition('aparte', 'x', {})
+    seed(useLettering, { comp: aparte, saved: aparte, serverRev: 0, serverMark: null })
   })
   await acceptPiece()
   expect([toasts(), lt().comp?.name]).toEqual([[], 'aparte'])
@@ -987,7 +989,7 @@ test('a piece saved while another typeface opened: the answer says nothing of wh
   text('mía')
   const put = late(`PUT ${PIECE}`, () => { piece = { ...piece!, text: 'mía', rev: 6 }; return answer(piece, piece) }), done = saveLettering()
   while (!put.asked()) await Bun.sleep(1)
-  const another = { ...newComposition('rotulo', 'de beta', {}), rev: 2 }
+  const another = marked({ ...newComposition('rotulo', 'de beta', {}), rev: 2 }, 'b'.repeat(32))
   seed(useLettering, { projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
   await put.arrive(); await done
   expect([lt().comp?.text, lt().saved?.text, lt().serverRev, lt().serverMark, lt().dirty, lt().saving, lt().list]).toEqual(['de beta', 'de beta', 2, 'b'.repeat(32), false, false, []])
@@ -999,7 +1001,7 @@ for (const [how, status] of [['goes in', 200], ['is refused', 500]] as const)
     text('mía')
     const put = late(`PUT ${PIECE}`, () => (status === 200 ? ((piece = { ...piece!, text: 'mía', rev: 6 }), answer(piece, piece)) : answer({ error: 'no' }, undefined, status))), done = saveLettering()
     while (!put.asked()) await Bun.sleep(1)
-    const another = { ...newComposition('otra', 'de beta', {}), rev: 2 }
+    const another = marked({ ...newComposition('otra', 'de beta', {}), rev: 2 }, 'b'.repeat(32))
     seed(useLettering, { projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
     text('editada en beta')
     // its own autosave comes while the other is still on its way, and does nothing

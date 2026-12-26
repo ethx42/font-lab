@@ -8,7 +8,7 @@ import { fontKind } from './criadero-fuente'
 import { letteringKind } from './criadero-lettering'
 import { saveLettering, useLettering } from './lettering'
 import { saveNow } from './persistence'
-import { seed } from './state.fixture'
+import { begin, seed } from './state.fixture'
 import { useStore } from './store'
 
 const liquid = (patch: Record<string, unknown> = {}) =>
@@ -89,10 +89,10 @@ describe('Criadero session', () => {
     const sent = mock(async () => ({ text: '', data: { proposalId: 'x' } }))
     api.lettering.propose = sent
     api.lettering.proposals = async () => []
-    seed(useLettering, { projectId: 'demo', comp: a, saving: true, dirty: false, conflict: null })
+    seed(useLettering, { projectId: 'demo', comp: a, saved: a, saving: true, dirty: false, conflict: null })
     const k = kindOf(a)
     const out = k.propose(k.root, [{ generation: 0, picks: [0], level: 'media' }])
-    seed(useLettering, { comp: b, saving: false })
+    seed(useLettering, { comp: b, saved: b, saving: false })
     await expect(out).rejects.toThrow(/«a»/)
     expect(sent).not.toHaveBeenCalled()
   })
@@ -137,7 +137,7 @@ describe('Criadero session', () => {
 
   test('applying the pick: one edit named after its lineage, the session moves on to it, and undo brings back both', () => {
     const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, letters: [null, { seed: 3, dx: 0.2 }], finish: { texture: 'rd' } })
-    seed(useLettering, { projectId: 'demo', comp: c, past: [], future: [], dirty: false })
+    seed(useLettering, { projectId: 'demo', comp: c, saved: c, past: [], future: [], dirty: false })
     const k = kindOf(c) as Kind<OrganicGenome>
     const kid: OrganicGenome = { ...organicRoot(c), seed: 99, knobs: { ...organicRoot(c).knobs, weight: 0.2 }, letters: organicRoot(c).letters.map((l, i) => (i === 1 ? { ...l, seed: 42 } : l)) }
     // a litter whose second child is `kid`
@@ -170,7 +170,7 @@ describe('Criadero session', () => {
     const c = parseComposition({ schemaVersion: 1, name: 'a', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 } })
     const k = kindOf(c) as Kind<OrganicGenome>
     const other = { ...c, name: 'b' }
-    seed(useLettering, { projectId: 'demo', comp: other, past: [], future: [] })
+    seed(useLettering, { projectId: 'demo', comp: other, saved: other, past: [], future: [] })
     expect(() => k.apply!({ ...k.root, seed: 8 }, 'Criadero G0 #2')).toThrow(/«a»/)
     expect(useLettering.getState().comp).toBe(other)
     expect(useLettering.getState().past).toHaveLength(0)
@@ -178,7 +178,7 @@ describe('Criadero session', () => {
 
   test('the font kind applies the proposal’s patch as one edit; undo restores the font exactly, per-glyph edits included', () => {
     const p = { ...newProject('demo', 'Lab Sans'), glyphEdits: { n: { lsb: 12 } } } as ReturnType<typeof newProject>
-    seed(useStore, { project: p, past: [], future: [], gestureStart: null })
+    seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null })
     const locks = new Set([fontLock.glyph('a')])
     const kid: FontGenome = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks }).children[3].genome
     const k = fontKind(p, 'Hamburgesa', [...locks])
@@ -202,7 +202,7 @@ describe('Criadero session', () => {
     const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, rev: 1 })
     seed(useStore, { server: 'online', readOnly: false })
     // listed already, so the save does not fetch the list
-    seed(useLettering, { projectId: 'demo', comp: c, list: [{ name: 'naswa' }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
+    seed(useLettering, { projectId: 'demo', comp: c, saved: c, list: [{ name: 'naswa' }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
     api.lettering.put = mock(async () => ({ rev: 2 })) as unknown as typeof api.lettering.put
     const k = kindOf(c) as Kind<OrganicGenome>
     const first = k.apply!({ ...k.root, seed: 8 }, 'Criadero G0 #2')
@@ -219,7 +219,7 @@ describe('Criadero session', () => {
 
   test('the font: an applied child is taken back after its save too', async () => {
     const p = newProject('demo', 'Lab Sans')
-    seed(useStore, { project: p, past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null, serverRev: 1 })
+    seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null })
     api.putProject = mock(async () => ({ rev: 2 })) as unknown as typeof api.putProject
     const kid = breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'media' }).children[2].genome
     const k = fontKind(p, 'Hamburgesa', [])

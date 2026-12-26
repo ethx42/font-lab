@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { flat, seed } from './state.fixture'
+import { begin, flat, seed } from './state.fixture'
 import { useStore } from './store'
 import { change, current, endDraft, setGrade, takeUp, useDraw } from './drawing'
 import { move } from './draw'
@@ -10,7 +10,7 @@ import { settle } from './persistence'
 const S = useStore, st = () => flat(S.getState())
 beforeEach(() => {
   const project = newProject('x', 'X')
-  seed(S, { project, past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline', snapshots: [] })
+  seed(S, { ...begin(project), past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline', snapshots: [] })
   useDraw.setState({ tool: 'mover', draft: null, fresh: null, sel: new Set(), loose: new Set() })
 })
 const drag = (x: number) => change('mover puntos', (ps) => move(ps, new Set(['0:1']), { x, y: 0 }), { transient: true })

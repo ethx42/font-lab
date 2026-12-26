@@ -1,6 +1,55 @@
-/** How the tests put a store in a state, and read it: one way in and one way out, so that a change of what the stores hold is a change of this file. */
-type Store<S> = { getState: () => S; setState: (state: Partial<S> | ((s: S) => Partial<S>)) => void }
+/**
+ * How the tests put a store in a state, and read it: one way in and one way out, so that a change of what the stores hold is a change of this file.
+ * `seed` refuses a state that says more than this: a document the work was made on (given by the lab, named by its number and mark, unsaid, or none),
+ * at most one later document of the lab with or without a choice to make, a save that is out, and whether there is work not saved.
+ */
+import { markOf } from './mark'
 
-export const seed = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => Partial<S>)>) => store.setState(state)
+type Store<S> = { getState: () => S; setState: (state: Partial<S> | ((s: S) => Partial<S>)) => void }
+type Doc = { rev?: number; updatedAt?: string }
+/** What either store says of the document on screen and the lab's. */
+type Said = { project?: Doc | null; comp?: Doc | null; saved?: Doc | null; serverRev?: number; serverMark?: string | null; conflict?: { remote?: Doc } | Doc | null; dirty?: boolean; gestureStart?: unknown; saving?: boolean }
+const SPOKEN = ['project', 'comp', 'saved', 'serverRev', 'serverMark', 'conflict', 'dirty', 'gestureStart', 'saving'] as const
+
+const work = ({ rev: _, updatedAt: __, ...rest }: Doc) => JSON.stringify(rest)
+const same = (a?: Doc | null, b?: Doc | null) => !!a && !!b && (a === b || work(a) === work(b))
+const named = (mark: string | null | undefined) => (mark === undefined ? 'undefined' : mark === null ? 'null' : `'${mark}'`)
+
+/** Why this cannot be said: the field, and both values. `null` when it can. */
+export const unsayable = (s: Said): string | null => {
+  const screen = 'project' in s ? s.project : s.comp, saved = s.saved ?? null, mark = s.serverMark, rev = s.serverRev ?? 0
+  const band = !s.conflict ? null : 'remote' in s.conflict ? (s.conflict.remote as Doc) : (s.conflict as Doc)
+  const inHand = !!s.dirty || !!s.gestureStart
+  // whether `saved` is the very document the work was made on: its mark, and its number, or the one of the lab's answer when it carries none
+  const made = !!saved && (saved.rev === undefined || rev === saved.rev) && mark === markOf(saved)
+  if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
+  // with no document at all, nothing is said of one: a number or a mark left behind is of nothing
+  if (!screen && !saved && !band) return null
+  // clean is the document the work was made on; before any lab is read, this browser's copy of it, which may not say what it was made on
+  if (!inHand && screen) {
+    if (!same(screen, saved)) return `dirty is false, and the screen is not \`saved\`: rev ${screen.rev} on screen, rev ${saved?.rev} saved`
+    // a lab document under another mark than the one the work was made on: the work is named by its mark, and the document is the later one, with no choice to make
+    if (!made && mark !== undefined && !(typeof mark === 'string' && markOf(saved))) return `dirty is false, and the work was made on another than \`saved\`: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved!.rev} and its mark ${named(markOf(saved))}`
+  }
+  if (band) {
+    // the lab's later document is the band's; `saved` is the one the work was made on, or the band's own
+    if (saved && saved !== band && !made && !(mark === undefined && rev === (saved.rev ?? 0))) return `conflict is up, and \`saved\` is neither what it offers nor what the work was made on: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved.rev} and its mark ${named(markOf(saved))}`
+    return null
+  }
+  // with no mark there is the document the lab gave, under its own number, or none at all
+  if (mark === null && !made && !(rev === 0 && (saved?.rev ?? 0) === 0 && !markOf(saved))) return `serverMark is null, and serverRev is ${rev} while saved.rev is ${saved?.rev} with the mark ${named(markOf(saved))}`
+  return null
+}
+
+export const seed = <S>(store: Store<S>, state: NoInfer<Partial<S> | ((s: S) => Partial<S>)>) => {
+  const before = store.getState()
+  const asked = typeof state === 'function' ? (state as (s: S) => Partial<S>)(before) : state
+  const why = SPOKEN.some((k) => k in (asked as object)) ? unsayable({ ...before, ...asked } as Said) : null
+  if (why) throw new Error(`seed: ${why}`)
+  store.setState(asked)
+}
+
+/** A typeface on screen as it was opened: the lab's document, or with no lab the one this browser begins with. */
+export const begin = <T extends { rev?: number }>(project: T) => ({ project, saved: project, serverRev: project.rev ?? 0, serverMark: markOf(project) })
 
 export const flat = <S>(state: S) => state

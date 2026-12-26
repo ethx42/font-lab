@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { afterAll, expect, test } from 'bun:test'
-import { flat, seed } from './state.fixture'
+import { marked } from './mark'
+import { begin, flat, seed, unsayable } from './state.fixture'
 import { useStore } from './store'
 
 const before = useStore.getState()
@@ -11,4 +12,26 @@ test('seed puts the store in the state, and flat reads it as it is', () => {
   seed(useStore, (s) => ({ glyph: `${s.glyph}n` }))
   expect(flat(useStore.getState()).glyph).toBe('on')
   expect(flat(useStore.getState())).toBe(useStore.getState())
+})
+
+test('seed refuses what the types cannot say, with the field and both values, and writes nothing', () => {
+  const at = useStore.getState()
+  const opened = { ...at.saved, rev: 5 }, other = { ...opened, meta: { ...opened.meta, designer: 'otra' } }
+  expect(() => seed(useStore, { project: other, saved: opened, serverRev: 5, serverMark: null, dirty: false, gestureStart: null })).toThrow('seed: dirty is false, and the screen is not `saved`: rev 5 on screen, rev 5 saved')
+  expect(() => seed(useStore, { project: opened, saved: opened, serverRev: 3, serverMark: null, dirty: false, gestureStart: null })).toThrow('seed: dirty is false, and the work was made on another than `saved`: serverRev 3 and serverMark null, saved.rev 5 and its mark null')
+  expect(() => seed(useStore, { project: other, saved: opened, serverRev: 3, serverMark: null, dirty: true })).toThrow('seed: serverMark is null, and serverRev is 3 while saved.rev is 5 with the mark null')
+  expect(useStore.getState()).toBe(at)
+})
+
+test('what the types can say: as opened, named by a mark with a later document, unsaid, a band, work with an older lab, and no document at all', () => {
+  const opened = marked({ rev: 5, text: 'lab' }, 'a'.repeat(32)), edited = { rev: 5, text: 'mine' }, later = { rev: 6, text: 'theirs' }
+  for (const said of [
+    begin(opened),
+    { project: opened, saved: opened, serverRev: 2, serverMark: 'b'.repeat(32) },
+    { project: edited, saved: opened, serverRev: 5, serverMark: undefined, dirty: true },
+    { project: edited, saved: later, serverRev: 5, serverMark: 'b'.repeat(32), conflict: { remote: later }, dirty: true },
+    { project: edited, saved: opened, serverRev: 5, serverMark: 'a'.repeat(32), conflict: { remote: later }, dirty: true },
+    { project: edited, saved: { rev: 5, text: 'lab' }, serverRev: 5, serverMark: null, dirty: true },
+    { comp: null, saved: null, serverRev: 3, serverMark: null },
+  ]) expect(unsayable(said)).toBe(null)
 })
