@@ -70,6 +70,18 @@ const alike = (rows: Placed[], r: Placed) => rows.some((x) => x !== r && equal(x
 const twins = (rows: Placed[], r: Placed) => rows.some((x) => equal(x, r) && alike(rows, x))
 
 export type Move = { text: string; from: Placed; to: Placed }
+
+/** All that places a row: the same before and after, and nothing in the source says a row went anywhere. */
+const shape = (rows: Placed[]) => JSON.stringify(rows.map((r) => [r.file, r.component, r.context, r.code, r.before, r.after]))
+/**
+ * Whether equal lines, as many as before, can have carried both decisions: the one `from` had is still on one of them, or the one `to` has
+ * was already on one. Once the source changes, any order of such lines can be what it now says, so a decision that stays among them is right.
+ */
+const among = (a: Placed[], b: Placed[], from: Placed, to: Placed) => {
+  const has = (rows: Placed[], of: Placed, r: Placed) => rows.some((x) => equal(x, of) && decided(x) === decided(r))
+  const stayed = (of: Placed) => a.filter((x) => equal(x, of)).length === b.filter((x) => equal(x, of)).length
+  return (stayed(from) && has(b, from, from)) || (stayed(to) && has(a, to, to))
+}
 /** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
 export const movedDecisions = (before: Extraction, after: Extraction) => {
   const old = placesOf(before), now = placesOf(after), moved: Move[] = [], unsure: { text: string; rows: Placed[] }[] = []
@@ -82,7 +94,11 @@ export const movedDecisions = (before: Extraction, after: Extraction) => {
     if (of.some((t) => odd.has(t))) { unsure.push({ text, rows: b }); continue }
     const pair = pairs(a, b), back = new Map([...pair].map(([x, y]) => [y, x]))
     // with a use more or less among lines only their order tells apart, a look is asked for, whatever the pairs say
-    const changed = a.length !== b.length, doubt = changed && [a, b].some((rows) => rows.some((r) => alike(rows, r)))
+    const changed = a.length !== b.length, edited = shape(a) !== shape(b)
+    // lines that are equal and decided differently, in rows that are not as they were: which is which, nobody can tell, whatever the pairs say
+    let doubt = edited && [a, b].some((rows) => rows.some((r) => rows.some((x) => equal(x, r) && decided(x) !== decided(r))))
+    // and so with a use more or less among lines only their order tells apart, however they are decided
+    if (changed && [a, b].some((rows) => rows.some((r) => alike(rows, r)))) doubt = true
     for (const [from, to] of [...pair].sort(([, x], [, y]) => x.line - y.line || x.col - y.col)) {
       if (decided(from) === decided(to)) continue
       // rewording a row is not a move: what it had is gone, or stays only where it already was
@@ -90,9 +106,9 @@ export const movedDecisions = (before: Extraction, after: Extraction) => {
       const came = a.some((r) => decided(r) === decided(to) && (!pair.has(r) || decided(pair.get(r)!) !== decided(r)))
       const ids = from.id !== to.id && (b.some((r) => r.id === from.id && back.get(r)?.id !== r.id) || a.some((r) => r.id === to.id && pair.get(r)?.id !== r.id))
       if (!(went || came || ids)) continue
-      // and no advice to move a decision, which would spoil one that is right: for such a row, or for one paired with other code while
-      // lines equal to its own are such
-      if (changed && (alike(a, from) || alike(b, to) || (from.code !== to.code && (twins(b, from) || twins(a, to))))) continue
+      // and no advice to move a decision, which would spoil one that is right: for such a row, for one paired with other code while lines equal to
+      // its own are such, or for one that equal lines can have carried
+      if (edited && (alike(a, from) || alike(b, to) || (changed && from.code !== to.code && (twins(b, from) || twins(a, to))) || among(a, b, from, to))) { doubt = true; continue }
       moved.push({ text, from, to })
     }
     // what pairs with nothing on one side only was added or is gone; on both, and not decided alike in the same order, nobody can say

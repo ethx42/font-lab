@@ -138,3 +138,18 @@ test('each way two lines can be alike asks for a look, and holds back the advice
   const rest = [said(T), said(SAID), said(SAID), said(SAID), said(SAID)]
   expect(await judged(lines([said(SAID), said(SAID, 'c'), ...rest], 'POQRSN'), lines([said(SAID), ...rest], 'PQRSN'))).toEqual([0, 1])
 })
+
+test('equal lines and a use moved between them, no decision touched: no advice, and it says it cannot tell', async () => {
+  const two = lines([said(SAID), said(SAID), said(T)], 'PQ'), apart = lines([said(SAID), said(T), said(SAID)], 'PQ')
+  expect(await judged(two, apart)).toEqual([0, 1])
+  expect(await judged(apart, two)).toEqual([0, 1])
+})
+
+test('with the source as it was, decisions that changed rows are reported', async () => {
+  const body = [said(SAID), said(SAID), said(T)]
+  expect(await judged(lines(body, 'PQ'), lines(body, 'QP'))).toEqual([2, 0])
+})
+
+test('equal lines decided differently and reordered around, the decisions left where they were: a look is asked for', async () => {
+  expect(await judged(lines([said(T), said(SAID), said(SAID)], 'PQ'), lines([said(SAID), said(SAID), said(T)], 'PQ'))).toEqual([0, 1])
+})
