@@ -6,9 +6,11 @@ import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
 import { CommandPalette } from '../components/CommandPalette'
 import { TopBar } from '../components/TopBar'
+import { Strip } from '../modes/glyph/Strip'
+import { Tester } from '../modes/Tester'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
-import { useStore } from './store'
+import { masterValue, useStore } from './store'
 
 const S = useStore.getState, L = useLettering.getState, was = { font: S(), piece: L() }
 beforeEach(() => useStore.setState({ project: newProject('espina', 'Espina'), past: [], future: [], toasts: [], mode: 'tester', target: 'regular', server: 'offline' }))
@@ -80,3 +82,202 @@ test('a way back offered by another message is told once', () => {
   S().toasts[0].action!.run()
   expect([said(), S().past.length]).toEqual([['Cambio hecho.'], 0])
 })
+
+const View = () => (useGlobalKeys(), createElement('div', null, createElement(TopBar), createElement(Tester), createElement(CommandPalette)))
+const named = (screen: Fake, name: string) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === name)!)
+const slider = { tagName: 'INPUT', type: 'range', dataset: {} }, body = { tagName: 'BODY' }
+const left = () => toWindow('focusout', {})
+/** The Tester with a change of the typeface behind, as `xh` tells. */
+const inTester = (run: (screen: Fake, is: (active: object) => void, xh: () => unknown) => Promise<void>) =>
+  withActive((is) => onScreen(createElement(View), async (screen) => {
+    const xh = () => masterValue(S().project, 'regular', 'xHeight'), first = xh()
+    await act(async () => { useStore.setState({ location: { wght: 400 } }); S().setParam('xHeight', 560) })
+    is(body)
+    await run(screen, is, () => (xh() === first ? 'as it was' : xh()))
+  }))
+const FIELDS: [string, string, () => unknown, unknown][] = [
+  ['Tamaño valor', '60', () => S().tester.size, 60],
+  ['Interlínea valor', '1,5', () => S().tester.lineHeight, 1.5],
+  ['Tracking valor', '-15', () => S().tester.tracking, -15],
+  ['Peso valor', '700', () => S().location.wght, 700],
+  ['Valor wght', '700', () => S().location.wght, 700],
+  ['Texto de prueba', 'sol', () => S().tester.text, 'sol'],
+]
+
+for (const [name, typed, now, value] of FIELDS)
+  for (const how of ['Enter', 'Tab'] as const)
+    // Enter stays in the sample text, where the browser takes back the letters: it is left with a click
+    test(`«${name}», left with ${how === 'Enter' && name === 'Texto de prueba' ? 'a click' : how}: undo gives back its value and never touches the typeface`, () =>
+      inTester(async (screen, is, xh) => {
+        const field = named(screen, name), first = now(), { project, past, serverRev, dirty } = S(), same = () => S().project === project && S().past === past && S().serverRev === serverRev && S().dirty === dirty
+        await field.focus()
+        for (let i = 1; i <= typed.length; i++) (await field.put(typed.slice(0, i)), await toWindow('keyup', { key: typed[i - 1] }))
+        await (how === 'Enter' && name !== 'Texto de prueba' ? field.key('Enter') : field.blur())
+        await left()
+        is(how === 'Enter' ? body : slider)
+        expect(now()).toEqual(value)
+        await press()
+        expect([now(), same(), said()]).toEqual([first, true, []])
+        await press({ shiftKey: true })
+        expect([now(), same()]).toEqual([value, true])
+        await press()
+        await press({ key: 'y' })
+        expect([now(), same()]).toEqual([value, true])
+        // spent, the next one is the typeface's, and says so
+        await press()
+        await press()
+        expect([now(), xh(), said()]).toEqual([first, 'as it was', [expect.stringMatching(/^Se deshizo: Altura de x/)]])
+      }))
+
+test('each visit, each press of an arrow and each drag of a slider is a step; what changes nothing is none', () =>
+  inTester(async (screen, is, xh) => {
+    const size = named(screen, 'Tamaño valor'), track = named(screen, 'Tracking'), seen = () => [S().tester.size, S().tester.tracking]
+    await size.focus()
+    for (const typed of ['7', '70']) await size.put(typed)
+    await size.key('Enter')
+    await left()
+    // held: many values, one step
+    for (let i = 0; i < 5; i++) await size.key('ArrowUp')
+    await toWindow('keyup', { key: 'ArrowUp' })
+    await size.key('ArrowUp', {}, { shiftKey: true })
+    await toWindow('keyup', { key: 'ArrowUp' })
+    for (const value of ['5', '20']) await track.put(value)
+    await toWindow('pointerup', {})
+    for (const value of ['30', '40']) await track.put(value)
+    await toWindow('pointerup', {})
+    // typed and dropped, or typed back as it was
+    for (const end of ['Escape', 'Enter']) (await size.put('9'), await size.put('90'), end === 'Enter' && (await size.put('85')), await size.key(end), await left())
+    expect(seen()).toEqual([85, 40])
+    const back = []
+    for (let i = 0; i < 5; i++) (await press(), back.push(seen()))
+    expect([back, xh()]).toEqual([[[85, 20], [85, 0], [75, 0], [70, 0], [96, 0]], 560])
+    // forward again, until something else is changed
+    await press({ shiftKey: true })
+    expect(seen()).toEqual([70, 0])
+    await track.put('5')
+    await left()
+    await press({ shiftKey: true })
+    expect(seen()).toEqual([70, 5])
+    // with the arrow still down and the field in hand, it is the lab's too
+    await size.key('ArrowDown')
+    is(size.active)
+    await press()
+    expect([seen(), xh()]).toEqual([[70, 5], 560])
+  }))
+
+test('steps go back and forward in order, and one of another value is its own', () =>
+  inTester(async (screen, is, xh) => {
+    const size = named(screen, 'Tamaño valor'), track = named(screen, 'Tracking'), seen = () => [S().tester.size, S().tester.tracking]
+    // with nothing heard between them
+    await size.put('60')
+    await track.put('20')
+    is(body)
+    const all = [seen()]
+    for (const shiftKey of [false, false, true, true, true]) (await press({ shiftKey }), all.push(seen()))
+    expect([all, S().views.past.length, said()]).toEqual([[[60, 20], [60, 0], [96, 0], [60, 0], [60, 20], [60, 20]], 2, []])
+    // a value brought back by hand, its visit still open, is nothing to take back
+    await press()
+    await press()
+    await track.put('20')
+    await track.put('0')
+    await press()
+    expect([seen(), xh()]).toEqual([[96, 0], 'as it was'])
+  }))
+
+test('a drag of the typeface under way comes first', () =>
+  inTester(async (screen, _, xh) => {
+    await named(screen, 'Tamaño valor').put('60')
+    await left()
+    await act(async () => S().setParam('xHeight', 550, true))
+    await press()
+    expect([S().tester.size, xh(), S().gestureStart]).toEqual([60, 560, null])
+  }))
+
+test('half typed, undo is the browser’s; what it leaves in the field is what counts', () =>
+  inTester(async (screen, is, xh) => {
+    const size = named(screen, 'Tamaño valor')
+    await size.focus()
+    await size.put('60')
+    is(size.active)
+    await press()
+    expect([S().tester.size, xh()]).toEqual([60, 560])
+    await size.browserUndo('96')
+    await size.key('Enter')
+    await left()
+    is(body)
+    await press()
+    expect([S().tester.size, xh()]).toEqual([96, 'as it was'])
+  }))
+
+test('it ends with the next change of the typeface, and when what shows it goes: another mode, section, master or typeface, a weight nobody typed', () =>
+  inTester(async (screen) => {
+    const size = named(screen, 'Tamaño valor')
+    const change: [string, () => void][] = [
+      ['typeface change', () => S().setParam('xHeight', 550)],
+      ['undo from a message', () => void S().undo()],
+      ['mode', () => (S().setMode('glyph'), S().setMode('tester'))],
+      ['section', () => S().setTester({ section: 'paragraphs' })],
+      ['master', () => S().set({ target: 'all' })],
+      ['typeface', () => S().set({ project: { ...S().project, id: 'otra' } })],
+      ['weight', () => useStore.setState({ location: { wght: 500 } })],
+    ]
+    for (const [what, run] of change) {
+      await size.put(String(60 + S().tester.size % 2 + 1))
+      await size.key('Enter')
+      await left()
+      const { size: at } = S().tester
+      expect([what, S().views.past.length]).toEqual([what, 1])
+      await act(async () => run())
+      expect([what, S().views.past.length, S().views.future.length, S().tester.size]).toEqual([what, 0, 0, at])
+    }
+    // a choice of how it is drawn, or of what to compare with, is not a value: it neither is a step nor ends one
+    await size.put('64')
+    await size.key('Enter')
+    await left()
+    const { project } = S()
+    await act(async () => S().setTester({ missing: 'hide' }))
+    await press()
+    expect([S().tester.missing, S().tester.size === 64, S().project === project]).toEqual(['hide', false, true])
+  }))
+
+test('the buttons and the palette take back the same step as the keys, and name it', () =>
+  inTester(async (screen, _, xh) => {
+    const size = named(screen, 'Tamaño valor'), undo = button(screen, 'Deshacer'), redo = button(screen, 'Rehacer')
+    await size.put('60')
+    await size.key('Enter')
+    await left()
+    expect(undo.prop('title')).toMatch(/^Deshacer: Tamaño \(/)
+    await undo.click()
+    expect([S().tester.size, xh(), redo.prop('title')]).toEqual([96, 560, expect.stringMatching(/^Rehacer: Tamaño \(/)])
+    expect(undo.prop('title')).toMatch(/^Deshacer: Altura de x/)
+    await redo.click()
+    expect(S().tester.size).toBe(60)
+    // a weight chosen from the list of instances is the same value as one typed
+    await fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Instancia')!).put('Bold')
+    expect([S().location.wght, undo.prop('title')]).toEqual([700, expect.stringMatching(/^Deshacer: Weight \(/)])
+    await undo.click()
+    expect([S().location.wght, S().tester.size]).toEqual([400, 60])
+    // going where one already is changes nothing: what was taken back can still come again
+    await act(async () => S().setLocation({ wght: 400 }))
+    await redo.click()
+    expect(S().location.wght).toBe(700)
+    await run(screen, 'ver instancia light')
+    expect(S().location.wght).toBe(300)
+    await run(screen, 'deshacer')
+    expect(S().location.wght).toBe(700)
+    // in Composición the last thing done is the piece's, also after choosing a weight there
+    const comp = newComposition('rotulo', 'nasqa', { seed: 7, finish: { kind: 'mono' } })
+    await act(async () => { S().setMode('lettering'); useLettering.setState({ projectId: 'espina', comp, past: [], future: [], composeWith: null }); L().edit('Texto', (c) => ({ ...c, text: 'sol' })) })
+    await run(screen, 'ver instancia light')
+    await press()
+    expect([S().location.wght, L().comp!.text]).toEqual([300, 'nasqa'])
+  }))
+
+test('a weight chosen on the strip of a letter goes back too', () =>
+  onScreen(createElement(() => (useGlobalKeys(), createElement(Strip))), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'glyph', location: { wght: 400 } }))
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.attributes.title === 'Ver en Bold')!).click()
+    expect(S().location.wght).toBe(800)
+    await withActive(async (is) => (is(body), await press()))
+    expect(S().location.wght).toBe(400)
+  }))
