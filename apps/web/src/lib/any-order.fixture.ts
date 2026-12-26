@@ -68,7 +68,8 @@ const broke = (rule: Rule, what: string) => { if (!found.has(rule)) found.set(ru
 const markOf = (d: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(d)).digest('hex').slice(0, 32)
 const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 const lsb = (p: Project | undefined) => p?.glyphEdits?.n?.lsb
-const base = (p: Project) => `${p.meta.family}/${p.meta.designer}`
+/** Which document: its family and designer, and the number another writer leaves on «o», which the steps here never edit. */
+const base = (p: Project) => `${p.meta.family}/${p.meta.designer}/${p.glyphEdits?.o?.lsb ?? ''}`
 let there: Project, past = new Map<number, Project>(), held = new Map<string, unknown>(), down = false, refuse = false, full = false
 /** `consent`: documents the designer saw and chose to write over. `ever`: all the work the lab has had. */
 let consent = new Set<string>(), ever = new Set<string>(), tok = 0, dead = 0
@@ -85,7 +86,7 @@ let gates: { of: Class; open: () => void }[] = [], slow = new Set<string>()
 const turn = (how: 'late' | 'slow', of: Class, signal?: AbortSignal | null) => (slow.has(`${how} ${of}`) ? new Promise<void>((open, no) => { gates.push({ of, open }); signal?.addEventListener('abort', () => no(signal.reason)) }) : undefined)
 
 const store = (p: Project) => { there = p; past.set(p.rev, p); ever.add(work(p)) }
-const agent = () => store({ ...there, rev: there.rev + 1, updatedAt: `a${++tok}`, meta: { ...there.meta, designer: `d${tok}` } })
+const agent = () => store({ ...there, rev: there.rev + 1, updatedAt: `a${++tok}`, meta: { ...there.meta, designer: `d${tok}` }, glyphEdits: { ...there.glyphEdits, o: { ...there.glyphEdits.o, lsb: tok } } })
 const answer = (body: unknown, document?: unknown, status = 200) => ({ ok: status < 400, status, statusText: '', headers: { get: (h: string) => (h === 'x-document-mark' && document ? markOf(document) : null) }, text: async () => JSON.stringify(body) })
 const checked = (basedOn: unknown, was?: Project) => ((basedOn !== undefined ? basedOn !== markOf(there) : was && work(was) !== work(there)) ? answer({ error: 'otra', rev: there.rev, mark: markOf(there) }, undefined, 409) : null)
 const beta = newProject('b', 'Beta')
