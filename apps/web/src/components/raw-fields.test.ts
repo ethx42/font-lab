@@ -6,7 +6,14 @@ import { runInNewContext } from 'node:vm'
 /** Fields written before the rule. Only taken away from. */
 const LATER = ['components/AddGlyph.tsx', 'components/Inspector.tsx', 'components/LetterFields.tsx', 'components/ParamRow.tsx', 'components/TopBar.tsx', 'modes/Tester.tsx', 'modes/Variations.tsx', 'modes/glyph/Tools.tsx']
 
-/** Where a tag or a value that opens at `from` closes: braces and quotes inside it do not count. */
+/** Where the quote at `at` has its pair. */
+const pair = (s: string, at: number) => {
+  const to = s.indexOf(s[at]!, at + 1)
+  if (to < 0) throw new Error(`a ${s[at]} with no pair`)
+  return to
+}
+/** Where a tag or a value that opens at `from` closes: braces and quotes inside it do not count. Only the last part of a list may run to the end with nothing to close it:
+ * anything else this cannot follow is said, never guessed at. A quote or a bracket inside a regular expression or a comment does it. */
 const end = (s: string, from: number, close: string) => {
   let depth = 0
   for (let i = from; i < s.length; i++) {
@@ -14,24 +21,34 @@ const end = (s: string, from: number, close: string) => {
     if (ch === close && !depth) return i
     if ('{(['.includes(ch)) depth++
     else if ('})]'.includes(ch)) depth--
-    else if ('\'"`'.includes(ch)) i = s.indexOf(ch, i + 1)
+    else if ('\'"`'.includes(ch)) i = pair(s, i)
   }
+  if (close !== ',') throw new Error(`no ${close} closes it`)
   return s.length
 }
-const tags = (s: string) =>
+/** The attributes of the tag that opens at `from`. */
+const attributes = (s: string, from: number) => {
+  const tag = s.slice(from, end(s, from, '>')), at: Record<string, string> = {}
+  for (let i = 0; i < tag.length; ) {
+    const name = /^\s*([\w-]+)(=\s*)?/.exec(tag.slice(i))
+    if (tag[i] === '{') { const to = end(tag, i + 1, '}'); at['...'] = tag.slice(i + 1, to); i = to + 1; continue }
+    if (!name) { i++; continue }
+    i += name[0].length
+    if (!name[2]) { at[name[1]!] = ''; continue }
+    if (!['{', '"', "'"].includes(tag[i]!)) throw new Error(`the value of ${name[1]} is neither quoted nor in braces`)
+    const to = tag[i] === '{' ? end(tag, i + 1, '}') : pair(tag, i)
+    at[name[1]!] = tag.slice(i + 1, to)
+    i = to + 1
+  }
+  return at
+}
+const tags = (s: string, file = 'this source') =>
   [...s.matchAll(/<(?:input|textarea)\b/g)].map((m) => {
-    const from = m.index + m[0].length, tag = s.slice(from, end(s, from, '>')), at: Record<string, string> = {}
-    for (let i = 0; i < tag.length; ) {
-      const name = /^\s*([\w-]+)(=)?/.exec(tag.slice(i))
-      if (tag[i] === '{') { const to = end(tag, i + 1, '}'); at['...'] = tag.slice(i + 1, to); i = to + 1; continue }
-      if (!name) { i++; continue }
-      i += name[0].length
-      if (!name[2]) { at[name[1]!] = ''; continue }
-      const to = tag[i] === '{' ? end(tag, i + 1, '}') : tag.indexOf(tag[i]!, i + 1)
-      at[name[1]!] = tag.slice(i + 1, to)
-      i = to + 1
+    try {
+      return attributes(s, m.index + m[0].length)
+    } catch (e) {
+      throw new Error(`${file}:${s.slice(0, m.index).split('\n').length}: the field that opens here cannot be read: ${(e as Error).message}. Take it out of the tag.`)
     }
-    return at
   })
 
 /** The parts of a list, by its commas outside brackets. */
@@ -75,7 +92,7 @@ test('a field with a rule is a DraftField', async () => {
   for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].map(named).sort()) {
     if (f.includes('.test.') || f === 'components/DraftField.tsx') continue
     const code = await Bun.file(join(root, f)).text()
-    for (const at of tags(code)) {
+    for (const at of tags(code, f)) {
       count++
       const why = wrong(at, kept(code))
       if (why) (seen.add(f), LATER.includes(f) || found.push(`${f}: «${at['aria-label'] ?? at.id ?? at.className}», ${why}`))

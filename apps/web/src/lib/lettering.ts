@@ -331,7 +331,9 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (L.getState().projectId !== projectId || L.getState().comp?.name !== old) return L.setState({ saving: false })
   // the old name counts as taken even by a list that lacks it: the save never goes to it again
   const name = freeName(old, [...listed.map((x) => x.name), old])
-  const as = (c: Composition) => (c.name === old ? { ...c, name } : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
+  // one renamed piece for each there was: what was one object, as a piece and the start of a gesture that changed nothing are, stays one, and that is how the store tells them apart
+  const renamed = new Map<Composition, Composition>()
+  const as = (c: Composition) => (c.name === old ? (renamed.get(c) ?? renamed.set(c, { ...c, name }).get(c)!) : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
   keepSeat(projectId, old, name)
   L.setState((s) => ({ list: listed, comp: s.comp && as(s.comp), gestureStart: s.gestureStart && as(s.gestureStart), past: steps(s.past), future: steps(s.future), copied: null }))
   tellRenamed(old, name)
