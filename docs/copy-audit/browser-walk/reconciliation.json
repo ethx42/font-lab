@@ -37,8 +37,8 @@
    "data:signature": 1
   },
   "unexplained": 0,
-  "rows": 3308,
-  "seen": 2788,
+  "rows": 3306,
+  "seen": 2786,
   "unseenBy": {
    "agent-only-path": 167,
    "needs-data": 116,
@@ -3678,7 +3678,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:468",
+   "at": "apps/web/src/lib/persistence.ts:473",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3754,25 +3754,25 @@
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
-   "reason": "needs-data: the word of a kind inside the sentence of a refused accept"
+   "reason": "needs-data: the word of a kind inside the sentences of a refused accept"
   },
   {
-   "key": "web:lib/store.ts:96f754e2",
-   "text": "No se pudo aceptar: el laboratorio tiene ahora otra versión de {this} y no se pudo leer. No se cambió nada. Vuelve a intentarlo.",
+   "key": "web:lib/store.ts:9043aaf9",
+   "text": "No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo.",
    "at": "apps/web/src/lib/store.ts:57",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
-   "reason": "needs-data: an accept refused because the lab has another typeface or piece, which cannot be read"
+   "reason": "needs-data: an accept refused because the lab has another typeface or piece, which does not get here"
   },
   {
-   "key": "web:lib/store.ts:b7e97c77",
-   "text": "No se pudo aceptar: {the} cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.",
+   "key": "web:lib/store.ts:1d284de9",
+   "text": "No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar.",
    "at": "apps/web/src/lib/store.ts:57",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
-   "reason": "needs-data: another window saves just before an accept: twice for a typeface, once for a piece"
+   "reason": "needs-data: the lab has another document at an accept: saved twice during it for a typeface, once before or during it for a piece"
   },
   {
    "key": "web:lib/texts.ts:e5ca5c8e",
@@ -23520,7 +23520,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:432",
+   "at": "apps/web/src/lib/persistence.ts:437",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23531,7 +23531,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:466",
+   "at": "apps/web/src/lib/persistence.ts:471",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23542,7 +23542,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:466",
+   "at": "apps/web/src/lib/persistence.ts:471",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23553,7 +23553,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:468",
+   "at": "apps/web/src/lib/persistence.ts:473",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23565,7 +23565,7 @@
   {
    "key": "web:lib/persistence.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/persistence.ts:468",
+   "at": "apps/web/src/lib/persistence.ts:473",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23580,7 +23580,7 @@
   {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:539",
+   "at": "apps/web/src/lib/persistence.ts:544",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23592,7 +23592,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:539",
+   "at": "apps/web/src/lib/persistence.ts:544",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -23603,7 +23603,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:543",
+   "at": "apps/web/src/lib/persistence.ts:548",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23614,7 +23614,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:543",
+   "at": "apps/web/src/lib/persistence.ts:548",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23625,7 +23625,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:543",
+   "at": "apps/web/src/lib/persistence.ts:548",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24477,32 +24477,9 @@
    "at": "apps/web/src/lib/store.ts:53",
    "package": "web",
    "surface": "Modes and undo history",
-   "kind": "label",
+   "kind": "description",
    "seen": [
     "italic-unsaved"
-   ]
-  },
-  {
-   "key": "web:lib/store.ts:e52ac963",
-   "text": "la tipografía",
-   "at": "apps/web/src/lib/store.ts:53",
-   "package": "web",
-   "surface": "Modes and undo history",
-   "kind": "label",
-   "seen": [
-    "fitness"
-   ]
-  },
-  {
-   "key": "web:lib/store.ts:9b68b271",
-   "text": "la pieza",
-   "at": "apps/web/src/lib/store.ts:53",
-   "package": "web",
-   "surface": "Modes and undo history",
-   "kind": "label",
-   "seen": [
-    "criadero-font",
-    "criadero-lettering"
    ]
   },
   {

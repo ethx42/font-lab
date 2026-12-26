@@ -78,7 +78,7 @@ None.
 
 ## Inventory rows a person can meet
 
-3308 rows: 2788 seen, 520 not seen, 0 of them without a reason.
+3306 rows: 2786 seen, 520 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -96,7 +96,7 @@ None.
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1919 | 1791 | 128 | 0 |
+| web | 1917 | 1789 | 128 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 250 | 137 | 113 | 0 |
@@ -140,9 +140,9 @@ None.
 | HTTP API | 37 | 19 | 18 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| Modes and undo history | 31 | 27 | 4 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
+| Modes and undo history | 29 | 25 | 4 | 0 |
 | Breeding room, typefaces | 28 | 23 | 5 | 0 |
 | Drawing processes | 28 | 6 | 22 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
@@ -708,7 +708,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:468 |
+| Un agente | apps/web/src/lib/persistence.ts:473 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -1117,23 +1117,23 @@ None.
 | --- | --- |
 | El laboratorio tiene ahora otra versión de esta tipografía (revisión {rev}), que no viene de la que tenías aquí{0} | apps/web/src/lib/proposals.ts:149 |
 
-#### needs-data: the word of a kind inside the sentence of a refused accept (1)
+#### needs-data: the word of a kind inside the sentences of a refused accept (1)
 
 | Text | Source |
 | --- | --- |
 | esta pieza | apps/web/src/lib/store.ts:53 |
 
-#### needs-data: an accept refused because the lab has another typeface or piece, which cannot be read (1)
+#### needs-data: an accept refused because the lab has another typeface or piece, which does not get here (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: el laboratorio tiene ahora otra versión de {this} y no se pudo leer. No se cambió nada. Vuelve a intentarlo. | apps/web/src/lib/store.ts:57 |
+| No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo. | apps/web/src/lib/store.ts:57 |
 
-#### needs-data: another window saves just before an accept: twice for a typeface, once for a piece (1)
+#### needs-data: the lab has another document at an accept: saved twice during it for a typeface, once before or during it for a piece (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: {the} cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:57 |
+| No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:57 |
 
 #### unreachable: the wording for a kind of litter without `apply`; both have it (criadero-fuente.ts:143, criadero-lettering.ts:136): candidate for removal (1)
 
