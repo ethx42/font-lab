@@ -316,7 +316,7 @@ export const useStore = create<State>()((set, get) => ({
     set({ toasts: [...get().toasts.filter((x) => !(t.latest && x.latest)), { ...t, id }].slice(-4) })
     setTimeout(() => get().dismissToast(id), t.action ? 9000 : 4500)
   },
-  dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  dismissToast: (id) => { if (get().toasts.some((t) => t.id === id)) set({ toasts: get().toasts.filter((t) => t.id !== id) }) },
   takeSnapshot: (label) => {
     const s = get()
     const snap: Snapshot = { id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
