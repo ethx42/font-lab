@@ -1040,12 +1040,19 @@ test('a list asked for before the one already applied is dropped: nothing forgot
   // one that never answers does not hold back the one before it
   api.listProjects = () => Promise.reject(new ApiError(500, null, '500'))
   const slow = listsByHand(), waiting = syncProjects()
-  api.listProjects = () => Promise.reject(new ApiError(500, null, '500'))
+  api.listProjects = unlisted(500)
   await syncProjects()
+  setSystemTime()
   await slow[0](WITH)
   await waiting
   expect(listed()).toEqual(WITH)
 }))
+
+/** The list answers `status`, and `ms` of the time a restart is waited for goes by with it: nobody waits for real. */
+const unlisted = (status: number, ms = 60_000) => async (): Promise<never> => {
+  setSystemTime(new Date(Date.now() + ms))
+  throw new ApiError(status, null, String(status))
+}
 
 /** A boot reads the address of the page and listens to the server: an empty one, where there is none, and a server that says nothing. */
 const atAnAddress = () => {
@@ -1351,18 +1358,18 @@ test('a list that cannot be read is given up without a word, and nothing goes on
   lab.set('marea', marea)
   let asked = 0
   // each try takes three seconds of the clock
-  api.listProjects = async () => {
-    setSystemTime(new Date(Date.now() + 3000))
-    asked++
-    throw new ApiError(503, null, '503')
-  }
+  const fails = unlisted(503, 3000), { setTimeout: set } = globalThis
+  api.listProjects = () => (asked++, fails())
   const { toasts, server } = useStore.getState()
+  // and what is put off runs at once: every wait between tries, and any that would follow them
+  globalThis.setTimeout = ((run: () => void) => set(run, 0)) as typeof set
   try {
     await syncProjects()
     const tries = asked
     await sleep(2500)
     expect([tries, asked]).toEqual([3, 3])
   } finally {
+    globalThis.setTimeout = set
     setSystemTime()
   }
   // the person sees what they saw: the typeface still missing, and nothing new
