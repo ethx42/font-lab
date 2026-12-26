@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 28907,
+    "literals": 28933,
     "text": 3612,
     "rows": 3569,
     "skipped": {
@@ -17,7 +17,7 @@
       "http-header": 65,
       "identifier": 616,
       "import-specifier": 1415,
-      "jsx-whitespace": 1556,
+      "jsx-whitespace": 1557,
       "known-key": 54,
       "literal-union": 3474,
       "locale-format": 24,
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 8489,
+      "test-file": 8514,
       "type-position": 974,
       "url/path": 184
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 10613,
+      "literals": 10639,
       "text": 1952,
       "rows": 1902,
       "skipped": {
@@ -112,7 +112,7 @@
         "http-header": 33,
         "identifier": 269,
         "import-specifier": 506,
-        "jsx-whitespace": 1556,
+        "jsx-whitespace": 1557,
         "known-key": 24,
         "literal-union": 371,
         "locale-format": 24,
@@ -122,7 +122,7 @@
         "storage-key": 42,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 2739,
+        "test-file": 2764,
         "type-position": 293,
         "url/path": 46
       },
@@ -578,11 +578,11 @@
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
-          "literals": 77,
+          "literals": 83,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 77
+            "test-file": 83
           }
         },
         "apps/web/src/lib/actions.ts": {
@@ -1228,7 +1228,7 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 325,
+          "literals": 326,
           "text": 78,
           "rows": 73,
           "skipped": {
@@ -1240,7 +1240,7 @@
             "http-header": 2,
             "identifier": 2,
             "import-specifier": 14,
-            "jsx-whitespace": 85,
+            "jsx-whitespace": 86,
             "literal-union": 14,
             "no-letters": 8,
             "object-key": 7,
@@ -1250,11 +1250,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 278,
+          "literals": 297,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 278
+            "test-file": 297
           }
         },
         "apps/web/src/modes/Release.tsx": {
@@ -4342,7 +4342,7 @@
     {
       "rule": "jsx-whitespace",
       "reason": "white space between elements",
-      "count": 1556,
+      "count": 1557,
       "samples": [
         ""
       ]
@@ -4626,7 +4626,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 8489,
+      "count": 8514,
       "samples": [
         "bun:test",
         "node:fs",
