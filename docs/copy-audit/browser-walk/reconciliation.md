@@ -689,7 +689,7 @@ None.
 | Text | Source |
 | --- | --- |
 | Un agente | apps/web/src/components/Chrome.tsx:25 |
-| Un agente | apps/web/src/lib/persistence.ts:375 |
+| Un agente | apps/web/src/lib/persistence.ts:377 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
@@ -1084,7 +1084,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:333 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:335 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 

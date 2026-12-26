@@ -3661,7 +3661,7 @@
   {
    "key": "web:lib/persistence.ts:d145d2d5",
    "text": "Antes de eliminarse",
-   "at": "apps/web/src/lib/persistence.ts:333",
+   "at": "apps/web/src/lib/persistence.ts:335",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -3670,7 +3670,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:375",
+   "at": "apps/web/src/lib/persistence.ts:377",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23367,7 +23367,7 @@
   {
    "key": "web:lib/persistence.ts:3ef06a62",
    "text": "«{family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.",
-   "at": "apps/web/src/lib/persistence.ts:334",
+   "at": "apps/web/src/lib/persistence.ts:336",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -23378,7 +23378,7 @@
   {
    "key": "web:lib/persistence.ts:4924d6ab",
    "text": "«{family}» se eliminó desde otra ventana. Está en la papelera.",
-   "at": "apps/web/src/lib/persistence.ts:342",
+   "at": "apps/web/src/lib/persistence.ts:344",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23389,7 +23389,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:350",
+   "at": "apps/web/src/lib/persistence.ts:352",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23400,7 +23400,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:374",
+   "at": "apps/web/src/lib/persistence.ts:376",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23411,7 +23411,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:374",
+   "at": "apps/web/src/lib/persistence.ts:376",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23422,7 +23422,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:375",
+   "at": "apps/web/src/lib/persistence.ts:377",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23434,7 +23434,7 @@
   {
    "key": "web:lib/persistence.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/persistence.ts:375",
+   "at": "apps/web/src/lib/persistence.ts:377",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23449,7 +23449,7 @@
   {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:414",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23461,7 +23461,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:414",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -23472,7 +23472,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:416",
+   "at": "apps/web/src/lib/persistence.ts:418",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23483,7 +23483,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:416",
+   "at": "apps/web/src/lib/persistence.ts:418",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -23494,7 +23494,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:416",
+   "at": "apps/web/src/lib/persistence.ts:418",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
