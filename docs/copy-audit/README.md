@@ -79,19 +79,19 @@ The next commands write files or start a lab. They were not run while writing th
 
 ### Inventory and decisions
 
-30,777 literals in 364 files; 3,631 are text and make 3,588 rows. 1,982 rows are read by a person, 1,303 by a person and an agent, 303 only by an agent. 545 are saved in data, 245 are read by code, 91 are plurals and 972 carry variables.
+31,262 literals in 369 files; 3,631 are text and make 3,588 rows. 1,984 rows are read by a person, 1,301 by a person and an agent, 303 only by an agent. 543 are saved in data, 245 are read by code, 91 are plurals and 974 carry variables.
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
-| web | 504 | 1,177 | 99 | 126 | 1,906 |
+| web | 506 | 1,175 | 99 | 126 | 1,906 |
 | engine | 127 | 513 | 4 | 55 | 699 |
 | server | 47 | 432 | 0 | 24 | 503 |
 | lettering | 125 | 280 | 0 | 6 | 411 |
 | mcp | 1 | 38 | 0 | 4 | 43 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | **824** | **2,443** | **103** | **218** | **3,588** |
+| **All** | **826** | **2,441** | **103** | **218** | **3,588** |
 
-The rows share 2,506 distinct ids; 2,413 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
+The rows share 2,508 distinct ids; 2,415 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
 
 ### Walk against inventory
 
@@ -100,9 +100,9 @@ The rows share 2,506 distinct ids; 2,413 of them belong to rows that are not rem
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
 | Distinct rendered texts | 18,256 | all, 700 of them only as `fragments` | 0 unexplained |
-| Inventory rows a person can meet | 3,285 | 2,780 seen | 505 not seen, 0 without a reason |
+| Inventory rows a person can meet | 3,285 | 2,778 seen | 507 not seen, 0 without a reason |
 
-The reasons for the 505: agent-only path 159, needs data 108, log only 71, not reached 67, needs an external failure 46, needs a provider key 25, export only 21, unreachable 7, shown inside another 1.
+The reasons for the 507: agent-only path 159, needs data 108, log only 71, not reached 69, needs an external failure 46, needs a provider key 25, export only 21, unreachable 7, shown inside another 1.
 
 ### Interface map, names, glossary, proposals
 
@@ -181,7 +181,7 @@ Outside that list, two other deliverables of the issue also come after this page
 - **Reviewers and findability readers are models.** No designer, no native reader and no person has read the final names.
 - **Findability** tests labels only, without layout or icons. One answer in a task is 33 points. Tasks t03 and t26 did worse with the final Spanish than with today's ([findability/results.md](findability/results.md)).
 - **Performance baseline.** [baseline/baseline.md](baseline/baseline.md) holds a run of 2026-12-25 at commit `f4335bb`: three sessions of 15 load, 10 drag, 10 typing and 3 throttled runs, 65.4 minutes. Its one limit: the load average at the start of the first session was 9.8 on 11 cores (2.6 for the other two), so that session started on a machine that was still settling. The plan asks for the baseline to be retaken on the machine and on the day the first pull request that it judges is measured. The file marks its own run provisional for that reason: do not use it to decide a merge.
-- **Reconciliation** ([browser-walk/README.md](browser-walk/README.md), "Limits"). `fragments` is the weakest match, since short rows can add up to a sentence by chance. A row of fewer than six letters counts as seen only when shown whole. The 31 rows without letters count as seen when any text has their shape. Some states play provider runs, server failures and QA results instead of producing them. 67 rows were not reached.
+- **Reconciliation** ([browser-walk/README.md](browser-walk/README.md), "Limits"). `fragments` is the weakest match, since short rows can add up to a sentence by chance. A row of fewer than six letters counts as seen only when shown whole. The 31 rows without letters count as seen when any text has their shape. Some states play provider runs, server failures and QA results instead of producing them. 69 rows were not reached.
 - **Glossary sources** were checked in part; [glossary/citation-check.md](glossary/citation-check.md) says what was opened and what was not found.
 - **What the plan says the audit did not check** ([plan.md](plan.md), last section): the per-language build on the real dashboard; dragging and typing with any catalog; a performance baseline from a settled start; people; the final wordings on screen; any system other than Chrome on one Mac; languages other than Spanish and English, and right-to-left reading; every way logic can read a text; what rows without letters look like on screen; why a release hangs after a download (`B077`); PR 1 to PR 5 in a browser; and PR 6 onwards, whose files were only read.
 
