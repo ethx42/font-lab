@@ -1,10 +1,10 @@
 /// <reference types="bun" />
 /**
- * Whatever the order of edits, answers, other writers and closing windows, the rules of `any-order.fixture.ts` hold.
- * One list: `LIST='edit, agent, event' bun test apps/web/src/lib/any-order.test.ts`; `TRACE=1` prints what the state was after each step.
+ * Whatever the order of edits, answers, other writers and closing windows, the rules of `any-order.fixture.ts` hold. The long run: `RUNS=20000 bun test apps/web/src/lib/any-order.test.ts` (of each mix).
+ * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { install, play, replaced, type Rule } from './any-order.fixture'
+import { MIXES, drawn, install, play, replaced, shortest, type Mix, type Rule } from './any-order.fixture'
 
 const env = process.env
 
@@ -41,10 +41,28 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'S15, a fault: a finished drag has no copy': { steps: ['drag', 'wait 400', 'drop', 'crash'], shows: [2] },
 }
 
+/** Asserted in the drawn lists from the start. Rules 2 and 5 are broken by the faults above. */
+const ALWAYS: Rule[] = [1, 3, 4, ...(env.SHRINK ? [+env.SHRINK as Rule] : [])]
+const RUNS = +(env.RUNS ?? 1000), TWICE = 100
+
 /** Where two plays of one list first differ: `''` when they do not. */
 const differ = (a: string, b: string) => {
   const x = a.split('\n'), y = b.split('\n'), i = x.findIndex((line, j) => line !== y[j])
   return a === b ? '' : `\n  one   ${x[i]}\n  other ${y[i]}`
+}
+const again = (seed: number, mix: Mix) => `SEED=${seed} MIX=${mix} bun test apps/web/src/lib/any-order.test.ts`
+/** Plays a drawn list, and says what is wrong with it: nothing, or all that is needed to see it again. */
+const wrong = async (seed: number, mix: Mix, twice: boolean, told: Set<Rule>) => {
+  const list = drawn(seed, mix), a = await play(list), out: string[] = []
+  const unsteady = twice ? differ(a.trace, (await play(list)).trace) : ''
+  if (unsteady) out.push(`seed ${seed}, ${mix}: two plays of the same list differ${unsteady}\n  list: ${list.join(', ')}\n  again: ${again(seed, mix)}`)
+  for (const rule of ALWAYS) {
+    // the first list that breaks a rule is enough to say it
+    if (!a.found.has(rule) || told.has(rule)) continue
+    told.add(rule)
+    out.push(`seed ${seed}, ${mix}: rule ${rule}: ${a.found.get(rule)}\n  list: ${list.join(', ')}\n  shortest: ${(await shortest(list, rule)).join(', ')}\n  again: ${again(seed, mix)}`)
+  }
+  return out
 }
 
 describe('any order', () => {
@@ -52,9 +70,9 @@ describe('any order', () => {
   beforeAll(() => { uninstall = install() })
   afterAll(() => uninstall())
 
-  if (env.LIST) {
+  if (env.LIST || env.SEED) {
     test('the list that was asked for', async () => {
-      const list = env.LIST!.split(', '), a = await play(list)
+      const mix = (env.MIX ?? 'USUAL') as Mix, list = env.LIST ? env.LIST.split(', ') : drawn(+env.SEED!, mix), a = await play(list)
       process.stdout.write(`${list.join(', ')}\n${env.TRACE ? `${a.trace}\n` : ''}${[...a.found].map(([rule, what]) => `rule ${rule}: ${what}`).join('\n') || 'nothing'}\n`)
       expect(differ(a.trace, (await play(list)).trace)).toBe('')
     })
@@ -68,6 +86,11 @@ describe('any order', () => {
     expect(differ(a.trace, b.trace)).toBe('')
   })
 
+  for (const mix of Object.keys(MIXES) as Mix[]) test(`${RUNS} drawn lists of ${mix}: rules ${ALWAYS.join(', ')} hold`, async () => {
+    const out: string[] = [], told = new Set<Rule>()
+    for (let seed = 1; seed <= RUNS; seed++) out.push(...(await wrong(seed, mix, seed <= TWICE, told)))
+    expect(out.join('\n')).toBe('')
+  }, 3e6)
 })
 
 test('any order puts back all that it replaced', () => expect(replaced()).toEqual([]))

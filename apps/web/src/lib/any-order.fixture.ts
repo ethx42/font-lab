@@ -1,6 +1,6 @@
 /**
  * The net of `any-order.test.ts`: the dashboard's own persistence against a lab, a disk and a clock of this file, driven by steps.
- * A step is a word, or a word and what it is about, so a list of them is a test. After each step the rules are looked at.
+ * A step is a word, or a word and what it is about, so a list of them is a test and a number draws one. After each step the rules are looked at.
  * Nothing here waits for the machine: time passes only when a step says so, and the product's own waits go by this clock.
  */
 import { newProject, type Project } from '@lab/engine'
@@ -291,6 +291,25 @@ export const play = async (steps: readonly string[]): Promise<Played> => {
   void backUp()
   await advance(500)
   return played
+}
+
+// ---------- chance ----------
+
+const rng = (s: number) => () => ((s = (s + 0x6d2b79f5) | 0), ((t) => (((t = Math.imul(t ^ (t >>> 15), t | 1)), (t ^= t + Math.imul(t ^ (t >>> 7), t | 61))), ((t ^ (t >>> 14)) >>> 0) / 4294967296))(s))
+/** Two mixes of steps, a word as often as it is drawn: every step, and the lab often down with windows closing. */
+export const MIXES = {
+  USUAL: ['edit', 'edit', 'edit', 'drag', 'drag', 'drop', 'dropback', 'save', 'save', 'wait 400', 'wait 900', 'wait 5000', 'agent', 'agent', 'swap same', 'swap lower', 'swap higher', 'swap same-alone', 'event', 'event', 'down', 'up', 'refuse', 'allow', 'reconnect', 'accept', 'recover 0', 'recover 0', 'recover 1', 'undo', 'mine', 'theirs', 'tosaved', 'open b', 'open a', 'close', 'crash', 'twin', 'twin bare', 'late put', 'slow put', 'slow get', 'slow post', 'slow disk', 'let put', 'let put', 'let get', 'let get', 'let post', 'let disk', 'let disk', 'full', 'room'],
+  AWAY: ['edit', 'save', 'wait 400', 'wait 9000', 'agent', 'swap same', 'swap higher', 'event', 'down', 'down', 'down', 'up', 'reconnect', 'recover 0', 'recover 0', 'recover 1', 'undo', 'mine', 'theirs', 'close', 'close', 'twin', 'twin', 'twin bare'],
+}
+export type Mix = keyof typeof MIXES
+export const drawn = (seed: number, mix: Mix, length = 22) => { const r = rng(seed), from = MIXES[mix]; return Array.from({ length }, () => from[Math.floor(r() * from.length)]!) }
+/** The same list without every step that the rule is broken without. */
+export const shortest = async (steps: string[], rule: Rule) => {
+  for (let i = 0; i < steps.length; ) {
+    const less = steps.filter((_, j) => j !== i)
+    if ((await play(less)).found.has(rule)) { steps = less; i = 0 } else i++
+  }
+  return steps
 }
 
 // ---------- in place of the machine ----------
