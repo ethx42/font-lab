@@ -11,7 +11,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mergeMaps, readMap, writeMap } from './lib/decisions'
-import { git, ROOT as root } from './lib/tree'
+import { commandRoot, git } from './lib/tree'
 
 const MAPS = /^docs\/copy-audit\/(decisions\/[^/]+|browser-walk\/unseen)\.json$/
 const GENERATED = /^docs\/copy-audit\/(inventory|extraction-summary|browser-walk\/reconciliation)\.(json|md)$/
@@ -20,6 +20,7 @@ if (args.length && (args[0] !== '--take' || (side !== 'ours' && side !== 'theirs
   console.error('usage: bun scripts/copy-audit/settle.ts [--take ours|theirs <key>…]')
   process.exit(2)
 }
+const root = commandRoot()
 const rebasing = () => { try { return !!git(root, ['rev-parse', '--verify', '-q', 'REBASE_HEAD']) } catch { return false } }
 if (rebasing()) {
   console.error('a rebase is in course, where "ours" is the other branch: branches here merge main, so run git rebase --abort and git merge')

@@ -10,7 +10,7 @@
  */
 import { byText, extractAll, lacking } from './lib/inventory'
 import { tellRepeated } from './lib/places'
-import { onDisk, outOfDate, writeAll, type Tree, type Write } from './lib/tree'
+import { commandRoot, onDisk, outOfDate, writeAll, type Tree, type Write } from './lib/tree'
 
 export const run = async (args: string[], tree: Tree, write: Write): Promise<number> => {
   const flag = (name: string) => args.includes(name), found = await extractAll(tree), { rows, summary, decisions, orphans, undecided } = found
@@ -32,7 +32,7 @@ export const run = async (args: string[], tree: Tree, write: Write): Promise<num
     problems.push(...orphans.map((k) => `orphan decision ${k}`))
   }
   if (strict) problems.push(...lacking(rows), ...tellRepeated(found, [...orphans, ...undecided.map((r) => r.key)]))
-  if (!check && !problems.length) write(found.outputs)
+  if (!check && !problems.length) write(found.outputs, tree.root)
   if (problems.length) {
     console.error(`\n${problems.length} problems\n${problems.slice(0, 60).map((p) => `  ${p}`).join('\n')}${problems.length > 60 ? `\n  … and ${problems.length - 60} more` : ''}`)
     return 1
@@ -40,4 +40,4 @@ export const run = async (args: string[], tree: Tree, write: Write): Promise<num
   return 0
 }
 
-if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(), writeAll))
+if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(commandRoot({ installed: true })), writeAll))

@@ -3,7 +3,7 @@ import { run as extract } from './extract'
 import { changes, figures, report } from './figures'
 import { decided, extracted, FILE, sample } from './fixture'
 import { extractAll } from './lib/inventory'
-import { atRevision, git, onDisk, ROOT, slash, type Tree } from './lib/tree'
+import { atRevision, git, onDisk, OWN as ROOT, slash, type Tree } from './lib/tree'
 import { run as reconcile } from './reconcile'
 
 const quiet = async <T>(work: () => Promise<T>) => {
@@ -43,7 +43,7 @@ test('extract --check writes nothing and reports a file that is out of date', as
 test('a path has one spelling on every system', async () => {
   expect(slash('apps\\web\\src\\a.ts')).toBe('apps/web/src/a.ts')
   expect(ROOT).not.toContain('\\')
-  const tree = onDisk()
+  const tree = onDisk(ROOT)
   expect(tree.files.includes('scripts/copy-audit/extract.ts')).toBe(true)
   expect(tree.files.filter((f) => f.includes('\\'))).toEqual([])
   expect((await extracted(BODY, web)).rows.map((r) => [r.file, r.key.split(':').slice(0, 2).join(':')])).toEqual([[FILE, 'web:lib/sample.ts']])
@@ -53,12 +53,12 @@ test('a path has one spelling on every system', async () => {
 })
 
 test('a commit is read from git as it is on the disk, with its own files only', () => {
-  const head = atRevision('HEAD'), listed = git(ROOT, ['ls-tree', '-r', '-z', '--name-only', 'HEAD']).toString().split('\0').filter(Boolean)
+  const head = atRevision('HEAD', ROOT), listed = git(ROOT, ['ls-tree', '-r', '-z', '--name-only', 'HEAD']).toString().split('\0').filter(Boolean)
   expect(new Set(head.files)).toEqual(new Set(listed))
   expect(head.read('tsconfig.json')).toBe(git(ROOT, ['show', 'HEAD:tsconfig.json']).toString().replace(/\r\n/g, '\n'))
   expect(head.read('apps/web/src/main.tsx')).toBe(git(ROOT, ['show', 'HEAD:apps/web/src/main.tsx']).toString())
   expect(head.has('apps/web/src/never.ts')).toBe(false)
-  expect(() => atRevision('no-such-commit')).toThrow()
+  expect(() => atRevision('no-such-commit', ROOT)).toThrow()
 })
 
 const say = (...texts: string[]) => texts.map((t, i) => `export const f${i} = () => { throw new Error(${JSON.stringify(t)}) }\n`).join('')

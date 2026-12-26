@@ -45,7 +45,7 @@ The scripts are in `scripts/copy-audit/`, with their shared parts in `lib/`, `wa
 
 ## Reproduce it
 
-Run from the root of the repository, with Bun. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
+Run from the root of the repository, with Bun. A command works on the repository it is started in: it refuses a checkout that has its own copy of the tools (run that one), and `walk.ts`, `agent-surface.ts` and `measure.ts`, which run the lab, start only in their own. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
 
 ```sh
 bun install

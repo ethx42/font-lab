@@ -8,7 +8,7 @@
  */
 import { NAMES, extractAll, type Extraction, type Row } from './lib/inventory'
 import { movedDecisions, sameRows } from './lib/places'
-import { atRevision, onDisk } from './lib/tree'
+import { atRevision, commandRoot, onDisk } from './lib/tree'
 
 const n = (x: number) => x.toLocaleString('en-US')
 const cell = (s: string, max = 200) => (s.length > max ? `${s.slice(0, max)}…` : s).replace(/\s+/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;')
@@ -54,7 +54,8 @@ export const report = (c: ReturnType<typeof changes>, against: string) => {
 }
 
 if (import.meta.main) {
-  const i = process.argv.indexOf('--against'), base = process.argv[i + 1], now = await extractAll(onDisk())
+  const i = process.argv.indexOf('--against'), base = process.argv[i + 1]
   if (i > 0 && !base) { console.error('usage: bun scripts/copy-audit/figures.ts [--against <commit>]'); process.exit(2) }
-  console.log(i > 0 ? report(changes(await extractAll(atRevision(base)), now), base) : figures(now))
+  const root = commandRoot({ installed: true }), now = await extractAll(onDisk(root))
+  console.log(i > 0 ? report(changes(await extractAll(atRevision(base, root)), now), base) : figures(now))
 }

@@ -4,7 +4,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 
 type Folder = { files: Set<string>; entries: Map<string, { files: string[]; directories: string[] }> }
 export type Tree = {
@@ -24,27 +24,48 @@ const plain = (text: string) => text.replace(/^\ufeff/, '').replace(/\r\n/g, '\n
 // a file in conflict is listed once per version
 const names = (out: string) => [...new Set(out.split('\0').filter(Boolean).map(slash))].sort(byText)
 
-export const git = (root: string, args: string[], input?: string) => execFileSync('git', args, { cwd: root, input, maxBuffer: 1 << 29, stdio: ['pipe', 'pipe', 'pipe'] })
+// the repository is found from the folder. A git hook sets GIT_DIR, and then git takes the folder it is in for its top
+export const git = (root: string, args: string[], input?: string) => execFileSync('git', args, { cwd: root, input, env: { ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined }, maxBuffer: 1 << 29, stdio: ['pipe', 'pipe', 'pipe'] })
+
+/** A path as it is on this system, with `/`: the compiler's names are compared with the root, and two roots with each other. */
+const real = (path: string) => slash(realpathSync.native(path))
+const same = (a: string, b: string) => a.replace(/^[a-z]:/i, (d) => d.toUpperCase()) === b.replace(/^[a-z]:/i, (d) => d.toUpperCase())
+const TOOLS = real(resolve(import.meta.dir, '..'))
+/** The checkout these tools are in. */
+export const OWN = real(resolve(import.meta.dir, '../../..'))
 
 /**
- * The repository the audit's commands work on: the one they are started in, and outside any, the one they sit in.
- * In one spelling, since the compiler's names are compared with it: `/`, and on Windows the long names and the drive letter of the system.
+ * The repository a command works on: the one it is started in. One rule, so that the tools and rules of one checkout never write another: a command
+ * runs on its own checkout, or on a repository that has no audit tools (the scratch one of a test).
+ * `own`: it runs the lab of its own checkout, so no other will do. `installed`: it compiles, and needs what `bun install` puts there.
  */
-const rootOf = (from: string) => {
-  let top: string
-  try { top = git(from, ['rev-parse', '--show-toplevel']).toString().trim() } catch { top = resolve(import.meta.dir, '../../..') }
-  return slash(realpathSync.native(top))
+export const repositoryOf = (from: string, { own = false, installed = false, tool = 'check.ts' } = {}) => {
+  let root: string
+  try { root = real(git(from, ['rev-parse', '--show-toplevel']).toString().trim()) }
+  catch (e) { throw new Error(`not in a git repository: start this in the checkout to work on\n${String((e as { stderr?: unknown }).stderr ?? e).trim()}`) }
+  const theirs = `${root}/scripts/copy-audit`
+  if (existsSync(theirs) && !same(real(theirs), TOOLS)) throw new Error(`this is the copy audit of ${OWN}, and ${root} has its own: run bun ${theirs}/${tool}`)
+  if (own && !same(root, OWN)) throw new Error(`${tool} runs the lab of its own checkout, and records it there: start it in ${OWN}`)
+  if (installed && !existsSync(`${root}/node_modules`) && existsSync(`${root}/package.json`)) {
+    const { workspaces, dependencies, devDependencies } = JSON.parse(readFileSync(`${root}/package.json`, 'utf8'))
+    if (workspaces || dependencies || devDependencies) throw new Error(`no node_modules in ${root}: run bun install in it first, or the compiler cannot tell a key from a text`)
+  }
+  return root
 }
-export const ROOT = rootOf(process.cwd())
+/** For the start of a command: its repository, or the reason there is none, and exit 2. */
+export const commandRoot = (need: { own?: boolean; installed?: boolean } = {}) => {
+  try { return repositoryOf(process.cwd(), { ...need, tool: basename(process.argv[1]) }) }
+  catch (e) { console.error((e as Error).message); process.exit(2) }
+}
 
-export const onDisk = (root = ROOT): Tree => {
+export const onDisk = (root: string): Tree => {
   // a file deleted and not yet staged is still in the list
   const files = names(git(root, ['ls-files', '-z']).toString()).filter((f) => existsSync(join(root, f)))
   return { root, files, has: (f) => existsSync(join(root, f)), read: (f) => plain(readFileSync(join(root, f), 'utf8')) }
 }
 
 /** A tree that is not on the disk: its files, and the text of those the tools may open. */
-export const treeOf = (files: string[], texts: Map<string, string>, root = ROOT): Tree => {
+export const treeOf = (files: string[], texts: Map<string, string>, root = OWN): Tree => {
   const has = new Set(files), entries: Folder['entries'] = new Map([['', { files: [], directories: [] }]])
   for (const f of files) {
     const parts = f.split('/')
@@ -62,7 +83,7 @@ export const treeOf = (files: string[], texts: Map<string, string>, root = ROOT)
 
 /** What the extractor and its compiler open; the rest of a commit is only listed. */
 const TEXT = /^(tsconfig\.json|package\.json|docs\/copy-audit\/.+\.json|(apps|packages|pipeline|scripts)\/.+\.(tsx?|css|html|py|json))$/
-export const atRevision = (revision: string, root = ROOT): Tree => {
+export const atRevision = (revision: string, root: string): Tree => {
   const commit = git(root, ['rev-parse', '--verify', `${revision}^{commit}`]).toString().trim()
   const files = names(git(root, ['ls-tree', '-r', '-z', '--name-only', commit]).toString()), wanted = files.filter((f) => TEXT.test(f))
   const texts = new Map<string, string>(), out = git(root, ['cat-file', '--batch'], wanted.map((f) => `${commit}:${f}\n`).join(''))
@@ -78,5 +99,5 @@ export const atRevision = (revision: string, root = ROOT): Tree => {
 /** The generated files that are not what the tool would write now. */
 export const outOfDate = (tree: Tree, outputs: Record<string, string>, tool: string) =>
   Object.entries(outputs).flatMap(([file, text]) => (tree.has(file) && tree.read(file) === text ? [] : [`${file} is out of date: run bun scripts/copy-audit/${tool}`]))
-export const writeAll = (outputs: Record<string, string>, root = ROOT) => { for (const [file, text] of Object.entries(outputs)) writeFileSync(join(root, file), text) }
+export const writeAll = (outputs: Record<string, string>, root: string) => { for (const [file, text] of Object.entries(outputs)) writeFileSync(join(root, file), text) }
 export type Write = typeof writeAll

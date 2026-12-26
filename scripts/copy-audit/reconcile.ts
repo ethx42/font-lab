@@ -7,7 +7,7 @@
  * The walk is a recording: a text it recorded and that was reworded since has no explanation until the next walk.
  */
 import { extractAll } from './lib/inventory'
-import { onDisk, outOfDate, writeAll, type Tree, type Write } from './lib/tree'
+import { commandRoot, onDisk, outOfDate, writeAll, type Tree, type Write } from './lib/tree'
 import { carries, createExplainer, RULES, tidy, type Row } from './walk/explain'
 import type { Data, Rendered } from './walk/outputs'
 import { reasonFor } from './walk/unseen'
@@ -108,10 +108,10 @@ export const openPoints = ({ unexplained, lacking, stale }: Awaited<ReturnType<t
 export const run = async (args: string[], tree: Tree, write: Write): Promise<number> => {
   const found = await reconcile(tree, (await extractAll(tree)).rows)
   console.log(JSON.stringify(found.totals, null, 1))
-  if (!args.includes('--check')) { write(found.outputs); return 0 }
+  if (!args.includes('--check')) { write(found.outputs, tree.root); return 0 }
   const problems = [...openPoints(found), ...outOfDate(tree, found.outputs, 'reconcile.ts')]
   if (problems.length) console.error(problems.join('\n'))
   return problems.length ? 1 : 0
 }
 
-if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(), writeAll))
+if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(commandRoot({ installed: true })), writeAll))

@@ -12,11 +12,11 @@
 import { join } from 'node:path'
 import { extractAll, lacking } from './lib/inventory'
 import { MEANT, movedDecisions, tellMove, tellRepeated, type Meant } from './lib/places'
-import { atRevision, git, onDisk, outOfDate, ROOT, type Tree } from './lib/tree'
+import { atRevision, commandRoot, git, onDisk, outOfDate, type Tree } from './lib/tree'
 import { openPoints, reconcile } from './reconcile'
 
 /** Where this branch left main; null when that commit is not here, as in a clone of one commit. */
-export const mergeBase = (root = ROOT) => {
+export const mergeBase = (root: string) => {
   try { return git(root, ['merge-base', 'HEAD', 'origin/main']).toString().trim() } catch { return null }
 }
 /** What the tools that read no text of the rows say; they only warn. */
@@ -56,4 +56,4 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
   return errors.length ? 1 : 0
 }
 
-if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk()))
+if (import.meta.main) process.exit(await run(process.argv.slice(2), onDisk(commandRoot({ installed: true }))))

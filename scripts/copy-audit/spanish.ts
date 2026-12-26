@@ -9,7 +9,6 @@
  * compare them. **A new Spanish name or comment is therefore not reported.** PR 42 starts by writing the files again.
  * Which word is Spanish was judged once and is in spanish-lexicon.json; words in no list of it are printed.
  */
-import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { API } from 'typescript/async'
@@ -17,7 +16,7 @@ import { serverFS } from 'typescript/fs'
 import { SyntaxKind as K, type Node } from 'typescript/ast'
 import { extractAll, type Row } from './lib/inventory'
 import { parsePy, parseTs, type Parsed, type Program } from './lib/parse'
-import { ROOT as root, onDisk } from './lib/tree'
+import { commandRoot, git, onDisk } from './lib/tree'
 
 type N = Node & Record<string, any>
 type Lexicon = {
@@ -34,13 +33,15 @@ type Lexicon = {
   docs: Record<string, [cls: 'living' | 'dated' | 'translation', reason: string]>
 }
 
+const root = commandRoot({ installed: true })
 const read = (file: string) => readFileSync(join(root, file), 'utf8').replace(/^\ufeff/, '').replace(/\r\n/g, '\n')
-const lexicon: Lexicon = JSON.parse(read('scripts/copy-audit/spanish-lexicon.json'))
-const { rows } = await extractAll(onDisk())
+// the lexicon is the tool's own, like its rules; what it says of files is checked in the repository
+const lexicon: Lexicon = JSON.parse(readFileSync(join(import.meta.dir, 'spanish-lexicon.json'), 'utf8'))
+const { rows } = await extractAll(onDisk(root))
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 const groupBy = <T>(xs: T[], key: (x: T) => string) => xs.reduce((out, x) => out.set(key(x), [...(out.get(key(x)) ?? []), x]), new Map<string, T[]>())
 
-const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean).sort(byText)
+const tracked = git(root, ['ls-files', '-z']).toString().split('\0').filter(Boolean).sort(byText)
 const OWN = /^(projects\/|scripts\/copy-audit\/|docs\/copy-audit\/)/
 const paths = tracked.filter((f) => !OWN.test(f))
 const BINARY = /\.(png|jpe?g|gif|webp|pdf|mp4|ttf|otf|woff2?|ico)$/i

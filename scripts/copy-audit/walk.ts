@@ -7,7 +7,10 @@ import { startLab, type Lab } from './lib/lab'
 import { createWalker, type LabKind } from './walk/driver'
 import { writeOutputs, type RawState } from './walk/outputs'
 import { STATES } from './walk/states'
+import { commandRoot } from './lib/tree'
 
+// it runs the lab of its own checkout and records it there
+commandRoot({ own: true })
 const flag = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? undefined : process.argv[i + 1] }
 const has = (name: string) => process.argv.includes(`--${name}`)
 const out = flag('out') ?? join(import.meta.dir, '../../docs/copy-audit/browser-walk'), work = flag('work') ?? join(tmpdir(), 'fontlab-walk')
