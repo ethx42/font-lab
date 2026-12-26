@@ -2,8 +2,9 @@ import type { Project } from '@lab/engine'
 import type { Composition } from '@lab/lettering'
 import { type Snapshot, ls } from './store'
 import { type Basis, marked } from './mark'
+import { digest } from './digest'
 
-/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `mark/<project>` which document of the lab that state is made on, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it, `pieza/<project>/<piece>/<window>` a piece a window has not saved yet. */
+/** This browser's own copies of the work: `snap/<project>/<id>` a snapshot, `open/<project>/<window>` what a window has not saved yet, `local/<project>` the last state seen, `mark/<project>` which document of the lab that state is made on, with the digest of the copy it was kept with, `ref/<project>` the state its changes are compared with, `abierta/<project>/<time>` how it was when a window opened it, `pieza/<project>/<piece>/<window>` a piece a window has not saved yet. */
 /** `mark`: of the lab's document that the work is made on. */
 export type Pending = { at: number; project: Project; mark?: string | null }
 export const windowId = Math.random().toString(36).slice(2, 10)
@@ -62,16 +63,18 @@ export const snapshotsOf = async (project: string): Promise<Snapshot[]> => {
   return [...new Map([...old, ...all].map((s) => [s.id, s])).values()].sort((a, b) => b.at - a.at).slice(0, SNAPSHOTS)
 }
 
+/** Which copy a mark was kept with: an older page writes the copy alone, and another document may have the number. */
+const copyKey = (p: Project) => digest(JSON.stringify(p))
 export const keepLocal = async (project: Project, mark: Basis) => {
   // the mark is apart, because what is inside a typeface gets saved with it, and goes with the document it is of: another window may be keeping a different one
-  const ok = await did(disk.write({ [`local/${project.id}`]: project, [`mark/${project.id}`]: mark ? { rev: project.rev, mark } : undefined }))
+  const ok = await did(disk.write({ [`local/${project.id}`]: project, [`mark/${project.id}`]: mark ? { of: copyKey(project), mark } : undefined }))
   if (ok) ls.drop(`fontlab:project:${project.id}`)
   return ok
 }
 export const localOf = async (id: string) => {
-  const [kept, made] = await disk.read([`local/${id}`, `mark/${id}`]).catch(() => []) as [Project | null | undefined, { rev: number; mark: string } | null | undefined] | []
+  const [kept, made] = await disk.read([`local/${id}`, `mark/${id}`]).catch(() => []) as [Project | null | undefined, { of: string; mark: string } | null | undefined] | []
   const p = kept ?? ls.get<Project | null>(`fontlab:project:${id}`, null)
-  return p && marked(p, made?.rev === p.rev ? made?.mark : null)
+  return p && marked(p, made && made.of === copyKey(p) ? made.mark : null)
 }
 export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.write({ [`local/${id}`]: undefined, [`mark/${id}`]: undefined })))
 /** The states a typeface was compared with: they go only once it is really deleted. */

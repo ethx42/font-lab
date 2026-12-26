@@ -66,12 +66,15 @@ const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
   const s = S.getState(), name = snapshotName(snap)
-  if (snap.basis) {
-    const { rev, mark } = snap.basis, lab = s.conflict?.remote, its = lab ? markOf(lab) : s.serverMark
+  // the lab's document, as this window last knew it
+  const lab = s.conflict?.remote ?? s.saved
+  // work the lab already has was made on nothing else
+  if (snap.basis && work(sanitize(snap.project)) !== work(lab)) {
+    const { rev, mark } = snap.basis, its = markOf(lab)
     // with no mark on one side there is only the number, and that is no proof: it stays unsaid, and the lab asks its history
-    const another = mark && its ? mark !== its : rev !== (lab ? lab.rev ?? 0 : s.serverRev)
+    const another = mark && its ? mark !== its : rev !== (lab.rev ?? 0)
     // made on another document than the lab has, it waits for the designer to choose, as a piece does
-    S.setState({ serverRev: rev, serverMark: mark ?? undefined, ...(another && { conflict: s.conflict ?? { remote: marked({ ...s.saved, rev: s.serverRev }, s.serverMark), reason: '409' } }) })
+    S.setState({ serverRev: rev, serverMark: mark ?? undefined, ...(another && { conflict: s.conflict ?? { remote: s.saved, reason: '409' } }) })
   }
   S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${name}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${name}»` })
 }
@@ -313,7 +316,11 @@ export const saveNow = async (again = false): Promise<void> => {
       const { rev, mark = null } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador', s.serverMark))
       const now = S.getState()
       const same = now.project === s.project
-      if (now.project.id === project.id) S.setState({ serverRev: rev, serverMark: mark, saved: s.project, unsaved: null, dirty: same ? false : now.dirty })
+      // the lab's document now, which says which one it is, as one that was read does
+      const saved = marked({ ...s.project, rev }, mark)
+      // work made on another document was put here while this was on its way: the answer says what the lab has, and nothing of what that work was made on
+      const moved = now.serverRev !== s.serverRev || now.serverMark !== s.serverMark
+      if (now.project.id === project.id) S.setState(moved ? { saved, ...(now.conflict && { conflict: { ...now.conflict, remote: saved } }) } : { serverRev: rev, serverMark: mark, saved, unsaved: null, dirty: same ? false : now.dirty })
       S.setState({ saving: false })
       // the copy in this browser says which document it is now, and what is still pending which one it is made on
       if (now.project.id === project.id) await backUp()
@@ -324,7 +331,8 @@ export const saveNow = async (again = false): Promise<void> => {
       } else if (err instanceof ApiError && err.status === 409) {
         const body = err.body as { project?: Project } | Project
         let still = here(), remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
-        S.setState({ saving: false, ...(!remote && { conflict: null }) })
+        // nothing is sent with a band up, so one that is here was put up while this save was out: it stays, whatever could be read
+        S.setState({ saving: false })
         let met = remote && (await meet(remote, still, { reason: '409', refused: true }))
         // what is offered to choose is what the lab has now, not what was read for another place
         for (let i = 0; again && met === 'stale' && i < 2 && S.getState().project.id === project.id; i++) {
@@ -501,7 +509,8 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   // work that does not say what it was made on goes to the lab as it is, once, if the number is its own: the lab asks its history. What was read here is no answer
   const unsaid = working && s.serverMark === undefined
   if (unsaid && now.rev === s.serverRev && !how.refused && !s.conflict) return S.setState({ saved: now }), void backUp(), 'send'
-  if ((markOf(now) && markOf(now) === s.serverMark) || (!unsaid && work(now) === work(s.saved))) return S.setState({ ...held(now), conflict: null }), void backUp(), working ? 'send' : 'taken'
+  // `saved` is the lab's document as last known, and only says «the same as here» when it is the one the work was made on
+  if ((markOf(now) && markOf(now) === s.serverMark) || (!unsaid && markOf(s.saved) === (s.serverMark ?? null) && work(now) === work(s.saved))) return S.setState({ ...held(now), conflict: null }), void backUp(), working ? 'send' : 'taken'
   if (work(now) === work(s.project) && !s.gestureStart) return S.setState({ ...held(now), dirty: false, conflict: null, unsaved: null, saveError: null }), void backUp(), 'taken'
   if (working) {
     if (!s.conflict || work(s.conflict.remote) !== work(now)) S.setState({ conflict: { remote: now, author: how.author, reason: how.reason } })
