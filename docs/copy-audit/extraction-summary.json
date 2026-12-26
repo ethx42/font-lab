@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 32719,
+    "literals": 32802,
     "text": 3676,
     "rows": 3634,
     "skipped": {
@@ -15,16 +15,16 @@
       "glyph-data": 2223,
       "html-attribute": 12,
       "http-header": 69,
-      "identifier": 619,
+      "identifier": 621,
       "import-specifier": 1446,
       "jsx-whitespace": 1553,
       "known-key": 56,
-      "literal-union": 3531,
+      "literal-union": 3532,
       "locale-format": 21,
       "markup": 85,
       "model-id": 5,
       "no-letters": 1432,
-      "object-key": 503,
+      "object-key": 507,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 11,
@@ -32,10 +32,10 @@
       "python-data": 477,
       "python-docstring": 23,
       "seed-name": 46,
-      "storage-key": 56,
+      "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 12017,
+      "test-file": 12099,
       "type-position": 1001,
       "url/path": 183
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 11129,
+      "literals": 11210,
       "text": 1967,
       "rows": 1918,
       "skipped": {
@@ -110,19 +110,19 @@
         "dom-selector": 23,
         "html-attribute": 12,
         "http-header": 33,
-        "identifier": 269,
+        "identifier": 271,
         "import-specifier": 509,
         "jsx-whitespace": 1553,
         "known-key": 25,
-        "literal-union": 397,
+        "literal-union": 398,
         "locale-format": 21,
         "markup": 6,
         "no-letters": 404,
-        "object-key": 48,
-        "storage-key": 46,
+        "object-key": 52,
+        "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3179,
+        "test-file": 3259,
         "type-position": 304,
         "url/path": 47
       },
@@ -634,20 +634,29 @@
             "test-file": 23
           }
         },
+        "apps/web/src/lib/copies.test.ts": {
+          "literals": 29,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 29
+          }
+        },
         "apps/web/src/lib/copies.ts": {
-          "literals": 50,
+          "literals": 48,
           "text": 2,
           "rows": 2,
           "skipped": {
             "comparison-operand": 1,
             "dom-selector": 1,
             "http-header": 1,
-            "identifier": 4,
+            "identifier": 6,
             "import-specifier": 4,
-            "literal-union": 5,
+            "literal-union": 3,
             "locale-format": 1,
             "no-letters": 4,
-            "storage-key": 25,
+            "object-key": 4,
+            "storage-key": 19,
             "string-operation": 2
           }
         },
@@ -825,11 +834,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 402,
+          "literals": 453,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 402
+            "test-file": 453
           }
         },
         "apps/web/src/lib/hooks.ts": {
@@ -918,7 +927,7 @@
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 156,
+          "literals": 158,
           "text": 51,
           "rows": 51,
           "skipped": {
@@ -929,7 +938,7 @@
             "identifier": 3,
             "import-specifier": 9,
             "known-key": 4,
-            "literal-union": 19,
+            "literal-union": 21,
             "no-letters": 18,
             "object-key": 1,
             "string-operation": 1,
@@ -1010,7 +1019,7 @@
           }
         },
         "apps/web/src/lib/persistence.ts": {
-          "literals": 241,
+          "literals": 242,
           "text": 50,
           "rows": 50,
           "skipped": {
@@ -1019,7 +1028,7 @@
             "identifier": 44,
             "import-specifier": 8,
             "known-key": 1,
-            "literal-union": 35,
+            "literal-union": 36,
             "no-letters": 23,
             "storage-key": 4,
             "type-position": 22
@@ -1471,7 +1480,7 @@
       }
     },
     "server": {
-      "literals": 6887,
+      "literals": 6889,
       "text": 517,
       "rows": 524,
       "skipped": {
@@ -1495,7 +1504,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 5035,
+        "test-file": 5037,
         "type-position": 85,
         "url/path": 124
       },
@@ -1535,11 +1544,11 @@
           }
         },
         "apps/server/src/another.test.ts": {
-          "literals": 179,
+          "literals": 181,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 179
+            "test-file": 181
           }
         },
         "apps/server/src/app.ts": {
@@ -4570,7 +4579,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 503,
+      "count": 507,
       "samples": [
         "Content-Type",
         "Idempotency-Key",
@@ -4724,7 +4733,7 @@
     {
       "rule": "storage-key",
       "reason": "a key in the browser storage, a cache or a lock",
-      "count": 56,
+      "count": 50,
       "samples": [
         "{id}:lettering-proposals",
         "{pid}:lettering-resolve",
@@ -4750,7 +4759,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3531,
+      "count": 3532,
       "samples": [
         "base64",
         "reads",
@@ -4770,7 +4779,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 619,
+      "count": 621,
       "samples": [
         "demo",
         "list_projects",
@@ -4880,7 +4889,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 12017,
+      "count": 12099,
       "samples": [
         "node:fs",
         "{line}",
@@ -4915,7 +4924,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 101,
+      "line": 105,
       "col": 185,
       "code": "toLocaleString('sv')"
     },
