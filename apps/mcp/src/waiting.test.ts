@@ -7,7 +7,7 @@ beforeAll(async () => {
   gate = startGate(lab.url)
   mcp = await startMcp(gate.url)
 })
-afterEach(() => void Object.assign(gate, { fault: 'none', times: Infinity, delay: 0 }))
+afterEach(() => void Object.assign(gate, { fault: 'none', times: Infinity, delay: 0, old: false }))
 afterAll(async () => {
   await mcp.stop()
   gate.stop()
@@ -20,7 +20,7 @@ const proposals = async () => (await lab.store.proposals('demo')).length
 describe('an answer that does not arrive', () => {
   test('the agent reads that the change may have been made, and where to look', async () => {
     const before = await proposals()
-    gate.fault = 'cut'
+    Object.assign(gate, { fault: 'cut', old: true })
     const r = await mcp.call('set_brief', brief('texto'))
     expect(await proposals()).toBe(before + 1)
     expect(r.isError).toBe(true)
@@ -29,7 +29,7 @@ describe('an answer that does not arrive', () => {
   }, 30_000)
   test('in auto mode, where to look is where that tool leaves its change', async () => {
     const auto = await startMcp(gate.url, { FONTLAB_MODE: 'auto' })
-    gate.fault = 'cut'
+    Object.assign(gate, { fault: 'cut', old: true })
     expect((await auto.call('compose_lettering', { name: 'nasqa', patch: { text: 'ns' } })).text).toContain('Look with list_lettering before')
     expect((await auto.call('set_brief', brief('texto'))).text).toContain('Look with list_history and list_proposals before')
     expect((await auto.call('create_project', { family: 'Prueba', start: 'neutra' })).text).toContain('Look with list_projects before')

@@ -1770,7 +1770,7 @@
     "state": "initialize"
   },
   {
-    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: look at what it left (list_proposals, list_history, list_projects) before you make it again.",
+    "text": "- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects). If it is not there, it may still be at work: look again after a while, and only if it is still not there make the same call again, with the same arguments.",
     "channel": "mcp:instructions",
     "where": "initialize.instructions",
     "state": "initialize"

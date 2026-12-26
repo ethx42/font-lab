@@ -78,11 +78,11 @@ None.
 
 ## Inventory rows a person can meet
 
-3286 rows: 2781 seen, 505 not seen, 0 of them without a reason.
+3292 rows: 2781 seen, 511 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 160 |
+| agent-only-path | 166 |
 | needs-data | 108 |
 | log-only | 71 |
 | not-reached | 66 |
@@ -99,7 +99,7 @@ None.
 | web | 1905 | 1784 | 121 | 0 |
 | engine | 699 | 519 | 180 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 242 | 137 | 105 | 0 |
+| server | 248 | 137 | 111 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -136,21 +136,21 @@ None.
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
+| HTTP API | 35 | 18 | 17 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Proposal card | 34 | 30 | 4 | 0 |
-| HTTP API | 33 | 18 | 15 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Breeding room, typefaces | 28 | 23 | 5 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Release build and specimen page | 28 | 24 | 4 | 0 |
+| Drawing processes | 27 | 6 | 21 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
-| Drawing processes | 23 | 6 | 17 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
 | Tool answers | 23 | 19 | 4 | 0 |
@@ -479,9 +479,9 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:103 |
-| Empieza en {label} | apps/server/src/app.ts:125 |
-| Edit | apps/server/src/app.ts:131 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:131 |
+| Empieza en {label} | apps/server/src/app.ts:153 |
+| Edit | apps/server/src/app.ts:159 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
 | Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -573,7 +573,7 @@ None.
 | multi | apps/web/src/modes/Tester.tsx:84 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
-| batch | apps/server/src/lab.ts:21 |
+| batch | apps/server/src/lab.ts:22 |
 | construction | packages/engine/src/checks.ts:110 |
 | cuts | packages/engine/src/supports.ts:243 |
 | room | packages/engine/src/supports.ts:256 |
@@ -597,11 +597,11 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:122 |
-| brief: {z} | apps/server/src/app.ts:123 |
-| project.id does not match the URL | apps/server/src/app.ts:133 |
-| with: a project id | apps/server/src/app.ts:142 |
-| trash entry "{entry}" | apps/server/src/app.ts:162 |
+| author: a short name | apps/server/src/app.ts:150 |
+| brief: {z} | apps/server/src/app.ts:151 |
+| project.id does not match the URL | apps/server/src/app.ts:161 |
+| with: a project id | apps/server/src/app.ts:170 |
+| trash entry "{entry}" | apps/server/src/app.ts:190 |
 | invalid project id "{base}" | apps/server/src/store.ts:119 |
 | trash entry "{entry}" | apps/server/src/trash.ts:106 |
 | trash entry "{entry}" | apps/server/src/trash.ts:115 |
@@ -643,6 +643,17 @@ None.
 | Las letras recuperan su ancho | packages/engine/src/judge.ts:301 |
 | Hay trazos rotos | packages/engine/src/judge.ts:302 |
 | Los trazos rotos se arreglan | packages/engine/src/judge.ts:302 |
+
+#### agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none (6)
+
+| Text | Source |
+| --- | --- |
+| Request body too large | apps/server/src/app.ts:89 |
+| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:94 |
+| This was already done, and its answer is no longer kept. Look at the project before you send it again. | apps/server/src/calls.ts:28 |
+| This Idempotency-Key belongs to another request | apps/server/src/calls.ts:49 |
+| The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:51 |
+| This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:53 |
 
 #### not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit (5)
 
@@ -703,15 +714,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| agent:claude | apps/server/src/app.ts:25 |
-| agent:claude-code | apps/server/src/app.ts:243 |
+| agent:claude | apps/server/src/app.ts:26 |
+| agent:claude-code | apps/server/src/app.ts:271 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:271 |
-| file | apps/server/src/app.ts:277 |
+| file | apps/server/src/app.ts:299 |
+| file | apps/server/src/app.ts:305 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1150,7 +1161,7 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:102 |
+| Todavía no: {checks} | apps/server/src/app.ts:130 |
 
 #### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
 

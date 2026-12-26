@@ -15,13 +15,13 @@ afterAll(async () => {
 
 test.each<[Fault, string]>([['none', 'answered'], ['error', 'answered'], ['cut', 'lost'], ['half', 'lost'], ['page', 'lost']])('%s: %s', async (fault, state) => {
   gate.fault = fault
-  expect((await createLabClient(gate.url)('/api/projects')).state as string).toBe(state)
+  expect((await createLabClient(gate.url, { pauses: [10] })('/api/projects')).state as string).toBe(state)
 }, 30_000)
 
 // the limits themselves, in small: the same client with a beat of 50 ms and a silence of 300 ms
 const small = async (fetch: (req: Request) => Response | Promise<Response>, signal?: AbortSignal) => {
   const s = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch })
-  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50, silence: 300 })('/work', {}, { signal })
+  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { beat: 50, silence: 300, pauses: [] })('/work', {}, { signal })
   s.stop(true)
   return r.state
 }
@@ -57,6 +57,11 @@ test('nothing in Bun ends it before: its own limit is off, in every request', as
   expect(seen.length).toBeGreaterThanOrEqual(2)
   for (const init of seen) expect(init).toMatchObject({ timeout: false, keepalive: false })
 })
+test('it is said to be offline only when nothing was sent', async () => {
+  const s = Bun.listen({ hostname: '127.0.0.1', port: 0, socket: { data: (socket) => (socket.end(), void s.stop()) } }), send = createLabClient(`http://127.0.0.1:${s.port}`, { pauses: [50] })
+  expect(await send('/work')).toEqual({ state: 'lost', known: false, gone: true })
+  expect(await send('/work')).toEqual({ state: 'offline' })
+})
 test('one health check that hangs does not make a live lab silent: it is left, and the lab is asked again', async () => {
   let asked = 0
   const s = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: (req) => (!req.url.endsWith('/health') ? after(1500) : ++asked === 1 ? new Promise<Response>(() => {}) : Response.json({})) })
@@ -83,4 +88,40 @@ test('nothing is told of a call once it has its answer', async () => {
   await Bun.sleep(150)
   s.stop(true)
   expect([told > 0, beats]).toEqual([true, told])
+})
+
+/** A lab whose answer to a change is lost once, and whose health is asked before it is sent again. `health`: what each question after the first answer lost gets. */
+const resent = async (health: (asked: number) => Response | Promise<Response>) => {
+  let sent = 0, asked = 0
+  const headers = { 'X-Lab-Run': 'one' }
+  const s = Bun.serve({
+    port: 0, hostname: '127.0.0.1', idleTimeout: 0,
+    fetch: (req) => {
+      if (req.url.endsWith('/health')) return sent ? health(++asked) : Response.json({}, { headers })
+      return ++sent === 1 ? new Response('Bad gateway', { status: 502 }) : Response.json({}, { headers })
+    },
+  })
+  const r = await createLabClient(`http://127.0.0.1:${s.port}`, { check: 200, pauses: [10, 20] })('/work', { method: 'POST', body: '{}' }, {}, true)
+  s.stop(true)
+  return { state: r.state, ...(r.state === 'lost' && { known: r.known }), sent, asked }
+}
+const well = () => Response.json({}, { headers: { 'X-Lab-Run': 'one' } }), unwell = () => new Response('Unavailable', { status: 503 })
+test('a change is not sent again while the lab does not say which start it is', async () => {
+  expect(await resent(unwell)).toEqual({ state: 'lost', known: true, sent: 1, asked: 2 })
+})
+test('a lab that did not say for a moment, or did not answer in time, is asked again and then sent the change', async () => {
+  for (const once of [unwell, () => new Promise<Response>(() => {})]) expect(await resent((asked) => (asked === 1 ? once() : well()))).toEqual({ state: 'answered', sent: 2, asked: 2 })
+}, 30_000)
+test('a call that only reads is one request: no key, and the lab is not asked which it is', async () => {
+  const seen: [string, string | null, string | null][] = []
+  const s = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => (seen.push([new URL(req.url).pathname, req.headers.get('idempotency-key'), req.headers.get('x-lab-run')]), Response.json({}, { headers: { 'X-Lab-Run': 'one' } })) })
+  const send = createLabClient(`http://127.0.0.1:${s.port}`)
+  for (let i = 0; i < 2; i++) await send('/work', { method: 'POST', body: '{}' })
+  expect(seen).toEqual([['/work', null, null], ['/work', null, null]])
+  // a change asks which lab it is the first time only, and has a key
+  seen.length = 0
+  await createLabClient(`http://127.0.0.1:${s.port}`)('/work', { method: 'POST', body: '{}' }, {}, true)
+  await send('/work', { method: 'POST', body: '{}' }, {}, true)
+  s.stop(true)
+  expect(seen).toEqual([['/api/health', null, null], ['/work', expect.any(String), null], ['/work', expect.any(String), null]])
 })

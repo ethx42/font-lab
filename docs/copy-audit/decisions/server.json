@@ -306,6 +306,13 @@
     "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "part of one message. L759, with a branch added for files. Branch of this row: trash. In the answer to a tool, add as data the tool that lists the valid ids (B056). {what}: kind of thing, chosen by code; {id}: its id or name; {rev}: number of the revision, ungrouped"
   },
+  "server:app.ts:09dbbe2e": {
+    "id": "server.error.key.bodyTooLarge",
+    "decision": "change",
+    "en": "A request with an Idempotency-Key can carry up to 16 MB, and this one is larger.",
+    "es": "Una petición con Idempotency-Key puede llevar hasta 16 MB, y esta es mayor.",
+    "note": "For whoever writes a client of the API: nothing the MCP server sends comes near. The limit is KEYED_BODY. agent-facing: English only under the current rule"
+  },
   "server:app.ts:0c12234f": {
     "id": "server.error.authorName",
     "decision": "change",
@@ -432,6 +439,13 @@
     "es": "El parámetro de consulta {field} debe ser JSON válido.",
     "note": "part of one message. query parameter of a URL, not a design parameter. {field}: name of the field, never translated: locations or params (today {what})"
   },
+  "server:app.ts:9ced480e": {
+    "id": "server.error.key.long",
+    "decision": "change",
+    "en": "Idempotency-Key is too long: use up to 200 characters.",
+    "es": "Idempotency-Key es demasiado largo: usa hasta 200 caracteres.",
+    "note": "For whoever writes a client of the API; the MCP server never gets it. agent-facing: English only under the current rule"
+  },
   "server:app.ts:9d020e8e": {
     "id": "server.error.originNotAllowed",
     "decision": "change",
@@ -501,6 +515,34 @@
     "en": "The query parameter {field} must be valid JSON.",
     "es": "El parámetro de consulta {field} debe ser JSON válido.",
     "note": "part of one message. query parameter of a URL, not a design parameter. {field}: name of the field, never translated: locations or params (today {what})"
+  },
+  "server:calls.ts:454da6ae": {
+    "id": "server.error.key.forgotten",
+    "decision": "keep",
+    "en": "This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again.",
+    "es": "Esto se vuelve a enviar y el laboratorio ya no conserva claves tan antiguas como puede ser la suya, así que puede que ya se hiciera. Mira el proyecto antes de volver a enviarlo.",
+    "note": "The MCP server says mcp.error.lost in its place. agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:98daba36": {
+    "id": "server.error.key.otherRequest",
+    "decision": "change",
+    "en": "This Idempotency-Key belongs to another request. Use a new one.",
+    "es": "Este Idempotency-Key es de otra petición. Usa uno nuevo.",
+    "note": "For whoever writes a client of the API; the MCP server never gets it. agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:ab9f305f": {
+    "id": "server.error.key.answerGone",
+    "decision": "keep",
+    "en": "This was already done, and its answer is no longer kept. Look at the project before you send it again.",
+    "es": "Esto ya se hizo y su respuesta ya no se conserva. Mira el proyecto antes de volver a enviarlo.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:d725068e": {
+    "id": "server.error.key.restarted",
+    "decision": "keep",
+    "en": "The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again.",
+    "es": "El laboratorio se ha vuelto a arrancar desde que esto se envió por primera vez, así que puede que ya se hiciera. Mira el proyecto antes de volver a enviarlo.",
+    "note": "The MCP server says mcp.error.lost in its place. agent-facing: English only under the current rule"
   },
   "server:config.ts:01a58e92": {
     "id": "agent.setup.baseUrlProtocol.error",

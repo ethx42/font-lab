@@ -6,7 +6,7 @@
  * stdout is the MCP channel: never console.log here.
  */
 import { join, resolve } from 'node:path'
-import { McpServer, type ServerContext } from '@modelcontextprotocol/server'
+import { McpServer, type CallToolResult, type ServerContext } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
@@ -38,7 +38,7 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 - To draw: ${DRAWING_ADVICE.join(' ')}
 - Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
 - Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode), except drawings, retouches and new glyphs, which are always proposals' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
-- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab: look at what it left (list_proposals, list_history, list_projects) before you make it again.
+- Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects). If it is not there, it may still be at work: look again after a while, and only if it is still not there make the same call again, with the same arguments.
 - Server: ${BASE}.`
 
 const SPECS: Record<string, ToolSpec> = { ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }
@@ -51,13 +51,17 @@ const asking = (name: string, effect: Effect, ctx: ServerContext): Asked => ({ n
 /** Where an agent sees whether a change was made. */
 const placesOf = (name: string) =>
   name === 'create_project' ? 'list_projects' : MODE === 'propose' ? 'list_proposals' : name in LETTERING_TOOL_SPECS ? 'list_lettering' : 'list_history and list_proposals'
-/** The lab was reached and its answer was not: what is known of the call, and what to do. */
-const lost = ({ name, effect }: Asked) =>
+/** The lab was reached and its answer was not: what is known of the call, and what to do. `known`: the lab has it by its key. `gone`: it is not there any more. */
+const lost = ({ name, effect }: Asked, { known, gone } = { known: false, gone: false }) =>
   `The answer to ${name} did not arrive: the connection to the lab was cut, or the lab went silent. ${
     effect === 'reads' ? 'It changes nothing: call it again.'
     : SPECS[name]?.builds ? 'Its files may be half made: call it again to have them whole.'
-    : `The change may have been made all the same. Look with ${placesOf(name)} before you call it again: if it is there, do not repeat it.`
-  }`
+    : known ? `It may have been done all the same. Look with ${placesOf(name)} before anything else: if it is there, do not repeat it. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice, also while the first is still at work.`
+    : `The change may have been made all the same. Look with ${placesOf(name)} before you call it again: if it is there, do not repeat it.${gone ? '' : ' If it is not, it may still be at work: look again after a while before you call it.'}`
+  }${gone ? ' The lab is not running now: ask the designer to start it first.' : ''}`
+/** Said before an answer that was owed. */
+const owed = (minutes: number, rev?: number) =>
+  `This answers the same call from ${minutes < 1 ? 'less than a minute' : `${Math.round(minutes)} min`} ago, whose answer did not reach you.${rev === undefined ? '' : ` It is of rev ${rev}.`} The project may have changed since: call it again if you want it done anew.\n`
 
 const lab = createLabClient(BASE)
 const ask = (path: string, init: RequestInit | undefined, asked: Asked): Promise<Reply> => {
@@ -69,19 +73,27 @@ const ask = (path: string, init: RequestInit | undefined, asked: Asked): Promise
     asked.said = seconds
     void notify({ method: 'notifications/progress', params: { progressToken, progress: seconds, message: `Waiting for ${asked.name}: ${seconds} s so far` } }).catch(() => {})
   }
-  return lab(path, init, { signal, onBeat })
+  return lab(path, init, { signal, onBeat }, !!init && asked.effect !== 'reads')
 }
 
-const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<{ ok: true; body: T } | { ok: false; error: string }> => {
+/** `note` goes before the answer; `before`: its work had ended when the call was made again. */
+type Outcome<T> = { ok: true; body: T; note: string; before: boolean } | { ok: false; error: string }
+const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<Outcome<T>> => {
   const r = await ask(path, init, asked)
-  if (r.state !== 'answered') return { ok: false, error: r.state === 'offline' ? OFFLINE : lost(asked) }
-  const ok = r.status < 400
+  if (r.state !== 'answered') return { ok: false, error: r.state === 'offline' ? OFFLINE : lost(asked, r) }
+  const { status, since, before } = r
+  let body: T & { error?: string; restarted?: boolean; done?: boolean; data?: { rev?: number }; forgotten?: boolean }
   try {
-    const body = JSON.parse(new TextDecoder().decode(r.bytes)) as T & { error?: string }
-    return ok ? { ok, body } : { ok, error: body.error ?? `HTTP ${r.status}` }
+    body = JSON.parse(new TextDecoder().decode(r.bytes))
   } catch {
-    return { ok: false, error: ok ? lost(asked) : `HTTP ${r.status}` }
+    return { ok: false, error: status < 400 ? lost(asked) : `HTTP ${status}` }
   }
+  // the lab started again, or has forgotten so old a key, and cannot know: neither can we
+  if (body.restarted || body.forgotten) return { ok: false, error: lost(asked) }
+  // a refusal did nothing, and what it refused may be right by now: it is not given back, the call is made anew
+  if (since !== undefined && status >= 400 && status < 500 && !body.done) return api(path, asked, init)
+  const note = since === undefined || body.done ? '' : owed(since, body.data?.rev)
+  return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`) }
 }
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
@@ -112,11 +124,23 @@ const aboutMissing = async (asked: Asked, projectId: string, input: unknown, err
   return `\nThis piece of "${projectId}" takes its letters from "${missing}", which is not in the lab. ${GONE}${ids}`
 }
 
-const call = async (asked: Asked, projectId: string, input: unknown) => {
+/** Whether what was built then is of the typeface as it is now. Not asked of a piece: it may take its letters from anywhere, and is soon exported again. */
+const stillOf = async (asked: Asked, projectId: string, data: unknown) => {
+  const { rev, companion } = (data ?? {}) as { rev?: number; companion?: { id: string; rev: number } }
+  if (asked.name in LETTERING_TOOL_SPECS) return false
+  const now = await Promise.all([{ id: projectId, rev }, ...(companion ? [companion] : [])].map(async (made) => {
+    const p = await api<{ rev: number }>(`/api/projects/${encodeURIComponent(made.id)}`, asked)
+    return p.ok && p.body.rev === made.rev
+  }))
+  return now.every(Boolean)
+}
+
+const call = async (asked: Asked, projectId: string, input: unknown): Promise<CallToolResult> => {
   const r = await api<ToolResult>(`/api/tools/${asked.name}`, asked, post({ projectId, input, mode: MODE, author: AUTHOR }))
   if (!r.ok) return text(`[project ${projectId}] ${r.error}${await aboutMissing(asked, projectId, input, r.error)}`, true)
+  if (r.note && r.before && SPECS[asked.name].builds && !(await stillOf(asked, projectId, r.body.data))) return call(asked, projectId, input)
   return {
-    content: [{ type: 'text' as const, text: r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
+    content: [{ type: 'text' as const, text: r.note + r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
   }
 }
 
@@ -189,7 +213,7 @@ const build = () => {
       const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', asking('create_project', 'adds', ctx), post({ ...input, author: AUTHOR }))
       if (!r.ok) return text(r.error, true)
       active = r.body.id
-      return text(`Created and active: ${r.body.id} (${r.body.meta.family}, library ${r.body.library ?? 'sans'}). Look at it with render_specimen, then propose changes.`)
+      return text(`${r.note}Created and active: ${r.body.id} (${r.body.meta.family}, library ${r.body.library ?? 'sans'}). Look at it with render_specimen, then propose changes.`)
     },
   )
 

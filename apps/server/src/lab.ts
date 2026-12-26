@@ -1,4 +1,5 @@
 import { createAgents, type Agents } from './agent'
+import { createCalls, type Calls } from './calls'
 import { PORT, PROJECTS_DIR, READONLY } from './config'
 import { createBus, type Bus } from './events'
 import { restDrawing } from './ir'
@@ -8,7 +9,7 @@ import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
 /** `reader` is the store as a read-only app sees it: the same one, and looking writes nothing. */
-export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
+export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; calls: Calls; baseUrl: string; stop: () => void }
 
 /**
  * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
@@ -27,6 +28,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     batch,
     preview: createPreview(fast),
     releaser: createReleaser(store, batch),
+    calls: createCalls(),
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,
     stop: () => {
       fast.stop()
