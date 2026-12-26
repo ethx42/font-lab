@@ -50,7 +50,7 @@ test('nor the mark of another document under the same number', async () => {
   expect(await now()).toEqual(['Otra', null])
 })
 test('the mark is still of the copy after a round through the store, with a property that says nothing', async () => {
-  await copies.keepLocal({ ...A, brief: undefined }, 'de-alfa')
+  await copies.keepLocal({ ...A, brief: undefined } as unknown as typeof A, 'de-alfa')
   expect(await now()).toEqual(['Alfa', 'de-alfa'])
 })
 test('a document kept without a mark does not take the one of before', async () => {

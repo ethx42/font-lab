@@ -1499,9 +1499,11 @@ test('«Recuperar» of work the lab already has shows no band', async () => {
 
 // ---- a mark is of one document, whoever wrote the copy ----
 
-test('offline, the copy an older page wrote over is not taken for the document of the mark that was there', async () => {
+test('offline, the copy an older page wrote over is not taken for the document of the mark that was there: what is made on it says nothing', async () => {
   // the older page writes the copy and no mark
   held.set('local/a', other(5))
+  // and the file of the lab was changed under it, so its history has another document under this number: what says nothing is asked
+  replacedUnder({ ...there, meta: { ...there.meta, designer: 'a mano' } })
   const none = newProject('local', 'Lab Sans')
   S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, booted: false })
   Object.assign(globalThis.location, { hash: '#/p=a' })
@@ -1512,7 +1514,7 @@ test('offline, the copy an older page wrote over is not taken for the document o
   edit(33)
   await reconnect()
   await settled()
-  expect([JSON.stringify(there), lsb(st().project), st().conflict?.remote.meta.family]).toEqual([lab, 33, 'Alfa'])
+  expect([saves().map((x) => 'basedOn' in x.body), JSON.stringify(there), lsb(st().project), st().conflict?.remote.meta.designer]).toEqual([[false], lab, 33, 'a mano'])
 })
 
 // ---- nothing is accepted over work a save did not take ----
