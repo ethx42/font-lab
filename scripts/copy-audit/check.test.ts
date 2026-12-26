@@ -103,3 +103,24 @@ test('what only another walk clears, and what the other tools say, only warn', a
   expect(warnings).toContain('reason no longer needed in unseen.json: web:gone.ts:00000000')
   expect(warnings).toContain('spanish.ts: document without a class: a.md')
 })
+
+// the same two uses in another file, and the keys that go with it
+const FAR = 'apps/web/src/lib/far.ts', far = first.replace('sample.ts', 'far.ts')
+const moved = (body: string, web: object, here = '') => sample(here, web as Record<string, unknown>, { [FAR]: body })
+
+test('a repeated text whose file is renamed keeps its decisions, or stops it with the rows', async () => {
+  expect(await checked(moved(TWO, { [far]: propose, [`${far}~1`]: apply }))).toMatchObject({ code: 0, errors: '', warnings: '' })
+  const { code, errors } = await checked(moved(TWO, { [far]: apply, [`${far}~1`]: propose }))
+  expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+  expect(errors).toContain(`the decision of ${FAR}:2 in propose is another row's (${far})`)
+  expect(errors).toContain(`the decision of ${FAR}:5 in apply is another row's (${far}~1)`)
+  // renamed with one use less, and the last key deleted instead of the right one
+  const less = await checked(moved(use('apply'), { [far]: propose }))
+  expect([less.code, less.errors]).toEqual([1, expect.stringContaining(`the decision of ${FAR}:2 in apply is another row's (${far})`)])
+})
+
+test('one of the two uses that goes to another file with its decision passes; with the other’s, it stops', async () => {
+  expect(await checked(moved(use('apply'), { [first]: propose, [far]: apply }, use('propose')))).toMatchObject({ code: 0, errors: '', warnings: '' })
+  const { code, errors } = await checked(moved(use('apply'), { [first]: apply, [far]: propose }, use('propose')))
+  expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 2])
+})

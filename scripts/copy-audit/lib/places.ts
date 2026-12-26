@@ -21,6 +21,7 @@ export const placesOf = ({ rows, lineOf }: Pick<Extraction, 'rows' | 'lineOf'>) 
 
 // the surest sign first; each pairs only what is alone on both sides
 const SIGNS: ((r: Placed) => string[])[] = [
+  (r) => [r.file, r.component ?? '', r.context, r.code, r.before, r.after],
   (r) => [r.component ?? '', r.context, r.code, r.before, r.after],
   (r) => [r.component ?? '', r.context, r.before, r.after],
   (r) => [r.component ?? '', r.code],
@@ -46,17 +47,29 @@ const pairs = (before: Placed[], after: Placed[]) => {
 export type Meant = { key: string; id: string; reason: string }
 export const MEANT: Meant[] = []
 
+/**
+ * The rows to compare: those of one text in one file. When a text leaves a file and comes to another (a rename, a piece carved out), both
+ * are one group, by the hash of the text alone, or nothing would be compared.
+ */
+const compared = (old: Map<string, Placed[]>, now: Map<string, Placed[]>) => {
+  const texts = [...new Set([...old.keys(), ...now.keys()])].sort(byText), change = (t: string) => (now.get(t)?.length ?? 0) - (old.get(t)?.length ?? 0)
+  const hash = (t: string) => t.slice(t.lastIndexOf(':') + 1), lost = new Set(texts.filter((t) => change(t) < 0).map(hash))
+  const carried = new Set(texts.filter((t) => change(t) > 0 && lost.has(hash(t))).map(hash)), groups = new Map<string, string[]>()
+  for (const t of texts) { const of = change(t) && carried.has(hash(t)) ? hash(t) : t; groups.set(of, [...(groups.get(of) ?? []), t]) }
+  return [...groups.values()].map((of) => ({ of, a: of.flatMap((t) => old.get(t) ?? []), b: of.flatMap((t) => now.get(t) ?? []) }))
+}
+
 export type Move = { text: string; from: Placed; to: Placed }
 /** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
 export const movedDecisions = (before: Extraction, after: Extraction) => {
   const old = placesOf(before), now = placesOf(after), moved: Move[] = [], unsure: { text: string; rows: Placed[] }[] = []
   const odd = new Set([...before.orphans, ...before.undecided.map((r) => r.key)].map(textOf))
-  for (const [text, a] of [...old].sort(([x], [y]) => byText(x, y))) {
-    const b = now.get(text) ?? []
+  for (const { of, a, b } of compared(old, now)) {
+    const text = textOf((b[0] ?? a[0]).key)
     if (Math.max(a.length, b.length) < 2 || new Set([...a, ...b].map(decided)).size < 2) continue
     // the rules that say what is a text are this folder's. If one of them changed, the other tree has a row more or less than its decisions, and
     // its keys do not say which row had which: that is for a person to look at
-    if (odd.has(text)) { unsure.push({ text, rows: b }); continue }
+    if (of.some((t) => odd.has(t))) { unsure.push({ text, rows: b }); continue }
     const pair = pairs(a, b), back = new Map([...pair].map(([x, y]) => [y, x]))
     for (const [from, to] of [...pair].sort(([, x], [, y]) => x.line - y.line || x.col - y.col)) {
       if (decided(from) === decided(to)) continue
@@ -88,7 +101,7 @@ export const tellMove = ({ from, to }: Move) => [
   `    text      ${JSON.stringify(to.text.slice(0, 100))}`,
   `    it had    ${from.id ?? '(no id)'}  ${JSON.stringify(from.en ?? '')}`,
   `    it has    ${to.id ?? '(no id)'}  ${JSON.stringify(to.en ?? '')}`,
-  '    a use of the same text was added, removed or moved: the keys ~1, ~2… follow the order of the file. Move the entries back to their rows,',
+  '    a use of the same text was added, removed or moved, here or to another file: the keys ~1, ~2… follow the order of the file. Move the entries back to their rows,',
   '    or, if it is meant, say so in MEANT of scripts/copy-audit/lib/places.ts',
 ].join('\n')
 
