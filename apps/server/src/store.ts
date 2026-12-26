@@ -7,6 +7,7 @@ import { answerFor, readJson, writeJson } from './disk'
 import { checkProject } from './gate'
 import { appliedIn, readHistory, readSave, saveWithHistory, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
+import { namesIn } from './names'
 import { pairAt, trashOf, type Half, type Pair } from './trash'
 
 export type { HistoryEntry }
@@ -18,6 +19,9 @@ const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
 
+/** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
+const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
+
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
 export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   answerFor(root)
@@ -27,6 +31,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     locks.set(key, run.catch(() => {}))
     return run
   }
+  const trash = trashOf(root)
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
 
@@ -54,7 +59,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }
 
   const list = async () => {
-    const ids = await readdir(root).catch(() => [] as string[])
+    const ids = await namesIn(root, UNLISTED)
     const projects = await Promise.all(ids.filter(validId).map((id) => get(id).catch(() => null)))
     const found = projects.filter((p): p is Project => !!p)
     const pairs = await Promise.all(found.map((p) => pairOf(p.id)))
@@ -69,9 +74,18 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return p
   }
 
-  const freeId = async (base: string) => {
-    const taken = new Set((await readdir(root).catch(() => [] as string[])))
-    return taken.has(base) ? Array.from({ length: 999 }, (_, i) => `${base.slice(0, 60)}-${i + 2}`).find((x) => !taken.has(x))! : base
+  /** An id nobody has, in the lab or in the bin: a typeface comes back under its own, and the pieces set in its letters wait for it. */
+  const freeId = async (base: string, back = false) => {
+    const here = new Set(await namesIn(root, UNLISTED))
+    // its own id is a restore's to take, whatever else the bin holds: nothing has to be known about it
+    if (back && !here.has(base)) return base
+    const held = await trash.ids()
+    if (!here.has(base) && !held.has(base)) return base
+    // the folders are finite, so one is free; the base gives up more room only for a number of four figures or more
+    for (let n = 2; ; n++) {
+      const tail = `-${n}`, x = `${base.slice(0, Math.min(60, 64 - tail.length))}${tail}`
+      if (!here.has(x) && !held.has(x)) return x
+    }
   }
 
   // ---- an upright and its italic: each folder holds the token they share, so the link outlives new names, ids and revisions ----
@@ -105,6 +119,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
     const made = checkProject(make(free, family))
+    // one the lab could not open would be written and never seen again
+    if (!validId(made.id)) throw new HttpError(400, `invalid project id "${made.id}"`)
     await before?.(free)
     return write(made, meta)
   }
@@ -127,7 +143,6 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return { upright: upright.id, italic: italic.id }
   })))
 
-  const trash = trashOf(root)
   /** Move a project to the bin, whole. Never erases. */
   const remove = (id: string) => withLock(' create', async () => {
     await get(id)
@@ -147,9 +162,9 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   })
   /** One at a time with the restores: an entry either comes back or goes. */
   const erase = (entry: string) => withLock(' create', () => trash.erase(entry))
-  /** Bring a project back, with a free id when its own is taken. */
+  /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
   const recover = (entry: string) => withLock(' create', async () => {
-    const back = await trash.take(entry, freeId)
+    const back = await trash.take(entry, (id) => freeId(id, true))
     bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
     return get(back.id)
   })

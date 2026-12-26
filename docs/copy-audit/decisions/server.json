@@ -1116,6 +1116,13 @@
     "es": "{readOnly, select, yes {Servidor de Font Lab en http://{hostname}:{port} (solo lectura: FONTLAB_READONLY=1)} other {Servidor de Font Lab en http://{hostname}:{port}}}",
     "note": "part of one message. L753: the console speaks English only. {port} is not grouped. {readOnly}: yes when the server accepts no changes"
   },
+  "server:index.ts:e89c538b": {
+    "id": "server.log.noFirstTypeface",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
   "server:ir.ts:3b660a83": {
     "id": "server.error.timeout",
     "decision": "change",
@@ -1670,6 +1677,13 @@
     "en": "Also open for this piece: {rivals, list}{more, plural, =0 {} other { and {more, number} more}}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
     "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
     "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
+    },
+  "server:names.ts:8840a917": {
+    "id": "server.log.folderUnreadable",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code An id of its own only so that the row can be named: it has no message in the catalogs."
   },
   "server:patch.ts:063510af": {
     "id": "server.error.masterUnknown",
@@ -2692,6 +2706,13 @@
     "es": "Una pareja es una redonda y una cursiva. Elige una tipografía inclinada y otra que no lo esté.",
     "note": ""
   },
+  "server:store.ts:86d3f365": {
+    "id": "server.error.projectId.invalid",
+    "decision": "change",
+    "en": "“{id}” will not work as a project id. Use lowercase letters, digits, hyphens and underscores, starting with a letter or a digit, 64 characters at most.",
+    "es": "«{id}» no vale como id de proyecto. Usa minúsculas sin acentos, cifras, guiones y guiones bajos, empezando por una letra o una cifra, 64 caracteres como máximo.",
+    "note": "{id} = the id the new typeface would be written with; same message as the refusal before it"
+  },
   "server:store.ts:9223b212": {
     "id": "server.error.pair.taken",
     "decision": "change",
@@ -2705,6 +2726,13 @@
     "en": "Revert to revision {rev}",
     "es": "Volver a la revisión {rev}",
     "note": "Saved: code `project.restored` with {rev}; said when shown (review log L742). The same words as the title of the proposal, which is another key."
+  },
+  "server:store.ts:9eb3433f": {
+    "id": "server.error.projects.unreadable",
+    "decision": "change",
+    "en": "The projects folder can’t be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.",
+    "es": "No se puede leer la carpeta de proyectos, así que no se puede listar ni crear ninguna tipografía sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer esa carpeta y vuelve a intentarlo.",
+    "note": "given by listing the typefaces, and by creating or restoring one; the server also writes it at start instead of making the first typeface"
   },
   "server:store.ts:a889144d": {
     "id": "projects.history.italicCreated",
@@ -3508,6 +3536,13 @@
     "en": "The folder of “{family}” can’t be moved. Another program may have it open. Close it and try again.",
     "es": "No se puede mover la carpeta de «{family}». Puede que otro programa la tenga abierta. Ciérralo y vuelve a intentarlo.",
     "note": "{family} = name of the typeface; the code has to pass it (review log L409). Moving to the Trash, restoring and deleting forever all give it."
+  },
+  "server:trash.ts:a43861f9": {
+    "id": "server.error.trash.unreadable",
+    "decision": "change",
+    "en": "The Trash can’t be read, so this typeface can’t be created or restored without risking one that is in it. Check that the server may read the _papelera folder in the projects folder, then try again.",
+    "es": "No se puede leer la papelera, así que esta tipografía no se puede crear ni restaurar sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer la carpeta _papelera, dentro de la carpeta de proyectos, y vuelve a intentarlo.",
+    "note": "given by creating a typeface, an italic or one from a piece, and by restoring one; the server also writes it at start when it cannot make the first typeface"
   },
   "server:trash.ts:fa98c1fc": {
     "id": "server.error.trash.restoreInvalid",
