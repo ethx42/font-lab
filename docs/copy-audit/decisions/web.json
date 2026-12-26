@@ -5098,27 +5098,20 @@
     "note": "Persisted: save code `lettering.history.captionChanged` with {field}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. Same message for the text, the end of the gesture and the switch."
   },
   "web:components/LetteringInspector.tsx:9318d4f6~1": {
-    "id": "lettering.history.captionChanged",
-    "decision": "change",
-    "en": "Caption",
-    "es": "Pie de la pieza",
-    "note": "Persisted: save code `lettering.history.captionChanged` with {field}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. Same message for the text, the end of the gesture and the switch."
-  },
-  "web:components/LetteringInspector.tsx:9318d4f6~2": {
     "id": "lettering.caption.label",
     "decision": "change",
     "en": "Caption",
     "es": "Pie de la pieza",
     "note": "Text under the word. Not a foot, not a serif."
   },
-  "web:components/LetteringInspector.tsx:9318d4f6~3": {
+  "web:components/LetteringInspector.tsx:9318d4f6~2": {
     "id": "lettering.caption.label",
     "decision": "change",
     "en": "Caption",
     "es": "Pie de la pieza",
     "note": "Name of the group of options; same text as its label."
   },
-  "web:components/LetteringInspector.tsx:9318d4f6~4": {
+  "web:components/LetteringInspector.tsx:9318d4f6~3": {
     "id": "lettering.history.captionChanged",
     "decision": "change",
     "en": "Caption",
@@ -10414,13 +10407,6 @@
     "note": "Written to the history of the piece: save code `lettering.history.textChanged`; render at display, in English for agents. Names what was changed; it also follows Undo: / Deshacer:"
   },
   "web:modes/Lettering.tsx:6eeba656~2": {
-    "id": "lettering.history.textChanged",
-    "decision": "change",
-    "en": "Text of the piece",
-    "es": "Texto de la pieza",
-    "note": "Written to the history of the piece: save code `lettering.history.textChanged`; render at display, in English for agents. Names what was changed; it also follows Undo: / Deshacer:"
-  },
-  "web:modes/Lettering.tsx:6eeba656~3": {
     "id": "lettering.piece.text.label",
     "decision": "change",
     "en": "Text of the piece",
@@ -10630,6 +10616,14 @@
     "es": "Abrir la tipografía",
     "note": "Verb. Leaves the piece and opens the typeface its letters come from."
   },
+  "web:modes/Lettering.tsx:d7f5c316": {
+    "id": "lettering.piece.text.empty.error",
+    "decision": "keep",
+    "en": "Type at least one letter. If you leave the field, “{now}” stays.",
+    "es": "Escribe al menos una letra. Si sales, queda «{now}».",
+    "note": "Under the field with the word of the piece, while it is empty or holds only spaces. {now} is the word the piece had before the typing, which is the one drawn.",
+    "kind": "error"
+  },
   "web:modes/Lettering.tsx:d8721cb6": {
     "id": "lettering.history.letterShuffled",
     "decision": "change",
@@ -10664,6 +10658,14 @@
     "en": "Close preview",
     "es": "Cerrar la vista previa",
     "note": "Neither accepts nor rejects."
+  },
+  "web:modes/Lettering.tsx:e0f88c51": {
+    "id": "lettering.piece.text.tooLong.error",
+    "decision": "keep",
+    "en": "{max} characters fit: the rest is left out.",
+    "es": "Caben {max} caracteres: el resto queda fuera.",
+    "note": "Under the text of a piece, open or new, while a longer one is in the field. The piece already has the first {max} characters; {max} is a constant, 40 today. The same however long the text is: it is read aloud when it appears.",
+    "kind": "error"
   },
   "web:modes/Lettering.tsx:e11fb9c9": {
     "id": "lettering.history.pieceShuffled",
