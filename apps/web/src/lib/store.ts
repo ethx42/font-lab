@@ -33,7 +33,7 @@ export type TesterState = {
 
 export type Snapshot = { id: string; label: string; project: Project; at: number }
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
-export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
+export type Toast = { id: number; text: string; /** only the latest of these stays up */ latest?: true; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
 type Entry = { project: Project; label: string }
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
@@ -151,8 +151,9 @@ export type State = {
   /** False when it was refused (and said why): the project stays as it was. */
   edit: (label: string, recipe: (base: Project) => Project, opts?: { transient?: boolean; refused?: string }) => boolean
   endGesture: (label: string) => void
-  undo: () => void
-  redo: () => void
+  /** Give back the name of the step, when there was one. */
+  undo: () => string | undefined
+  redo: () => string | undefined
   setParam: (key: keyof Params, value: number | string, transient?: boolean) => void
   resetParam: (key: keyof Params) => void
   setGlyphEdit: (name: string, recipe: (e: GlyphEdit) => GlyphEdit, label: string, transient?: boolean) => void
@@ -247,12 +248,14 @@ export const useStore = create<State>()((set, get) => ({
     const e = past[past.length - 1]
     if (!e) return
     set({ project: e.project, past: past.slice(0, -1), future: [{ project, label: e.label }, ...future], dirty: true, lastLabel: `Deshacer: ${e.label}` })
+    return e.label
   },
   redo: () => {
     const { past, project, future } = get()
     const e = future[0]
     if (!e) return
     set({ project: e.project, future: future.slice(1), past: [...past, { project, label: e.label }], dirty: true, lastLabel: `Rehacer: ${e.label}` })
+    return e.label
   },
   setParam: (key, value, transient) => {
     if (typeof value === 'number' && !Number.isFinite(value)) return
@@ -303,7 +306,7 @@ export const useStore = create<State>()((set, get) => ({
   },
   toast: (t) => {
     const id = ++toastId
-    set({ toasts: [...get().toasts, { ...t, id }].slice(-4) })
+    set({ toasts: [...get().toasts.filter((x) => !(t.latest && x.latest)), { ...t, id }].slice(-4) })
     setTimeout(() => get().dismissToast(id), t.action ? 9000 : 4500)
   },
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
