@@ -32,7 +32,19 @@ export type TesterState = {
   compare: string | null
 }
 
-export type Snapshot = { id: string; label: string; project: Project; at: number }
+/** What a snapshot with a time in its name is: the lab replaced what was here, the work was never saved, or the designer took it. */
+export type SnapshotKind = 'was' | 'unsaved' | 'taken'
+/** `label`: the name as it was when it was made. It is what shows for one without a kind, those kept before there were kinds among them. */
+export type Snapshot = { id: string; label: string; project: Project; at: number; kind?: SnapshotKind }
+/** The time alone while recent, the date too after. */
+export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
+/** The name of a snapshot, as of now. */
+export const snapshotName = ({ kind, at, label }: Pick<Snapshot, 'kind' | 'at' | 'label'>) =>
+  kind === 'was' ? `Lo que tenías aquí, ${hour(at)}` : kind === 'unsaved' ? `Sin guardar, ${hour(at)}` : kind === 'taken' ? `Instantánea ${hour(at)}` : label
+export const newSnapshot = (project: Project, what: { kind: SnapshotKind } | { label: string }, at = Date.now()): Snapshot => ({
+  id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, project, at,
+  ...('kind' in what ? { kind: what.kind, label: snapshotName({ kind: what.kind, at, label: '' }) } : what),
+})
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
 export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
 type Entry = { project: Project; label: string }
@@ -313,7 +325,7 @@ export const useStore = create<State>()((set, get) => ({
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
   takeSnapshot: (label) => {
     const s = get()
-    const snap: Snapshot = { id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, label: label ?? `Instantánea ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, project: s.project, at: Date.now() }
+    const snap = newSnapshot(s.project, label === undefined ? { kind: 'taken' } : { label })
     const snapshots = [snap, ...s.snapshots].slice(0, 20)
     set({ snapshots })
     void keepSnapshot(s.project.id, snap).then((ok) => ok || get().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } }))

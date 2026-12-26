@@ -4,7 +4,7 @@ import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPendin
 import { markOf, marked } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
-import { useStore, closeGesture, letGo, ls, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
+import { useStore, closeGesture, letGo, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
@@ -62,14 +62,11 @@ const adopt = (p: Project) => {
 
 /** The work itself, without what every save changes. */
 const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
-export const hour = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit', minute: '2-digit', ...(Date.now() - at > 43_200_000 && { day: 'numeric', month: 'short' }) })
-const asSnapshot = (project: Project, label: string, at = Date.now()): Snapshot => ({ id: `s${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, label, project, at })
-
 /** Puts a kept copy back as one more edit: undoing it returns to what there was. */
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
-  const s = S.getState()
-  S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${snap.label}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${snap.label}»` })
+  const s = S.getState(), label = `Recuperar «${snapshotName(snap)}»`
+  S.setState({ past: [...s.past, { project: s.project, label }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: label })
 }
 
 const offered = new Set<string>()
@@ -81,7 +78,7 @@ export const recover = async (id: string) => {
     if (s.project.id !== id) return
     if (work(sanitize(project)) === work(s.saved)) { await dropPending(id, window); continue }
     // the same id whoever finds it: two windows, or this one twice
-    const snap = { ...asSnapshot(project, `Sin guardar, ${hour(at)}`, at), id: `s${at.toString(36)}${window}` }
+    const snap = { ...newSnapshot(project, { kind: 'unsaved' }, at), id: `s${at.toString(36)}${window}` }
     if (!(await keepSnapshot(id, snap))) continue
     await dropPending(id, window)
     if (S.getState().project.id !== id) return
@@ -130,7 +127,7 @@ const wentOn = async (had: Had, now: Project) => {
   }
   return false
 }
-const wasHere = (p: Project) => asSnapshot(p, `Lo que tenías aquí, ${hour(Date.now())}`)
+const wasHere = (p: Project) => newSnapshot(p, { kind: 'was' })
 const sayReplaced = (was: Project) => S.getState().toast({ text: `El laboratorio tiene ahora otra versión de «${was.meta.family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.` })
 
 /** What this browser has of a typeface about to open, when the lab has something else and did not go on from it. Work not saved yet is not looked at: it has its own offer. */
@@ -217,7 +214,7 @@ export const reconnect = async () => {
   const { dirty, project: { id } } = S.getState()
   if (!dirty) return boot()
   if (id !== 'local') return resume(id)
-  if ((await stash('Trabajo sin conexión')) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
+  if ((await stash({ label: 'Trabajo sin conexión' })) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
   offerCopy('Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.')
   S.setState({ dirty: false })
   await boot()
@@ -343,8 +340,8 @@ export const offerCopy = (text: string) => { const { project, toast } = S.getSta
 const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`
 let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
-const stash = async (label: string): Promise<'kept' | 'lost'> => {
-  const { project } = S.getState(), snap = asSnapshot(project, label)
+const stash = async (what: Parameters<typeof newSnapshot>[1]): Promise<'kept' | 'lost'> => {
+  const { project } = S.getState(), snap = newSnapshot(project, what)
   if (!(await keepSnapshot(project.id, snap))) return 'lost'
   if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
   stashed = project
@@ -359,7 +356,7 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   const { dirty, project } = S.getState()
   if (!dirty) return 'saved'
   if (project === stashed) return 'kept'
-  const at = await stash(`Sin guardar, ${hour(Date.now())}`)
+  const at = await stash({ kind: 'unsaved' })
   if (at === 'lost') offerCopy(onlyHere(project))
   else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.` })
   return at
@@ -388,7 +385,7 @@ export const syncProjects = async () => {
   const lost = await api.getProject(id).then(() => false, (e) => e instanceof ApiError && e.status === 404)
   if (!lost || gone.has(id) || S.getState().project.id !== id) return
   letGo()
-  if (S.getState().dirty && (await stash('Antes de eliminarse')) === 'lost') {
+  if (S.getState().dirty && (await stash({ label: 'Antes de eliminarse' })) === 'lost') {
     S.setState({ unsaved: { why: `«${meta.family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.`, letters: [], kept: false, gone: true } })
     return
   }

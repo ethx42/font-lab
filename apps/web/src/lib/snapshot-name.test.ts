@@ -11,7 +11,7 @@ const dated = (at: number) => new Date(at).toLocaleString('es', { hour: '2-digit
 
 test('a snapshot kept before snapshots had a kind keeps the name it was saved with, exactly', () => {
   for (const label of ['Lo que tenías aquí, 08:42', 'Sin guardar, 3 dic, 08:42', 'Instantánea 08:42', 'Trabajo sin conexión', 'Antes de eliminarse']) {
-    for (const at of [Date.now(), Date.now() - 5 * DAYS]) expect(snapshotName({ id: 's', label, project, at })).toBe(label)
+    for (const at of [Date.now(), Date.now() - 5 * DAYS]) expect(snapshotName({ label, at })).toBe(label)
   }
 })
 

@@ -1,10 +1,9 @@
 import { FitnessPanel } from '../components/FitnessPanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf } from '@lab/lettering'
-import { useStore } from '../lib/store'
+import { useStore, hour } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
-import { hour } from '../lib/persistence'
 import { useBlobUrl } from '../lib/hooks'
 import {
   acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
