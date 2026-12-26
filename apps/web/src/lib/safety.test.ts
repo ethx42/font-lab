@@ -45,7 +45,7 @@ beforeEach(async () => {
   lab()
   api.proposals = async () => []
   seed(S, (s) => ({ project: s.saved, server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, gestureStart: null }))
-  seed(useLettering, { comp: null, dirty: false, saving: false, error: null, conflict: null })
+  seed(useLettering, { comp: null, saved: null, serverRev: 0, serverMark: null, gestureStart: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
 // no retry may fire during the next file: a save clears the pending one (the autosave's own timers go with its stop)
