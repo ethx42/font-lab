@@ -143,6 +143,16 @@ test('a proposal for a piece or a typeface that cannot be read can be rejected, 
   }
 })
 
+test('what the designer had not saved is saved before accepting: two saves, and the second is the one that says the proposal, once', async () => {
+  const k = await kinds.piece('previa'), L = letteringOf({ store }), { rev } = (await k.work()) as Composition
+  await stopAt(k.note, () => L.resolve(k.pid, 'accepted', rev))
+  const saves = async () => (await L.history('previa', 'rotulo')).map((e) => [e.author, e.proposal])
+  expect(await saves()).toEqual([['agent', k.pid], ['designer', undefined], ['designer', undefined]])
+  // asked again with what was in view then: it is noted, and neither applied again nor refused
+  expect((await L.resolve(k.pid, 'accepted', rev)).proposal).toMatchObject({ status: 'accepted', appliedRev: rev! + 1 })
+  expect((await saves()).length).toBe(3)
+})
+
 test('a proposal named by a client is not taken for the one a save applies', async () => {
   const lab = createLab({ root }), app = createApp(lab), L = letteringOf(lab)
   const send = async (path: string, json: unknown, method = 'POST') => {
@@ -162,7 +172,8 @@ test('a proposal named by a client is not taken for the one a save applies', asy
     expect((await lab.store.history('forjada'))[0]!.proposal).toBe(forged.id)
     // so both are still to be applied
     expect((await lab.store.resolve(mine.id, 'accepted')).project?.meta.description).toBe('agent')
-    expect((await L.resolve(its.id, 'accepted')).composition?.text).toBe('agent')
+    // the piece was saved since: whoever accepts says which one they have in view
+    expect((await L.resolve(its.id, 'accepted', c.rev! + 1)).composition?.text).toBe('agent')
   } finally {
     lab.stop()
   }
