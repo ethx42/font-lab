@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeEach, expect, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
 import { newComposition, type Composition } from '@lab/lettering'
 import { acceptProposal } from './actions'
-import { api, ApiError } from './api'
+import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
 import { backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
@@ -22,6 +22,8 @@ const answer = (body: unknown, document?: unknown, status = 200) => new Response
 let there: Project, piece: Composition | null, past: Map<number, Project>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
 const saves = () => asked.filter((x) => x.path.startsWith('PUT'))
 const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
+const UNREADABLE = 'No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.'
+const CHANGED_AGAIN = 'No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.'
 /** The lab's own rule: by number, and by mark when it is said. */
 const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown) => {
   if (rev !== undefined && rev !== (cur?.rev ?? 0)) return answer({ error: 'rev conflict', rev: cur?.rev ?? 0 }, undefined, 409)
@@ -304,11 +306,36 @@ test('accepting over another document: nothing is accepted, and what the lab has
   expect(st().project.meta.designer).toBe('aceptada')
 })
 
-test('accepting when the lab cannot say what it has: the refusal is said', async () => {
+test('accepting when the lab cannot say what it has: nothing is accepted, and the dashboard says so', async () => {
   swap(other(5))
   before = (path, method) => (path === '/api/projects/a' && method === 'GET' ? answer({ error: 'no' }, undefined, 404) : undefined)
   await acceptProposal('a~P')
-  expect(said()).toContain(CHANGED)
+  expect([st().toasts.map((t) => t.text), there.meta.designer === 'aceptada']).toEqual([[UNREADABLE], false])
+})
+
+test('accepting when the typeface changes before each of the two tries: the last one is in view, and the next click accepts', async () => {
+  let n = 0
+  before = (path) => void (path === '/api/proposals/a~P/accept' && agent(`otra ventana ${++n}`))
+  await acceptProposal('a~P')
+  expect([st().toasts.map((t) => t.text).filter((t) => t.startsWith('No se pudo')), st().project.meta.designer, st().serverRev, asked.filter((x) => x.path.includes('/accept')).length]).toEqual([[CHANGED_AGAIN], 'otra ventana 2', 7, 2])
+  before = () => {}
+  await acceptProposal('a~P')
+  expect(st().project.meta.designer).toBe('aceptada')
+})
+
+test('no refusal of another document reaches the dashboard in the words meant for programs', async () => {
+  before = (_, method) => (method === 'GET' ? undefined : answer({ error: CHANGED, rev: 9, mark: 'x' }, undefined, 409))
+  const writes = [
+    () => api.putProject(st().project, 'x', 'y'),
+    () => api.accept('a~P', 'y'),
+    () => api.restore('a', 1, 'y'),
+    () => api.lettering.put('a', { ...newComposition('rotulo', 'x', {}), rev: 1 }, 'x', 1, 'y'),
+    () => api.lettering.accept('a~L', 1, 'y'),
+  ]
+  for (const write of writes) {
+    const e = await write().then(() => null, (x: unknown) => x as ApiError)
+    expect([isReplaced(e), e?.message]).toEqual([true, 'El laboratorio tiene ahora otra versión.'])
+  }
 })
 
 test('a lab that sends no marks goes by the number, and by the work', async () => {
