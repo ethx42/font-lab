@@ -17,6 +17,14 @@ export const marked = <T extends object>(document: T, mark: string | null | unde
 }
 
 /**
+ * Documents this browser put where the lab's goes, with no lab to read: its copy of the last state seen, work that was not saved, or a new one.
+ * Their mark says what they were made on, not that the lab has them, so none is offered as the lab's.
+ */
+const browserOwn = new WeakSet<object>()
+export const ofThisBrowser = (document: object) => void browserOwn.add(document)
+export const fromLab = (document: object) => !browserOwn.has(document)
+
+/**
  * An answer is about the place it was asked for: which document is here, of the lab's. Taken before asking; what it returns tells whether that place is still here when the answer comes.
  * If it is not, what was read is out of date, and is asked for again or let go: it is never written over what came after.
  */

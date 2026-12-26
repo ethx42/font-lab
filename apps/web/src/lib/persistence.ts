@@ -1,10 +1,10 @@
 import { newProject, defaultMaster, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
-import { type Basis, asking, markOf, marked } from './mark'
+import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent } from './lettering'
-import { useStore, closeGesture, letGo, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
+import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 
 const S = useStore
@@ -66,15 +66,15 @@ const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
   const s = S.getState(), name = snapshotName(snap)
-  // the lab's document, as this window last knew it
-  const lab = s.conflict?.remote ?? s.saved
+  // the lab's document, as this window last knew it; none after a start with no lab. A band offers this and nothing else
+  const lab = s.conflict?.remote ?? (fromLab(s.saved) ? s.saved : null)
   // work the lab already has was made on nothing else
-  if (snap.basis && work(sanitize(snap.project)) !== work(lab)) {
+  if (snap.basis && !(lab && work(sanitize(snap.project)) === work(lab))) {
     const { rev, mark } = snap.basis, its = markOf(lab)
     // with no mark on one side there is only the number, and that is no proof: it stays unsaid, and the lab asks its history
-    const another = mark && its ? mark !== its : rev !== (lab.rev ?? 0)
-    // made on another document than the lab has, it waits for the designer to choose, as a piece does
-    S.setState({ serverRev: rev, serverMark: mark ?? undefined, ...(another && { conflict: s.conflict ?? { remote: s.saved, reason: '409' } }) })
+    const another = lab && (mark && its ? mark !== its : rev !== (lab.rev ?? 0))
+    // made on another document than the lab has, it waits for the designer to choose, as a piece does. With none known, the lab is met when it comes
+    S.setState({ serverRev: rev, serverMark: mark ?? undefined, ...(another && { conflict: s.conflict ?? { remote: lab, reason: '409' } }) })
   }
   S.setState({ past: [...s.past, { project: s.project, label: `Recuperar «${name}»` }].slice(-300), future: [], project: { ...sanitize(snap.project), id: s.project.id }, dirty: true, lastLabel: `Recuperar «${name}»` })
 }
@@ -200,6 +200,7 @@ export const goOffline = async (reason?: string) => {
     const lastId = readUrl().project ?? ls.get<string>('fontlab:lastProject', 'local')
     const [left] = await orphans(lastId), local = left?.project ?? (await localOf(lastId)) ?? (await localOf('local'))
     adopt(isProject(local) ? marked(local, left?.mark) : newProject('local', 'Lab Sans'))
+    ofThisBrowser(S.getState().saved)
     if (!markOf(S.getState().saved)) S.setState({ serverMark: undefined })
     if (left) {
       S.setState({ dirty: true, lastLabel: 'Trabajo sin conexión' })
@@ -302,6 +303,11 @@ const start = async (): Promise<void> => {
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let inflight: Promise<void> | null = null
+/** What can be sent goes in a moment. `saveNow` is the one that says what can. */
+const saveSoon = () => {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => void saveNow(), 900)
+}
 
 /** `again`: the lab had moved in a way that asks nothing of the designer, and it is sent once more. */
 export const saveNow = async (again = false): Promise<void> => {
@@ -310,10 +316,11 @@ export const saveNow = async (again = false): Promise<void> => {
   if (inflight) return inflight
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
-  let resend = false
+  let resend = false, went = false
   inflight = (async () => {
     try {
       const { rev, mark = null } = await retrying(() => api.putProject(project, s.lastLabel || 'Edición del diseñador', s.serverMark))
+      went = true
       const now = S.getState()
       const same = now.project === s.project
       // the lab's document now, which says which one it is, as one that was read does
@@ -361,6 +368,8 @@ export const saveNow = async (again = false): Promise<void> => {
       inflight = null
     }
     if (resend) await saveNow(true)
+    // a call that came while this one was out joined it and sent nothing: what it did not carry is asked for again. After a save that did not go in, nothing is
+    else if (went && S.getState().dirty) saveSoon()
   })()
   return inflight
 }
@@ -400,7 +409,7 @@ const stash = async (what: Parameters<typeof newSnapshot>[1]): Promise<'kept' | 
 /** Everything of the open project on the server, or in a snapshot when it cannot be. When it is in neither, says so: nobody should leave it then. */
 export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   letGo()
-  for (let round = 0; round < 3 && (S.getState().dirty || inflight); round++) await saveNow()
+  await threeTries(() => S.getState().dirty || !!inflight, () => saveNow())
   const { dirty, project } = S.getState()
   if (!dirty) return 'saved'
   if (project === stashed) return 'kept'
@@ -647,8 +656,7 @@ export const startPersistence = () => {
       backup = setTimeout(() => void backUp(), 400)
     }
     if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
-      clearTimeout(saveTimer)
-      saveTimer = setTimeout(() => void saveNow(), 900)
+      saveSoon()
     }
     if (s.theme !== prev.theme) ls.set('fontlab:theme', s.theme)
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)

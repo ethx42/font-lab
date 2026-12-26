@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
-import { acceptRefused, useStore } from './store'
+import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
 
@@ -95,9 +95,12 @@ const resolveLocal = (id: string, status: string) => {
 const acceptOn = async (project: string, id: string) => {
   for (let again = false; ; again = true) {
     expect.accepting = true
-    await saveNow()
-    // with something to choose, or an edit the lab did not take, nothing is accepted: it would go over that work. The band, the banner or the status bar says why
-    if (useStore.getState().conflict || useStore.getState().saveError) return null
+    let tried = false
+    // a save that has just failed is not repeated at once
+    await threeTries(() => useStore.getState().dirty && !(tried && useStore.getState().saveError), () => ((tried = true), saveNow()))
+    // with something to choose, or work not saved, nothing is accepted: it would go over that work. The band, the banner or the status bar says why
+    const now = useStore.getState()
+    if (now.project.id === project && (now.conflict || now.dirty)) return null
     try {
       return await api.accept(id, useStore.getState().serverMark)
     } catch (e) {

@@ -6,7 +6,7 @@ import { api, ApiError, isAbort, isReplaced, letteringPath, logApi, outcomeOf, t
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
-import { acceptRefused, goToType, useStore } from './store'
+import { acceptRefused, goToType, useStore, threeTries } from './store'
 
 type Entry = { comp: Composition; label: string }
 
@@ -186,13 +186,10 @@ export const freeName = (family: string, taken: string[]) => {
 export const leavePiece = async () => {
   L.getState().endGesture()
   if (useStore.getState().readOnly) return (await backUpPiece()) || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
-  for (let round = 0; round < 3 && L.getState().comp && (L.getState().dirty || L.getState().saving); round++) {
-    if (L.getState().saving) await new Promise<void>((done) => {
-      const off = L.subscribe((s) => s.saving || (off(), done()))
-    })
-    else if (L.getState().conflict) break
-    else await saveLettering()
-  }
+  // with something to choose nothing is sent, so there is nothing to try
+  await threeTries(() => ((s) => !!s.comp && (s.saving || (s.dirty && !s.conflict)))(L.getState()), () => L.getState().saving ? new Promise<void>((done) => {
+    const off = L.subscribe((s) => s.saving || (off(), done()))
+  }) : saveLettering())
   const { comp, dirty, saving, conflict } = L.getState()
   if (!comp || !(dirty || saving || conflict)) return true
   useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })

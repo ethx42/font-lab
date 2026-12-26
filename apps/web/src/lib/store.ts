@@ -354,6 +354,10 @@ export const goToType = () => useStore.getState().setMode(typeMode)
 
 /** Ends the gesture under way, whoever started it, and keeps what it did. */
 export const closeGesture = () => { const s = useStore.getState(); if (s.gestureStart) s.endGesture(s.lastLabel) }
+/** What is not saved goes before anything is done over it: up to three saves, for what is edited while one is out. Whether it all went is for the caller to see. */
+export const threeTries = async (pending: () => boolean, save: () => Promise<unknown>) => {
+  for (let round = 0; round < 3 && pending(); round++) await save()
+}
 /** What is in hand and not in the project yet (a path under the pen): put there before the project is left. */
 export const inHand = new Set<() => void>()
 export const letGo = () => (closeGesture(), inHand.forEach((put) => put()))
