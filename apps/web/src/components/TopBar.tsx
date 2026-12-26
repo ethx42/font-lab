@@ -6,6 +6,7 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { NumberField } from './DraftField'
+import { step } from '../lib/history'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
@@ -198,8 +199,8 @@ export const TopBar = () => {
   const pending = s.proposals.filter((p) => p.status === 'pending').length
   // the buttons follow the mode like ⌘Z does: lettering keeps its own history
   const lettering = s.mode === 'lettering'
-  const lt = useLettering(useShallow((l) => ({ undo: l.undo, redo: l.redo, undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
-  const { undo, redo, undoLabel, redoLabel } = lettering ? lt : { undo: s.undo, redo: s.redo, undoLabel: s.past.at(-1)?.label, redoLabel: s.future[0]?.label }
+  const lt = useLettering(useShallow((l) => ({ undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
+  const { undoLabel, redoLabel } = lettering ? lt : { undoLabel: s.past.at(-1)?.label, redoLabel: s.future[0]?.label }
   return (
     <header className="topbar">
       <div className="brand">
@@ -229,10 +230,10 @@ export const TopBar = () => {
         <span className="kbd">{MOD}K</span>
       </button>
       <div className="sep" />
-      <button className="btn ghost icon" onClick={undo} disabled={!undoLabel} title={undoLabel ? `Deshacer: ${undoLabel} (${MOD}Z)` : 'Nada que deshacer'} aria-label="Deshacer">
+      <button className="btn ghost icon" onClick={() => step('undo')} disabled={!undoLabel} title={undoLabel ? `Deshacer: ${undoLabel} (${MOD}Z)` : 'Nada que deshacer'} aria-label="Deshacer">
         <Ic.Undo />
       </button>
-      <button className="btn ghost icon" onClick={redo} disabled={!redoLabel} title={redoLabel ? `Rehacer: ${redoLabel} (⇧${MOD}Z)` : 'Nada que rehacer'} aria-label="Rehacer">
+      <button className="btn ghost icon" onClick={() => step('redo')} disabled={!redoLabel} title={redoLabel ? `Rehacer: ${redoLabel} (⇧${MOD}Z)` : 'Nada que rehacer'} aria-label="Rehacer">
         <Ic.Redo />
       </button>
       <button className="btn ghost icon" onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} title="Cambiar tema" aria-label="Cambiar tema">
