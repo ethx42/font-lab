@@ -1,7 +1,7 @@
 # Copy audit of Font Lab
 
 - **Question** (issue #34): what does every text, name and control of Font Lab say, is it the right name in the right place, and how should the lab ship in English and Spanish?
-- **Answer:** 3,507 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
+- **Answer:** 3,511 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
 - **Plan:** [plan.md](plan.md). The part above its `CUT HERE` marker is written to replace the "Action plan" section of issue #35; the rest stays here.
 - **Product code:** none changed.
 - **Read with care:** the reviewers and the findability readers are models, not people. They are a stress test, not user research.
@@ -79,19 +79,19 @@ The next commands write files or start a lab. They were not run while writing th
 
 ### Inventory and decisions
 
-26,361 literals in 344 files; 3,548 are text and make 3,507 rows. 1,946 rows are read by a person, 1,268 by a person and an agent, 293 only by an agent. 521 are saved in data, 236 are read by code, 91 are plurals and 940 carry variables.
+26,896 literals in 349 files; 3,552 are text and make 3,511 rows. 1,949 rows are read by a person, 1,269 by a person and an agent, 293 only by an agent. 521 are saved in data, 236 are read by code, 91 are plurals and 944 carry variables.
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
 | web | 493 | 1,161 | 99 | 121 | 1,874 |
 | engine | 127 | 513 | 4 | 55 | 699 |
-| server | 43 | 426 | 0 | 18 | 487 |
+| server | 43 | 427 | 0 | 21 | 491 |
 | lettering | 106 | 272 | 0 | 5 | 383 |
 | mcp | 1 | 33 | 0 | 4 | 38 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | **790** | **2,408** | **103** | **206** | **3,507** |
+| **All** | **790** | **2,409** | **103** | **209** | **3,511** |
 
-The rows share 2,466 distinct ids; 2,380 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
+The rows share 2,469 distinct ids; 2,380 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
 
 ### Walk against inventory
 
@@ -100,9 +100,9 @@ The rows share 2,466 distinct ids; 2,380 of them belong to rows that are not rem
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
 | Distinct rendered texts | 18,256 | all, 700 of them only as `fragments` | 0 unexplained |
-| Inventory rows a person can meet | 3,214 | 2,753 seen | 461 not seen, 0 without a reason |
+| Inventory rows a person can meet | 3,218 | 2,753 seen | 465 not seen, 0 without a reason |
 
-The reasons for the 461: agent-only path 151, needs data 95, not reached 64, log only 62, needs an external failure 36, needs a provider key 25, export only 21, unreachable 6, shown inside another 1.
+The reasons for the 465: agent-only path 151, needs data 95, log only 65, not reached 64, needs an external failure 37, needs a provider key 25, export only 21, unreachable 6, shown inside another 1.
 
 ### Interface map, names, glossary, proposals
 

@@ -78,18 +78,19 @@ None.
 
 ## Inventory rows a person can meet
 
-3244 rows: 2764 seen, 480 not seen, 0 of them without a reason.
+3274 rows: 2780 seen, 494 not seen, 4 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 152 |
+| agent-only-path | 159 |
 | needs-data | 103 |
-| log-only | 66 |
+| log-only | 69 |
 | not-reached | 64 |
 | needs-external-failure | 42 |
 | needs-provider-key | 25 |
 | export-only | 21 |
 | unreachable | 6 |
+| none | 4 |
 | shown-inside | 1 |
 
 ### By package
@@ -98,8 +99,8 @@ None.
 | --- | --- | --- | --- | --- |
 | web | 1901 | 1784 | 117 | 0 |
 | engine | 699 | 519 | 180 | 0 |
-| lettering | 384 | 303 | 81 | 0 |
-| server | 231 | 137 | 94 | 0 |
+| lettering | 411 | 319 | 92 | 4 |
+| server | 234 | 137 | 97 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -121,8 +122,8 @@ None.
 | Command palette | 88 | 87 | 1 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
+| Starting points | 74 | 52 | 22 | 2 |
 | Lettering mode | 72 | 66 | 6 | 0 |
-| Starting points | 71 | 51 | 20 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
@@ -138,8 +139,8 @@ None.
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Proposal card | 34 | 30 | 4 | 0 |
+| HTTP API | 33 | 18 | 15 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| HTTP API | 31 | 18 | 13 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Breeding room, typefaces | 28 | 23 | 5 | 0 |
@@ -148,13 +149,14 @@ None.
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
+| Sagat library | 24 | 15 | 9 | 2 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
+| Drawing processes | 22 | 6 | 16 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Projects and history | 22 | 17 | 5 | 0 |
 | Tool answers | 22 | 19 | 3 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
-| Drawing processes | 21 | 6 | 15 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Drawing engine | 20 | 3 | 17 | 0 |
@@ -197,6 +199,80 @@ None.
 | Liquid typeface | 1 | 1 | 0 | 0 |
 
 ### Rows not seen, by reason
+
+#### log-only (69)
+
+| Text | Source |
+| --- | --- |
+| [font-lab] {what}: {logSafe} {logSafe2} status={status} ms={Math} attempt={attempt} id={logSafe3} | apps/web/src/lib/api.ts:48 |
+| warn | apps/web/src/lib/api.ts:56 |
+| slow response | apps/web/src/lib/api.ts:56 |
+| debug | apps/web/src/lib/api.ts:60 |
+| superseded | apps/web/src/lib/api.ts:60 |
+| warn | apps/web/src/lib/api.ts:61 |
+| request failed | apps/web/src/lib/api.ts:62 |
+| GET | apps/web/src/lib/api.ts:70 |
+| POST | apps/web/src/lib/api.ts:163 |
+| POST | apps/web/src/lib/api.ts:194 |
+| [font-lab] no copy kept: | apps/web/src/lib/copies.ts:42 |
+| [font-lab] paste | apps/web/src/lib/drawing.ts:340 |
+| [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:160 |
+| [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:237 |
+| [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
+| the worker did not start | apps/web/src/lib/judge.ts:37 |
+| warn | apps/web/src/lib/lettering.ts:360 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:360 |
+| warn | apps/web/src/lib/lettering.ts:365 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:365 |
+| save conflict | apps/web/src/lib/lettering.ts:367 |
+| warn | apps/web/src/lib/lettering.ts:374 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:374 |
+| save gave up | apps/web/src/lib/lettering.ts:376 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:441 |
+| [font-lab] offline: | apps/web/src/lib/persistence.ts:138 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:237 |
+| save failed | apps/web/src/lib/persistence.ts:242 |
+| [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
+| [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
+| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:133 |
+| [font-lab] history index: {0} | apps/server/src/history.ts:23 |
+| [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:68 |
+| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
+|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
+| [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
+| encargos: {0} | apps/server/src/lettering/store.ts:80 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
+| [{name}] output ended | apps/server/src/worker.ts:66 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
+| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
+| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
+| font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
+| fixated text at the nominal distance | packages/engine/src/perception/raster.ts:188 |
+| twice the nominal distance (slides, signage) | packages/engine/src/perception/raster.ts:189 |
+| parafoveal preview of the next word, as in Bouma (1971) | packages/engine/src/perception/raster.ts:190 |
+| peripheral view: strokes merge into typographic colour | packages/engine/src/perception/raster.ts:191 |
+| stray end | packages/engine/src/styles/organic/anchoring.ts:113 |
+| only {d} u deep | packages/engine/src/styles/organic/anchoring.ts:113 |
+| in the air | packages/engine/src/styles/organic/anchoring.ts:113 |
+| {tag}: {0} {i} not ink in the finished glyph | packages/engine/src/styles/organic/anchoring.ts:116 |
+| mooring | packages/engine/src/styles/organic/anchoring.ts:116 |
+| stray end | packages/engine/src/styles/organic/anchoring.ts:116 |
+| {tag}: {length} moorings < {need} | packages/engine/src/styles/organic/anchoring.ts:119 |
+| {tag}: moorings spread over {toFixed}° < 180° | packages/engine/src/styles/organic/anchoring.ts:120 |
+| {tag}: moorings do not reach both flanks | packages/engine/src/styles/organic/anchoring.ts:121 |
+| {tag}: strand rises above its mooring | packages/engine/src/styles/organic/anchoring.ts:122 |
+| corner webs (membranes along centrelines) | packages/engine/src/styles/organic/organicity.ts:35 |
+| spider webs and silk (taut by nature) | packages/engine/src/styles/organic/organicity.ts:35 |
+| sigils (geometric emblems) | packages/engine/src/styles/organic/organicity.ts:35 |
+| hair tendrils < 10 u wide past their junction membrane | packages/engine/src/styles/organic/organicity.ts:35 |
+| {name}: straight run {toFixed} % of cap height | packages/engine/src/styles/organic/organicity.ts:126 |
+| {name}: thick:thin {ratio} < {ratio2} | packages/engine/src/styles/organic/organicity.ts:127 |
+| {name}: branch depth {level} < {0} | packages/engine/src/styles/organic/organicity.ts:128 |
+| {name}: {0} junctions without membrane | packages/engine/src/styles/organic/organicity.ts:129 |
+| {name}: {0} corner webs hidden inside the strokes | packages/engine/src/styles/organic/organicity.ts:130 |
+| {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
+| {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
+| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (69)
 
@@ -272,78 +348,7 @@ None.
 | no control characters | packages/lettering/src/schema.ts:20 |
 | text is empty | packages/lettering/src/schema.ts:21 |
 
-#### log-only (66)
-
-| Text | Source |
-| --- | --- |
-| [font-lab] {what}: {logSafe} {logSafe2} status={status} ms={Math} attempt={attempt} id={logSafe3} | apps/web/src/lib/api.ts:48 |
-| warn | apps/web/src/lib/api.ts:56 |
-| slow response | apps/web/src/lib/api.ts:56 |
-| debug | apps/web/src/lib/api.ts:60 |
-| superseded | apps/web/src/lib/api.ts:60 |
-| warn | apps/web/src/lib/api.ts:61 |
-| request failed | apps/web/src/lib/api.ts:62 |
-| GET | apps/web/src/lib/api.ts:70 |
-| POST | apps/web/src/lib/api.ts:163 |
-| POST | apps/web/src/lib/api.ts:194 |
-| [font-lab] no copy kept: | apps/web/src/lib/copies.ts:42 |
-| [font-lab] paste | apps/web/src/lib/drawing.ts:340 |
-| [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:160 |
-| [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:237 |
-| [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
-| the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:360 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:360 |
-| warn | apps/web/src/lib/lettering.ts:365 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:365 |
-| save conflict | apps/web/src/lib/lettering.ts:367 |
-| warn | apps/web/src/lib/lettering.ts:374 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:374 |
-| save gave up | apps/web/src/lib/lettering.ts:376 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:441 |
-| [font-lab] offline: | apps/web/src/lib/persistence.ts:138 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:237 |
-| save failed | apps/web/src/lib/persistence.ts:242 |
-| [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
-| [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
-|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
-| [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
-| encargos: {0} | apps/server/src/lettering/store.ts:83 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
-| [{name}] output ended | apps/server/src/worker.ts:66 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
-| FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
-| FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
-| font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
-| fixated text at the nominal distance | packages/engine/src/perception/raster.ts:188 |
-| twice the nominal distance (slides, signage) | packages/engine/src/perception/raster.ts:189 |
-| parafoveal preview of the next word, as in Bouma (1971) | packages/engine/src/perception/raster.ts:190 |
-| peripheral view: strokes merge into typographic colour | packages/engine/src/perception/raster.ts:191 |
-| stray end | packages/engine/src/styles/organic/anchoring.ts:113 |
-| only {d} u deep | packages/engine/src/styles/organic/anchoring.ts:113 |
-| in the air | packages/engine/src/styles/organic/anchoring.ts:113 |
-| {tag}: {0} {i} not ink in the finished glyph | packages/engine/src/styles/organic/anchoring.ts:116 |
-| mooring | packages/engine/src/styles/organic/anchoring.ts:116 |
-| stray end | packages/engine/src/styles/organic/anchoring.ts:116 |
-| {tag}: {length} moorings < {need} | packages/engine/src/styles/organic/anchoring.ts:119 |
-| {tag}: moorings spread over {toFixed}° < 180° | packages/engine/src/styles/organic/anchoring.ts:120 |
-| {tag}: moorings do not reach both flanks | packages/engine/src/styles/organic/anchoring.ts:121 |
-| {tag}: strand rises above its mooring | packages/engine/src/styles/organic/anchoring.ts:122 |
-| corner webs (membranes along centrelines) | packages/engine/src/styles/organic/organicity.ts:35 |
-| spider webs and silk (taut by nature) | packages/engine/src/styles/organic/organicity.ts:35 |
-| sigils (geometric emblems) | packages/engine/src/styles/organic/organicity.ts:35 |
-| hair tendrils < 10 u wide past their junction membrane | packages/engine/src/styles/organic/organicity.ts:35 |
-| {name}: straight run {toFixed} % of cap height | packages/engine/src/styles/organic/organicity.ts:126 |
-| {name}: thick:thin {ratio} < {ratio2} | packages/engine/src/styles/organic/organicity.ts:127 |
-| {name}: branch depth {level} < {0} | packages/engine/src/styles/organic/organicity.ts:128 |
-| {name}: {0} junctions without membrane | packages/engine/src/styles/organic/organicity.ts:129 |
-| {name}: {0} corner webs hidden inside the strokes | packages/engine/src/styles/organic/organicity.ts:130 |
-| {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
-| {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
-| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
-
-#### agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print (50)
+#### agent-only-path: goes into the brief of a new project, which agents read and the dashboard does not print (57)
 
 | Text | Source |
 | --- | --- |
@@ -370,6 +375,13 @@ None.
 | de autor | packages/engine/src/styles/organic/presets.ts:68 |
 | Logotipo orgánico plata sobre negro: trazos de carne y tendón que se ramifican como venas y neuronas, membranas en las uniones, látigos con garra, nidos de fila… | packages/engine/src/styles/organic/presets.ts:70 |
 | La primera letra se lee y las demás se funden en un organismo; topología fija entre masters; OTS y Font Bakery sin FAIL. | packages/engine/src/styles/organic/presets.ts:71 |
+| Display modular: astas góticas cortadas por un solo círculo y cuerpos en forma de media luna. | packages/lettering/src/menguante/library.ts:69 |
+| logo | packages/lettering/src/menguante/library.ts:69 |
+| poster | packages/lettering/src/menguante/library.ts:69 |
+| afilada | packages/lettering/src/menguante/library.ts:69 |
+| lunar | packages/lettering/src/menguante/library.ts:69 |
+| sistemática | packages/lettering/src/menguante/library.ts:69 |
+| Todo corte sale del mismo círculo, de radio media altura de x. | packages/lettering/src/menguante/library.ts:69 |
 | Display ornamental: letras como columnas de hueso calado, con cuernos curvos y agujas largas. | packages/lettering/src/osario/library.ts:115 |
 | logo | packages/lettering/src/osario/library.ts:115 |
 | poster | packages/lettering/src/osario/library.ts:115 |
@@ -377,26 +389,26 @@ None.
 | espinosa | packages/lettering/src/osario/library.ts:115 |
 | black metal | packages/lettering/src/osario/library.ts:115 |
 | Se lee a tamaño de titular; los cuernos invaden a la letra vecina a propósito. | packages/lettering/src/osario/library.ts:115 |
-| Texto corrido | packages/lettering/src/starts.ts:38 |
-| text | packages/lettering/src/starts.ts:38 |
-| cálida | packages/lettering/src/starts.ts:38 |
-| Interfaz y marca | packages/lettering/src/starts.ts:39 |
-| ui | packages/lettering/src/starts.ts:39 |
-| logo | packages/lettering/src/starts.ts:39 |
-| amable | packages/lettering/src/starts.ts:39 |
-| Editorial | packages/lettering/src/starts.ts:40 |
-| text | packages/lettering/src/starts.ts:40 |
-| firme | packages/lettering/src/starts.ts:40 |
-| Libros y prensa | packages/lettering/src/starts.ts:41 |
+| Texto corrido | packages/lettering/src/starts.ts:39 |
+| text | packages/lettering/src/starts.ts:39 |
+| cálida | packages/lettering/src/starts.ts:39 |
+| Interfaz y marca | packages/lettering/src/starts.ts:40 |
+| ui | packages/lettering/src/starts.ts:40 |
+| logo | packages/lettering/src/starts.ts:40 |
+| amable | packages/lettering/src/starts.ts:40 |
+| Editorial | packages/lettering/src/starts.ts:41 |
 | text | packages/lettering/src/starts.ts:41 |
-| serena | packages/lettering/src/starts.ts:41 |
-| Portadas y titulares | packages/lettering/src/starts.ts:42 |
-| elegante | packages/lettering/src/starts.ts:42 |
-| dramática | packages/lettering/src/starts.ts:42 |
-| Titulares y carteles | packages/lettering/src/starts.ts:43 |
-| poster | packages/lettering/src/starts.ts:43 |
-| directa | packages/lettering/src/starts.ts:43 |
-| compacta | packages/lettering/src/starts.ts:43 |
+| firme | packages/lettering/src/starts.ts:41 |
+| Libros y prensa | packages/lettering/src/starts.ts:42 |
+| text | packages/lettering/src/starts.ts:42 |
+| serena | packages/lettering/src/starts.ts:42 |
+| Portadas y titulares | packages/lettering/src/starts.ts:43 |
+| elegante | packages/lettering/src/starts.ts:43 |
+| dramática | packages/lettering/src/starts.ts:43 |
+| Titulares y carteles | packages/lettering/src/starts.ts:44 |
+| poster | packages/lettering/src/starts.ts:44 |
+| directa | packages/lettering/src/starts.ts:44 |
+| compacta | packages/lettering/src/starts.ts:44 |
 
 #### needs-data: the reason a completed letter falls back to the knobs: needs an alphabet whose drawn letters have this very flaw (28)
 
@@ -451,23 +463,23 @@ None.
 | {error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key. | apps/server/src/agent.ts:296 |
 | projectId and goal are required | apps/server/src/agent.ts:297 |
 | Anthropic API {status}: {message} | apps/server/src/agent.ts:317 |
-| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:57 |
-| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:77 |
-| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:85 |
-| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:86 |
-| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:87 |
-| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:88 |
-| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:89 |
-| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:90 |
-| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:91 |
+| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:58 |
+| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:78 |
+| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:86 |
+| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:87 |
+| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:88 |
+| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:89 |
+| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:90 |
+| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:91 |
+| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:92 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:99 |
-| Empieza en {label} | apps/server/src/app.ts:121 |
-| Edit | apps/server/src/app.ts:127 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:102 |
+| Empieza en {label} | apps/server/src/app.ts:124 |
+| Edit | apps/server/src/app.ts:130 |
 | Edit | apps/server/src/lettering/routes.ts:20 |
 | Brief: {describeChange} | apps/server/src/tools.ts:181 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -559,7 +571,7 @@ None.
 | multi | apps/web/src/modes/Tester.tsx:84 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
-| batch | apps/server/src/lab.ts:20 |
+| batch | apps/server/src/lab.ts:21 |
 | construction | packages/engine/src/checks.ts:110 |
 | cuts | packages/engine/src/supports.ts:243 |
 | room | packages/engine/src/supports.ts:256 |
@@ -583,14 +595,14 @@ None.
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:118 |
-| brief: {z} | apps/server/src/app.ts:119 |
-| project.id does not match the URL | apps/server/src/app.ts:129 |
-| with: a project id | apps/server/src/app.ts:138 |
-| trash entry "{entry}" | apps/server/src/app.ts:158 |
-| invalid project id "{base}" | apps/server/src/store.ts:102 |
-| trash entry "{entry}" | apps/server/src/trash.ts:87 |
-| trash entry "{entry}" | apps/server/src/trash.ts:96 |
+| author: a short name | apps/server/src/app.ts:121 |
+| brief: {z} | apps/server/src/app.ts:122 |
+| project.id does not match the URL | apps/server/src/app.ts:132 |
+| with: a project id | apps/server/src/app.ts:141 |
+| trash entry "{entry}" | apps/server/src/app.ts:161 |
+| invalid project id "{base}" | apps/server/src/store.ts:103 |
+| trash entry "{entry}" | apps/server/src/trash.ts:100 |
+| trash entry "{entry}" | apps/server/src/trash.ts:109 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
@@ -649,6 +661,15 @@ None.
 | demasiado trazo para dibujarla | packages/lettering/src/breed-organic.ts:174 |
 | no se pudo dibujar | packages/lettering/src/breed-organic.ts:174 |
 
+#### none (4)
+
+| Text | Source |
+| --- | --- |
+| El Criadero aún no cría Sagat: mueve su peso y su altura de x. | packages/lettering/src/menguante/library.ts:57 |
+| bdhklĥ | packages/lettering/src/menguante/more.ts:154 |
+| Sagat | packages/lettering/src/starts.ts:51 |
+| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
+
 #### needs-data: a proposal that changes which letters an empty canvas keeps (3)
 
 | Text | Source |
@@ -689,15 +710,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| agent:claude | apps/server/src/app.ts:23 |
-| agent:claude-code | apps/server/src/app.ts:239 |
+| agent:claude | apps/server/src/app.ts:24 |
+| agent:claude-code | apps/server/src/app.ts:242 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:267 |
-| file | apps/server/src/app.ts:274 |
+| file | apps/server/src/app.ts:270 |
+| file | apps/server/src/app.ts:276 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1112,13 +1133,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:98 |
+| Todavía no: {checks} | apps/server/src/app.ts:101 |
 
 #### not-reached: needs a lettering proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/lettering/store.ts:158 |
+| proposal already {status} | apps/server/src/lettering/store.ts:152 |
 
 #### agent-only-path: prefix of the refusal of a proposal that does not fit, told to the agent that makes it (1)
 
@@ -1148,25 +1169,25 @@ None.
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:232 |
+| changes what is drawn | apps/server/src/store.ts:230 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:238 |
+| proposal already {status} | apps/server/src/store.ts:236 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
 | Text | Source |
 | --- | --- |
-| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:34 |
+| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:35 |
 
 #### needs-external-failure: a folder that cannot be moved back from the trash (1)
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:88 |
+| not restored | apps/server/src/trash.ts:101 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
@@ -1214,13 +1235,13 @@ None.
 
 | Text | Source |
 | --- | --- |
-| La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. | packages/engine/src/italic.ts:93 |
+| La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas. | packages/engine/src/italic.ts:94 |
 
 #### agent-only-path: POST /italic on an italic; the dashboard does not offer it (`italicProblem` in pair.ts) (1)
 
 | Text | Source |
 | --- | --- |
-| Esta familia ya está inclinada: la cursiva se crea desde una redonda. | packages/engine/src/italic.ts:94 |
+| Esta familia ya está inclinada: la cursiva se crea desde una redonda. | packages/engine/src/italic.ts:95 |
 
 #### needs-data: more than four lowercase letters that come closer to the grey of the rest in one change (1)
 
