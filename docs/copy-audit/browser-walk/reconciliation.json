@@ -38,12 +38,12 @@
   },
   "unexplained": 0,
   "rows": 3285,
-  "seen": 2780,
+  "seen": 2781,
   "unseenBy": {
    "agent-only-path": 159,
    "needs-data": 108,
    "log-only": 71,
-   "not-reached": 67,
+   "not-reached": 66,
    "needs-external-failure": 46,
    "needs-provider-key": 25,
    "export-only": 21,
@@ -7346,15 +7346,6 @@
    "surface": "Starting points",
    "kind": "option",
    "reason": "not-reached: name on a card of Nueva tipografía; the recorded walk predates this starting point"
-  },
-  {
-   "key": "lettering:starts.ts:c6b965b6",
-   "text": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
-   "at": "packages/lettering/src/starts.ts:51",
-   "package": "lettering",
-   "surface": "Starting points",
-   "kind": "description",
-   "reason": "not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point"
   },
   {
    "key": "pipeline:pipeline/fontlab/compile.py:3bb0a6e9",
@@ -44410,6 +44401,17 @@
    ]
   },
   {
+   "key": "lettering:starts.ts:c6b965b6",
+   "text": "Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.",
+   "at": "packages/lettering/src/starts.ts:51",
+   "package": "lettering",
+   "surface": "Starting points",
+   "kind": "description",
+   "seen": [
+    "mcp:result"
+   ]
+  },
+  {
    "key": "pipeline:pipeline/fontlab/compile.py:027f0b07",
    "text": "Thin",
    "at": "pipeline/fontlab/compile.py:38",
@@ -44693,5 +44695,7 @@
    ]
   }
  ],
- "staleReasons": []
+ "staleReasons": [
+  "lettering:starts.ts:c6b965b6"
+ ]
 }

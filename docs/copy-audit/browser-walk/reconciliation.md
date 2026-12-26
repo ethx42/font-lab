@@ -78,14 +78,14 @@ None.
 
 ## Inventory rows a person can meet
 
-3285 rows: 2780 seen, 505 not seen, 0 of them without a reason.
+3285 rows: 2781 seen, 504 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 159 |
 | needs-data | 108 |
 | log-only | 71 |
-| not-reached | 67 |
+| not-reached | 66 |
 | needs-external-failure | 46 |
 | needs-provider-key | 25 |
 | export-only | 21 |
@@ -98,7 +98,7 @@ None.
 | --- | --- | --- | --- | --- |
 | web | 1905 | 1784 | 121 | 0 |
 | engine | 699 | 519 | 180 | 0 |
-| lettering | 411 | 319 | 92 | 0 |
+| lettering | 411 | 320 | 91 | 0 |
 | server | 241 | 137 | 104 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
@@ -121,7 +121,7 @@ None.
 | Command palette | 88 | 87 | 1 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
-| Starting points | 74 | 52 | 22 | 0 |
+| Starting points | 74 | 53 | 21 | 0 |
 | Lettering mode | 72 | 65 | 7 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
@@ -1373,8 +1373,6 @@ None.
 | --- | --- |
 | Sagat | packages/lettering/src/starts.ts:51 |
 
-#### not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+### Reasons no longer needed
 
-| Text | Source |
-| --- | --- |
-| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
+- `lettering:starts.ts:c6b965b6`

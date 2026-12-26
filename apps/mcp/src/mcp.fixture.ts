@@ -1,0 +1,101 @@
+/** The MCP server as a harness starts it, over stdio, on a lab with a projects folder of its own. */
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createApp } from '../../server/src/app'
+import { createLab } from '../../server/src/lab'
+
+const REPO = resolve(import.meta.dir, '../../..')
+
+export const startLab = async (opts: { root?: string; port?: number } = {}) => {
+  const root = opts.root ?? (await mkdtemp(join(tmpdir(), 'fontlab-mcp-')))
+  const lab = createLab({ root }), server = Bun.serve({ port: opts.port ?? 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: createApp(lab).fetch })
+  if (!(await lab.store.list()).length) await lab.store.create('Lab Sans', 'demo')
+  const stop = async () => {
+    lab.stop()
+    await server.stop(true)
+  }
+  return { root, port: server.port!, url: `http://127.0.0.1:${server.port}`, store: lab.store, stop, remove: () => rm(root, { recursive: true, force: true }) }
+}
+
+export type Answer = { text: string; isError: boolean; images: number }
+export type Message = { id?: number; method?: string; params?: any; result?: any; error?: { message: string } }
+
+export const startMcp = async (url: string, env: Record<string, string> = {}) => {
+  const proc = Bun.spawn([process.execPath, `--cwd=${REPO}`, '--no-env-file', join(REPO, 'apps/mcp/src/index.ts')], {
+    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', FONTLAB_URL: url, FONTLAB_AUTHOR: 'agent:test', ...env }, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit',
+  })
+  const waiting = new Map<number, (m: Message) => void>(), notices: Message[] = []
+  void (async () => {
+    let out = ''
+    for await (const chunk of proc.stdout.pipeThrough(new TextDecoderStream())) {
+      out += chunk
+      for (let end = out.indexOf('\n'); end >= 0; end = out.indexOf('\n')) {
+        const m = JSON.parse(out.slice(0, end)) as Message
+        out = out.slice(end + 1)
+        if (m.id !== undefined && waiting.has(m.id)) waiting.get(m.id)!(m), waiting.delete(m.id)
+        else notices.push(m)
+      }
+    }
+  })()
+  let last = 0
+  const send = (message: object) => {
+    proc.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
+    proc.stdin.flush()
+  }
+  const request = (method: string, params: object = {}) => {
+    const { promise, resolve } = Promise.withResolvers<Message>(), id = ++last
+    waiting.set(id, resolve)
+    send({ id, method, params })
+    return promise
+  }
+  const { result: hello } = await request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
+  send({ method: 'notifications/initialized' })
+  const call = async (name: string, args: object = {}, meta?: object): Promise<Answer> => {
+    const { result, error } = await request('tools/call', { name, arguments: args, ...(meta && { _meta: meta }) })
+    const content: { type: string; text?: string }[] = result?.content ?? []
+    return { text: error?.message ?? content.flatMap((c) => c.text ?? []).join('\n'), isError: !!error || !!result.isError, images: content.filter((c) => c.type === 'image').length }
+  }
+  return {
+    instructions: hello.instructions as string, notices, call, send, lastId: () => last,
+    tools: async () => (await request('tools/list')).result.tools as { name: string; description: string; annotations: Record<string, boolean> }[],
+    stop: async () => {
+      proc.kill()
+      await proc.exited
+    },
+  }
+}
+
+/** What stands between the MCP server and the lab, and what it does with an answer of the lab (never of its health): `cut` closes without it, `half` in the middle of it, `page` puts its own error page in its place. */
+export type Fault = 'none' | 'cut' | 'half' | 'page'
+export const startGate = (to: string) => {
+  const gate = { fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
+  const server = Bun.listen<{ got: Buffer }>({
+    hostname: '127.0.0.1', port: 0,
+    socket: {
+      open: (s) => void (s.data = { got: Buffer.alloc(0) }),
+      data: async (s, chunk) => {
+        s.data.got = Buffer.concat([s.data.got, chunk])
+        const end = s.data.got.indexOf('\r\n\r\n'), head = s.data.got.subarray(0, Math.max(end, 0)).toString(), size = Number(head.match(/^content-length: (\d+)/im)?.[1] ?? 0)
+        if (end < 0 || s.data.got.length < end + 4 + size) return
+        const [method, path] = head.split(' '), body = s.data.got.subarray(end + 4, end + 4 + size)
+        s.data.got = Buffer.alloc(0)
+        const headers = Object.fromEntries(head.split('\r\n').slice(1).map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]).filter(([k]) => !/^(host|connection|content-length|accept-encoding)$/i.test(k)))
+        const isCall = path !== '/api/health'
+        if (isCall) gate.sent++
+        const r = await fetch(`${to}${path}`, { method, headers, keepalive: false, ...(size > 0 && { body: new Uint8Array(body) }) }).catch(() => null)
+        if (!r) return void s.end()
+        const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 && gate.only.test(path) ? gate.fault : 'none'
+        if (isCall) await Bun.sleep(gate.delay)
+        if (fault !== 'none') gate.times--
+        if (fault === 'cut') return void s.end()
+        const page = Buffer.from('<h1>Bad gateway</h1>'), out = fault === 'page' ? page : bytes
+        const extra = [...r.headers].filter(([k]) => /^(x-|content-type)/i.test(k)).map(([k, v]) => `${k}: ${fault === 'page' && k === 'content-type' ? 'text/html' : v}\r\n`).join('')
+        s.write(Buffer.concat([Buffer.from(`HTTP/1.1 ${fault === 'page' ? 502 : r.status} -\r\n${extra}content-length: ${out.length}\r\nconnection: keep-alive\r\n\r\n`), fault === 'half' ? out.subarray(0, out.length >> 1) : out]))
+        if (fault === 'half') s.end()
+      },
+    },
+  })
+  gate.url = `http://127.0.0.1:${server.port}`
+  return gate
+}
