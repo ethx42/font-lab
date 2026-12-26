@@ -13,6 +13,13 @@
     "es": "Id del punto de partida, de list_starts",
     "note": "agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:02e48f66": {
+    "id": "mcp.tool.createProject.description",
+    "decision": "change",
+    "en": "Create a typeface (a new project) from a starting point and make it the active one. It never touches existing typefaces: if the name is already used, also by a deleted typeface in the Trash, the new one gets another id. Only when the designer asked for a new typeface.",
+    "es": "Crea una tipografía (un proyecto nuevo) desde un punto de partida y la deja activa. Nunca toca las que ya existen: si el nombre ya se usa, también por una tipografía borrada que está en la Papelera, la nueva recibe otro id. Solo cuando quien diseña haya pedido una tipografía nueva.",
+    "note": "agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:041c8339": {
     "id": "mcp.tool.modeNote",
     "decision": "change",
@@ -54,6 +61,13 @@
     "en": "sans",
     "es": "sans",
     "note": "Id of the default library: data, not a message; it goes into the message as {library}."
+  },
+  "mcp:index.ts:20d1c70a": {
+    "id": "mcp.error.lettering.missingSource",
+    "decision": "change",
+    "en": "This piece of “{project}” takes its letters from “{missing}”, which is not in the lab.",
+    "es": "Esta pieza de «{project}» toma sus letras de «{missing}», que no está en el laboratorio.",
+    "note": "Second line; mcp.error.project.deleted follows in the same line, and mcp.tool.useProject.error.available on the next. {project} = {projectId}, the typeface the piece belongs to; {missing} = id of the one its letters are taken from. No switching is suggested. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:26fd62fa": {
     "id": "mcp.tool.useProject.result.axis",
@@ -104,6 +118,13 @@
     "es": "list_history y list_proposals",
     "note": "Two tool ids, for {places} in mcp.error.lost. agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:46c72f2f": {
+    "id": "mcp.error.lettering.newSource",
+    "decision": "change",
+    "en": "The letters would come from “{missing}”, which is not in the lab.",
+    "es": "Las letras saldrían de «{missing}», que no está en el laboratorio.",
+    "note": "Second line, when the call's own patch names the missing typeface, as source or as caption, on a new piece or on one that is there; mcp.tool.useProject.error.available follows on the next. Nothing about deletion: the id is as likely a slip. {missing} = the id the patch gave. agent-facing: English only under the current rule"
+  },
   "mcp:index.ts:4dd3c128": {
     "id": "server.prompt.modeRule",
     "decision": "change",
@@ -146,6 +167,13 @@
     "en": "List the starting points for a new typeface (id, intended use, what it is like, library, axes and masters), from text faces to experimental ones. Pass up to four ids in \"draw\" to see them set in your text before you choose. Creates nothing.",
     "es": "Lista los puntos de partida para una tipografía nueva (id, uso previsto, cómo es, biblioteca, ejes y másteres), de las de texto a las experimentales. Pasa hasta cuatro ids en \"draw\" para verlos con tu texto antes de elegir. No crea nada.",
     "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:6dd8c24d": {
+    "id": "mcp.result.errorInProject",
+    "decision": "change",
+    "en": "[project {project}] {error}",
+    "es": "[proyecto {project}] {error}",
+    "note": "Frame that names the typeface a failed call was for. {project} = {projectId}; {error} is a whole message. When the error is that a typeface is not in the lab, the lines of mcp.tool.useProject.error.available, mcp.error.project.switch, mcp.error.lettering.missingSource, mcp.error.lettering.newSource, mcp.error.commissions.missingSource and mcp.error.project.deleted follow it, as the case asks. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:70494e31": {
     "id": "mcp.error.url.remote",
@@ -204,13 +232,6 @@
     "es": "(* = tipografía activa; cámbiala con use_project)",
     "note": "Last line, a message of its own; the line break before it is layout. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:a1a37de4": {
-    "id": "mcp.tool.createProject.description",
-    "decision": "change",
-    "en": "Create a typeface (a new project) from a starting point and make it the active one. It never touches existing typefaces: if the name is already used, the new one gets another id. Only when the designer asked for a new typeface.",
-    "es": "Crea una tipografía (un proyecto nuevo) desde un punto de partida y la deja activa. Nunca toca las que ya existen: si el nombre ya se usa, la nueva recibe otro id. Solo cuando quien diseña haya pedido una tipografía nueva.",
-    "note": "agent-facing: English only under the current rule"
-  },
   "mcp:index.ts:a436788a": {
     "id": "mcp.tool.listProjects.result.item",
     "decision": "change",
@@ -251,7 +272,21 @@
     "decision": "change",
     "en": "Projects in the lab: {ids, list}",
     "es": "Proyectos del laboratorio: {ids, list}",
-    "note": "Second line, after the error that says the project does not exist. {ids} = {body}. agent-facing: English only under the current rule"
+    "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call but list_commissions. {ids} = {body}. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:be09674f": {
+    "id": "mcp.error.project.deleted",
+    "decision": "change",
+    "en": "The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "es": "Puede que la tipografía que falta se haya borrado; solo quien diseña borra o recupera una, en el panel.",
+    "note": "Last line of the answer when a typeface is not in the lab. Tells the agent neither to delete nor to restore. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:c0106c6a": {
+    "id": "mcp.error.commissions.missingSource",
+    "decision": "change",
+    "en": "The commissioned letters come from “{missing}”, which is not in the lab.",
+    "es": "Las letras encargadas salen de «{missing}», que no está en el laboratorio.",
+    "note": "Second line, from list_commissions; mcp.error.project.deleted follows in the same line. {missing} = id of the typeface the letters are taken from. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:babd01f6": {
     "id": "mcp.error.lost",
@@ -323,13 +358,6 @@
     "es": "Tipografía activa: {id} («{family}», biblioteca {library}, revisión {rev}; másteres {masters, list}; {axisCount, plural, =0 {sin ejes} one {eje {axes, list}} other {ejes {axes, list}}}).",
     "note": "part of one message. {axisCount} = number of axes; 0 replaces the word “none”. {axes} = items of mcp.tool.useProject.result.axis. {library} is an id. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:efebeb03": {
-    "id": "mcp.result.errorInProject",
-    "decision": "change",
-    "en": "[project {project}] {error}",
-    "es": "[proyecto {project}] {error}",
-    "note": "Frame that names the typeface a failed call was for. {project} = {projectId}; {error} is a whole message. agent-facing: English only under the current rule"
-  },
   "mcp:index.ts:f04e1b5b": {
     "id": "mcp.tool.listStarts.error.unknown",
     "decision": "change",
@@ -357,5 +385,12 @@
     "en": "Project id, from list_projects",
     "es": "Id del proyecto, de list_projects",
     "note": "agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:ffbb4fb7": {
+    "id": "mcp.error.project.switch",
+    "decision": "change",
+    "en": "Switch with use_project, or pass \"project\".",
+    "es": "Cambia con use_project, o pasa \"project\".",
+    "note": "After the list of ids, when the typeface the call was made on is not in the lab; mcp.error.project.deleted follows in the same line. use_project and project are names, not translated. agent-facing: English only under the current rule"
   }
 }

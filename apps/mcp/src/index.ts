@@ -97,6 +97,33 @@ const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<O
 }
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
+/** The ids in the lab, as a line to add to an error about one that is not among them. */
+const available = async (asked: Asked) => {
+  const r = await api<Summary[]>('/api/projects', asked)
+  return r.ok && r.body.length ? `\nAvailable projects: ${r.body.map((p) => p.id).join(', ')}` : ''
+}
+
+const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
+/** Whether the call's own patch asks for letters of `id`, as the piece's source or as its caption. */
+const asksFor = (input: unknown, id: string) => {
+  const patch = (input as { patch?: { source?: { project?: unknown }; liquid?: { caption?: { font?: unknown } | null } } }).patch
+  return patch?.source?.project === id || patch?.liquid?.caption?.font === id
+}
+/**
+ * What to add when the lab answers that a typeface is not in it. For the one the call was made on: which are, and how to switch.
+ * For another, that letters are taken from: which one it is, since switching would not bring it back, and which there are.
+ * One the call itself asks for was never taken from anywhere: the id is as likely a slip.
+ */
+const aboutMissing = async (asked: Asked, projectId: string, input: unknown, error: string) => {
+  const missing = error.match(/^project "(.*)" not found$/)?.[1]
+  if (missing === undefined) return ''
+  if (asked.name === 'list_commissions') return `\nThe commissioned letters come from "${missing}", which is not in the lab. ${GONE}`
+  const ids = await available(asked)
+  if (missing === projectId) return `${ids}\n${ids ? 'Switch with use_project, or pass "project". ' : ''}${GONE}`
+  if (asksFor(input, missing)) return `\nThe letters would come from "${missing}", which is not in the lab.${ids}`
+  return `\nThis piece of "${projectId}" takes its letters from "${missing}", which is not in the lab. ${GONE}${ids}`
+}
+
 /** Whether what was built then is of the typeface as it is now. Not asked of a piece: it may take its letters from anywhere, and is soon exported again. */
 const stillOf = async (asked: Asked, projectId: string, data: unknown) => {
   const { rev, companion } = (data ?? {}) as { rev?: number; companion?: { id: string; rev: number } }
@@ -110,7 +137,7 @@ const stillOf = async (asked: Asked, projectId: string, data: unknown) => {
 
 const call = async (asked: Asked, projectId: string, input: unknown): Promise<CallToolResult> => {
   const r = await api<ToolResult>(`/api/tools/${asked.name}`, asked, post({ projectId, input, mode: MODE, author: AUTHOR }))
-  if (!r.ok) return text(`[project ${projectId}] ${r.error}`, true)
+  if (!r.ok) return text(`[project ${projectId}] ${r.error}${await aboutMissing(asked, projectId, input, r.error)}`, true)
   if (r.note && r.before && SPECS[asked.name].builds && !(await stillOf(asked, projectId, r.body.data))) return call(asked, projectId, input)
   return {
     content: [{ type: 'text' as const, text: r.note + r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
@@ -149,10 +176,7 @@ const build = () => {
     async ({ project }: { project: string }, ctx: ServerContext) => {
       const asked = asking('use_project', 'reads', ctx)
       const r = await api<{ id: string; rev: number; library?: string; meta: { family: string }; masters: { id: string }[]; axes: { tag: string; min: number; max: number }[] }>(`/api/projects/${encodeURIComponent(project)}`, asked)
-      if (!r.ok) {
-        const list = await api<Summary[]>('/api/projects', asked)
-        return text(`${r.error}${list.ok ? `\nAvailable projects: ${list.body.map((p) => p.id).join(', ')}` : ''}`, true)
-      }
+      if (!r.ok) return text(`${r.error}${await available(asked)}`, true)
       active = r.body.id
       const p = r.body
       return text(`Active project: ${p.id} (${p.meta.family}, library ${p.library ?? 'sans'}, rev ${p.rev}; masters ${p.masters.map((m) => m.id).join(', ')}; axes ${p.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(', ') || 'none'}).`)
@@ -181,7 +205,7 @@ const build = () => {
   server.registerTool(
     'create_project',
     {
-      description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.',
+      description: 'Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name, or one held by a deleted typeface in the trash, gets a new id. Only when the designer asked for a new typeface.',
       inputSchema: z.object({ family: z.string().min(1).describe('Family name'), start: z.string().describe('Starting point id from list_starts'), brief: BriefPatch.optional().describe('What it is for, in the designer\'s words') }),
       annotations: hintsOf('adds'),
     },

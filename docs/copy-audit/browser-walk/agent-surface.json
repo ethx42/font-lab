@@ -714,6 +714,12 @@
     "state": "rev-conflict"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "add_glyph",
+    "state": "add_glyph:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool add_glyph: name: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "add_glyph",
@@ -724,6 +730,12 @@
     "channel": "mcp:error",
     "where": "add_glyph",
     "state": "add_glyph:bad-name"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "add_glyph",
+    "state": "add_glyph:unknown-project"
   },
   {
     "text": "[project demo] \"a\" already exists: change it with draw_glyph",
@@ -750,6 +762,18 @@
     "state": "add_glyph:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "build_release",
+    "state": "build_release:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "build_release",
+    "state": "build_release:unknown-project"
+  },
+  {
     "text": "[project audit-canvas] Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.",
     "channel": "mcp:error",
     "where": "build_release",
@@ -768,10 +792,22 @@
     "state": "build_release:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "complete_alphabet",
+    "state": "complete_alphabet:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool complete_alphabet: rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "complete_alphabet",
     "state": "complete_alphabet:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "complete_alphabet",
+    "state": "complete_alphabet:unknown-project"
   },
   {
     "text": "[project audit-canvas] not in this typeface: nope",
@@ -792,6 +828,18 @@
     "state": "complete_alphabet:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:bad-composition"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool compose_lettering: name: Invalid input: expected string, received undefined, patch: Invalid input: expected object, received undefined",
     "channel": "mcp:error",
     "where": "compose_lettering",
@@ -808,6 +856,18 @@
     "channel": "mcp:error",
     "where": "compose_lettering",
     "state": "compose_lettering:too-long"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:unknown-project"
+  },
+  {
+    "text": "The letters would come from \"no-such-project\", which is not in the lab.",
+    "channel": "mcp:error",
+    "where": "compose_lettering",
+    "state": "compose_lettering:bad-composition"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -870,10 +930,22 @@
     "state": "create_project:unknown-start"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "draw_glyph",
+    "state": "draw_glyph:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool draw_glyph: glyph: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "draw_glyph",
     "state": "draw_glyph:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "draw_glyph",
+    "state": "draw_glyph:unknown-project"
   },
   {
     "text": "[project demo] \"light\" and \"regular\" differ in structure, so weights cannot interpolate: LLLL vs LLL. Use the same commands in the same order on every master.",
@@ -924,6 +996,12 @@
     "state": "draw_glyph:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "export_lettering",
+    "state": "export_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool export_lettering: formats.0: Invalid option: expected one of \"svg\"|\"png\"|\"pdf\"",
     "channel": "mcp:error",
     "where": "export_lettering",
@@ -934,6 +1012,12 @@
     "channel": "mcp:error",
     "where": "export_lettering",
     "state": "export_lettering:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "export_lettering",
+    "state": "export_lettering:unknown-project"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -954,10 +1038,22 @@
     "state": "export_lettering:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "generate_variations",
+    "state": "generate_variations:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool generate_variations: n: Too big: expected number to be <=12",
     "channel": "mcp:error",
     "where": "generate_variations",
     "state": "generate_variations:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "generate_variations",
+    "state": "generate_variations:unknown-project"
   },
   {
     "text": "[project demo] unknown master \"nope\" (have: light, regular, bold)",
@@ -972,10 +1068,22 @@
     "state": "generate_variations:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "get_outline",
+    "state": "get_outline:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool get_outline: glyph: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "get_outline",
     "state": "get_outline:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "get_outline",
+    "state": "get_outline:unknown-project"
   },
   {
     "text": "[project demo] glyph \"nope\" is not in this typeface (get_project lists its glyphs; add_glyph adds one)",
@@ -996,6 +1104,18 @@
     "state": "get_outline:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "get_project",
+    "state": "get_project:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "get_project",
+    "state": "get_project:unknown-project"
+  },
+  {
     "text": "[project demo] The Font Lab server does not answer at <api>. Ask the designer to start it, with `bun run dev` (or `bun run server`) from the root of the lab repo, and call the tool again. Do not start a second copy.",
     "channel": "mcp:error",
     "where": "get_project",
@@ -1014,16 +1134,40 @@
     "state": "list_commissions:unknown-letters"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_history",
+    "state": "list_history:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool list_history: limit: Too small: expected number to be >=1",
     "channel": "mcp:error",
     "where": "list_history",
     "state": "list_history:out-of-range"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_history",
+    "state": "list_history:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "list_history",
     "state": "list_history:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_lettering",
+    "state": "list_lettering:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_lettering",
+    "state": "list_lettering:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1038,16 +1182,40 @@
     "state": "list_projects:offline"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_proposals",
+    "state": "list_proposals:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool list_proposals: status: Invalid option: expected one of \"open\"|\"accepted\"|\"rejected\"",
     "channel": "mcp:error",
     "where": "list_proposals",
     "state": "list_proposals:bad-status"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_proposals",
+    "state": "list_proposals:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "list_proposals",
     "state": "list_proposals:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "list_skins",
+    "state": "list_skins:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "list_skins",
+    "state": "list_skins:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1074,6 +1242,12 @@
     "state": "list_starts:unknown-start"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "propose_params",
+    "state": "propose_params:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool propose_params: master: Invalid input: expected string, received undefined, params: Invalid input: expected object, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "propose_params",
@@ -1084,6 +1258,12 @@
     "channel": "mcp:error",
     "where": "propose_params",
     "state": "propose_params:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "propose_params",
+    "state": "propose_params:unknown-project"
   },
   {
     "text": "[project demo] unknown master \"nope\" (have: light, regular, bold)",
@@ -1098,10 +1278,22 @@
     "state": "propose_params:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "render_lettering",
+    "state": "render_lettering:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool render_lettering: width: Too big: expected number to be <=2000",
     "channel": "mcp:error",
     "where": "render_lettering",
     "state": "render_lettering:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "render_lettering",
+    "state": "render_lettering:unknown-project"
   },
   {
     "text": "[project demo] composition \"nope\" not found",
@@ -1128,6 +1320,12 @@
     "state": "render_lettering:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "render_specimen",
+    "state": "render_specimen:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool render_specimen: locations.1: Invalid input",
     "channel": "mcp:error",
     "where": "render_specimen",
@@ -1138,6 +1336,12 @@
     "channel": "mcp:error",
     "where": "render_specimen",
     "state": "render_specimen:out-of-range"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "render_specimen",
+    "state": "render_specimen:unknown-project"
   },
   {
     "text": "[project demo] proposal \"demo~<id>\" not found",
@@ -1158,10 +1362,22 @@
     "state": "render_specimen:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "reroll_letter",
+    "state": "reroll_letter:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool reroll_letter: name: Invalid input: expected string, received undefined, index: Invalid input: expected number, received undefined",
     "channel": "mcp:error",
     "where": "reroll_letter",
     "state": "reroll_letter:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "reroll_letter",
+    "state": "reroll_letter:unknown-project"
   },
   {
     "text": "[project demo] composition \"nope\" not found",
@@ -1200,6 +1416,18 @@
     "state": "restore:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "run_checks",
+    "state": "run_checks:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "run_checks",
+    "state": "run_checks:unknown-project"
+  },
+  {
     "text": "[project demo] proposal \"demo~<id>\" not found",
     "channel": "mcp:error",
     "where": "run_checks",
@@ -1210,6 +1438,18 @@
     "channel": "mcp:error",
     "where": "run_checks",
     "state": "run_checks:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "run_qa",
+    "state": "run_qa:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "run_qa",
+    "state": "run_qa:unknown-project"
   },
   {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
@@ -1224,10 +1464,22 @@
     "state": "run_qa:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_brief",
+    "state": "set_brief:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_brief: brief: Invalid input: expected object, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_brief",
     "state": "set_brief:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_brief",
+    "state": "set_brief:unknown-project"
   },
   {
     "text": "[project no-such-project] project \"no-such-project\" not found",
@@ -1236,16 +1488,34 @@
     "state": "set_brief:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_features",
+    "state": "set_features:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_features: extra: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:missing-field"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_features",
+    "state": "set_features:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_glyph_edit",
+    "state": "set_glyph_edit:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool set_glyph_edit: edit.lsb: Too big: expected number to be <=5000",
@@ -1258,6 +1528,12 @@
     "channel": "mcp:error",
     "where": "set_glyph_edit",
     "state": "set_glyph_edit:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_glyph_edit",
+    "state": "set_glyph_edit:unknown-project"
   },
   {
     "text": "[project audit-canvas] \"n\" has an outline of its own: move its points with draw_glyph",
@@ -1284,6 +1560,12 @@
     "state": "set_glyph_edit:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_kerning",
+    "state": "set_kerning:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_kerning: rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_kerning",
@@ -1296,10 +1578,22 @@
     "state": "set_kerning:out-of-range"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_kerning",
+    "state": "set_kerning:unknown-project"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "set_kerning",
     "state": "set_kerning:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_meta",
+    "state": "set_meta:unknown-project"
   },
   {
     "text": "Input validation error: Invalid arguments for tool set_meta: meta.version: Invalid string: must match pattern /^\\d+\\.\\d{3}$/",
@@ -1314,6 +1608,12 @@
     "state": "set_meta:missing-field"
   },
   {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_meta",
+    "state": "set_meta:unknown-project"
+  },
+  {
     "text": "[project demo] Solo lectura — demo pública: este servidor no acepta cambios.",
     "channel": "mcp:error",
     "where": "set_meta",
@@ -1326,10 +1626,22 @@
     "state": "set_meta:unknown-project"
   },
   {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "set_skin",
+    "state": "set_skin:unknown-project"
+  },
+  {
     "text": "Input validation error: Invalid arguments for tool set_skin: id: Invalid input: expected string, received undefined, rationale: Invalid input: expected string, received undefined",
     "channel": "mcp:error",
     "where": "set_skin",
     "state": "set_skin:missing-field"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "set_skin",
+    "state": "set_skin:unknown-project"
   },
   {
     "text": "[project demo] \"facetas\" has no knob nope (have: filo, bisel, pulso)",
@@ -1354,6 +1666,18 @@
     "channel": "mcp:error",
     "where": "set_skin",
     "state": "set_skin:unknown-project"
+  },
+  {
+    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "channel": "mcp:error",
+    "where": "solve_spacing",
+    "state": "solve_spacing:unknown-project"
+  },
+  {
+    "text": "Switch with use_project, or pass \"project\". The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.",
+    "channel": "mcp:error",
+    "where": "solve_spacing",
+    "state": "solve_spacing:unknown-project"
   },
   {
     "text": "[project demo] Internal server error (see the server log)",
@@ -7452,7 +7776,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name gets a new id. Only when the designer asked for a new typeface.",
+    "text": "Create a new typeface project from a starting point and make it the active one. Existing projects are never touched: a taken name, or one held by a deleted typeface in the trash, gets a new id. Only when the designer asked for a new typeface.",
     "channel": "mcp:tool-description",
     "where": "create_project",
     "state": "tools/list"
