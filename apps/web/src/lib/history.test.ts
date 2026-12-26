@@ -424,6 +424,23 @@ test('put back by hand in another visit it is a step, as any other value', () =>
     expect(back).toEqual([96, 60, 96])
   }))
 
+test('typing is announced too, and that opens no visit again: two visits to a field are two steps', () =>
+  inTester(async (screen, is) => {
+    const field = named(screen, 'Texto de prueba'), { text } = S().tester
+    is(field.active)
+    for (const typed of ['sol', 'mar']) {
+      await field.focus()
+      await toWindow('beforeinput', { inputType: 'insertText' })
+      await field.put(typed)
+      await field.blur()
+      await left()
+    }
+    is(body)
+    const back = [S().tester.text]
+    for (let i = 0; i < 2; i++) (await press(), back.push(S().tester.text))
+    expect(back).toEqual(['mar', 'sol', text])
+  }))
+
 test('a word composed with arrows among its syllables, and one pasted, are part of the visit', () =>
   inTester(async (screen, is) => {
     const field = named(screen, 'Texto de prueba'), { text } = S().tester
