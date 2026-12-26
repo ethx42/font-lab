@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27655,
+    "literals": 27699,
     "text": 3599,
     "rows": 3558,
     "skipped": {
@@ -14,7 +14,7 @@
       "env-variable": 9,
       "glyph-data": 2202,
       "html-attribute": 12,
-      "http-header": 66,
+      "http-header": 68,
       "identifier": 611,
       "import-specifier": 1399,
       "jsx-whitespace": 1548,
@@ -23,7 +23,7 @@
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1383,
+      "no-letters": 1384,
       "object-key": 391,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7985,
+      "test-file": 8026,
       "type-position": 947,
       "url/path": 187
     }
@@ -1423,7 +1423,7 @@
       }
     },
     "server": {
-      "literals": 4668,
+      "literals": 4689,
       "text": 505,
       "rows": 512,
       "skipped": {
@@ -1432,7 +1432,7 @@
         "dom-event-name": 30,
         "env-variable": 9,
         "glyph-data": 2,
-        "http-header": 30,
+        "http-header": 32,
         "identifier": 47,
         "import-specifier": 164,
         "known-key": 20,
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 2892,
+        "test-file": 2911,
         "type-position": 82,
         "url/path": 130
       },
@@ -1487,13 +1487,13 @@
           }
         },
         "apps/server/src/app.ts": {
-          "literals": 201,
+          "literals": 203,
           "text": 32,
           "rows": 32,
           "skipped": {
             "comparison-operand": 15,
             "dom-event-name": 2,
-            "http-header": 19,
+            "http-header": 21,
             "identifier": 9,
             "import-specifier": 21,
             "known-key": 2,
@@ -1505,11 +1505,11 @@
           }
         },
         "apps/server/src/calls.test.ts": {
-          "literals": 165,
+          "literals": 184,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 165
+            "test-file": 184
           }
         },
         "apps/server/src/calls.ts": {
@@ -2001,7 +2001,7 @@
       }
     },
     "mcp": {
-      "literals": 759,
+      "literals": 782,
       "text": 51,
       "rows": 51,
       "skipped": {
@@ -2013,10 +2013,10 @@
         "import-specifier": 7,
         "known-key": 1,
         "literal-union": 14,
-        "no-letters": 28,
+        "no-letters": 29,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 597,
+        "test-file": 619,
         "type-position": 3,
         "url/path": 12
       },
@@ -2056,15 +2056,15 @@
           }
         },
         "apps/mcp/src/lab.test.ts": {
-          "literals": 72,
+          "literals": 94,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 72
+            "test-file": 94
           }
         },
         "apps/mcp/src/lab.ts": {
-          "literals": 20,
+          "literals": 21,
           "text": 0,
           "rows": 0,
           "skipped": {
@@ -2072,7 +2072,7 @@
             "dom-event-name": 1,
             "identifier": 3,
             "literal-union": 5,
-            "no-letters": 3,
+            "no-letters": 4,
             "object-key": 2,
             "type-position": 3,
             "url/path": 1
@@ -4332,7 +4332,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1383,
+      "count": 1384,
       "samples": [
         "../../..",
         "",
@@ -4432,7 +4432,7 @@
     {
       "rule": "http-header",
       "reason": "a header, method or content type",
-      "count": 66,
+      "count": 68,
       "samples": [
         "notifications/progress",
         "POST",
@@ -4608,7 +4608,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7985,
+      "count": 8026,
       "samples": [
         "bun:test",
         "./mcp.fixture",
@@ -4711,7 +4711,7 @@
   "logicReaders": [
     {
       "file": "apps/server/src/app.ts",
-      "line": 145,
+      "line": 147,
       "how": "the use of a starting point becomes the intent of the new project",
       "rows": 9
     },
