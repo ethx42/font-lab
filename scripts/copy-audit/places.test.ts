@@ -127,3 +127,14 @@ test('beside equal lines, a use more: a row that its own code tells apart is sti
   const run = lines([said(SAID), said(T), said(SAID), said(SAID), said(SAID), said(SAID)], 'PQRSN')
   expect(await judged(run, lines([said(SAID), said(SAID, 'c'), said(T), said(SAID), said(SAID), said(SAID), said(SAID)], 'POQRSN'))).toEqual([0, 1])
 })
+
+test('each way two lines can be alike asks for a look, and holds back the advice from either side', async () => {
+  // an equal line beside it: the first of two is removed, and what is left looks most like it
+  expect(await judged(lines([said(T), said(SAID), said(SAID)], 'PQ'), lines([said(T), said(SAID)], 'Q'))).toEqual([0, 1])
+  // the same text before both, and nothing else in common
+  const U = 'Falta un nombre para la fuente.', V = 'La letra ya existe en la fuente.', two = [said(T), said(SAID), said(U), said(T), said(SAID)]
+  expect(await judged(lines(two, 'PQ'), lines([...two, said(V), said(T), said(SAID)], 'PQN'))).toEqual([0, 1])
+  // the line with a condition of its own leaves equal ones, carried right
+  const rest = [said(T), said(SAID), said(SAID), said(SAID), said(SAID)]
+  expect(await judged(lines([said(SAID), said(SAID, 'c'), ...rest], 'POQRSN'), lines([said(SAID), ...rest], 'PQRSN'))).toEqual([0, 1])
+})

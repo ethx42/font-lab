@@ -21,7 +21,7 @@ test('a run that fails ends with each failed test, its first error and its log, 
   put('a.test.ts', "test('passes', () => expect(1).toBe(1))")
   const good = await run()
   expect([good.code, readdirSync(temp)]).toEqual([0, []])
-  put('b.test.ts', "describe('a group', () => {", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { throw new TypeError('no such thing') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
+  put('b.test.ts', "describe('a group', () => {", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { console.error(new Error('said on the way')); throw new TypeError('no such thing\\nError: the second line of its message') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
   put('c.test.ts', "test('ends the process', () => { process.exit(3) })")
   put('d.test.ts', "import './nothing'", "test('x', () => {})")
   const { code, out } = await run()

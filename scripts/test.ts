@@ -51,10 +51,11 @@ const started = performance.now()
 /** Each failed test of a log with its first error line; the file alone when no test is named: it died, or failed outside its tests. */
 const failures = (file: string, text: string, why: string) => {
   const lines = text.split('\n').map((l) => l.trimEnd()), ERROR = /^(error|\w*(Error|Exception))\b/, found: { name: string; error: string }[] = []
+  // an error that is thrown is shown last, under the lines of its source: what a test printed before it is not its failure
   let error = ''
   for (const [i, line] of lines.entries()) {
     const result = line.match(/^\((pass|fail|skip|todo)\) (.*?)(?: \[[\d.]+m?s\])?$/)
-    if (!result) { error ||= ERROR.test(line) ? line : ''; continue }
+    if (!result) { error = /^\d+ \| /.test(line) ? '' : error || (ERROR.test(line) ? line : ''); continue }
     // the note of a time limit comes after its line
     if (result[1] === 'fail') found.push({ name: `${file} > ${result[2]}`, error: lines[i + 1]?.startsWith('  ^ ') ? lines[i + 1].trim() : error })
     error = ''
