@@ -1,4 +1,5 @@
 import { useLettering } from './lettering'
+import { undoesTyping } from './nav'
 import { useStore, type State } from './store'
 import { settled, viewStep } from './view'
 
@@ -17,18 +18,27 @@ export const step = (way: Way) => {
 }
 
 /** The name of the step `step` would take, in the typeface's modes. */
-export const nextStep = (s: State, way: Way) => (way === 'undo' ? s.views.past.at(-1) ?? s.past.at(-1) : s.views.future[0] ?? s.future[0])?.label
+export const nextStep = (s: State, way: Way) => {
+  const views = settled(s.views)
+  return (way === 'undo' ? views.past.at(-1) ?? s.past.at(-1) : views.future[0] ?? s.future[0])?.label
+}
 
-/** A field is left, a pointer or an arrow let go: the next value is another step. */
+/** A field is left, a pointer or an arrow let go: the next value is another step. In a field where something is typed they only move the caret: undo is the browser's there,
+ * and the step is what the field holds when it is left. Undone past what was typed in this visit, it goes back into the one before. */
 export const endVisits = () => {
   const end = () => useStore.setState((s) => (s.views.open ? { views: settled(s.views) } : s))
-  const key = (e: KeyboardEvent) => /^(Arrow|Page|Home|End)/.test(e.key) && end()
+  const letGo = () => undoesTyping(document.activeElement) || end()
+  const key = (e: KeyboardEvent) => /^(Arrow|Page|Home|End)/.test(e.key) && letGo()
+  const undone = (e: Event) => (e as InputEvent).inputType === 'historyUndo' && undoesTyping(document.activeElement) && useStore.setState((s) => ({ views: { ...settled(s.views), open: true } }))
   window.addEventListener('focusout', end)
-  window.addEventListener('pointerup', end)
+  window.addEventListener('pointerup', letGo)
   window.addEventListener('keyup', key)
+  // before the field hears it
+  window.addEventListener('input', undone, true)
   return () => {
     window.removeEventListener('focusout', end)
-    window.removeEventListener('pointerup', end)
+    window.removeEventListener('pointerup', letGo)
     window.removeEventListener('keyup', key)
+    window.removeEventListener('input', undone, true)
   }
 }
