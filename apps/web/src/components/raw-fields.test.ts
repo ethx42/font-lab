@@ -65,10 +65,13 @@ const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = (
   return keeps.length === 1 && all.every((p) => keeps.includes(p) || !new RegExp(`\\b${e}\\b|&&|\\|\\||\\?`).test(p)) ? null : 'its handler does something with what is typed'
 }
 
+/** A file's name under `src`, written with `/` on every system: Windows gives it with `\\`. */
+const named = (path: string) => path.replaceAll('\\', '/')
+
 test('a field with a rule is a DraftField', async () => {
   const root = join(import.meta.dir, '..'), found: string[] = [], seen = new Set<string>()
   let count = 0
-  for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].sort()) {
+  for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].map(named).sort()) {
     if (f.includes('.test.') || f === 'components/DraftField.tsx') continue
     const code = await Bun.file(join(root, f)).text()
     for (const at of tags(code)) {
@@ -121,4 +124,8 @@ test('what the check takes for a rule', () => {
     `const A = () => { const [text, change] = useState('') }\nconst change = (t: string) => save(t.trim())\n${field}`,
     `const A = () => { const [text, change] = useState('') }\nfunction change(t: string) { save(t.trim()) }\n${field}`,
   ].map(from)).toEqual([null, ...Array(5).fill('what it calls is not state of this file')])
+})
+
+test('a file is named the same on every system', () => {
+  expect(['components\\DraftField.tsx', 'modes\\glyph\\Tools.tsx', 'components/DraftField.tsx'].map(named)).toEqual(['components/DraftField.tsx', 'modes/glyph/Tools.tsx', 'components/DraftField.tsx'])
 })
