@@ -9,9 +9,11 @@ afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
 const put = (file: string, ...lines: string[]) => writeFileSync(join(dir, 'scripts', file), `import { describe, expect, test } from 'bun:test'\n${lines.join('\n')}\n`)
 
 /** The runner on the folder. A runner that does not end says what did not come and what it had printed, which names the files that did finish. */
-const run = async (patience = 40_000) => {
+const run = async (args: string[] = [], patience = 40_000) => {
   // its logs go to the temporary folder of the system, which each system names its way
-  const ran = Bun.spawn([process.execPath, join(dir, 'scripts/test.ts'), '--jobs=1'], { env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp }, stdout: 'pipe', stderr: 'pipe' })
+  // as an agent runs it: to Bun that is another reporter, with no line for a test that passes
+  const env = { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp, CLAUDECODE: '1', AGENT: '1' }
+  const ran = Bun.spawn([process.execPath, join(dir, 'scripts/test.ts'), '--jobs=1', ...args], { env, stdout: 'pipe', stderr: 'pipe' })
   let out = '', err = '', code: number | undefined, timer: Timer | undefined
   const read = async (from: ReadableStream<Uint8Array>, add: (text: string) => void) => { const text = new TextDecoder(); for await (const part of from) add(text.decode(part, { stream: true })) }
   const ended = Promise.all([read(ran.stdout, (t) => { out += t }), read(ran.stderr, (t) => { err += t }), ran.exited.then((c) => { code = c })])
@@ -24,21 +26,29 @@ const run = async (patience = 40_000) => {
   return { code: code!, out }
 }
 
+/** What the last lines say failed: name, first error and log of each. */
+const ending = (out: string) => {
+  const end = out.slice(out.lastIndexOf('\nFailed:')).trim().split('\n').map((l) => l.trimEnd())
+  const told = [] as { name: string; error: string; log: string }[]
+  for (let i = 1; i < end.length; i += 3) told.push({ name: end[i].trim(), error: end[i + 1].trim(), log: end[i + 2].trim().replace(/^log: /, '') })
+  return told
+}
+
 test('a run that fails ends with each failed test, its first error and its log, which stays', async () => {
   mkdirSync(join(dir, 'scripts')); mkdirSync(temp)
   for (const file of ['test.ts', 'test-preload.ts']) copyFileSync(join(import.meta.dir, file), join(dir, 'scripts', file))
   put('a.test.ts', "test('passes', () => expect(1).toBe(1))")
   const good = await run()
   expect([good.code, readdirSync(temp)]).toEqual([0, []])
-  put('b.test.ts', "describe('a group', () => {", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { console.error(new Error('said on the way')); throw new TypeError('no such thing\\nError: the second line of its message') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
-  put('c.test.ts', "test('ends the process', () => { process.exit(3) })")
+  put('b.test.ts', "describe('a group', () => {", "  test('says noise', () => { console.error('error: noise') })", "  test('throws nothing', () => { throw null })", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { console.error(new Error('said on the way')); throw new TypeError('no such thing\\nError: the second line of its message') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
+  put('c.test.ts', "test('says what it expects', () => { console.error('error: expected noise') })", "test('ends the process', () => { process.exit(3) })")
   put('d.test.ts', "import './nothing'", "test('x', () => {})")
   const { code, out } = await run()
   expect(code).toBe(1)
-  const end = out.slice(out.lastIndexOf('\nFailed:')).trim().split('\n').map((l) => l.trimEnd())
-  const told = [] as { name: string; error: string; log: string }[]
-  for (let i = 1; i < end.length; i += 3) told.push({ name: end[i].trim(), error: end[i + 1].trim(), log: end[i + 2].trim().replace(/^log: /, '') })
+  const told = ending(out)
+  expect(out).toContain('Slowest tests:')
   expect(told.map((t) => [t.name, t.error])).toEqual([
+    ['scripts/b.test.ts > a group > throws nothing', 'error: null'],
     ['scripts/b.test.ts > a group > adds wrong', 'error: expect(received).toBe(expected)'],
     ['scripts/b.test.ts > a group > throws', 'TypeError: no such thing'],
     ['scripts/b.test.ts > a group > is too slow', '^ this test timed out after 50ms.'],
@@ -49,4 +59,14 @@ test('a run that fails ends with each failed test, its first error and its log, 
   expect(readFileSync(told[0].log, 'utf8')).toContain('Expected: 3')
   // the log of the file that passed is gone
   expect(readdirSync(dirname(told[0].log))).toHaveLength(3)
+}, 60_000)
+
+test('a file whose process does not end is stopped, and said so, with its log', async () => {
+  // it blocks while it loads, where no limit of a test can reach it
+  put('e.test.ts', "console.log('reached')", 'Bun.sleepSync(30_000)')
+  const { code, out } = await run(['--file-limit=2', 'e.test'], 15_000)
+  expect(code).toBe(1)
+  const told = ending(out)
+  expect(told.map((t) => [t.name, t.error])).toEqual([['scripts/e.test.ts', '(did not end within 2 s: stopped)']])
+  expect(readFileSync(told[0].log, 'utf8')).toContain('reached')
 }, 60_000)
