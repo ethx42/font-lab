@@ -8593,13 +8593,6 @@
     "es": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descarga una copia si quieres conservarlo.",
     "note": "with the button Download a copy. For the plan: the message stays until it is answered and offers Create a typeface with it, Download it and Discard it; the last sentence goes then"
   },
-  "web:lib/persistence.ts:26060e2b": {
-    "id": "app.undo.action",
-    "decision": "keep",
-    "en": "Undo",
-    "es": "Deshacer",
-    "note": "verb, a command"
-  },
   "web:lib/persistence.ts:297ee07a": {
     "id": "app.readOnly.changes.toast",
     "decision": "change",
@@ -9628,6 +9621,13 @@
     "en": "",
     "es": "",
     "note": "log-only: console text for developers, in English in the code"
+  },
+  "web:lib/way-back.ts:26060e2b": {
+    "id": "app.undo.action",
+    "decision": "keep",
+    "en": "Undo",
+    "es": "Deshacer",
+    "note": "Verb on a button. Same button in several places."
   },
   "web:modes/Criadero.tsx:04a85191": {
     "id": "breeding.tile.name",
@@ -13292,13 +13292,6 @@
     "note": "part of one message. {hasAuthor}: yes or no, chosen in code, in place of a word. {author}: name of who saved; the id designer needs a name from the catalog. It can reach the history as the action of Undo: save code `history.remoteChange` with {author}; render at display; persisted changed for that reason. agent-facing: English only under the current rule (agents read what is saved; a person reads it in their language)",
     "persisted": true,
     "audience": "both"
-  },
-  "web:lib/lettering.ts:26060e2b": {
-    "id": "app.undo.action",
-    "decision": "keep",
-    "en": "Undo",
-    "es": "Deshacer",
-    "note": "verb, a command"
   },
   "web:lib/lettering.ts:68a366eb": {
     "id": "app.save.failed.newerRevision",
