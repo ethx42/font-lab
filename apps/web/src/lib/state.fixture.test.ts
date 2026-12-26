@@ -54,5 +54,5 @@ test('the same work under a later number from a lab that sends no marks, on a cl
   expect(unsayable({ comp: five, ...later, serverRev: 4 })).toContain('dirty is false, and the work was made on another than `saved`')
   expect(unsayable({ comp: other, ...later })).toContain('dirty is false, and the screen is not `saved`')
   expect(unsayable({ comp: other, ...later, dirty: true })).toContain('serverMark is null')
-  expect(unsayable({ comp: five, ...later, conflict: { rev: 7, text: 'theirs' } })).not.toBe(null)
+  expect(unsayable({ comp: five, ...later, conflict: { rev: 7 } })).not.toBe(null)
 })
