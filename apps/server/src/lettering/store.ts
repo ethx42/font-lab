@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
+import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound, refusing } from '../errors'
 import { readJson, writeJson } from '../disk'
 import { readHistory, readSave, saveWithHistory } from '../history'
@@ -20,7 +20,7 @@ export type LetteringProposal = {
   title: string
   rationale: string
   composition: Composition
-  /** rev of the composition when proposed (0 = new) */
+  /** rev of the composition it was made from (0 = new) */
   baseRev: number
   status: 'open' | 'accepted' | 'rejected'
   createdAt: string
@@ -96,11 +96,11 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   }
 
   /** Last-writer-wins update of the latest composition (accept / auto mode). */
-  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) =>
+  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) =>
     store.using(id, () => withLock(`${id}/${name}`, async () => {
       const cur = await find(id, name)
       const c = checkComposition({ ...fn(cur), name })
-      return write(id, next(c, (cur?.rev ?? 0) + 1), meta)
+      return write(id, next(c, (cur?.rev ?? 0) + 1), typeof meta === 'function' ? meta(c) : meta)
     }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
@@ -130,8 +130,9 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))
 
   const propose = async (id: string, input: { author: string; title: string; rationale: string; composition: Composition }) => {
-    const cur = await find(id, input.composition.name)
-    const p: LetteringProposal = { ...input, id: `${id}~L${crypto.randomUUID().slice(0, 8)}`, projectId: id, name: input.composition.name, baseRev: cur?.rev ?? 0, status: 'open', createdAt: new Date().toISOString() }
+    await check(id, input.composition.name)
+    // the revision it was made from, never the one saved by now: accepting compares against it
+    const p: LetteringProposal = { ...input, id: `${id}~L${crypto.randomUUID().slice(0, 8)}`, projectId: id, name: input.composition.name, baseRev: input.composition.rev ?? 0, status: 'open', createdAt: new Date().toISOString() }
     await mutate(id, (all) => all.push(p))
     bus?.emit('lettering:proposal', p)
     return p
@@ -144,11 +145,16 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return found
   }
 
-  const resolve = async (pid: string, status: 'accepted' | 'rejected') =>
+  /** Accepting replaces the whole piece, so `seen` is the revision the designer has in view; without it, only the one it was proposed on will do. */
+  const resolve = async (pid: string, status: 'accepted' | 'rejected', seen?: number) =>
     (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
-      const saved = status === 'accepted' ? await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title }) : undefined
+      const saved = status === 'accepted' ? await update(prop.projectId, prop.name, (cur) => {
+        const have = cur?.rev ?? 0
+        if (have !== (seen ?? prop.baseRev)) throw new HttpError(409, ACCEPT_OUTDATED, { rev: have })
+        return prop.composition
+      }, { author: prop.author, message: prop.title }) : undefined
       const resolved = await mutate(prop.projectId, (all) => {
         const x = all.find((y) => y.id === pid)!
         Object.assign(x, { status, resolvedAt: new Date().toISOString(), appliedRev: saved?.rev })
