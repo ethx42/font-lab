@@ -91,7 +91,9 @@ const resolveLocal = (id: string, status: string) => {
   useStore.setState({ proposals: s.proposals.map((p) => (p.id === id ? { ...p, status } : p)), previewProposal: s.previewProposal === id ? null : s.previewProposal })
 }
 
-/** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, nothing is accepted (null) and its own notice is on screen. */
+const refused = (text: string) => (useStore.getState().toast({ text, tone: 'error' }), null)
+
+/** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. */
 const acceptOn = async (project: string, id: string) => {
   for (let again = false; ; again = true) {
     expect.accepting = true
@@ -103,7 +105,8 @@ const acceptOn = async (project: string, id: string) => {
       expect.accepting = false
       const met = await look(project, { reason: '409' })
       if (met === 'replaced' || met === 'refused' || met === 'conflict') return null
-      if (again || !met) throw e
+      if (!met) return refused('No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.')
+      if (again) return refused('No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.')
     }
   }
 }

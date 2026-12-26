@@ -83,7 +83,8 @@ const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeou
       } catch {
         /* plain text body */
       }
-      if (!res.ok) throw new ApiError(res.status, body, errMessage(body, `${res.status} ${res.statusText}`))
+      // the lab words this one for programs: whatever shows an error here shows these words
+      if (!res.ok) throw new ApiError(res.status, body, res.status === 409 && (body as { mark?: unknown } | null)?.mark ? 'El laboratorio tiene ahora otra versión.' : errMessage(body, `${res.status} ${res.statusText}`))
       // of the document in the answer, which is the answer or is inside it
       const inside = body as { project?: unknown; composition?: unknown } | null, mark = res.headers.get('x-document-mark')
       if (mark) for (const document of [body, inside?.project, inside?.composition]) if (document && typeof document === 'object') marked(document, mark)
