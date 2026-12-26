@@ -65,8 +65,8 @@ const over = (pid: number) => {
     return true
   }
 }
-/** ms until each of them is over; one that is still there after `limit` is null. */
-const ends = async (names: string[], limit = 5_000) => {
+/** ms until each of them is over; one that is still there after `limit` is null: more than the 5 s that `taskkill` has. */
+const ends = async (names: string[], limit = 9_000) => {
   const pids = await Promise.all(names.map(numberOf)), at: Record<string, number | null> = {}
   return () => Promise.all(pids.map(async (pid, i) => {
     const since = performance.now()
@@ -104,7 +104,7 @@ test.each(Object.entries(FAULTS))('it ends even if Font Bakery cannot be ended: 
   const p = start(byUv(await script(patch)))
   p.stdin.write(job(1, 'qa')), p.stdin.flush()
   await numberOf('started')
-  const left = await ends(['worker'], 9_000)
+  const left = await ends(['worker'])
   p.stdin.end()
   const { worker } = await left()
   measured(`input closed, ${fault}: the worker after ${worker} ms`)
@@ -137,10 +137,10 @@ test.each([['is ended with what it started', '', ['fontbakery', 'started']], ['d
 }, 60_000)
 
 describe('the lab goes on and its worker does not: no two of them write at once', () => {
-  /** What stands between the lab and Python, and does not pass on that it is ended: `uv` on Windows, and on every system this one. `deaf`: it does not even end. */
+  /** What stands between the lab and Python, and does not pass on that it is ended: `uv` on Windows, and on every system this one. `detached`: on Windows Bun would end Python with it, and `uv` does not. `deaf`: it does not even end. */
   const between = async (file: string, deaf: boolean) => {
     const relay = join(dir, 'relay.ts')
-    await Bun.write(relay, `import { writeFileSync } from 'node:fs'\n${deaf ? "process.on('SIGTERM', () => {})\n" : ''}writeFileSync(${JSON.stringify(join(dir, 'relay.pid'))}, String(process.pid))\nconst p = Bun.spawn([${JSON.stringify(VENV)}, '-u', ${JSON.stringify(file)}], { cwd: ${JSON.stringify(PIPELINE_DIR)}, stdio: ['inherit', 'inherit', 'inherit'] })\nawait p.exited\n`)
+    await Bun.write(relay, `import { writeFileSync } from 'node:fs'\n${deaf ? "process.on('SIGTERM', () => {})\n" : ''}writeFileSync(${JSON.stringify(join(dir, 'relay.pid'))}, String(process.pid))\nconst p = Bun.spawn([${JSON.stringify(VENV)}, '-u', ${JSON.stringify(file)}], { cwd: ${JSON.stringify(PIPELINE_DIR)}, stdio: ['inherit', 'inherit', 'inherit'], detached: true })\nawait p.exited\n`)
     return [process.execPath, relay]
   }
   const make = async (how: string) => {
