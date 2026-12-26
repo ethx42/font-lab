@@ -1,11 +1,11 @@
 /// <reference types="bun" />
 import { afterAll, afterEach, beforeEach, expect, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
-import { newComposition, type Composition } from '@lab/lettering'
+import { ACCEPT_OUTDATED, newComposition, type Composition } from '@lab/lettering'
 import { acceptProposal } from './actions'
 import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
-import { ACCEPT_HOLD, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
 import { backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
@@ -24,6 +24,9 @@ const saves = () => asked.filter((x) => x.path.startsWith('PUT'))
 const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
 const UNREADABLE = 'No se pudo aceptar: el laboratorio tiene ahora otra versión de esta tipografía y no se pudo leer. No se cambió nada. Vuelve a intentarlo.'
 const CHANGED_AGAIN = 'No se pudo aceptar: la tipografía cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.'
+const PIECE_UNREADABLE = 'No se pudo aceptar: el laboratorio tiene ahora otra versión de esta pieza y no se pudo leer. No se cambió nada. Vuelve a intentarlo.'
+const PIECE_CHANGED = 'No se pudo aceptar: la pieza cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.'
+const toasts = () => st().toasts.map((t) => t.text)
 /** The lab's own rule: by number, and by mark when it is said. */
 const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown) => {
   if (rev !== undefined && rev !== (cur?.rev ?? 0)) return answer({ error: 'rev conflict', rev: cur?.rev ?? 0 }, undefined, 409)
@@ -61,7 +64,8 @@ const serve = async (url: string, init?: RequestInit) => {
     return no ?? (piece = { ...body.composition, rev: (piece?.rev ?? 0) + 1 }, answer(piece, piece))
   }
   if (path === '/api/lettering-proposals/a~L/accept') {
-    const no = checked(piece, body.rev, body.basedOn)
+    if (body.rev !== (piece?.rev ?? 0)) return answer({ error: ACCEPT_OUTDATED, rev: piece?.rev ?? 0 }, undefined, 409)
+    const no = checked(piece, undefined, body.basedOn)
     return no ?? (piece = { ...piece!, text: 'propuesta', rev: (piece?.rev ?? 0) + 1 }, answer({ status: 'accepted', composition: piece }, piece))
   }
   return answer(path === '/api/health' ? { ok: true, readOnly: false } : [])
@@ -317,7 +321,7 @@ test('accepting when the typeface changes before each of the two tries: the last
   let n = 0
   before = (path) => void (path === '/api/proposals/a~P/accept' && agent(`otra ventana ${++n}`))
   await acceptProposal('a~P')
-  expect([st().toasts.map((t) => t.text).filter((t) => t.startsWith('No se pudo')), st().project.meta.designer, st().serverRev, asked.filter((x) => x.path.includes('/accept')).length]).toEqual([[CHANGED_AGAIN], 'otra ventana 2', 7, 2])
+  expect([toasts(), st().project.meta.designer, st().serverRev, asked.filter((x) => x.path.includes('/accept')).length]).toEqual([[CHANGED_AGAIN], 'otra ventana 2', 7, 2])
   before = () => {}
   await acceptProposal('a~P')
   expect(st().project.meta.designer).toBe('aceptada')
@@ -486,4 +490,154 @@ test('«Usar la del servidor» in a browser that cannot keep the snapshot: nothi
   await resolveConflict('theirs')
   expect([st().project.meta.family, lsb(st().project), st().dirty, st().conflict?.remote.meta.family]).toEqual(['Alfa', 33, true, 'Otra'])
   expect(st().toasts.at(-1)).toMatchObject({ text: 'No se puede dejar «Alfa»: lo último no está guardado ni en el laboratorio ni en este navegador.', action: { label: 'Descargar copia' } })
+})
+
+test('one accept refused: one message, and no agent is named, also when the event of that save arrives while it is met', async () => {
+  const stop = startEvents()
+  try {
+    let n = 0, told = false
+    before = (path, method) => {
+      if (path === '/api/proposals/a~P/accept') agent(`otra ventana ${++n}`)
+      if (n && !told && method === 'GET' && path === '/api/projects/a') {
+        told = true
+        source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'designer', mark: markOf(there), from: markOf(past.get(there.rev - 1)) })
+      }
+    }
+    await acceptProposal('a~P')
+    await settled()
+    expect(toasts()).toEqual([CHANGED_AGAIN])
+  } finally { stop() }
+})
+
+test('an accept refused once, and taken at the second try, says nothing of its own', async () => {
+  agent('otra ventana')
+  await acceptProposal('a~P')
+  expect(toasts()).toEqual([])
+})
+
+test('accepting while another typeface is opened: nothing is said of the one that was left', async () => {
+  swap(other(5))
+  let left = false
+  before = async (path, method) => {
+    if (left || method !== 'GET' || path !== '/api/projects/a') return
+    left = true
+    await openProject('b')
+  }
+  await acceptProposal('a~P')
+  expect([st().project.id, toasts()]).toEqual(['b', []])
+})
+
+test('accepting when the typeface keeps changing while it is read: it was not read, and nothing is claimed of the screen', async () => {
+  swap(other(5))
+  let n = 0
+  before = (path, method) => void (method === 'GET' && path === '/api/projects/a' && S.setState({ serverMark: `otra-${++n}` }))
+  await acceptProposal('a~P')
+  expect([toasts(), n, there.meta.designer === 'aceptada']).toEqual([[UNREADABLE], 3, false])
+})
+
+const offer = (rev = 5) => useLettering.setState({ proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: rev, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
+const atAccept = (act: () => void) => void (before = (path) => {
+  if (path !== '/api/lettering-proposals/a~L/accept') return
+  before = () => {}
+  act()
+})
+const acceptPiece = async () => { ACCEPT_HOLD.at = 0; await acceptLetteringProposal('a~L'); await settled() }
+
+for (const [how, rev] of [['its number', 6], ['its mark', 5]] as const) {
+  test(`a piece refused by ${how}: the lab's one is in view, one message, and the next click accepts`, async () => {
+    await openPiece()
+    offer()
+    atAccept(() => {
+      piece = { ...piece!, text: 'otra', rev }
+      onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev, author: 'designer', mark: markOf(piece) })
+    })
+    await acceptPiece()
+    expect([toasts(), lt().comp?.text, piece!.text]).toEqual([[PIECE_CHANGED], 'otra', 'otra'])
+    offer(rev)
+    await acceptPiece()
+    expect([piece!.text, lt().comp?.text]).toEqual(['propuesta', 'propuesta'])
+  })
+
+  test(`a piece refused by ${how} that cannot be read: nothing is said of the screen`, async () => {
+    await openPiece()
+    offer()
+    atAccept(() => {
+      piece = { ...piece!, text: 'otra', rev }
+      before = (path, method) => (method === 'GET' && path === '/api/projects/a/lettering/rotulo' ? answer({ error: 'no' }, undefined, 500) : undefined)
+    })
+    await acceptPiece()
+    expect([toasts(), lt().comp?.text]).toEqual([[PIECE_UNREADABLE], 'mina'])
+  })
+}
+
+test('a piece refused when another one is on the table: nothing is said', async () => {
+  await openPiece()
+  offer()
+  atAccept(() => {
+    piece = { ...piece!, text: 'otra', rev: 6 }
+    useLettering.setState({ comp: newComposition('aparte', 'x', {}), saved: null })
+  })
+  await acceptPiece()
+  expect([toasts(), lt().comp?.name]).toEqual([[], 'aparte'])
+})
+
+test('a piece edited while its accept was refused: the edit stays, and the designer is asked which one', async () => {
+  await openPiece()
+  offer()
+  atAccept(() => {
+    piece = { ...piece!, text: 'otra', rev: 6 }
+    text('mía')
+  })
+  await acceptPiece()
+  expect([toasts(), lt().comp?.text, lt().conflict?.text]).toEqual([[], 'mía', 'otra'])
+})
+
+test('a proposal for a piece the list did not have yet, and the lab does: it is opened, and then said', async () => {
+  piece = null
+  useLettering.setState({ projectId: 'a', comp: null, list: [] })
+  asked = []
+  piece = { ...newComposition('rotulo', 'ya estaba', {}), rev: 2 }
+  offer(0)
+  await acceptPiece()
+  expect([toasts(), lt().comp?.text]).toEqual([[PIECE_CHANGED], 'ya estaba'])
+})
+
+// ---- the choice between two versions ----
+test('«Usar la del servidor» clicked twice keeps one snapshot', async () => {
+  await inConflict()
+  await Promise.all([resolveConflict('theirs'), resolveConflict('theirs'), resolveConflict('mine')])
+  await settled()
+  expect([kept().map(lsb), st().snapshots.map((s) => lsb(s.project)), st().project.meta.family, saves().length]).toEqual([[33], [33], 'Otra', 0])
+})
+
+test('an edit made while the snapshot is written is in the snapshot', async () => {
+  await inConflict()
+  const put = disk.put
+  let edited = false
+  disk.put = async (k, v) => {
+    await put(k, v)
+    if (k.startsWith('snap/') && !edited) (edited = true), edit(44)
+  }
+  await resolveConflict('theirs')
+  expect([kept().map(lsb), st().snapshots.map((s) => lsb(s.project)), st().project.meta.family]).toEqual([[44], [44], 'Otra'])
+})
+
+test('another typeface opened while the snapshot is written: nothing is replaced', async () => {
+  await inConflict()
+  const put = disk.put
+  disk.put = async (k, v) => {
+    await put(k, v)
+    if (k.startsWith('snap/')) S.setState({ project: newProject('b', 'Beta'), conflict: null })
+  }
+  await resolveConflict('theirs')
+  expect(st().project.meta.family).toBe('Beta')
+})
+
+test('the words of the lab for programs end a save message with one full stop', async () => {
+  await openPiece()
+  const { rev: _, ...bare } = piece!
+  useLettering.setState({ comp: { ...bare, text: 'nueva' }, saved: null, serverRev: 0, serverMark: null, dirty: true } as never)
+  before = (path, method) => (method === 'PUT' ? answer({ error: CHANGED, rev: 5, mark: 'x' }, undefined, 409) : undefined)
+  await saveLettering(SAVE_RETRY.max + 1)
+  expect(lt().error).toContain('(409): El laboratorio tiene ahora otra versión. Los cambios')
 })
