@@ -1447,6 +1447,13 @@
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "L769"
   },
+  "server:lettering/store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "L769 Also said when the one being rejected had been applied and the lab stopped before noting it"
+  },
   "server:lettering/store.ts:3dfa0782": {
     "id": "server.log.commissions",
     "decision": "remove",
@@ -2586,6 +2593,13 @@
     "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
     "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
     "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule"
+  },
+  "server:store.ts:1cdb66a3~1": {
+    "id": "proposals.alreadyResolved.error",
+    "decision": "change",
+    "en": "{status, select, accepted {That proposal was already accepted.} other {That proposal was already rejected.}}",
+    "es": "{status, select, accepted {Esa propuesta ya se aceptó.} other {Esa propuesta ya se rechazó.}}",
+    "note": "{status} = accepted or rejected. Same message for the proposals of a piece (review log L769). agent side: English only under the current rule Also said when the one being rejected had been applied and the lab stopped before noting it"
   },
   "server:store.ts:1ec1e366": {
     "id": "app.author.id.data",

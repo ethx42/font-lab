@@ -636,14 +636,14 @@ Counts are rows of `docs/copy-audit/inventory.json`, by its field `file`. Paths 
 | **PR 23** | The engine's judge, checks, remarks and problems, as notes | `packages/engine/src/`: `judge.ts`, `accepted.ts` (78 rows, in `words.ts` since PR 7), `checks.ts`, `drawing.ts`, `drawing-lint.ts`, `problems.ts`, `supports.ts`, `perception/` | 289 |
 | **PR 24** | The engine's parameters, spacing, completion and breeding | the rest of `packages/engine/src/`, except `styles/`, `project.ts`, `italic.ts` | 261 |
 | **PR 25** | The lettering package | `packages/lettering/src/`, except `starts.ts` | 312 |
-| **PR 26** | What the server and the pipeline say to people | `apps/server/src/` where `audience` is `person` or `both` (234), `pipeline/fontlab/` (26), `apps/mcp/src/index.ts` where it is `person` (3) | 263 |
+| **PR 26** | What the server and the pipeline say to people | `apps/server/src/` where `audience` is `person` or `both` (236), `pipeline/fontlab/` (26), `apps/mcp/src/index.ts` where it is `person` (3) | 265 |
 | **PR 27** | Starting points and presets | `packages/lettering/src/starts.ts` (71), `packages/engine/src/styles/`, `packages/engine/src/project.ts`, `packages/engine/src/italic.ts` (149) | 220 |
 | (PR 40, PR 41) | Texts only agents read: they do not enter the catalog | `apps/server/src/` (257), `apps/mcp/src/index.ts` (35) | 292 |
-| | **All** | | **3,511** |
+| | **All** | | **3,513** |
 
 **Rows with no letters.** 31 of these rows are templates made only of values and punctuation, such as `{label}: {value}`. `docs/copy-audit/extraction.md`, “Templates with no letters”, lists them. Eleven are only glue and go away when their messages are whole; the others keep a message, because a language may need another order.
 
-**How the split is proved complete.** Every row belongs to one line of the table: 1,874 + 289 + 261 + 312 + 263 + 220 + 292 = 3,511, the total of `docs/copy-audit/extraction.md`. From PR 11 the gate proves it by itself: at the end of PR 27 its count is zero outside the allowlist. If the code changed since the audit, the gate decides and not this table.
+**How the split is proved complete.** Every row belongs to one line of the table: 1,874 + 289 + 261 + 312 + 265 + 220 + 292 = 3,513, the total of `docs/copy-audit/extraction.md`. From PR 11 the gate proves it by itself: at the end of PR 27 its count is zero outside the allowlist. If the code changed since the audit, the gate decides and not this table.
 
 **What is particular to some.**
 
