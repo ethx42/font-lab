@@ -204,3 +204,16 @@ test('a decision without its English is not a decision', async () => {
   const { code, errors } = await checked(sample(TWO, { ...web, [first]: { id: propose.id, decision: 'change', es: 'x' } }))
   expect([code, errors]).toEqual([1, expect.stringContaining(`${first} (${FILE}:2) lacks en`)])
 })
+
+test('equal lines with other texts between are told apart by them, and a use added above with shifted decisions still stops it', async () => {
+  const [one, two, three] = ['No hay nada que guardar todavía.', 'Falta un nombre para la fuente.', 'Se perdió la conexión ahora.']
+  const body = (texts: string[]) => `const save = (text: string) => { throw new Error(text) }\nexport const all = () => {\n${texts.map((t) => `  save(${JSON.stringify(t)})\n`).join('')}}\n`
+  const at = async (texts: string[], list: object[]) => {
+    const rows = (await extracted(body(texts), {})).rows, times = [...list]
+    return sample(body(texts), Object.fromEntries(rows.map((r) => [r.key, r.text === SAID ? times.shift() : decided('other.text', r.text)])))
+  }
+  const base = await at([SAID, one, SAID, two, SAID], [propose, apply, open]), added = [SAID, three, SAID, one, SAID, two, SAID]
+  expect(await checked(await at(added, [decided('breeding.new', 'New.'), propose, apply, open]), { base })).toMatchObject({ code: 0, errors: '' })
+  const { code, errors } = await checked(await at(added, [propose, apply, open, decided('breeding.new', 'New.')]), { base })
+  expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 3])
+})

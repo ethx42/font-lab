@@ -19,21 +19,22 @@ export const placesOf = ({ rows, lineOf }: Pick<Extraction, 'rows' | 'lineOf'>) 
   return groups
 }
 
-// the surest sign first; each pairs only what is alone on both sides
-const SIGNS: ((r: Placed) => string[])[] = [
+// the surest sign first; each pairs only what is alone on both sides. Null: this sign says nothing of the row
+const SIGNS: ((r: Placed) => string[] | null)[] = [
   (r) => [r.component ?? '', r.context, r.code, r.before, r.after],
   (r) => [r.component ?? '', r.context, r.before, r.after],
   (r) => [r.component ?? '', r.code],
   (r) => [r.code],
-  (r) => [r.component ?? '', r.context, 'before', r.before],
-  (r) => [r.component ?? '', r.context, 'after', r.after],
+  // having no text on a side is no sign: a row added above the others has none before it either
+  (r) => (r.before ? [r.component ?? '', r.context, 'before', r.before] : null),
+  (r) => (r.after ? [r.component ?? '', r.context, 'after', r.after] : null),
   (r) => [r.component ?? '', r.context],
 ]
 const pairs = (before: Placed[], after: Placed[]) => {
   const found = new Map<Placed, Placed>(), taken = new Set<Placed>()
   // a row that stayed in its file pairs there first: in a group of two files, one carried over may look like it
-  for (const sign of SIGNS.flatMap((s) => [(r: Placed) => [r.file, ...s(r)], s])) {
-    const by = (list: Placed[]) => list.reduce((m, r) => m.set(JSON.stringify(sign(r)), [...(m.get(JSON.stringify(sign(r))) ?? []), r]), new Map<string, Placed[]>())
+  for (const sign of SIGNS.flatMap((s) => [(r: Placed) => { const of = s(r); return of && [r.file, ...of] }, s])) {
+    const by = (list: Placed[]) => list.reduce((m, r) => { const of = sign(r); return of ? m.set(JSON.stringify(of), [...(m.get(JSON.stringify(of)) ?? []), r]) : m }, new Map<string, Placed[]>())
     const [old, now] = [by(before.filter((r) => !found.has(r))), by(after.filter((r) => !taken.has(r)))]
     for (const [k, a] of old) { const b = now.get(k); if (a.length === 1 && b?.length === 1) { found.set(a[0], b[0]); taken.add(b[0]) } }
   }
@@ -60,8 +61,8 @@ const compared = (old: Map<string, Placed[]>, now: Map<string, Placed[]>) => {
   return [...groups.values()].map((of) => ({ of, a: of.flatMap((t) => old.get(t) ?? []), b: of.flatMap((t) => now.get(t) ?? []) }))
 }
 
-/** Whether only the order of the lines tells this row from another: then a line more or less says nothing sure. */
-const alike = (rows: Placed[], r: Placed) => rows.filter((x) => x.component === r.component && x.code === r.code).length > 1
+/** Whether only the order tells this row from another: an equal line beside it, with no other text between. Then a line more or less says nothing sure. */
+const alike = (rows: Placed[], r: Placed) => (r.before === r.text || r.after === r.text) && rows.filter((x) => x.component === r.component && x.code === r.code).length > 1
 
 export type Move = { text: string; from: Placed; to: Placed }
 /** Rows whose place holds what was decided for another row of the same text; and the texts whose rows could not all be told apart. */
