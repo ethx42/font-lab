@@ -1,15 +1,16 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test'
+import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
-import { switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, syncProjects } from './persistence'
+import { newComposition, type Composition } from '@lab/lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
+import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => S.getState()
 const real = { ...api }, realDisk = { ...disk }, hadLocation = 'location' in globalThis
-Object.assign(globalThis, { EventSource: globalThis.EventSource ?? class { close() {} addEventListener() {} } })
+Object.assign(globalThis, { EventSource: globalThis.EventSource ?? class { close() {} addEventListener() {} }, history: globalThis.history ?? { replaceState: () => {} } })
 let held = new Map<string, unknown>()
 const lab = (over: Partial<Record<string, Project>> = {}) => {
   const all: Record<string, Project | undefined> = { a: { ...newProject('a', 'Alfa'), rev: 1 }, b: { ...newProject('b', 'Beta'), rev: 1 }, ...over }
@@ -25,7 +26,11 @@ const said = () => st().toasts.map((t) => `${t.text} [${t.action?.label ?? ''}]`
 /** An edit that slips through every check. */
 const slip = (name: string, lsb: number) => S.setState({ project: withGlyphEdit(st().project, name, { lsb }), dirty: true, lastLabel: name })
 
+/** As if the last answer were long ago. */
+const rested = () => void (ACCEPT_HOLD.at = 0)
+
 beforeEach(async () => {
+  rested()
   held = new Map()
   Object.assign(disk, {
     put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)),
@@ -41,6 +46,8 @@ beforeEach(async () => {
   useLettering.setState({ comp: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
+// no retry may fire during the next file: a save clears the pending one (the autosave's own timers go with its stop)
+afterAll(() => saveLettering())
 afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)
@@ -264,3 +271,1133 @@ test('booting again never drops work in hand', async () => {
   await boot()
   expect([st().project.id, st().project.glyphEdits.n?.lsb]).toEqual(['a', 9000])
 })
+
+// ---------- the same for a piece ----------
+
+const piece: Composition = { ...newComposition('logo', 'nasqa', { seed: 7 }), rev: 1 }, L = useLettering, lt = () => L.getState()
+const realLettering = { ...api.lettering }
+/** A piece of `a` open and followed as the dashboard does, in a page that can be left. */
+const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Partial<typeof api.lettering> = {}) => {
+  const had = Object.fromEntries(['window', 'document'].map((k) => [k, (globalThis as never)[k]])), window = new EventTarget()
+  Object.assign(globalThis, { window, document: Object.assign(new EventTarget(), { visibilityState: 'visible' }) })
+  const saved: Record<string, Composition> = { logo: piece }
+  Object.assign(api.lettering, {
+    list: async () => Object.values(saved).map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev ?? 0 })),
+    get: async (_: string, name: string) => { if (!saved[name]) throw new ApiError(404, null, 'gone'); return structuredClone(saved[name]) },
+    put: async (_: string, c: Composition) => (saved[c.name] = { ...c, rev: (c.rev ?? 0) + 1 }),
+    proposals: async () => [], ...over,
+  })
+  L.setState({ projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, left: [] })
+  const stops = [startPersistence(), startLetteringAutosave()], { setTimeout: set } = globalThis, timers: ReturnType<typeof set>[] = []
+  // stopping persistence leaves its timers running: those set while the page is followed go with it, or they would copy and save the typeface during a later test, or file
+  globalThis.setTimeout = ((...args: Parameters<typeof set>) => (timers.push(set(...args)), timers.at(-1)!)) as typeof set
+  try {
+    await loadLettering('a')
+    await run(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })
+  } finally {
+    stops.forEach((stop) => stop())
+    timers.forEach(clearTimeout)
+    globalThis.setTimeout = set
+    Object.assign(api.lettering, realLettering)
+    L.setState({ projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, dirty: false, conflict: null, error: null })
+    await Bun.sleep(5)
+    for (const [k, v] of Object.entries(had)) v === undefined ? delete (globalThis as never)[k] : Object.assign(globalThis, { [k]: v })
+  }
+}
+const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
+const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
+/** The window dies: its copy is now of a window that is gone, and the page starts again. */
+const die = () => {
+  rested()
+  for (const k of copies()) { held.set(k.replace(/[^/]+$/, 'muerta'), held.get(k)); held.delete(k) }
+  L.setState({ projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, dirty: false, error: null, conflict: null })
+}
+const fails = { put: async () => { throw new ApiError(500, null, 'boom') } }
+
+test('leaving a piece that is neither saved nor copied asks first, also while a text is being typed; once copied it does not', () => withPiece(async (leave) => {
+  expect(leave()).toBe(false)
+  lt().edit('Texto', (c) => ({ ...c, text: 'a medias' }), { transient: true })
+  expect(leave()).toBe(true)
+  await Bun.sleep(5)
+  expect([leave(), copies().length]).toEqual([false, 1])
+  full()
+  type('no cabe')
+  expect(leave()).toBe(true)
+  await Bun.sleep(5)
+  expect(leave()).toBe(true)
+}, fails))
+
+/** What is on offer, as text. */
+const offers = () => lt().left.map((x) => `${x.project}/${x.comp.name}: ${x.comp.text}`)
+
+test('a piece that a dead window left unsaved is offered until answered, comes back as one undo step, and is let go once saved', () => withPiece(async (leave) => {
+  type('perdida')
+  leave()
+  await Bun.sleep(5)
+  die()
+  Object.assign(api.lettering, { put: async (_: string, c: Composition) => ({ ...c, rev: 2 }) })
+  await loadLettering('a')
+  expect([lt().comp?.text, copies(), offers()]).toEqual(['nasqa', ['pieza/a/logo/muerta'], ['a/logo: perdida']])
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, lt().past.length, copies(), offers()]).toEqual(['perdida', false, 1, [], []])
+  lt().undo()
+  expect(lt().comp?.text).toBe('nasqa')
+}, fails))
+
+test('«Recuperar» lets go of every older copy of that piece, «Descartar» only of the one offered; neither of any other', () => withPiece(async () => {
+  for (const answer of [recoverLeft, discardLeft]) {
+    die()
+    held.clear()
+    held.set('pieza/a/logo/m1', { at: 3, comp: { ...piece, text: 'última', rev: 9 } })
+    held.set('pieza/a/logo/m2', { at: 2, comp: { ...piece, text: 'vieja', rev: 9 } })
+    held.set('pieza/a/otra/m1', { at: 1, comp: { ...piece, name: 'otra', rev: 0 } })
+    await loadLettering('a')
+    expect(offers()).toEqual(['a/logo: última', 'a/otra: nasqa'])
+    await answer(lt().left[0])
+    await Bun.sleep(5)
+    expect([lt().comp?.text, offers(), copies().sort()]).toEqual(answer === recoverLeft ? ['última', ['a/otra: nasqa'], ['pieza/a/otra/m1']] : ['nasqa', ['a/logo: vieja', 'a/otra: nasqa'], ['pieza/a/logo/m2', 'pieza/a/otra/m1']])
+  }
+}, { put: async (_, c) => ({ ...c, rev: 10 }) as never }))
+
+test('a copy older than the saved piece waits for the designer to choose, also after a reload', () => withPiece(async () => {
+  const now = { ...piece, text: 'mucho trabajo', rev: 40 }
+  let puts = 0
+  Object.assign(api.lettering, { get: async () => now, put: async (_: string, c: Composition) => (puts++, { ...c, rev: 41 }) })
+  for (const round of [1, 2]) {
+    die()
+    if (round === 1) held.set('pieza/a/logo/muerta', { at: 1, comp: { ...piece, text: 'vieja', rev: 1 } })
+    await loadLettering('a')
+    await recoverLeft(lt().left[0])
+    await Bun.sleep(1000)
+    expect([lt().comp?.text, lt().conflict?.text, lt().dirty, puts, copies().length]).toEqual(['vieja', 'mucho trabajo', true, 0, 1])
+  }
+  resolveLetteringConflict('theirs')
+  expect([lt().comp?.text, lt().serverRev, lt().dirty]).toEqual(['mucho trabajo', 40, false])
+  await Bun.sleep(5)
+  expect(copies()).toEqual([])
+  lt().undo()
+  resolveLetteringConflict('mine')
+  await saveLettering()
+  expect([lt().comp?.text, puts]).toEqual(['vieja', 1])
+}))
+
+test('a copy the server already has goes away without a word; one that cannot be read stays and is logged; a piece never saved comes back whole', () => withPiece(async () => {
+  die()
+  held.set('pieza/a/logo/muerta', { at: 1, comp: piece })
+  held.set('pieza/a/nueva/muerta', { at: 2, comp: { ...piece, name: 'nueva', text: 'otra', rev: 0 } })
+  held.set('pieza/a/logo/rota', { at: 3, comp: { name: 'logo' } })
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  await loadLettering('a')
+  expect([copies().sort(), offers(), warn.mock.calls.map((c) => c[0])]).toEqual([['pieza/a/logo/rota', 'pieza/a/nueva/muerta'], ['a/nueva: otra'], ['[font-lab] unreadable copy of a piece: a/rota']])
+  warn.mockRestore()
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.name, lt().comp?.text, lt().serverRev, lt().dirty, copies()]).toEqual(['nueva', 'otra', 1, false, ['pieza/a/logo/rota']])
+}))
+
+test('read-only: a piece left with its copy opens as it was left, one undo step from the saved one', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  type('primera')
+  expect(await leavePiece()).toBe(true)
+  await openComposition('logo')
+  expect([lt().comp?.text, lt().copied === lt().comp, lt().past.length]).toEqual(['primera', true, 1])
+  type('segunda')
+  await Bun.sleep(450)
+  lt().undo()
+  expect(lt().comp?.text).toBe('primera')
+  lt().undo()
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', false])
+  await Bun.sleep(5)
+  expect(copies()).toEqual([])
+}))
+
+test('read-only with no room in the browser: leaving asks, and lets go; back at the saved piece there is nothing to ask', () => withPiece(async (leave) => {
+  const had = globalThis.confirm, asked: string[] = []
+  let answer = false
+  Object.assign(globalThis, { confirm: (text: string) => (asked.push(text), answer) })
+  try {
+    S.setState({ readOnly: true })
+    full()
+    type('no cabe')
+    expect([await leavePiece(), asked.length, lt().comp?.text, lt().uncopied]).toEqual([false, 1, 'no cabe', true])
+    answer = true
+    expect([await leavePiece(), asked.length]).toEqual([true, 2])
+    expect(leave()).toBe(true)
+    lt().undo()
+    expect([lt().dirty, await leavePiece(), asked.length, leave()]).toEqual([false, true, 2, false])
+  } finally {
+    Object.assign(globalThis, { confirm: had })
+  }
+}))
+
+test('what a copy held is unsaved again once the copy is gone: undoing back to it asks or copies', () => withPiece(async (leave) => {
+  type('mía')
+  await Bun.sleep(450)
+  expect([copies().length, lt().copied === lt().comp]).toEqual([1, true])
+  L.setState({ conflict: { ...piece, text: 'suya', rev: 5 } })
+  resolveLetteringConflict('theirs')
+  await Bun.sleep(5)
+  expect(copies()).toEqual([])
+  lt().undo()
+  expect([lt().comp?.text, leave()]).toEqual(['mía', true])
+  await Bun.sleep(5)
+  expect(copies().length).toBe(1)
+}, fails))
+
+test('a copy dropped while it was being written does not count as kept', () => withPiece(async () => {
+  const put = disk.put
+  disk.put = async (k, v) => { await put(k, v); await Bun.sleep(20) }
+  type('mía')
+  const writing = backUpPiece()
+  L.setState({ conflict: { ...piece, text: 'suya', rev: 5 } })
+  resolveLetteringConflict('theirs')
+  lt().undo()
+  await writing
+  expect([lt().comp?.text, lt().dirty, lt().copied, copies()]).toEqual(['mía', true, null, []])
+}, fails))
+
+test('the state of a piece says that this browser has it only when it does', () => withPiece(async () => {
+  type('uno')
+  expect([lt().copied, lt().uncopied]).toEqual([null, false])
+  await backUpPiece()
+  expect([lt().copied === lt().comp, lt().uncopied]).toEqual([true, false])
+  full()
+  type('dos')
+  await backUpPiece()
+  expect([lt().copied === lt().comp, lt().uncopied]).toEqual([false, true])
+  // nothing open and no server: asked before anything is at stake
+  L.setState({ projectId: null, comp: null, dirty: false, uncopied: false })
+  held.clear()
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect(lt().uncopied).toBe(true)
+}, fails))
+
+test('leaving with a conflict on screen keeps it there', () => withPiece(async (leave) => {
+  type('mía')
+  await saveLettering()
+  expect(lt().conflict).not.toBeNull()
+  let puts = 0
+  Object.assign(api.lettering, { put: async () => { puts++; throw new ApiError(409, null, 'rev') } })
+  expect(leave()).toBe(true)
+  await Bun.sleep(20)
+  expect([!!lt().conflict, puts, copies().length]).toEqual([true, 0, 1])
+}, { put: async () => { throw new ApiError(409, null, 'rev') } }))
+
+test('the typeface goes to the trash elsewhere: the last edits of its open piece are copied first', () => withPiece(async () => {
+  type('última')
+  api.getProject = async (id) => { if (id === 'a') throw new ApiError(404, null, 'gone'); return { ...newProject('b', 'Beta'), rev: 1 } }
+  api.listProjects = async () => [{ id: 'b', family: 'Beta' }] as never
+  await syncProjects()
+  await loadLettering('b')
+  expect([st().project.id, copies()]).toEqual(['b', [`pieza/a/logo/${windowId}`]])
+}, fails))
+
+test('with no server at start the unsaved piece opens; back online it is saved, not swapped', () => withPiece(async () => {
+  die()
+  held.set('pieza/a/logo/muerta', { at: 2, comp: { ...piece, text: 'sin conexión' } })
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().dirty, lt().serverRev]).toEqual(['sin conexión', true, 1])
+  S.setState({ server: 'online' })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, lt().serverRev, copies()]).toEqual(['sin conexión', false, 2, []])
+}))
+
+test('a piece made with no typeface at all is offered in the one that opens, and never over a piece of the same name', () => withPiece(async () => {
+  die()
+  // made in this window, and not copied yet when the typeface opens
+  L.setState({ projectId: 'local', comp: { ...piece, text: 'suelta', rev: 0 }, dirty: true })
+  await loadLettering('a')
+  expect([lt().comp?.text, offers()]).toEqual(['nasqa', ['local/logo: suelta']])
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.name, lt().comp?.text, lt().dirty, copies(), lt().list.map((x) => x.name)]).toEqual(['logo-2', 'suelta', false, [], ['logo', 'logo-2']])
+}))
+
+// ---------- what the offer and the copy of a piece never do ----------
+
+/** A copy in this browser, of `key` = `<project>/<piece>/<window>`. */
+const copyOf = (key: string, over: Partial<Composition> = {}, at = 1) => held.set(`pieza/${key}`, { at, comp: { ...piece, name: key.split('/')[1]!, ...over } })
+const texts = () => copies().sort().map((k) => `${k.split('/').slice(2).join('/')}: ${(held.get(k) as { comp: Composition }).comp.text}`)
+/** Every later request for a piece takes `ms`, and can be given up meanwhile. */
+const slowPieces = (ms: number) => {
+  const get = api.lettering.get
+  api.lettering.get = async (p, name, signal) => {
+    await Bun.sleep(ms)
+    if (signal?.aborted) throw new DOMException('given up', 'AbortError')
+    return get(p, name)
+  }
+}
+/** The server takes a save only on the revision it holds. */
+const onlyOnRev = (have: number) => {
+  api.lettering.put = async (_, c) => {
+    if ((c.rev ?? 0) !== have) throw new ApiError(409, null, 'rev')
+    return { ...c, rev: ++have }
+  }
+}
+const refused = { put: async () => { throw new ApiError(400, null, 'no') } }
+
+test('«Recuperar» of a piece that does not get onto the table keeps the copy and the offer', () => withPiece(async () => {
+  await api.lettering.put('a', { ...piece, name: 'otra', text: 'otra', rev: 0 }, '')
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  const get = api.lettering.get
+  // another piece is chosen while this one is on its way
+  slowPieces(30)
+  const recovering = recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  if (await leavePiece()) await openComposition('otra')
+  await recovering
+  await Bun.sleep(5)
+  expect([lt().comp?.name, offers(), copies(), lt().past.length]).toEqual(['otra', ['a/logo: perdida'], ['pieza/a/logo/muerta'], 0])
+  // it cannot be read from the server
+  rested()
+  api.lettering.get = async (p, name) => { if (name === 'logo') throw new ApiError(500, null, 'boom'); return get(p, name) }
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.name, !!lt().error, offers(), copies()]).toEqual(['otra', true, ['a/logo: perdida'], ['pieza/a/logo/muerta']])
+}))
+
+test('read-only: a new piece never takes the name of one this browser holds a copy of', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  // the piece just left, under the name the form suggests
+  type('trabajo')
+  expect(await leavePiece()).toBe(true)
+  L.setState({ comp: null })
+  await createComposition('logo', 'nueva')
+  await Bun.sleep(450)
+  expect([lt().comp?.name, texts()]).toEqual(['logo-2', [`logo-2/${windowId}: nueva`, `logo/${windowId}: trabajo`]])
+  // one that exists in this browser only
+  expect(await leavePiece()).toBe(true)
+  await createComposition('solo', 'uno')
+  expect(await leavePiece()).toBe(true)
+  await openComposition('logo')
+  expect(await leavePiece()).toBe(true)
+  await createComposition('solo', 'dos')
+  await Bun.sleep(450)
+  expect([lt().comp?.name, texts().filter((t) => t.startsWith('solo'))]).toEqual(['solo-2', [`solo-2/${windowId}: dos`, `solo/${windowId}: uno`]])
+}))
+
+test('read-only: a piece created and left is offered without entering Composición again', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  await createComposition('nueva', 'uno')
+  type('trabajo')
+  expect(await leavePiece()).toBe(true)
+  await openComposition('logo')
+  await Bun.sleep(5)
+  expect(offers()).toEqual(['a/nueva: trabajo'])
+}))
+
+test('read-only: the piece left to recover another one is offered too, and the answered one is not', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  copyOf('a/suelta/muerta', { text: 'suelta', rev: 0 })
+  await loadLettering('a')
+  type('mía')
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(20)
+  expect([lt().comp?.name, offers()]).toEqual(['suelta', ['a/logo: mía']])
+}))
+
+test('with no server at start, the copy that opens goes and the older ones of the piece stay', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'mucho trabajo' }, 1)
+  copyOf('a/logo/m2', { text: 'nueva' }, 2)
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, texts().sort()]).toEqual(['nueva', ['logo/m1: mucho trabajo', `logo/${windowId}: nueva`].sort()])
+}))
+
+test('recovered with no server, a piece keeps its revision: no conflict when the lab is back', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().serverRev, (held.get(`pieza/a/logo/${windowId}`) as { comp: Composition }).comp.rev]).toEqual(['perdida', 1, 1])
+  onlyOnRev(1)
+  S.setState({ server: 'online' })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().conflict, lt().dirty, lt().serverRev]).toEqual([null, false, 2])
+}))
+
+test('with no server, a piece made with no typeface waits: it could take the name of a saved one', () => withPiece(async () => {
+  die()
+  copyOf('local/logo/muerta', { text: 'suelta', rev: 0 })
+  await loadLettering('a')
+  const offer = lt().left[0]!
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect(offers()).toEqual([])
+  await recoverLeft(offer)
+  await Bun.sleep(5)
+  expect([lt().comp?.text, copies()]).toEqual(['nasqa', ['pieza/local/logo/muerta']])
+  S.setState({ server: 'online' })
+  await loadLettering('a')
+  expect(offers()).toEqual(['local/logo: suelta'])
+  // the lab goes away while the copies are being looked at
+  slowPieces(30)
+  copyOf('a/logo/m', { text: 'otra cosa' })
+  const looking = loadLettering('a')
+  await Bun.sleep(10)
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  await looking
+  expect(offers().filter((o) => o.startsWith('local/'))).toEqual([])
+}))
+
+test('back at the saved piece by undo or redo, what someone else saved meanwhile shows', () => withPiece(async () => {
+  const { list, get } = api.lettering
+  for (const back of ['undo', 'redo'] as const) {
+    Object.assign(api.lettering, { list, get })
+    const rev = lt().serverRev + 1, theirs = { ...piece, text: `suya ${rev}`, rev }
+    if (back === 'redo') {
+      type('ida')
+      await saveLettering()
+      lt().undo()
+      await saveLettering()
+      lt().redo()
+      await saveLettering()
+      lt().undo()
+    } else type('mía')
+    api.lettering.list = async () => [{ name: 'logo', rev: lt().serverRev + 1 }] as never
+    api.lettering.get = async () => ({ ...theirs, rev: lt().serverRev + 1 })
+    // ignored while there is something to save
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'logo', rev: lt().serverRev + 1, author: 'x' })
+    await Bun.sleep(5)
+    expect(lt().comp?.text).not.toBe(theirs.text)
+    lt()[back]()
+    await Bun.sleep(5)
+    expect([lt().comp?.text, lt().dirty, lt().conflict]).toEqual([theirs.text, false, null])
+    // the step there was to redo is one more to undo now
+    if (back === 'undo') expect([lt().past.map((e) => e.comp.text), lt().future]).toEqual([['nasqa', 'mía'], []])
+  }
+}))
+
+test('«Mantener la mía»: the saved piece is theirs, so undoing to the old one is unsaved work', () => withPiece(async () => {
+  type('mía')
+  L.setState({ conflict: { ...piece, text: 'suya', rev: 5 } })
+  S.setState({ server: 'offline' })
+  resolveLetteringConflict('mine')
+  lt().undo()
+  expect([lt().comp?.text, lt().serverRev, lt().dirty]).toEqual(['nasqa', 5, true])
+}))
+
+test('an offer answered while the copies are being looked at does not come back', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  slowPieces(40)
+  const looking = loadLettering('a')
+  await Bun.sleep(20)
+  await discardLeft(lt().left[0])
+  await looking
+  expect([offers(), copies()]).toEqual([[], []])
+}))
+
+test('edits made while saving are copied again, on the revision the save gave', () => withPiece(async () => {
+  const put = api.lettering.put
+  api.lettering.put = async (p, c) => { await Bun.sleep(20); return put(p, c, '') }
+  type('uno')
+  const saving = saveLettering()
+  type('dos')
+  await backUpPiece()
+  api.lettering.put = refused.put
+  await saving
+  await Bun.sleep(5)
+  const copy = held.get(`pieza/a/logo/${windowId}`) as { comp: Composition }
+  expect([copy.comp.text, copy.comp.rev, lt().copied === lt().comp]).toEqual(['dos', 2, true])
+}))
+
+test('«Componer con…» with no server and a piece open: it says «not saved» when this browser keeps nothing', () => withPiece(async () => {
+  full()
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().uncopied]).toEqual(['nasqa', true])
+}))
+
+test('undo back to the saved piece is unsaved while a save is on its way, after one that failed, and with a conflict on screen', () => withPiece(async () => {
+  const put = api.lettering.put
+  let land = () => {}
+  api.lettering.put = async (p, c) => { await new Promise<void>((done) => { land = done }); return put(p, c, '') }
+  type('enviada')
+  const saving = saveLettering()
+  lt().undo()
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', true])
+  land()
+  await saving
+  land()
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', false])
+  // it failed, and the server may hold it
+  api.lettering.put = refused.put
+  type('fallida')
+  await saveLettering()
+  lt().undo()
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', true])
+  lt().redo()
+  L.setState({ error: null, conflict: { ...piece, text: 'suya', rev: 9 } })
+  lt().undo()
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', true])
+}))
+
+test('answering an offer leaves the copies made after it, and the one of the piece on screen', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'ofrecida' }, Date.now() + 60_000)
+  await loadLettering('a')
+  copyOf('a/logo/m2', { text: 'posterior' }, Date.now() + 120_000)
+  type('en pantalla')
+  await backUpPiece()
+  await discardLeft(lt().left[0])
+  expect(texts().sort()).toEqual(['logo/m2: posterior', `logo/${windowId}: en pantalla`].sort())
+}, refused))
+
+test('recovered where nothing more can be kept, the offer goes from view and the copy stays', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  full()
+  await recoverLeft(lt().left[0])
+  await Bun.sleep(5)
+  expect([lt().comp?.text, offers(), copies()]).toEqual(['perdida', [], ['pieza/a/logo/muerta']])
+}, refused))
+
+test('recovering over the open piece keeps its undo steps', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  type('antes')
+  await recoverLeft(lt().left[0])
+  expect([lt().comp?.text, lt().past.map((e) => e.comp.text)]).toEqual(['perdida', ['nasqa', 'antes']])
+}))
+
+test('undoing a recovery over the open, unchanged piece leaves nothing to save', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  await recoverLeft(lt().left[0])
+  lt().undo()
+  expect([lt().comp?.text, lt().dirty]).toEqual(['nasqa', false])
+}))
+
+test('opening a piece lets go of this window’s copy when the server already has it', () => withPiece(async () => {
+  copyOf(`a/logo/${windowId}`)
+  await openComposition('logo')
+  await Bun.sleep(5)
+  expect([lt().dirty, copies()]).toEqual([false, []])
+}))
+
+test('a copy that finishes after its piece was saved is dropped', () => withPiece(async () => {
+  const put = disk.put
+  disk.put = async (k, v) => { await Bun.sleep(20); await put(k, v) }
+  type('mía')
+  const writing = backUpPiece()
+  await saveLettering()
+  await writing
+  await Bun.sleep(5)
+  expect([lt().dirty, copies()]).toEqual([false, []])
+}))
+
+test('the piece on screen is not offered its own copy', () => withPiece(async () => {
+  type('mía')
+  await backUpPiece()
+  await loadLettering('a')
+  expect([copies().length, offers()]).toEqual([1, []])
+}, refused))
+
+test('a slow look for copies does not replace what a later one found', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  const get = api.lettering.get
+  api.lettering.get = async (p, name) => { api.lettering.get = get; await Bun.sleep(40); return get(p, name) }
+  const slow = loadLettering('a')
+  await Bun.sleep(10)
+  copyOf('a/otra/muerta', { text: 'después', rev: 0 })
+  await loadLettering('a')
+  await slow
+  expect(offers().sort()).toEqual(['a/logo: perdida', 'a/otra: después'])
+}))
+
+test('with no server, a piece made while the copies are read stays on the table', () => withPiece(async () => {
+  die()
+  // newer than any copy of the piece about to be made
+  copyOf('a/logo/muerta', { text: 'perdida' }, Date.now() + 60_000)
+  const all = disk.all
+  disk.all = async (from) => { await Bun.sleep(20); return all(from) }
+  S.setState({ server: 'offline' })
+  const loading = loadLettering('a')
+  await createComposition('nueva', 'uno')
+  await loading
+  expect([lt().comp?.name, lt().comp?.text]).toEqual(['nueva', 'uno'])
+}))
+
+/** The window is put away. */
+const hide = () => {
+  Object.assign(document, { visibilityState: 'hidden' })
+  document.dispatchEvent(new Event('visibilitychange'))
+}
+
+test('a window that is hidden sends the piece at once, and copies it', () => withPiece(async () => {
+  const put = api.lettering.put
+  let puts = 0
+  api.lettering.put = async (p, c) => (puts++, put(p, c, ''))
+  type('enviada')
+  hide()
+  // at once: the autosave of an earlier change cannot have sent it
+  expect(lt().saving).toBe(true)
+  await Bun.sleep(5)
+  expect([puts, lt().dirty]).toEqual([1, false])
+  api.lettering.put = refused.put
+  type('copiada')
+  hide()
+  await Bun.sleep(5)
+  expect(texts()).toEqual([`logo/${windowId}: copiada`])
+}))
+
+test('a window that is hidden ends the gesture on the typeface, copies it and saves it', () => withPiece(async () => {
+  let puts = 0
+  api.putProject = (async () => (puts++, { rev: 2 })) as never
+  st().edit('lsb', (p) => withGlyphEdit(p, 'n', { lsb: 5 }), { transient: true })
+  hide()
+  const gesture = st().gestureStart
+  await Bun.sleep(5)
+  expect([gesture, puts, (held.get('local/a') as Project | undefined)?.glyphEdits.n?.lsb]).toEqual([null, 1, 5])
+}))
+
+test('a window is not offered the copy it has of its own typeface', async () => {
+  held.set(`open/a/${windowId}`, { at: 1, project: withGlyphEdit(st().project, 'n', { lsb: 3 }) })
+  await recover('a')
+  expect([held.has(`open/a/${windowId}`), st().snapshots.length, st().toasts.length]).toEqual([true, 0, 0])
+})
+
+// ---------- what a second review found ----------
+
+/** Lets what the fakes have started finish: all of them answer at once. */
+const tick = () => new Promise<void>((done) => setTimeout(done))
+/** And the saves it started. */
+const settled = async () => {
+  do await tick()
+  while (lt().saving)
+}
+/** A request that waits to be let through; `asked` resolves when it arrives. */
+const gate = () => {
+  let open = () => {}, arrived = () => {}
+  const shut = new Promise<void>((done) => { open = done }), asked = new Promise<void>((done) => { arrived = done })
+  return { asked, open: () => open(), pass: () => (arrived(), shut) }
+}
+/** A server that holds these pieces and takes a save only on the revision it holds. */
+const serverWith = (...pieces: Composition[]) => {
+  const at = new Map(pieces.map((c) => [c.name, c]))
+  Object.assign(api.lettering, {
+    list: async () => [...at.values()].map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev ?? 0 })),
+    get: async (_: string, name: string) => { if (!at.has(name)) throw new ApiError(404, null, 'gone'); return structuredClone(at.get(name)!) },
+    put: async (_: string, c: Composition) => {
+      const have = at.get(c.name)?.rev ?? 0
+      if ((c.rev ?? 0) !== have) throw new ApiError(409, null, 'rev')
+      at.set(c.name, { ...c, rev: have + 1 })
+      return at.get(c.name)!
+    },
+  })
+  return at
+}
+/** Another piece saved on the server, besides the open one. */
+const alsoSaved = (name: string) => api.lettering.put('a', { ...piece, name, text: name, rev: 0 }, '')
+const nothingOpen = () => L.setState({ projectId: null, comp: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, dirty: false, conflict: null, error: null })
+const toasted = (part: string) => st().toasts.filter((t) => t.text.includes(part)).map((t) => t.text)
+const renamed = 'Ya había otra pieza llamada «logo»: la tuya ahora se llama «logo-2».'
+
+test('with no server, the only copy, this window’s own, stays after it opens', () => withPiece(async () => {
+  nothingOpen()
+  copyOf(`a/logo/${windowId}`, { text: 'mía' })
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect([lt().comp?.text, texts()]).toEqual(['mía', [`logo/${windowId}: mía`]])
+}))
+
+test('with no server, the copy that opens stays when it cannot be kept anew', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  full()
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect([lt().comp?.text, texts()]).toEqual(['perdida', ['logo/muerta: perdida']])
+}))
+
+test('read-only: asked for a new piece twice at once, one is made', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  await Promise.all([createComposition('nueva', 'uno'), createComposition('nueva', 'dos')])
+  expect([lt().comp?.name, lt().comp?.text]).toEqual(['nueva', 'uno'])
+}))
+
+test('«Recuperar» overtaken after the piece was read keeps the copy and the offer', () => withPiece(async () => {
+  await alsoSaved('otra')
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  const get = api.lettering.get, held = gate()
+  // answered whatever its signal says: the reply was already on its way
+  api.lettering.get = async (p, name) => { api.lettering.get = get; await held.pass(); return get(p, name) }
+  const recovering = recoverLeft(lt().left[0]!)
+  await held.asked
+  await openComposition('otra')
+  held.open()
+  await recovering
+  await tick()
+  expect([lt().comp?.name, offers(), texts()]).toEqual(['otra', ['a/logo: perdida'], ['logo/muerta: perdida']])
+}))
+
+test('read-only: another typeface is not searched for copies before its list is in', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  copyOf('b/logo/muerta', { text: 'perdida' })
+  const list = api.lettering.list, held = gate()
+  api.lettering.list = async (p) => { await held.pass(); return list(p) }
+  const loading = loadLettering('b')
+  await held.asked
+  await tick()
+  expect(offers()).toEqual([])
+  held.open()
+  await loading
+  expect(offers()).toEqual(['b/logo: perdida'])
+}))
+
+test('where pieces are saved, opening another one does not look for copies again', () => withPiece(async () => {
+  await alsoSaved('otra')
+  copyOf('a/suelta/muerta', { text: 'suelta', rev: 0 })
+  await openComposition('otra')
+  await tick()
+  expect(offers()).toEqual([])
+}))
+
+test('with no server, an unsaved piece that could not be copied stays said, though something small can be kept', () => withPiece(async () => {
+  const { put } = disk
+  disk.put = async (k, v) => { if (k.startsWith('pieza/')) throw new Error('QuotaExceededError'); await put(k, v) }
+  type('mía')
+  await backUpPiece()
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect(lt().uncopied).toBe(true)
+}, refused))
+
+test('a copy of a piece the server no longer lists is saved as new', () => withPiece(async () => {
+  const at = serverWith(piece)
+  die()
+  copyOf('a/borrada/muerta', { text: 'de antes', rev: 3 })
+  await loadLettering('a')
+  await recoverLeft(lt().left[0]!)
+  await settled()
+  expect([lt().conflict, lt().dirty, lt().serverRev, at.get('borrada')?.text]).toEqual([null, false, 1, 'de antes'])
+}))
+
+test('undo back to the saved piece and someone else saved meanwhile: theirs shows, and the steps to redo are there to be undone', () => withPiece(async () => {
+  type('mía')
+  type('mía 2')
+  serverWith({ ...piece, text: 'suya', rev: 2 })
+  lt().undo()
+  lt().undo()
+  await settled()
+  expect([lt().comp?.text, lt().conflict, lt().dirty, lt().future]).toEqual(['suya', null, false, []])
+  expect([lt().past.map((e) => e.comp.text), toasted('actualizó la pieza').length]).toEqual([['nasqa', 'mía', 'mía 2'], 1])
+  lt().undo()
+  expect(lt().comp?.text).toBe('mía 2')
+  lt().undo()
+  expect(lt().comp?.text).toBe('mía')
+}))
+
+test('all saved and one step undone, a save by someone else asks nothing and the piece can be left', () => withPiece(async () => {
+  const at = serverWith(piece)
+  type('mía')
+  await saveLettering()
+  lt().undo()
+  await saveLettering()
+  at.set('logo', { ...piece, text: 'suya', rev: 4 })
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'logo', rev: 4, author: 'x' })
+  await settled()
+  expect([lt().comp?.text, lt().conflict, lt().dirty, await leavePiece(), toasted('sin guardar')]).toEqual(['suya', null, false, true, []])
+}))
+
+test('«Descartar» with no server offers the next copy of the piece, and none made with no typeface', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'mucho trabajo' }, 1)
+  copyOf('a/logo/m2', { text: 'poco' }, 2)
+  copyOf('local/logo/m', { text: 'suelta', rev: 0 }, 3)
+  await loadLettering('a')
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect(offers()).toEqual(['a/logo: poco'])
+  await discardLeft(lt().left[0]!)
+  expect([offers(), texts().sort()]).toEqual([['a/logo: mucho trabajo'], ['logo/m1: mucho trabajo', 'logo/m: suelta']])
+}))
+
+test('a new piece refused because the server has another of that name takes a free one, and says so once', () => withPiece(async () => {
+  const at = serverWith({ ...piece, text: 'la de antes', rev: 51 })
+  nothingOpen()
+  // «+ Nueva…» with the server away: the list is unknown
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  await createComposition('logo', 'nueva')
+  type('nueva, con más')
+  await backUpPiece()
+  S.setState({ server: 'online' })
+  await loadLettering('a')
+  await settled()
+  expect([lt().comp?.name, lt().comp?.text, lt().conflict, lt().dirty, lt().serverRev]).toEqual(['logo-2', 'nueva, con más', null, false, 1])
+  expect([at.get('logo')?.rev, at.get('logo')?.text, at.get('logo-2')?.text]).toEqual([51, 'la de antes', 'nueva, con más'])
+  expect([toasted('logo-2'), copies()]).toEqual([[renamed], []])
+  // the steps to undo are of the same piece, under its new name
+  lt().undo()
+  expect([lt().comp?.name, lt().comp?.text]).toEqual(['logo-2', 'nueva'])
+  await saveLettering()
+  expect([at.get('logo')?.rev, at.get('logo-2')?.text]).toEqual([51, 'nueva'])
+}))
+
+test('«+ Nueva…» with a name already in use makes a second piece, not a question about the first', () => withPiece(async () => {
+  const at = serverWith(piece)
+  await createComposition('logo', 'otra cosa')
+  await settled()
+  expect([lt().comp?.name, lt().conflict, lt().dirty, at.get('logo')?.text, at.get('logo-2')?.text, toasted('logo-2')]).toEqual(['logo-2', null, false, 'nasqa', 'otra cosa', [renamed]])
+}))
+
+test('a new piece is not renamed on an old list: with none to be had it stays unsaved, and nothing is asked', () => withPiece(async () => {
+  const at = serverWith(piece), { max } = SAVE_RETRY
+  SAVE_RETRY.max = 0
+  api.lettering.list = async () => { throw new ApiError(500, null, 'boom') }
+  try {
+    await createComposition('logo', 'otra cosa')
+    await settled()
+  } finally {
+    SAVE_RETRY.max = max
+  }
+  expect([lt().comp?.name, lt().conflict, lt().dirty, lt().error?.includes('el servidor falló (500)'), at.get('logo')?.text]).toEqual(['logo', null, true, true, 'nasqa'])
+}))
+
+test('a copy of a piece never saved does not go over a saved one of its name, nor take that one’s copies', () => withPiece(async () => {
+  const at = serverWith(piece)
+  die()
+  copyOf('a/logo/vieja', { text: 'trabajo en la guardada' }, 1)
+  copyOf('a/logo/muerta', { text: 'suelta', rev: 0 }, 2)
+  await loadLettering('a')
+  await recoverLeft(lt().left[0]!)
+  await settled()
+  expect([lt().comp?.name, lt().comp?.text, lt().conflict, lt().dirty, at.get('logo')?.text, at.get('logo-2')?.text]).toEqual(['logo-2', 'suelta', null, false, 'nasqa', 'suelta'])
+  expect([toasted('logo-2'), offers(), texts()]).toEqual([[renamed], ['a/logo: trabajo en la guardada'], ['logo/vieja: trabajo en la guardada']])
+}))
+
+test('reconnecting with no typeface and a piece this browser cannot keep: it stays, and says so', () => withPiece(async () => {
+  const { put } = disk
+  full()
+  nothingOpen()
+  S.setState({ server: 'offline', project: newProject('local', 'Lab Sans'), dirty: false })
+  await loadLettering('local')
+  await createComposition('logo', 'pieza nueva')
+  S.setState({ toasts: [] })
+  await reconnect()
+  expect([st().project.id, lt().comp?.text, lt().dirty, said()]).toEqual(['local', 'pieza nueva', true, 'No se cambió de tipografía: la pieza «logo» solo está en esta ventana. [Descargar copia]'])
+  // room again: «Reintentar» goes on, with the piece copied
+  disk.put = put
+  await reconnect()
+  expect([st().project.id, texts()]).toEqual(['a', [`logo/${windowId}: pieza nueva`]])
+}))
+
+test('«Recuperar» while the list loads after an outage keeps the revision: no conflict', () => withPiece(async () => {
+  const at = serverWith(piece)
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  const list = api.lettering.list, held = gate()
+  api.lettering.list = async (p) => { await held.pass(); return list(p) }
+  S.setState({ server: 'online' })
+  const loading = loadLettering('a')
+  await held.asked
+  await recoverLeft(lt().left[0]!)
+  held.open()
+  await loading
+  await settled()
+  expect([lt().comp?.name, lt().conflict, lt().dirty, lt().serverRev, at.get('logo')?.text]).toEqual(['logo', null, false, 2, 'perdida'])
+}))
+
+test('with no server, a piece that opens from its copy is no longer offered', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  L.setState({ comp: null })
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  expect([lt().comp?.text, offers()]).toEqual(['perdida', []])
+}))
+
+test('read-only with nothing to be kept: an answered offer does not come back', () => withPiece(async () => {
+  S.setState({ readOnly: true })
+  die()
+  copyOf('a/suelta/muerta', { text: 'suelta', rev: 0 })
+  await loadLettering('a')
+  full()
+  await recoverLeft(lt().left[0]!)
+  await tick()
+  expect([lt().comp?.name, offers()]).toEqual(['suelta', []])
+}))
+
+test('a look for copies that was replaced asks for nothing more', () => withPiece(async () => {
+  const names = ['p0', 'p1', 'p2']
+  for (const name of names) await alsoSaved(name)
+  await loadLettering('a')
+  for (const name of names) copyOf(`a/${name}/muerta`, { text: 'perdida' })
+  const get = api.lettering.get, held = gate()
+  let asked = 0
+  api.lettering.get = async (p, name) => { asked++; await held.pass(); return get(p, name) }
+  const first = loadLettering('a')
+  await tick()
+  const second = loadLettering('a')
+  await tick()
+  held.open()
+  await Promise.all([first, second])
+  // one request of the first, and the three of the second
+  expect(asked).toBe(4)
+}))
+
+test('with no server, undoing back to the saved piece asks nothing of it', () => withPiece(async () => {
+  type('mía')
+  S.setState({ server: 'offline' })
+  let asked = 0
+  const count = async () => (asked++, [])
+  Object.assign(api.lettering, { list: count, proposals: count, get: count })
+  lt().undo()
+  await tick()
+  expect(asked).toBe(0)
+}))
+
+// ---------- what a third review found ----------
+
+test('a second click does not answer the offer that takes the place of the one answered', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'mucho trabajo' }, 1)
+  copyOf('a/logo/m2', { text: 'poco' }, 2)
+  await loadLettering('a')
+  await discardLeft(lt().left[0]!)
+  await discardLeft(lt().left[0]!)
+  await recoverLeft(lt().left[0]!)
+  expect([lt().comp?.text, offers(), texts()]).toEqual(['nasqa', ['a/logo: mucho trabajo'], ['logo/m1: mucho trabajo']])
+  rested()
+  await discardLeft(lt().left[0]!)
+  expect([offers(), copies()]).toEqual([[], []])
+}))
+
+test('nor does one right after the next offer shows, however long the look for it took', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'mucho trabajo' }, 1)
+  copyOf('a/logo/m2', { text: 'poco' }, 2)
+  await loadLettering('a')
+  const get = api.lettering.get, held = gate()
+  api.lettering.get = async (p, name) => { await held.pass(); return get(p, name) }
+  const discarding = discardLeft(lt().left[0]!)
+  await held.asked
+  // more than a second goes by before the next one is on screen
+  rested()
+  held.open()
+  await discarding
+  await discardLeft(lt().left[0]!)
+  expect([offers(), texts()]).toEqual([['a/logo: mucho trabajo'], ['logo/m1: mucho trabajo']])
+}))
+
+test('a second click after «Recuperar» answers nothing either, however long recovering took', () => withPiece(async () => {
+  await alsoSaved('otra')
+  api.lettering.put = refused.put
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' }, 2)
+  copyOf('a/otra/muerta', { name: 'otra', text: 'de otra' }, 1)
+  await loadLettering('a')
+  const get = api.lettering.get, held = gate()
+  api.lettering.get = async (p, name) => { api.lettering.get = get; await held.pass(); return get(p, name) }
+  const recovering = recoverLeft(lt().left[0]!)
+  await held.asked
+  rested()
+  held.open()
+  await recovering
+  await discardLeft(lt().left[0]!)
+  expect([lt().comp?.text, offers(), texts()]).toEqual(['perdida', ['a/otra: de otra'], [`logo/${windowId}: perdida`, 'otra/muerta: de otra']])
+}))
+
+test('after an outage with a list that fails, a recovered piece is not taken for a new one', () => withPiece(async () => {
+  const at = serverWith(piece)
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' })
+  await loadLettering('a')
+  S.setState({ server: 'offline' })
+  await loadLettering('a')
+  const { list } = api.lettering
+  api.lettering.list = async () => { api.lettering.list = list; throw new ApiError(500, null, 'boom') }
+  S.setState({ server: 'online' })
+  await loadLettering('a')
+  await recoverLeft(lt().left[0]!)
+  await settled()
+  expect([lt().comp?.name, lt().comp?.text, lt().conflict?.text, [...at.keys()], toasted('logo-2')]).toEqual(['logo', 'perdida', 'nasqa', ['logo'], []])
+}))
+
+test('renaming is not repeated for ever: after as many tries as a save gets, it is a failed save', () => withPiece(async () => {
+  let puts = 0
+  serverWith(piece)
+  const { put } = api.lettering
+  // whatever the name, the server says it has another piece under it (it gives in at last, so that this ends)
+  api.lettering.put = async (p, c) => { if (++puts > 12) return put(p, c, ''); throw new ApiError(409, null, 'rev') }
+  api.lettering.get = async (_, name) => ({ ...piece, name, text: 'de otro' })
+  await createComposition('logo', 'nueva')
+  await settled()
+  expect([puts, lt().conflict, lt().dirty, lt().saving, lt().error?.includes('el servidor lo rechazó (409)')]).toEqual([SAVE_RETRY.max + 1, null, true, false, true])
+}))
+
+// ---------- what the rename and the answers never do ----------
+
+test('the hold also follows a «Recuperar» that could not be kept', () => withPiece(async () => {
+  await alsoSaved('otra')
+  api.lettering.put = refused.put
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida' }, 2)
+  copyOf('a/otra/muerta', { name: 'otra', text: 'de otra' }, 1)
+  await loadLettering('a')
+  const get = api.lettering.get, held = gate()
+  api.lettering.get = async (p, name) => { api.lettering.get = get; await held.pass(); return get(p, name) }
+  full()
+  const recovering = recoverLeft(lt().left[0]!)
+  await held.asked
+  // more than a second goes by before the offer leaves and the next one shows
+  rested()
+  held.open()
+  await recovering
+  await discardLeft(lt().left[0]!)
+  expect([lt().comp?.text, offers(), texts()]).toEqual(['perdida', ['a/otra: de otra'], ['logo/muerta: perdida', 'otra/muerta: de otra']])
+}))
+
+/** The server answers the first save when told to. */
+const slowSave = () => {
+  const { put } = api.lettering, held = gate()
+  api.lettering.put = async (p, c) => { api.lettering.put = put; await held.pass(); return put(p, c, '') }
+  return held
+}
+/** The disk takes no more pieces. */
+const noRoomForPieces = () => {
+  const { put } = disk
+  disk.put = async (k, v) => { if (k.startsWith('pieza/')) throw new Error('QuotaExceededError'); await put(k, v) }
+}
+
+test('the piece on the table changed while a free name was asked for: nothing is renamed or said', () => withPiece(async () => {
+  const at = serverWith(piece, { ...piece, name: 'otra', text: 'otra' })
+  const { list } = api.lettering, held = gate(), sent: string[] = []
+  const { put } = api.lettering
+  api.lettering.put = async (p, c) => (sent.push(c.name), put(p, c, ''))
+  api.lettering.list = async (p) => { api.lettering.list = list; await held.pass(); return list(p) }
+  await createComposition('logo', 'nueva')
+  await held.asked
+  await openComposition('otra')
+  held.open()
+  await settled()
+  expect([lt().comp?.name, lt().saving, sent, toasted('logo-2'), at.has('logo-2')]).toEqual(['otra', false, ['logo'], [], false])
+}))
+
+test('a list that lacks the name refused does not give it back', () => withPiece(async () => {
+  const at = serverWith(piece), { put } = api.lettering
+  let puts = 0
+  // (a save sent over and over to the same name is stopped, so that this ends)
+  api.lettering.put = async (p, c) => { if (++puts > 8) throw new ApiError(400, null, 'no'); return put(p, c, '') }
+  api.lettering.list = async () => []
+  await createComposition('logo', 'nueva')
+  await settled()
+  expect([lt().comp?.name, at.get('logo')?.text, at.get('logo-2')?.text, toasted('logo-2')]).toEqual(['logo-2', 'nasqa', 'nueva', [renamed]])
+}))
+
+test('a rename reaches the steps to redo and a gesture in course', () => withPiece(async () => {
+  serverWith(piece)
+  const held = slowSave()
+  await createComposition('logo', 'uno')
+  await held.asked
+  type('dos')
+  lt().undo()
+  lt().edit('Texto', (c) => ({ ...c, text: 'a medias' }), { transient: true })
+  held.open()
+  await settled()
+  expect([lt().comp?.name, lt().gestureStart?.name, lt().future.map((e) => e.comp.name)]).toEqual(['logo-2', 'logo-2', ['logo-2']])
+}))
+
+test('renamed with no room for a new copy, the old one goes only once the piece is saved', () => withPiece(async () => {
+  serverWith(piece)
+  const held = slowSave()
+  await createComposition('logo', 'nueva')
+  await held.asked
+  await backUpPiece()
+  noRoomForPieces()
+  held.open()
+  await settled()
+  expect([lt().comp?.name, lt().dirty, copies()]).toEqual(['logo-2', false, []])
+}))
+
+test('renamed with no room for a new copy and not saved, the old copy stays', () => withPiece(async () => {
+  serverWith(piece)
+  const held = slowSave()
+  await createComposition('logo', 'nueva')
+  await held.asked
+  await backUpPiece()
+  noRoomForPieces()
+  const { put } = api.lettering
+  api.lettering.put = async (p, c) => { if (c.name !== 'logo') throw new ApiError(400, null, 'no'); return put(p, c, '') }
+  held.open()
+  await settled()
+  expect([lt().comp?.name, lt().dirty, texts()]).toEqual(['logo-2', true, [`logo/${windowId}: nueva`]])
+}))
+
+/** A piece saved on the server with no revision in it, as one written by hand. */
+const unnumbered: Composition = { ...piece, rev: undefined }
+
+test('a saved piece with no revision is not taken for a new one', () => withPiece(async () => {
+  const at = serverWith(unnumbered)
+  nothingOpen()
+  await loadLettering('a')
+  type('mía')
+  at.set('logo', { ...piece, text: 'suya', rev: 1 })
+  await saveLettering()
+  expect([lt().comp?.name, lt().conflict?.text, [...at.keys()]]).toEqual(['logo', 'suya', ['logo']])
+}))
+
+test('a piece held on a revision of the server is not taken for a new one', () => withPiece(async () => {
+  const at = serverWith({ ...piece, text: 'suya', rev: 5 })
+  L.setState({ comp: unnumbered, saved: null, serverRev: 3, dirty: true })
+  await saveLettering()
+  expect([lt().comp?.name, lt().conflict?.text, [...at.keys()]]).toEqual(['logo', 'suya', ['logo']])
+}))
+
+test('a copy of rev 0 goes over its saved piece when that one has no revision either', () => withPiece(async () => {
+  serverWith(unnumbered)
+  die()
+  copyOf('a/logo/muerta', { text: 'perdida', rev: 0 })
+  nothingOpen()
+  await loadLettering('a')
+  await recoverLeft(lt().left[0]!)
+  await settled()
+  expect([lt().comp?.name, lt().comp?.text, toasted('logo-2')]).toEqual(['logo', 'perdida', []])
+}))
+
+test('«Descartar» spares what the same window kept after the copy that was offered', () => withPiece(async () => {
+  die()
+  copyOf('a/logo/m1', { text: 'ofrecida' }, 1)
+  await loadLettering('a')
+  const offer = lt().left[0]!
+  copyOf('a/logo/m1', { text: 'posterior' }, 2)
+  await discardLeft(offer)
+  expect([offers(), texts()]).toEqual([['a/logo: posterior'], ['logo/m1: posterior']])
+}))
+
+test('reconnecting goes on when the piece this browser cannot keep is of a typeface', () => withPiece(async () => {
+  type('mía')
+  noRoomForPieces()
+  S.setState({ server: 'offline', toasts: [] })
+  await reconnect()
+  expect([st().server, toasted('No se cambió')]).toEqual(['online', []])
+}, refused))
