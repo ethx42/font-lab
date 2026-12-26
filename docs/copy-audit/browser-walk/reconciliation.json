@@ -4255,7 +4255,7 @@
   {
    "key": "server:disk.ts:4a57e10b",
    "text": "[font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0}",
-   "at": "apps/server/src/disk.ts:133",
+   "at": "apps/server/src/disk.ts:170",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4579,7 +4579,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:103",
+   "at": "apps/server/src/store.ts:104",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4588,7 +4588,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:118",
+   "at": "apps/server/src/store.ts:119",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4597,7 +4597,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:120",
+   "at": "apps/server/src/store.ts:121",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4606,7 +4606,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:230",
+   "at": "apps/server/src/store.ts:231",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4615,7 +4615,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:236",
+   "at": "apps/server/src/store.ts:237",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4687,7 +4687,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:50",
+   "at": "apps/server/src/worker.ts:58",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4696,7 +4696,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:66",
+   "at": "apps/server/src/worker.ts:74",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4705,7 +4705,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:67",
+   "at": "apps/server/src/worker.ts:75",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4714,7 +4714,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:95",
+   "at": "apps/server/src/worker.ts:103",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4723,7 +4723,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:110",
+   "at": "apps/server/src/worker.ts:118",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4732,7 +4732,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:111",
+   "at": "apps/server/src/worker.ts:119",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4741,7 +4741,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:120",
+   "at": "apps/server/src/worker.ts:128",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4750,7 +4750,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:128",
+   "at": "apps/server/src/worker.ts:136",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4759,7 +4759,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:131",
+   "at": "apps/server/src/worker.ts:139",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4768,7 +4768,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:141",
+   "at": "apps/server/src/worker.ts:149",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4777,7 +4777,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:142",
+   "at": "apps/server/src/worker.ts:150",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -7297,7 +7297,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:3afe6767",
    "text": "unknown cmd {cmd}",
-   "at": "pipeline/fontlab/worker.py:91",
+   "at": "pipeline/fontlab/worker.py:98",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -32488,7 +32488,7 @@
   {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:33",
+   "at": "apps/server/src/store.ts:34",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32499,7 +32499,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:41",
+   "at": "apps/server/src/store.ts:42",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32510,7 +32510,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:91",
+   "at": "apps/server/src/store.ts:92",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32521,7 +32521,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:91",
+   "at": "apps/server/src/store.ts:92",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32535,7 +32535,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:91",
+   "at": "apps/server/src/store.ts:92",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32550,7 +32550,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:100",
+   "at": "apps/server/src/store.ts:101",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32561,7 +32561,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:100",
+   "at": "apps/server/src/store.ts:101",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32576,7 +32576,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:114",
+   "at": "apps/server/src/store.ts:115",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32590,7 +32590,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:114",
+   "at": "apps/server/src/store.ts:115",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32605,7 +32605,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:114",
+   "at": "apps/server/src/store.ts:115",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32620,7 +32620,7 @@
   {
    "key": "server:store.ts:e4316065",
    "text": "Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.",
-   "at": "apps/server/src/store.ts:133",
+   "at": "apps/server/src/store.ts:134",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32631,7 +32631,7 @@
   {
    "key": "server:store.ts:b5a1da54",
    "text": "rev conflict: you sent rev {rev}, current is {rev2}",
-   "at": "apps/server/src/store.ts:167",
+   "at": "apps/server/src/store.ts:168",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32642,7 +32642,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:178",
+   "at": "apps/server/src/store.ts:179",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32657,7 +32657,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:182",
+   "at": "apps/server/src/store.ts:183",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32672,7 +32672,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:184",
+   "at": "apps/server/src/store.ts:185",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32683,7 +32683,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:214",
+   "at": "apps/server/src/store.ts:215",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32694,7 +32694,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:239",
+   "at": "apps/server/src/store.ts:240",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32919,7 +32919,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:57",
+   "at": "apps/server/src/worker.ts:65",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -44586,7 +44586,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:a505269e",
    "text": "{__name__}: {e}",
-   "at": "pipeline/fontlab/worker.py:106",
+   "at": "pipeline/fontlab/worker.py:142",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",

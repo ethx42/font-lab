@@ -234,16 +234,16 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:242 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:133 |
+| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:170 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:23 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:68 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:22 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:22 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:80 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
-| [{name}] output ended | apps/server/src/worker.ts:66 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:58 |
+| [{name}] output ended | apps/server/src/worker.ts:74 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:118 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
@@ -520,14 +520,14 @@ None.
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:67 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:95 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:111 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:120 |
-| {name} worker stopped | apps/server/src/worker.ts:128 |
-| Request abandoned | apps/server/src/worker.ts:131 |
-| {name} worker stopped | apps/server/src/worker.ts:141 |
-| {name} worker stopped | apps/server/src/worker.ts:142 |
+| {name} worker stopped | apps/server/src/worker.ts:75 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:103 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:119 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:128 |
+| {name} worker stopped | apps/server/src/worker.ts:136 |
+| Request abandoned | apps/server/src/worker.ts:139 |
+| {name} worker stopped | apps/server/src/worker.ts:149 |
+| {name} worker stopped | apps/server/src/worker.ts:150 |
 
 #### export-only (11)
 
@@ -543,7 +543,7 @@ None.
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:91 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:98 |
 
 #### needs-data: a drawing too long or too odd for this skin or library to dress (11)
 
@@ -600,7 +600,7 @@ None.
 | project.id does not match the URL | apps/server/src/app.ts:132 |
 | with: a project id | apps/server/src/app.ts:141 |
 | trash entry "{entry}" | apps/server/src/app.ts:161 |
-| invalid project id "{base}" | apps/server/src/store.ts:103 |
+| invalid project id "{base}" | apps/server/src/store.ts:104 |
 | trash entry "{entry}" | apps/server/src/trash.ts:100 |
 | trash entry "{entry}" | apps/server/src/trash.ts:109 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
@@ -1157,25 +1157,25 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:118 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:119 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:120 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:121 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:230 |
+| changes what is drawn | apps/server/src/store.ts:231 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:236 |
+| proposal already {status} | apps/server/src/store.ts:237 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
