@@ -38,6 +38,12 @@ test('two windows that keep different documents with one number: the mark is of 
   await Promise.all([copies.keepLocal(A, 'de-alfa'), copies.keepLocal(B, 'de-otra')])
   expect(await now()).toEqual(['Otra', 'de-otra'])
 })
+test('a mark kept for another revision is not the mark of this copy', async () => {
+  await copies.keepLocal(A, 'de-alfa')
+  // an older page writes the copy, and knows nothing of marks
+  await copies.disk.put('local/a', { ...B, rev: 6 })
+  expect(await now()).toEqual(['Otra', null])
+})
 test('a document kept without a mark does not take the one of before', async () => {
   await copies.keepLocal(A, 'de-alfa')
   await copies.keepLocal(B, null)
