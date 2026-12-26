@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { defsOf, type Project } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { createApp } from './app'
+import { disk } from './disk'
 import { createLab } from './lab'
 import { takeId } from './live.fixture'
 import { createStore, type Store } from './store'
@@ -26,18 +27,33 @@ afterAll(() => rm(root, { recursive: true, force: true }))
 
 test('whoever reads during a save finds the document before or the one after, never a part', async () => {
   let p = await store.save(drawn(await store.create('Grande', 'grande')), who), on = true
-  const bad: string[] = [], see = async (what: string, look: () => Promise<boolean>) => { while (on) if (!(await look().catch(() => false))) bad.push(what) }
+  const why = (e: any) => `${e?.code ?? e?.name}: ${e?.message}`, bad = new Map<string, number>(), refused = new Map<string, number>()
+  const count = (all: Map<string, number>, what: string) => all.set(what, (all.get(what) ?? 0) + 1)
+  let reads = 0, renames = 0, slowest = 0
+  const see = async (what: string, look: () => Promise<boolean>) => { while (on) { const said = await look().then((ok) => (ok ? '' : 'an answer that is not whole'), why); reads++; if (said) count(bad, `${what}: ${said}`) } }
+  // each try of a rename, as the disk answers it
+  const { rename } = disk
+  disk.rename = (async (from: string, to: string) => { renames++; await rename(from, to).catch((e) => { count(refused, e.code); throw e }) }) as typeof rename
   const readers = [see('list', async () => (await store.list()).some((x) => x.id === 'grande')), see('get', async () => !!(await store.get('grande')).masters), see('history', async () => (await store.history('grande')).length > 1)]
   // its size changes with every save; some seconds of it, since a read meets a rename by chance
-  const t0 = performance.now()
+  const t0 = performance.now(), past = () => performance.now() - t0
+  let saves = 0
   try {
-    for (let i = 0; i < 40 || (performance.now() - t0 < 3000 && i < 1000); i++) p = await store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((i * 37) % 480) } }, who)
+    // it ends by itself before its time is up: a body that goes on after that reads and writes under the tests that follow, and fails in their name
+    for (; (saves < 40 || (past() < 3000 && saves < 1000)) && past() < 40_000; saves++) {
+      const t = performance.now()
+      p = await store.save({ ...p, meta: { ...p.meta, description: 'x'.repeat((saves * 37) % 480) } }, who)
+      slowest = Math.max(slowest, performance.now() - t)
+    }
   } finally {
     // a save that fails must not leave them reading through the tests that follow, which move folders
     on = false
     await Promise.all(readers)
+    disk.rename = rename
   }
-  expect([...new Set(bad)]).toEqual([])
+  const facts = `${saves} saves in ${past().toFixed(0)} ms, the slowest ${slowest.toFixed(0)} ms; ${reads} reads; ${renames} tries of a rename, refused ${JSON.stringify(Object.fromEntries(refused))}`
+  console.log(`[measured] saves under steady reads: ${facts}`)
+  expect([Object.fromEntries(bad), saves >= 40 ? 'enough saves' : facts]).toEqual([{}, 'enough saves'])
 }, 60_000)
 
 test('a save counts from the moment the document is in its place: the list of the history can wait, and is made good', async () => {
@@ -326,6 +342,13 @@ test('an app that is read-only over a lab that is not gives the whole history of
     const before = await tree(dir), revs = async (path: string) => (await (await demo.request(path)).json()).map((e: { rev: number }) => e.rev)
     const tool = () => demo.request('/api/tools/list_history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: 'servida', input: {} }) })
     expect([await revs(`${face}/history`), await revs(`${piece}/history`), (await tool()).status]).toEqual([[1, 0], [2, 1], 200])
+    // nor could it: what it is given has nothing that writes, whatever route is added to it
+    const { reader } = writer.lab, pieces = letteringOf({ store: reader }), no = (p: Promise<unknown>) => p.then(() => 'written', (e) => e.status), drawn = await reader.get('servida'), c = await pieces.get('servida', 'rotulo')
+    expect(await Promise.all([
+      no(reader.save(drawn, who)), no(reader.update('servida', (p) => p, who)), no(reader.create('Otra')), no(reader.restore('servida', 0)), no(reader.remove('servida')), no(reader.recover('x')), no(reader.erase('x')),
+      no(reader.propose('servida', { author: 'a', title: 't', rationale: 'r', patch: { meta: {} } })), no(reader.resolve('servida~1', 'rejected')), no(reader.applyUndrawn('servida', {}, who)), no(reader.createItalic('servida')), no(reader.link('servida', 'servida')),
+      no(pieces.save('servida', c, who)), no(pieces.update('servida', 'rotulo', () => c, who)), no(pieces.propose('servida', { author: 'a', title: 't', rationale: 'r', composition: c })), no(pieces.resolve('servida~L1', 'rejected')), no(pieces.encargos.mark('organico', 'a', 'descartado')),
+    ])).toEqual(Array(17).fill(403) as never)
     expect(await tree(dir)).toEqual(before)
     // the lab under it goes on making its lists good
     expect((await writer.ask(`${face}/history`))[1].length).toBe(2)
@@ -338,6 +361,7 @@ test('an app that is read-only over a lab that is not gives the whole history of
 test('an app over a read-only lab is read-only, whatever it is told', async () => {
   const dir = await mkdtemp(join(root, 'cerrado-')), lab = createLab({ root: dir, readOnly: true })
   try {
+    expect(await lab.store.create('No').catch((e) => e.status)).toBe(403)
     for (const app of [createApp(lab), createApp(lab, { readOnly: false })]) expect((await (await app.request('/api/health')).json()).readOnly).toBe(true)
   } finally {
     lab.stop()
