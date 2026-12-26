@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 29383,
+    "literals": 29410,
     "text": 3644,
     "rows": 3601,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 52,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 8882,
+      "test-file": 8909,
       "type-position": 980,
       "url/path": 188
     }
@@ -2002,7 +2002,7 @@
       }
     },
     "mcp": {
-      "literals": 869,
+      "literals": 896,
       "text": 51,
       "rows": 51,
       "skipped": {
@@ -2017,25 +2017,33 @@
         "no-letters": 29,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 706,
+        "test-file": 733,
         "type-position": 3,
         "url/path": 12
       },
       "files": {
-        "apps/mcp/src/door.fixture.ts": {
-          "literals": 3,
+        "apps/mcp/src/asked.fixture.ts": {
+          "literals": 7,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 3
+            "test-file": 7
+          }
+        },
+        "apps/mcp/src/door.fixture.ts": {
+          "literals": 2,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 2
           }
         },
         "apps/mcp/src/gone.test.ts": {
-          "literals": 56,
+          "literals": 78,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 56
+            "test-file": 78
           }
         },
         "apps/mcp/src/hints.test.ts": {
@@ -2104,11 +2112,11 @@
           }
         },
         "apps/mcp/src/mcp.fixture.ts": {
-          "literals": 86,
+          "literals": 85,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 86
+            "test-file": 85
           }
         },
         "apps/mcp/src/once.test.ts": {
@@ -4685,11 +4693,11 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 8882,
+      "count": 8909,
       "samples": [
-        "./mcp.fixture",
-        "cut",
-        "bun:test"
+        "node:fs",
+        "{line}",
+        "{method} {pathname}"
       ]
     }
   ],
