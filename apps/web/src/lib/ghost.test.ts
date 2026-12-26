@@ -5,8 +5,8 @@ import { ACCEPT_OUTDATED, newComposition, type Composition } from '@lab/letterin
 import { acceptProposal } from './actions'
 import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
-import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
-import { backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
+import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering } from './lettering'
+import { backToSaved, backUp, catchUp, goOffline, openProject, reconnect, recover, resolveConflict, saveNow, startEvents } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
 /**
@@ -19,7 +19,7 @@ const markOf = (d: unknown) => new Bun.CryptoHasher('sha256').update(JSON.string
 const real = { fetch: globalThis.fetch, disk: { ...disk } }, had = { location: 'location' in globalThis, history: 'history' in globalThis, EventSource: 'EventSource' in globalThis }
 const answer = (body: unknown, document?: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(document && marks ? { 'x-document-mark': markOf(document) } : {}) } })
 
-let there: Project, piece: Composition | null, past: Map<number, Project>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
+let there: Project, piece: Composition | null, past: Map<number, Project>, pieces: Map<number, Composition>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
 const saves = () => asked.filter((x) => x.path.startsWith('PUT'))
 const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
 const UNREADABLE = 'No se pudo aceptar: el laboratorio tiene otra versión de esta tipografía y no se pudo traer aquí. Vuelve a intentarlo.'
@@ -27,10 +27,11 @@ const CHANGED_AGAIN = 'No se pudo aceptar: el laboratorio tenía otra versión d
 const PIECE_UNREADABLE = 'No se pudo aceptar: el laboratorio tiene otra versión de esta pieza y no se pudo traer aquí. Vuelve a intentarlo.'
 const PIECE_CHANGED = 'No se pudo aceptar: el laboratorio tenía otra versión de esta pieza. Ya está en pantalla: mírala y vuelve a aceptar.'
 const toasts = () => st().toasts.map((t) => t.text)
-/** The lab's own rule: by number, and by mark when it is said. */
-const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown) => {
+const work = ({ rev: _, updatedAt: __, ...rest }: Saved & { updatedAt?: string }) => JSON.stringify(rest)
+/** The lab's own rule: by number, by mark when it is said, and when it is not, by what its history has under that number. */
+const checked = (cur: Saved | null, rev: number | undefined, basedOn: unknown, was?: Saved) => {
   if (rev !== undefined && rev !== (cur?.rev ?? 0)) return answer({ error: 'rev conflict', rev: cur?.rev ?? 0 }, undefined, 409)
-  if (marks && basedOn !== undefined && basedOn !== (cur && markOf(cur))) return answer({ error: CHANGED, rev: cur?.rev ?? 0, mark: cur && markOf(cur) }, undefined, 409)
+  if (marks && (basedOn !== undefined ? basedOn !== (cur && markOf(cur)) : cur && was && work(was) !== work(cur))) return answer({ error: CHANGED, rev: cur?.rev ?? 0, mark: cur && markOf(cur) }, undefined, 409)
 }
 const store = (p: Project) => { there = p; past.set(p.rev, p) }
 /** An agent saves on what the lab has. */
@@ -50,7 +51,7 @@ const serve = async (url: string, init?: RequestInit) => {
   if (rev) return past.has(+rev) ? answer({ rev: +rev, project: past.get(+rev) }, past.get(+rev)) : answer({ error: 'no' }, undefined, 404)
   if (path === '/api/projects/a') {
     if (method === 'GET') return answer(there, there)
-    const no = checked(there, body.project.rev, body.basedOn)
+    const no = checked(there, body.project.rev, body.basedOn, past.get(there.rev))
     return no ?? (store({ ...body.project, rev: there.rev + 1, updatedAt: `saved ${there.rev + 1}` }), answer(there, there))
   }
   if (path === '/api/proposals/a~P/accept') {
@@ -60,7 +61,7 @@ const serve = async (url: string, init?: RequestInit) => {
   if (path === '/api/projects/a/lettering') return answer(piece ? [{ name: 'rotulo', text: piece.text, rev: piece.rev ?? 0 }] : [])
   if (path === '/api/projects/a/lettering/rotulo') {
     if (method === 'GET') return piece ? answer(piece, piece) : answer({ error: 'no' }, undefined, 404)
-    const no = checked(piece, body.composition.rev ?? 0, body.basedOn)
+    const no = checked(piece, body.composition.rev ?? 0, body.basedOn, pieces.get(piece?.rev ?? 0))
     return no ?? (piece = { ...body.composition, rev: (piece?.rev ?? 0) + 1 }, answer(piece, piece))
   }
   if (path === '/api/lettering-proposals/a~L/accept') {
@@ -90,7 +91,7 @@ const lsb = (p: Project) => p.glyphEdits.n?.lsb
 
 beforeEach(async () => {
   ACCEPT_HOLD.at = 0
-  marks = true; piece = null; asked = []; held = new Map(); past = new Map(); before = () => {}
+  marks = true; piece = null; asked = []; held = new Map(); past = new Map(); pieces = new Map(); before = () => {}
   store({ ...newProject('a', 'Alfa'), rev: 5 })
   Object.assign(disk, {
     put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)), get: async (k: string) => held.get(k), drop: async (k: string) => void held.delete(k),
@@ -762,4 +763,297 @@ test('a «Usar la del servidor» left behind by «Mantener la mía» takes nothi
   expect([st().conflict?.remote.meta.family, lsb(st().project), st().project.meta.family]).toEqual(['Tercera', 55, 'Alfa'])
   await resolveConflict('theirs')
   expect([st().conflict, st().project.meta.family]).toEqual([null, 'Tercera'])
+})
+
+// ---- unsaved work that does not say what it was made on ----
+
+/** This browser as a window of an older page left it: work not saved, on revision 5, and no mark. The lab is away when this window opens. */
+const leftUnsaid = async (mark?: string) => {
+  const project = withGlyphEdit({ ...newProject('a', 'Alfa'), rev: 5 }, 'n', { lsb: 33 })
+  held.clear()
+  held.set('open/a/vieja', { at: Date.now(), project, ...(mark && { mark }) })
+  Object.assign(globalThis.location, { hash: '#/p=a' })
+  S.setState({ booted: false })
+  await goOffline()
+  expect([lsb(st().project), st().dirty, st().serverRev]).toEqual([33, true, 5])
+  asked = []
+}
+/** Another document in the place of the open one, and the history still says what was saved under its number. */
+const replacedUnder = (p: Project) => { there = p }
+const back = async () => { await reconnect(); await settled() }
+const basedOn = () => saves().map((x) => ('basedOn' in x.body ? x.body.basedOn : 'nothing'))
+
+test('unsaid work, and the lab has what it saved: it is saved, saying nothing, and nobody is asked', async () => {
+  await leftUnsaid()
+  await back()
+  expect([basedOn(), lsb(there), there.rev, st().dirty, st().conflict, st().serverMark]).toEqual([['nothing'], 33, 6, false, null, markOf(there)])
+  edit(44)
+  const mark = markOf(there)
+  await saveNow()
+  expect([basedOn().at(-1), lsb(there)]).toEqual([mark, 44])
+})
+
+test('unsaid work, and another document under its number: it is asked, once, and nothing is written over', async () => {
+  await leftUnsaid()
+  replacedUnder(other(5))
+  await back()
+  expect([basedOn(), there.meta.family, st().conflict?.remote.meta.family, lsb(st().project), st().dirty]).toEqual([['nothing'], 'Otra', 'Otra', 33, true])
+  // an event, a reconnection or an edit is no answer
+  asked = []
+  await catchUp(); await settled(); edit(34); await saveNow()
+  expect([saves().length, st().conflict?.remote.meta.family, there.meta.family]).toEqual([0, 'Otra', 'Otra'])
+  await resolveConflict('theirs')
+  expect([kept().map(lsb), st().project.meta.family]).toEqual([[34], 'Otra'])
+})
+
+test('unsaid work, and «Mantener la mía»: from there it is made on what was shown', async () => {
+  await leftUnsaid()
+  replacedUnder(other(5))
+  await back()
+  const mark = markOf(there)
+  asked = []
+  await resolveConflict('mine')
+  expect([basedOn(), lsb(there), st().dirty]).toEqual([[mark], 33, false])
+})
+
+test('unsaid work stays unsaid until a save goes in: a save that did not arrive gives it no mark, here nor in this browser', async () => {
+  await leftUnsaid()
+  replacedUnder(other(5))
+  before = (_, method) => { if (method === 'PUT') { before = () => {}; return answer({ error: 'no' }, undefined, 422) } }
+  await back()
+  await backUp()
+  expect([(held.get(`open/a/${windowId}`) as { mark?: string }).mark, held.has('mark/a')]).toEqual([undefined, false])
+  asked = []
+  await catchUp(); await settled(); await saveNow()
+  expect([basedOn().every((x) => x === 'nothing'), there.meta.family, st().conflict?.remote.meta.family]).toEqual([true, 'Otra', 'Otra'])
+})
+
+test('unsaid work the lab refuses for what it is: going back is to what the lab has', async () => {
+  await leftUnsaid()
+  before = (_, method) => (method === 'PUT' ? answer({ error: 'no' }, undefined, 422) : undefined)
+  await back()
+  expect(st().unsaved).not.toBeNull()
+  backToSaved()
+  expect([lsb(st().project), st().dirty]).toEqual([undefined, false])
+})
+
+test('unsaid work, and a lab that sends no marks: by the number, as always', async () => {
+  marks = false
+  await leftUnsaid()
+  await back()
+  expect([lsb(there), there.rev, st().dirty, st().conflict]).toEqual([33, 6, false, null])
+})
+
+test('work that says its mark, and that document is still there: it is saved, and nobody is asked', async () => {
+  const mark = markOf(there)
+  await leftUnsaid(mark)
+  await back()
+  expect([basedOn(), lsb(there), st().dirty, st().conflict]).toEqual([[mark], 33, false, null])
+})
+
+test('work that says its mark, and another is there under its number: it is asked', async () => {
+  await leftUnsaid(markOf(there))
+  swap(other(5))
+  await back()
+  expect([saves().length, st().conflict?.remote.meta.family]).toEqual([0, 'Otra'])
+})
+
+test('a save refused for what it says leaves the mark in the copy of this browser', async () => {
+  const mark = markOf(there)
+  edit(33)
+  before = (_, method) => (method === 'PUT' ? answer({ error: 'no' }, undefined, 422) : undefined)
+  await saveNow()
+  expect((held.get(`open/a/${windowId}`) as { mark?: string }).mark).toBe(mark)
+})
+
+test('refused twice, and what was read is no longer what to ask about: the one there now is read, and that one is offered', async () => {
+  edit(33)
+  let reads = 0
+  before = (path, method) => {
+    // the same work written again before each save: nothing to choose, so it is sent once more
+    if (method === 'PUT') there = { ...there, updatedAt: `escrito ${asked.length}` }
+    if (path === '/api/projects/a' && method === 'GET' && ++reads === 2) {
+      const old = there
+      // what is here changes place while that answer is on its way
+      replacedUnder(other(5, 'Tercera'))
+      S.setState({ serverMark: '0'.repeat(32) })
+      return answer(old, old)
+    }
+  }
+  await saveNow()
+  await settled()
+  expect([st().conflict?.remote.meta.family, there.meta.family, lsb(st().project), st().dirty]).toEqual(['Tercera', 'Tercera', 33, true])
+})
+
+/** A piece this browser has a copy of, with no mark, on revision `rev`. */
+const pieceUnsaid = async (rev = 5) => {
+  await openPiece()
+  pieces.set(5, piece!)
+  held.set(`pieza/a/rotulo/${windowId}`, { at: Date.now(), comp: { ...piece!, text: 'mía', rev } })
+  useLettering.setState({ comp: null, dirty: false })
+}
+const openAndSave = async () => { await openComposition('rotulo'); await saveLettering(); await settled() }
+
+test('a piece, unsaid work, and the lab has what it saved: it is saved, saying nothing', async () => {
+  await pieceUnsaid()
+  await openAndSave()
+  expect([basedOn(), piece!.text, lt().dirty, lt().conflict, lt().serverMark]).toEqual([['nothing'], 'mía', false, null, markOf(piece)])
+})
+
+test('a piece, unsaid work, and another under its number: it is asked, and nothing is written over', async () => {
+  await pieceUnsaid()
+  piece = { ...piece!, text: 'otra' }
+  const before = markOf(piece)
+  await openComposition('rotulo')
+  await backUpPiece()
+  expect((held.get(`pieza/a/rotulo/${windowId}`) as { mark?: string }).mark).toBeUndefined()
+  await saveLettering(); await settled()
+  expect([basedOn(), markOf(piece), lt().conflict?.text, lt().comp?.text, lt().dirty]).toEqual([['nothing'], before, 'otra', 'mía', true])
+  asked = []
+  resolveLetteringConflict('mine'); await settled()
+  expect([basedOn(), piece!.text]).toEqual([[before], 'mía'])
+})
+
+for (const [name, rev] of [['lower', 4], ['higher', 6]] as const) {
+  test(`a piece, unsaid work, and the lab at a ${name} number: it is asked before anything is sent`, async () => {
+    await pieceUnsaid()
+    piece = { ...piece!, text: 'otra', rev }
+    await openAndSave()
+    expect([saves().length, lt().conflict?.text, lt().comp?.text]).toEqual([0, 'otra', 'mía'])
+  })
+}
+
+test('a piece, unsaid work, and a lab that sends no marks: by the number, as always', async () => {
+  marks = false
+  await pieceUnsaid()
+  await openAndSave()
+  expect([piece!.text, piece!.rev, lt().dirty, lt().conflict]).toEqual(['mía', 6, false, null])
+})
+
+// ---- an answer is about the place it was asked for ----
+
+/** The first answer to `ask` waits; `arrive` lets it come, as it was when it was asked for. */
+const late = (ask: string, of: () => Response) => {
+  let arrive!: () => void, asks = 0
+  const wait = new Promise<void>((ok) => { arrive = ok }), was = before
+  before = async (path, method) => {
+    if (`${method} ${path}` !== ask || asks++) return was(path, method)
+    const first = of()
+    await wait
+    return first
+  }
+  return { arrive: async () => { arrive(); await settled() }, asked: () => asks }
+}
+const pieceSavedByAgent = (text: string, rev: number) => {
+  piece = { ...piece!, text, rev }
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev, author: 'agente', mark: markOf(piece) })
+}
+const PIECE = '/api/projects/a/lettering/rotulo'
+
+test('a refused accept reads the piece, and an agent saves meanwhile: what was read does not take the place of what came after', async () => {
+  await openPiece()
+  offer()
+  piece = { ...piece!, text: 'seis', rev: 6 }
+  const read = late(`GET ${PIECE}`, () => answer(piece, piece)), seen: string[] = [], stop = useLettering.subscribe((s) => { if (s.comp && s.comp.text !== seen.at(-1)) seen.push(s.comp.text) })
+  try {
+    const done = acceptPiece()
+    while (!read.asked()) await Bun.sleep(1)
+    pieceSavedByAgent('siete', 7)
+    await settled()
+    expect(lt().comp?.text).toBe('siete')
+    await read.arrive(); await done
+    expect([seen, lt().serverRev, lt().serverMark, toasts().at(-1)]).toEqual([['mina', 'siete'], 7, markOf(piece), PIECE_CHANGED])
+  } finally { stop() }
+})
+
+test('a copy recovered over the open piece, and an agent saves meanwhile: it is put over what the lab has now', async () => {
+  await openPiece()
+  pieces.set(5, piece!)
+  useLettering.setState({ list: [{ name: 'rotulo', text: 'mina', source: piece!.source, finish: 'mono', rev: 5 }] })
+  const read = late(`GET ${PIECE}`, () => answer(piece, piece)), made = markOf(piece)
+  const done = recoverLeft({ at: 1, window: 'vieja', project: 'a', comp: { ...piece!, text: 'mía' }, mark: made })
+  while (!read.asked()) await Bun.sleep(1)
+  pieceSavedByAgent('seis', 6)
+  await settled()
+  await read.arrive(); await done; await settled()
+  expect([lt().conflict?.text, lt().comp?.text, piece!.text]).toEqual(['seis', 'mía', 'seis'])
+})
+
+test('a piece saved while another typeface opened: the answer says nothing of what is on the table now', async () => {
+  await openPiece()
+  text('mía')
+  const put = late(`PUT ${PIECE}`, () => { piece = { ...piece!, text: 'mía', rev: 6 }; return answer(piece, piece) }), done = saveLettering()
+  while (!put.asked()) await Bun.sleep(1)
+  const another = { ...newComposition('rotulo', 'de beta', {}), rev: 2 }
+  useLettering.setState({ projectId: 'b', comp: another, saved: another, serverRev: 2, serverMark: 'b'.repeat(32), dirty: false, list: [] })
+  await put.arrive(); await done
+  expect([lt().comp?.text, lt().saved?.text, lt().serverRev, lt().serverMark, lt().dirty, lt().saving, lt().list]).toEqual(['de beta', 'de beta', 2, 'b'.repeat(32), false, false, []])
+})
+
+test('a rejected proposal reads the list again: it is not shown under another typeface', async () => {
+  await openPiece()
+  const list = late('GET /api/projects/a/lettering/proposals', () => answer([{ id: 'a~L', name: 'rotulo' }])), done = rejectLetteringProposal('a~L')
+  while (!list.asked()) await Bun.sleep(1)
+  useLettering.setState({ projectId: 'b', proposals: [] })
+  await list.arrive(); await done
+  expect(lt().proposals).toEqual([])
+})
+
+test('two typefaces asked for in a row: the last one opens, whichever answer comes last', async () => {
+  const beta = late('GET /api/projects/b', () => answer(newProject('b', 'Beta'), newProject('b', 'Beta'))), first = openProject('b')
+  while (!beta.asked()) await Bun.sleep(1)
+  expect(await openProject('a')).toBe(true)
+  await beta.arrive()
+  expect([await first, st().project.id]).toEqual([false, 'a'])
+})
+
+test('a typeface read again, and an edit is saved meanwhile: what was read does not take its place', async () => {
+  const read = late('GET /api/projects/a', () => answer(there, there)), done = openProject('a')
+  while (!read.asked()) await Bun.sleep(1)
+  edit(33)
+  await saveNow()
+  await read.arrive(); await done
+  expect([lsb(st().project), st().serverRev, st().serverMark]).toEqual([33, 6, markOf(there)])
+})
+
+test('another typeface opened while a proposal was being accepted: the accepted one does not take its place', async () => {
+  const yes = late('POST /api/proposals/a~P/accept', () => { agent('aceptada'); return answer({ status: 'accepted', project: there }, there) }), done = acceptProposal('a~P')
+  while (!yes.asked()) await Bun.sleep(1)
+  await openProject('b')
+  await yes.arrive(); await done
+  expect([st().project.id, st().saved.id, st().dirty]).toEqual(['b', 'b', false])
+})
+
+test('two saves of a piece told in a row, and the first answer comes while the second is on its way: the last one is on the table', async () => {
+  await openPiece()
+  before = async (path, method) => {
+    if (`${method} ${path}` !== `GET ${PIECE}`) return
+    const now = piece!, first = answer(now, now)
+    await Bun.sleep(now.rev === 6 ? 10 : 20)
+    return first
+  }
+  pieceSavedByAgent('seis', 6)
+  pieceSavedByAgent('siete', 7)
+  await Bun.sleep(100)
+  expect([lt().comp?.text, lt().serverMark, lt().past.length]).toEqual(['siete', markOf(piece), 2])
+})
+
+test('nothing else puts a document of the lab, or its number and mark, in the place of the one here', async () => {
+  const found = new Set<string>(), root = `${import.meta.dir}/..`
+  for (const f of new Bun.Glob('**/*.{ts,tsx}').scanSync(root)) {
+    if (/\.(test|fixture)\./.test(f)) continue
+    let where = ''
+    for (const line of (await Bun.file(`${root}/${f}`).text()).split('\n')) {
+      where = /^(?:export )?(?:const|function|async function) (\w+)/.exec(line)?.[1] ?? where
+      if (/\bserverMark(: (?!Basis)|,? *\}\))|\.\.\.held\(|\breplace(Project|Piece)\(/.test(line) && /setState|replace|serverMark: /.test(line)) found.add(`${f.replaceAll('\\', '/')}: ${where}`)
+    }
+  }
+  // one that writes what it waited for takes here() before it asks, and does not write if that is no longer the place
+  expect([...found].sort()).toEqual([
+    'lib/actions.ts: acceptProposal', 'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: adoptSaved', 'lib/lettering.ts: createComposition',
+    'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: recoverLeft',
+    'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: useLettering',
+    'lib/persistence.ts: adopt', 'lib/persistence.ts: compare', 'lib/persistence.ts: goOffline', 'lib/persistence.ts: held',
+    'lib/persistence.ts: resolveConflict', 'lib/persistence.ts: saveNow', 'lib/persistence.ts: takeTheirs', 'lib/store.ts: useStore',
+  ])
 })

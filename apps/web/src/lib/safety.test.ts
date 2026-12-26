@@ -359,7 +359,7 @@ test('«Recuperar» lets go of every older copy of that piece, «Descartar» onl
     await Bun.sleep(5)
     expect([lt().comp?.text, offers(), copies().sort()]).toEqual(answer === recoverLeft ? ['última', ['a/otra: nasqa'], ['pieza/a/otra/m1']] : ['nasqa', ['a/logo: vieja', 'a/otra: nasqa'], ['pieza/a/logo/m2', 'pieza/a/otra/m1']])
   }
-}, { put: async (_, c) => ({ ...c, rev: 10 }) as never }))
+}, { get: async () => ({ ...piece, rev: 9 }), put: async (_, c) => ({ ...c, rev: 10 }) as never }))
 
 test('a copy older than the saved piece waits for the designer to choose, also after a reload', () => withPiece(async () => {
   const now = { ...piece, text: 'mucho trabajo', rev: 40 }

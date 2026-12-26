@@ -58,6 +58,8 @@ const kinds = {
 }
 const swap = async (k: { file: string; other: object }) => { await Bun.write(k.file, JSON.stringify(k.other)); return bytes(k.file) }
 const CHANGED = 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.'
+/** What only a request that said no mark, and can say one, is told besides. */
+const UNSAID = `${CHANGED} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera X-Document-Mark de esa lectura.`
 
 for (const [kind, make] of Object.entries(kinds)) {
   test(`${kind}: work made on one document is not saved over another with its number`, async () => {
@@ -80,7 +82,7 @@ for (const [kind, make] of Object.entries(kinds)) {
   test(`${kind}: without a mark, a save is refused when the history has another document under that number`, async () => {
     const k = await make(`muda-${kind}`), mine = await k.get(), there = await swap(k), now = await k.get()
     const r = await k.put(mine.body)
-    expect([r.status, r.body, await bytes(k.file)]).toEqual([409, { error: CHANGED, rev: 2, mark: now.mark }, there])
+    expect([r.status, r.body, await bytes(k.file)]).toEqual([409, { error: UNSAID, rev: 2, mark: now.mark }, there])
     // the refusal and the reading say its mark: with it, the save is told apart, and goes
     expect((await k.put(now.body, { basedOn: r.body.mark })).status).toBe(200)
     expect((await k.put((await k.get()).body)).status).toBe(200)
@@ -98,7 +100,7 @@ for (const [kind, make] of Object.entries(kinds)) {
   test(`${kind}: whoever says nothing is refused only when the history has another document under that number`, async () => {
     const k = await make(`calla-${kind}`), there = await swap(k)
     const r = await k.accept()
-    expect([r.status, r.body.error, await bytes(k.file), await k.status()]).toEqual([409, CHANGED, there, 'open'])
+    expect([r.status, r.body.error === UNSAID, r.body.error.startsWith(CHANGED), await bytes(k.file), await k.status()]).toEqual([409, true, true, there, 'open'])
     // a history that did not come with it, or that is damaged, says nothing against it
     await Bun.write(join(k.history, '2.json'), '{"rev": 2, "au')
     expect([(await k.accept()).status, await k.status()]).toEqual([200, 'accepted'])
@@ -161,7 +163,7 @@ test('a revision is not restored over another document with the number in view',
   const k = await kinds.typeface('vuelve'), mine = await k.get(), there = await swap(k), restore = (more: object) => ask('POST', `${k.url}/restore`, { rev: 0, ...more })
   for (const more of [{ basedOn: mine.mark }, {}]) {
     const r = await restore(more)
-    expect([r.status, r.body.error, await bytes(k.file)]).toEqual([409, CHANGED, there])
+    expect([r.status, r.body.error, await bytes(k.file)]).toEqual([409, 'basedOn' in more ? CHANGED : UNSAID, there])
   }
   const done = await restore({ basedOn: (await k.get()).mark })
   expect([done.status, done.body.rev, done.mark]).toEqual([200, 3, (await k.get()).mark])
@@ -210,6 +212,15 @@ test('the same work saved here under another date is not another document for wh
     await Bun.write(k.file, JSON.stringify({ ...body, updatedAt: '2020-01-01T00:00:00.000Z' }))
     expect([kind, (await k.accept()).status]).toEqual([kind, 200])
   }
+})
+
+test('a restore says it too; whoever cannot send a mark is not told to, and a number that is not the one there is another matter', async () => {
+  const k = await kinds.typeface('como'), mine = await k.get()
+  await swap(k)
+  expect((await ask('POST', `${k.url}/restore`, { rev: 1 })).body.error).toBe(UNSAID)
+  expect((await ask('POST', `${k.url}/restore`, { rev: 1, basedOn: mine.mark })).body.error).toBe(CHANGED)
+  expect(await lab.store.update('como', (p) => p, { author: 'agent', message: 'x' }).catch((e) => e.message)).toBe(CHANGED)
+  expect((await k.put({ ...mine.body, rev: 1 })).body.error).toBe('rev conflict: you sent rev 1, current is 2')
 })
 
 test('the dashboard may read the mark from another origin', async () => {
