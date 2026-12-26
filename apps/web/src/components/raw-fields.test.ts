@@ -1,0 +1,117 @@
+/// <reference types="bun" />
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+
+/** Fields written before the rule. Only taken away from. */
+const LATER = ['components/AddGlyph.tsx', 'components/Inspector.tsx', 'components/LetterFields.tsx', 'components/ParamRow.tsx', 'components/TopBar.tsx', 'modes/Tester.tsx', 'modes/Variations.tsx', 'modes/glyph/Tools.tsx']
+
+/** Where a tag or a value that opens at `from` closes: braces and quotes inside it do not count. */
+const end = (s: string, from: number, close: string) => {
+  let depth = 0
+  for (let i = from; i < s.length; i++) {
+    const ch = s[i]!
+    if (ch === close && !depth) return i
+    if ('{(['.includes(ch)) depth++
+    else if ('})]'.includes(ch)) depth--
+    else if ('\'"`'.includes(ch)) i = s.indexOf(ch, i + 1)
+  }
+  return s.length
+}
+const tags = (s: string) =>
+  [...s.matchAll(/<(?:input|textarea)\b/g)].map((m) => {
+    const from = m.index + m[0].length, tag = s.slice(from, end(s, from, '>')), at: Record<string, string> = {}
+    for (let i = 0; i < tag.length; ) {
+      const name = /^\s*([\w-]+)(=)?/.exec(tag.slice(i))
+      if (tag[i] === '{') { const to = end(tag, i + 1, '}'); at['...'] = tag.slice(i + 1, to); i = to + 1; continue }
+      if (!name) { i++; continue }
+      i += name[0].length
+      if (!name[2]) { at[name[1]!] = ''; continue }
+      const to = tag[i] === '{' ? end(tag, i + 1, '}') : tag.indexOf(tag[i]!, i + 1)
+      at[name[1]!] = tag.slice(i + 1, to)
+      i = to + 1
+    }
+    return at
+  })
+
+/** The parts of a list, by its commas outside brackets. */
+const parts = (s: string) => {
+  const all: string[] = []
+  for (let i = 0; i < s.length; ) { const to = end(s, i, ','); all.push(s.slice(i, to).trim()); i = to + 1 }
+  return all
+}
+/** Setters of a store, which keep what they are given. */
+const STORES = ['setTester']
+/** What a file keeps as it is typed: only its own state. A function from another file, or a hook's, may have a rule. */
+const kept = (code: string) => {
+  const own = [...code.matchAll(/\[\s*\w+\s*,\s*(\w+)\s*\]\s*=\s*useState\b/g)].map((m) => m[1]!)
+  return (name: string) => own.includes(name) || STORES.includes(name)
+}
+/** What is wrong with a field written by hand; null when it only keeps what is typed, as it is. */
+const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = () => true) => {
+  if (['range', 'checkbox', 'radio', 'color', 'file'].includes(at.type ?? '')) return null
+  if ('...' in at) return 'its handlers are out of sight'
+  if ('onBeforeInput' in at) return 'it refuses keys'
+  if ('onBlur' in at) return 'it settles on leaving'
+  if ('defaultValue' in at) return at.onChange ? 'it has two values' : null
+  if (!('value' in at)) return null
+  if (!/^[\w$.]+$/.test(at.value!)) return 'it shows something else than its value'
+  const [, e, body] = /^\((\w+)\) => (.+)$/s.exec(at.onChange?.trim() ?? '') ?? []
+  if (!e || !body) return 'its handler is out of sight'
+  const all = parts(body.startsWith('(') ? body.slice(1, -1) : body), typed = `${e}\\.target\\.value`
+  const keeps = all.filter((p) => new RegExp(`^[\\w$.]+\\((?:${typed}|\\{ \\w+: ${typed} \\})\\)$`).test(p))
+  if (keeps.some((p) => !keeper(p.slice(0, p.indexOf('('))))) return 'what it calls is not state of this file'
+  return keeps.length === 1 && all.every((p) => keeps.includes(p) || !new RegExp(`\\b${e}\\b|&&|\\|\\||\\?`).test(p)) ? null : 'its handler does something with what is typed'
+}
+
+test('a field with a rule is a DraftField', async () => {
+  const root = join(import.meta.dir, '..'), found: string[] = [], seen = new Set<string>()
+  let count = 0
+  for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].sort()) {
+    if (f.includes('.test.') || f === 'components/DraftField.tsx') continue
+    const code = await Bun.file(join(root, f)).text()
+    for (const at of tags(code)) {
+      count++
+      const why = wrong(at, kept(code))
+      if (why) (seen.add(f), LATER.includes(f) || found.push(`${f}: «${at['aria-label'] ?? at.id ?? at.className}», ${why}`))
+    }
+  }
+  expect(found).toEqual([])
+  expect(LATER.filter((f) => !seen.has(f))).toEqual([])
+  // the reader of tags still finds them
+  expect(count).toBeGreaterThan(20)
+})
+
+/* What this cannot see: a rule inside a setter of a store, a field made with `createElement` or by a component of a library, a component of this project whose rule is given where it is used,
+ * a `<select>` (it only gives values that are valid), an `onKeyDown` that refuses keys (those here move through a list or keep a form from being sent), what is listened to through a `ref`,
+ * an element with `contentEditable`, a `maxLength` that counts otherwise than the document, and a `read` that says less than the schema. */
+test('what the check takes for a rule', () => {
+  const one = (code: string) => wrong(tags(code)[0]!)
+  for (const code of [
+    '<input value={text} onChange={(e) => clean(e.target.value).trim() && edit(e.target.value)} />',
+    '<input value={text} onChange={(e) => setText(e.target.value || SAMPLE)} />',
+    '<input value={text} onChange={(e) => setText(e.target.value.toLowerCase())} />',
+    '<input value={n} onChange={(e) => setN(+e.target.value)} />',
+    '<input value={n} onChange={(e) => (setN(e.target.value), e.target.value > 3 && stop())} />',
+    '<input value={n} onChange={(e) => ok && setN(e.target.value)} />',
+    '<input value={n.toFixed(2)} onChange={(e) => setN(e.target.value)} />',
+    '<input value={n} onChange={change} />',
+    '<input {...props} />',
+    '<input value={n} onChange={(e) => setN(e.target.value)} onBeforeInput={only} />',
+    '<textarea defaultValue={note} key={note} onBlur={(e) => save(e.target.value)} />',
+  ]) expect([code, one(code)]).toEqual([code, expect.any(String)])
+  for (const code of [
+    '<input value={q} onChange={(e) => setQ(e.target.value)} />',
+    '<input value={t.text} onChange={(e) => setTester({ text: e.target.value })} title="a > b" />',
+    '<input value={q} onChange={(e) => (setQ(e.target.value), setSel(0))} />',
+    '<input type="range" value={n} onChange={(e) => setN(+e.target.value)} />',
+    '<input defaultValue="nombre" />',
+  ]) expect([code, one(code)]).toEqual([code, null])
+  // a name is only trusted when this file says what it does
+  const field = '<input value={text} onChange={(e) => change(e.target.value)} />', from = (code: string) => wrong(tags(code)[0]!, kept(code))
+  expect([
+    `const [text, change] = useState('')\n${field}`,
+    `import { change } from './rules'\n${field}`,
+    `const { text, change } = useRuled()\n${field}`,
+    `const [text, change] = useRuled('')\n${field}`,
+  ].map(from)).toEqual([null, ...Array(3).fill('what it calls is not state of this file')])
+})

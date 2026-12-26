@@ -1,0 +1,429 @@
+/// <reference types="bun" />
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { newProject } from '@lab/engine'
+import { newComposition, parseComposition, type Composition } from '@lab/lettering'
+import { act, createElement } from 'react'
+import { LetteringInspector } from '../components/LetteringInspector'
+import { api } from '../lib/api'
+import { onLetteringEvent, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { useStore } from '../lib/store'
+import { useGlobalKeys } from '../App'
+import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
+import { Lettering } from './Lettering'
+
+const real = { ...api.lettering }, was = { font: useStore.getState(), piece: useLettering.getState() }
+const piece = newComposition('rotulo', 'nasqa', { seed: 7, finish: { kind: 'mono' } })
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const L = () => useLettering.getState()
+/** Every text the piece had: none may be one that cannot be saved. */
+let texts: string[] = [], stop = () => {}
+const open = (comp: Composition) => useLettering.setState({ projectId: 'espina', comp, serverRev: 3, past: [], future: [], dirty: false, gestureStart: null, conflict: null })
+beforeEach(() => {
+  useStore.setState({ server: 'online', booted: false, readOnly: false, project: newProject('espina', 'Espina'), mode: 'lettering' })
+  Object.assign(api.lettering, { list: async () => [], proposals: async () => [], get: async () => piece })
+  open(piece)
+  texts = []
+  stop = useLettering.subscribe((s) => { if (s.comp && s.comp.text !== texts.at(-1)) texts.push(s.comp.text) })
+})
+afterEach(() => {
+  stop()
+  Object.assign(api.lettering, real)
+  useStore.setState(was.font, true)
+  useLettering.setState(was.piece, true)
+})
+const textOf = (screen: Fake) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Texto')!)
+const typing = (run: (field: ReturnType<typeof textOf>, screen: Fake) => Promise<void>) => onScreen(createElement(Lettering), (screen) => run(textOf(screen), screen))
+const state = () => [L().comp!.text, L().past.map((e) => e.comp.text), L().gestureStart === null]
+const note = (screen: Fake, field: ReturnType<typeof textOf>) => screen.all('SPAN').find((n) => 'id' in n.attributes && n.attributes.id === field.prop('aria-describedby'))?.textContent
+
+test('a word deleted letter by letter goes to its last letter, and the next word is typed in the empty field', () =>
+  typing(async (field) => {
+    await field.backspace(5)
+    expect(field.shown).toBe('')
+    await field.type('sol')
+    expect([field.shown, L().comp!.text]).toEqual(['sol', 'sol'])
+    await field.blur()
+    expect(state()).toEqual(['sol', ['nasqa'], true])
+    await act(async () => L().undo())
+    expect(L().comp!.text).toBe('nasqa')
+  }))
+
+test('a field left empty gives the word back, with no step to undo and nothing to save', () =>
+  typing(async (field) => {
+    await field.backspace(5)
+    expect(field.shown).toBe('')
+    await field.blur()
+    expect([field.shown, ...state(), L().dirty]).toEqual(['nasqa', 'nasqa', [], true, false])
+  }))
+
+test('however the gesture is closed with the field empty, no leftover letter becomes the piece', () =>
+  typing(async (field) => {
+    await field.backspace(5)
+    // what a change of mode, another window or leaving the page do
+    await act(async () => L().endGesture())
+    expect([...state(), L().dirty]).toEqual(['nasqa', [], true, false])
+  }))
+
+test('an empty field says why, and never gives the piece a text it cannot have', () =>
+  typing(async (field, screen) => {
+    expect([field.prop('aria-invalid'), field.prop('aria-describedby')]).toEqual([undefined, undefined])
+    await field.backspace(5)
+    expect([field.prop('aria-invalid'), note(screen, field)]).toEqual([true, 'Escribe al menos una letra. Si sales, queda «nasqa».'])
+    await field.key('Enter')
+    expect(field.shown).toBe('')
+    await field.type(' ')
+    expect([field.shown, field.prop('aria-invalid')]).toEqual([' ', true])
+    await field.type('a')
+    expect([field.shown, field.prop('aria-invalid')]).toEqual([' a', undefined])
+    for (const text of texts) expect(() => parseComposition({ ...piece, text })).not.toThrow()
+  }))
+
+test('Escape gives the word back, also when what is typed could stay; Enter keeps it', () =>
+  typing(async (field) => {
+    await field.type('x')
+    await field.key('Escape')
+    expect([field.shown, ...state()]).toEqual(['nasqa', 'nasqa', [], true])
+    await field.type('y')
+    await field.key('Enter')
+    expect([field.shown, ...state()]).toEqual(['nasqay', 'nasqay', ['nasqa'], true])
+  }))
+
+test('a word typed back as it was is not a step', () =>
+  typing(async (field) => {
+    await field.backspace(2)
+    await field.type('qa')
+    await field.blur()
+    expect([...state(), L().dirty]).toEqual(['nasqa', [], true, false])
+  }))
+
+test('a letter still being composed stays in the field; the piece gets it when it is done', () =>
+  typing(async (field) => {
+    await field.compose(['´'], 'é')
+    expect([field.shown, L().comp!.text, texts.filter((t) => t.includes('´'))]).toEqual(['nasqaé', 'nasqaé', []])
+    await field.blur()
+    expect(L().past.length).toBe(1)
+    // a key that belongs to the composition is not the field's
+    await field.backspace(6)
+    await field.key('Escape', { isComposing: true })
+    expect(field.shown).toBe('')
+  }))
+
+test('nothing from outside lands under a composition, from its first key', () =>
+  typing(async (field) => {
+    await field.composing('´')
+    expect([field.shown, L().gestureStart !== null, field.prop('aria-invalid')]).toEqual(['nasqa´', true, undefined])
+  }))
+
+test('a field taken off the page mid-word leaves its step closed, so the piece is saved', async () => {
+  await typing((field) => field.type('x'))
+  expect([...state(), L().dirty]).toEqual(['nasqax', ['nasqa'], true, true])
+})
+
+test('the limit counts characters, not UTF-16 units, and says what does not fit', () =>
+  typing(async (field, screen) => {
+    await field.put('👍'.repeat(30))
+    expect([...L().comp!.text].length).toBe(30)
+    await field.put('n'.repeat(45))
+    expect([field.shown.length, L().comp!.text.length, note(screen, field)]).toEqual([45, 40, 'Caben 40 caracteres: el resto queda fuera.'])
+    await field.blur()
+    expect([field.shown.length, L().past.length]).toEqual([40, 1])
+  }))
+
+test('an invisible character pasted with a word does not reach the piece, which could not be saved with it', () =>
+  typing(async (field) => {
+    await field.put('ho\u200Bla\t')
+    expect(L().comp!.text).toBe('hola')
+  }))
+
+test('nor does it reach the caption, where it took the whole dashboard down', async () => {
+  open(newComposition('pie', 'nano', { source: { kind: 'liquid' }, liquid: { caption: {} } }))
+  await onScreen(createElement(LetteringInspector), async (screen) => {
+    const lead = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'lt-pie-lead')!)
+    await lead.put('a\u200Bb')
+    await lead.blur()
+    expect(L().comp!.liquid!.caption!.lead).toBe('ab')
+    // a caption may be empty
+    await lead.backspace(2)
+    await lead.blur()
+    expect([lead.shown, L().comp!.liquid!.caption!.lead, L().past.length]).toEqual(['', '', 2])
+    // typed back as it was, it is not a step
+    await lead.type('a')
+    await lead.backspace()
+    await lead.blur()
+    expect([L().past.length, L().gestureStart]).toEqual([2, null])
+  })
+})
+
+test('a change from outside is not mixed with what is typed: it shows when the field is left', () =>
+  typing(async (field) => {
+    await field.type('x')
+    await field.away()
+    await act(async () => useLettering.setState({ comp: { ...L().comp!, text: 'agente' }, serverRev: 4 }))
+    // the word was whole, so nothing was being typed: the new one shows
+    expect(field.shown).toBe('agente')
+    await field.backspace(6)
+    await field.away()
+    await act(async () => useLettering.setState({ comp: { ...L().comp!, text: 'otra' }, serverRev: 5 }))
+    expect([field.shown, L().comp!.text]).toEqual(['', 'otra'])
+    await field.type('sol')
+    await field.blur()
+    // whole, and as a step over the one that arrived, which undo brings back
+    expect([field.shown, L().comp!.text, L().past.at(-1)!.comp.text]).toEqual(['sol', 'sol', 'otra'])
+    await field.backspace(3)
+    await field.away()
+    await act(async () => useLettering.setState({ comp: { ...L().comp!, text: 'ultima' } }))
+    await field.key('Escape')
+    await field.blur()
+    expect([field.shown, L().comp!.text]).toEqual(['ultima', 'ultima'])
+  }))
+
+test('another piece with the same word is another piece', () =>
+  typing(async (field) => {
+    await field.backspace(5)
+    await act(async () => open({ ...piece, name: 'segunda' }))
+    expect(field.shown).toBe('nasqa')
+  }))
+
+test('going to another window is not leaving: the field stays empty, and nothing is added to the old word', () =>
+  typing(async (field) => {
+    await field.backspace(5)
+    await field.away()
+    expect([field.shown, ...state(), L().dirty]).toEqual(['', 'nasqa', [], true, false])
+    await field.put(`${field.shown}sol`)
+    await field.blur()
+    expect(state()).toEqual(['sol', ['nasqa'], true])
+    // a word that can stay closes its step there, so it is saved
+    await field.type('x')
+    await field.away()
+    expect([field.shown, ...state()]).toEqual(['solx', 'solx', ['nasqa', 'sol'], true])
+  }))
+
+test('a composition begun after a letter keeps that letter', () =>
+  typing(async (field) => {
+    await field.type('x')
+    await field.composing('´')
+    expect(L().comp!.text).toBe('nasqax')
+    // left half way: nobody finished it
+    await field.blur()
+    expect([field.shown, L().comp!.text]).toEqual(['nasqax', 'nasqax'])
+  }))
+
+test('Ctrl+S in the middle of a word saves the whole word, once', async () => {
+  const put = api.lettering.put, sent: string[] = [], wait = { ms: 0 }
+  api.lettering.put = (async (_: string, c: Composition) => (sent.push(c.text), await sleep(wait.ms), { ...c, rev: L().serverRev + 1 })) as typeof put
+  const doc = globalThis as unknown as { document?: object }, had = doc.document
+  doc.document = { activeElement: null }
+  const Keys = () => (useGlobalKeys(), createElement(Lettering))
+  try {
+    await onScreen(createElement(Keys), async (screen) => {
+      const w = globalThis.window
+      Object.assign(w, { addEventListener() {} })
+      const stopSaving = startLetteringAutosave()
+      const field = textOf(screen)
+      await field.type('x')
+      await toWindow('keydown', { key: 's', ctrlKey: true })
+      await act(() => sleep(20))
+      expect([sent, L().past.length, L().dirty, L().serverRev]).toEqual([['nasqax'], 1, false, 4])
+      await act(() => sleep(1000))
+      expect(sent).toEqual(['nasqax'])
+      // emptied, nothing changed: nothing goes out
+      await field.backspace(6)
+      await toWindow('keydown', { key: 's', ctrlKey: true })
+      await act(() => sleep(20))
+      expect([sent.length, field.shown]).toEqual([1, ''])
+      stopSaving()
+    })
+  } finally {
+    doc.document = had
+  }
+})
+
+test('the browser’s undo reaches a field already left: a step of its own, closed', () =>
+  typing(async (field) => {
+    await field.type('x')
+    await field.blur()
+    await field.putFromAfar('nas')
+    expect([field.shown, ...state()]).toEqual(['nas', 'nas', ['nasqa', 'nasqax'], true])
+    // back to nothing, which the piece cannot have: no draft stays in a field nobody is in
+    await field.putFromAfar('')
+    expect([field.shown, ...state()]).toEqual(['nas', 'nas', ['nasqa', 'nasqax'], true])
+  }))
+
+test('Ctrl+Z after leaving with Tab, on the list beside the field, undoes the piece', () => {
+  const doc = globalThis as unknown as { document?: object }, had = doc.document
+  const Keys = () => (useGlobalKeys(), createElement(Lettering))
+  return onScreen(createElement(Keys), async (screen) => {
+    const field = textOf(screen)
+    await field.type('x')
+    doc.document = { activeElement: { tagName: 'INPUT', type: 'text' } }
+    await toWindow('keydown', { key: 'z', ctrlKey: true })
+    expect(L().comp!.text).toBe('nasqax')
+    await field.blur()
+    doc.document = { activeElement: { tagName: 'SELECT' } }
+    await toWindow('keydown', { key: 'z', ctrlKey: true })
+    expect(L().comp!.text).toBe('nasqa')
+    await toWindow('keydown', { key: 'y', ctrlKey: true })
+    expect(L().comp!.text).toBe('nasqax')
+  }).finally(() => (doc.document = had))
+})
+
+test('Ctrl+Z after leaving a caption with Tab, in the next one, undoes the whole word; one typed in keeps the browser’s undo', () => {
+  open(newComposition('pie', 'nano', { source: { kind: 'liquid' }, liquid: { caption: {} } }))
+  const Keys = () => (useGlobalKeys(), createElement(LetteringInspector))
+  const undo = () => toWindow('keydown', { key: 'z', ctrlKey: true })
+  return withActive((is) => onScreen(createElement(Keys), async (screen) => {
+    const [lead, line] = ['lt-pie-lead', 'lt-pie-1'].map((id) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === id)!))
+    const now = () => [lead.shown, line.shown, L().past.length, L().gestureStart]
+    const was = now()
+    await lead.focus()
+    await lead.put('hola')
+    await lead.blur()
+    await line.focus()
+    is(line.active)
+    await undo()
+    expect(now()).toEqual(was)
+    await toWindow('keydown', { key: 'z', ctrlKey: true, shiftKey: true })
+    expect(now()).toEqual(['hola', was[1], 1, null])
+    // typed in: the keys are the field's
+    await line.type('x')
+    is(line.active)
+    await undo()
+    expect([line.shown, L().past.length]).toEqual([`${was[1]}x`, 1])
+  }))
+})
+
+test('the browser’s undo that goes on into a field already left changes nothing there; in the field it goes on', () => {
+  open(newComposition('pie', 'nano', { source: { kind: 'liquid' }, liquid: { caption: {} } }))
+  return onScreen(createElement(LetteringInspector), async (screen) => {
+    const lead = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'lt-pie-lead')!)
+    await lead.focus()
+    await lead.put('hola')
+    await lead.browserUndo('hol')
+    expect(lead.shown).toBe('hol')
+    await lead.put('hola')
+    await lead.blur()
+    await lead.browserUndo('hol')
+    await lead.focus()
+    await lead.blur()
+    expect([lead.shown, L().comp!.liquid!.caption!.lead, L().past.length, L().gestureStart]).toEqual(['hola', 'hola', 1, null])
+  })
+})
+
+/** What the stylesheet says of these classes. */
+const css = async (selector: string) => {
+  const all = await Bun.file(new URL('../styles.css', import.meta.url)).text(), at = all.indexOf(`\n${selector} {`)
+  return at < 0 ? '' : all.slice(all.indexOf('{', at) + 1, all.indexOf('}', at))
+}
+test('a note is never over the controls of the bar: it hangs from the bar, below its last row', () =>
+  typing(async (field, screen) => {
+    await field.backspace(5)
+    const said = screen.all('SPAN').find((n) => n.attributes.id === field.prop('aria-describedby'))!
+    expect([said.attributes.class, said.parentNode!.attributes.class, said.parentNode!.parentNode!.attributes.class]).toEqual(['draft-note', 'draft', 'subbar'])
+    // what the note is placed from is the bar, whatever its rows, not the field; and it ends where the bar does, before the panel beside it
+    expect([await css('.subbar'), await css('.subbar .draft')]).toEqual([expect.stringContaining('position: relative'), expect.stringContaining('position: static')])
+    const at = await css('.subbar .draft-note')
+    for (const rule of ['left: var(--s3)', 'top: calc(100% +', 'max-width: calc(100% - 2 * var(--s3))']) expect(at).toContain(rule)
+    // in the form of a new piece the field is in the last row, and nothing follows
+    await act(async () => useLettering.setState({ comp: null }))
+    const row = screen.all('INPUT')[0]!.parentNode!.parentNode!
+    expect([row.attributes.class, row.parentNode!.childNodes.at(-1) === row]).toEqual(['row', true])
+  }))
+
+test('a save that lands while the field is empty leaves no step and no other save', () =>
+  typing(async (field) => {
+    let land = () => {}
+    const sent: string[] = []
+    api.lettering.put = (async (_: string, c: Composition) => (sent.push(c.text), await new Promise<void>((r) => (land = r)), { ...c, rev: 4 })) as typeof api.lettering.put
+    await field.type('x')
+    await act(async () => L().endGesture())
+    const saving = saveLettering()
+    await field.backspace(6)
+    await act(async () => (land(), await saving))
+    await field.blur()
+    expect([sent, state(), L().dirty, L().serverRev, L().comp!.rev]).toEqual([['nasqax'], ['nasqax', ['nasqa'], true], false, 4, 4])
+    // and one that lands on a changed word leaves the change to be saved
+    await field.type('y')
+    await field.blur()
+    const next = saveLettering()
+    await field.type('z')
+    await act(async () => (land(), await next))
+    await field.blur()
+    expect([L().comp!.text, L().dirty]).toEqual(['nasqaxyz', true])
+    // on a changed word that goes back to the one saved, nothing
+    const last = saveLettering(), steps = L().past.length
+    await field.type('w')
+    await act(async () => (land(), await last))
+    await field.backspace()
+    await field.blur()
+    expect([L().comp!.text, L().dirty, L().past.length]).toEqual(['nasqaxyz', false, steps])
+  }))
+
+test('a field that goes with its piece leaves nothing to save', async () => {
+  await typing(async (field) => {
+    await field.type('x')
+    await act(async () => useLettering.setState({ comp: null }))
+  })
+  expect([L().comp, L().past, L().dirty, L().gestureStart]).toEqual([null, [], false, null])
+})
+
+test('the note is told once, and Escape closes only the field', () =>
+  typing(async (field, screen) => {
+    const status = () => screen.all('SPAN').filter((n) => n.attributes.role === 'status').map((n) => n.textContent)
+    // there before it has anything to say, or it would not be read aloud
+    expect(status()).toEqual([''])
+    await field.put('n'.repeat(41))
+    const said = status()
+    await field.put('n'.repeat(45))
+    expect([said[0].length > 0, status()]).toEqual([true, said])
+    const around = mock(() => {})
+    await field.key('Escape', {}, { stopPropagation: around })
+    expect(around).toHaveBeenCalledTimes(1)
+  }))
+
+test('the text of a new piece keeps every letter: typing in the middle of a full one drops nothing from the field', () => {
+  useStore.setState({ project: newProject('larga', 'Una\u200B tipografía con un nombre que no cabe entero') })
+  useLettering.setState({ comp: null, composeWith: 'larga' })
+  return typing(async (field, screen) => {
+    expect([field.shown.length, field.shown.startsWith('Una tipografía')]).toEqual([40, true])
+    const full = 'abcdefghijklmnopqrstuvwxyzabcdefghijklmn'
+    await field.put(full)
+    await field.put(`aX${full.slice(1)}`)
+    await field.put(`aXY${full.slice(1)}`)
+    expect([field.shown, note(screen, field)]).toEqual([`aXY${full.slice(1)}`, 'Caben 40 caracteres: el resto queda fuera.'])
+    await field.blur()
+    expect(field.shown).toBe(`aXY${full.slice(1)}`.slice(0, 40))
+    // nothing is made yet: it may be left empty, and then there is nothing to create
+    await field.put('')
+    await field.blur()
+    expect([field.shown, fieldOf(() => screen.all('BUTTON').find((n) => n.textContent.includes('Crear'))!).prop('disabled')]).toEqual(['', true])
+    await field.put('ho\u200Bla')
+    await field.blur()
+    expect(field.shown).toBe('hola')
+  })
+})
+
+test('a capital in the name of a new piece is not rewritten under the caret; the name is lowercase all the same', () => {
+  useLettering.setState({ comp: null })
+  return onScreen(createElement(Lettering), async (screen) => {
+    const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Nombre de la composición')!)
+    await field.put('hAola')
+    expect(field.shown).toBe('hAola')
+    await field.blur()
+    expect(field.shown).toBe('haola')
+    await field.put('otra')
+    await field.key('Escape')
+    expect(field.shown).toBe('haola')
+  })
+})
+
+test('what an agent saves while the field is empty waits, and arrives when it is left', () =>
+  typing(async (field) => {
+    api.lettering.list = async () => [{ name: 'rotulo', text: 'agente', source: piece.source, finish: 'mono', rev: 4 }]
+    api.lettering.get = async () => ({ ...piece, text: 'agente', rev: 4 })
+    await field.put('')
+    await act(async () => (onLetteringEvent('lettering:updated', { projectId: 'espina', name: 'rotulo', rev: 4 }), await sleep(20)))
+    expect([field.shown, L().comp!.text]).toEqual(['', 'nasqa'])
+    await field.blur()
+    await act(async () => { for (const end = Date.now() + 5000; L().comp!.text !== 'agente' && Date.now() < end; ) await sleep(5) })
+    expect([L().comp!.text, L().serverRev]).toEqual(['agente', 4])
+  }))

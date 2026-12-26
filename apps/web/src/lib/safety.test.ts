@@ -7,6 +7,9 @@ import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { useStore, withGlyphEdit } from './store'
+import { act, createElement } from 'react'
+import { type Fake, fieldOf, onScreen } from './dom.fixture'
+import { Lettering } from '../modes/Lettering'
 
 const S = useStore, st = () => S.getState()
 const real = { ...api }, realDisk = { ...disk }, hadLocation = 'location' in globalThis
@@ -999,6 +1002,72 @@ test('a new piece refused because the server has another of that name takes a fr
   expect([lt().comp?.name, lt().comp?.text]).toEqual(['logo-2', 'nueva'])
   await saveLettering()
   expect([at.get('logo')?.rev, at.get('logo-2')?.text]).toEqual([51, 'nueva'])
+}))
+
+/** The field of the open piece, typed in as a person does. */
+const inBar = (run: (field: ReturnType<typeof fieldOf>, box: () => Fake) => Promise<void>) => (S.setState({ mode: 'lettering' }), onScreen(createElement(Lettering), async (screen) => {
+  const box = () => screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Texto')!
+  await run(fieldOf(box), box)
+}))
+
+test('a visit to the text that changes nothing leaves no trace: no step, no save, and no copy to bring it back', () => withPiece(async () => {
+  const puts: string[] = [], put = api.lettering.put
+  api.lettering.put = (async (id: string, c: Composition, ...rest: [string]) => (puts.push(c.text), put(id, c, ...rest))) as typeof put
+  await inBar(async (field) => {
+    await field.backspace(4)
+    // long enough for the copy that is made while a word is typed
+    await act(() => Bun.sleep(500))
+    expect([lt().comp?.text, copies().length]).toEqual(['n', 1])
+    await field.backspace()
+    await field.blur()
+    await act(() => Bun.sleep(5))
+    expect([field.shown, copies()]).toEqual(['nasqa', []])
+    await field.type('x')
+    await act(() => Bun.sleep(500))
+    await field.key('Escape')
+    await field.blur()
+    await act(() => Bun.sleep(500))
+    expect([field.shown, lt().past, lt().dirty, lt().copied, copies(), puts]).toEqual(['nasqa', [], false, null, [], []])
+  })
+  // opened again, it is the saved one, and nothing is on offer
+  await openComposition('logo')
+  expect([lt().comp?.text, lt().past, lt().left]).toEqual(['nasqa', [], []])
+  // with other work not saved yet, the copy of that work stays
+  api.lettering.put = fails.put as never
+  type('trabajo')
+  await backUpPiece()
+  await inBar(async (field) => {
+    await field.backspace(3)
+    await act(() => Bun.sleep(500))
+    await field.key('Escape')
+    await field.blur()
+    await act(() => Bun.sleep(5))
+    expect(copies().length).toBe(1)
+    await act(() => Bun.sleep(500))
+  })
+  expect([lt().comp?.text, [...held.values()].map((c) => (c as { comp?: Composition }).comp?.text).filter(Boolean)]).toEqual(['trabajo', ['trabajo']])
+}))
+
+test('a piece that takes another name while its text is typed keeps the field, and what is typed in it', () => withPiece(async () => {
+  const at = serverWith({ ...piece, text: 'la de antes', rev: 51 })
+  const putNow = api.lettering.put
+  let go = () => {}
+  api.lettering.put = (async (...a: Parameters<typeof putNow>) => (await new Promise<void>((r) => (go = r)), putNow(...a))) as typeof putNow
+  await createComposition('logo', 'nueva')
+  await inBar(async (field, box) => {
+    const first = box()
+    await field.type('s')
+    api.lettering.put = putNow
+    await act(async () => (go(), await settled()))
+    expect([lt().comp?.name, box() === first, field.shown]).toEqual(['logo-2', true, 'nuevas'])
+    await field.type('!')
+    await field.blur()
+    await act(settled)
+    expect([lt().comp?.text, at.get('logo')?.text]).toEqual(['nuevas!', 'la de antes'])
+    // the one that has the old name is another piece
+    await act(async () => { await saveLettering(); await openComposition('logo') })
+    expect([box() === first, field.shown]).toEqual([false, 'la de antes'])
+  })
 }))
 
 test('«+ Nueva…» with a name already in use makes a second piece, not a question about the first', () => withPiece(async () => {
