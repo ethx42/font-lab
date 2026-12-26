@@ -336,18 +336,8 @@ export const shortest = async (steps: string[], rule: Rule) => {
 export const install = () => {
   before = inPlace()
   const kept = before, had = GLOBALS.filter((k) => k in globalThis), state = S.getState(), timeout = AbortSignal.timeout, perf = performance.now, log = { info: console.info, warn: console.warn, error: console.error }, real = { ...disk }
-  Object.assign(globalThis, {
-    setTimeout: (f: () => void, ms?: number) => later(f, ms), clearTimeout: (n: number) => void timers.delete(n),
-    setInterval: (f: () => void, ms: number) => later(f, ms, ms), clearInterval: (n: number) => void timers.delete(n),
-    Date: Clock, fetch: serve, location: { hash: '' }, history: { replaceState: () => {} }, document: page, window: { addEventListener: () => {}, removeEventListener: () => {} },
-    EventSource: class { close() {} addEventListener() {} },
-  })
-  performance.now = () => now
-  AbortSignal.timeout = (ms) => { const c = new AbortController(); later(() => c.abort(new DOMException('', 'TimeoutError')), ms); return c.signal }
-  console.info = console.warn = console.error = () => {}
-  Object.assign(disk, browser)
-  const stop = startPersistence(), unsubscribe = S.subscribe(offered)
-  return () => {
+  let stop = () => {}, unsubscribe = () => {}
+  const back = () => {
     unsubscribe()
     stop()
     for (const k of GLOBALS) if (had.includes(k)) world[k] = kept[k]
@@ -355,8 +345,27 @@ export const install = () => {
     performance.now = perf
     AbortSignal.timeout = timeout
     Object.assign(console, log)
-    Object.assign(disk, real)
+    // only what was replaced: a disk that could not be written to is not written to again
+    for (const k of Object.keys(real) as (keyof typeof disk)[]) if (disk[k] !== real[k]) Object.assign(disk, { [k]: real[k] })
     timers.clear()
     S.setState(state, true)
   }
+  try {
+    Object.assign(globalThis, {
+      setTimeout: (f: () => void, ms?: number) => later(f, ms), clearTimeout: (n: number) => void timers.delete(n),
+      setInterval: (f: () => void, ms: number) => later(f, ms, ms), clearInterval: (n: number) => void timers.delete(n),
+      Date: Clock, fetch: serve, location: { hash: '' }, history: { replaceState: () => {} }, document: page, window: { addEventListener: () => {}, removeEventListener: () => {} },
+      EventSource: class { close() {} addEventListener() {} },
+    })
+    performance.now = () => now
+    AbortSignal.timeout = (ms) => { const c = new AbortController(); later(() => c.abort(new DOMException('', 'TimeoutError')), ms); return c.signal }
+    console.info = console.warn = console.error = () => {}
+    Object.assign(disk, browser)
+    stop = startPersistence()
+    unsubscribe = S.subscribe(offered)
+  } catch (error) {
+    back()
+    throw error
+  }
+  return back
 }
