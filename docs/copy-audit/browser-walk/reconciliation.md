@@ -78,19 +78,18 @@ None.
 
 ## Inventory rows a person can meet
 
-3284 rows: 2779 seen, 505 not seen, 4 of them without a reason.
+3284 rows: 2779 seen, 505 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 159 |
-| needs-data | 107 |
+| needs-data | 108 |
 | log-only | 71 |
-| not-reached | 64 |
+| not-reached | 67 |
 | needs-external-failure | 46 |
 | needs-provider-key | 25 |
 | export-only | 21 |
 | unreachable | 7 |
-| none | 4 |
 | shown-inside | 1 |
 
 ### By package
@@ -99,7 +98,7 @@ None.
 | --- | --- | --- | --- | --- |
 | web | 1904 | 1783 | 121 | 0 |
 | engine | 699 | 519 | 180 | 0 |
-| lettering | 411 | 319 | 92 | 4 |
+| lettering | 411 | 319 | 92 | 0 |
 | server | 241 | 137 | 104 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
@@ -122,7 +121,7 @@ None.
 | Command palette | 88 | 87 | 1 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
-| Starting points | 74 | 52 | 22 | 2 |
+| Starting points | 74 | 52 | 22 | 0 |
 | Lettering mode | 72 | 65 | 7 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
@@ -150,7 +149,7 @@ None.
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
-| Sagat library | 24 | 15 | 9 | 2 |
+| Sagat library | 24 | 15 | 9 | 0 |
 | Drawing processes | 23 | 6 | 17 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Modes and undo history | 23 | 23 | 0 | 0 |
@@ -662,15 +661,6 @@ None.
 | letras cerradas en una mancha | packages/lettering/src/breed-organic.ts:157 |
 | demasiado trazo para dibujarla | packages/lettering/src/breed-organic.ts:174 |
 | no se pudo dibujar | packages/lettering/src/breed-organic.ts:174 |
-
-#### none (4)
-
-| Text | Source |
-| --- | --- |
-| El Criadero aún no cría Sagat: mueve su peso y su altura de x. | packages/lettering/src/menguante/library.ts:57 |
-| bdhklĥ | packages/lettering/src/menguante/more.ts:154 |
-| Sagat | packages/lettering/src/starts.ts:51 |
-| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
 
 #### needs-data: a proposal that changes which letters an empty canvas keeps (3)
 
@@ -1341,6 +1331,18 @@ None.
 | --- | --- |
 | liquid lettering too complex ({points} points, max {MAX_LIQUID_POINTS}): shorten the text | packages/lettering/src/liquid/compose.ts:146 |
 
+#### needs-data: a typeface started from Sagat open in Variaciones, where the disabled Criadero button says it as its tooltip; the recorded walk predates Sagat (1)
+
+| Text | Source |
+| --- | --- |
+| El Criadero aún no cría Sagat: mueve su peso y su altura de x. | packages/lettering/src/menguante/library.ts:57 |
+
+#### not-reached: a list of letters the code tests against, never printed; not copy (1)
+
+| Text | Source |
+| --- | --- |
+| bdhklĥ | packages/lettering/src/menguante/more.ts:154 |
+
 #### needs-data: Aceptar on a proposal for a piece that is not open and was saved again after the proposal was made, or for the open piece when someone else has saved it and this window has not taken that save (1)
 
 | Text | Source |
@@ -1364,3 +1366,15 @@ None.
 | Text | Source |
 | --- | --- |
 | Las letras de esta pieza ya son de una tipografía. | packages/lettering/src/species/index.ts:129 |
+
+#### not-reached: name on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+
+| Text | Source |
+| --- | --- |
+| Sagat | packages/lettering/src/starts.ts:51 |
+
+#### not-reached: line on a card of Nueva tipografía; the recorded walk predates this starting point (1)
+
+| Text | Source |
+| --- | --- |
+| Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black. | packages/lettering/src/starts.ts:51 |
