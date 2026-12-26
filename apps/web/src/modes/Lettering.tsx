@@ -4,9 +4,10 @@ import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownCh
 import { useStore } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
+import { hour } from '../lib/persistence'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, createComposition, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
+  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderLocal, resolveLetteringConflict, sourceFor, useLettering, useStageRender,
 } from '../lib/lettering'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -50,7 +51,7 @@ const Empty = () => {
   const [typed, setName] = useState<string | null>(null), [creating, setCreating] = useState(false)
   const name = typed ?? (font ? freeName(family, list.map((x) => x.name)) : 'nasqa')
   const [text, setText] = useState(font ? clean(family).slice(0, LIMITS.text) : 'nasqa')
-  const loading = useLettering((s) => s.loading)
+  const loading = useLettering((s) => s.loading), uncopied = useLettering((s) => s.uncopied)
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
   if (loading) return <div className="stage-pad"><div className="skel" style={{ height: 28, width: 320, marginBottom: 12 }} /><div className="skel" style={{ height: 240 }} /></div>
@@ -59,16 +60,15 @@ const Empty = () => {
     const { projectId } = useLettering.getState()
     setCreating(true)
     const safe = await leavePiece()
-    setCreating(false)
     const now = useLettering.getState()
-    if (!safe || now.projectId !== projectId || now.composeWith !== font) return
-    createComposition(name, text, font ? { kind: 'font', project: font } : undefined)
+    if (safe && now.projectId === projectId && now.composeWith === font) await createComposition(name, text, font ? { kind: 'font', project: font } : undefined)
+    setCreating(false)
   }
   return (
     <div className="stage-pad lt-empty">
       <h3>{font ? `Componer con ${family}` : 'Nueva pieza'}</h3>
       <p className="muted">Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.</p>
-      {server !== 'online' && <p className="muted">Sin servidor: la composición se renderiza aquí pero no se guarda.</p>}
+      {server !== 'online' && <p className="muted">{uncopied ? 'Sin servidor: la composición se renderiza aquí pero no se guarda.' : 'Sin servidor: la composición se renderiza aquí y se guarda en este navegador.'}</p>}
       <div className="row">
         <input className="field" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} aria-label="Nombre de la composición" placeholder="nombre" />
         <input className="field" value={text} maxLength={LIMITS.text} onChange={(e) => setText(clean(e.target.value))} aria-label="Texto" placeholder="texto" />
@@ -355,6 +355,19 @@ const useKeys = () =>
 /** Beside Accept, always in view: what accepting a proposal for a piece replaces. */
 export const AcceptNote = ({ id }: { id: string }) => <span id={id}>Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta.</span>
 
+/** Work on a piece that a window left unsaved: it waits here for an answer. The open piece's first, one at a time. */
+const LeftFlag = () => {
+  const left = useLettering((s) => s.left.find((x) => x.project === s.projectId && x.comp.name === s.comp?.name) ?? s.left[0])
+  if (!left) return null
+  return (
+    <div className="proposal-flag" role="status">
+      <span className="grow">«{left.comp.name}» tiene cambios que no llegaron a guardarse ({hour(left.at)}). Hay una copia en este navegador.</span>
+      <button className="btn sm" onClick={() => void discardLeft(left)}>Descartar</button>
+      <button className="btn sm primary" onClick={() => void recoverLeft(left)}>Recuperar</button>
+    </div>
+  )
+}
+
 export const Lettering = () => {
   const projectId = useStore((s) => s.project.id)
   const server = useStore((s) => s.server)
@@ -370,9 +383,10 @@ export const Lettering = () => {
   useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
   const composeWith = useLettering((s) => s.composeWith)
   useKeys()
-  if (!comp || composeWith) return <Empty key={composeWith} />
+  if (!comp || composeWith) return <><LeftFlag /><Empty key={composeWith} /></>
   return (
     <>
+      <LeftFlag />
       {conflict && (
         <div className="proposal-flag" role="alert">
           <span className="grow">El servidor tiene la rev {conflict.rev} de “{conflict.name}”, que no incluye tus últimos cambios.</span>
