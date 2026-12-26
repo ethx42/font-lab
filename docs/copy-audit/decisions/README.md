@@ -63,7 +63,7 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 
 ## Agents and saved texts
 
-- “agent-facing: English only under the current rule” in a note: an agent receives the text, and today's rule is that agents receive English. The Spanish is there for the day the rule changes, and for the 1,303 rows that a person reads too. 1,125 rows carry the mark, some of them in other words (“agent side: English only”). 303 are only for agents.
+- “agent-facing: English only under the current rule” in a note: an agent receives the text, and today's rule is that agents receive English. The Spanish is there for the day the rule changes, and for the 1,303 rows that a person reads too. 1,148 rows carry the mark, some of them in other words (“agent side: English only”). 303 are only for agents.
 - A saved text (545 rows) is saved as a code with its data and is written out when it is shown, in the language of whoever reads it. The code is the id of the message. The note names the data. What is copied into a font or a brief is saved in English. Nothing already saved is rewritten.
 
 ## Counts
@@ -79,7 +79,7 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 | **All** | 824 | 2,443 | 103 | 218 | 3,588 |
 
 - 2,506 distinct ids. 2,413 have a wording for the catalog; the other 93 belong only to removed rows.
-- 206 messages gather 684 rows that were pieces of a sentence. 259 more ids are used by several rows with the same text.
+- 206 messages gather 686 rows that were pieces of a sentence. 262 more ids are used by several rows with the same text.
 - 3,370 rows keep a wording; 373 of them read the same in both languages: 103 sample texts (letters chosen for their shapes, or a text in its own language), 120 values written into a project or a font (names of styles, families, axes and keywords), 25 keys, and 125 other rows: names of products and trade terms (OTS, Font Bakery, Tracking, Kerning), formats without words, commands and paths.
 - 218 rows are removed: ids, keys and glue between fragments that the extractor took for text, console output, dead code, tooltips that repeat the name in view, and texts folded into another message.
 
