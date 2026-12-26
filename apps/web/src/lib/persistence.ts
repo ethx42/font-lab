@@ -397,25 +397,28 @@ export const syncProjects = async () => {
   S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.` })
 }
 
-/** One choice at a time, whichever button: a second click would keep the same work twice. */
-let choosing = false
+/** The «Usar la del servidor» under way. One at a time: a second click would keep the same work twice. */
+let taking: object | null = null
 export const resolveConflict = async (choice: 'mine' | 'theirs') => {
   const s = S.getState()
   const c = s.conflict
-  if (!c || choosing) return
-  choosing = true
+  if (!c) return
+  if (choice === 'mine') {
+    // it keeps nothing, so it waits for nothing: one still waiting for the browser is left behind, and takes nothing when it ends
+    taking = null
+    S.setState({ conflict: null, ...held(c.remote), dirty: true })
+    return saveNow()
+  }
+  if (taking) return
+  const turn = (taking = {})
   try {
-    if (choice === 'theirs') await takeTheirs(c.remote.id)
-    else {
-      S.setState({ conflict: null, ...held(c.remote), dirty: true })
-      await saveNow()
-    }
+    await takeTheirs(c.remote.id, () => taking === turn)
   } finally {
-    choosing = false
+    if (taking === turn) taking = null
   }
 }
 /** The lab's version in the place of what is here, which is kept first as it is when it is written: an edit made while the browser was writing means writing again. */
-const takeTheirs = async (id: string) => {
+const takeTheirs = async (id: string, wanted: () => boolean) => {
   let snap: Snapshot | undefined
   for (;;) {
     closeGesture()
@@ -423,7 +426,9 @@ const takeTheirs = async (id: string) => {
     if (project.id !== id || !conflict) return
     // the same id each time: one entry, whatever it takes
     snap = snap ? { ...snap, project } : wasHere(project)
-    if (!(await keepSnapshot(id, snap))) return offerCopy(onlyHere(project))
+    const written = await keepSnapshot(id, snap)
+    if (!wanted()) return
+    if (!written) return offerCopy(onlyHere(project))
     const now = S.getState()
     if (now.project !== project) continue
     // the lab may have saved again meanwhile

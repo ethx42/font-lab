@@ -49,12 +49,12 @@ export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 
 export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void } }
 type Entry = { project: Project; label: string }
 
-/** The words of each kind of document a proposal is accepted on, with their article: the sentences take them as they are, so another gender needs no other sentence. */
-const KINDS = { typeface: { this: 'esta tipografía', the: 'la tipografía' }, piece: { this: 'esta pieza', the: 'la pieza' } }
-/** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one could not be read, and nothing is claimed of the screen. `changed`: it is on screen. */
+/** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */
+const KINDS = { typeface: 'esta tipografía', piece: 'esta pieza' }
+/** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one did not get here, and nothing is claimed of the screen. `changed`: it is on screen. Neither says when the other one got there, nor that it differs. */
 export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed') => {
   const of = KINDS[kind]
-  useStore.getState().toast({ text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene ahora otra versión de ${of.this} y no se pudo leer. No se cambió nada. Vuelve a intentarlo.` : `No se pudo aceptar: ${of.the} cambió mientras aceptabas. Ya ves la última versión: mírala y vuelve a aceptar.`, tone: 'error' })
+  useStore.getState().toast({ text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
 }
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }

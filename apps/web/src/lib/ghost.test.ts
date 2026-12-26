@@ -605,7 +605,7 @@ test('a proposal for a piece the list did not have yet, and the lab does: it is 
 // ---- the choice between two versions ----
 test('«Usar la del servidor» clicked twice keeps one snapshot', async () => {
   await inConflict()
-  await Promise.all([resolveConflict('theirs'), resolveConflict('theirs'), resolveConflict('mine')])
+  await Promise.all([resolveConflict('theirs'), resolveConflict('theirs')])
   await settled()
   expect([kept().map(lsb), st().snapshots.map((s) => lsb(s.project)), st().project.meta.family, saves().length]).toEqual([[33], [33], 'Otra', 0])
 })
