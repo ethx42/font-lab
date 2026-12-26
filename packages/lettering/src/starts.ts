@@ -1,4 +1,5 @@
 import { decoProject, fracturaProject, newProject, organicProject, type Params, type Project } from '@lab/engine'
+import { newMenguante } from './menguante/library'
 import { newOsario } from './osario/library'
 
 /** A place to start a typeface from: a glyph library with its design space and knobs already set. */
@@ -47,6 +48,7 @@ export const STARTS: Start[] = [
   { id: 'fractura', label: 'Fractura', use: 'titular', note: 'Gótica de pluma ancha, con curvas quebradas y remates en diamante.', make: fracturaProject },
   { id: 'espina', label: 'Espina', use: 'experimental', note: 'Tejido vivo: látigos, ramas y membranas. Eje de crecimiento.', make: organicProject },
   { id: 'osario', label: 'Osario', use: 'experimental', note: 'Hueso calado, cuernos curvos y agujas largas.', make: newOsario },
+  { id: 'menguante', label: 'Sagat', use: 'titular', note: 'Astas góticas cortadas por un solo círculo y cuerpos de media luna. De Thin a Black.', make: newMenguante },
 ]
 
 export const startOf = (id: string) => STARTS.find((s) => s.id === id)
