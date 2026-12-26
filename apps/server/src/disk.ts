@@ -55,7 +55,14 @@ const place = (paths: string[], quiet: number, fn: () => Promise<void>) => inTur
  * A project's folder, or a file that is made again, takes another name when nothing of it is being read here.
  * What other programs hold is for the caller to wait for, and to say that it comes `again`.
  */
-export const move = (from: string, to: string, again = false) => place([from, to], again ? QUIET : 0, () => disk.move(from, to))
+export const move = (from: string, to: string, again = false) => place([from, to], again ? QUIET : 0, async () => {
+  try {
+    await disk.move(from, to)
+  } finally {
+    // it may come back as the same folder, by a link that is new
+    for (const at of [from, to]) links.delete(resolve(at))
+  }
+})
 
 /** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. */
 const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0): Promise<T> => {
@@ -91,14 +98,44 @@ export const flush = async (folder: string) => {
   }
 }
 
-/** The one way of making a folder: with those above it that are missing, each a new name in the one before. */
+/**
+ * The folders whose name in the one above is on the disk, or on its way there, as far as this process knows: which folder it was, and the flush.
+ * Only what this process flushed is here. Whoever made a folder may have failed or stopped before flushing it, so that it is there proves nothing.
+ */
+const links = new Map<string, { which: string; flushed: Promise<void> }>()
+/** How far up the lab answers for: its projects folder, and what it made to have it. What is above belongs to others. */
+const tops = new Set<string>()
+export const answerFor = (root: string) => void tops.add(resolve(root))
+/** Whoever finds the flush under way waits for that one: it began when the folder already had its name. */
+const linked = (at: string, which: string) => {
+  const known = links.get(at)
+  if (known?.which === which) return known.flushed
+  const link = { which, flushed: flush(dirname(at)) }
+  links.set(at, link)
+  link.flushed.catch(() => { if (links.get(at) === link) links.delete(at) })
+  return link.flushed
+}
+/** Removed and made again it is another folder, also when it gets the same number. */
+const identity = async (at: string) => {
+  const { dev, ino, birthtimeNs } = await stat(at, { bigint: true })
+  return `${dev} ${ino} ${birthtimeNs}`
+}
+
+/**
+ * The one way of making a folder, with those above it that are missing. It answers when every name from the projects folder down to this one is on the disk:
+ * the first time this process writes in a folder it flushes those above, and from then on it only looks whether they are the same. In Windows there is nothing to flush.
+ */
 export const makeFolder = async (path: string) => {
   const first = await mkdir(path, { recursive: true })
-  if (!first) return
-  for (let at = resolve(path), last = resolve(first); ; at = dirname(at)) {
-    await flush(dirname(at))
-    if (at === last || at === dirname(at)) return
-  }
+  if (process.platform === 'win32') return
+  const above = (folder: string) => [...tops].filter((top) => inside(resolve(folder), top))
+  if (first && !above(first).length) answerFor(first)
+  const [top] = above(path).sort((a, b) => a.length - b.length)
+  if (!top) return
+  const chain = [resolve(path)]
+  while (chain.at(-1) !== top) chain.push(dirname(chain.at(-1)!))
+  const which = await Promise.all(chain.map(identity))
+  for (const [i, at] of chain.entries()) await linked(at, which[i]!)
 }
 
 /**
