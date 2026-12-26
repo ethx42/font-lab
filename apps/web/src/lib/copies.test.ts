@@ -48,5 +48,5 @@ test('read while another window writes: never one with the mark of the other', a
   const reads = [now()]
   void copies.keepLocal(B, 'de-otra')
   for (let i = 0; i < 6; i++) { reads.push(now()); await Bun.sleep(1) }
-  for (const r of await Promise.all(reads)) expect([['Alfa', 'de-alfa'], ['Otra', 'de-otra']]).toContainEqual(r)
+  for (const r of await Promise.all(reads)) expect<(string | null)[][]>([['Alfa', 'de-alfa'], ['Otra', 'de-otra']]).toContainEqual(r)
 })

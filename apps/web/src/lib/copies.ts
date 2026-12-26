@@ -16,22 +16,27 @@ const open = () => new Promise<IDBDatabase>((ok, no) => {
   q.onsuccess = () => { q.result.onclose = () => { db = undefined }; ok(q.result) }
   q.onerror = () => no(q.error)
 })
-const ask = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>) => {
+/** All that `f` asks for, in one transaction: other windows see all of it or nothing, and nothing of theirs comes in between. */
+const ask = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest[]) => {
   const t = (await (db ??= open().catch((e) => { db = undefined; throw e }))).transaction('copias', mode)
   // written only when the transaction ends: a full disk may show up as late as that
   // a write is committed at once: the copy made on leaving has no later moment to end its transaction
-  return new Promise<T>((ok, no) => { const q = f(t.objectStore('copias')); if (mode === 'readwrite') t.commit?.(); t.oncomplete = () => ok(q.result); t.onabort = t.onerror = () => no(t.error ?? q.error) })
+  return new Promise<T[]>((ok, no) => { const qs = f(t.objectStore('copias')); if (mode === 'readwrite') t.commit?.(); t.oncomplete = () => ok(qs.map((q) => q.result)); t.onabort = t.onerror = () => no(t.error ?? qs.find((q) => q.error)?.error) })
 }
 const under = (from: string) => IDBKeyRange.bound(from, `${from}\uffff`)
 
 export const disk = {
-  put: async (key: string, v: unknown): Promise<void> => void (await ask('readwrite', (s) => s.put(v, key))),
-  get: (key: string): Promise<unknown> => ask('readonly', (s) => s.get(key)),
+  /** Records that say something of each other go together: each key with its value, or undefined to drop it. */
+  write: async (all: Record<string, unknown>): Promise<void> => void (await ask('readwrite', (s) => Object.entries(all).map(([k, v]) => (v === undefined ? s.delete(k) : s.put(v, k))))),
+  /** And are read together. */
+  read: (keys: string[]): Promise<unknown[]> => ask<unknown>('readonly', (s) => keys.map((k) => s.get(k))),
+  put: (key: string, v: unknown): Promise<void> => disk.write({ [key]: v }),
+  get: async (key: string): Promise<unknown> => (await disk.read([key]))[0],
   all: async (from: string): Promise<[string, unknown][]> => {
-    const [keys, values] = await Promise.all([ask('readonly', (s) => s.getAllKeys(under(from))), ask('readonly', (s) => s.getAll(under(from)))])
-    return keys.map((k, i) => [String(k), values[i]])
+    const [keys, values] = await ask<unknown[]>('readonly', (s) => [s.getAllKeys(under(from)), s.getAll(under(from))])
+    return keys!.map((k, i) => [String(k), values![i]])
   },
-  drop: async (key: string): Promise<void> => void (await ask('readwrite', (s) => s.delete(key))),
+  drop: (key: string): Promise<void> => disk.write({ [key]: undefined }),
   /** The windows open now; null when the browser cannot tell. */
   alive: async (): Promise<Set<string> | null> => {
     const held = await globalThis.navigator?.locks?.query().catch(() => null)
@@ -58,18 +63,17 @@ export const snapshotsOf = async (project: string): Promise<Snapshot[]> => {
 }
 
 export const keepLocal = async (project: Project, mark?: string | null) => {
-  const ok = await did(disk.put(`local/${project.id}`, project))
-  // apart, and true only of that number: what is inside a typeface gets saved with it
-  if (ok && mark) await did(disk.put(`mark/${project.id}`, { rev: project.rev, mark }))
+  // the mark is apart, because what is inside a typeface gets saved with it, and goes with the document it is of: another window may be keeping a different one
+  const ok = await did(disk.write({ [`local/${project.id}`]: project, [`mark/${project.id}`]: mark ? { rev: project.rev, mark } : undefined }))
   if (ok) ls.drop(`fontlab:project:${project.id}`)
   return ok
 }
 export const localOf = async (id: string) => {
-  const [kept, made] = await Promise.all([`local/${id}`, `mark/${id}`].map((k) => disk.get(k).catch(() => null))) as [Project | null | undefined, { rev: number; mark: string } | null | undefined]
+  const [kept, made] = await disk.read([`local/${id}`, `mark/${id}`]).catch(() => []) as [Project | null | undefined, { rev: number; mark: string } | null | undefined] | []
   const p = kept ?? ls.get<Project | null>(`fontlab:project:${id}`, null)
   return p && marked(p, made?.rev === p.rev ? made?.mark : null)
 }
-export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.drop(`local/${id}`)), quiet(disk.drop(`mark/${id}`)))
+export const dropLocal = (id: string) => (ls.drop(`fontlab:project:${id}`), quiet(disk.write({ [`local/${id}`]: undefined, [`mark/${id}`]: undefined })))
 /** The states a typeface was compared with: they go only once it is really deleted. */
 export const dropReferences = (id: string) => quiet(Promise.all([disk.drop(`ref/${id}`), disk.all(`abierta/${id}/`).then((all) => Promise.all(all.map(([k]) => disk.drop(k))))]))
 

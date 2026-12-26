@@ -51,9 +51,9 @@ export const markOf = (document: unknown) => new Bun.CryptoHasher('sha256').upda
  *   - `mark`: of the document they had; null when they had none.
  *   - `number`: its revision, compared too when it is given, and refused with `outdated` when that says it better.
  *   - `unsaid`: they cannot tell. It goes on whatever is there, unless its own history says that something else was saved under that number.
+ * One of `mark` and `unsaid` is always there: a number by itself is not a basis.
  */
 export type Basis = { outdated?: string } & (
-  | { number: number; mark?: string | null; unsaid?: undefined }
   | { mark: string | null; number?: number; unsaid?: undefined }
   | { unsaid: true; number?: number; mark?: undefined }
 )

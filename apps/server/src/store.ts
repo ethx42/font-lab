@@ -185,10 +185,10 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       return checkProject({ ...(await fn(p)), id, rev: p.rev + 1, updatedAt: new Date().toISOString() })
     }, meta)))
 
-  /** Optimistic save: `project.rev` must equal the stored rev and `mark`, when it is said, be that of the stored document, else 409. */
+  /** Optimistic save: `project.rev` must equal the stored rev and `mark` be that of the stored document, else 409. Without a mark, the history is asked (see `Basis`). */
   const save = (project: Project, meta: SaveMeta, mark?: string | null) =>
     using(project.id, () => withLock(project.id, () =>
-      write(project.id, { number: project.rev, mark }, (cur) => ({ ...checkProject(project), rev: there(cur, project.id).rev + 1, updatedAt: new Date().toISOString() }), meta)))
+      write(project.id, { ...madeOn(mark), number: project.rev }, (cur) => ({ ...checkProject(project), rev: there(cur, project.id).rev + 1, updatedAt: new Date().toISOString() }), meta)))
 
   const historyOf = (readOnly: boolean) => async (id: string): Promise<HistoryEntry[]> => {
     const { rev } = await get(id)

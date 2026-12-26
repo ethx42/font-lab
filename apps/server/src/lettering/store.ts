@@ -100,10 +100,10 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return c
   }
 
-  /** Optimistic save: `rev` must match the stored one (absent or 0 creates) and `mark`, when it is said, that of the stored piece (null creates). 409 carries the current rev. */
+  /** Optimistic save: `rev` must match the stored one (absent or 0 creates) and `mark` that of the stored piece (null creates); without a mark, the history is asked (see `Basis`). 409 carries the current rev. */
   const save = (id: string, raw: unknown, meta: SaveMeta, mark?: string | null) => {
     const c = checkComposition(raw)
-    return store.using(id, () => withLock(`${id}/${c.name}`, () => write(id, c.name, { number: c.rev ?? 0, mark }, () => c, meta)))
+    return store.using(id, () => withLock(`${id}/${c.name}`, () => write(id, c.name, { ...madeOn(mark), number: c.rev ?? 0 }, () => c, meta)))
   }
 
   /** Update of the piece as it is by then (accept / auto mode). */

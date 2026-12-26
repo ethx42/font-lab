@@ -221,8 +221,16 @@ export const openComposition = async (name: string, left?: LeftPiece) => {
   if (!projectId) return false
   const ctrl = (openCtrl = supersede(openCtrl))
   try {
-    const [saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
-    if (ctrl.signal.aborted) return false
+    let saved: Composition, own: Awaited<ReturnType<typeof ownPiece>>
+    for (;;) {
+      const was = L.getState().comp
+      ;[saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
+      if (ctrl.signal.aborted) return false
+      const { comp, dirty, saving, gestureStart } = L.getState()
+      if (comp === was || !(dirty || saving || gestureStart)) break
+      // the piece on the table was edited while this one was read: it is left as any other is, and then this one is read again
+      if (!(await leavePiece()) || ctrl.signal.aborted) return false
+    }
     const kept = left?.comp ?? (own && validComposition(own.comp)), over = kept && !sameContent(kept, saved) ? kept : null, { comp } = L.getState()
     // recovered over the piece that is open: its undo steps stay
     const open = left && over && comp?.name === name
@@ -652,8 +660,9 @@ const meetRefused = async (projectId: string, name: string, on: Composition | nu
   const read = await api.lettering.get(projectId, name).catch(() => null)
   if (!still()) return
   if (!read) return acceptRefused('piece', 'unread')
-  if (open) await adoptSaved(name, read.rev ?? 0, '', markOf(read) ?? undefined, read)
-  else await openComposition(name)
+  // not opened, or a choice to make: that is on screen already
+  if (!open) return void ((await openComposition(name)) && !L.getState().conflict && acceptRefused('piece', 'changed'))
+  await adoptSaved(name, read.rev ?? 0, '', markOf(read) ?? undefined, read)
   const s = L.getState()
   if (s.projectId !== projectId || s.comp?.name !== name) return
   // edited meanwhile: the edit stays, and which of the two is the designer's choice

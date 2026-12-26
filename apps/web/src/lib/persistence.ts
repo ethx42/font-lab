@@ -223,12 +223,13 @@ export const reconnect = async () => {
 /** The server is back and the open project has work it never saw: that is saved, or compared if someone else saved first. */
 const resume = async (id: string) => {
   S.setState({ server: 'connecting' })
+  const asked = place()
   try {
     let take!: ReturnType<typeof listTurn>
     const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null })
-    if (remote && (await meet(remote, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
+    if (remote && (await meet(remote, asked, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
     if (!readOnly) stopEvents ??= startEvents()
     await (remote ? saveNow() : syncProjects())
   } catch (err) {
@@ -290,10 +291,10 @@ export const saveNow = async (again = false): Promise<void> => {
         S.setState({ saving: false, readOnly: true })
         S.getState().toast({ text: 'Solo lectura — demo pública: tus cambios se quedan en este navegador.' })
       } else if (err instanceof ApiError && err.status === 409) {
-        const body = err.body as { project?: Project } | Project
+        const body = err.body as { project?: Project } | Project, asked = place()
         const remote = isProject(body) ? body : isProject((body as { project?: Project })?.project) ? (body as { project: Project }).project : await api.getProject(project.id).catch(() => null)
         S.setState({ saving: false, ...(!remote && { conflict: null, saveError: 'Conflicto de revisión' }) })
-        const met = remote && (await meet(remote, { reason: '409' }))
+        const met = remote && (await meet(remote, asked, { reason: '409' }))
         if ((met === 'send' || met === 'stale') && S.getState().project.id === project.id) {
           if (again) S.setState({ conflict: { remote: sanitize(remote!), reason: '409' } })
           else resend = true
@@ -473,26 +474,25 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
   return 'forward'
 }
+/** Which document of the lab is here. */
+const place = () => { const { project, serverRev, serverMark } = S.getState(); return `${project.id} ${serverRev} ${serverMark}` }
 let meeting: Promise<unknown> = Promise.resolve()
-/** One at a time: two events in a row are two questions about the same place. */
-const meet = (remote: Project, how: How): Promise<Met> => {
-  const met = meeting.then(() => compare(remote, how))
+/** One at a time: two events in a row are two questions about the same place. `asked`: the place when `remote` was asked for. If it is another when its turn comes, what was read says nothing any more. */
+const meet = (remote: Project, asked: string, how: How): Promise<Met> => {
+  const met = meeting.then(() => (place() === asked ? compare(remote, how) : 'stale'))
   meeting = met.catch(() => {})
   return met
 }
 /** Reads what the lab has now, and meets it. Null: it could not be read. `gone`: it is not the one to ask about any more. `stale`: it did not stop changing long enough to be met. */
 export const look = async (id: string, how: How): Promise<Met | 'gone' | null> => {
-  const at = () => { const { project, serverRev, serverMark } = S.getState(); return `${project.id} ${serverRev} ${serverMark}` }
   const away = () => S.getState().project.id !== id
   for (let i = 0; i < 3; i++) {
-    const before = at(), remote = await api.getProject(id).catch(() => null)
+    const asked = place(), remote = await api.getProject(id).catch(() => null)
     if (!remote) return away() ? 'gone' : null
     // what the server holds may be our own save, not answered yet
     if (inflight) await inflight
     if (away() || expect.accepting) return 'gone'
-    // read before a save of ours that has been answered since: it says nothing any more
-    if (before !== at()) continue
-    const met = await meet(remote, how)
+    const met = await meet(remote, asked, how)
     if (met !== 'stale') return met
   }
   return 'stale'
