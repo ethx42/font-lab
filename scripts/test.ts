@@ -9,7 +9,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 const REPO = resolve(import.meta.dir, '..')
-const ROOTS = ['packages', 'apps/server', 'apps/mcp', 'apps/web']
+const ROOTS = ['packages', 'apps/server', 'apps/mcp', 'apps/web', 'scripts']
 // the long ones start first so none is left running alone; a stale entry only costs time
 const SLOW = [
   // not long, but it draws a whole family against a limit of 30 s: 11 to 35 s on the Windows runner, by who ran beside it. Here its
@@ -37,7 +37,7 @@ if (flags.some((f) => !f.startsWith('--jobs=')) || !Number.isInteger(asked) || a
 }
 
 // the names `bun test` looks for (checked on 1.3.10); like it, skip node_modules and dot directories
-const found = [...new Bun.Glob('{packages,apps}/**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}').scanSync(REPO)].map((f) => f.replaceAll('\\', '/'))
+const found = [...new Bun.Glob('{packages,apps,scripts}/**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}').scanSync(REPO)].map((f) => f.replaceAll('\\', '/'))
 const rank = (f: string) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length)
 const files = found
   .filter((f) => !f.includes('node_modules/') && ROOTS.some((r) => f.startsWith(`${r}/`)) && (!filters.length || filters.some((x) => f.includes(x))))

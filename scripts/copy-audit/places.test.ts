@@ -1,0 +1,85 @@
+import { expect, test } from 'bun:test'
+import { decided, extracted } from './fixture'
+import { changes } from './figures'
+import { movedDecisions, tellMove, tellRepeated } from './lib/places'
+
+// the case that passed every check on 26 December: one sentence said by two actions, which say different things in English
+const SAID = 'La fuente cambió mientras criabas: la camada se rehace.'
+const use = (name: string, text = SAID) => `export const ${name} = (stale: boolean) => {\n  if (stale) throw new Error(${JSON.stringify(text)})\n}\n`
+const HEAD = `const other = () => { throw new Error('No hay nada que guardar todavía.') }\n`
+const propose = decided('breeding.propose.stale', 'No proposal was created.'), apply = decided('breeding.apply.stale', 'Nothing was applied.'), open = decided('breeding.open.stale', 'It was not opened.')
+const KEY = 'web:lib/sample.ts:'
+const before = await extracted(HEAD + use('propose') + use('apply'), {})
+const [first, second] = before.rows.filter((r) => r.text === SAID).map((r) => r.key), third = first + '~2'
+const other = before.rows.find((r) => r.text !== SAID)!.key, rest = { [other]: decided('file.save.nothing', 'There is nothing to save yet.') }
+const base = await extracted(HEAD + use('propose') + use('apply'), { ...rest, [first]: propose, [second]: apply })
+const ids = (e: typeof base) => movedDecisions(base, e).moved.map((m) => [m.to.component, m.from.id, m.to.id])
+
+test('the key of a repeated text is its place in the file', () => {
+  expect(first).toStartWith(KEY)
+  expect(second).toBe(`${first}~1`)
+  expect([base.orphans, base.undecided]).toEqual([[], []])
+})
+
+test('a use added above, with its decision given to the key that lacks one, is a decision on another row', async () => {
+  const after = await extracted(HEAD + use('open') + use('propose') + use('apply'), { ...rest, [first]: propose, [second]: apply, [third]: open })
+  expect(after.undecided).toEqual([])   // which is why --strict sees nothing
+  expect(ids(after)).toEqual([['propose', 'breeding.propose.stale', 'breeding.apply.stale'], ['apply', 'breeding.apply.stale', 'breeding.open.stale']])
+  expect(tellMove(movedDecisions(base, after).moved[0])).toContain('No proposal was created.')
+  expect(changes(base, after).added.map((r) => r.component)).toEqual(['open'])   // not the last one, which is where the new key is
+})
+
+test('two uses that change places without their decisions are found, and two decisions without their uses', async () => {
+  expect(ids(await extracted(HEAD + use('apply') + use('propose'), { ...rest, [first]: propose, [second]: apply }))).toHaveLength(2)
+  // or the decisions without their uses
+  expect(ids(await extracted(HEAD + use('propose') + use('apply'), { ...rest, [first]: apply, [second]: propose }))).toHaveLength(2)
+})
+
+test('a text said once and then twice: the old use keeps its decision', async () => {
+  const one = await extracted(HEAD + use('propose'), { ...rest, [first]: propose })
+  const two = await extracted(HEAD + use('open') + use('propose'), { ...rest, [first]: propose, [second]: open })
+  expect(movedDecisions(one, two).moved.map((m) => m.to.component)).toEqual(['propose'])
+})
+
+test('the same changes with the decisions carried along are not reported', async () => {
+  const good = [
+    await extracted(HEAD + use('open') + use('propose') + use('apply'), { ...rest, [first]: open, [second]: propose, [third]: apply }),
+    await extracted(HEAD + use('apply') + use('propose'), { ...rest, [first]: apply, [second]: propose }),
+    await extracted(HEAD + use('apply'), { ...rest, [first]: apply }),
+    // moved down the file, reworded, and one worded like the other
+    await extracted(HEAD + '\n\n' + use('propose') + use('apply'), { ...rest, [first]: propose, [second]: { ...apply, en: 'We applied nothing.' } }),
+    await extracted(HEAD + use('propose') + use('apply'), { ...rest, [first]: propose, [second]: propose }),
+  ]
+  for (const after of good) expect(movedDecisions(base, after)).toEqual({ moved: [], unsure: [] })
+})
+
+test('uses that cannot be told apart are left to a person, and only when something changed', async () => {
+  // four in a row on equal lines: the two in the middle have the same code and the same neighbours
+  const body = `const save = (text: string) => { throw new Error(text) }\nexport const all = () => {\n${`  save(${JSON.stringify(SAID)})\n`.repeat(4)}}\n`
+  const with4 = (...of: unknown[]) => extracted(body, Object.fromEntries(of.map((d, i) => [`${first}${i ? `~${i}` : ''}`, d])))
+  const a = await with4(open, propose, apply, open), { moved, unsure } = movedDecisions(a, await with4(open, apply, propose, open))
+  expect([moved.length, unsure.map((u) => u.rows.length)]).toEqual([0, [4]])
+  expect(movedDecisions(a, await with4(open, propose, apply, open))).toEqual({ moved: [], unsure: [] })
+})
+
+test('a base with other rules, whose decisions do not match its rows here, is not judged', async () => {
+  const odd = await extracted(HEAD + use('propose') + use('apply'), { ...rest, [first]: open, [second]: propose, [third]: apply })
+  const { moved, unsure } = movedDecisions(odd, base)
+  expect([moved, unsure.map((u) => u.text)]).toEqual([[], [first]])
+})
+
+test('a decision missing in a repeated text lists all its rows, in their places', async () => {
+  const after = await extracted(HEAD + use('open') + use('propose') + use('apply'), { ...rest, [first]: propose, [second]: apply })
+  const [said] = tellRepeated(after, after.undecided.map((r) => r.key))
+  expect(said).toContain('used 3 times')
+  expect([...said.matchAll(/line (\d+) +(\w+)/g)].map((m) => m[2])).toEqual(['open', 'propose', 'apply'])
+  expect(said).toContain('breeding.propose.stale')
+})
+
+test('a key written twice, in one file or in two, is a problem', async () => {
+  const body = HEAD + use('propose'), one = JSON.stringify(propose)
+  const twice = await extracted(body, `{\n  "${first}": ${one},\n  "${other}": ${JSON.stringify(rest[other])},\n  "${first}": ${JSON.stringify(apply)}\n}\n`)
+  expect(twice.problems.filter((p) => p.includes('twice'))).toEqual([`docs/copy-audit/decisions/web.json has the key ${first} twice: keep one`])
+  const two = await extracted(body, { ...rest, [first]: propose }, { 'docs/copy-audit/decisions/mcp.json': `{ "${first}": ${one} }` })
+  expect(two.problems.some((p) => p.includes('decisions/web.json and in docs/copy-audit/decisions/mcp.json'))).toBe(true)
+})
