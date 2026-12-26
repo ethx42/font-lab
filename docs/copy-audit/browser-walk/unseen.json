@@ -169,6 +169,8 @@
  "web:lib/criadero-lettering.ts:57e37f56": "not-reached: needs another piece to open while the save before a proposal is on its way",
  "web:lib/criadero-lettering.ts:d955e594": "not-reached: needs a save that fails between the click on propose and the proposal",
  "web:lib/drawing.ts:90e282c7~1": "not-reached: part of the notice of a letter leaving the retouch grade; the other half of the same sentence is seen",
+ "web:lib/history.ts:aee2d6e7": "not-reached: the message after undo; the recorded walk was made before the message existed",
+ "web:lib/history.ts:d8e3f1dc": "not-reached: the message after redo; the recorded walk was made before the message existed",
  "web:lib/hooks.ts:dd6a02a5": "not-reached: shown only outside macOS, in place of the command key",
  "web:lib/lettering.ts:30f71955": "needs-external-failure: on a read-only server, leaving an edited piece for another piece or typeface in a browser that cannot keep a copy of it",
  "web:lib/lettering.ts:3790d0f4": "needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it",
