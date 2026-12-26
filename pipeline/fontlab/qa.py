@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+from contextlib import suppress
 from pathlib import Path
 
 import ots
@@ -14,10 +18,54 @@ import shutil
 SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
 
 
+_children: set[subprocess.Popen] = set()
+_lock = threading.Lock()  # between starting a child and noting it, nobody may conclude that there is none
+_stopped = False
+
+
+def _end(proc: subprocess.Popen):
+    """A child and all that it started. It never fails: at worst something is left."""
+    with suppress(Exception):
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+        elif proc.returncode is None:  # not collected yet, so the number is still its own
+            os.killpg(proc.pid, signal.SIGKILL)
+    with suppress(Exception):
+        proc.kill()
+
+
+def run(cmd: list[str], timeout: float) -> subprocess.CompletedProcess:
+    """A command that ends with all that it started: at its limit, and with this process (`stop_children`)."""
+    with _lock:
+        if _stopped:
+            raise InterruptedError  # nobody hears it: this process is about to end
+        # in a group of its own, to be ended whole; and without our stdin: on Windows a child that looks at it waits for whoever is reading it
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        _children.add(proc)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except BaseException:
+        _end(proc)
+        proc.wait()  # and not `communicate`, which waits for everybody that has the output
+        raise
+    finally:
+        _children.discard(proc)
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
+def stop_children():
+    """For whoever is about to end: no more are started."""
+    global _stopped
+    with _lock:
+        _stopped = True
+        for proc in list(_children):
+            _end(proc)
+
+
 def run_ots(path: str) -> dict:
     tmp = Path(tempfile.mkdtemp())
     try:
-        proc = ots.sanitize(path, str(tmp / "sanitized.ttf"), capture_output=True, text=True)
+        proc = ots.sanitize(path, str(tmp / "sanitized.ttf"), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     msg = (proc.stderr or proc.stdout or "").strip()
@@ -41,7 +89,7 @@ def run_fontbakery(paths: list[str], profile: str = "universal") -> dict:
     tmp = Path(tempfile.mkdtemp())
     report = tmp / "fb.json"
     cmd = [sys.executable, "-m", "fontbakery", f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *paths]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    proc = run(cmd, timeout=600)
     if not report.exists():
         return {"profile": profile, "error": (proc.stderr or proc.stdout)[-2000:], "counts": {}, "issues": []}
     data = json.loads(report.read_text())
