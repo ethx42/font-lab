@@ -7,7 +7,8 @@ import { PIPELINE_DIR } from './config'
 import { createWorker } from './worker'
 
 // The Python worker never outlives whoever started it, and neither does what it started. The worker here is the real one, with two jobs
-// that do not end by themselves: `slow`, and `qa` with a stand-in for Font Bakery that starts another process, as the real one does.
+// that do not end by themselves: `slow`, and `qa` with a stand-in for Font Bakery that starts another process, as the real one does. `qa` can also be given
+// a stand-in for the sanitizer that stays.
 const WINDOWS = process.platform === 'win32', measured = (what: string) => console.log(`[measured] ${process.platform}: ${what}`)
 const VENV = join(PIPELINE_DIR, '.venv', WINDOWS ? 'Scripts/python.exe' : 'bin/python')
 let dir: string
@@ -26,6 +27,10 @@ const FAULTS = {
 /** The limit of Font Bakery, which is 10 minutes, in 1 s. */
 const SHORT = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate = lambda self, input=None, timeout=None: real(self, input, 1 if timeout == 600 else timeout)`
 
+/** In the place of the sanitizer, Python: what it is given for a font is then what it runs, and `stays.ttf` never ends. */
+const SANITIZER = `import ots\nots.OTS_SANITIZE = sys.executable`
+/** The limit of the sanitizer, which is 1 minute, in 1 s. */
+const SHORT_SANITIZER = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate = lambda self, input=None, timeout=None: real(self, input, 1 if timeout == 60 else timeout)`
 /** The worker as a file to run, changed by `patch`. Each process writes its number in the folder. */
 const script = async (patch = '') => {
   const file = join(dir, 'tied.py'), at = (name: string) => JSON.stringify(join(dir, `${name}.pid`)), note = (name: string) => `open(${at(name)} + '.part', 'w').write(str(os.getpid())); os.replace(${at(name)} + '.part', ${at(name)})`
@@ -33,6 +38,7 @@ const script = async (patch = '') => {
   await Bun.write(join(dir, 'fontbakery/__init__.py'), '')
   await Bun.write(join(dir, 'fontbakery/started.py'), `import os, time\n${note('started')}\ntime.sleep(100)\n`)
   await Bun.write(join(dir, 'fontbakery/__main__.py'), `import os, subprocess, sys, time\n${note('fontbakery')}\nsubprocess.Popen([sys.executable, '-m', 'fontbakery.started'], stdout=sys.stdout, stderr=sys.stderr)\ntime.sleep(100)\n`)
+  await Bun.write(join(dir, 'stays.ttf'), `import os, time\n${note('sanitizer')}\ntime.sleep(100)\n`)
   await Bun.write(file, `import os, subprocess, sys, time
 sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
 os.environ['PYTHONPATH'] = ${JSON.stringify(dir)}
@@ -74,7 +80,7 @@ const ends = async (names: string[], limit = 9_000) => {
     at[names[i]] = over(pid) ? Math.round(performance.now() - since) : null
   })).then(() => at)
 }
-const CHECKS = ['worker', 'fontbakery', 'started'], job = (id: number, cmd: string) => `${JSON.stringify({ id, cmd, payload: { paths: ['x/a.ttf'], otsPaths: [] } })}\n`
+const CHECKS = ['worker', 'fontbakery', 'started'], job = (id: number, cmd: string, otsPaths: string[] = []) => `${JSON.stringify({ id, cmd, payload: { paths: ['x/a.ttf'], otsPaths } })}\n`
 const start = (cmd: string[]) => Bun.spawn(cmd, { cwd: PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' })
 const byUv = (file: string) => ['uv', 'run', '--quiet', 'python', '-u', file]
 
@@ -98,7 +104,30 @@ describe('its input closes, which is what it sees of a lab that is gone', () => 
     measured(`input closed ${when}: ${JSON.stringify(at)}`)
     expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
   }, 60_000)
+
+  test('while a font is being sanitized', async () => {
+    const p = start(byUv(await script(SANITIZER)))
+    p.stdin.write(job(1, 'qa', [join(dir, 'stays.ttf')])), p.stdin.flush()
+    const left = await ends(['worker', 'sanitizer'])
+    p.stdin.end()
+    const at = await left()
+    measured(`input closed while a font is being sanitized: ${JSON.stringify(at)}`)
+    expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
 })
+
+test('a sanitizer past its limit is ended, the font is a check that failed and says why, and the worker goes on', async () => {
+  const w = createWorker('limite', { cmd: byUv(await script(`${SANITIZER}\n${SHORT_SANITIZER}`)) })
+  await w.request('ping')
+  // no TTF for Font Bakery: the sanitizer alone
+  const said = await w.request<{ ots: { file: string; pass: boolean; message: string }[] }>('qa', { paths: [], otsPaths: [join(dir, 'stays.ttf')] }, 20_000).catch((e: Error) => e.message)
+  const at = await (await ends(['sanitizer']))()
+  measured(`a sanitizer past a limit of 1 s: ${JSON.stringify(at)}`)
+  expect(said).toMatchObject({ ots: [{ file: 'stays.ttf', pass: false, message: expect.stringContaining('timed out after 1 seconds') }] })
+  expect(at.sanitizer).not.toBeNull()
+  expect(await w.request<object>('ping')).toEqual({ pong: true })
+  w.stop()
+}, 60_000)
 
 test.each(Object.entries(FAULTS))('it ends even if Font Bakery cannot be ended: %s', async (fault, patch) => {
   const p = start(byUv(await script(patch)))
