@@ -3,7 +3,7 @@ import { appendFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, sep } from 'node:path'
 import { newComposition } from '@lab/lettering'
-import { disk, readBytes, readJson, writeJson } from './disk'
+import { disk, move, readBytes, readJson, turns, writeJson } from './disk'
 import { createStore, type Store } from './store'
 import { letteringOf } from './lettering/store'
 
@@ -20,6 +20,8 @@ beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-turns-'))
   store = createStore(root)
 })
+/** The write has asked for its turn: from here on, what it has not done it is waiting for. */
+const asked = async () => { while (!turns.moves.size) await Bun.sleep(1) }
 const reading = async <T>(path: string, fn: () => Promise<T>) => {
   const f = { path: resolve(path) }
   open.add(f)
@@ -83,7 +85,7 @@ test('a write waits for who was reading, and who comes later waits for the write
   }
   disk.rename = async (from, to) => { steps.push(`place ${basename(String(to))}`); await Bun.sleep(5); await real.rename(from, to); steps.push(`placed ${basename(String(to))}`) }
   const before = readJson(f), write = writeJson(f, { n: 2 })
-  await Bun.sleep(100)
+  await asked()
   const after = readJson(f)
   await readJson(other)
   await writeJson(other, { n: 2 })
@@ -112,6 +114,31 @@ test('two writes of a document one after the other do not leave a reader for the
   expect(performance.now() - t0).toBeLessThan(1000)
 })
 
+test('a write waits for the one asked for before it, and so does whoever moves the folder', async () => {
+  const f = join(root, 'order', 'f.json'), steps: string[] = [], slow = Promise.withResolvers<void>()
+  await writeJson(f, { n: 0 })
+  disk.rename = async (from, to) => {
+    const n = (await Bun.file(String(from)).json()).n
+    steps.push(`place ${n}`)
+    if (n === 1) await slow.promise
+    await real.rename(from, to)
+    steps.push(`placed ${n}`)
+  }
+  disk.move = async (from, to) => { steps.push('move'); await real.move(from, to) }
+  const first = writeJson(f, { n: 1 })
+  while (!steps.length) await Bun.sleep(1)
+  const second = writeJson(f, { n: 2 })
+  while (turns.moves.size < 2) await Bun.sleep(1)
+  const moved = move(join(root, 'order'), join(root, 'order-2'))
+  // one who did not wait has had its time to start
+  await Bun.sleep(20)
+  expect(steps).toEqual(['place 1'])
+  slow.resolve()
+  await Promise.all([first, second, moved])
+  expect(steps).toEqual(['place 1', 'placed 1', 'place 2', 'placed 2', 'move'])
+  expect(await readJson(join(root, 'order-2', 'f.json'))).toEqual({ n: 2 })
+})
+
 test('while another program holds a document, the lab goes on reading it', async () => {
   const f = join(root, 'd.json')
   await writeJson(f, { n: 1 })
@@ -123,7 +150,7 @@ test('while another program holds a document, the lab goes on reading it', async
 })
 
 test('nobody waits for a read or a write that failed, and nothing is kept of those that ended', async () => {
-  const { turns } = await import('./disk'), f = join(root, 'e.json')
+  const f = join(root, 'e.json')
   await writeJson(f, { n: 1 })
   disk.json = async () => { throw Object.assign(new Error('EIO'), { code: 'EIO' }) }
   expect(await readJson(f).catch((e) => e.code)).toBe('EIO')
@@ -141,15 +168,15 @@ test('a document asked for by another case or another way of writing its path is
   const f = join(root, 'build', 'g.json')
   await writeJson(f, { n: 1 })
   const slow = Promise.withResolvers<void>()
-  let placed = false
+  let placing = false
   disk.read = async (path) => { await slow.promise; return real.read(path) }
-  disk.rename = async (from, to) => { await real.rename(from, to); placed = true }
+  disk.rename = async (from, to) => { placing = true; await real.rename(from, to) }
   const read = readBytes(`${root}/build/../BUILD/G.json`), write = writeJson(f, { n: 2 })
-  await Bun.sleep(100)
-  expect(placed).toBe(false)
+  await asked()
+  expect(placing).toBe(false)
   slow.resolve()
   await Promise.all([read, write])
-  expect(placed).toBe(true)
+  expect(placing).toBe(true)
 })
 
 test('a typeface, its pieces and their histories are saved, listed again, deleted and restored while everything of them is read', async () => {
@@ -195,3 +222,33 @@ test('the other half of a family is looked for in all the typefaces at once', as
   expect((await lab.companion('par-0'))?.half).toBe('italic')
   expect(most).toBe(8)
 })
+
+test('whoever reads without a pause leaves its turn to the timers, the requests and the files that are opened', async () => {
+  const f = join(root, 'h.json')
+  // answers that are always ready: the worst case for a loop that is only visited when none is
+  disk.json = async () => ({ n: 1 })
+  let on = true, reads = 0
+  setImmediate(() => { on = false })
+  // it stops by itself, or a defect here would hang the run instead of failing
+  await Promise.all(Array.from({ length: 8 }, async () => { while (on && reads < 5000) { await readJson(f); reads++ } }))
+  expect(reads).toBeLessThan(50)
+})
+
+test('what goes on looking at a file for a moment after the lab has read or made it delays a save or a move, and never refuses it, however much the lab reads', async () => {
+  const LOOK = 25, until = new Map<string, number>(), look = (path: string) => until.set(resolve(path), performance.now() + LOOK)
+  const looked = (at: string) => [...until].some(([path, t]) => t > performance.now() && (path === resolve(at) || path.startsWith(resolve(at) + sep)))
+  await store.create('Mirada', 'mirada')
+  const f = join(root, 'mirada', 'project.json'), project = await readJson(f)
+  let tries = 0
+  for (const how of ['json', 'read'] as const) disk[how] = async (path: string) => { try { return await real[how](path) } finally { look(path) } }
+  disk.open = (async (path: string, flags: string, mode?: number) => { const h = await real.open(path, flags, mode); look(path); return h }) as typeof real.open
+  const unless = (how: typeof real.rename) => (async (from: string, to: string) => { tries++; if (looked(from) || looked(to)) throw eperm(); await how(from, to) }) as typeof real.rename
+  disk.rename = unless(real.rename)
+  disk.move = unless(real.move)
+  await whileAsking(Array.from({ length: 8 }, () => () => readJson(f)), async () => {
+    for (let n = 1; n <= 10; n++) await writeJson(f, { ...project, n })
+    const { entry } = await store.remove('mirada')
+    await store.recover(entry)
+  })
+  expect([(await readJson(f)).n, tries > 12]).toEqual([10, true])
+}, 60_000)

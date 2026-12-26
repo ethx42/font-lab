@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 27533,
-    "text": 3554,
-    "rows": 3513,
+    "literals": 27728,
+    "text": 3555,
+    "rows": 3514,
     "skipped": {
       "comparison-operand": 1622,
       "css-class": 961,
@@ -19,7 +19,7 @@
       "import-specifier": 1403,
       "jsx-whitespace": 1548,
       "known-key": 53,
-      "literal-union": 2987,
+      "literal-union": 2986,
       "locale-format": 24,
       "markup": 85,
       "model-id": 5,
@@ -35,19 +35,19 @@
       "storage-key": 50,
       "string-operation": 98,
       "svg-path-data": 137,
-      "test-file": 7968,
+      "test-file": 8163,
       "type-position": 929,
       "url/path": 177
     }
   },
   "inventory": {
-    "rows": 3513,
+    "rows": 3514,
     "byPackage": {
       "engine": 699,
       "lettering": 383,
       "mcp": 38,
       "pipeline": 26,
-      "server": 493,
+      "server": 494,
       "web": 1874
     },
     "byKind": {
@@ -68,7 +68,7 @@
       "history-message": 219,
       "judge-sentence": 84,
       "label": 811,
-      "log": 69,
+      "log": 70,
       "option": 30,
       "other": 23,
       "placeholder": 14,
@@ -82,10 +82,10 @@
     "byAudience": {
       "agent": 293,
       "both": 1271,
-      "person": 1949
+      "person": 1950
     },
     "byLanguage": {
-      "en": 758,
+      "en": 759,
       "es": 2454,
       "mixed": 8,
       "neutral": 293
@@ -94,7 +94,7 @@
     "logicReads": 236,
     "plural": 91,
     "fragment": 465,
-    "withVariables": 946
+    "withVariables": 947
   },
   "packages": {
     "web": {
@@ -1423,9 +1423,9 @@
       }
     },
     "server": {
-      "literals": 5395,
-      "text": 486,
-      "rows": 493,
+      "literals": 5590,
+      "text": 487,
+      "rows": 494,
       "skipped": {
         "comparison-operand": 155,
         "css-value": 24,
@@ -1436,7 +1436,7 @@
         "identifier": 57,
         "import-specifier": 171,
         "known-key": 20,
-        "literal-union": 184,
+        "literal-union": 183,
         "markup": 25,
         "model-id": 5,
         "no-letters": 252,
@@ -1447,7 +1447,7 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 3640,
+        "test-file": 3835,
         "type-position": 73,
         "url/path": 122
       },
@@ -1538,32 +1538,40 @@
             "test-file": 29
           }
         },
-        "apps/server/src/disk.test.ts": {
-          "literals": 179,
+        "apps/server/src/disk-probe.test.ts": {
+          "literals": 81,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 179
+            "test-file": 81
+          }
+        },
+        "apps/server/src/disk.test.ts": {
+          "literals": 226,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 226
           }
         },
         "apps/server/src/disk.ts": {
           "literals": 27,
-          "text": 0,
-          "rows": 0,
+          "text": 1,
+          "rows": 1,
           "skipped": {
             "comparison-operand": 18,
             "identifier": 1,
             "import-specifier": 2,
-            "literal-union": 5,
+            "literal-union": 4,
             "no-letters": 1
           }
         },
         "apps/server/src/documents.test.ts": {
-          "literals": 422,
+          "literals": 464,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 422
+            "test-file": 464
           }
         },
         "apps/server/src/draw.ts": {
@@ -2024,11 +2032,11 @@
           }
         },
         "apps/server/src/turns.test.ts": {
-          "literals": 99,
+          "literals": 124,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 99
+            "test-file": 124
           }
         },
         "apps/server/src/variations.test.ts": {
@@ -4454,7 +4462,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 2987,
+      "count": 2986,
       "samples": [
         "base64",
         "get_project",
@@ -4584,7 +4592,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 7968,
+      "count": 8163,
       "samples": [
         "bun:test",
         "node:fs",

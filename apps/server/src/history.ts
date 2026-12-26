@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { disk, isFolder, readJson, readText, writeJson, writeWhole } from './disk'
+import { disk, flush, isFolder, readJson, readText, writeJson, writeWhole } from './disk'
 
 export type HistoryEntry = {
   rev: number
@@ -31,12 +31,13 @@ const unlisted = (e: unknown) => console.warn(`[font-lab] history index: ${e ins
 
 /**
  * Saves a document and its past. The save is done when `document` is in its place, and only then:
- *   1. history/<rev>.json, the whole of what is being saved, so that nothing is ever replaced by something kept nowhere;
+ *   1. history/<rev>.json, the whole of what is being saved, so that nothing is ever replaced by something kept nowhere. If its folder cannot be flushed the save stops here, with nothing changed;
  *   2. the document;
  *   3. a line of history/index.jsonl, a shorter way of reading what 1 already says. Missing or torn, `readHistory` makes it good.
  */
 export const saveWithHistory = async (folder: string, entry: HistoryEntry, body: object, document: { path: string; data: unknown }) => {
-  await writeJson(join(folder, `${entry.rev}.json`), { ...entry, ...body })
+  await writeJson(join(folder, `${entry.rev}.json`), { ...entry, ...body }, true)
+  await flush(folder)
   await writeJson(document.path, document.data)
   await disk.append(indexOf(folder), JSON.stringify(entry) + '\n').catch(unlisted)
 }

@@ -29,7 +29,7 @@ const readEntry = (entry: string) => {
 const move = async (from: string, to: string) => {
   for (let i = 0; ; i++) {
     try {
-      return await moveInTurn(from, to)
+      return await moveInTurn(from, to, i > 0)
     } catch (e) {
       if (!held(e)) throw e
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')

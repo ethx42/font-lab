@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
-import { HttpError, notFound } from './errors'
+import { HttpError, notFound, refusing } from './errors'
 import { readJson, writeJson } from './disk'
 import { checkProject } from './gate'
 import { appliedIn, readHistory, readSave, saveWithHistory, type HistoryEntry } from './history'
@@ -18,7 +18,7 @@ const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const validId = (id: string) => ID.test(id)
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'font'
 
-/** `readOnly`: the public demo, where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
+/** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
 export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
@@ -255,8 +255,10 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }))
 
   const history = historyOf(readOnly)
-  const own = { root, readOnly, get, list, create, save, update, history, snapshot, restore, proposals, propose, proposalById, applyUndrawn, resolve, dir, using, remove, recover, erase, createItalic, link, companion, trashed: trash.list }
-  return { ...own, reader: { ...own, readOnly: true, history: historyOf(true) } }
+  // `using` is a lock, and writes nothing itself
+  const reads = { root, get, list, snapshot, proposals, proposalById, dir, using, companion, trashed: trash.list }
+  const writes = { create, save, update, restore, propose, applyUndrawn, resolve, remove, recover, erase, createItalic, link }
+  return { ...reads, ...(readOnly ? refusing(writes) : writes), readOnly, history, reader: { ...reads, ...refusing(writes), readOnly: true, history: historyOf(true) } }
 }
 
 export type Store = ReturnType<typeof createStore>['reader']

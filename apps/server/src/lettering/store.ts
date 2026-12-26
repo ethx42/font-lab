@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
-import { HttpError, badRequest, notFound } from '../errors'
+import { HttpError, badRequest, notFound, refusing } from '../errors'
 import { readJson, writeJson } from '../disk'
 import { appliedIn, readHistory, readSave, saveWithHistory } from '../history'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
@@ -176,7 +176,8 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))).flat()
   }
 
-  return { get, find, list, usersOf, save, update, history, snapshot, proposals, propose, proposalById, resolve, dir, encargos }
+  const writes = { save, update, propose, resolve }
+  return { get, find, list, usersOf, history, snapshot, proposals, proposalById, dir, encargos, ...(store.readOnly ? refusing(writes) : writes) }
 }
 
 export type LetteringStore = ReturnType<typeof createLetteringStore>

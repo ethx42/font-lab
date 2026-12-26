@@ -1,12 +1,13 @@
-import { afterEach, beforeAll, afterAll, expect, test } from 'bun:test'
+import { afterEach, beforeAll, afterAll, expect, spyOn, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { chmod, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { createApp } from './app'
 import { createLab } from './lab'
 import { letteringOf } from './lettering/store'
 import { newComposition } from '@lab/lettering'
-import { disk, flush, move, readJson, readText, writeJson, writeWhole } from './disk'
+import { disk, flush, move, readJson, readText, turns, writeJson, writeWhole } from './disk'
 
 let root: string
 const windows = process.platform === 'win32'
@@ -107,6 +108,41 @@ test.skipIf(windows)('a folder the disk fails to keep is told to whoever saves, 
   }
 })
 
+test.skipIf(windows)('a save is done once its document is in its place: a folder that cannot be flushed after it is said in the console, and one before it refuses the save', async () => {
+  const lab = createLab({ root: join(root, 'after') }), app = createApp(lab, { readOnly: false }), told: string[] = [], pieces = letteringOf(lab)
+  const warn = spyOn(console, 'warn').mockImplementation((...a) => void told.push(a.join(' '))), events: string[] = [], emit = lab.bus.emit.bind(lab.bus)
+  const heard = spyOn(lab.bus, 'emit').mockImplementation(((type: never, data: never) => { events.push(type); return emit(type, data) }) as never)
+  const broken = (name: string) => {
+    disk.open = (async (path: string, flags: string, mode?: number) => {
+      const f = await real.open(path, flags, mode)
+      return basename(path) === name ? Object.assign(f, { sync: async () => { throw refusal('EIO') } }) : f
+    }) as never
+  }
+  const put = (project: unknown) => app.request('/api/projects/tras', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ project, author: 'd', message: 'x' }) })
+  try {
+    const p = await lab.store.create('Tras', 'tras'), c = await pieces.save('tras', newComposition('rotulo', 'nano', {}), { author: 'd', message: 'x' })
+    events.length = 0
+    // the project's own folder, flushed after the document is in its place
+    broken('tras')
+    const saved = await put(p)
+    expect([saved.status, (await lab.store.get('tras')).rev, (await lab.store.history('tras')).map((e) => e.rev), events]).toEqual([200, 1, [1, 0], ['project:updated']])
+    expect([told.length, told[0]!.includes(join('tras', 'project.json')), told[0]!.includes('EIO')]).toEqual([1, true, true])
+    // and whoever saved goes on from there
+    expect((await put(await lab.store.get('tras'))).status).toBe(200)
+    broken('lettering')
+    expect((await pieces.save('tras', c, { author: 'd', message: 'x' })).rev).toBe(2)
+    expect([(await pieces.history('tras', 'rotulo')).map((e) => e.rev), events.at(-1)]).toEqual([[2, 1], 'lettering:updated'])
+    // the save itself, before the document: nothing has changed, and it is refused
+    events.length = told.length = 0
+    broken('history')
+    expect([(await put(await lab.store.get('tras'))).status, (await lab.store.get('tras')).rev, (await lab.store.history('tras')).length, events, told.filter((t) => t.includes('is written'))]).toEqual([500, 2, 3, [], []])
+  } finally {
+    warn.mockRestore()
+    heard.mockRestore()
+    lab.stop()
+  }
+})
+
 test.skipIf(windows)('every folder that is made is kept by the one above it', async () => {
   let { seen } = folders()
   await writeJson(join(root, 'one', 'two', 'three', 'h.json'), { n: 1 })
@@ -155,13 +191,15 @@ test.skipIf(process.platform !== 'linux')('hundreds of writes leave no file open
 
 /**
  * The ways a file of the server could write a document past `disk.ts`, or read one that is being written.
+ * `rm` is let be: the trash and the releases empty their own folders with it.
  * Told by the text, so not caught: a name put together while running (`fs['write' + 'File']`), another program or
  * library that writes, `open` with its flags in a variable or on another line, a handle it did not open itself, a name given by an import (`import { cp as put }` is seen, `const { cp } = fs` is not), and a file made elsewhere and moved into place.
  */
 const PAST_DISK = [
   /\bBun\s*\??\.\s*write\b/, /\bBun\s*\[/, /\{[^{}]*\bwrite\b[^{}]*\}\s*=\s*Bun\b/, /=\s*Bun\b(?!\s*[.([])/, /import\s*\{[^}]*\b(write|file)\b[^}]*\}\s*from\s*['"]bun['"]/,
   /\bBun\s*\.\s*file\((?!\w+\)\.(type|exists\(\)))/, /\b(appendFile|writeFile|copyFile|truncate|cp)Sync\b/, /\b(appendFile|writeFile|copyFile|writeSync|writevSync|createWriteStream)\b/,
-  /\bopen(Sync)?\(.*,\s*['"`]([aw]|rs?\+)/, /\breadFile(Sync)?\b/, /\.\s*(cp|truncate)(Sync)?\(/, /\bmkdir(Sync)?\b/, /\.writer\(/, /import\s*\{[^}]*\b(cp|truncate)\b[^}]*\}\s*from\s*['"](node:)?fs/,
+  /\bopen(Sync)?\(.*,\s*['"`]([aw]|rs?\+)/, /\breadFile(Sync)?\b/, /\.\s*(cp|truncate)(Sync)?\(/, /\bmkdir(Sync)?\b/, /\.writer\(/, /import\s*\{[^}]*\b(cp|truncate|open|openSync|rename|renameSync|unlink|unlinkSync)\b[^}]*\}\s*from\s*['"](node:)?fs/,
+  /\b(createReadStream|openAsBlob|openSync|renameSync|unlinkSync)\b/, /\bdisk\??\.\w/,
 ]
 const writes = (code: string) => PAST_DISK.some((way) => way.test(code))
 /** The files that may, and why. */
@@ -180,6 +218,7 @@ test('the ways of writing past disk.ts are told apart from the rest', () => {
     'createWriteStream(p)', 'writeSync(fd, x)', "await open(p, 'w')", "openSync(p, 'a')", 'Bun.file(p).writer()', 'await mkdir(dir, { recursive: true })', "import { cp } from 'node:fs/promises'",
     "import { writeFile as put } from 'node:fs/promises'", 'await Bun.file(p).json()',
     "await open(file(id), 'w')", "open(join(dir(id), 'x'), 'r+')", 'await fsp.cp(a, b)', 'fs.promises.truncate(p)', "await readFile(p, 'utf8')", 'readFileSync(p)', 'Bun\n  .file(p).json()',
+    'createReadStream(p)', 'openSync(p)', 'await openAsBlob(p)', "import { open } from 'node:fs/promises'", "import { readdir, rename } from 'node:fs/promises'", 'await disk.read(p)', 'disk.rename(a, b)',
   ]
   const let_be = ['await writeJson(file(id), all)', 'await writeWhole(path, text)', 'await makeFolder(bin)', 'const write = async (p) => p', "await open(file(id), 'r')", 'return write(made, meta)', 'Bun.file(full).type', 'await Bun.sleep(10)', "open(path, 'r')", 'process.stdout.write(x)']
   expect([caught.filter((c) => !writes(c)), let_be.filter(writes)]).toEqual([[], []])
@@ -207,7 +246,8 @@ test('the list of a history, which is not a document, is read in its turn; reads
   disk.read = async (path) => { if (path === list) steps.push('open'), await slow.promise; return real.read(path) }
   disk.rename = async (from, to) => { steps.push('place'); await real.rename(from, to) }
   const reads = [readText(list), readText(list)], write = writeWhole(list, 'dos\n')
-  await Bun.sleep(100)
+  // the write has asked for its turn: what it has not done it is waiting for
+  while (!turns.moves.size) await Bun.sleep(1)
   expect(steps).toEqual(['open', 'open'])
   slow.resolve()
   expect([...(await Promise.all(reads)), await write, await readText(list)]).toEqual(['uno\n', 'uno\n', undefined, 'dos\n'])
