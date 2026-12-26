@@ -37,7 +37,9 @@ const ending = (out: string) => {
 test('a run that fails ends with each failed test, its first error and its log, which stays', async () => {
   mkdirSync(join(dir, 'scripts')); mkdirSync(temp)
   for (const file of ['test.ts', 'test-preload.ts']) copyFileSync(join(import.meta.dir, file), join(dir, 'scripts', file))
-  put('a.test.ts', "test('passes', () => expect(1).toBe(1))")
+  // the sleep gives it a time that no system's clock rounds to nothing. Bun 1.3.10 writes `[N ms]` only for a test that measured over 10 µs,
+  // and on Windows it reads GetTickCount64, which moves in steps of 10 to 16 ms: a quick test measures 0 there and has no time to be listed by
+  put('a.test.ts', "test('takes a while', () => Bun.sleep(50))")
   const good = await run()
   expect([good.code, readdirSync(temp)]).toEqual([0, []])
   put('b.test.ts', "describe('a group', () => {", "  test('says noise', () => { console.error('error: noise') })", "  test('throws nothing', () => { throw null })", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { console.error(new Error('said on the way')); throw new TypeError('no such thing\\nError: the second line of its message') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
@@ -46,7 +48,9 @@ test('a run that fails ends with each failed test, its first error and its log, 
   const { code, out } = await run()
   expect(code).toBe(1)
   const told = ending(out)
-  expect(out).toContain('Slowest tests:')
+  // though an agent is said to be reading, a test that passes has its line, and its time reaches the list
+  expect(out).toContain('(pass) a group > says noise')
+  expect(out).toMatch(/\nSlowest tests:\n(?: .*\n)*? +[\d.]+ s {2}scripts\/a\.test\.ts > takes a while\n/)
   expect(told.map((t) => [t.name, t.error])).toEqual([
     ['scripts/b.test.ts > a group > throws nothing', 'error: null'],
     ['scripts/b.test.ts > a group > adds wrong', 'error: expect(received).toBe(expected)'],
@@ -62,15 +66,15 @@ test('a run that fails ends with each failed test, its first error and its log, 
 }, 60_000)
 
 test('a file whose process does not end is stopped, and said so, with its log', async () => {
-  // it blocks while it loads, where no limit of a test can reach it
+  // it blocks while it loads, where no limit of a test can reach it. 5 s: on a loaded machine its process has to start and speak before then
   put('e.test.ts', "console.log('reached')", 'Bun.sleepSync(30_000)')
-  const { code, out } = await run(['--file-limit=2', 'e.test'], 15_000)
+  const { code, out } = await run(['--file-limit=5', 'e.test'], 30_000)
   expect(code).toBe(1)
   const told = ending(out)
-  expect(told.map((t) => [t.name, t.error])).toEqual([['scripts/e.test.ts', '(did not end within 2 s: stopped)']])
+  expect(told.map((t) => [t.name, t.error])).toEqual([['scripts/e.test.ts', '(did not end within 5 s: stopped)']])
   expect(readFileSync(told[0].log, 'utf8')).toContain('reached')
   // and one that says its summary and then stays is not told as anything else: here the file prints the summary itself
   put('f.test.ts', "console.log('error: noise\\n 1 pass\\nRan 1 test across 1 file.')", 'Bun.sleepSync(30_000)')
-  const stayed = await run(['--file-limit=2', 'f.test'], 15_000)
-  expect([stayed.code, ending(stayed.out).map((t) => [t.name, t.error])]).toEqual([1, [['scripts/f.test.ts', '(did not end within 2 s: stopped)']]])
+  const stayed = await run(['--file-limit=5', 'f.test'], 30_000)
+  expect([stayed.code, ending(stayed.out).map((t) => [t.name, t.error])]).toEqual([1, [['scripts/f.test.ts', '(did not end within 5 s: stopped)']]])
 }, 60_000)
