@@ -308,6 +308,25 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
 }
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
 const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
+
+test('a body that fails with a save out is what is told, and the page is put back', async () => {
+  const { window, document } = globalThis as { window?: unknown; document?: unknown }
+  let answer = () => {}
+  const failed = withPiece(async () => {
+    type('mía')
+    void saveLettering()
+    expect(lt().saving).toBe(true)
+    throw new Error('the body failed')
+  }, { put: (_, c) => new Promise((go) => { answer = () => go({ ...c, rev: 2 }) }) })
+  try {
+    await expect(failed).rejects.toThrow('the body failed')
+    expect((globalThis as { window?: unknown }).window).toBe(window)
+    expect((globalThis as { document?: unknown }).document).toBe(document)
+  } finally {
+    answer()
+    await Bun.sleep(5)
+  }
+})
 /** The window dies: its copy is now of a window that is gone, and the page starts again. */
 const die = () => {
   rested()
