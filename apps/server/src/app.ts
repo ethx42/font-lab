@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
 import { CORS_ORIGINS, READONLY } from './config'
+import { readBytes } from './disk'
 import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
@@ -48,9 +49,11 @@ const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, en
 /** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
 const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
 
-export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
+export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
+  // read-only when either says so; what is asked through here then reaches a store that writes nothing, in the routes and in the tools
+  const readOnly = (opts.readOnly ?? READONLY) || given.store.readOnly
+  const lab = readOnly ? { ...given, store: given.reader } : given
   const { store } = lab
-  const readOnly = opts.readOnly ?? READONLY
   const app = new Hono()
 
   // one line per failed (5xx) or slow API request, never bodies; the event stream stays open by design
@@ -297,11 +300,10 @@ export const createApp = (lab: Lab & { agents: Agents }, opts: { readOnly?: bool
     const base = resolve(store.dir(id), 'build')
     const rel = decodeURIComponent(new URL(c.req.url).pathname.split('/build/').slice(1).join('/build/'))
     const full = resolve(base, rel)
-    const file = Bun.file(full)
     // whole and not as a stream: with one, Bun 1.3.10 stops listening to the processes that draw, and the next release never answers
-    const bytes = full.startsWith(base + sep) && (await file.exists()) ? await file.bytes().catch((e) => { if (e.code !== 'ENOENT') throw e }) : undefined
+    const bytes = full.startsWith(base + sep) ? await readBytes(full) : undefined
     if (!bytes) throw notFound('file')
-    return new Response(bytes, { headers: { 'Content-Type': file.type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
+    return new Response(bytes, { headers: { 'Content-Type': Bun.file(full).type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })
 
   return app

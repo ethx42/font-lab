@@ -190,7 +190,7 @@ const pieceNotes = (pieces: PieceProposal[]) => {
 const impl: Impl = {
   get_project: async ({ lab, projectId }) => {
     const p = await lab.store.get(projectId)
-    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length, pieces = (await letteringOf(lab).proposals(projectId)).filter((x) => x.status === 'open').length
+    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length, pieces = (await letteringOf(lab).standing(projectId, 'open')).length
     const glyphs = defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).map((d) => d.name), have = new Set(glyphs), toDraw = allDefs(p).map((d) => d.name).filter((n) => !have.has(n))
     const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open, ...(pieces && { openLetteringProposals: pieces }) }
     return { text: compact(data), data }
