@@ -6376,15 +6376,15 @@
   "web:components/Trash.tsx:030ec455": {
     "id": "trash.usedBy.warning",
     "decision": "change",
-    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them. If another typeface takes that name first, the piece will use that one.} other {# pieces in other typefaces use these letters and won’t have them until you restore them. If another typeface takes that name first, the pieces will use that one.}}}}",
-    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures. Si antes otra tipografía toma ese nombre, la pieza usará esa.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures. Si antes otra tipografía toma ese nombre, las piezas usarán esa.}}}}",
+    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them.} other {# pieces in other typefaces use these letters and won’t have them until you restore them.}}}}",
+    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures.}}}}",
     "note": "Part of one message. L542 gives the structure, L404 the sentence. The list of pieces follows below. Placeholders: {scope} = forever in the Trash, other when moving to it; {count} = uses.length."
   },
   "web:components/Trash.tsx:071bd1a7": {
     "id": "trash.usedBy.warning",
     "decision": "change",
-    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them. If another typeface takes that name first, the piece will use that one.} other {# pieces in other typefaces use these letters and won’t have them until you restore them. If another typeface takes that name first, the pieces will use that one.}}}}",
-    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures. Si antes otra tipografía toma ese nombre, la pieza usará esa.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures. Si antes otra tipografía toma ese nombre, las piezas usarán esa.}}}}",
+    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them.} other {# pieces in other typefaces use these letters and won’t have them until you restore them.}}}}",
+    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures.}}}}",
     "note": "Part of one message. L542 gives the structure, L404 the sentence. The list of pieces follows below. Placeholders: {scope} = forever in the Trash, other when moving to it; {count} = uses.length."
   },
   "web:components/Trash.tsx:0daec73b": {
@@ -6397,8 +6397,8 @@
   "web:components/Trash.tsx:100659a7": {
     "id": "trash.usedBy.warning",
     "decision": "change",
-    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them. If another typeface takes that name first, the piece will use that one.} other {# pieces in other typefaces use these letters and won’t have them until you restore them. If another typeface takes that name first, the pieces will use that one.}}}}",
-    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures. Si antes otra tipografía toma ese nombre, la pieza usará esa.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures. Si antes otra tipografía toma ese nombre, las piezas usarán esa.}}}}",
+    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them.} other {# pieces in other typefaces use these letters and won’t have them until you restore them.}}}}",
+    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures.}}}}",
     "note": "Part of one message. L542 gives the structure, L404 the sentence. The list of pieces follows below. Placeholders: {scope} = forever in the Trash, other when moving to it; {count} = uses.length."
   },
   "web:components/Trash.tsx:19c6c292": {
@@ -6475,8 +6475,8 @@
   "web:components/Trash.tsx:55ecc471": {
     "id": "trash.usedBy.warning",
     "decision": "change",
-    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them. If another typeface takes that name first, the piece will use that one.} other {# pieces in other typefaces use these letters and won’t have them until you restore them. If another typeface takes that name first, the pieces will use that one.}}}}",
-    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures. Si antes otra tipografía toma ese nombre, la pieza usará esa.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures. Si antes otra tipografía toma ese nombre, las piezas usarán esa.}}}}",
+    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them.} other {# pieces in other typefaces use these letters and won’t have them until you restore them.}}}}",
+    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures.}}}}",
     "note": "Part of one message. L542 gives the structure, L404 the sentence. The list of pieces follows below. Placeholders: {scope} = forever in the Trash, other when moving to it; {count} = uses.length."
   },
   "web:components/Trash.tsx:5a6b0f3f": {
@@ -6634,6 +6634,13 @@
     "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
     "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
   },
+  "web:components/Trash.tsx:bb2d7405": {
+    "id": "trash.restored.toast",
+    "decision": "change",
+    "en": "{renamed, select, yes {“{family}” was restored as {id}, because another typeface uses {oldId}.} other {“{family}” was restored.}}",
+    "es": "{renamed, select, yes {Se restauró «{family}» como {id}, porque otra tipografía usa {oldId}.} other {Se restauró «{family}».}}",
+    "note": "L540 and L175: when its id was taken it comes back under another, and that is said (B012). Placeholders: {renamed} = yes when the returned id is not the one it had; {id} = the id it has now; {oldId} = the id it had."
+  },
   "web:components/Trash.tsx:bf763df7": {
     "id": "app.action.open.label",
     "decision": "keep",
@@ -6707,8 +6714,8 @@
   "web:components/Trash.tsx:d1712c4e": {
     "id": "trash.usedBy.warning",
     "decision": "change",
-    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them. If another typeface takes that name first, the piece will use that one.} other {# pieces in other typefaces use these letters and won’t have them until you restore them. If another typeface takes that name first, the pieces will use that one.}}}}",
-    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures. Si antes otra tipografía toma ese nombre, la pieza usará esa.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures. Si antes otra tipografía toma ese nombre, las piezas usarán esa.}}}}",
+    "en": "{scope, select, forever {{count, plural, one {A piece in another typeface uses these letters and will lose them forever:} other {# pieces in other typefaces use these letters and will lose them forever:}}} other {{count, plural, one {A piece in another typeface uses these letters and won’t have them until you restore them.} other {# pieces in other typefaces use these letters and won’t have them until you restore them.}}}}",
+    "es": "{scope, select, forever {{count, plural, one {Una pieza de otra tipografía usa estas letras y las perderá para siempre:} other {# piezas de otras tipografías usan estas letras y las perderán para siempre:}}} other {{count, plural, one {Una pieza de otra tipografía usa estas letras y no las tendrá hasta que las restaures.} other {# piezas de otras tipografías usan estas letras y no las tendrán hasta que las restaures.}}}}",
     "note": "Part of one message. L542 gives the structure, L404 the sentence. The list of pieces follows below. Placeholders: {scope} = forever in the Trash, other when moving to it; {count} = uses.length."
   },
   "web:components/Trash.tsx:d36e500c": {
@@ -8215,6 +8222,13 @@
     "es": "Se rehízo: {action}",
     "note": "As history.undone (L788). Save code history.redone with the code of the action; render at display. Placeholders: {action} = the step redone, e.label. Agent-facing: English only under the current rule; people read it in their language."
   },
+  "web:lib/lettering.ts:5b83ab58": {
+    "id": "lettering.typefaceMissing.status",
+    "decision": "keep",
+    "en": "This piece takes its letters from “{id}”, which is not in the lab. If you deleted it, restore it from the Trash.",
+    "es": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it: its name is not known once it is gone. The source of the letters; it wins over the caption."
+  },
   "web:lib/lettering.ts:68e5d951": {
     "id": "lettering.openFailed.error",
     "decision": "change",
@@ -8249,6 +8263,13 @@
     "en": "{attempts, plural, one {Couldn’t save the piece.} other {Couldn’t save the piece after # attempts.}} {reason} {copied, select, yes {There is a copy in this browser.} other {Your changes exist only in this window: don’t close or reload it.}} Press “Save” to try again.",
     "es": "{attempts, plural, one {No se pudo guardar la pieza.} other {No se pudo guardar la pieza tras # intentos.}} {reason} {copied, select, yes {Hay una copia en este navegador.} other {Tus cambios solo están en esta ventana: no la cierres ni la recargues.}} Pulsa «Guardar» para reintentar.",
     "note": "Part of one message. L412 for the sentence, L578 for the structure (B007). Placeholders: {attempts} = attempt; {reason} = app.error.cause, a whole sentence. {copied} = yes or no: whether this browser has a copy of what is on screen, since L1; its words are app.unsaved.copyKept."
+  },
+  "web:lib/lettering.ts:939bb46a": {
+    "id": "lettering.render.local",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Internal mark: the error is caught at once and never shown."
   },
   "web:lib/lettering.ts:93fc2531": {
     "id": "app.error.cause",
@@ -8291,6 +8312,13 @@
     "en": "Couldn’t load the pieces. {reason}",
     "es": "No se pudieron cargar las piezas. {reason}",
     "note": "L578. Placeholders: {reason} = app.error.cause, a whole sentence."
+  },
+  "web:lib/lettering.ts:be7b0033": {
+    "id": "lettering.captionTypefaceMissing.status",
+    "decision": "keep",
+    "en": "This piece’s caption uses “{id}”, which is not in the lab. If you deleted it, restore it from the Trash.",
+    "es": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it: its name is not known once it is gone. Only the caption's typeface is missing."
   },
   "web:lib/lettering.ts:c946faa3": {
     "id": "projects.openFailed.toast",
@@ -10322,6 +10350,13 @@
     "es": "{hasAuthor, select, yes {Vista previa de la propuesta de {author}: {title}} other {Vista previa de la propuesta: {title}}}",
     "note": "Part of one message. {hasAuthor}: yes or no. A proposal always has a title; if it is no longer found there is neither, and the notice should close instead of saying «sin título»."
   },
+  "web:modes/Lettering.tsx:41e9b256": {
+    "id": "lettering.typefaceMissing.option",
+    "decision": "keep",
+    "en": "{id} (not in the lab)",
+    "es": "{id} (no está en el laboratorio)",
+    "note": "Selected option of the typeface list of a piece whose typeface is not in the lab. Read by the designer. {id} = the id the piece stores."
+  },
   "web:modes/Lettering.tsx:4832ec78": {
     "id": "lettering.piece.name.placeholder",
     "decision": "keep",
@@ -10496,13 +10531,6 @@
     "en": "Export PNG",
     "es": "Exportar PNG",
     "note": "Label and accessible name of the button. The row is the id of the format, which the code prints in capitals; the id does not change. PNG is not translated."
-  },
-  "web:modes/Lettering.tsx:939bb46a": {
-    "id": "lettering.render.local",
-    "decision": "remove",
-    "en": "",
-    "es": "",
-    "note": "Internal mark: the error is caught at once and never shown."
   },
   "web:modes/Lettering.tsx:943483f9": {
     "id": "lettering.finish.title",

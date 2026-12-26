@@ -27,7 +27,7 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
     if (reopen) await switchProject(id)
     const here = useStore.getState().project.id === id
     if (here) useTrash.setState({ open: false })
-    toast({ text: `«${family}» está de vuelta.`, ...(!here && { action: { label: 'Abrir', run: () => void switchProject(id) } }) })
+    toast({ text: id === gone.id ? `«${family}» está de vuelta.` : `«${family}» está de vuelta como ${id}, porque otra tipografía usa ${gone.id}.`, ...(!here && { action: { label: 'Abrir', run: () => void switchProject(id) } }) })
   } catch (e) {
     void loadTrash()
     if (e instanceof ApiError && e.status === 404) return toast({ text: `«${family}» ya no está en la papelera.` })

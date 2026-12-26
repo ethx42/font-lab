@@ -1,7 +1,7 @@
 # Copy audit of Font Lab
 
 - **Question** (issue #34): what does every text, name and control of Font Lab say, is it the right name in the right place, and how should the lab ship in English and Spanish?
-- **Answer:** 3,513 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
+- **Answer:** 3,588 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
 - **Plan:** [plan.md](plan.md). The part above its `CUT HERE` marker is written to replace the "Action plan" section of issue #35; the rest stays here.
 - **Product code:** none changed.
 - **Read with care:** the reviewers and the findability readers are models, not people. They are a stress test, not user research.
@@ -59,7 +59,7 @@ bun scripts/copy-audit/findability.ts --check # tasks against trees
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: 3507, rows without one: 0, orphans: 0` |
+| `extract.ts`, `--check`, `--strict` | Last line: `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory |
 | `spanish.ts --check` | A last line of JSON totals |
 | `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
@@ -79,19 +79,19 @@ The next commands write files or start a lab. They were not run while writing th
 
 ### Inventory and decisions
 
-26,982 literals in 350 files; 3,554 are text and make 3,513 rows. 1,949 rows are read by a person, 1,271 by a person and an agent, 293 only by an agent. 521 are saved in data, 236 are read by code, 91 are plurals and 946 carry variables.
+31,262 literals in 369 files; 3,631 are text and make 3,588 rows. 1,984 rows are read by a person, 1,301 by a person and an agent, 303 only by an agent. 543 are saved in data, 245 are read by code, 91 are plurals and 974 carry variables.
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
-| web | 493 | 1,161 | 99 | 121 | 1,874 |
+| web | 506 | 1,175 | 99 | 126 | 1,906 |
 | engine | 127 | 513 | 4 | 55 | 699 |
-| server | 43 | 429 | 0 | 21 | 493 |
-| lettering | 106 | 272 | 0 | 5 | 383 |
-| mcp | 1 | 33 | 0 | 4 | 38 |
+| server | 47 | 432 | 0 | 24 | 503 |
+| lettering | 125 | 280 | 0 | 6 | 411 |
+| mcp | 1 | 38 | 0 | 4 | 43 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | **790** | **2,411** | **103** | **209** | **3,513** |
+| **All** | **826** | **2,441** | **103** | **218** | **3,588** |
 
-The rows share 2,469 distinct ids; 2,380 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
+The rows share 2,508 distinct ids; 2,415 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
 
 ### Walk against inventory
 
@@ -100,9 +100,9 @@ The rows share 2,469 distinct ids; 2,380 of them belong to rows that are not rem
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
 | Distinct rendered texts | 18,256 | all, 700 of them only as `fragments` | 0 unexplained |
-| Inventory rows a person can meet | 3,220 | 2,753 seen | 467 not seen, 0 without a reason |
+| Inventory rows a person can meet | 3,285 | 2,778 seen | 507 not seen, 0 without a reason |
 
-The reasons for the 467: agent-only path 151, needs data 95, log only 65, not reached 64, needs an external failure 39, needs a provider key 25, export only 21, unreachable 6, shown inside another 1.
+The reasons for the 507: agent-only path 159, needs data 108, log only 71, not reached 69, needs an external failure 46, needs a provider key 25, export only 21, unreachable 7, shown inside another 1.
 
 ### Interface map, names, glossary, proposals
 
@@ -147,7 +147,7 @@ Seven reviewers gave 2,867 verdicts on 1,531 targets; 1,727 object. The log has 
 | locale hard coded | 3 | | | |
 | performance | 1 | | | |
 
-Three figures about code that reads text measure different things: 236 inventory rows are marked as read by code, `extraction-summary.json` lists 27 readers, and the plan names eight places that block translation (`B001` to `B006`, `B067`, `B068`).
+Three figures about code that reads text measure different things: 245 inventory rows are marked as read by code, `extraction-summary.json` lists 31 readers, and the plan names eight places that block translation (`B001` to `B006`, `B067`, `B068`).
 
 ### Findability
 
@@ -181,7 +181,7 @@ Outside that list, two other deliverables of the issue also come after this page
 - **Reviewers and findability readers are models.** No designer, no native reader and no person has read the final names.
 - **Findability** tests labels only, without layout or icons. One answer in a task is 33 points. Tasks t03 and t26 did worse with the final Spanish than with today's ([findability/results.md](findability/results.md)).
 - **Performance baseline.** [baseline/baseline.md](baseline/baseline.md) holds a run of 2026-12-25 at commit `f4335bb`: three sessions of 15 load, 10 drag, 10 typing and 3 throttled runs, 65.4 minutes. Its one limit: the load average at the start of the first session was 9.8 on 11 cores (2.6 for the other two), so that session started on a machine that was still settling. The plan asks for the baseline to be retaken on the machine and on the day the first pull request that it judges is measured. The file marks its own run provisional for that reason: do not use it to decide a merge.
-- **Reconciliation** ([browser-walk/README.md](browser-walk/README.md), "Limits"). `fragments` is the weakest match, since short rows can add up to a sentence by chance. A row of fewer than six letters counts as seen only when shown whole. The 31 rows without letters count as seen when any text has their shape. Some states play provider runs, server failures and QA results instead of producing them. 64 rows were not reached.
+- **Reconciliation** ([browser-walk/README.md](browser-walk/README.md), "Limits"). `fragments` is the weakest match, since short rows can add up to a sentence by chance. A row of fewer than six letters counts as seen only when shown whole. The 31 rows without letters count as seen when any text has their shape. Some states play provider runs, server failures and QA results instead of producing them. 69 rows were not reached.
 - **Glossary sources** were checked in part; [glossary/citation-check.md](glossary/citation-check.md) says what was opened and what was not found.
 - **What the plan says the audit did not check** ([plan.md](plan.md), last section): the per-language build on the real dashboard; dragging and typing with any catalog; a performance baseline from a settled start; people; the final wordings on screen; any system other than Chrome on one Mac; languages other than Spanish and English, and right-to-left reading; every way logic can read a text; what rows without letters look like on screen; why a release hangs after a download (`B077`); PR 1 to PR 5 in a browser; and PR 6 onwards, whose files were only read.
 
@@ -189,7 +189,7 @@ Outside that list, two other deliverables of the issue also come after this page
 
 No two documents are known to disagree on a current number. Two older counts look different and are dated:
 
-- The copy pass read 3,476 entries, not 3,507: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and that pass did not read them.
+- The copy pass read 3,476 entries, not 3,588: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
 - `i18n/review.md` counts the 1,853 dashboard texts the inventory had before those templates; `i18n-decision.md` says so.
 
 ## What changed outside this folder
