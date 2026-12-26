@@ -106,12 +106,12 @@ test('two writes of a document one after the other do not leave a reader for the
   await readJson(f)
   // those that were waiting go first, none is refused, and the one read is whole
   await Promise.all(writes)
-  let done = false
-  const steady = (async () => { while (!done) await writeJson(f, { n: 1 }) })()
+  const steady = going()
+  const writing = (async () => { while (steady.on) await writeJson(f, { n: 1 }) })()
   const t0 = performance.now()
   await readJson(f)
-  done = true
-  await steady
+  steady.off()
+  await writing
   expect(performance.now() - t0).toBeLessThan(1000)
 })
 

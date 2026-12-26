@@ -29,6 +29,8 @@ afterAll(() => rm(root, { recursive: true, force: true }))
 
 /** What it can take, all told: well before the 60 s of the runner, which would stop it without a word. */
 const END = 50_000
+/** Fewer reads of a kind than this, and its reader hardly ran. Seen: 172 at least, on Linux and on Windows; one for each save that is required is far below. */
+const READS = 40
 test('whoever reads during a save finds the document before or the one after, never a part', async () => {
   const watch = watchDisk(), { past } = watch, left = () => END - past()
   const why = (e: any) => `${e?.code ?? e?.name}: ${e?.message}`, bad = new Map<string, number>(), done = { list: 0, get: 0, history: 0 }
@@ -70,7 +72,8 @@ test('whoever reads during a save finds the document before or the one after, ne
   const waiting = [...[...asked].map(([what, since]) => `${what} for ${(past() - since).toFixed(0)} ms`), ...watch.waiting()]
   const facts = `${saves} saves in ${(last - first).toFixed(0)} ms, the slowest ${(slowest.to - slowest.from).toFixed(0)} ms (${watch.steps(slowest.from, slowest.to)}); reads ${JSON.stringify(done)}, failed ${JSON.stringify(Object.fromEntries(bad))}; ${watch.tries.renames} tries of a rename, refused ${JSON.stringify(watch.tries.refused)}; without an answer: ${waiting.join(', ') || 'nothing'}`
   console.log(`[measured] saves under steady reads: ${facts}`)
-  expect([Object.fromEntries(bad), saves >= 40 ? 'enough saves' : facts]).toEqual([{}, 'enough saves'])
+  const read = Object.values(done).every((n) => n >= READS) ? 'enough reads' : `too few reads: ${JSON.stringify(done)}`
+  expect([Object.fromEntries(bad), saves >= 40 ? 'enough saves' : facts, read]).toEqual([{}, 'enough saves', 'enough reads'])
 }, 60_000)
 
 test('a save counts from the moment the document is in its place: the list of the history can wait, and is made good', async () => {
