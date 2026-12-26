@@ -1,7 +1,7 @@
 import { useLettering } from './lettering'
 import { undoesTyping } from './nav'
 import { useStore, type State } from './store'
-import { settled, viewStep } from './view'
+import { reopened, settled, viewStep } from './view'
 
 type Way = 'undo' | 'redo'
 
@@ -29,16 +29,16 @@ export const endVisits = () => {
   const end = () => useStore.setState((s) => (s.views.open ? { views: settled(s.views) } : s))
   const letGo = () => undoesTyping(document.activeElement) || end()
   const key = (e: KeyboardEvent) => /^(Arrow|Page|Home|End)/.test(e.key) && letGo()
-  const undone = (e: Event) => (e as InputEvent).inputType === 'historyUndo' && undoesTyping(document.activeElement) && useStore.setState((s) => ({ views: { ...settled(s.views), open: true } }))
+  const undone = (e: InputEvent) => e.inputType === 'historyUndo' && undoesTyping(document.activeElement) && useStore.setState((s) => ({ views: reopened(s.views) }))
   window.addEventListener('focusout', end)
   window.addEventListener('pointerup', letGo)
   window.addEventListener('keyup', key)
-  // before the field hears it
-  window.addEventListener('input', undone, true)
+  // the event that announces it, so the field has not changed yet whoever hears first
+  window.addEventListener('beforeinput', undone)
   return () => {
     window.removeEventListener('focusout', end)
     window.removeEventListener('pointerup', letGo)
     window.removeEventListener('keyup', key)
-    window.removeEventListener('input', undone, true)
+    window.removeEventListener('beforeinput', undone)
   }
 }

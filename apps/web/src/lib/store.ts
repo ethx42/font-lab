@@ -4,7 +4,7 @@ import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
 import type { Proposal } from './proposals'
-import { NO_STEPS, goneTo, lookedAt, viewOver, type ViewSteps } from './view'
+import { NO_STEPS, goneTo, lookedAt, viewsAfter, type ViewSteps } from './view'
 import type { ProjectSummary } from './api'
 
 export type Mode = 'tester' | 'glyphs' | 'glyph' | 'rhythm' | 'variations' | 'release' | 'lettering'
@@ -344,4 +344,4 @@ export const inHand = new Set<() => void>()
 export const letGo = () => (closeGesture(), inHand.forEach((put) => put()))
 // a gesture belongs to what was on screen when it began
 useStore.subscribe((s, was) => { if (s.gestureStart && (s.glyph !== was.glyph || s.mode !== was.mode || s.previewProposal !== was.previewProposal)) closeGesture() })
-useStore.subscribe((s, was) => { if (s.views.past.length + s.views.future.length && viewOver(s, was)) useStore.setState({ views: NO_STEPS }) })
+useStore.subscribe((s, was) => { const views = viewsAfter(s, was); if (views !== s.views) useStore.setState({ views }) })

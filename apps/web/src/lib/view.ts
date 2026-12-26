@@ -5,15 +5,16 @@ const VALUES: Partial<Record<keyof TesterState, { label: string }>> = { text: { 
 
 type Look = { tester?: Partial<TesterState>; location?: Record<string, number> }
 export type ViewStep = { label: string; was: Look; now: Look }
-/** `open`: the visit that made the last step goes on, and what it changes next is the same step. */
-export type ViewSteps = { past: ViewStep[]; future: ViewStep[]; open: boolean }
+/** `open`: the visit that made the last step goes on, and what it changes next is the same step. `began`: that step, when the typeface changed under the visit and the steps went:
+ * what is changed next still counts from where the visit began. */
+export type ViewSteps = { past: ViewStep[]; future: ViewStep[]; open: boolean; began?: ViewStep }
 export const NO_STEPS: ViewSteps = { past: [], future: [], open: false }
 
 const changed = (a: object = {}, b: object = {}) => Object.entries(b).some(([k, v]) => (a as Record<string, unknown>)[k] !== v)
 
-const stepped = ({ past, open }: ViewSteps, label: string, was: Look, now: Look): ViewSteps => {
-  const last = open && past.at(-1)?.label === label ? past.at(-1) : undefined
-  return { past: [...(last ? past.slice(0, -1) : past), { label, was: last?.was ?? was, now }].slice(-100), future: [], open: true }
+const stepped = ({ past, open, began }: ViewSteps, label: string, was: Look, now: Look): ViewSteps => {
+  const last = open && past.at(-1)?.label === label ? past.at(-1) : undefined, from = last ?? (began?.label === label ? began : undefined)
+  return { past: [...(last ? past.slice(0, -1) : past), { label, was: from?.was ?? was, now }].slice(-100), future: [], open: true }
 }
 
 /** What the person sets in the Tester, with its step when it is a value. */
@@ -30,10 +31,12 @@ export const goneTo = ({ location, project, views }: State, at: Record<string, n
 
 /** The visit is over. One that ended where it began leaves nothing to take back. */
 export const settled = (views: ViewSteps): ViewSteps => {
-  const last = views.past.at(-1)
-  if (!views.open || !last) return views
-  return { ...views, open: false, past: changed(last.was.tester, last.now.tester) || changed(last.was.location, last.now.location) ? views.past : views.past.slice(0, -1) }
+  const { past, future, open } = views, last = past.at(-1)
+  if (!open) return views
+  return { past: !last || changed(last.was.tester, last.now.tester) || changed(last.was.location, last.now.location) ? past : past.slice(0, -1), future, open: false }
 }
+/** The browser goes back in a field, maybe past what was typed in this visit: into the one before. */
+export const reopened = (views: ViewSteps): ViewSteps => ({ ...settled(views), open: true, began: views.began })
 
 /** The view one step back or forward; nothing when the last thing done was something else. */
 export const viewStep = ({ views, tester }: State, way: 'undo' | 'redo'): Partial<State> | null => {
@@ -46,6 +49,11 @@ export const viewStep = ({ views, tester }: State, way: 'undo' | 'redo'): Partia
   }
 }
 
-/** The person did something else, or what shows these values is gone. */
-export const viewOver = (s: State, was: State) =>
-  s.past !== was.past || s.project.id !== was.project.id || s.mode !== was.mode || s.target !== was.target || s.tester.section !== was.tester.section || (s.location !== was.location && s.views === was.views)
+/** The steps that stay after a change: none once the person did something else, or what shows these values is gone. */
+export const viewsAfter = (s: State, was: State): ViewSteps => {
+  const { views } = s
+  if (!views.past.length && !views.future.length && !views.began) return views
+  if (s.project.id !== was.project.id || s.mode !== was.mode || s.target !== was.target || s.tester.section !== was.tester.section || (s.location !== was.location && views === was.views)) return NO_STEPS
+  if (s.past === was.past) return views
+  return views.open ? { ...NO_STEPS, open: true, began: views.past.at(-1) ?? views.began } : NO_STEPS
+}
