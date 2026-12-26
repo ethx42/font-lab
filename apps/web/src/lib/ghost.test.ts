@@ -1603,7 +1603,8 @@ test('«Recuperar» while the lab that came back is being read: no band offers t
   go()
   await back
   await settled()
-  expect([markOf(st().conflict!.remote), JSON.stringify(there), lsb(st().project)]).toEqual([six, lab, 22])
+  // the typeface being opened takes the screen: work made on another document than the lab's goes to the snapshots, and not to the lab
+  expect([JSON.stringify(there), st().dirty, kept().map(lsb).includes(22), st().serverMark]).toEqual([lab, false, true, six])
 })
 
 test('with no lab, work equal to the copy of this browser still says what it was made on', async () => {
@@ -1668,6 +1669,16 @@ test('«Aceptar» does not repeat at once a save the lab has just refused', asyn
 })
 
 // ---- what a save did not carry is sent ----
+
+test('a save that leaves nothing to send leaves nothing armed', async () => {
+  // a save an earlier test armed comes while there is nothing to send
+  await Bun.sleep(1000)
+  edit(33)
+  await saveNow()
+  edit(44)
+  await Bun.sleep(1100)
+  expect([saves().length, lsb(there)]).toEqual([1, 33])
+})
 
 /** The timer of the dashboard comes while a save is under way: it joins it, and sends nothing. */
 const editUnderWay = async (when: 'answer' | 'backup') => {
