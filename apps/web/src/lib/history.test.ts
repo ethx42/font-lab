@@ -15,6 +15,7 @@ import { letteringKind } from './criadero-lettering'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
 import { masterValue, useStore } from './store'
+import { NO_STEPS } from './view'
 
 const S = useStore.getState, L = useLettering.getState, was = { font: S(), piece: L() }
 beforeEach(() => useStore.setState({ project: newProject('espina', 'Espina'), past: [], future: [], toasts: [], mode: 'tester', target: 'regular', server: 'offline' }))
@@ -213,8 +214,12 @@ test('half typed, undo is the browser’s; what it leaves in the field is what c
     expect([S().tester.size, xh()]).toEqual([96, 'as it was'])
   }))
 
-/** The browser's undo in a field: the window hears of it first. */
-const browserUndo = async (field: ReturnType<typeof fieldOf>, value: string) => { await toWindow('input', { inputType: 'historyUndo' }); await field.browserUndo(value) }
+/** The browser's undo in a field: the page hears that it is coming, then the field changes, then the window hears that it did. */
+const browserUndo = async (field: ReturnType<typeof fieldOf>, value: string) => {
+  await toWindow('beforeinput', { inputType: 'historyUndo' })
+  await field.browserUndo(value)
+  await toWindow('input', { inputType: 'historyUndo' })
+}
 /** The caret goes elsewhere in the field: by a key, and by a click or the end of a selection. */
 const caret = async () => { await toWindow('keyup', { key: 'ArrowLeft' }); await toWindow('keyup', { key: 'Home' }); await toWindow('pointerup', {}) }
 for (const [name, typed, now, value] of FIELDS) {
@@ -271,6 +276,114 @@ for (const [name, one, two] of [['Texto de prueba', 'sol', 'sola'], ['Tamaño va
       expect([S().tester, xh()]).toEqual([first, 'as it was'])
     }))
 
+/** What drops the steps of the view while the typeface stays the same one: someone else's save, the server's version, a restored one. */
+const theirs = () => act(async () => { const p = S().project; S().replaceProject({ ...p }, 'Cambio remoto (agente)', { serverRev: 9 }) })
+for (const [name, typed, now, value] of FIELDS)
+  test(`«${name}», with someone else's save in the middle of the visit: the step still goes from arriving to leaving`, () =>
+    inTester(async (screen, is) => {
+      const field = named(screen, name), undo = button(screen, 'Deshacer'), first = now(), shown = field.shown
+      const visit = async (then: () => Promise<unknown>) => { is(field.active); await field.focus(); await field.put(typed); is(field.active); await theirs(); await then(); await field.blur(); await left(); is(body) }
+      // put back by the browser: none
+      await visit(async () => {
+        expect(undo.prop('title')).toMatch(/^Deshacer: Cambio remoto/)
+        await caret()
+        await browserUndo(field, shown)
+        expect(undo.prop('title')).toMatch(/^Deshacer: Cambio remoto/)
+      })
+      expect([now(), S().views.past]).toEqual([first, []])
+      // two saves, and it goes on: one, back to what there was on arriving
+      const more = { 'Texto de prueba': 'sola', 'Tamaño valor': '61', 'Interlínea valor': '1,6', 'Tracking valor': '-16' }[name] ?? '701'
+      await visit(async () => (await theirs(), await field.put(more)))
+      expect([S().views.past.length, now() === value]).toEqual([1, false])
+      await press()
+      expect([now(), S().views.past]).toEqual([first, []])
+      // left as it was at the save: nothing done since, so undo is of what came last
+      await visit(async () => {})
+      expect([now(), undo.prop('title')]).toEqual([value, expect.stringMatching(/^Deshacer: Cambio remoto/)])
+      // and the next visit is its own
+      await field.focus()
+      await field.put(more)
+      await field.blur()
+      await left()
+      await press()
+      expect(now()).toEqual(value)
+    }))
+
+test('a visit already over when the typeface changed is not gone back into, nor does another value start where it did', () =>
+  inTester(async (screen, is) => {
+    const size = named(screen, 'Tamaño valor'), track = named(screen, 'Tracking valor')
+    await size.put('60')
+    await left()
+    await theirs()
+    await size.put('70')
+    await theirs()
+    // with nothing heard between them
+    await track.put('20')
+    is(body)
+    await press()
+    expect([S().tester.size, S().tester.tracking, S().views.past]).toEqual([70, 0, []])
+    await size.put('80')
+    await left()
+    await theirs()
+    await size.put('90')
+    await left()
+    await press()
+    expect(S().tester.size).toBe(80)
+  }))
+
+test('what a visit began with is not kept for another typeface, mode, section or master, nor past a weight the lab moved', () =>
+  inTester(async (screen, is) => {
+    const size = named(screen, 'Tamaño valor')
+    const gone: [string, () => void][] = [
+      ['typeface', () => S().replaceProject({ ...S().project, id: `${S().project.id}o` }, 'Otra', { history: false })],
+      ['mode', () => (S().setMode('glyph'), S().setMode('tester'))],
+      ['section', () => (S().setTester({ section: 'paragraphs' }), S().setTester({ section: 'text' }))],
+      ['master', () => S().set({ target: S().target === 'all' ? 'regular' : 'all' })],
+      ['weight', () => useStore.setState({ location: { wght: S().location.wght! + 1 } })],
+    ]
+    for (const saved of [false, true]) for (const [what, run] of gone) {
+      const typed = String(S().tester.size === 60 ? 70 : 60)
+      await size.focus()
+      await size.put(typed)
+      is(size.active)
+      if (saved) await theirs()
+      await act(async () => run())
+      expect([what, saved, S().views]).toEqual([what, saved, NO_STEPS])
+      await size.put(`${+typed + 1}`)
+      await size.blur()
+      await left()
+      is(body)
+      await press()
+      expect([what, saved, S().tester.size]).toEqual([what, saved, +typed])
+    }
+  }))
+
+test('back in the text, the browser’s undo of what was typed the visit before takes that step away, and it does not come back', () =>
+  inTester(async (screen, is, xh) => {
+    const field = named(screen, 'Texto de prueba'), { text } = S().tester
+    await field.focus()
+    await field.put('sol')
+    await field.blur()
+    await left()
+    await field.focus()
+    is(field.active)
+    await browserUndo(field, text)
+    await field.blur()
+    await left()
+    is(body)
+    expect([S().tester.text, S().views.past]).toEqual([text, []])
+    await press()
+    expect([S().tester.text, xh()]).toEqual([text, 'as it was'])
+  }))
+
+test('on a slider, Home, End and a page are a step each', () =>
+  inTester(async (screen, is) => {
+    const track = named(screen, 'Tracking')
+    is(slider)
+    for (const [key, to] of [['PageUp', '10'], ['End', '200'], ['Home', '-50'], ['ArrowRight', '-49']] as const) (await track.put(to), await toWindow('keyup', { key }))
+    expect(S().views.past.length).toBe(4)
+  }))
+
 test('typed again in another visit, the text is another step', () =>
   inTester(async (screen, is) => {
     const field = named(screen, 'Texto de prueba')
@@ -294,7 +407,7 @@ test('the browser’s undo that jumps to a field nobody types in opens nothing t
     await size.key('Enter')
     await left()
     is(size.active)
-    await toWindow('input', { inputType: 'historyUndo' })
+    await toWindow('beforeinput', { inputType: 'historyUndo' })
     await size.key('ArrowUp')
     is(body)
     await press()
