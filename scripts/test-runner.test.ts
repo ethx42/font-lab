@@ -8,16 +8,25 @@ const dir = mkdtempSync(join(tmpdir(), 'runner-')), temp = join(dir, 'temp')
 afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
 const put = (file: string, ...lines: string[]) => writeFileSync(join(dir, 'scripts', file), `import { describe, expect, test } from 'bun:test'\n${lines.join('\n')}\n`)
 
-const run = async () => {
+/** The runner on the folder. A runner that does not end says what did not come and what it had printed, which names the files that did finish. */
+const run = async (patience = 40_000) => {
   // its logs go to the temporary folder of the system, which each system names its way
   const ran = Bun.spawn([process.execPath, join(dir, 'scripts/test.ts'), '--jobs=1'], { env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp }, stdout: 'pipe', stderr: 'pipe' })
-  const [out, code] = await Promise.all([new Response(ran.stdout).text(), ran.exited])
-  return { code, out }
+  let out = '', err = '', code: number | undefined, timer: Timer | undefined
+  const read = async (from: ReadableStream<Uint8Array>, add: (text: string) => void) => { const text = new TextDecoder(); for await (const part of from) add(text.decode(part, { stream: true })) }
+  const ended = Promise.all([read(ran.stdout, (t) => { out += t }), read(ran.stderr, (t) => { err += t }), ran.exited.then((c) => { code = c })])
+  const late = await Promise.race([ended.then(() => false), new Promise<boolean>((tell) => { timer = setTimeout(() => tell(true), patience) })])
+  clearTimeout(timer)
+  if (late) {
+    ran.kill()
+    throw new Error(`after ${patience / 1000} s the runner ${code === undefined ? 'had not exited' : `had exited ${code} and its output had not ended`}. It had said:\n${out}${err}`)
+  }
+  return { code: code!, out }
 }
 
 test('a run that fails ends with each failed test, its first error and its log, which stays', async () => {
   mkdirSync(join(dir, 'scripts')); mkdirSync(temp)
-  copyFileSync(join(import.meta.dir, 'test.ts'), join(dir, 'scripts/test.ts'))
+  for (const file of ['test.ts', 'test-preload.ts']) copyFileSync(join(import.meta.dir, file), join(dir, 'scripts', file))
   put('a.test.ts', "test('passes', () => expect(1).toBe(1))")
   const good = await run()
   expect([good.code, readdirSync(temp)]).toEqual([0, []])
