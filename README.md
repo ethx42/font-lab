@@ -17,7 +17,7 @@ bun run setup   # bun install, then uv sync in pipeline/
 bun run dev     # API on http://127.0.0.1:4317, dashboard on http://localhost:5317
 ```
 
-1. Open http://localhost:5317. The sample projects in `projects/` load right away. If `projects/` is empty, the server creates `demo` (Lab Sans).
+1. Open http://localhost:5317. The sample projects in `projects/` load right away. If `projects/` holds no typeface, the server creates `demo` (Lab Sans), or `demo-2` while `demo` is in the trash.
 2. Move the DNA sliders. The engine redraws instantly, and the "real font" (compiled by the server) follows.
 3. Connect an agent, either way:
    - **Your harness, no key needed.** Open the repo in a harness with a committed config (table below) and approve the `font-lab` server. For any other harness, run `bun run mcp:config <harness>`. Then ask: *"List the projects, use quebrada, look at the specimen and propose more contrast in the Black master."*
