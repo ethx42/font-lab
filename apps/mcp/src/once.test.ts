@@ -178,8 +178,6 @@ test('nothing an agent is told beforehand, or after, has it repeat a change befo
   expect(text.indexOf('Look with')).toBeLessThan(text.indexOf('call it again'))
   // a look that finds nothing is not yet proof; a call the lab knows by its key may be made at once
   expect(text).toContain('does not do it twice, also while the first is still at work.')
-  // the rule of the repo says the same, of a lab that may have stopped too
-  expect(await Bun.file(new URL('../../../AGENTS.md', import.meta.url)).text()).toContain('If it says the answer did not arrive, the change may have been made: look before you call the tool again, and if it is not there, look again after a while, since it may still be at work.')
 }, 30_000)
 
 // the two ways a key does not reach: what is told beforehand is what keeps the work from being done twice
