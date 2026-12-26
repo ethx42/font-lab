@@ -1,8 +1,8 @@
 /**
  * Sets what the walk rendered against the inventory, in both directions.
  *   bun scripts/copy-audit/reconcile.ts           write docs/copy-audit/browser-walk/reconciliation.{json,md}
- *   bun scripts/copy-audit/reconcile.ts --check   write nothing; fail if they are out of date, a rendered text has no explanation,
- *                                                 a row has no reason, or a reason is no longer needed
+ *   bun scripts/copy-audit/reconcile.ts --check   write nothing; fail if they are out of date, a row has no reason, or a reason is no
+ *                                                 longer needed; warn of a rendered text without an explanation
  *
  * The walk is a recording: a text it recorded and that was reworded since has no explanation until the next walk.
  */
@@ -98,18 +98,24 @@ export const reconcile = async (tree: Tree, rows: Row[]) => {
   return { totals, unexplained: open, lacking, stale, outputs: { [`${OUT}/reconciliation.json`]: `${JSON.stringify(result, null, 1)}\n`, [`${OUT}/reconciliation.md`]: report } as Record<string, string> }
 }
 
-/** What the walk's recording does not settle: each one is cleared by a reason in unseen.json, or by a new walk. */
-export const openPoints = ({ unexplained, lacking, stale }: Awaited<ReturnType<typeof reconcile>>) => [
-  ...unexplained.map((r) => `rendered text without an explanation: ${JSON.stringify(r.text.slice(0, 100))}`),
-  ...lacking.map((r) => `row without a reason: ${r.key} (${r.at}) ${JSON.stringify(r.text.slice(0, 80))}`),
-  ...stale.map((k) => `reason no longer needed in unseen.json: ${k}`),
-]
+/**
+ * What the walk's recording does not settle, by who can clear it, for this command and for check.ts: an edit of unseen.json clears an error;
+ * only a new walk, an hour with Chrome, clears a warning.
+ */
+export const openPoints = ({ unexplained, lacking, stale }: Awaited<ReturnType<typeof reconcile>>) => ({
+  errors: [
+    ...lacking.map((r) => `row without a reason: ${r.key} (${r.at}) ${JSON.stringify(r.text.slice(0, 80))}`),
+    ...stale.map((k) => `reason no longer needed in unseen.json: ${k}`),
+  ],
+  warnings: unexplained.map((r) => `rendered text without an explanation: ${JSON.stringify(r.text.slice(0, 100))}`),
+})
 
 export const run = async (args: string[], tree: Tree, write: Write): Promise<number> => {
   const found = await reconcile(tree, (await extractAll(tree)).rows)
   console.log(JSON.stringify(found.totals, null, 1))
   if (!args.includes('--check')) { write(found.outputs, tree.root); return 0 }
-  const problems = [...openPoints(found), ...outOfDate(tree, found.outputs, 'reconcile.ts')]
+  const { errors, warnings } = openPoints(found), problems = [...errors, ...outOfDate(tree, found.outputs, 'reconcile.ts')]
+  if (warnings.length) console.error(warnings.map((w) => `warning: ${w}`).join('\n'))
   if (problems.length) console.error(problems.join('\n'))
   return problems.length ? 1 : 0
 }

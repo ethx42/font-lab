@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 import { run } from './check'
 import { decided, extracted, FILE, sample } from './fixture'
-import { reconcile } from './reconcile'
+import { reconcile, run as reconciled } from './reconcile'
 import type { Decision } from './lib/inventory'
 import type { Meant } from './lib/places'
 import type { Tree } from './lib/tree'
@@ -94,14 +94,32 @@ test('the whole check stops on a generated file that is not what the tools give,
   }
 })
 
+test('what an edit clears stops both commands, and what only a walk clears stops neither', async () => {
+  const unread = [{ text: 'Una frase que ya nadie escribe', channels: ['text'], states: ['home'], where: ['p'] }]
+  const both = async (reasons: object, rendered: object[] = []) => {
+    const data = walk(reasons, rendered), bare = sample(TWO, web, data), now = await extractAll(bare), made = { ...now.outputs, ...(await reconcile(bare, now.rows)).outputs }
+    const tree = sample(TWO, web, { ...data, ...made }), whole = await checked(tree, { args: [] })
+    const said: string[] = [], out = spyOn(console, 'log').mockImplementation((s) => { said.push(String(s)) }), err = spyOn(console, 'error').mockImplementation((s) => { said.push(String(s)) })
+    try { return { check: whole, code: await reconciled(['--check'], tree, () => {}), said: said.join('\n') } } finally { out.mockRestore(); err.mockRestore() }
+  }
+  const stale = await both({ ...REASONS, 'web:gone.ts:00000000': 'not-reached: x' })
+  expect([stale.check.code, stale.code]).toEqual([1, 1])
+  expect(stale.check.errors).toContain('reason no longer needed in unseen.json: web:gone.ts:00000000')
+  const lacking = await both({ [first]: 'not-reached: a test' })
+  expect([lacking.check.code, lacking.code]).toEqual([1, 1])
+  expect(lacking.check.errors).toContain(`row without a reason: ${first}~1`)
+  const unexplained = await both(REASONS, unread)
+  expect([unexplained.check.code, unexplained.code]).toEqual([0, 0])
+  expect(unexplained.check.warnings).toContain('rendered text without an explanation')
+  expect(unexplained.said).toContain('rendered text without an explanation')
+})
+
 test('what only another walk clears, and what the other tools say, only warn', async () => {
-  const data = walk({ [first]: 'not-reached: a test', 'web:gone.ts:00000000': 'not-reached: x' }, [{ text: 'Una frase que ya nadie escribe', channels: ['text'], states: ['home'], where: ['p'] }])
+  const data = walk(REASONS, [{ text: 'Una frase que ya nadie escribe', channels: ['text'], states: ['home'], where: ['p'] }])
   const bare = sample(TWO, web, data), now = await extractAll(bare), made = { ...now.outputs, ...(await reconcile(bare, now.rows)).outputs }
   const { code, errors, warnings } = await checked(sample(TWO, web, { ...data, ...made }), { args: [], others: ['spanish.ts: document without a class: a.md'] })
   expect([code, errors]).toEqual([0, ''])
   expect(warnings).toContain('rendered text without an explanation: "Una frase que ya nadie escribe"')
-  expect(warnings).toContain(`row without a reason: ${first}~1`)
-  expect(warnings).toContain('reason no longer needed in unseen.json: web:gone.ts:00000000')
   expect(warnings).toContain('spanish.ts: document without a class: a.md')
 })
 

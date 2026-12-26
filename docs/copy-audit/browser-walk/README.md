@@ -11,7 +11,7 @@ bun scripts/copy-audit/walk.ts                # every state, about an hour
 bun scripts/copy-audit/walk.ts --only judge,release-*
 bun scripts/copy-audit/walk.ts --list
 bun scripts/copy-audit/reconcile.ts           # writes reconciliation.json and .md
-bun scripts/copy-audit/reconcile.ts --check   # writes nothing; exit 1 while something has no explanation or a file is out of date
+bun scripts/copy-audit/reconcile.ts --check   # writes nothing; exit 1 while a reason is missing or left over, or a file is out of date
 ```
 
 `walk.ts` also takes `--headed`, `--out <dir>` for the files below and `--work <dir>` for the raw records and the screenshots (one per look, named after its state). It starts three throwaway labs of its own on ports 4427, 4447 and 4457 (web on 5427, 5447 and 5457): one with the sample projects, one read-only, one empty. It never touches `projects/`. `--only` replaces those states and rebuilds the files from all the raw records in the work folder. It exits 1 when a step failed, and prints which.

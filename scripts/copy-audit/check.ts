@@ -4,8 +4,9 @@
  *   bun scripts/copy-audit/check.ts [--decisions] [--against <commit>]
  *
  * It fails when a text has no rule or no decision, a decision has no row or its key is written twice, a decision went to another row of the
- * same text, or a generated file is out of date. The rest are warnings, because no change of code can clear them: the walk is a recording, and a
- * text that was recorded and then reworded has no explanation until somebody walks again (an hour, with Chrome).
+ * same text, a generated file is out of date, or the walk's reasons are not as they should be (openPoints in reconcile.ts). The rest are
+ * warnings, because no edit can clear them: the walk is a recording, and a text that was recorded and then reworded has no explanation until
+ * somebody walks again (an hour, with Chrome).
  * --decisions checks only the texts and their decisions, in a fifth of the time: neither the generated files nor the warnings of the walk. CI runs it.
  * <commit> is what the rows are compared with; without it, where this branch left origin/main.
  */
@@ -48,7 +49,9 @@ export const run = async (args: string[], tree: Tree, { base: found, at, others,
   if (all) {
     const walk = await reconcile(tree, now.rows)
     errors.push(...outOfDate(tree, now.outputs, 'extract.ts'), ...outOfDate(tree, walk.outputs, 'reconcile.ts'))
-    warnings.push(...openPoints(walk), ...others(tree.root))
+    const points = openPoints(walk)
+    errors.push(...points.errors)
+    warnings.push(...points.warnings, ...others(tree.root))
   }
 
   const tell = (title: string, list: string[]) => list.length && console.error(`\n${title} (${list.length})\n${list.slice(0, 60).map((p) => `  ${p.replaceAll('\n', '\n  ')}`).join('\n')}${list.length > 60 ? `\n  … and ${list.length - 60} more` : ''}`)
