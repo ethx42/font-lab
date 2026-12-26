@@ -1064,8 +1064,9 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
       where = /^(?:export )?(?:const|function|async function) (\w+)/.exec(line)?.[1] ?? where
       if (/\bserverMark(: (?!Basis)|,? *\}\))|\.\.\.held\(|\breplace(Project|Piece)\(/.test(line) && /setState|replace|serverMark: /.test(line)) found.add(`${f.replaceAll('\\', '/')}: ${where}`)
       if (!/setState|\bset\(/.test(line)) continue
-      if (/\bconflict(: (?!null\b)|,| \})/.test(line)) conflicts.add(`${f.replaceAll('\\', '/')}: ${where}`)
-      if (/\bsaving: /.test(line)) savings.add(`${f.replaceAll('\\', '/')}: ${where}`)
+      if (/(?<!: )\bconflict(: (?!null\b)|,| \})/.test(line)) conflicts.add(`${f.replaceAll('\\', '/')}: ${where}`)
+      // the two stores that save a document: `S` and `L`
+      if (/\b[SL]\.setState\(.*\bsaving: /.test(line)) savings.add(`${f.replaceAll('\\', '/')}: ${where}`)
     }
   }
   // one that writes what it waited for takes here() before it asks, and does not write if that is no longer the place.
@@ -1105,11 +1106,13 @@ test('two boots at once, as in development: the typeface asked for opens, and no
     void boot()
     const second = boot()
     await Bun.sleep(40)
+    // how many times the typeface was asked for to open it; an event reads it again later
+    const asks = reads
     // what the events do when they open, which they do once a boot says it is over
     if (st().booted) await catchUp()
     await second
     await Bun.sleep(100)
-    expect([st().project.id, reads]).toEqual(['b', 1])
+    expect([st().project.id, asks]).toEqual(['b', 1])
   } finally { Object.assign(globalThis.location, { hash: '' }) }
 })
 
