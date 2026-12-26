@@ -2,6 +2,7 @@
  * Parallel test run: one `bun test` process per file, as many at a time as there are cores.
  *   bun run test [path filter…] [--jobs=N]
  * Fails on a failing test, a process that dies before its summary, counts that do not add up, or a run without tests.
+ * A failed run keeps the logs of the files that failed, and ends with each failed test, its first error line and that log.
  */
 import { availableParallelism, tmpdir } from 'node:os'
 import { closeSync, openSync } from 'node:fs'
@@ -47,6 +48,20 @@ const logs = await mkdtemp(join(tmpdir(), 'fontlab-tests-'))
 const seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(1)} s`
 const started = performance.now()
 
+/** Each failed test of a log with its first error line; the file alone when no test is named: it died, or failed outside its tests. */
+const failures = (file: string, text: string, why: string) => {
+  const lines = text.split('\n').map((l) => l.trimEnd()), ERROR = /^(error|\w*(Error|Exception))\b/, found: { name: string; error: string }[] = []
+  let error = ''
+  for (const [i, line] of lines.entries()) {
+    const result = line.match(/^\((pass|fail|skip|todo)\) (.*?)(?: \[[\d.]+m?s\])?$/)
+    if (!result) { error ||= ERROR.test(line) ? line : ''; continue }
+    // the note of a time limit comes after its line
+    if (result[1] === 'fail') found.push({ name: `${file} > ${result[2]}`, error: lines[i + 1]?.startsWith('  ^ ') ? lines[i + 1].trim() : error })
+    error = ''
+  }
+  return found.length ? found : [{ name: file, error: lines.find((l) => ERROR.test(l)) ?? why.trim() }]
+}
+
 const run = async (file: string, i: number) => {
   const t = performance.now(), log = join(logs, `${i}.log`), fd = openSync(log, 'w')
   // 60 s: tests that share the CPU take 2 to 3 times as long as alone (12 s became 29 s on the Windows runner)
@@ -61,12 +76,14 @@ const run = async (file: string, i: number) => {
   const ran = text.match(/^Ran (\d+) tests? across (\d+) files?\./m)
   const slow = [...text.matchAll(/^\(pass\) (.*) \[([\d.]+)ms\]\r?$/gm)].map((m) => ({ ms: Number(m[2]), name: `${file} > ${m[1]}` }))
   const tests = Number(ran?.[1] ?? 0), adds = pass + fail + skip + todo === tests
-  const result = { file, slow, tests, pass, fail, skip: skip + todo, ok: code === 0 && ran?.[2] === '1' && adds }
+  const result = { file, log, failed: [] as ReturnType<typeof failures>, slow, tests, pass, fail, skip: skip + todo, ok: code === 0 && ran?.[2] === '1' && adds }
   if (!result.ok) console.log(`\n${text.trimEnd()}`)
   // what a test measured of this system is worth reading when it passes too
   else for (const [line] of text.matchAll(/^\[measured\] .*$/gm)) console.log(line.trimEnd())
   const why = result.ok ? '' : !ran ? ` (exit ${proc.signalCode ?? code}, no summary: the process died)` : adds ? ` (exit ${code})` : ' (its counts do not add up)'
   console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${file}: ${result.tests} tests in ${seconds(t)}${why}`)
+  if (result.ok) await rm(log)
+  else result.failed = failures(file, text, why)
   return result
 }
 
@@ -78,13 +95,14 @@ const results = (await Promise.all(Array.from({ length: jobs }, async () => {
   for (const [i, file] of queue) mine.push(await run(file, i))
   return mine
 }))).flat()
-await rm(logs, { recursive: true, force: true })
 
 const slowest = results.flatMap((r) => r.slow).sort((a, b) => b.ms - a.ms).slice(0, 10)
 if (slowest.length) console.log(`\nSlowest tests:\n${slowest.map((t) => `  ${(t.ms / 1000).toFixed(1).padStart(5)} s  ${t.name}`).join('\n')}`)
 const sum = (k: 'tests' | 'pass' | 'fail' | 'skip') => results.reduce((n, r) => n + r[k], 0)
 const failed = results.filter((r) => !r.ok)
+if (!failed.length) await rm(logs, { recursive: true, force: true })
 console.log(`\n ${sum('pass')} pass\n ${sum('skip')} skip\n ${sum('fail')} fail\nRan ${sum('tests')} tests across ${results.length} files. [${seconds(started)}]`)
-if (failed.length) console.log(`Failed: ${failed.map((r) => r.file).join(', ')}`)
 if (!sum('tests')) console.log('No tests ran')
+// last, so that the end of a long output names what failed
+if (failed.length) console.log(`Failed: ${failed.map((r) => r.file).join(', ')}\n${failed.flatMap((r) => r.failed.map((f) => `  ${f.name}\n    ${f.error}\n    log: ${r.log}`)).join('\n')}`)
 process.exit(failed.length || !sum('tests') ? 1 : 0)

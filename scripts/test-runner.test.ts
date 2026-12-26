@@ -1,0 +1,43 @@
+/** `bun run test` on a folder with files that fail in the ways a file can: what it says last, and what it keeps. */
+import { afterAll, expect, test } from 'bun:test'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+
+const dir = mkdtempSync(join(tmpdir(), 'runner-')), temp = join(dir, 'temp')
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
+const put = (file: string, ...lines: string[]) => writeFileSync(join(dir, 'scripts', file), `import { describe, expect, test } from 'bun:test'\n${lines.join('\n')}\n`)
+
+const run = async () => {
+  // its logs go to the temporary folder of the system, which each system names its way
+  const ran = Bun.spawn([process.execPath, join(dir, 'scripts/test.ts'), '--jobs=1'], { env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp }, stdout: 'pipe', stderr: 'pipe' })
+  const [out, code] = await Promise.all([new Response(ran.stdout).text(), ran.exited])
+  return { code, out }
+}
+
+test('a run that fails ends with each failed test, its first error and its log, which stays', async () => {
+  mkdirSync(join(dir, 'scripts')); mkdirSync(temp)
+  copyFileSync(join(import.meta.dir, 'test.ts'), join(dir, 'scripts/test.ts'))
+  put('a.test.ts', "test('passes', () => expect(1).toBe(1))")
+  const good = await run()
+  expect([good.code, readdirSync(temp)]).toEqual([0, []])
+  put('b.test.ts', "describe('a group', () => {", "  test('adds wrong', () => expect(1 + 1).toBe(3))", "  test('throws', () => { throw new TypeError('no such thing') })", "  test('is too slow', () => new Promise(() => {}), 50)", '})')
+  put('c.test.ts', "test('ends the process', () => { process.exit(3) })")
+  put('d.test.ts', "import './nothing'", "test('x', () => {})")
+  const { code, out } = await run()
+  expect(code).toBe(1)
+  const end = out.slice(out.lastIndexOf('\nFailed:')).trim().split('\n').map((l) => l.trimEnd())
+  const told = [] as { name: string; error: string; log: string }[]
+  for (let i = 1; i < end.length; i += 3) told.push({ name: end[i].trim(), error: end[i + 1].trim(), log: end[i + 2].trim().replace(/^log: /, '') })
+  expect(told.map((t) => [t.name, t.error])).toEqual([
+    ['scripts/b.test.ts > a group > adds wrong', 'error: expect(received).toBe(expected)'],
+    ['scripts/b.test.ts > a group > throws', 'TypeError: no such thing'],
+    ['scripts/b.test.ts > a group > is too slow', '^ this test timed out after 50ms.'],
+    ['scripts/c.test.ts', expect.stringContaining('the process died')],
+    ['scripts/d.test.ts', expect.stringContaining("Cannot find module './nothing'")],
+  ])
+  for (const t of told) expect(existsSync(t.log)).toBe(true)
+  expect(readFileSync(told[0].log, 'utf8')).toContain('Expected: 3')
+  // the log of the file that passed is gone
+  expect(readdirSync(dirname(told[0].log))).toHaveLength(3)
+}, 60_000)
