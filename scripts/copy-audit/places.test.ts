@@ -153,3 +153,10 @@ test('with the source as it was, decisions that changed rows are reported', asyn
 test('equal lines decided differently and reordered around, the decisions left where they were: a look is asked for', async () => {
   expect(await judged(lines([said(T), said(SAID), said(SAID)], 'PQ'), lines([said(SAID), said(SAID), said(T)], 'PQ'))).toEqual([0, 1])
 })
+
+test('a decision that is still on one of as many equal lines as before is not told to move, whatever became of the other', async () => {
+  const before = lines([said(SAID), said(T), said(SAID)], 'PQ'), body = [said(SAID), said(T), said(SAID), said('Falta un nombre para la fuente.')]
+  expect(await judged(before, lines(body, 'QP'))).toEqual([0, 1])
+  // one of them changed places and the other has a decision written again: neither is another row's
+  expect(await judged(before, lines(body, 'QN'))).toEqual([0, 1])
+})

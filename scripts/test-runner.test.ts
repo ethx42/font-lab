@@ -69,4 +69,8 @@ test('a file whose process does not end is stopped, and said so, with its log', 
   const told = ending(out)
   expect(told.map((t) => [t.name, t.error])).toEqual([['scripts/e.test.ts', '(did not end within 2 s: stopped)']])
   expect(readFileSync(told[0].log, 'utf8')).toContain('reached')
+  // and one that says its summary and then stays is not told as anything else: here the file prints the summary itself
+  put('f.test.ts', "console.log('error: noise\\n 1 pass\\nRan 1 test across 1 file.')", 'Bun.sleepSync(30_000)')
+  const stayed = await run(['--file-limit=2', 'f.test'], 15_000)
+  expect([stayed.code, ending(stayed.out).map((t) => [t.name, t.error])]).toEqual([1, [['scripts/f.test.ts', '(did not end within 2 s: stopped)']]])
 }, 60_000)
