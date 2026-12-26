@@ -1,5 +1,5 @@
 import { createAgents, type Agents } from './agent'
-import { PORT, PROJECTS_DIR } from './config'
+import { PORT, PROJECTS_DIR, READONLY } from './config'
 import { createBus, type Bus } from './events'
 import { restDrawing } from './ir'
 import { createPreview, type Preview } from './preview'
@@ -7,20 +7,22 @@ import { createReleaser, type Releaser } from './release'
 import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
-export type Lab = { bus: Bus; store: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
+/** `reader` is the store as a read-only app sees it: the same one, and looking writes nothing. */
+export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; baseUrl: string; stop: () => void }
 
 /**
  * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
  * previews; `batch` takes releases, metrics and QA so a Font Bakery run never blocks the type tester.
  */
-export const createLab = (opts: { root?: string; baseUrl?: string } = {}): Lab & { agents: Agents } => {
+export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: boolean } = {}): Lab & { agents: Agents } => {
   const bus = createBus()
-  const store = createStore(opts.root ?? PROJECTS_DIR, bus)
+  const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY)
   const fast = createWorker('preview')
   const batch = createWorker('batch')
   const lab: Lab = {
     bus,
     store,
+    reader: store.reader,
     fast,
     batch,
     preview: createPreview(fast),
