@@ -128,11 +128,15 @@ const lab = (path: string, method: string, body: { project: Project; basedOn?: s
   if (method !== 'GET') broke(1, `a write the lab does not know: ${method} ${path}`)
   return answer(path === '/api/health' ? { ok: true, readOnly: false } : [])
 }
+/** The mark the window had when each save was first sent: a retry sends the same body, and by then the window may know more. */
+const firstSaid = new Map<string, string | null | undefined>()
 const serve = async (url: string, init?: RequestInit) => {
   const path = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0]!, method = init?.method ?? 'GET'
   const of: Class = method === 'PUT' ? 'put' : method === 'POST' ? 'post' : 'get'
   // as it was when sent: at the lab, later, the window may know otherwise
-  const said = st().serverMark
+  const sent = method === 'PUT' ? String(init?.body) : ''
+  if (sent && !firstSaid.has(sent)) firstSaid.set(sent, st().serverMark)
+  const said = sent ? firstSaid.get(sent) : st().serverMark
   // only the reads of the typeface itself wait at a gate
   const aside = path !== '/api/projects/a' && of === 'get'
   if (!aside) await turn('late', of, init?.signal)
@@ -266,6 +270,7 @@ export type Played = { found: Map<Rule, string>; trace: string }
 /** From one typeface open at revision 5, the steps, and then the lab is there, all is answered and time goes by. */
 export const play = async (steps: readonly string[]): Promise<Played> => {
   slow = new Set(); gates = []; found = new Map(); consent = new Set(); ever = new Set(); track = new Set(); told = new Set(); reached = new Set()
+  firstSaid.clear()
   tok = dead = 0
   down = refuse = full = false
   past = new Map(); held.clear()
