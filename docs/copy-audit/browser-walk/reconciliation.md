@@ -242,9 +242,9 @@ None.
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:80 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:50 |
-| [{name}] output ended | apps/server/src/worker.ts:66 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:110 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:58 |
+| [{name}] output ended | apps/server/src/worker.ts:74 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:118 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:20 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:21 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:24 |
@@ -521,14 +521,14 @@ None.
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:67 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:95 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:111 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:120 |
-| {name} worker stopped | apps/server/src/worker.ts:128 |
-| Request abandoned | apps/server/src/worker.ts:131 |
-| {name} worker stopped | apps/server/src/worker.ts:141 |
-| {name} worker stopped | apps/server/src/worker.ts:142 |
+| {name} worker stopped | apps/server/src/worker.ts:75 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:103 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:119 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:128 |
+| {name} worker stopped | apps/server/src/worker.ts:136 |
+| Request abandoned | apps/server/src/worker.ts:139 |
+| {name} worker stopped | apps/server/src/worker.ts:149 |
+| {name} worker stopped | apps/server/src/worker.ts:150 |
 
 #### export-only (11)
 
@@ -544,7 +544,7 @@ None.
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:91 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:98 |
 
 #### needs-data: a drawing too long or too odd for this skin or library to dress (11)
 
