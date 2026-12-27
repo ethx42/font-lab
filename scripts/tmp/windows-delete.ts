@@ -2,7 +2,8 @@
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, open, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { lockOf } from '../../apps/server/src/builds'
 import { disk } from '../../apps/server/src/disk'
 import { tryLock, waitLock } from '../../apps/server/src/file-lock'
 import { createLab } from '../../apps/server/src/lab'
@@ -30,10 +31,11 @@ for (const [name, make] of Object.entries(cases)) {
 { const d = join(root, 'held'); await mkdir(d); const l = tryLock(join(d, 'x')); console.log(`[handles] with the lock held: ${await rename(d, `${d}-moved`).then(() => 'moved', (e) => e.code)}`); if (typeof l === 'object') l.free() }
 
 // 2. a delete and a release that wait for the same turn, as two labs on a folder
-const lab = createLab({ root }), other = createLab({ root }), N = Number(process.argv[2] ?? 60), ends: string[] = []
+const lab = createLab({ root }), other = createLab({ root }), N = Number(process.argv[2] ?? 60), ends: string[] = [], SLOW = Number(process.argv[3] ?? 0)
+let wrong = 0
 const compiler = { request: async (cmd: string, p: any) => {
   if (cmd === 'metrics') return { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
-  await Bun.write(join(p.outDir, 'static/x-Regular.ttf'), 'whole'); return { files: [{ name: 'static/x-Regular.ttf', path: join(p.outDir, 'static/x-Regular.ttf'), bytes: 5, kind: 'ttf' }] }
+  await Bun.sleep(SLOW); await Bun.write(join(p.outDir, 'static/x-Regular.ttf'), 'whole'); return { files: [{ name: 'static/x-Regular.ttf', path: join(p.outDir, 'static/x-Regular.ttf'), bytes: 5, kind: 'ttf' }] }
 } }
 const moves: string[] = [], real = disk.move
 for (let i = 0; i < N; i++) {
@@ -41,17 +43,19 @@ for (let i = 0; i < N; i++) {
   await lab.store.create('T', id)
   const from = join(root, id), t = ms(); moves.length = 0
   disk.move = async (a, b) => { if (a !== from) return real(a, b); const at = ms() - t; return real(a, b).then((r) => (moves.push(`${at} moved`), r), (e) => { moves.push(`${at} ${e.code}`); throw e }) }
-  const lockAt = (await import('../../apps/server/src/builds') as any).lockOf?.(from, 'release') ?? join(from, '.release.lock')
+  const lockAt = lockOf(from, 'release'); await mkdir(dirname(lockAt), { recursive: true })
   const held = await waitLock(lockAt, 1000); if (typeof held !== 'object') throw new Error(`${held}`)
-  const said = (p: Promise<unknown>) => p.then(() => 'done', (e) => `${e.status} ${e.message.slice(0, 40)}`).then((r) => ({ r, at: ms() - t }))
+  const said = (p: Promise<unknown>) => p.then(() => 'done', (e) => `${e.status} ${e.message.slice(0, 40).replace(id, 'X')}`).then((r) => ({ r, at: ms() - t }))
   const p = await lab.store.get(id), release = said(createReleaser(lab.store, compiler as never).release(p)), remove = said(Bun.sleep(i % 40).then(() => other.store.remove(id)))
   await Bun.sleep(150 + (i % 20)); held.free()
   const [r, d] = await Promise.all([release, remove]), folder = existsSync(from), whole = existsSync(join(from, 'project.json')), built = existsSync(join(from, 'build', 'release.json'))
   const end = `release: ${r.r} | delete: ${d.r} | folder ${folder ? (whole ? (built ? 'whole, with its release' : 'whole, no release') : 'GHOST') : 'gone'}`
   ends.push(end)
+  if (/Otro programa/.test(d.r) || (r.r === 'done') === (d.r === 'done') || end.includes('GHOST')) wrong++
   if (i < 6 || (d.r !== 'done' && ends.filter((e) => e === end).length < 8)) console.log(`[turns] ${i}: ${end}; release ended at ${r.at} ms, delete at ${d.at} ms; moves tried at ${moves.join(', ')}`)
 }
 for (const e of new Set(ends)) console.log(`[turns] ${ends.filter((x) => x === e).length} of ${N}: ${e}`)
+console.log(`[turns] wrong: ${wrong} of ${N}`)
 lab.stop(); other.stop()
 await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).then(() => console.log('[end] folder removed'), (e) => console.log(`[end] folder not removed: ${e.code} ${e.path}`))
-process.exit(0)
+process.exit(wrong ? 1 : 0)
