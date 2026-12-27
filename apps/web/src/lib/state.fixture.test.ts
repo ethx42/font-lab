@@ -58,5 +58,5 @@ test('the same work under a later number from a lab that sends no marks, with wo
   expect(unsayable({ comp: other, ...later, dirty: true, serverRev: 4 })).toContain('serverMark is null')
   expect(unsayable({ comp: other, ...later, dirty: true, serverRev: 4, conflict: { rev: 7 } })).toContain('conflict is up')
   // a document never saved was not read from the lab: no number is later than its own
-  expect(unsayable({ comp: other, ...later, saved: { rev: 0, text: 'lab' }, dirty: true })).toContain('serverMark is null')
+  expect(unsayable({ comp: other, ...later, saved: { rev: 0 }, dirty: true })).toContain('serverMark is null')
 })
