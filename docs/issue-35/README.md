@@ -27,4 +27,4 @@ Scripts, logs, screenshots and other patches named in the notes are kept outside
 | `break-audit-infra.md` | Attempt to break that design |
 | `trials/l0h2-fixes.trial.patch` | Trial patch of fixes for L0h-2 |
 | `trials/l0h4-piece-copy.trial.patch` | Trial patch of the piece copy for L0h-4 |
-| `trials/L0h-3-types.trial/` | Trial of the types of L0h-3, with a test |
+| `trials/L0h-3-types.trial/` | Trial of the types of L0h-3, with a test (kept as `.txt` so that no runner picks it up) |
