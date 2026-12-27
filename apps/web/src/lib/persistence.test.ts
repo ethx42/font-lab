@@ -7,7 +7,7 @@ import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
 import { useStore } from './store'
 
-const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
+const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects, revision: api.revision }
 const hadLocation = 'location' in globalThis, realDisk = { ...disk }
 beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {}, write: async () => {}, read: async (keys: string[]) => keys.map(() => undefined) }))
 afterEach(() => {
@@ -48,6 +48,8 @@ test('catching up brings what was missed', async () => {
 const fresh = (id: string) => (useStore.setState({ dirty: false, gestureStart: null }), open(id))
 /** An agent's save of the open typeface, and the message it leaves. */
 const agentSaves = async (rev: number) => {
+  const here = useStore.getState().project
+  api.revision = async () => here
   api.getProject = async () => at('a', rev, `agente ${rev}`)
   await catchUp()
   return useStore.getState().toasts.at(-1)!.action!

@@ -283,12 +283,13 @@ test('a move with no button held is a release that was not heard: nothing moves,
 test('the message of an agent’s save keeps its «Deshacer» while that save is the last step, and stays without it after', () =>
   mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
     const has = () => [screen.textContent.includes('actualizó'), screen.all('BUTTON').some((b) => b.textContent === 'Deshacer')], { lettering } = api
-    const typeface = useStore.getState().project, get = lettering.get, list = lettering.list
+    const typeface = useStore.getState().project, get = lettering.get, list = lettering.list, revision = api.revision
     try {
       useStore.setState({ toasts: [], past: [], serverRev: 1 })
       useLettering.setState({ projectId: 'espina', serverRev: 1, past: [], future: [], dirty: false })
-      api.getProject = async () => ({ ...typeface, rev: 2 })
-      lettering.get = async () => ({ ...mono, rev: 2 })
+      api.getProject = async () => ({ ...typeface, rev: 2, meta: { ...typeface.meta, designer: 'agente' } })
+      api.revision = async () => typeface
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
       lettering.list = async () => []
       const cases: [() => unknown, () => unknown][] = [
         [() => catchUp(), () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'Mía' } }))],
@@ -309,5 +310,6 @@ test('the message of an agent’s save keeps its «Deshacer» while that save is
       expect(screen.all('BUTTON').some((b) => b.textContent === 'Ver')).toBe(true)
     } finally {
       Object.assign(lettering, { get, list })
+      api.revision = revision
     }
   }))
