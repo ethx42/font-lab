@@ -1,5 +1,8 @@
 /// <reference types="bun" />
 import { afterAll, afterEach, expect, test } from 'bun:test'
+import { newComposition } from '@lab/lettering'
+import { api } from './api'
+import { loadLettering, saveLettering, useLettering } from './lettering'
 import { marked } from './mark'
 import { begin, flat, noRefusal, seed, unsayable } from './state.fixture'
 import { useStore } from './store'
@@ -59,4 +62,28 @@ test('the same work under a later number from a lab that sends no marks, with wo
   expect(unsayable({ comp: other, ...later, dirty: true, serverRev: 4, conflict: { rev: 7 } })).toContain('conflict is up')
   // a document never saved was not read from the lab: no number is later than its own
   expect(unsayable({ comp: other, ...later, saved: { rev: 0 }, dirty: true })).toContain('serverMark is null')
+})
+
+test('a save still out for a piece whose typeface was left can be spoken of', async () => {
+  const piece = { ...newComposition('logo', 'nasqa', { seed: 7 }), rev: 3 }, real = { ...api.lettering }, store = useStore.getState(), lettering = useLettering.getState()
+  let answer = () => {}, listed = () => {}
+  api.lettering.put = (_, c) => new Promise((done) => { answer = () => done({ ...c, rev: 4 }) })
+  api.lettering.list = () => new Promise((done) => { listed = () => done([]) })
+  api.lettering.proposals = async () => []
+  seed(useStore, { server: 'online', readOnly: false })
+  seed(useLettering, { projectId: 'a', comp: piece, saved: piece, serverRev: 3, serverMark: null, dirty: false, saving: false, gestureStart: null, conflict: null })
+  useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'mía' }))
+  const out = saveLettering(), left = loadLettering('b')
+  try {
+    const { comp, saved, saving } = useLettering.getState()
+    expect([comp, saved, saving]).toEqual([null, null, true])
+    expect(() => seed(useLettering, { conflict: null })).not.toThrow()
+  } finally {
+    answer()
+    listed()
+    await Promise.all([out, left])
+    Object.assign(api.lettering, real)
+    useLettering.setState(lettering, true)
+    useStore.setState(store, true)
+  }
 })
