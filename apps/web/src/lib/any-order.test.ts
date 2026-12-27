@@ -30,6 +30,8 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'a save that did not know what its work was made on, sent again after the window knows': { steps: ['twin', 'twin bare', 'close', 'recover 0', 'swap same', 'down', 'save', 'recover 1', 'up', 'wait 5000'], shows: [] },
   // FAULT (L0h-2), not wanted: «Usar la del servidor» during a save shows as saved what the lab does not have
   'S7, a fault: the lab’s version is taken while a save is out': { steps: ['twin', 'agent', 'close', 'edit', 'late put', 'save', 'recover 0', 'theirs', 'let put'], shows: [4] },
+  // the browser keeps nothing while it recovers what a gone window left: the copy still pending has to stay, or be offered
+  'work a gone window left, and a browser that is full': { steps: ['twin', 'full', 'close'], shows: [] },
   // FAULT (L0h-2), not wanted: a refused save writes its older work over the newer copy of this browser
   'S8, a fault: a refused save keeps older work over newer': { steps: ['edit', 'late put', 'refuse', 'save', 'edit', 'wait 1000', 'let put', 'crash'], shows: [2] },
   // FAULT (L0h-2), not wanted: «Recuperar» puts the recovered work over unsaved work that is kept nowhere else

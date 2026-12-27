@@ -79,6 +79,8 @@ let track = new Set<number>()
 let reached = new Set<number>()
 /** The browser kept nothing, and the page said so: what is left is this window's, and the designer knows. */
 let told = new Set<number | undefined>()
+/** The last work a full browser refused. It is told only once the page offers its copy. */
+let unkept: number | undefined
 
 type Class = 'put' | 'get' | 'post' | 'disk'
 let gates: { of: Class; open: () => void }[] = [], slow = new Set<string>()
@@ -154,7 +156,7 @@ const serve = async (url: string, init?: RequestInit) => {
 const write = async (k: string, v: unknown) => {
   if (k.startsWith('snap/')) {
     await turn('slow', 'disk')
-    if (full) { told.add(lsb((v as { project: Project }).project)); throw new Error('Quota') }
+    if (full) { unkept = lsb((v as { project: Project }).project); throw new Error('Quota') }
   }
   held.set(k, structuredClone(v))
 }
@@ -265,7 +267,8 @@ const somewhere = (t: number, screen: boolean) => {
 /** Rule 2. `screen`: whether what only this window holds counts. */
 const outlives = (when: string, screen = true) => { for (const t of track) if (!somewhere(t, screen) && !told.has(t)) { broke(2, `work #${t} is nowhere ${when}`); track.delete(t) } }
 /** Rule 3 holds at every change of the state, not only between steps: a band that is up and gone within a wait is looked at. */
-const offered = () => {
+const offered = (s: ReturnType<typeof st>, was: ReturnType<typeof st>) => {
+  if (s.toasts !== was.toasts && s.toasts.at(-1)?.action?.label === 'Descargar copia' && unkept !== undefined) told.add(unkept), (unkept = undefined)
   const c = st().conflict
   if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`)
   // and rule 4 in part: a mark names one document, so the window never holds it under another number
@@ -284,7 +287,7 @@ const said = (began: number) => JSON.stringify([base(there), there.rev, lsb(ther
 export type Played = { found: Map<Rule, string>; trace: string }
 /** From one typeface open at revision 5, the steps, and then the lab is there, all is answered and time goes by. */
 export const play = async (steps: readonly string[]): Promise<Played> => {
-  slow = new Set(); gates = []; found = new Map(); consent = new Set(); ever = new Set(); track = new Set(); told = new Set(); reached = new Set()
+  slow = new Set(); gates = []; found = new Map(); consent = new Set(); ever = new Set(); track = new Set(); told = new Set(); reached = new Set(); unkept = undefined
   firstSaid.clear()
   tok = dead = 0
   down = refuse = full = false
