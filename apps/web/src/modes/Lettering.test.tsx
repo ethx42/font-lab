@@ -10,7 +10,7 @@ import { LetterRail } from '../components/LetterRail'
 import { api } from '../lib/api'
 import { useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
-import { forgetFont, useLettering, type StageRender } from '../lib/lettering'
+import { forgetFont, loadLettering, useLettering, type StageRender } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { onLetteringEvent } from '../lib/lettering'
 import { catchUp } from '../lib/persistence'
@@ -89,6 +89,8 @@ test('nothing is called missing while the list is unread, nor of the open typefa
   }
 })
 
+/** What holds the focus in it: none, as on the body. */
+let focused: Fake | null = null
 /** Just enough of a document for React to keep a tree in: the markup above is drawn once, this one stays and changes. */
 class Fake {
   childNodes: Fake[] = []
@@ -96,7 +98,7 @@ class Fake {
   attributes: Record<string, string> = {}
   style = { setProperty() {} }
   nodeValue = ''
-  ownerDocument = { nodeType: 9, createElement: (tag: string) => new Fake(tag), createElementNS: (_: string, tag: string) => new Fake(tag), createTextNode: (text: string) => Object.assign(new Fake('#text', 3), { nodeValue: text }), addEventListener() {}, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
+  ownerDocument = { nodeType: 9, createElement: (tag: string) => new Fake(tag), createElementNS: (_: string, tag: string) => new Fake(tag), createTextNode: (text: string) => Object.assign(new Fake('#text', 3), { nodeValue: text }), addEventListener() {}, get activeElement() { return focused }, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
   namespaceURI = 'http://www.w3.org/1999/xhtml'
   nodeName: string
   tagName: string
@@ -113,7 +115,15 @@ class Fake {
     child.parentNode = this
     return child
   }
-  removeChild(child: Fake) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child }
+  // as in a page: the focus of what is taken out falls away
+  removeChild(child: Fake) {
+    if (focused && (focused === child || child.holds(focused))) focused = null
+    this.childNodes.splice(this.childNodes.indexOf(child), 1)
+    child.parentNode = null
+    return child
+  }
+  holds(node: Fake): boolean { return this.childNodes.some((c) => c === node || c.holds(node)) }
+  focus() { focused = this }
   setAttribute(name: string, value: unknown) { this.attributes[name] = String(value) }
   removeAttribute(name: string) { delete this.attributes[name] }
   addEventListener() {}
@@ -356,3 +366,75 @@ test('a press with a change of the piece in hand takes nothing back, keeps the c
 test('a press behind the «Componer con…» form takes nothing back and leaves the message', () =>
   pressAfter('piece', () => useLettering.setState({ composeWith: 'espina' }), (stays) =>
     expect([stays, useLettering.getState().comp?.text]).toEqual([true, 'agente'])))
+
+test('the message’s «Deshacer» goes when the piece on screen is another typeface’s by name, and is back with its own', () =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const { lettering } = api, get = lettering.get, list = lettering.list
+    const has = () => screen.all('BUTTON').some((b) => b.textContent === 'Deshacer')
+    try {
+      useStore.setState({ toasts: [] })
+      useLettering.setState({ projectId: 'espina', comp: mono, saved: mono, serverRev: mono.rev ?? 0, serverMark: null, past: [], future: [], dirty: false, gestureStart: null })
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
+      lettering.list = async () => []
+      await onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' })
+      await drained()
+      expect(has()).toBe(true)
+      // another typeface while the lab is being reached: the history of the piece does not move
+      useStore.setState({ server: 'connecting' })
+      await loadLettering('otra')
+      await drained()
+      expect(has()).toBe(false)
+      await loadLettering('espina')
+      await drained()
+      expect(has()).toBe(true)
+    } finally {
+      Object.assign(lettering, { get, list })
+    }
+  }))
+
+/** Two messages with an action each, the second offered only while its step is the last one. */
+const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>) => Promise<void>) =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    let offered = true
+    useStore.setState({ toasts: [] })
+    useStore.getState().toast({ text: 'Una.', tone: 'agent', action: { label: 'Ver', run: () => false } })
+    useStore.getState().toast({ text: 'Otra.', tone: 'agent', action: { label: 'Deshacer', can: () => offered, run: () => false } })
+    await drained()
+    const button = (label: string, nth = 0) => screen.all('BUTTON').filter((b) => (b.attributes['aria-label'] ?? b.textContent) === label)[nth]!
+    focused = null
+    await run(screen, button, async () => {
+      offered = false
+      useStore.setState((s) => ({ past: [...s.past] }))
+      await drained()
+    })
+  })
+
+test('a focused action that goes while its message stays leaves the focus on that message’s «Cerrar»', () =>
+  twoMessages(async (_, button, take) => {
+    button('Deshacer').focus()
+    await take()
+    expect([button('Deshacer'), focused === button('Cerrar', 1)]).toEqual([undefined as never, true])
+  }))
+
+test('focus elsewhere is left where it was when an action goes', () =>
+  twoMessages(async (_, button, take) => {
+    const elsewhere = button('Ver')
+    elsewhere.focus()
+    await take()
+    expect(focused).toBe(elsewhere)
+    // nor is it taken from nowhere
+    focused = null
+    await take()
+    expect(focused).toBeNull()
+  }))
+
+test('a message that closes with its action focused moves no focus to what is going', () =>
+  twoMessages(async (screen, button) => {
+    const close = button('Cerrar', 1)
+    let taken = 0
+    close.focus = () => { taken++ }
+    button('Deshacer').focus()
+    useStore.getState().dismissToast(useStore.getState().toasts[1]!.id)
+    await drained()
+    expect([screen.textContent.includes('Otra.'), taken]).toEqual([false, 0])
+  }))

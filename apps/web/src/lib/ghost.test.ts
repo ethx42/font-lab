@@ -5,7 +5,7 @@ import { ACCEPT_OUTDATED, newComposition, type Composition } from '@lab/letterin
 import { acceptProposal } from './actions'
 import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
-import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering, loadLettering } from './lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, switchProject, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
@@ -1848,4 +1848,36 @@ test('«Recuperar» pressed with another typeface open does nothing, and its mes
   // `false` is what keeps a message on screen
   expect(offered.run()).not.toBe(false)
   expect(st().project.id).toBe('b')
+})
+
+test('a piece’s message, with another typeface opened while the lab is being reached: no «Deshacer», and a press takes nothing back, ends no drag and sends nothing', async () => {
+  await openPiece()
+  const from = markOf(piece)
+  keepPieceThere({ ...piece!, text: 'del agente', rev: 6 })
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: 6, author: 'agente', mark: markOf(piece), from })
+  await settled()
+  expect(offers()).toBe(true)
+  // the connection drops and comes back, and the list of typefaces is not answered yet
+  let answer!: () => void, first = true
+  const unanswered = new Promise<void>((done) => (answer = done))
+  before = async (path) => { if (path === '/api/projects' && first) { first = false; await unanswered } }
+  await goOffline()
+  const back = reconnect()
+  try {
+    expect([await switchProject('b'), st().server]).toEqual([true, 'connecting'])
+    // what the view of the piece does with another typeface open: the piece of the first stays on screen, under the second
+    await loadLettering('b')
+    expect([lt().projectId, lt().comp?.text, offers()]).toEqual(['b', 'del agente', false])
+    expect(message()!.action!.run()).toBe(false)
+    expect([lt().comp?.text, lt().dirty, lt().past.length, !!message()]).toEqual(['del agente', false, 1, true])
+    lt().edit('Texto', (c) => ({ ...c, text: 'arrastrada' }), { transient: true })
+    const gesture = lt().gestureStart
+    expect([message()!.action!.run(), lt().gestureStart === gesture, lt().comp?.text]).toEqual([false, true, 'arrastrada'])
+  } finally {
+    useLettering.setState({ comp: null, dirty: false, gestureStart: null })
+    location.hash = '#/p=b'
+    answer()
+    await back
+  }
+  expect(saves()).toEqual([])
 })
