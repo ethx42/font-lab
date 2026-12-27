@@ -1233,7 +1233,7 @@ test('a full render that failed while the lab was away is asked again when it is
     expect(calls.n).toBe(2)
   } finally {
     await full.unmount()
-    seed(useStore, { events: false })
+    reset(useStore, { events: false })
   }
 }))
 
