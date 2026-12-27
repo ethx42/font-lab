@@ -186,6 +186,14 @@ test('an error that only quotes the sentence of a missing typeface gets nothing 
   expect((said as string).split('\n')).toHaveLength(1)
 }), 30_000)
 
+test('a typeface that cannot be opened is listed with what is wrong, and calling a tool on it says the same', () => withLab(async ({ root, http, rpc }) => {
+  await http('POST', '/api/projects', { id: 'espina', family: 'Espina' })
+  await Bun.write(join(root, 'espina', 'project.json'), '{"id": "esp')
+  const why = 'El archivo de la tipografía «Espina» está dañado y no se puede abrir. No se ha cambiado nada. Su historial conserva la revisión 0, la última que se puede leer.'
+  expect((await tool(rpc, 'list_projects', {}))[0]).toContain(`espina · Espina · cannot be opened (damaged): ${why}`)
+  expect(await tool(rpc, 'get_project', { project: 'espina' })).toEqual([`[project espina] ${why}`, true])
+}), 30_000)
+
 test('create_project says that a deleted typeface in the trash keeps its name taken', () => withLab(async ({ rpc }) => {
   const { tools } = await rpc('tools/list', {})
   expect(tools.find((t: { name: string }) => t.name === 'create_project').description).toContain('a taken name, or one held by a deleted typeface in the trash, gets a new id')

@@ -3,7 +3,7 @@ import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missing
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
 import { findArial } from './config'
 import { writeJson, writeWhole } from './disk'
-import { HttpError } from './errors'
+import { HttpError, diskCause } from './errors'
 import { markOf } from './history'
 import { drawRelease } from './ir'
 import type { Store } from './store'
@@ -196,13 +196,9 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
 
 let arialMetrics: Promise<FontMetrics | undefined> | undefined
 
-/** What a release died of and the way out. The compiler tells the system's errors by their number. */
-const causeOf = (e: unknown, id: string) => {
-  const code = (e as { code?: string }).code ?? { 1: 'EPERM', 13: 'EACCES', 28: 'ENOSPC', 30: 'EROFS' }[/\[Errno (\d+)\]/.exec(String(e))?.[1] ?? '']
-  return code === 'ENOSPC' ? 'el disco está lleno. Libera espacio y vuelve a intentarlo.'
-  : ['EACCES', 'EPERM', 'EROFS'].includes(code ?? '') ? `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
-  : `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
-}
+/** What a release died of and the way out. */
+const causeOf = (e: unknown, id: string) =>
+  diskCause(e, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
 
 /** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
 export const createReleaser = (store: Store, worker: Worker) => {

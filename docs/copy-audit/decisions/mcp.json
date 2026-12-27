@@ -232,13 +232,6 @@
     "es": "(* = tipografía activa; cámbiala con use_project)",
     "note": "Last line, a message of its own; the line break before it is layout. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:a436788a": {
-    "id": "mcp.tool.listProjects.result.item",
-    "decision": "change",
-    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
-    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
-    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule"
-  },
   "mcp:index.ts:a757b00e": {
     "id": "mcp.log.prefix",
     "decision": "remove",
@@ -266,13 +259,6 @@
     "en": "The answer to {tool} did not arrive: the connection to the lab was cut, or the lab went silent. {effect, select, reads {It changes nothing: call it again.} known {It may have been done all the same. Look with {places} before anything else: if it is there, do not repeat it. Only if it is not, call it again with the same arguments: the lab knows this call and does not do it twice, also while the first is still at work.} builds {Its files may be half made: call it again to have them whole.} other {The change may have been made all the same. Look with {places} before you call it again: if it is there, do not repeat it.{gone, select, yes {} other { If it is not, it may still be at work: look again after a while before you call it.}}}}{gone, select, yes { The lab is not running now: ask the designer to start it first.} other {}}",
     "es": "La respuesta de {tool} no llegó: se cortó la conexión con el laboratorio o el laboratorio dejó de responder. {effect, select, reads {No cambia nada: vuelve a llamarla.} known {Puede que se haya hecho igualmente. Antes de nada mira con {places}: si está, no lo repitas. Solo si no está, vuelve a llamarlo con los mismos argumentos: el laboratorio conoce esta llamada y no la hace dos veces, tampoco mientras la primera siga trabajando.} builds {Sus archivos pueden estar a medias: vuelve a llamarla para tenerlos completos.} other {Puede que el cambio se haya hecho de todos modos. Míralo con {places} antes de volver a llamarla: si está, no lo repitas.{gone, select, yes {} other { Si no está, puede que siga en marcha: vuelve a mirar pasado un rato antes de llamarla.}}}}{gone, select, yes { El laboratorio no está en marcha ahora: pide primero a quien diseña que lo arranque.} other {}}",
     "note": "part of one message. {tool} = {name}, a tool id; {places} = {placesOf}, one or two tool ids. {gone} = yes when the lab was not there the last time it was asked. The lab was reached: mcp.error.offline is for a lab that is not there. agent-facing: English only under the current rule"
-  },
-  "mcp:index.ts:b8ff645d": {
-    "id": "mcp.tool.useProject.error.available",
-    "decision": "change",
-    "en": "Projects in the lab: {ids, list}",
-    "es": "Proyectos del laboratorio: {ids, list}",
-    "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call but list_commissions. {ids} = {body}. agent-facing: English only under the current rule"
   },
   "mcp:index.ts:be09674f": {
     "id": "mcp.error.project.deleted",
@@ -322,13 +308,6 @@
     "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
     "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
     "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
-  },
-  "mcp:index.ts:df58248c": {
-    "id": "mcp.tool.listProjects.result.item",
-    "decision": "change",
-    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
-    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
-    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {rev}."
   },
   "mcp:index.ts:e54e12bf": {
     "id": "server.prompt.modeRule",
@@ -392,5 +371,26 @@
     "en": "Switch with use_project, or pass \"project\".",
     "es": "Cambia con use_project, o pasa \"project\".",
     "note": "After the list of ids, when the typeface the call was made on is not in the lab; mcp.error.project.deleted follows in the same line. use_project and project are names, not translated. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:d02d23e3": {
+    "id": "mcp.tool.listProjects.result.trouble",
+    "decision": "keep",
+    "en": "cannot be opened ({kind}): {why}",
+    "es": "no se puede abrir ({kind}): {why}",
+    "note": "part of one message: one line of the list. agent-facing: English only under the current rule. New wording, awaiting the owner's approval."
+  },
+  "mcp:index.ts:6200785c": {
+    "id": "mcp.tool.listProjects.result.item",
+    "decision": "change",
+    "en": "{active, select, yes {* } other {  }}{id} · {family} · revision {rev}",
+    "es": "{active, select, yes {* } other {  }}{id} · {family} · revisión {rev}",
+    "note": "part of one message: one line of the list. {active} = yes for the active typeface ({0} today); the mark and the two spaces keep the column. agent-facing: English only under the current rule. Placeholders from the other parts: {family}, {id}, {rev}."
+  },
+  "mcp:index.ts:8e9be7e2": {
+    "id": "mcp.tool.useProject.error.available",
+    "decision": "change",
+    "en": "Projects in the lab: {ids, list}",
+    "es": "Proyectos del laboratorio: {ids, list}",
+    "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call but list_commissions. {ids} = {body}. agent-facing: English only under the current rule"
   }
 }

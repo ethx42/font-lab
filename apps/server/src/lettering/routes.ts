@@ -21,9 +21,11 @@ const MarkBody = z.object({ char: z.string().min(1).max(8), status: z.enum(['ped
 const SaveBody = z.object({ composition: z.unknown(), author: z.string().max(80).default('designer'), message: z.string().max(200).default('Edit'), basedOn: Mark.nullable().optional() })
 /** `rev`: the piece as the designer has it in view, and `basedOn` its mark (null: there is none). */
 const AcceptBody = z.object({ rev: z.int().min(0).optional(), basedOn: Mark.nullable().optional() })
+/** What the designer was told of the damaged file (`trouble.digest`), and the revision they chose, when its files do not tell which one is good. */
+export const RepairBody = z.object({ digest: z.union([Mark, z.literal('lost')]), rev: z.int().min(0).optional() })
 const ExportBody = z.object({ formats: z.array(z.enum(['svg', 'png', 'pdf'])).min(1).max(3).default(['svg', 'png', 'pdf']), width: z.int().min(16).max(4000).optional() })
 
-const parse = async <S extends z.ZodType>(c: Context, schema: S): Promise<z.output<S>> => {
+export const parse = async <S extends z.ZodType>(c: Context, schema: S): Promise<z.output<S>> => {
   const r = schema.safeParse(await c.req.json().catch(() => ({})))
   if (!r.success) throw badRequest(z.prettifyError(r.error))
   return r.data
@@ -88,6 +90,9 @@ export const mountLettering = (app: Hono, lab: Lab) => {
 
   app.get(`${base}/:name/history`, async (c) => c.json(await L.history(c.req.param('id')!, c.req.param('name')!)))
   app.get(`${base}/:name/history/:rev`, async (c) => c.json(await L.snapshot(c.req.param('id')!, c.req.param('name')!, Number(c.req.param('rev')))))
+
+  /** A piece whose file is damaged or lost goes on from a good revision. For the designer: no agent tool reaches it. */
+  app.post(`${base}/:name/repair`, async (c) => { const done = await L.repair(c.req.param('id')!, c.req.param('name')!, await parse(c, RepairBody)); return withMark(c, done, done.composition) })
 
   /** Write SVG/PNG/PDF to build/lettering/ (served by /files/:id/build/*). */
   app.post(`${base}/:name/export`, async (c) => {
