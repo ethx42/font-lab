@@ -45,7 +45,7 @@ test('what the types can say: as opened, named by a mark with a later document, 
   ]) expect(unsayable(said)).toBe(null)
 })
 
-test('the same work under a later number from a lab that sends no marks, on a clean screen, and what is next to it and still refused', () => {
+test('the same work under a later number from a lab that sends no marks, with work pending or not, and what is next to it and still refused', () => {
   const five = { rev: 5, text: 'lab' }, other = { rev: 5, text: 'mine' }
   // what `adoptSaved` leaves: only the number is new
   const later = { saved: five, serverRev: 6, serverMark: null }
@@ -53,6 +53,10 @@ test('the same work under a later number from a lab that sends no marks, on a cl
   expect(unsayable({ project: five, ...later })).toBe(null)
   expect(unsayable({ comp: five, ...later, serverRev: 4 })).toContain('dirty is false, and the work was made on another than `saved`')
   expect(unsayable({ comp: other, ...later })).toContain('dirty is false, and the screen is not `saved`')
-  expect(unsayable({ comp: other, ...later, dirty: true })).toContain('serverMark is null')
-  expect(unsayable({ comp: five, ...later, conflict: { rev: 7 } })).not.toBe(null)
+  expect(unsayable({ comp: other, ...later, dirty: true })).toBe(null)
+  expect(unsayable({ comp: other, ...later, dirty: true, conflict: { rev: 7 } })).toBe(null)
+  expect(unsayable({ comp: other, ...later, dirty: true, serverRev: 4 })).toContain('serverMark is null')
+  expect(unsayable({ comp: other, ...later, dirty: true, serverRev: 4, conflict: { rev: 7 } })).toContain('conflict is up')
+  // a document never saved was not read from the lab: no number is later than its own
+  expect(unsayable({ comp: other, ...later, saved: { rev: 0, text: 'lab' }, dirty: true })).toContain('serverMark is null')
 })
