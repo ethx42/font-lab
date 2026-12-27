@@ -282,8 +282,14 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   // the same work, saved again or brought by another folder: only its number and its mark are new
   if (sameContent(saved, comp)) return L.setState({ serverRev: now, serverMark: its })
   const theirs = marked({ ...saved, rev: now }, its)
-  // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
-  L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
+  // theirs takes the place of the piece, which would drop the steps there are to redo. They become steps to undo, out and back to what is
+  // on screen: undoing theirs puts back the screen, and the steps before it go on to all that could be redone
+  L.setState(({ comp, past, future }) => {
+    if (!comp || !future.length) return {}
+    const out = future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))
+    const back = future.map((e) => ({ comp: e.comp, label: `Deshacer: ${e.label}` })).reverse()
+    return { past: [...past, ...out, ...back] }
+  })
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
   if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
 }
