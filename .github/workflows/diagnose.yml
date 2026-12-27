@@ -1,0 +1,21 @@
+name: Diagnose (temporary)
+on: pull_request
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.3.10 }
+      - run: bun install --frozen-lockfile
+      - name: Antivirus
+        run: powershell -Command "Get-MpComputerStatus | Select-Object AMRunningMode,RealTimeProtectionEnabled,AntivirusEnabled,OnAccessProtectionEnabled | Format-List; (Get-MpPreference).ExclusionPath" || true
+      - name: Handles and turns
+        run: bun scripts/tmp/windows-delete.ts 60
+      - name: The failed test, repeated
+        if: always()
+        run: |
+          fail=0; for i in $(seq 1 60); do bun test apps/server/src/builds.test.ts -t "one deleted by the other while its release waits" --timeout 30000 > out.txt 2>&1 || { fail=$((fail+1)); grep -E "^error|\(fail\)|EBUSY" out.txt; }; done; echo "[test] failed $fail of 60"
