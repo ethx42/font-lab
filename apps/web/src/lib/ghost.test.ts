@@ -1840,3 +1840,12 @@ test('an edit that is still there when a second save raises a band: the first me
     expect([st().project.meta.designer, lsb(st().project), st().gestureStart, offers()]).toEqual(['C', 44, null, false])
   } finally { stop() }
 })
+
+test('«Recuperar» pressed with another typeface open does nothing, and its message closes as it did', async () => {
+  await leftAndOpened(() => {})
+  const offered = st().toasts.find((t) => t.action?.label === 'Recuperar')!.action!
+  await openProject('b')
+  // `false` is what keeps a message on screen
+  expect(offered.run()).not.toBe(false)
+  expect(st().project.id).toBe('b')
+})

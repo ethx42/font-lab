@@ -313,3 +313,46 @@ test('the message of an agent’s save keeps its «Deshacer» while that save is
       api.revision = revision
     }
   }))
+
+/** An agent's save of the typeface or of the piece, its message on screen, and then a press on its «Deshacer» after `before`. */
+const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stays: boolean) => void) =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const { lettering } = api, typeface = useStore.getState().project, get = lettering.get, list = lettering.list, revision = api.revision
+    try {
+      useStore.setState({ toasts: [], past: [], serverRev: 1, dirty: false, gestureStart: null })
+      useLettering.setState({ projectId: 'espina', serverRev: 1, past: [], future: [], dirty: false, gestureStart: null, composeWith: null })
+      api.getProject = async () => ({ ...typeface, rev: 2, meta: { ...typeface.meta, designer: 'agente' } })
+      api.revision = async () => typeface
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
+      lettering.list = async () => []
+      await (kind === 'typeface' ? catchUp() : onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' }))
+      await drained()
+      const button = screen.all('BUTTON').find((b) => b.textContent === 'Deshacer')!
+      before()
+      // pressed as it was drawn
+      on(button).onClick({})
+      await drained()
+      check(screen.textContent.includes('actualizó'))
+    } finally {
+      Object.assign(lettering, { get, list })
+      api.revision = revision
+      useLettering.setState({ composeWith: null })
+    }
+  })
+
+test('«Deshacer» that takes the agent’s save back closes its message', () =>
+  pressAfter('typeface', () => {}, (stays) => expect([stays, useStore.getState().project.meta.designer === 'agente']).toEqual([false, false])))
+
+test('a press with a change of the typeface in hand takes nothing back, keeps the change and leaves the message', () =>
+  pressAfter('typeface', () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'En la mano' } }), { transient: true }), (stays) => {
+    const { family, designer } = useStore.getState().project.meta
+    expect([stays, family, designer]).toEqual([true, 'En la mano', 'agente'])
+  }))
+
+test('a press with a change of the piece in hand takes nothing back, keeps the change and leaves the message', () =>
+  pressAfter('piece', () => useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'en la mano' }), { transient: true }), (stays) =>
+    expect([stays, useLettering.getState().comp?.text]).toEqual([true, 'en la mano'])))
+
+test('a press behind the «Componer con…» form takes nothing back and leaves the message', () =>
+  pressAfter('piece', () => useLettering.setState({ composeWith: 'espina' }), (stays) =>
+    expect([stays, useLettering.getState().comp?.text]).toEqual([true, 'agente'])))
