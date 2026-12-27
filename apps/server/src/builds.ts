@@ -1,5 +1,5 @@
 import { readdir, rm, stat } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { absent, flush, flushFile, makeFolder, readBytes } from './disk'
 import { HttpError, notFound } from './errors'
 import { tryLock, waitLock, type FileLock } from './file-lock'
@@ -15,7 +15,18 @@ const there = (path: string) => stat(path).then(() => true, (e) => { if (absent(
 const SHORT = '.build.lock'
 /** Held for as long as a release is being made or checked: while it is, what is in build.next-… belongs to someone alive. */
 const LONG = '.release.lock'
+/** Beside the typefaces and never inside one: Windows does not move a folder with a file open in it, so whoever deletes one could not hold its lock until it is gone. */
+export const lockOf = (dir: string, kind: typeof SHORT | typeof LONG) => join(dirname(dir), '.locks', `${basename(dir)}${kind}`)
+const waitTurn = async (dir: string, kind: typeof SHORT | typeof LONG, ms: number) => {
+  const path = lockOf(dir, kind)
+  // where it cannot be made nothing can be locked either, and the lock says so
+  await makeFolder(dirname(path)).catch(() => {})
+  return waitLock(path, ms)
+}
 const free = (lock: FileLock) => { if (typeof lock === 'object') lock.free() }
+
+/** Deleted while its turn was waited for: nothing brings its folder back. */
+const present = async (dir: string) => { if (!(await there(join(dir, 'project.json')))) throw notFound(`project "${basename(dir)}"`) }
 
 const turns = new Map<string, Promise<unknown>>()
 /** Inside this server, where the folder may be one that cannot be locked. */
@@ -38,16 +49,21 @@ const drop = async (build: string, prev: string) => {
   await rm(prev, { recursive: true, force: true })
 }
 
-/** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile, in this server or in another. */
-export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>) => inTurn(dir, async () => {
-  const lock = await waitLock(join(dir, SHORT), 10_000)
+/** `fn` while nobody else changes the build folder, in this server or in another. */
+const inFolder = <T>(dir: string, fn: () => Promise<T>) => inTurn(dir, async () => {
+  const lock = await waitTurn(dir, SHORT, 10_000)
   if (lock === 'busy') throw new HttpError(503, 'Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.')
   try {
-    await settle(dir)
-    return await fn(join(dir, 'build'))
+    await present(dir)
+    return await fn()
   } finally {
     free(lock)
   }
+})
+/** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile. */
+export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>) => inFolder(dir, async () => {
+  await settle(dir)
+  return fn(join(dir, 'build'))
 })
 
 /** A file of the release there is, also in the middle of a change. It takes no lock and writes nothing: the read-only lab looks here too. */
@@ -62,34 +78,28 @@ const clear = async (dir: string) => { for (const f of await readdir(dir)) if (f
 export const settleBuild = async (dir: string) => {
   if (!(await readdir(dir)).some((f) => f.startsWith('build.'))) return
   await inBuild(dir, async () => {})
-  const lock = tryLock(join(dir, LONG))
+  const lock = tryLock(lockOf(dir, LONG))
   if (typeof lock === 'object') await clear(dir).finally(lock.free)
 }
 
 /** `fn` while no other lab makes or checks a release of this typeface. */
 export const alone = async <T>(dir: string, fn: (sure: boolean) => Promise<T>) => {
-  const lock = await waitLock(join(dir, LONG), 3000)
+  const lock = await waitTurn(dir, LONG, 3000)
   if (lock === 'busy') throw new HttpError(409, 'Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.')
   try {
-    // deleted while this waited: nothing brings its folder back
-    if (!(await there(join(dir, 'project.json')))) throw notFound(`project "${basename(dir)}"`)
+    await present(dir)
     return await fn(lock !== 'unknown')
   } finally {
     free(lock)
   }
 }
 
-/** Moves the whole folder of a typeface away with `put`, which says where to; 'busy' when another lab makes or checks its release, and nothing moved. */
-export const putAway = async <T>(dir: string, put: () => Promise<T>, to: (put: T) => string): Promise<T | 'busy'> => {
-  const lock = await waitLock(join(dir, LONG), 1000)
+/** Moves the whole folder of a typeface away with `put`; 'busy' when another lab makes or checks its release, and nothing moved. */
+export const putAway = async <T>(dir: string, put: () => Promise<T>): Promise<T | 'busy'> => {
+  const lock = await waitTurn(dir, LONG, 1000)
   if (lock === 'busy') return lock
-  // Windows does not move a folder with a file open inside: there the lock is let go first, and whoever takes it before the move stops the move
-  const early = process.platform === 'win32'
-  if (early) free(lock)
-  const gone = await put().finally(() => { if (!early) free(lock) })
-  // SQLite's journal too: it was to be removed from where it no longer is
-  for (const f of [LONG, `${LONG}-journal`]) await rm(join(to(gone), f), { force: true }).catch(() => {})
-  return gone
+  // both are held until the folder is gone: whoever waits to release or to export finds nothing there
+  return inFolder(dir, put).finally(() => free(lock))
 }
 
 type Files = { name: string; bytes: number }[]
