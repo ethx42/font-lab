@@ -237,6 +237,9 @@ const STEPS: Record<string, (arg: string) => unknown> = {
     consent.add(base(st().saved))
     if (st().saving) consent.add(base(st().project))
     st().undo()
+    // what it brings back is unsaved work again, unless the lab has had it
+    const t = lsb(st().project)
+    if (t && st().dirty && !reached.has(t)) track.add(t)
   },
   mine: () => { const c = st().conflict; if (c) { consent.add(base(c.remote)); void resolveConflict('mine') } },
   theirs: () => { if (st().conflict) void resolveConflict('theirs') },
