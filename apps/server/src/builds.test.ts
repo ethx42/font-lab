@@ -132,9 +132,9 @@ describe('a release that fails', () => {
     const release = releaser(compiler())
     await release('cerrada')
     for (const locks of ['kept', 'gone']) {
-      if (locks === 'gone') await rm(at('.locks'), { recursive: true })
+      if (locks === 'gone') await rm(at('.locks'), { recursive: true }), await mkdir(at('.locks'), { mode: 0o555 }), expect(tryLock(lockOf(at('cerrada'), '.release.lock'))).toBe('unknown')
       await chmod(at('cerrada'), 0o555)
-      const e = await failed(release('cerrada')).finally(() => chmod(at('cerrada'), 0o755))
+      const e = await failed(release('cerrada')).finally(async () => { await chmod(at('cerrada'), 0o755); await chmod(at('.locks'), 0o755) })
       expect(e).toEqual({ status: 500, message: 'El release no se terminó: el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («cerrada», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo. El release anterior (rev 0) sigue intacto.' })
     }
   }, 30_000)
