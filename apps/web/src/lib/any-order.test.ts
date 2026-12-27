@@ -3,6 +3,10 @@
  * In the lists below and in the drawn ones, edits, answers, other writers and closing windows come in any order, and rules of `any-order.fixture.ts` hold. The long run: `RUNS=20000 bun test apps/web/src/lib/any-order.test.ts` (of each mix).
  * It does not hold all of the persistence: it is one of three nets, with `ghost.test.ts` and `safety.test.ts`, and a change to the state's shape must pass all three.
  * Of 25 faults put in `persistence.ts` one at a time, this net catches 9 (all 25 run at `3ccfe9b`). `ghost` and `safety` catch 24, one of them by hanging; nothing catches the last, a wording.
+ * `crash` is not a cut at any instant: a drag in hand ends, what was waiting is answered, and the 400 ms copy has its time (500 ms pass before the rules
+ * are looked at). Work lost inside those 400 ms is not looked at, nor a drag still in hand.
+ * Rule 2 excuses work that a full browser refused to keep, once the page has offered its copy («Descargar copia»): the designer was told, and it is theirs to
+ * take. Only the last work refused is remembered for that offer. A refusal that says nothing excuses nothing.
  * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
