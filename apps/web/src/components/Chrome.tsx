@@ -113,7 +113,7 @@ export const Toasts = () => {
         <div key={t.id} className={`toast ${t.tone ?? ''}`}>
           <span className="grow">{t.text}</span>
           {t.action && (t.action.can?.() ?? true) && (
-            <button className="btn sm" onClick={() => (t.action!.run(), dismiss(t.id))}>{t.action.label}</button>
+            <button className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action.label}</button>
           )}
           <button className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
         </div>

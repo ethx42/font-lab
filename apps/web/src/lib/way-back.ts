@@ -9,7 +9,10 @@ export const wayBack = (store: { getState: () => Undoable }) => {
     run: () => {
       // what is being dragged is a step of its own, done after
       store.getState().endGesture(store.getState().lastLabel)
-      if (can()) store.getState().undo()
+      if (!can()) return false
+      store.getState().undo()
+      // a document may refuse: a piece behind a form is not touched
+      return !can()
     },
   }
 }

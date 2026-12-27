@@ -47,7 +47,7 @@ export const newSnapshot = (project: Project, what: { kind: SnapshotKind } | { l
   ...('kind' in what ? { kind: what.kind, label: snapshotName({ kind: what.kind, at, label: '' }) } : what),
 })
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
-export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; run: () => void; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
+export type Toast = { id: number; text: string; tone?: 'info' | 'agent' | 'error'; action?: { label: string; /** `false`, and nothing else, says it did nothing: the message stays */ run: () => unknown; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
 type Entry = { project: Project; label: string }
 
 /** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */

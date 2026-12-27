@@ -96,7 +96,7 @@ export const recover = async (id: string) => {
     if (offered.has(snap.id)) continue
     offered.add(snap.id)
     S.setState((x) => ({ snapshots: [snap, ...x.snapshots.filter((y) => y.id !== snap.id)] }))
-    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => S.getState().project.id === id && recoverSnapshot(snap) } })
+    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
   }
 }
 
