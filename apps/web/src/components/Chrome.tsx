@@ -1,4 +1,5 @@
-import { useStore, MODES } from '../lib/store'
+import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useStore, MODES, type Toast } from '../lib/store'
 import { download } from '../lib/copies'
 import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persistence'
 import { conflictText, diffProjects } from '../lib/proposals'
@@ -101,23 +102,43 @@ export const StatusBar = () => {
   )
 }
 
+/** What a message's action may depend on: the typeface and the piece. */
+const onDocuments = (changed: () => void) => {
+  const off = [useStore.subscribe(changed), useLettering.subscribe(changed)]
+  return () => off.forEach((end) => end())
+}
+
+const Message = ({ t }: { t: Toast }) => {
+  const dismiss = useStore((s) => s.dismissToast)
+  // asked at every change of a document, whatever its condition reads
+  const offers = () => !!t.action && (t.action.can?.() ?? true)
+  const offered = useSyncExternalStore(onDocuments, offers, offers)
+  const close = useRef<HTMLButtonElement>(null), dropped = useRef(false)
+  // told while the button is still on the page
+  const action = useCallback((button: HTMLButtonElement) => () => {
+    dropped.current = button.ownerDocument.activeElement === button
+  }, [])
+  // not run when the whole message goes: there is nothing to hand the focus to
+  useLayoutEffect(() => {
+    if (dropped.current) close.current?.focus()
+    dropped.current = false
+  }, [offered])
+  return (
+    <div className={`toast ${t.tone ?? ''}`}>
+      <span className="grow">{t.text}</span>
+      {offered && (
+        <button ref={action} className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action!.label}</button>
+      )}
+      <button ref={close} className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
+    </div>
+  )
+}
+
 export const Toasts = () => {
   const toasts = useStore((s) => s.toasts)
-  const dismiss = useStore((s) => s.dismissToast)
-  // a new step, in the typeface or in the piece, ends the way back of a message
-  useStore((s) => s.past)
-  useLettering((s) => s.past)
   return (
     <div className="toasts" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.tone ?? ''}`}>
-          <span className="grow">{t.text}</span>
-          {t.action && (t.action.can?.() ?? true) && (
-            <button className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action.label}</button>
-          )}
-          <button className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
-        </div>
-      ))}
+      {toasts.map((t) => <Message key={t.id} t={t} />)}
     </div>
   )
 }

@@ -125,6 +125,8 @@ const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().to
 /** Which piece is here, and which document of the lab it is. */
 const place = () => { const { projectId, comp, serverRev, serverMark } = L.getState(); return `${projectId} ${comp?.name} ${serverRev} ${serverMark}` }
 const here = asking(place)
+/** The piece on screen: its name, under which typeface. */
+const whose = (s: { projectId: string | null; comp: Composition | null }) => JSON.stringify([s.projectId, s.comp?.name])
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
@@ -283,7 +285,7 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
   L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
-  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L) })
+  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */

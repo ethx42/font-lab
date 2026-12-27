@@ -532,7 +532,7 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   if (then.project !== s.project || then.dirty || then.gestureStart || then.serverRev !== s.serverRev || then.serverMark !== s.serverMark) return 'stale'
   then.replaceProject(now, `Cambio remoto (${how.author || 'agente'})`, { serverRev: now.rev })
   if (snap) return S.setState({ snapshots: [snap, ...then.snapshots] }), sayReplaced(s.project), 'replaced'
-  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S) })
+  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
   return 'forward'
 }
 /** Which document of the lab is here. */
