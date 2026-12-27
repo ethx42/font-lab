@@ -1,0 +1,26 @@
+diff --git a/apps/web/src/lib/copies.ts b/apps/web/src/lib/copies.ts
+index f948de4..2eae8a0 100644
+--- a/apps/web/src/lib/copies.ts
++++ b/apps/web/src/lib/copies.ts
+@@ -95,7 +95,7 @@ export const orphans = async (id: string) => (await unsavedUnder<Pending>(`open/
+ 
+ export type PendingPiece = { at: number; comp: Composition; mark?: string | null }
+ export type LeftPiece = PendingPiece & { project: string; window: string }
+-export const keepPiece = (project: string, comp: Composition, mark: Basis) => did(disk.put(`pieza/${project}/${comp.name}/${windowId}`, { at: Date.now(), comp, ...(mark && { mark }) } satisfies PendingPiece))
++export const keepPiece = (project: string, comp: Composition, mark: Basis, of = windowId) => did(disk.put(`pieza/${project}/${comp.name}/${of}`, { at: Date.now(), comp, ...(mark && { mark }) } satisfies PendingPiece))
+ export const dropPiece = (project: string, name: string, of = windowId) => disk.drop(`pieza/${project}/${name}/${of}`).catch(() => {})
+ /** What this window left unsaved of a piece. */
+ export const ownPiece = async (project: string, name: string) => ((await disk.get(`pieza/${project}/${name}/${windowId}`).catch(() => null)) ?? null) as PendingPiece | null
+diff --git a/apps/web/src/lib/lettering.ts b/apps/web/src/lib/lettering.ts
+index bc06ac7..2381b01 100644
+--- a/apps/web/src/lib/lettering.ts
++++ b/apps/web/src/lib/lettering.ts
+@@ -643,6 +643,8 @@ export const acceptLetteringProposal = async (pid: string) => {
+   try {
+     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
+     toast('Propuesta de lettering aceptada.')
++    // S10: what was done while the lab answered is about to be covered, and undo goes with the window: this browser keeps it, as from a window that is gone
++    for (let kept: Composition | null = null; open && still() && L.getState().projectId === projectId && (L.getState().dirty || L.getState().gestureStart) && L.getState().comp !== kept; ) { kept = L.getState().comp!; await keepPiece(projectId!, kept, serverMark, `${windowId}-${Date.now().toString(36)}`) }
+     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
+     const same = open ? still() : now.comp === comp && !now.dirty
+     if (now.projectId !== projectId || !same) return
