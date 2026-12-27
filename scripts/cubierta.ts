@@ -1,6 +1,7 @@
 // Cubierta (elastic library) proofs + release.
 // bun scripts/cubierta.ts alfabeto | sistema | zoom A M Ñ | check | build
 import { Resvg } from '@resvg/resvg-js'
+import { type Worker, createWorker } from '../apps/server/src/worker'
 import { contoursToSvgPath, type Glyph } from '@lab/engine'
 import { CUBIERTA_AXES, CUBIERTA_DEFAULTS, type CubiertaParams, cubiertaGlyphs, cubiertaIR, setText } from '../packages/engine/src/styles/elastic'
 
@@ -122,37 +123,24 @@ const check = () => {
   console.log(errs.length ? `CHECK ${errs.length} issues\n${[...new Set(errs)].slice(0, 60).join('\n')}` : `CHECK ok: ${ir.masters.length} masters × ${ir.glyphOrder.length} glyphs compatible`)
 }
 
-const worker = async (reqs: { cmd: string; payload: unknown }[]) => {
-  const proc = Bun.spawn(['uv', 'run', 'python', '-u', '-m', 'fontlab.worker'], { cwd: `${import.meta.dir}/../pipeline`, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
-  proc.stdin.write(reqs.map((r, i) => JSON.stringify({ id: i, ...r })).join('\n') + '\n')
-  proc.stdin.end()
-  return (await new Response(proc.stdout).text()).trim().split('\n').map((l) => JSON.parse(l))
-}
-
-const build = async () => {
+const build = async (worker: Worker) => {
   const dir = `${OUT}/cubierta`
   const t0 = performance.now()
   const statics = cubiertaIR({ variable: false }), vf = cubiertaIR({ variable: true })
   console.log(`IR ready in ${Math.round(performance.now() - t0)} ms (${vf.masters.length} masters, ${vf.glyphOrder.length} glyphs)`)
   await Bun.write(`${dir}/features.fea`, statics.features ?? '')
-  const res = await worker([
-    { cmd: 'build_release', payload: { ir: statics, outDir: `${dir}/release` } },
-    { cmd: 'build_release', payload: { ir: vf, outDir: `${dir}/release-vf` } },
-  ])
-  for (const r of res) if (!r.ok) console.log('ERROR', r.error, r.trace)
-  if (res.some((r) => !r.ok)) return
-  const files = res.flatMap((r) => r.result.files as { name: string; path: string; bytes: number; kind: string }[])
+  const release = (ir: typeof statics, outDir: string) => worker.request<{ files: { name: string; path: string; bytes: number; kind: string }[] }>('build_release', { ir, outDir })
+  const files = [...(await release(statics, `${dir}/release`)).files, ...(await release(vf, `${dir}/release-vf`)).files]
   const keep = files.filter((f) => f.path.includes('/release/') || f.kind.startsWith('variable'))
   for (const f of keep) console.log(f.kind.padEnd(16), f.bytes, f.path)
   const qaPaths = keep.filter((f) => f.kind === 'ttf' || f.kind === 'variable-ttf').map((f) => f.path)
-  const [qa] = await worker([{ cmd: 'qa', payload: { paths: qaPaths } }])
-  if (!qa.ok) return console.log('QA ERROR', qa.error)
-  for (const o of qa.result.ots) console.log('OTS', o.pass ? 'PASS' : 'FAIL', o.file, o.pass ? '' : o.message)
-  for (const fb of qa.result.fontbakery) {
+  const qa = await worker.request<any>('qa', { paths: qaPaths })
+  for (const o of qa.ots) console.log('OTS', o.pass ? 'PASS' : 'FAIL', o.file, o.pass ? '' : o.message)
+  for (const fb of qa.fontbakery) {
     console.log(`FB ${fb.group} ${fb.profile}`, JSON.stringify(fb.counts))
     for (const i of fb.issues) console.log(`  ${i.status} ${i.id}: ${i.title}${i.messages.length ? '\n     ' + i.messages.join('\n     ').slice(0, 700) : ''}`)
   }
-  await Bun.write(`${dir}/qa.json`, JSON.stringify(qa.result, null, 2))
+  await Bun.write(`${dir}/qa.json`, JSON.stringify(qa, null, 2))
 }
 
 const cmd = args[0]
@@ -160,5 +148,8 @@ if (cmd === 'alfabeto') await alfabeto()
 else if (cmd === 'sistema') await sistema()
 else if (cmd === 'zoom') await zoom()
 else if (cmd === 'check') check()
-else if (cmd === 'build') await build()
+else if (cmd === 'build') {
+  const worker = createWorker('cubierta')
+  await build(worker).finally(worker.stop)
+}
 else console.log('usage: bun scripts/cubierta.ts alfabeto|sistema|zoom|check|build', CUBIERTA_AXES.length)

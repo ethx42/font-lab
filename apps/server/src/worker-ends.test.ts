@@ -1,0 +1,204 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PIPELINE_DIR } from './config'
+import { createWorker } from './worker'
+
+// The Python worker never outlives whoever started it, and neither does what it started. The worker here is the real one, with two jobs
+// that do not end by themselves: `slow`, and `qa` with a stand-in for Font Bakery that starts another process, as the real one does. `qa` can also be given
+// a stand-in for the sanitizer that stays.
+const WINDOWS = process.platform === 'win32', measured = (what: string) => console.log(`[measured] ${process.platform}: ${what}`)
+const VENV = join(PIPELINE_DIR, '.venv', WINDOWS ? 'Scripts/python.exe' : 'bin/python')
+let dir: string
+/** As on Windows, with a `taskkill` that does this. */
+const taskkill = (does: string) => `sys.platform = 'win32'\nreal_run = subprocess.run\ndef run(cmd, *a, **k):\n    if 'taskkill' not in cmd[0]:\n        return real_run(cmd, *a, **k)\n    ${does}\nsubprocess.run = run`
+/** Python text of each way in which ending Font Bakery can go wrong. */
+const FAULTS = {
+  'nothing goes wrong': '',
+  'there is no taskkill': taskkill('raise FileNotFoundError(cmd[0])'),
+  'taskkill does not end': taskkill("time.sleep(min(k.get('timeout', 100), 100)); raise subprocess.TimeoutExpired(cmd, 0)"),
+  'it had ended already': `def gone(*a):\n    raise ProcessLookupError()\nos.killpg = gone\nsubprocess.Popen.kill = gone`,
+  'it is not allowed': `def denied(*a):\n    raise PermissionError()\nos.killpg = denied\nsubprocess.Popen.kill = denied`,
+  'all of it fails': `def broken():\n    raise RuntimeError()\nworker.stop_children = broken`,
+  'something nobody thought of': `def odd(*a, **k):\n    raise ValueError()\nos.killpg = odd\nsubprocess.Popen.kill = odd`,
+}
+/** The limit of Font Bakery, which is 10 minutes, in 1 s. */
+const SHORT = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate = lambda self, input=None, timeout=None: real(self, input, 1 if timeout == 600 else timeout)`
+
+/** In the place of the sanitizer, Python: what it is given for a font is then what it runs, and `stays.ttf` never ends. */
+const SANITIZER = `import ots\nots.OTS_SANITIZE = sys.executable`
+/** The limit of the sanitizer, which is 1 minute, in 1 s. */
+const SHORT_SANITIZER = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate = lambda self, input=None, timeout=None: real(self, input, 1 if timeout == 60 else timeout)`
+/** The worker as a file to run, changed by `patch`. Each process writes its number in the folder. */
+const script = async (patch = '') => {
+  const file = join(dir, 'tied.py'), at = (name: string) => JSON.stringify(join(dir, `${name}.pid`)), note = (name: string) => `open(${at(name)} + '.part', 'w').write(str(os.getpid())); os.replace(${at(name)} + '.part', ${at(name)})`
+  await mkdir(join(dir, 'fontbakery'), { recursive: true })
+  await Bun.write(join(dir, 'fontbakery/__init__.py'), '')
+  await Bun.write(join(dir, 'fontbakery/started.py'), `import os, time\n${note('started')}\ntime.sleep(100)\n`)
+  await Bun.write(join(dir, 'fontbakery/__main__.py'), `import os, subprocess, sys, time\n${note('fontbakery')}\nsubprocess.Popen([sys.executable, '-m', 'fontbakery.started'], stdout=sys.stdout, stderr=sys.stderr)\ntime.sleep(100)\n`)
+  await Bun.write(join(dir, 'stays.ttf'), `import os, time\n${note('sanitizer')}\ntime.sleep(100)\n`)
+  await Bun.write(file, `import os, subprocess, sys, time
+sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
+os.environ['PYTHONPATH'] = ${JSON.stringify(dir)}
+from fontlab import worker
+real_handle = worker.handle
+def handle(req):
+    if req['cmd'] == 'slow':
+        ${note('slow')}
+        time.sleep(100)
+    return real_handle(req)
+worker.handle = handle
+${note('worker')}
+${patch}
+worker.main()
+`)
+  return file
+}
+const numberOf = async (name: string) => {
+  const file = join(dir, `${name}.pid`)
+  for (let i = 0; i < 1500 && !existsSync(file); i++) await Bun.sleep(20)
+  return Number(readFileSync(file, 'utf8'))
+}
+/** A process that has ended and waits to be collected is over too. */
+const over = (pid: number) => {
+  try {
+    if (process.platform === 'linux') return /\) [ZX] /.test(readFileSync(`/proc/${pid}/stat`, 'utf8'))
+    process.kill(pid, 0)
+    return false
+  } catch {
+    return true
+  }
+}
+/** ms until each of them is over; one that is still there after `limit` is null: more than the 5 s that `taskkill` has. */
+const ends = async (names: string[], limit = 9_000) => {
+  const pids = await Promise.all(names.map(numberOf)), at: Record<string, number | null> = {}
+  return () => Promise.all(pids.map(async (pid, i) => {
+    const since = performance.now()
+    while (!over(pid) && performance.now() - since < limit) await Bun.sleep(2)
+    at[names[i]] = over(pid) ? Math.round(performance.now() - since) : null
+  })).then(() => at)
+}
+const CHECKS = ['worker', 'fontbakery', 'started'], job = (id: number, cmd: string, otsPaths: string[] = []) => `${JSON.stringify({ id, cmd, payload: { paths: ['x/a.ttf'], otsPaths } })}\n`
+const start = (cmd: string[]) => Bun.spawn(cmd, { cwd: PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' })
+const byUv = (file: string) => ['uv', 'run', '--quiet', 'python', '-u', file]
+
+beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'fontlab-ends-')) })
+afterEach(async () => {
+  // what a test that failed, or one that is about failing to end them, leaves behind
+  for (const f of await readdir(dir)) {
+    const pid = f.endsWith('.pid') && Number(readFileSync(join(dir, f), 'utf8'))
+    if (pid && !over(pid)) try { process.kill(pid, 9) } catch {}
+  }
+  await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(() => {})
+})
+
+describe('its input closes, which is what it sees of a lab that is gone', () => {
+  test.each([['while it waits', '', ['worker']], ['in the middle of a job', 'slow', ['worker', 'slow']], ['in the middle of the checks', 'qa', CHECKS]])('%s', async (when, cmd, names) => {
+    const p = start(byUv(await script()))
+    if (cmd) p.stdin.write(job(1, cmd)), p.stdin.flush()
+    const left = await ends(names)
+    p.stdin.end()
+    const at = await left()
+    measured(`input closed ${when}: ${JSON.stringify(at)}`)
+    expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
+
+  test('while a font is being sanitized', async () => {
+    const p = start(byUv(await script(SANITIZER)))
+    p.stdin.write(job(1, 'qa', [join(dir, 'stays.ttf')])), p.stdin.flush()
+    const left = await ends(['worker', 'sanitizer'])
+    p.stdin.end()
+    const at = await left()
+    measured(`input closed while a font is being sanitized: ${JSON.stringify(at)}`)
+    expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
+})
+
+test('a sanitizer past its limit is ended, the font is a check that failed and says why, and the worker goes on', async () => {
+  const w = createWorker('limite', { cmd: byUv(await script(`${SANITIZER}\n${SHORT_SANITIZER}`)) })
+  await w.request('ping')
+  // no TTF for Font Bakery: the sanitizer alone
+  const said = await w.request<{ ots: { file: string; pass: boolean; message: string }[] }>('qa', { paths: [], otsPaths: [join(dir, 'stays.ttf')] }, 20_000).catch((e: Error) => e.message)
+  const at = await (await ends(['sanitizer']))()
+  measured(`a sanitizer past a limit of 1 s: ${JSON.stringify(at)}`)
+  expect(said).toMatchObject({ ots: [{ file: 'stays.ttf', pass: false, message: expect.stringContaining('timed out after 1 seconds') }] })
+  expect(at.sanitizer).not.toBeNull()
+  expect(await w.request<object>('ping')).toEqual({ pong: true })
+  w.stop()
+}, 60_000)
+
+test.each(Object.entries(FAULTS))('it ends even if Font Bakery cannot be ended: %s', async (fault, patch) => {
+  const p = start(byUv(await script(patch)))
+  p.stdin.write(job(1, 'qa')), p.stdin.flush()
+  await numberOf('started')
+  const left = await ends(['worker'])
+  p.stdin.end()
+  const { worker } = await left()
+  measured(`input closed, ${fault}: the worker after ${worker} ms`)
+  expect(worker).not.toBeNull()
+}, 60_000)
+
+// signals are of macOS and Linux; on Windows closing the console ends all that is on it
+describe.skipIf(WINDOWS)('it is told to end, as by Ctrl-C, a terminal that closes or the lab', () => {
+  test.each(['SIGINT', 'SIGHUP', 'SIGTERM'] as const)('%s', async (signal) => {
+    const p = start([VENV, '-u', await script()])
+    p.stdin.write(job(1, 'qa')), p.stdin.flush()
+    const left = await ends(CHECKS)
+    p.kill(signal)
+    const at = await left()
+    measured(`${signal} in the middle of the checks: ${JSON.stringify(at)}`)
+    expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
+})
+
+test.each([['is ended with what it started', '', ['fontbakery', 'started']], ['does not keep the worker waiting for what it could not end', `\ndef gone(*a):\n    raise ProcessLookupError()\nos.killpg = gone`, ['fontbakery']]])('Font Bakery past its limit %s, and the worker says so and goes on', async (what, patch, names) => {
+  const w = createWorker('limite', { cmd: byUv(await script(SHORT + patch)) })
+  await w.request('ping')
+  const t = performance.now(), said = await w.request('qa', { paths: ['x/a.ttf'], otsPaths: [] }, 20_000).catch((e: Error) => e.message), told = Math.round(performance.now() - t)
+  const at = await (await ends(names))()
+  measured(`Font Bakery past a limit of 1 s ${what}: told after ${told} ms, ${JSON.stringify(at)}`)
+  expect(said).toContain('TimeoutExpired')
+  expect(Object.values(at)).not.toContain(null)
+  expect(await w.request<object>('ping')).toEqual({ pong: true })
+  w.stop()
+}, 60_000)
+
+describe('the lab goes on and its worker does not: no two of them write at once', () => {
+  /** What stands between the lab and Python, and does not pass on that it is ended: `uv` on Windows, and on every system this one. `detached`: on Windows Bun would end Python with it, and `uv` does not. `deaf`: it does not even end. */
+  const between = async (file: string, deaf: boolean) => {
+    const relay = join(dir, 'relay.ts')
+    await Bun.write(relay, `import { writeFileSync } from 'node:fs'\n${deaf ? "process.on('SIGTERM', () => {})\n" : ''}writeFileSync(${JSON.stringify(join(dir, 'relay.pid'))}, String(process.pid))\nconst p = Bun.spawn([${JSON.stringify(VENV)}, '-u', ${JSON.stringify(file)}], { cwd: ${JSON.stringify(PIPELINE_DIR)}, stdio: ['inherit', 'inherit', 'inherit'], detached: true })\nawait p.exited\n`)
+    return [process.execPath, relay]
+  }
+  const make = async (how: string) => {
+    const file = await script()
+    return createWorker('sustituido', { cmd: how === 'uv' ? byUv(file) : await between(file, how === 'one that does not listen') })
+  }
+  test.each([['a job over its limit', 'uv'], ['a job over its limit', 'another process'], ['a job over its limit', 'one that does not listen'], ['the lab lets it rest', 'uv'], ['the lab lets it rest', 'another process'], ['what is in between ends by itself', 'another process']])('%s, through %s', async (why, how) => {
+    const w = await make(how), limit = why === 'a job over its limit' ? 6_000 : 90_000
+    // awake first, so that the limit is of the job alone
+    await w.request('ping')
+    const lost = w.request('qa', { paths: ['x/a.ttf'], otsPaths: [] }, limit).catch((e: Error) => e.message)
+    const left = await ends(CHECKS)
+    if (why === 'the lab lets it rest') w.rest()
+    if (why === 'what is in between ends by itself') process.kill(await numberOf('relay'), 9)
+    expect(await lost).toBeString()
+    const at = await left()
+    measured(`${why}, through ${how}: ${JSON.stringify(at)}`)
+    w.stop()
+    expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
+})
+
+test('all that was asked is answered, in its order, while the input stays open', async () => {
+  const p = start(byUv(await script()))
+  for (const [i, cmd] of ['ping', 'nothing', 'ping'].entries()) p.stdin.write(job(i, cmd))
+  p.stdin.flush()
+  let out = ''
+  for await (const chunk of p.stdout.pipeThrough(new TextDecoderStream())) if ((out += chunk).split('\n').length > 3) break
+  p.stdin.end()
+  expect(out.trim().split('\n').map((l) => JSON.parse(l)).map(({ id, ok }) => [id, ok])).toEqual([[0, true], [1, false], [2, true]])
+  expect(await p.exited).toBe(0)
+}, 60_000)
