@@ -64,6 +64,24 @@ test('the same work under a later number from a lab that sends no marks, with wo
   expect(unsayable({ comp: other, ...later, saved: { rev: 0 }, dirty: true })).toContain('serverMark is null')
 })
 
+test('a band read again is the same band', () => {
+  const later = { rev: 6, text: 'theirs' }, at = { comp: { rev: 5, text: 'mine' }, saved: later, serverRev: 5, serverMark: 'b'.repeat(32), dirty: true }
+  const again = { ...later }, others = { ...later, text: 'others' }, further = { ...later, rev: 7 }
+  expect(unsayable({ ...at, conflict: again })).toBe(null)
+  expect(unsayable({ ...at, conflict: others })).toContain('conflict is up')
+  expect(unsayable({ ...at, conflict: further })).toContain('conflict is up')
+})
+
+test('a piece after a marked save, and what is next to it and still refused', () => {
+  const six = { rev: 6, text: 'mine' }, more = { rev: 6, text: 'more' }, answered = { saved: six, serverRev: 6, serverMark: 'a'.repeat(32) }
+  expect(unsayable({ comp: six, ...answered })).toBe(null)
+  expect(unsayable({ comp: more, ...answered, dirty: true, conflict: { rev: 7 } })).toBe(null)
+  expect(unsayable({ comp: six, ...answered, serverRev: 7 })).toContain('the work was made on another than `saved`')
+  expect(unsayable({ comp: more, ...answered })).toContain('the screen is not `saved`')
+  expect(unsayable({ comp: null, saved: null, serverRev: 5, serverMark: 'a'.repeat(32), saving: true })).toBe(null)
+  expect(unsayable({ comp: null, saved: six, serverRev: 6, serverMark: null, saving: true })).toContain('saving is true')
+})
+
 test('a save still out for a piece whose typeface was left can be spoken of', async () => {
   const piece = { ...newComposition('logo', 'nasqa', { seed: 7 }), rev: 3 }, real = { ...api.lettering }, store = useStore.getState(), lettering = useLettering.getState()
   let answer = () => {}, listed = () => {}

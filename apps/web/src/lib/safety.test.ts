@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } f
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
+import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
@@ -1455,5 +1456,30 @@ test('a refused save leaves the window on the number of what is saved', async ()
   await saveNow()
   expect([st().dirty, st().serverRev]).toEqual([true, st().saved.rev!])
 })
+
+/** A lab that sends marks: each document it gives says which one it is. */
+const [A, B, C] = ['a', 'b', 'c'].map((x) => x.repeat(32))
+test('after a save of a piece in a lab that sends marks, what it holds can be seeded, also under a band', () => withPiece(async () => {
+  type('mía')
+  await saveLettering()
+  expect([lt().dirty, lt().serverRev, lt().saved?.rev, lt().serverMark, markOf(lt().saved)]).toEqual([false, 2, 2, B, null])
+  expect(() => seed(L, { dirty: false })).not.toThrow()
+  type('más')
+  api.lettering.put = async () => { throw new ApiError(409, null, 'another') }
+  api.lettering.get = async () => marked({ ...piece, text: 'suya', rev: 3 }, C)
+  await saveLettering()
+  expect([lt().conflict?.text, lt().serverRev, lt().saved?.text]).toEqual(['suya', 2, 'mía'])
+  expect(() => seed(L, { dirty: true })).not.toThrow()
+}, { put: async (_, c) => marked({ ...c, rev: c.rev! + 1 }, B) }))
+
+test('a band that offers the document on the table, read again, can be seeded', () => withPiece(async () => {
+  die()
+  held.set('pieza/a/logo/muerta', { at: 1, comp: { ...piece, text: 'perdida' }, mark: C })
+  await loadLettering('a')
+  await recoverLeft(lt().left[0])
+  const { saved, conflict } = lt()
+  expect([saved === conflict, saved?.text, conflict?.text, saved?.rev, conflict?.rev]).toEqual([false, 'nasqa', 'nasqa', 1, 1])
+  expect(() => seed(L, { dirty: true })).not.toThrow()
+}, { get: async () => marked(structuredClone(piece), A) }))
 
 afterEach(noRefusal)
