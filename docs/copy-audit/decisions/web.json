@@ -7155,13 +7155,6 @@
     "es": "Dejar «{char}» como está: su forma pasa igual a todas las variantes, en todos los másteres, y su espaciado sigue a la tipografía.",
     "note": "L557. The sentence that {FREEZES} added is now breeding.lock.letter.consequence, shown at the click. Placeholders: {char} = label."
   },
-  "web:lib/criadero-fuente.ts:e11238b7": {
-    "id": "breeding.unavailable.slow.error",
-    "decision": "change",
-    "en": "“Breeding” can’t use this typeface yet: because of how your letters are built, each variant takes several seconds.",
-    "es": "«Criadero» no puede usar esta tipografía todavía: por cómo están construidas tus letras, cada variante tarda varios segundos.",
-    "note": "The drawing system is not named to people (L281)."
-  },
   "web:lib/criadero-fuente.ts:ecfef457": {
     "id": "breeding.apply.hint",
     "decision": "change",

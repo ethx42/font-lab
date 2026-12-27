@@ -1,4 +1,4 @@
-import { outerLibrary } from './libraries'
+import { libraryOf } from './libraries'
 import { lerp, rad } from './geometry'
 import type { Cap, Pen } from './stroke'
 import { penThickness } from './stroke'
@@ -122,36 +122,28 @@ export const PARAM_SPECS: ParamSpec[] = [
 /** The knobs that are traits of the design, the ones a litter or a set of variations may move. How the edges are worked out is not one. */
 export const GENES = PARAM_SPECS.filter((s) => s.key !== 'edge')
 
-/** Params a glyph library never reads (probed: changing them leaves glyphs, kerning and metrics untouched). Libraries not listed read everything. */
-const ORGANIC_ONLY: (keyof Params)[] = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs']
-const ROMAN_ONLY: (keyof Params)[] = ['serifBracket', 'serifTip', 'ball']
-const IGNORED: Record<string, (keyof Params)[]> = {
-  sans: ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
-  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  fractura: ['edge', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  organic: ['edge', 'contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ROMAN_ONLY],
-}
-const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
+/** Knobs only one library or one construction reads: the rest list them in `ignores`. */
+export const ORGANIC_ONLY = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs'] as const satisfies (keyof Params)[]
+export const ROMAN_ONLY = ['serifBracket', 'serifTip', 'ball'] as const satisfies (keyof Params)[]
+const has = (list: readonly (keyof Params)[] | undefined, key: keyof Params) => !!list?.includes(key)
+const SANS_IGNORES: (keyof Params)[] = ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY]
 
 /** Whether this library draws with `key` at all, whatever the other params say. */
 export const libraryReads = (library: string | undefined, key: keyof Params) => {
-  const outer = outerLibrary(library)
-  return outer ? outer.reads.includes(key) : !IGNORED[library ?? 'sans']?.includes(key)
+  const lib = libraryOf(library)
+  return lib?.reads ? has(lib.reads, key) : !has(lib ? lib.ignores : (library ?? 'sans') === 'sans' ? SANS_IGNORES : [], key)
 }
 
 /** Why `key` has no effect for this library and these (family-wide) params, as a one-line hint; undefined when it applies. */
 export const paramInapplicable = (library: string | undefined, p: Params, key: keyof Params): string | undefined => {
   const lib = library ?? 'sans'
   if (!libraryReads(lib, key)) return 'No aplica a esta biblioteca'
-  if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
-  if (lib === 'deco' && key === 'edge' && p.construction !== 'line') return 'Sólo en la construcción monolínea (Sigilo)'
-  if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
-  if (lib === 'sans' && ROMAN_ONLY.includes(key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
-  if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
-  if (lib === 'sans' && key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
+  if (lib !== 'sans') return libraryOf(lib)?.idle?.(p, key)
+  if (has(ROMAN_ONLY, key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
+  if ((key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
+  if (key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
   // the cursive letters of an italic are strokes, cut like any other
-  if (lib === 'sans' && key === 'terminalCut' && p.serif === 'bracket' && !p.slant) return 'La romana tiene sus propios remates'
+  if (key === 'terminalCut' && p.serif === 'bracket' && !p.slant) return 'La romana tiene sus propios remates'
 }
 export const paramApplies = (library: string | undefined, p: Params, key: keyof Params) => !paramInapplicable(library, p, key)
 

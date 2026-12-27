@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3338 rows: 2790 seen, 548 not seen, 0 of them without a reason.
+3340 rows: 2790 seen, 550 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -92,15 +92,15 @@ Data rules:
 | needs-external-failure | 53 |
 | export-only | 26 |
 | needs-provider-key | 25 |
-| unreachable | 7 |
+| unreachable | 9 |
 | shown-inside | 1 |
 
 ### By package
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1918 | 1788 | 130 | 0 |
-| engine | 709 | 521 | 188 | 0 |
+| web | 1917 | 1787 | 130 | 0 |
+| engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 271 | 140 | 131 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
@@ -111,9 +111,9 @@ Data rules:
 | Surface | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
 | Lab checks | 136 | 123 | 13 | 0 |
-| Parameters | 133 | 130 | 3 | 0 |
 | Change notices | 130 | 111 | 19 | 0 |
-| Library presets | 126 | 70 | 56 | 0 |
+| Library presets | 130 | 73 | 57 | 0 |
+| Parameters | 130 | 128 | 2 | 0 |
 | Tester mode | 117 | 116 | 1 | 0 |
 | Glyph mode | 112 | 107 | 5 | 0 |
 | Banners, status bar and shortcuts help | 110 | 109 | 1 | 0 |
@@ -148,8 +148,8 @@ Data rules:
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
-| Breeding room, typefaces | 28 | 23 | 5 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
+| Breeding room, typefaces | 27 | 22 | 5 | 0 |
 | Font compiler and QA | 26 | 21 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | Projects and history | 25 | 17 | 8 | 0 |
@@ -157,12 +157,12 @@ Data rules:
 | Sagat library | 24 | 15 | 9 | 0 |
 | Glyph rail | 23 | 23 | 0 | 0 |
 | Tool answers | 23 | 19 | 4 | 0 |
+| Drawing engine | 22 | 3 | 19 | 0 |
 | Drawing remarks | 22 | 22 | 0 | 0 |
 | Breeding room, lettering | 21 | 16 | 5 | 0 |
 | Drawing tools | 21 | 18 | 3 | 0 |
 | New project defaults | 21 | 18 | 3 | 0 |
 | Dashboard logic | 20 | 13 | 7 | 0 |
-| Drawing engine | 20 | 3 | 17 | 0 |
 | Lettering API | 20 | 8 | 12 | 0 |
 | Server request errors | 20 | 6 | 14 | 0 |
 | Tester samples | 20 | 18 | 2 | 0 |
@@ -350,7 +350,7 @@ Data rules:
 | own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:125 |
 | own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:126 |
 | own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:128 |
-| Unknown glyph library "{library}" | packages/engine/src/project.ts:120 |
+| Unknown glyph library "{library}" | packages/engine/src/project.ts:113 |
 | {key}: a knob needs a number with a range | packages/lettering/src/knobs.ts:18 |
 | colour must be #rrggbb | packages/lettering/src/schema.ts:13 |
 | lowercase letters, digits, - and _ (max 64) | packages/lettering/src/schema.ts:15 |
@@ -361,8 +361,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Untitled Sans | packages/engine/src/project.ts:87 |
-| ui | packages/engine/src/project.ts:91 |
+| Untitled Sans | packages/engine/src/project.ts:84 |
+| ui | packages/engine/src/project.ts:88 |
 | Unicase geométrica: triángulos equiláteros y círculos perfectos, astas masivas y cortes finos a 0°/45°. Eje STEN: de sólida a esténcil. | packages/engine/src/styles/deco/presets.ts:24 |
 | Dirección suavizada: vértices redondeados, cortes en arco de órbita y unicase más legible (e, d, h). | packages/engine/src/styles/deco/presets.ts:48 |
 | Monolínea de geometría sagrada: triángulos, círculos y diagonales que atraviesan las formas. Peso de hairline a medium. | packages/engine/src/styles/deco/presets.ts:64 |
@@ -515,9 +515,9 @@ Data rules:
 | el compilador falló | apps/server/src/release.ts:204 |
 |  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:228 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
-|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:106 |
-|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:116 |
-|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:118 |
+|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
+|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
+|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
 | Font Lab lettering | packages/lettering/src/pdf.ts:121 |
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
@@ -612,14 +612,14 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Condensed | packages/engine/src/styles/elastic/index.ts:98 |
-| Extended | packages/engine/src/styles/elastic/index.ts:99 |
-| Low | packages/engine/src/styles/elastic/index.ts:100 |
-| Tall | packages/engine/src/styles/elastic/index.ts:101 |
-| Steep | packages/engine/src/styles/elastic/index.ts:103 |
-| W{wdth} H{HGHT} R{ROOF} | packages/engine/src/styles/elastic/index.ts:113 |
+| Condensed | packages/engine/src/styles/elastic/index.ts:99 |
+| Extended | packages/engine/src/styles/elastic/index.ts:100 |
+| Low | packages/engine/src/styles/elastic/index.ts:101 |
+| Tall | packages/engine/src/styles/elastic/index.ts:102 |
+| Steep | packages/engine/src/styles/elastic/index.ts:104 |
 | W{wdth} H{HGHT} R{ROOF} | packages/engine/src/styles/elastic/index.ts:114 |
-| Cubierta: monoline elastic display type. Roofs, a shared floor line and a calt skyline. | packages/engine/src/styles/elastic/index.ts:128 |
+| W{wdth} H{HGHT} R{ROOF} | packages/engine/src/styles/elastic/index.ts:115 |
+| Cubierta: monoline elastic display type. Roofs, a shared floor line and a calt skyline. | packages/engine/src/styles/elastic/index.ts:129 |
 | Height | packages/engine/src/styles/elastic/params.ts:43 |
 | Roof | packages/engine/src/styles/elastic/params.ts:44 |
 
@@ -797,6 +797,13 @@ Data rules:
 | --- | --- |
 | cifras hechas con partes | packages/engine/src/complete/patch.ts:66 |
 | signos hechos con partes | packages/engine/src/complete/patch.ts:67 |
+
+#### unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again (2)
+
+| Text | Source |
+| --- | --- |
+| "sans" is the engine's own glyph library: sign yours in under another id | packages/engine/src/libraries.ts:41 |
+| The glyph library "{id}" is already signed in: use another id | packages/engine/src/libraries.ts:44 |
 
 #### needs-data: a litter of a liquid piece with children turned down for this reason (2)
 
@@ -1426,12 +1433,6 @@ Data rules:
 | --- | --- |
 | exact | packages/engine/src/params.ts:99 |
 
-#### needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again (1)
-
-| Text | Source |
-| --- | --- |
-| Sólo en la construcción monolínea (Sigilo) | packages/engine/src/params.ts:148 |
-
 #### agent-only-path: set_skin with an id that does not exist; the page has its own sentence (1)
 
 | Text | Source |
@@ -1443,6 +1444,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | no master among {masters} | packages/engine/src/spacing/solve.ts:273 |
+
+#### needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again (1)
+
+| Text | Source |
+| --- | --- |
+| Sólo en la construcción monolínea (Sigilo) | packages/engine/src/styles/deco/index.ts:161 |
 
 #### not-reached: needs a child proposed with no knob moved (1)
 

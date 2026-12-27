@@ -84,17 +84,21 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Build the demo font (TTF + WOFF2) and run OTS
-        run: bun scripts/ci-build.ts demo
+      # one typeface per glyph library and per stroke of the sans, made from the code (ci-fonts.ts), not from projects/. A library that nobody listed fails here
+      - name: Build a font of each library, OTS and Font Bakery (fails on FATAL, ERROR or FAIL)
+        run: bun scripts/ci-build.ts --libraries --except=espina --fontbakery
 
-      - name: Font Bakery universal (fails on FATAL, ERROR or FAIL)
-        run: bun scripts/ci-build.ts demo --fontbakery
+      # minutes of drawing, the same on every system. Two Font Bakery checks are left out of its variable font: see TOO_BIG in ci-build.ts
+      - name: Build Espina, OTS and Font Bakery
+        if: runner.os == 'Linux'
+        timeout-minutes: 12
+        run: bun scripts/ci-build.ts espina --fontbakery
 
       - name: Upload the built fonts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: demo-fonts-${{ matrix.os }}
+          name: fonts-${{ matrix.os }}
           path: out/ci/
           if-no-files-found: ignore
           retention-days: 7

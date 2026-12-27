@@ -38,7 +38,7 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3338,
+  "rows": 3340,
   "seen": 2790,
   "unseenBy": {
    "agent-only-path": 168,
@@ -48,7 +48,7 @@
    "needs-external-failure": 53,
    "export-only": 26,
    "needs-provider-key": 25,
-   "unreachable": 7,
+   "unreachable": 9,
    "shown-inside": 1
   },
   "lacking": 0
@@ -5904,6 +5904,24 @@
    "reason": "needs-data: more than four lowercase letters that come closer to the grey of the rest in one change"
   },
   {
+   "key": "engine:libraries.ts:351468f9",
+   "text": "\"sans\" is the engine's own glyph library: sign yours in under another id",
+   "at": "packages/engine/src/libraries.ts:41",
+   "package": "engine",
+   "surface": "Drawing engine",
+   "kind": "error",
+   "reason": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "engine:libraries.ts:0d3e2f06",
+   "text": "The glyph library \"{id}\" is already signed in: use another id",
+   "at": "packages/engine/src/libraries.ts:44",
+   "package": "engine",
+   "surface": "Drawing engine",
+   "kind": "error",
+   "reason": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "engine:params.ts:b55e22fe",
    "text": "exact",
    "at": "packages/engine/src/params.ts:99",
@@ -5920,15 +5938,6 @@
    "surface": "Parameters",
    "kind": "hint",
    "reason": "needs-data: the parameter Stroke; written after the walk, which has not been recorded again"
-  },
-  {
-   "key": "engine:params.ts:1c365b21",
-   "text": "Sólo en la construcción monolínea (Sigilo)",
-   "at": "packages/engine/src/params.ts:148",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "warning",
-   "reason": "needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again"
   },
   {
    "key": "engine:perception/colour.ts:e070e49a",
@@ -6302,7 +6311,7 @@
   {
    "key": "engine:project.ts:14d9cad6",
    "text": "Untitled Sans",
-   "at": "packages/engine/src/project.ts:87",
+   "at": "packages/engine/src/project.ts:84",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -6311,7 +6320,7 @@
   {
    "key": "engine:project.ts:636117b2",
    "text": "ui",
-   "at": "packages/engine/src/project.ts:91",
+   "at": "packages/engine/src/project.ts:88",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -6320,7 +6329,7 @@
   {
    "key": "engine:project.ts:14a779e2",
    "text": "Unknown glyph library \"{library}\"",
-   "at": "packages/engine/src/project.ts:120",
+   "at": "packages/engine/src/project.ts:113",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "error",
@@ -6417,6 +6426,15 @@
    "reason": "agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for"
   },
   {
+   "key": "engine:styles/deco/index.ts:1c365b21",
+   "text": "Sólo en la construcción monolínea (Sigilo)",
+   "at": "packages/engine/src/styles/deco/index.ts:161",
+   "package": "engine",
+   "surface": "Library presets",
+   "kind": "other",
+   "reason": "needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "engine:styles/deco/presets.ts:18324442",
    "text": "Unicase geométrica: triángulos equiláteros y círculos perfectos, astas masivas y cortes finos a 0°/45°. Eje STEN: de sólida a esténcil.",
    "at": "packages/engine/src/styles/deco/presets.ts:24",
@@ -6491,7 +6509,7 @@
   {
    "key": "engine:styles/elastic/index.ts:2f600881",
    "text": "Condensed",
-   "at": "packages/engine/src/styles/elastic/index.ts:98",
+   "at": "packages/engine/src/styles/elastic/index.ts:99",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6500,7 +6518,7 @@
   {
    "key": "engine:styles/elastic/index.ts:e4b32be2",
    "text": "Extended",
-   "at": "packages/engine/src/styles/elastic/index.ts:99",
+   "at": "packages/engine/src/styles/elastic/index.ts:100",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6509,7 +6527,7 @@
   {
    "key": "engine:styles/elastic/index.ts:a124947c",
    "text": "Low",
-   "at": "packages/engine/src/styles/elastic/index.ts:100",
+   "at": "packages/engine/src/styles/elastic/index.ts:101",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6518,7 +6536,7 @@
   {
    "key": "engine:styles/elastic/index.ts:c548fc56",
    "text": "Tall",
-   "at": "packages/engine/src/styles/elastic/index.ts:101",
+   "at": "packages/engine/src/styles/elastic/index.ts:102",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6527,7 +6545,7 @@
   {
    "key": "engine:styles/elastic/index.ts:0c322403",
    "text": "Steep",
-   "at": "packages/engine/src/styles/elastic/index.ts:103",
+   "at": "packages/engine/src/styles/elastic/index.ts:104",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6536,7 +6554,7 @@
   {
    "key": "engine:styles/elastic/index.ts:27728cea",
    "text": "W{wdth} H{HGHT} R{ROOF}",
-   "at": "packages/engine/src/styles/elastic/index.ts:113",
+   "at": "packages/engine/src/styles/elastic/index.ts:114",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6545,7 +6563,7 @@
   {
    "key": "engine:styles/elastic/index.ts:27728cea~1",
    "text": "W{wdth} H{HGHT} R{ROOF}",
-   "at": "packages/engine/src/styles/elastic/index.ts:114",
+   "at": "packages/engine/src/styles/elastic/index.ts:115",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6554,7 +6572,7 @@
   {
    "key": "engine:styles/elastic/index.ts:ad3f27e5",
    "text": "Cubierta: monoline elastic display type. Roofs, a shared floor line and a calt skyline.",
-   "at": "packages/engine/src/styles/elastic/index.ts:128",
+   "at": "packages/engine/src/styles/elastic/index.ts:129",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -6581,7 +6599,7 @@
   {
    "key": "engine:styles/fractura/index.ts:6aec6083",
    "text": "  featureNames { name \"Relieve\"; };",
-   "at": "packages/engine/src/styles/fractura/index.ts:106",
+   "at": "packages/engine/src/styles/fractura/index.ts:107",
    "package": "engine",
    "surface": "Library presets",
    "kind": "export",
@@ -6716,7 +6734,7 @@
   {
    "key": "engine:styles/organic/index.ts:90b10ac5",
    "text": "  featureNames { name \"Simetr\\00eda\"; };",
-   "at": "packages/engine/src/styles/organic/index.ts:116",
+   "at": "packages/engine/src/styles/organic/index.ts:117",
    "package": "engine",
    "surface": "Library presets",
    "kind": "export",
@@ -6725,7 +6743,7 @@
   {
    "key": "engine:styles/organic/index.ts:039e8c1f",
    "text": "  featureNames { name \"Ligaduras ramificadas\"; };",
-   "at": "packages/engine/src/styles/organic/index.ts:118",
+   "at": "packages/engine/src/styles/organic/index.ts:119",
    "package": "engine",
    "surface": "Library presets",
    "kind": "export",
@@ -21170,18 +21188,6 @@
     "criadero-font",
     "criadero-stale",
     "last-corners"
-   ]
-  },
-  {
-   "key": "web:lib/criadero-fuente.ts:e11238b7",
-   "text": "El Criadero de fuentes aún no cría la biblioteca orgánica: cada cría tarda segundos en construirse.",
-   "at": "apps/web/src/lib/criadero-fuente.ts:85",
-   "package": "web",
-   "surface": "Breeding room, typefaces",
-   "kind": "error",
-   "seen": [
-    "sample-espina",
-    "variations"
    ]
   },
   {
@@ -38667,7 +38673,7 @@
   {
    "key": "engine:params.ts:5fe5d7a2",
    "text": "No aplica a esta biblioteca",
-   "at": "packages/engine/src/params.ts:146",
+   "at": "packages/engine/src/params.ts:140",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38676,38 +38682,9 @@
    ]
   },
   {
-   "key": "engine:params.ts:e7046878",
-   "text": "No aplica a la construcción monolínea (Sigilo)",
-   "at": "packages/engine/src/params.ts:147",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "warning",
-   "seen": [
-    "inspector-libraries",
-    "palette-commands",
-    "review",
-    "sample-sigilo-display",
-    "starts-each"
-   ]
-  },
-  {
-   "key": "engine:params.ts:e2c858f5",
-   "text": "En deco sólo actúa con terminal redondo (Órbita)",
-   "at": "packages/engine/src/params.ts:149",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "warning",
-   "seen": [
-    "inspector-libraries",
-    "review",
-    "sample-prisma-display",
-    "starts-each"
-   ]
-  },
-  {
    "key": "engine:params.ts:e97c8642",
    "text": "Sólo con serifas romanas",
-   "at": "packages/engine/src/params.ts:150",
+   "at": "packages/engine/src/params.ts:142",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38722,7 +38699,7 @@
   {
    "key": "engine:params.ts:e2b12752",
    "text": "Sólo con serifas",
-   "at": "packages/engine/src/params.ts:151",
+   "at": "packages/engine/src/params.ts:143",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38737,7 +38714,7 @@
   {
    "key": "engine:params.ts:2704a47a",
    "text": "Sólo con terminal plano",
-   "at": "packages/engine/src/params.ts:152",
+   "at": "packages/engine/src/params.ts:144",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38752,7 +38729,7 @@
   {
    "key": "engine:params.ts:5047de09",
    "text": "La romana tiene sus propios remates",
-   "at": "packages/engine/src/params.ts:154",
+   "at": "packages/engine/src/params.ts:146",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38799,7 +38776,7 @@
   {
    "key": "engine:project.ts:ea631551",
    "text": "texto",
-   "at": "packages/engine/src/project.ts:42",
+   "at": "packages/engine/src/project.ts:39",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38814,7 +38791,7 @@
   {
    "key": "engine:project.ts:8051eded",
    "text": "titular",
-   "at": "packages/engine/src/project.ts:42",
+   "at": "packages/engine/src/project.ts:39",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38825,7 +38802,7 @@
   {
    "key": "engine:project.ts:2216470a",
    "text": "experimental",
-   "at": "packages/engine/src/project.ts:42",
+   "at": "packages/engine/src/project.ts:39",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38840,7 +38817,7 @@
   {
    "key": "engine:project.ts:0654a028",
    "text": "NONE",
-   "at": "packages/engine/src/project.ts:90",
+   "at": "packages/engine/src/project.ts:87",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38855,7 +38832,7 @@
   {
    "key": "engine:project.ts:b57dd980",
    "text": "All rights reserved",
-   "at": "packages/engine/src/project.ts:90",
+   "at": "packages/engine/src/project.ts:87",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38870,7 +38847,7 @@
   {
    "key": "engine:project.ts:69c0b815",
    "text": "Weight",
-   "at": "packages/engine/src/project.ts:92",
+   "at": "packages/engine/src/project.ts:89",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38885,7 +38862,7 @@
   {
    "key": "engine:project.ts:a36ef8ab",
    "text": "Light",
-   "at": "packages/engine/src/project.ts:94",
+   "at": "packages/engine/src/project.ts:91",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38900,7 +38877,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:95",
+   "at": "packages/engine/src/project.ts:92",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38915,7 +38892,7 @@
   {
    "key": "engine:project.ts:19e07430",
    "text": "Bold",
-   "at": "packages/engine/src/project.ts:96",
+   "at": "packages/engine/src/project.ts:93",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38930,7 +38907,7 @@
   {
    "key": "engine:project.ts:a36ef8ab~1",
    "text": "Light",
-   "at": "packages/engine/src/project.ts:99",
+   "at": "packages/engine/src/project.ts:96",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38945,7 +38922,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~1",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:100",
+   "at": "packages/engine/src/project.ts:97",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38960,7 +38937,7 @@
   {
    "key": "engine:project.ts:d404968e",
    "text": "Medium",
-   "at": "packages/engine/src/project.ts:101",
+   "at": "packages/engine/src/project.ts:98",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38975,7 +38952,7 @@
   {
    "key": "engine:project.ts:24abf27c",
    "text": "SemiBold",
-   "at": "packages/engine/src/project.ts:102",
+   "at": "packages/engine/src/project.ts:99",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -38990,7 +38967,7 @@
   {
    "key": "engine:project.ts:19e07430~1",
    "text": "Bold",
-   "at": "packages/engine/src/project.ts:103",
+   "at": "packages/engine/src/project.ts:100",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39005,7 +38982,7 @@
   {
    "key": "engine:project.ts:49b7a9d0",
    "text": "ExtraBold",
-   "at": "packages/engine/src/project.ts:104",
+   "at": "packages/engine/src/project.ts:101",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39020,7 +38997,7 @@
   {
    "key": "engine:project.ts:1616e2e5",
    "text": "Italic",
-   "at": "packages/engine/src/project.ts:399",
+   "at": "packages/engine/src/project.ts:392",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39031,7 +39008,7 @@
   {
    "key": "engine:project.ts:41cbe121",
    "text": "{name} Italic",
-   "at": "packages/engine/src/project.ts:399",
+   "at": "packages/engine/src/project.ts:392",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39044,7 +39021,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~2",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:455",
+   "at": "packages/engine/src/project.ts:446",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39551,6 +39528,35 @@
    ]
   },
   {
+   "key": "engine:styles/deco/index.ts:e7046878",
+   "text": "No aplica a la construcción monolínea (Sigilo)",
+   "at": "packages/engine/src/styles/deco/index.ts:160",
+   "package": "engine",
+   "surface": "Library presets",
+   "kind": "other",
+   "seen": [
+    "inspector-libraries",
+    "palette-commands",
+    "review",
+    "sample-sigilo-display",
+    "starts-each"
+   ]
+  },
+  {
+   "key": "engine:styles/deco/index.ts:e2c858f5",
+   "text": "En deco sólo actúa con terminal redondo (Órbita)",
+   "at": "packages/engine/src/styles/deco/index.ts:162",
+   "package": "engine",
+   "surface": "Library presets",
+   "kind": "other",
+   "seen": [
+    "inspector-libraries",
+    "review",
+    "sample-prisma-display",
+    "starts-each"
+   ]
+  },
+  {
    "key": "engine:styles/deco/presets.ts:b33c316b",
    "text": "Prisma Display",
    "at": "packages/engine/src/styles/deco/presets.ts:23",
@@ -40008,7 +40014,7 @@
   {
    "key": "engine:styles/elastic/index.ts:8d4e4ef3",
    "text": "Regular",
-   "at": "packages/engine/src/styles/elastic/index.ts:97",
+   "at": "packages/engine/src/styles/elastic/index.ts:98",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40023,7 +40029,7 @@
   {
    "key": "engine:styles/elastic/index.ts:79c9e13a",
    "text": "Flat",
-   "at": "packages/engine/src/styles/elastic/index.ts:102",
+   "at": "packages/engine/src/styles/elastic/index.ts:103",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40034,21 +40040,6 @@
   },
   {
    "key": "engine:styles/elastic/index.ts:8d4e4ef3~1",
-   "text": "Regular",
-   "at": "packages/engine/src/styles/elastic/index.ts:113",
-   "package": "engine",
-   "surface": "Library presets",
-   "kind": "generated-project-data",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:styles/elastic/index.ts:8d4e4ef3~2",
    "text": "Regular",
    "at": "packages/engine/src/styles/elastic/index.ts:114",
    "package": "engine",
@@ -40063,9 +40054,24 @@
    ]
   },
   {
+   "key": "engine:styles/elastic/index.ts:8d4e4ef3~2",
+   "text": "Regular",
+   "at": "packages/engine/src/styles/elastic/index.ts:115",
+   "package": "engine",
+   "surface": "Library presets",
+   "kind": "generated-project-data",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
    "key": "engine:styles/elastic/index.ts:e02ef6aa",
    "text": "Cubierta",
-   "at": "packages/engine/src/styles/elastic/index.ts:123",
+   "at": "packages/engine/src/styles/elastic/index.ts:124",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40080,7 +40086,7 @@
   {
    "key": "engine:styles/elastic/index.ts:4bc952ba",
    "text": "Font Lab",
-   "at": "packages/engine/src/styles/elastic/index.ts:125",
+   "at": "packages/engine/src/styles/elastic/index.ts:126",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40095,7 +40101,7 @@
   {
    "key": "engine:styles/elastic/index.ts:0654a028",
    "text": "NONE",
-   "at": "packages/engine/src/styles/elastic/index.ts:126",
+   "at": "packages/engine/src/styles/elastic/index.ts:127",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40110,7 +40116,7 @@
   {
    "key": "engine:styles/elastic/index.ts:b57dd980",
    "text": "All rights reserved",
-   "at": "packages/engine/src/styles/elastic/index.ts:127",
+   "at": "packages/engine/src/styles/elastic/index.ts:128",
    "package": "engine",
    "surface": "Library presets",
    "kind": "generated-project-data",
@@ -40344,6 +40350,18 @@
    "kind": "log",
    "seen": [
     "mcp:param-description"
+   ]
+  },
+  {
+   "key": "engine:styles/organic/index.ts:e11238b7",
+   "text": "El Criadero de fuentes aún no cría la biblioteca orgánica: cada cría tarda segundos en construirse.",
+   "at": "packages/engine/src/styles/organic/index.ts:139",
+   "package": "engine",
+   "surface": "Library presets",
+   "kind": "description",
+   "seen": [
+    "sample-espina",
+    "variations"
    ]
   },
   {
