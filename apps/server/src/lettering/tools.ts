@@ -1,8 +1,10 @@
-import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { hash, mergeComposition, type Composition } from '@lab/lettering'
+import { inBuild } from '../builds'
+import { makeFolder } from '../disk'
 import { HttpError, badRequest } from '../errors'
+import { Replaced } from '../history'
 import type { Lab } from '../lab'
 import type { ToolResult } from '../specs'
 import { renderComposition, type Format } from './render'
@@ -39,9 +41,11 @@ const baseOf = async (ctx: Ctx, name: string, patch: CompositionPatch) => {
 const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) => Composition, titled: (c: Composition) => string, rationale: string): Promise<ToolResult> => {
   const L = letteringOf(ctx.lab)
   let images = [await preview(ctx.lab, next)]
-  if (ctx.mode === 'auto') {
-    let title = ''
-    const saved = await L.update(ctx.projectId, next.name, (cur) => (cur ? change(cur) : next), (c) => ({ author: ctx.author, message: (title = titled(c)) }))
+  let title = ''
+  // over another piece that took the place of the one saved here last, nothing is applied: the designer sees it first
+  const saved = ctx.mode !== 'auto' ? null
+    : await L.update(ctx.projectId, next.name, (cur) => (cur ? change(cur) : next), (c) => ({ author: ctx.author, message: (title = titled(c)) })).catch((e) => { if (e instanceof Replaced) return null; throw e })
+  if (saved) {
     let text = `Saved "${next.name}" as rev ${saved.rev} (auto mode): ${title}`
     // the piece moved between the read and the write: what was drawn is not what is saved
     if (saved.rev !== (next.rev ?? 0) + 1) {
@@ -56,7 +60,7 @@ const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) =>
     }
     return { text, data: { rev: saved.rev }, images }
   }
-  const title = titled(next)
+  title = titled(next)
   const p = await L.propose(ctx.projectId, { author: ctx.author, title, rationale, composition: next })
   const rivals = (await L.standing(ctx.projectId, 'open')).filter((x) => x.name === p.name && x.id !== p.id).map((x) => x.id)
   const note = rivals.length ? ` Also open for this piece: ${rivals.slice(-3).join(', ')}${rivals.length > 3 ? ` and ${rivals.length - 3} more` : ''}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.` : ''
@@ -112,12 +116,13 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
 
   export_lettering: ({ lab, projectId }, { name, formats, width }) => lab.store.using(projectId, async () => {
     const c = await letteringOf(lab).get(projectId, name)
-    const dir = join(lab.store.dir(projectId), 'build', 'lettering')
-    await mkdir(dir, { recursive: true })
     const files = []
     for (const format of formats as Format[]) {
       const { bytes } = await renderComposition(lab.store, c, { format, width })
-      await Bun.write(join(dir, `${name}.${format}`), bytes)
+      await inBuild(lab.store.dir(projectId), async (build) => {
+        await makeFolder(join(build, 'lettering'))
+        await Bun.write(join(build, 'lettering', `${name}.${format}`), bytes)
+      })
       files.push({ format, bytes: bytes.length, url: `/files/${projectId}/build/lettering/${name}.${format}` })
     }
     return { text: `Exported "${name}" rev ${c.rev}: ${files.map((f) => `${lab.baseUrl}${f.url} (${(f.bytes / 1024).toFixed(0)} KB)`).join(', ')}`, data: { rev: c.rev, files } }

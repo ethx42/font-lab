@@ -98,6 +98,12 @@ export const flush = async (folder: string) => {
   }
 }
 
+/** What another program wrote, down to the disk. */
+export const flushFile = async (path: string) => {
+  const f = await disk.open(path, 'r+')
+  await f.sync().finally(() => f.close())
+}
+
 /**
  * The folders whose name in the one above is on the disk, or on its way there, as far as this process knows: which folder it was, and the flush.
  * Only what this process flushed is here. Whoever made a folder may have failed or stopped before flushing it, so that it is there proves nothing.

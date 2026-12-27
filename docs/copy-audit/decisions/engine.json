@@ -559,7 +559,7 @@
     "decision": "change",
     "en": "{count, plural, one {“{glyph}” has curves with kinks, dents or spikes} other {# letters have curves with kinks, dents or spikes}}",
     "es": "{count, plural, one {«{glyph}» tiene curvas con quiebres, abolladuras o picos} other {# letras tienen curvas con quiebres, abolladuras o picos}}",
-    "note": "Engine returns check drawing.fair with {count, glyph, glyphs}. {count}: letters, today {length}; {glyph}: the only one. Spikes / picos: «puntas» is a word of today for the terminals. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+    "note": "Engine returns check drawing.fair with {count, glyph, glyphs}. {count}: letters, today {length}; {glyph}: the only one. Spikes / picos: «puntas» is a word of today for the terminals. Agent-facing side in English only under the current rule; people read it in their language. New wording, approved by the owner."
   },
   "engine:checks.ts:5d8f0cc6": {
     "id": "engine.check.geometry.tinySegment.detail",
@@ -650,7 +650,7 @@
     "decision": "change",
     "en": "Look at these letters up close in the boldest style, and retouch them if it shows.",
     "es": "Mira estas letras de cerca en el estilo más grueso y retócalas si se nota.",
-    "note": "Engine returns check drawing.fair. Style / estilo: «peso» is only the axis. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+    "note": "Engine returns check drawing.fair. Style / estilo: «peso» is only the axis. Agent-facing side in English only under the current rule; people read it in their language. New wording, approved by the owner."
   },
   "engine:checks.ts:7d684444": {
     "id": "engine.check.retouch.asleep.detail",
@@ -797,7 +797,7 @@
     "decision": "change",
     "en": "Set Stroke to “Exact”: the outlines are then worked out from the pen. It redraws the whole typeface, so look at it before you accept the change.",
     "es": "Pon Trazo en «Exacto»: así los contornos salen de la pluma. Redibuja toda la tipografía, así que mírala antes de aceptar el cambio.",
-    "note": "Engine returns check drawing.fair with {state: classic}. Stroke / Trazo is the parameter and Exact / Exacto its option: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+    "note": "Engine returns check drawing.fair with {state: classic}. Stroke / Trazo is the parameter and Exact / Exacto its option: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, approved by the owner."
   },
   "engine:checks.ts:a057946e": {
     "id": "engine.check.compat.discrete.parameter",
@@ -811,7 +811,7 @@
     "decision": "remove",
     "en": "",
     "es": "",
-    "note": "Not a message: key of the parameter Stroke / Trazo. The text prints its label. New wording, awaiting the owner's approval."
+    "note": "Not a message: key of the parameter Stroke / Trazo. The text prints its label. New wording, approved by the owner."
   },
   "engine:checks.ts:a4e818e9": {
     "id": "engine.check.coverage.release.title",
@@ -2370,7 +2370,7 @@
     "decision": "change",
     "en": "Exact: the outline comes from the pen at every point. Letters with “Bracketed” serifs hardly change. Classic: the stroke of typefaces saved before, which never change on their own.",
     "es": "Exacto: el contorno sale de la pluma en cada punto. Las letras con serifas «Con curva» casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.",
-    "note": "Hint of Stroke. Exact, Classic and Bracketed / Con curva are options: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, awaiting the owner's approval."
+    "note": "Hint of Stroke. Exact, Classic and Bracketed / Con curva are options: use their labels. Agent-facing side in English only under the current rule; people read it in their language. New wording, approved by the owner."
   },
   "engine:params.ts:0adf23e6": {
     "id": "engine.knob.stress.label",
@@ -2440,7 +2440,7 @@
     "decision": "change",
     "en": "Works only with the construction “Single line” (Sigilo).",
     "es": "Solo actúa con la construcción «Una línea» (Sigilo).",
-    "note": "Engine returns code `knob.unavailable.solidConstruction`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule). New wording, awaiting the owner's approval."
+    "note": "Engine returns code `knob.unavailable.solidConstruction`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule). New wording, approved by the owner."
   },
   "engine:params.ts:1d0c8304": {
     "id": "parameters.group.stroke.label",
@@ -2524,7 +2524,7 @@
     "decision": "change",
     "en": "Classic",
     "es": "Clásico",
-    "note": "Label of an option (L784). The saved value `classic` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, awaiting the owner's approval."
+    "note": "Label of an option (L784). The saved value `classic` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, approved by the owner."
   },
   "engine:params.ts:290b7518~1": {
     "id": "engine.knob.webs.classic.label",
@@ -2608,7 +2608,7 @@
     "decision": "keep",
     "en": "Stroke",
     "es": "Trazo",
-    "note": "Parameter label, short. The key `edge` does not change. Spanish: masculine. The heading over thickness and contrast is another text and is not called this. New wording, awaiting the owner's approval."
+    "note": "Parameter label, short. The key `edge` does not change. Spanish: masculine. The heading over thickness and contrast is another text and is not called this. New wording, approved by the owner."
   },
   "engine:params.ts:4773e87d": {
     "id": "engine.knob.aperture.hint",
@@ -3035,7 +3035,7 @@
     "decision": "change",
     "en": "Exact",
     "es": "Exacto",
-    "note": "Label of an option (L784). The saved value `exact` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, awaiting the owner's approval."
+    "note": "Label of an option (L784). The saved value `exact` does not change and stays the value agents send. Agrees with «trazo», masculine. New wording, approved by the owner."
   },
   "engine:params.ts:b7acb79b": {
     "id": "engine.knob.web.label",
@@ -3119,7 +3119,7 @@
     "decision": "keep",
     "en": "Shape",
     "es": "Forma",
-    "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording. The group of Stroke / Trazo. New wording, awaiting the owner's approval."
+    "note": "Heading of a group of parameters. The Spanish name of today is also the id in saved locks (B004): the saved id stays, the code gets a neutral id, and only this label has wording. The group of Stroke / Trazo. New wording, approved by the owner."
   },
   "engine:params.ts:d0f2807c~6": {
     "id": "parameters.group.shape.label",

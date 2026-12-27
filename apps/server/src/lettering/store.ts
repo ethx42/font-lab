@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound, refusing } from '../errors'
 import { readJson, writeJson } from '../disk'
-import { appliedIn, readHistory, readSave, saveWithHistory } from '../history'
+import { appliedIn, readHistory, readSave, replace, type Basis } from '../history'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
-import { validId } from '../store'
+import { madeOn, validId } from '../store'
 import { encargosOf } from './encargos'
 
 /** Names that collide with sub-routes of /lettering. */
@@ -73,38 +73,42 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return all.filter((c): c is Composition => !!c).map((c) => ({ name: c.name, text: c.text, source: c.source, finish: c.finish.kind, rev: c.rev ?? 0, updatedAt: c.updatedAt }))
   }
 
-  const write = async (id: string, c: Composition, meta: SaveMeta) => {
-    const entry: HistoryEntry = { rev: c.rev!, author: meta.author, message: meta.message, at: c.updatedAt!, ...(meta.proposal && { proposal: meta.proposal }) }
-    await saveWithHistory(histDir(id, c.name), entry, { composition: c }, { path: file(id, c.name), data: c })
+  const kept = {
+    // as it is read from its own place; one of letters this lab does not have says nothing
+    of: (save: { composition?: unknown }) => { try { return parseComposition(save.composition) } catch { return undefined } },
+    as: (composition: Composition) => ({ composition }),
+  }
+  /** Every save of a piece, the first one too. */
+  const write = async (id: string, name: string, basedOn: Basis, next: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) => {
+    let told = {}, by!: SaveMeta
+    const c = await replace<Composition>({
+      folder: histDir(id, name),
+      path: file(id, name),
+      basedOn,
+      read: () => find(id, name),
+      kept,
+      next: (cur) => ({ ...next(cur), rev: (cur?.rev ?? 0) + 1, updatedAt: new Date().toISOString() }),
+      entry: (c) => {
+        by = typeof meta === 'function' ? meta(c) : meta
+        return { rev: c.rev!, author: by.author, message: by.message, at: c.updatedAt!, ...(by.proposal && { proposal: by.proposal }) }
+      },
+      emit: (_, marks) => { told = marks },
+    })
     // the piece is saved either way: a note that fails is only a missing line in the list
     await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
-    bus?.emit('lettering:updated', { projectId: id, name: c.name, rev: c.rev, author: meta.author, message: meta.message })
+    bus?.emit('lettering:updated', { projectId: id, name: c.name, rev: c.rev, author: by.author, message: by.message, ...told })
     return c
   }
 
-  const next = (c: Composition, rev: number): Composition => ({ ...c, rev, updatedAt: new Date().toISOString() })
-
-  /** Optimistic save: `rev` must match the stored one (absent or 0 creates). 409 carries the current rev. */
-  const save = (id: string, raw: unknown, meta: SaveMeta) => {
+  /** Optimistic save: `rev` must match the stored one (absent or 0 creates) and `mark` that of the stored piece (null creates); without a mark, the history is asked (see `Basis`). 409 carries the current rev. */
+  const save = (id: string, raw: unknown, meta: SaveMeta, mark?: string | null) => {
     const c = checkComposition(raw)
-    return store.using(id, () => withLock(`${id}/${c.name}`, async () => {
-      const cur = await find(id, c.name)
-      const have = cur?.rev ?? 0
-      if ((c.rev ?? 0) !== have) throw new HttpError(409, `rev conflict: you sent rev ${c.rev ?? 0}, current is ${have}`, { rev: have })
-      return write(id, next(c, have + 1), meta)
-    }))
+    return store.using(id, () => withLock(`${id}/${c.name}`, () => write(id, c.name, { ...madeOn(mark), number: c.rev ?? 0 }, () => c, meta)))
   }
 
-  /** Last-writer-wins update of the latest composition (accept / auto mode). */
-  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) =>
-    store.using(id, () => withLock(`${id}/${name}`, async () => {
-      const cur = await find(id, name)
-      const c = checkComposition({ ...fn(cur), name })
-      return write(id, next(c, (cur?.rev ?? 0) + 1), typeof meta === 'function' ? meta(c) : meta)
-    }))
-
-  /** The same, by a save that says which proposal it applies. */
-  const updateFor = (proposal: string) => (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta) => update(id, name, fn, { ...meta, proposal })
+  /** Update of the piece as it is by then (accept / auto mode). */
+  const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta), basedOn: Basis = { unsaid: true }) =>
+    store.using(id, () => withLock(`${id}/${name}`, () => write(id, name, basedOn, (cur) => checkComposition({ ...fn(cur), name }), meta)))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
     const { rev = 0 } = await get(id, name)
@@ -166,21 +170,17 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     return found
   }
 
-  /** Accepting replaces the whole piece, so `seen` is the revision the designer has in view; without it, only the one it was proposed on will do. */
-  const resolve = async (pid: string, status: 'accepted' | 'rejected', seen?: number) =>
+  /** Accepting replaces the whole piece, so `seen` is the revision the designer has in view and `mark` the mark of it (null: there is none); without `seen`, only the one it was proposed on will do. */
+  const resolve = async (pid: string, status: 'accepted' | 'rejected', seen?: number, mark?: string | null) =>
     (await proposalById(pid)) && store.using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:lettering-resolve`, async () => {
       const prop = await proposalById(pid)
       // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
       const look = async () => ((await find(prop.projectId, prop.name)) ? appliedIn(await history(prop.projectId, prop.name), pid) : undefined)
       // one that cannot be read shows no save, which does not keep its proposal from being rejected
       const done = await look().catch((e) => { if (status === 'accepted') throw e; return undefined })
-      const update = done === undefined ? updateFor(pid) : () => get(prop.projectId, prop.name)
       if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
-      const saved = status === 'accepted' ? await update(prop.projectId, prop.name, (cur) => {
-        const have = cur?.rev ?? 0
-        if (have !== (seen ?? prop.baseRev)) throw new HttpError(409, ACCEPT_OUTDATED, { rev: have })
-        return prop.composition
-      }, { author: prop.author, message: prop.title }) : undefined
+      const saved = status !== 'accepted' ? undefined : done !== undefined ? await get(prop.projectId, prop.name)
+        : await update(prop.projectId, prop.name, () => prop.composition, { author: prop.author, message: prop.title, proposal: pid }, { ...madeOn(mark), number: seen ?? prop.baseRev, outdated: ACCEPT_OUTDATED })
       const resolved = await mutate(prop.projectId, (all) => {
         const x = all.find((y) => y.id === pid)!
         Object.assign(x, { status: done === undefined ? status : 'accepted', resolvedAt: new Date().toISOString(), appliedRev: done ?? saved?.rev })
