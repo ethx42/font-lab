@@ -1,8 +1,8 @@
 import { lerp, pt } from '../geometry'
 import type { Ctx } from '../params'
-import { sk } from '../skeleton'
+import { fitted, sk, thinned } from '../skeleton'
 import type { Drawn } from './types'
-import {
+import { giving,
   bowl, bowlFit, halves, line, nWidth, oWidth, HWidth, OWidth, quarter, slab, solveT, strokeFromCubics, subCub, type Cub,
 } from './shapes'
 
@@ -88,39 +88,40 @@ export const drawE = (c: Ctx): Drawn => {
 export const drawA = (c: Ctx): Drawn => {
   const W = nWidth(c) * 0.96
   const x1 = W - c.V / 2
-  const top = c.xh + c.os - c.Ht / 2
   // stem + hook
   const yR = c.xh * 0.56
   const xs = W * 0.47
   const xl = c.Vr / 2 + W * 0.05
-  const yl = c.xh * 0.6
-  const hook: Cub = [pt(xs, top), pt(xs - (xs - xl) * c.k, top), pt(xl, yl + (top - yl) * c.k), pt(xl, yl)]
+  const yl = c.xh * 0.6, ws = giving(c, [xs - xl, c.xh + c.os - c.Ht / 2 - yl]), top = c.xh + c.os - (c.Ht * ws) / 2
+  const kh = typeof c.kScale === 'number' ? c.k : fitted(c.kScale, xs - xl, top - yl)
+  const hook: Cub = [pt(xs, top), pt(xs - (xs - xl) * kh, top), pt(xl, yl + (top - yl) * kh), pt(xl, yl)]
   const tEnd = apertureT(c, 0.5, 0.82)
   const shoulder: Cub = [pt(x1, yR), pt(x1, yR + (top - yR) * c.k), pt(xs + (x1 - xs) * c.k, top), pt(xs, top)]
   const hookPart = subCub(hook, 0, tEnd)
   const endDir = { x: hookPart[3].x - hookPart[2].x, y: hookPart[3].y - hookPart[2].y }
   const stemHook = strokeFromCubics(
     [[pt(x1, 0), pt(x1, yR / 3), pt(x1, (2 * yR) / 3), pt(x1, yR)], shoulder, hookPart],
-    { start: c.flat(0), end: c.term(endDir.x, endDir.y) },
+    { start: c.flat(0), end: c.term(endDir.x, endDir.y), node: (i) => (i === 2 && ws < 1 ? { ws } : {}) },
   )
   // bowl
   const yBt = c.xh * 0.54
   const yBb = -c.os + c.Ht / 2
-  const xb = c.Vr / 2
-  const yBc = (yBt + yBb) / 2
-  const xBB = lerp(xb, x1, 0.47)
-  const yJ = yBc * 0.55
-  const sx = x1 - c.V * 0.3
+  const yBc = (yBt + yBb) / 2, x0 = c.Vr / 2, fit = typeof c.kScale === 'number' ? undefined : c.kScale
+  // as in a closed bowl: the quarters are as square as the pen asks, and a pen that still does not fit gives way inside
+  const side = fit ? Math.min(thinned(fit, x1 - c.V * 0.3 - x0, yBt - yBc), thinned(fit, (x1 - x0) * 0.47, yBt - yBc)) : 1, xb = x0 * side
+  const sx = x1 - c.V * 0.3, xBB = lerp(xb, x1, 0.47), k = (rx: number) => (fit ? fitted(fit, rx, yBt - yBc) : c.k), kt = k(sx - xb), kb = k(xBB - xb)
+  // the bowl always climbs into the stem: a heavy pen on a low letter would have it arrive from above and turn back
+  const yJ = fit ? Math.max(yBc * 0.55, lerp(yBb, yBc, 0.2)) : yBc * 0.55
   const bowlStroke = strokeFromCubics(
     [
-      [pt(sx, yBt), pt(sx - (sx - xb) * c.k, yBt), pt(xb, yBc + (yBt - yBc) * c.k), pt(xb, yBc)],
-      [pt(xb, yBc), pt(xb, yBc - (yBc - yBb) * c.k), pt(xBB - (xBB - xb) * c.k, yBb), pt(xBB, yBb)],
+      [pt(sx, yBt), pt(sx - (sx - xb) * kt, yBt), pt(xb, yBc + (yBt - yBc) * kt), pt(xb, yBc)],
+      [pt(xb, yBc), pt(xb, yBc - (yBc - yBb) * kb), pt(xBB - (xBB - xb) * kb, yBb), pt(xBB, yBb)],
       [pt(xBB, yBb), pt(xBB + (x1 - xBB) * c.k * 0.9, yBb), pt(x1, yJ - (yJ - yBb) * c.k * 0.6), pt(x1, yJ)],
     ],
     {
       start: c.flat(),
       end: c.flat(),
-      node: (i) => (i === 0 ? { w: c.H * 0.92 } : i === 1 ? { ws: c.p.roundComp } : i === 3 ? { w: c.H * c.p.joinThin } : {}),
+      node: (i) => (i === 0 ? { w: c.H * 0.92 } : i === 1 ? { ws: c.p.roundComp * side } : i === 3 ? { w: c.H * c.p.joinThin } : {}),
     },
   )
   return { strokes: [stemHook, bowlStroke, ...slab(c, x1, 0, 'b', 'r')], left: 'round', right: 'stem' }

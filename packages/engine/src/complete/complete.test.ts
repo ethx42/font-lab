@@ -10,7 +10,7 @@ const KEYS = ['n', 'o', 'H', 'O'], ids = (p: Project) => p.masters.map((m) => m.
 const family = (all: Partial<Params>): Project => { const p = newProject('source'); return { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, ...all } })) } }
 /** An empty canvas at factory knobs where only `names` are drawn, as outlines. */
 const canvas = (src: Project, names = KEYS): Project => ({
-  ...newProject('canvas'), blank: { kept: [] }, masters: src.masters.map((m) => ({ ...m, params: { ...DEFAULT_PARAMS } })),
+  ...newProject('canvas'), blank: { kept: [] }, masters: src.masters.map((m) => ({ ...m, params: { ...DEFAULT_PARAMS, edge: m.params.edge } })),
   glyphEdits: Object.fromEntries(names.map((n) => { const o = outlineOf(src, n); return [n, { drawing: { ...o, masters: Object.fromEntries(Object.entries(o.masters).map(([id, l]) => [id, { d: l.d, adv: l.adv, spacing: 1 }])) } }] })),
 })
 const glyphs = (p: Project, i: number, names: string[]) => new Map(buildMaster(p, p.masters[i], new Set(names)).map((g) => [g.name, g]))
@@ -201,3 +201,13 @@ describe('completionPatches', () => {
     expect([full.glyphEdits.m.drawing === empty, full.glyphEdits.a.drawing, glyphs(full, 1, ['a']).get('a')!.contours.length > 0]).toEqual([false, undefined, true])
   })
 })
+
+test('a second completion adds nothing to the capitals, and a difference of another kind does not hold the first one back', () => {
+  const p = newProject('x', 'X'), heavy = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, weight: m.params.weight * 1.6, width: 0.75 } })) }
+  const drawn = Object.fromEntries(['n', 'o', 'a', 'O', 'E', 'D'].map((n) => [n, { drawing: outlineOf(n < 'a' ? heavy : p, n) }])), names = ['T', 'V', 'X', 'Z']
+  const shared: Project = { ...p, glyphEdits: { ...drawn, ...Object.fromEntries([...'BCFGHIJKLMNPQRSTUVWXYZ'].map((n) => [n, { paramDeltas: { aperture: 0.1 } }])) } }
+  const first = applyCompletion(shared, completeFrom(shared)), told = names.map((n) => first.glyphEdits[n]?.paramDeltas?.weight ?? 0)
+  expect(told.some((w) => w > 10)).toBe(true)
+  const second = applyCompletion(first, completeFrom(first))
+  for (const n of names) expect([n, second.glyphEdits[n]?.paramDeltas]).toEqual([n, first.glyphEdits[n]?.paramDeltas])
+}, 60_000)

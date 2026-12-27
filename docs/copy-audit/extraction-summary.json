@@ -1,29 +1,29 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 33790,
-    "text": 3697,
-    "rows": 3655,
+    "literals": 34076,
+    "text": 3709,
+    "rows": 3667,
     "skipped": {
-      "comparison-operand": 1745,
+      "comparison-operand": 1790,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
-      "dom-event-name": 98,
+      "dom-event-name": 100,
       "dom-selector": 132,
       "env-variable": 9,
       "glyph-data": 2223,
       "html-attribute": 12,
       "http-header": 69,
-      "identifier": 623,
-      "import-specifier": 1459,
+      "identifier": 624,
+      "import-specifier": 1466,
       "jsx-whitespace": 1553,
       "known-key": 60,
-      "literal-union": 3535,
+      "literal-union": 3553,
       "locale-format": 21,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1438,
+      "no-letters": 1439,
       "object-key": 508,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,20 +35,20 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 13003,
-      "type-position": 1004,
+      "test-file": 13193,
+      "type-position": 1014,
       "url/path": 192
     }
   },
   "inventory": {
-    "rows": 3655,
+    "rows": 3667,
     "byPackage": {
-      "engine": 699,
+      "engine": 709,
       "lettering": 411,
       "mcp": 56,
       "pipeline": 26,
       "server": 545,
-      "web": 1918
+      "web": 1920
     },
     "byKind": {
       "agent-prompt": 26,
@@ -56,7 +56,7 @@
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 194,
-      "check": 207,
+      "check": 211,
       "description": 169,
       "document-title": 1,
       "empty-state": 5,
@@ -64,12 +64,12 @@
       "export": 46,
       "generated-project-data": 189,
       "heading": 32,
-      "hint": 231,
+      "hint": 232,
       "history-message": 218,
       "judge-sentence": 84,
-      "label": 825,
+      "label": 829,
       "log": 79,
-      "option": 32,
+      "option": 34,
       "other": 32,
       "placeholder": 14,
       "sample-text": 105,
@@ -77,36 +77,36 @@
       "status": 58,
       "toast": 85,
       "tooltip": 165,
-      "warning": 8
+      "warning": 9
     },
     "byAudience": {
       "agent": 328,
-      "both": 1323,
-      "person": 2004
+      "both": 1333,
+      "person": 2006
     },
     "byLanguage": {
       "en": 821,
-      "es": 2530,
+      "es": 2542,
       "mixed": 8,
       "neutral": 296
     },
-    "persisted": 550,
-    "logicReads": 245,
+    "persisted": 553,
+    "logicReads": 249,
     "plural": 92,
     "fragment": 508,
-    "withVariables": 1006
+    "withVariables": 1007
   },
   "packages": {
     "web": {
-      "literals": 11733,
-      "text": 1967,
-      "rows": 1918,
+      "literals": 11750,
+      "text": 1969,
+      "rows": 1920,
       "skipped": {
         "comparison-operand": 781,
         "css-class": 966,
         "css-value": 131,
         "dom-attribute": 219,
-        "dom-event-name": 64,
+        "dom-event-name": 66,
         "dom-selector": 23,
         "html-attribute": 12,
         "http-header": 33,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3772,
+        "test-file": 3785,
         "type-position": 304,
         "url/path": 47
       },
@@ -361,9 +361,9 @@
           }
         },
         "apps/web/src/components/Inspector.tsx": {
-          "literals": 328,
-          "text": 113,
-          "rows": 107,
+          "literals": 330,
+          "text": 115,
+          "rows": 109,
           "skipped": {
             "comparison-operand": 17,
             "css-class": 41,
@@ -1027,12 +1027,12 @@
           }
         },
         "apps/web/src/lib/persistence.ts": {
-          "literals": 249,
+          "literals": 251,
           "text": 50,
           "rows": 50,
           "skipped": {
             "comparison-operand": 50,
-            "dom-event-name": 8,
+            "dom-event-name": 10,
             "identifier": 44,
             "import-specifier": 8,
             "known-key": 1,
@@ -1078,11 +1078,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 799,
+          "literals": 812,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 799
+            "test-file": 812
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -2392,26 +2392,26 @@
       }
     },
     "engine": {
-      "literals": 8842,
-      "text": 699,
-      "rows": 699,
+      "literals": 9109,
+      "text": 709,
+      "rows": 709,
       "skipped": {
-        "comparison-operand": 535,
+        "comparison-operand": 580,
         "css-value": 1,
         "dom-event-name": 3,
         "glyph-data": 2050,
-        "identifier": 237,
-        "import-specifier": 443,
+        "identifier": 238,
+        "import-specifier": 450,
         "known-key": 3,
-        "literal-union": 1853,
-        "no-letters": 515,
+        "literal-union": 1869,
+        "no-letters": 516,
         "object-key": 176,
         "opentype-code": 59,
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 1768,
-        "type-position": 436
+        "test-file": 1945,
+        "type-position": 446
       },
       "files": {
         "packages/engine/src/accepted.ts": {
@@ -2492,15 +2492,15 @@
           }
         },
         "packages/engine/src/checks.ts": {
-          "literals": 313,
-          "text": 132,
-          "rows": 132,
+          "literals": 325,
+          "text": 136,
+          "rows": 136,
           "skipped": {
-            "comparison-operand": 21,
+            "comparison-operand": 25,
             "glyph-data": 14,
-            "identifier": 39,
-            "import-specifier": 11,
-            "literal-union": 44,
+            "identifier": 40,
+            "import-specifier": 13,
+            "literal-union": 45,
             "no-letters": 38,
             "object-key": 4,
             "string-operation": 6,
@@ -2508,19 +2508,19 @@
           }
         },
         "packages/engine/src/complete/complete.test.ts": {
-          "literals": 164,
+          "literals": 179,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 164
+            "test-file": 179
           }
         },
         "packages/engine/src/complete/complete.ts": {
-          "literals": 101,
+          "literals": 102,
           "text": 17,
           "rows": 17,
           "skipped": {
-            "comparison-operand": 32,
+            "comparison-operand": 33,
             "glyph-data": 34,
             "import-specifier": 13,
             "literal-union": 3,
@@ -2657,6 +2657,23 @@
             "type-position": 20
           }
         },
+        "packages/engine/src/edges.test.ts": {
+          "literals": 161,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 161
+          }
+        },
+        "packages/engine/src/edges.ts": {
+          "literals": 5,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "import-specifier": 1,
+            "literal-union": 4
+          }
+        },
         "packages/engine/src/edit-patch.ts": {
           "literals": 10,
           "text": 0,
@@ -2665,6 +2682,17 @@
             "comparison-operand": 1,
             "import-specifier": 5,
             "type-position": 4
+          }
+        },
+        "packages/engine/src/fairness.ts": {
+          "literals": 14,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "comparison-operand": 4,
+            "import-specifier": 1,
+            "literal-union": 4,
+            "type-position": 5
           }
         },
         "packages/engine/src/geometry.ts": {
@@ -2680,10 +2708,11 @@
           }
         },
         "packages/engine/src/glyphs/control.ts": {
-          "literals": 29,
+          "literals": 31,
           "text": 0,
           "rows": 0,
           "skipped": {
+            "comparison-operand": 2,
             "import-specifier": 5,
             "literal-union": 24
           }
@@ -2697,10 +2726,11 @@
           }
         },
         "packages/engine/src/glyphs/figures.ts": {
-          "literals": 40,
+          "literals": 41,
           "text": 0,
           "rows": 0,
           "skipped": {
+            "comparison-operand": 1,
             "import-specifier": 7,
             "literal-union": 33
           }
@@ -2722,31 +2752,32 @@
           }
         },
         "packages/engine/src/glyphs/lower.ts": {
-          "literals": 149,
+          "literals": 152,
           "text": 0,
           "rows": 0,
           "skipped": {
+            "comparison-operand": 3,
             "import-specifier": 8,
             "literal-union": 141
           }
         },
         "packages/engine/src/glyphs/marks.ts": {
-          "literals": 55,
+          "literals": 56,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 20,
+            "comparison-operand": 21,
             "import-specifier": 8,
             "literal-union": 9,
             "type-position": 18
           }
         },
         "packages/engine/src/glyphs/punct.ts": {
-          "literals": 116,
+          "literals": 118,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 6,
+            "comparison-operand": 8,
             "import-specifier": 9,
             "literal-union": 94,
             "type-position": 7
@@ -2795,11 +2826,11 @@
           }
         },
         "packages/engine/src/glyphs/shapes.ts": {
-          "literals": 40,
+          "literals": 46,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 14,
+            "comparison-operand": 20,
             "import-specifier": 5,
             "literal-union": 12,
             "type-position": 9
@@ -2815,22 +2846,22 @@
           }
         },
         "packages/engine/src/glyphs/upper.ts": {
-          "literals": 136,
+          "literals": 138,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 1,
+            "comparison-operand": 3,
             "import-specifier": 8,
             "literal-union": 125,
             "type-position": 2
           }
         },
         "packages/engine/src/index.ts": {
-          "literals": 32,
+          "literals": 33,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "import-specifier": 32
+            "import-specifier": 33
           }
         },
         "packages/engine/src/ir.ts": {
@@ -2893,11 +2924,11 @@
           }
         },
         "packages/engine/src/judge.test.ts": {
-          "literals": 127,
+          "literals": 128,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 127
+            "test-file": 128
           }
         },
         "packages/engine/src/judge.ts": {
@@ -2986,16 +3017,16 @@
           }
         },
         "packages/engine/src/params.ts": {
-          "literals": 286,
-          "text": 127,
-          "rows": 127,
+          "literals": 306,
+          "text": 133,
+          "rows": 133,
           "skipped": {
-            "comparison-operand": 19,
-            "import-specifier": 4,
+            "comparison-operand": 26,
+            "import-specifier": 5,
             "known-key": 1,
-            "literal-union": 120,
+            "literal-union": 124,
             "object-key": 1,
-            "type-position": 14
+            "type-position": 16
           }
         },
         "packages/engine/src/perception/colour.ts": {
@@ -3115,7 +3146,7 @@
           }
         },
         "packages/engine/src/project.ts": {
-          "literals": 112,
+          "literals": 116,
           "text": 21,
           "rows": 21,
           "skipped": {
@@ -3123,21 +3154,22 @@
             "glyph-data": 8,
             "identifier": 5,
             "import-specifier": 16,
-            "literal-union": 2,
+            "literal-union": 5,
             "no-letters": 21,
             "object-key": 5,
             "string-operation": 2,
-            "type-position": 5
+            "type-position": 6
           }
         },
         "packages/engine/src/skeleton.ts": {
-          "literals": 14,
+          "literals": 16,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 1,
+            "comparison-operand": 2,
             "import-specifier": 2,
             "literal-union": 4,
+            "no-letters": 1,
             "type-position": 7
           }
         },
@@ -3205,14 +3237,14 @@
           }
         },
         "packages/engine/src/stroke.ts": {
-          "literals": 33,
+          "literals": 47,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 16,
-            "import-specifier": 1,
+            "comparison-operand": 27,
+            "import-specifier": 2,
             "literal-union": 10,
-            "type-position": 6
+            "type-position": 8
           }
         },
         "packages/engine/src/styles/deco/deco.test.ts": {
@@ -3618,7 +3650,7 @@
       }
     },
     "lettering": {
-      "literals": 4305,
+      "literals": 4307,
       "text": 411,
       "rows": 411,
       "skipped": {
@@ -3629,7 +3661,7 @@
         "identifier": 48,
         "import-specifier": 298,
         "known-key": 6,
-        "literal-union": 1072,
+        "literal-union": 1074,
         "markup": 54,
         "no-letters": 217,
         "object-key": 242,
@@ -4199,14 +4231,14 @@
           }
         },
         "packages/lettering/src/osario/library.ts": {
-          "literals": 116,
+          "literals": 118,
           "text": 10,
           "rows": 10,
           "skipped": {
             "comparison-operand": 6,
             "glyph-data": 46,
             "import-specifier": 2,
-            "literal-union": 26,
+            "literal-union": 28,
             "no-letters": 3,
             "object-key": 13,
             "string-operation": 1,
@@ -4609,7 +4641,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1459,
+      "count": 1466,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4619,7 +4651,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1004,
+      "count": 1014,
       "samples": [
         "answered",
         "lost",
@@ -4639,7 +4671,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1745,
+      "count": 1790,
       "samples": [
         "http:",
         "https:",
@@ -4663,7 +4695,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1438,
+      "count": 1439,
       "samples": [
         "../../..",
         "",
@@ -4713,7 +4745,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 98,
+      "count": 100,
       "samples": [
         "abort",
         "agent:done",
@@ -4809,7 +4841,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3535,
+      "count": 3553,
       "samples": [
         "base64",
         "reads",
@@ -4829,7 +4861,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 623,
+      "count": 624,
       "samples": [
         "demo",
         "list_projects",
@@ -4939,7 +4971,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 13003,
+      "count": 13193,
       "samples": [
         "node:fs",
         "{line}",
@@ -5080,13 +5112,13 @@
       "file": "apps/web/src/components/Inspector.tsx",
       "line": 62,
       "how": "the group’s name is the key that gathers its params",
-      "rows": 63
+      "rows": 64
     },
     {
       "file": "apps/web/src/components/Inspector.tsx",
       "line": 81,
       "how": "the value is the key the project stores; it is shown as it is when DISCRETE_LABEL has no name for it",
-      "rows": 9
+      "rows": 11
     },
     {
       "file": "apps/web/src/components/Review.tsx",
@@ -5116,7 +5148,7 @@
       "file": "apps/web/src/components/Review.tsx",
       "line": 98,
       "how": "the title is part of the React key of the row",
-      "rows": 40
+      "rows": 41
     },
     {
       "file": "apps/web/src/components/Starts.tsx",
@@ -5150,15 +5182,15 @@
     },
     {
       "file": "packages/engine/src/checks.ts",
-      "line": 231,
-      "how": "a font for interfaces gets two more checks",
-      "rows": 2
+      "line": 128,
+      "how": "an experimental font skips the checks of coverage and legibility (judge.ts, drawing-lint.ts and the dashboard’s judge.ts compare it too)",
+      "rows": 1
     },
     {
       "file": "packages/engine/src/checks.ts",
-      "line": 325,
-      "how": "an experimental font skips the checks of coverage and legibility (judge.ts, drawing-lint.ts and the dashboard’s judge.ts compare it too)",
-      "rows": 1
+      "line": 242,
+      "how": "a font for interfaces gets two more checks",
+      "rows": 2
     },
     {
       "file": "packages/engine/src/drawing-lint.ts",

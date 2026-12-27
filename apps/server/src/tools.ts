@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { checkProject } from './gate'
@@ -123,7 +123,7 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
   const sets = Array.from({ length: o.n }, (_, i) => {
     const rnd = mulberry32(seed + i * 7919)
     const params = { ...base } as unknown as Record<string, number | string>
-    for (const s of PARAM_SPECS) {
+    for (const s of GENES) {
       if (lock.has(s.key) || !paramApplies(p.library, params as unknown as Params, s.key)) continue
       const b = bias[s.key]
       if (s.options) {

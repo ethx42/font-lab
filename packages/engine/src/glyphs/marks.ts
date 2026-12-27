@@ -153,6 +153,15 @@ export const markPart = (c: Ctx, id: MarkId, x: number, yBase: number, cap: bool
 export type Place = { mark: MarkId; x?: (b: Box, c: Ctx, ax: number) => number; y?: (c: Ctx) => number; cap?: boolean }
 const BELOW: MarkId[] = ['cedilla', 'ogonek', 'commabelow']
 
+/** Every accent of a letter stands on the same drawing of it. Only for the exact stroke, whose edges are worth sharing. */
+const bases = new WeakMap<Ctx, Map<object, Drawn>>()
+const drawnBase = (base: { draw: (c: Ctx) => Drawn }, c: Ctx) => {
+  if (c.pen.edge !== 'exact') return base.draw(c)
+  const seen = bases.get(c) ?? new Map<object, Drawn>(), d = seen.get(base) ?? base.draw(c)
+  bases.set(c, seen.set(base, d))
+  return d
+}
+
 /** Base + marks; keeps the base's advance (bearings measured from the composite ink) unless `grow`. */
 export const composite = (name: string, unicode: number, base: GlyphDef, places: Place[], grow = false): GlyphDef => ({
   name,
@@ -162,7 +171,7 @@ export const composite = (name: string, unicode: number, base: GlyphDef, places:
   kl: base.kl,
   kr: grow ? undefined : base.kr,
   draw: (c: Ctx): Drawn => {
-    const d = base.draw(c)
+    const d = drawnBase(base, c)
     const b = inkBox(c, d)
     const sans = c.p.serif !== 'slab' ? d : base.draw({ ...c, p: { ...c.p, serif: 'none' } })
     const ab = sans === d ? b : inkBox(c, sans)

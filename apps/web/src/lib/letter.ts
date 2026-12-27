@@ -1,6 +1,6 @@
 import {
   type Contour, type DrawnStroke, type Drawing, type GlyphEdit, type Master, type OutlineLayer, type Params, type Project, type Pt, type Stroke, type StrokeEnd,
-  DRAWING_LIMITS as L, bounds, contoursOf, contoursToSvgPath, emptyOutline, frameOf, misturned, outlineOf, paramsOf, parsePath, pathContours, penThickness, pt, resolve, signature, skewX, sub, add, norm, len, withDrawing,
+  DRAWING_LIMITS as L, bounds, contoursOf, contoursToSvgPath, emptyOutline, frameOf, misturned, outlineOf, paramsOf, parsePath, pathContours, penThickness, timesOf, pt, resolve, signature, skewX, sub, add, norm, len, withDrawing,
 } from '@lab/engine'
 import { type Path, mapPath, pathToSvg, read, reversed } from './draw'
 import { clampTo } from './limits'
@@ -165,7 +165,7 @@ export const toStrokes = (p: Project, params: Params, name: string): GlyphEdit |
   const paths = st.d.strokes.map((s): Path => {
     const on = s.nodes.map((n) => n.p)
     const q: Path = { closed: !!s.closed, segs: s.segs.map((g, i) => ({ ...g, p0: on[i], p1: on[(i + 1) % on.length] })) }
-    const ws = s.nodes.map((n, i) => Math.round(((n.w ?? 0) ? (n.w! * (n.ws ?? 1)) / penThickness(c.pen, heading(q, i)) : n.ws ?? 1) * 1000) / 1000)
+    const ws = s.nodes.map((n, i) => Math.round(((n.w ?? 0) ? (n.w! * (n.ws ?? 1)) / penThickness(c.pen, heading(q, i)) : timesOf(s, i, c.pen)) * 1000) / 1000)
     const end = (cap: Stroke['start'], i: number): StrokeEnd => {
       const h = heading(q, i), auto = c.term(h.x, h.y)
       if (cap?.kind === 'round') return auto.kind === 'round' ? 'auto' : 'round'
