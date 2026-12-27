@@ -11053,9 +11053,9 @@
   "web:modes/Release.tsx:a9176b60": {
     "id": "export.fonts.description",
     "decision": "change",
-    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen. Each export deletes the previous files before making the new ones.",
-    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. Cada exportación borra los archivos anteriores antes de crear los nuevos.",
-    "note": "First sentence from L352. The second is true today (B010); it goes when the plan keeps the previous files until the new ones are ready. New wording, not seen by the reviewers."
+    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen.",
+    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen.",
+    "note": "From L352. An export takes the place of the previous one only when it is whole (B010 is fixed), so there is nothing to warn of. New wording, awaiting the owner's approval."
   },
   "web:modes/Release.tsx:a92d4665": {
     "id": "export.fileChecks.fontBakery.group",

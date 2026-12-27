@@ -28,6 +28,9 @@ const server = Bun.serve({
   },
 })
 
+// nobody waits for it: a release left halfway is read where it is
+if (!READONLY) void lab.releaser.settle().catch((e) => console.warn(`[font-lab] releases not looked into: ${e instanceof Error ? e.message : e}`))
+
 console.log(`Font Lab server on http://${server.hostname}:${server.port}${READONLY ? ' (solo lectura: FONTLAB_READONLY=1)' : ''}`)
 
 const shutdown = () => {

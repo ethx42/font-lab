@@ -359,7 +359,8 @@ const impl: Impl = {
   run_qa: async ({ lab, projectId }) => {
     const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
       rev: number
-      companion?: { id: string; rev: number; half: string }
+      mark: string
+      companion?: { id: string; rev: number; mark: string; half: string }
       note?: string
       ots: { file: string; pass: boolean; message: string }[]
       fontbakery: { group: string; counts: Record<string, number>; issues: { id: string; status: string; title: string; file: string; messages: string[] }[]; error?: string }[]
