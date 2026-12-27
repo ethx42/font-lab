@@ -1,4 +1,4 @@
-import { outerLibrary } from './libraries'
+import { owesAll } from './libraries'
 import { skinDef } from './skin'
 import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
@@ -344,9 +344,9 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
 }
 
-/** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
+/** Latin Core characters a family still owes when its library owes them all: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {
-  if (!outerLibrary(p.library) || p.blank) return []
+  if (!owesAll(p.library) || p.blank) return []
   const drawn = new Set(defsOf(p).flatMap(glyphCodepoints))
   return TARGET_CODEPOINTS['latin-core'].filter((u) => !drawn.has(u)).map((u) => String.fromCodePoint(u))
 }

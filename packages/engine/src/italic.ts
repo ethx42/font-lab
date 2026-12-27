@@ -1,6 +1,6 @@
 import { skewX } from './geometry'
 import { type Drawing, type DrawnStroke, type StrokeEnd, frameOf, signature } from './drawing'
-import { outerLibrary } from './libraries'
+import { libraryOf } from './libraries'
 import { kernGroups } from './kerning'
 import { type Params } from './params'
 import { type GlyphEdit, type Project, bare, buildMaster, defaultMaster, defsOf, masterParams } from './project'
@@ -87,11 +87,11 @@ const cursive = (p: Params): Record<string, GlyphEdit> => {
   }))
 }
 
-/** Whether every master leans, so its styles are named as italics; the fractura leans by design and has no roman to pair with. */
-export const isItalic = (p: Project) => p.library !== 'fractura' && p.masters.every((m) => masterParams(m).slant > 0)
+/** Whether every master leans, so its styles are named as italics; a library slanted by design has no roman to pair with. */
+export const isItalic = (p: Project) => !libraryOf(p.library)?.upright && p.masters.every((m) => masterParams(m).slant > 0)
 /** Why this family has no italic to derive, in the designer's words; null when it does. */
 export const italicProblem = (p: Project): string | null =>
-  (p.library ?? 'sans') !== 'sans' && !outerLibrary(p.library)?.leans ? 'La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.'
+  (p.library ?? 'sans') !== 'sans' && !libraryOf(p.library)?.leans ? 'La cursiva se deriva de las familias dibujadas con el motor de letras. Esta usa otra biblioteca, sin formas cursivas.'
   : p.masters.some((m) => masterParams(m).slant > 0) ? 'Esta familia ya está inclinada: la cursiva se crea desde una redonda.'
   : null
 
@@ -112,7 +112,7 @@ export type ItalicPlan = {
 const adjusted = (e?: GlyphEdit) => !!e && !e.drawing && (!!e.retouch?.moves.length || !!e.nudges?.length || !!Object.keys(e.paramDeltas ?? {}).length || e.lsb !== undefined || e.rsb !== undefined)
 
 const derive = (p: Project, id: string): { project: Project; plan: ItalicPlan } => {
-  const why = italicProblem(p), leans = !!outerLibrary(p.library)?.leans
+  const why = italicProblem(p), leans = !!libraryOf(p.library)?.leans
   if (why) throw new Error(why)
   const masters = p.masters.map((m) => { const q = masterParams(m); return { ...m, params: { ...q, slant: SLANT, ...(!leans && { width: Math.max(Math.min(0.7, q.width), q.width * 0.94), weight: Math.max(1, q.weight * 0.95) }) } } })
   const next: Project = { ...p, id, rev: 0, masters, updatedAt: new Date().toISOString() }, own = p.glyphEdits

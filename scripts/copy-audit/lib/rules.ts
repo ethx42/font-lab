@@ -200,6 +200,7 @@ const SINKS: Rule[] = [
   [/^call:(req|api|image|fetch|fileUrl|cors)#0|^call:fileUrl#1|^new:(URL|EventSource|Worker|Request)#\d|^prop:(baseUrl|url|specimenUrl)\b|^call:(get|post|put|delete|use|patch)#0/, skip('url/path'), /^apps\//, /^[^ ]*\/[^ ]*$|^[\w.]+$/],
   [/^call:open#1/, skip('process-argument'), /^apps\/server/],
   [/^loop\b/, skip('url/path'), /server\/src\/trash\.ts$/],
+  [/^var:DRAWN_SPECIES/, skip('identifier'), /species\/index\.ts$/],
   [/^call:(join|resolve|dirname|mkdir|readFile|writeFile|file|rename|exists|move)#\d/, skip('url/path'), /^apps\/(server|mcp)/, /^[^ ]*[\w}]$/],
   [/^call:hash#\d|^call:(childSeed|fork|stream|seedOf|noise)#\d/, skip('seed-name')],
   [/^var:cmd\b/, skip('process-argument'), /^apps\/server/],
