@@ -22,7 +22,7 @@ jobs:
         if: matrix.code == 'before'
         run: |
           for f in builds store trash; do git show d011e4b:apps/server/src/$f.ts > apps/server/src/$f.ts; done
-          echo 'export const lockOf = (dir: string, kind: string) => join(dir, `.${kind}.lock`)' >> apps/server/src/builds.ts
+          echo 'export const lockOf = (dir: string, kind: string) => join(dir, kind)' >> apps/server/src/builds.ts
       - name: Turns, with a release of 3 s more
         run: bun scripts/tmp/windows-delete.ts 15 3000
       - name: Turns

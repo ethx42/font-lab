@@ -117,5 +117,5 @@ export const trashOf = (root: string) => {
     for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
     return e
   }
-  return { list, ids, put, take, erase, at: (entry: string) => join(bin, entry) }
+  return { list, ids, put, take, erase }
 }

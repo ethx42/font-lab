@@ -43,7 +43,7 @@ for (let i = 0; i < N; i++) {
   await lab.store.create('T', id)
   const from = join(root, id), t = ms(); moves.length = 0
   disk.move = async (a, b) => { if (a !== from) return real(a, b); const at = ms() - t; return real(a, b).then((r) => (moves.push(`${at} moved`), r), (e) => { moves.push(`${at} ${e.code}`); throw e }) }
-  const lockAt = lockOf(from, 'release'); await mkdir(dirname(lockAt), { recursive: true })
+  const lockAt = lockOf(from, '.release.lock'); await mkdir(dirname(lockAt), { recursive: true })
   const held = await waitLock(lockAt, 1000); if (typeof held !== 'object') throw new Error(`${held}`)
   const said = (p: Promise<unknown>) => p.then(() => 'done', (e) => `${e.status} ${e.message.slice(0, 40).replace(id, 'X')}`).then((r) => ({ r, at: ms() - t }))
   const p = await lab.store.get(id), release = said(createReleaser(lab.store, compiler as never).release(p)), remove = said(Bun.sleep(i % 40).then(() => other.store.remove(id)))

@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 33777,
+    "literals": 33785,
     "text": 3697,
     "rows": 3655,
     "skipped": {
-      "comparison-operand": 1746,
+      "comparison-operand": 1745,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -15,7 +15,7 @@
       "glyph-data": 2223,
       "html-attribute": 12,
       "http-header": 69,
-      "identifier": 624,
+      "identifier": 623,
       "import-specifier": 1459,
       "jsx-whitespace": 1553,
       "known-key": 60,
@@ -23,7 +23,7 @@
       "locale-format": 21,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1437,
+      "no-letters": 1438,
       "object-key": 508,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,9 +35,9 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 12990,
+      "test-file": 12998,
       "type-position": 1004,
-      "url/path": 191
+      "url/path": 192
     }
   },
   "inventory": {
@@ -1496,23 +1496,23 @@
       }
     },
     "server": {
-      "literals": 7342,
+      "literals": 7350,
       "text": 538,
       "rows": 545,
       "skipped": {
-        "comparison-operand": 186,
+        "comparison-operand": 185,
         "css-value": 24,
         "dom-event-name": 30,
         "env-variable": 9,
         "glyph-data": 2,
         "http-header": 32,
-        "identifier": 52,
+        "identifier": 51,
         "import-specifier": 200,
         "known-key": 25,
         "literal-union": 197,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 266,
+        "no-letters": 267,
         "object-key": 35,
         "process-argument": 12,
         "protocol-field": 27,
@@ -1520,9 +1520,9 @@
         "storage-key": 10,
         "string-operation": 26,
         "svg-path-data": 4,
-        "test-file": 5416,
+        "test-file": 5424,
         "type-position": 88,
-        "url/path": 132
+        "url/path": 133
       },
       "files": {
         "apps/server/src/agent-chat.test.ts": {
@@ -1586,11 +1586,11 @@
           }
         },
         "apps/server/src/builds.test.ts": {
-          "literals": 365,
+          "literals": 373,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 365
+            "test-file": 373
           }
         },
         "apps/server/src/builds.ts": {
@@ -1598,11 +1598,12 @@
           "text": 8,
           "rows": 8,
           "skipped": {
-            "comparison-operand": 9,
-            "identifier": 3,
+            "comparison-operand": 8,
+            "identifier": 2,
             "import-specifier": 6,
+            "no-letters": 1,
             "type-position": 1,
-            "url/path": 10
+            "url/path": 11
           }
         },
         "apps/server/src/calls.test.ts": {
@@ -4638,7 +4639,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1746,
+      "count": 1745,
       "samples": [
         "http:",
         "https:",
@@ -4662,7 +4663,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1437,
+      "count": 1438,
       "samples": [
         "../../..",
         "",
@@ -4752,7 +4753,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 191,
+      "count": 192,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -4828,7 +4829,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 624,
+      "count": 623,
       "samples": [
         "demo",
         "list_projects",
@@ -4938,7 +4939,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 12990,
+      "count": 12998,
       "samples": [
         "node:fs",
         "{line}",

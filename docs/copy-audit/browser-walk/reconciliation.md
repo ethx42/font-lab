@@ -233,8 +233,8 @@ None.
 | save failed | apps/web/src/lib/persistence.ts:365 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:133 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:137 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:143 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:147 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:176 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:31 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:129 |
@@ -747,15 +747,15 @@ None.
 
 | Text | Source |
 | --- | --- |
-| Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento. | apps/server/src/builds.ts:44 |
-| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:72 |
+| Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento. | apps/server/src/builds.ts:55 |
+| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:88 |
 
 #### needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again (2)
 
 | Text | Source |
 | --- | --- |
-| release not whole: {name} {0} | apps/server/src/builds.ts:100 |
-| has {size} bytes of {bytes} | apps/server/src/builds.ts:100 |
+| release not whole: {name} {0} | apps/server/src/builds.ts:110 |
+| has {size} bytes of {bytes} | apps/server/src/builds.ts:110 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 

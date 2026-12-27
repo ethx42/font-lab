@@ -165,7 +165,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     leaving.add(id)
     try {
       // another lab on this folder has no turn here
-      const gone = await putAway(dir(id), () => trash.put(id), (e) => trash.at(e.entry))
+      const gone = await putAway(dir(id), () => trash.put(id))
       if (gone === 'busy') throw releasing()
       bus?.emit('project:deleted', gone)
       return gone
