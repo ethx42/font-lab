@@ -92,7 +92,7 @@ def handle(req: dict) -> dict:
     if cmd == "build_release":
         return build_release(p)
     if cmd == "qa":
-        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"))
+        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"), p.get("without"))
     if cmd == "metrics":
         return font_metrics(p)
     raise ValueError(f"unknown cmd {cmd}")

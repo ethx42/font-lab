@@ -65,7 +65,7 @@
  "engine:judge.ts:fe3a16fa": "needs-data: a font already spoiled in this way when the comparison starts, then mended (or the other way round); the ones tried were told by another sentence",
  "engine:judge.ts:fea453f8": "not-reached: contraction before a masculine letter name, taken only by names that begin with «el»",
  "engine:params.ts:077f1a12": "needs-data: the parameter Stroke; written after the walk, which has not been recorded again",
- "engine:params.ts:1c365b21": "needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again",
+ "engine:styles/deco/index.ts:1c365b21": "needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again",
  "engine:params.ts:b55e22fe": "not-reached: the value agents send; the Inspector prints its own label",
  "engine:perception/colour.ts:e070e49a": "not-reached: sample text drawn as outlines or only measured, so the page never holds it as text",
  "engine:skin.ts:13dd5431": "agent-only-path: set_skin with an id that does not exist; the page has its own sentence",
@@ -262,5 +262,7 @@
  "server:builds.ts:a8be9285": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again",
  "server:builds.ts:b09131e4": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again",
  "server:release.ts:aae00304": "needs-external-failure: a full disk, a folder without permission or a compiler that fails; written after the walk, which has not been recorded again",
- "server:file-lock.ts:3e65509c": "not-reached: SQL that takes a lock, never printed; not copy"
+ "server:file-lock.ts:3e65509c": "not-reached: SQL that takes a lock, never printed; not copy",
+ "engine:libraries.ts:351468f9": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again",
+ "engine:libraries.ts:0d3e2f06": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again"
 }

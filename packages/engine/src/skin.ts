@@ -14,7 +14,7 @@ export class TooComplex extends Error {}
 export type Dressed = { contours: Contour[]; air?: number; undressed?: string }
 /** The letter on the default master, with the measures it was drawn with. */
 export type Home = { drawn: Drawn; ctx: Ctx }
-/** A finish that dresses the letters of any library. It lives outside the engine and signs itself in on load, as the outer libraries do. */
+/** A finish that dresses the letters of any library. It lives outside the engine and signs itself in on load, as the libraries do. */
 export type SkinDef = {
   label: string
   note: string

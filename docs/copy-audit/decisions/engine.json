@@ -2435,7 +2435,7 @@
     "es": "Curva de la serifa",
     "note": "Parameter label, short. The key `serifBracket` does not change. Bracket: the curve between serif and stem, not a punctuation mark."
   },
-  "engine:params.ts:1c365b21": {
+  "engine:styles/deco/index.ts:1c365b21": {
     "id": "engine.knob.unavailable.solidConstruction.reason",
     "decision": "change",
     "en": "Works only with the construction “Single line” (Sigilo).",
@@ -3205,7 +3205,7 @@
     "es": "Solo actúa si las letras tienen serifas.",
     "note": "L338. Engine returns code `knob.unavailable.anySerifs`. Why a parameter does nothing now. Also in the answer of propose_params (agent-facing: English only under the current rule)."
   },
-  "engine:params.ts:e2c858f5": {
+  "engine:styles/deco/index.ts:e2c858f5": {
     "id": "engine.knob.unavailable.roundTerminals.reason",
     "decision": "change",
     "en": "Works only with round terminals (Órbita).",
@@ -3226,7 +3226,7 @@
     "es": "Ancho de las líneas caladas en los trazos gruesos",
     "note": "Hint of Engraved lines.  Not true in Osario: show `parameters.skin.bone.barbs.hint` there. Agent-facing side in English only under the current rule; people read it in their language."
   },
-  "engine:params.ts:e7046878": {
+  "engine:styles/deco/index.ts:e7046878": {
     "id": "engine.knob.unavailable.singleLine.reason",
     "decision": "change",
     "en": "Has no effect with the construction “Single line” (Sigilo).",
@@ -4975,5 +4975,26 @@
     "en": "",
     "es": "",
     "note": "Not a text: a code that checks.ts:137 reads to choose the sentence of compat.path (`cuts`: the cuts allowed were not enough; `room`: the file would grow too much). An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
+  "engine:styles/organic/index.ts:e11238b7": {
+    "id": "breeding.unavailable.slow.error",
+    "decision": "change",
+    "en": "“Breeding” can’t use this typeface yet: because of how your letters are built, each variant takes several seconds.",
+    "es": "«Criadero» no puede usar esta tipografía todavía: por cómo están construidas tus letras, cada variante tarda varios segundos.",
+    "note": "The drawing system is not named to people (L281)."
+  },
+  "engine:libraries.ts:351468f9": {
+    "id": "engine.library.signIn.sans.error",
+    "decision": "keep",
+    "en": "\"sans\" is the engine's own glyph library: sign yours in under another id",
+    "es": "«sans» es la biblioteca de glifos del propio motor: registra la tuya con otro id",
+    "note": "`registerLibrary`. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, awaiting the owner's approval."
+  },
+  "engine:libraries.ts:0d3e2f06": {
+    "id": "engine.library.signIn.taken.error",
+    "decision": "keep",
+    "en": "The glyph library \"{id}\" is already signed in: use another id",
+    "es": "La biblioteca de glifos «{id}» ya está registrada: usa otro id",
+    "note": "`registerLibrary`. {id}: the id of the library. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, awaiting the owner's approval."
   }
 }
