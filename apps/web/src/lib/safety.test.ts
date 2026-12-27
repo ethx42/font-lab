@@ -1426,4 +1426,11 @@ test('reconnecting goes on when the piece this browser cannot keep is of a typef
   expect([st().server, toasted('No se cambió')]).toEqual(['online', []])
 }, refused))
 
+test('a refused save leaves the window on the number of what is saved', async () => {
+  slip('n', 9000)
+  refuse()
+  await saveNow()
+  expect([st().dirty, st().serverRev]).toEqual([true, st().saved.rev!])
+})
+
 afterEach(noRefusal)
