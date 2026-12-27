@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
-import { chmod, mkdtemp, readFile, readdir, rename, rm, truncate } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newComposition } from '@lab/lettering'
 import { createApp } from './app'
+import { alone, inBuild, lockOf } from './builds'
 import { disk } from './disk'
 import { tryLock } from './file-lock'
 import { markOf } from './history'
@@ -131,9 +132,9 @@ describe('a release that fails', () => {
     const release = releaser(compiler())
     await release('cerrada')
     for (const locks of ['kept', 'gone']) {
-      if (locks === 'gone') for (const f of await readdir(at('cerrada'))) if (f.endsWith('.lock')) await rm(at('cerrada', f))
+      if (locks === 'gone') await rm(at('.locks'), { recursive: true }), await mkdir(at('.locks'), { mode: 0o555 }), expect(tryLock(lockOf(at('cerrada'), '.release.lock'))).toBe('unknown')
       await chmod(at('cerrada'), 0o555)
-      const e = await failed(release('cerrada')).finally(() => chmod(at('cerrada'), 0o755))
+      const e = await failed(release('cerrada')).finally(async () => { await chmod(at('cerrada'), 0o755); await chmod(at('.locks'), 0o755) })
       expect(e).toEqual({ status: 500, message: 'El release no se terminó: el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («cerrada», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo. El release anterior (rev 0) sigue intacto.' })
     }
   }, 30_000)
@@ -268,13 +269,26 @@ describe('two labs on the same folder', () => {
 
   test('one deleted by the other while its release waits for its turn does not come back as a folder', async () => {
     await lab.store.create('Tarde', 'tarde')
-    const held = tryLock(at('tarde', '.release.lock')), run = failed(releaser(compiler())('tarde'))
+    await mkdir(at('.locks'), { recursive: true })
+    const held = tryLock(lockOf(at('tarde'), '.release.lock')), run = failed(releaser(compiler())('tarde'))
     if (typeof held !== 'object') throw new Error('not locked')
-    await Bun.sleep(300)
-    // Windows moves no folder with the lock open in it
-    if (process.platform === 'win32') held.free(), await move(at('tarde'), at('fuera'))
-    else await rename(at('tarde'), at('fuera')), held.free()
-    expect([await run, existsSync(at('tarde'))]).toEqual([{ status: 404, message: 'project "tarde" not found' }, false])
+    // whoever deletes holds the lock until the folder is gone, on every system
+    const gone = Bun.sleep(300).then(() => move(at('tarde'), at('fuera'))).finally(held.free)
+    expect([(await Promise.all([run, gone]))[0], existsSync(at('tarde'))]).toEqual([{ status: 404, message: 'project "tarde" not found' }, false])
+  }, 30_000)
+
+  test('a delete that has its turn keeps it until the folder is gone: nobody releases what is being deleted, nor exports there', async () => {
+    await lab.store.create('Turno', 'turno')
+    const move = disk.move, waiting: Promise<unknown>[] = []
+    let ran = false
+    disk.move = async (from, to) => {
+      if (from === at('turno')) waiting.push(failed(alone(at('turno'), async () => { ran = true; await Bun.sleep(5000) })), failed(inBuild(at('turno'), (build) => mkdir(join(build, 'lettering'), { recursive: true })))), await Bun.sleep(300)
+      return move(from, to)
+    }
+    const other = createLab({ root })
+    labs.push(other)
+    try { expect((await other.store.remove('turno')).id).toBe('turno') } finally { disk.move = move }
+    expect([await Promise.all(waiting), ran, existsSync(at('turno'))]).toEqual([Array(2).fill({ status: 404, message: 'project "turno" not found' }), false, false])
   }, 30_000)
 
   /** A server of its own process. `json` waits until it answers. */

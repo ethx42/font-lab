@@ -4322,7 +4322,7 @@
   {
    "key": "server:builds.ts:1c071d46",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.",
-   "at": "apps/server/src/builds.ts:44",
+   "at": "apps/server/src/builds.ts:55",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4331,7 +4331,7 @@
   {
    "key": "server:builds.ts:d102191b",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.",
-   "at": "apps/server/src/builds.ts:72",
+   "at": "apps/server/src/builds.ts:88",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4340,7 +4340,7 @@
   {
    "key": "server:builds.ts:a8be9285",
    "text": "release not whole: {name} {0}",
-   "at": "apps/server/src/builds.ts:100",
+   "at": "apps/server/src/builds.ts:110",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4349,7 +4349,7 @@
   {
    "key": "server:builds.ts:b09131e4",
    "text": "has {size} bytes of {bytes}",
-   "at": "apps/server/src/builds.ts:100",
+   "at": "apps/server/src/builds.ts:110",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4358,7 +4358,7 @@
   {
    "key": "server:builds.ts:ea2370f3",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:133",
+   "at": "apps/server/src/builds.ts:143",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4367,7 +4367,7 @@
   {
    "key": "server:builds.ts:ea2370f3~1",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:137",
+   "at": "apps/server/src/builds.ts:147",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -32165,7 +32165,7 @@
   {
    "key": "server:builds.ts:952efeec",
    "text": "project \"{basename}\"",
-   "at": "apps/server/src/builds.ts:75",
+   "at": "apps/server/src/builds.ts:29",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -32176,7 +32176,7 @@
   {
    "key": "server:builds.ts:cf6f06e2",
    "text": "is missing",
-   "at": "apps/server/src/builds.ts:100",
+   "at": "apps/server/src/builds.ts:110",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
