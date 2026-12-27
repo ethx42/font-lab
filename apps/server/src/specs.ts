@@ -138,7 +138,7 @@ export const DRAWING_ADVICE = [
 ]
 
 /**
- * `mutating`: it changes the design, as a proposal or, in auto mode, at once. `gated`: it draws, so it only ever proposes, whatever the mode.
+ * `mutating`: it changes the design, as a proposal or, in auto mode and if the lab allows it, at once. `gated`: it draws, so it only ever proposes, whatever the mode.
  * `builds`: it leaves the design alone and writes files in the project's build folder, over the ones it left there before.
  */
 export type ToolSpec = { description: string; input: z.ZodObject; mutating: boolean; gated?: boolean; builds?: boolean }

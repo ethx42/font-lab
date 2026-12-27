@@ -106,6 +106,8 @@ export const startLab = async (
     FONTLAB_PROJECTS_DIR: projectsDir,
     FONTLAB_CORS: `${web},http://localhost:${webPort}`,
     FONTLAB_READONLY: readonly ? '1' : '0',
+    // the walks set their scenes with auto mode
+    FONTLAB_ALLOW_AUTO: '1',
     LAB_API: api,
     ...opts.env,
   }
