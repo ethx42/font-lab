@@ -11055,7 +11055,7 @@
     "decision": "change",
     "en": "Files to install (TTF), files for websites (WOFF2) and a specimen.",
     "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen.",
-    "note": "From L352. An export takes the place of the previous one only when it is whole (B010 is fixed), so there is nothing to warn of. New wording, awaiting the owner's approval."
+    "note": "From L352. An export takes the place of the previous one only when it is whole (B010 is fixed), so there is nothing to warn of. New wording, approved by the owner."
   },
   "web:modes/Release.tsx:a92d4665": {
     "id": "export.fileChecks.fontBakery.group",
