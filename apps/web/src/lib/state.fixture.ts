@@ -22,24 +22,28 @@ export const unsayable = (s: Said): string | null => {
   const inHand = !!s.dirty || !!s.gestureStart
   // whether `saved` is the very document the work was made on: its mark, and its number, or the one of the lab's answer when it carries none
   const made = !!saved && (saved.rev === undefined || rev === saved.rev) && mark === markOf(saved)
+  // With a lab that sends no marks, the work is named by the lab's number alone, and `saved` is the document that was read, which carries an earlier number
+  // once the same work has been saved again. So with no mark the number may be later than that of a document the lab gave, with work pending or not.
+  // What this gives up: with no mark, «saved again» cannot be told from a number that moved while the document did not, which is what a fault of that kind
+  // leaves. The net, `ghost` and `safety` are what catch those. A number earlier than `saved`'s stays refused.
+  const renumbered = mark === null && !!saved?.rev && rev > saved.rev
+  const ofSaved = made || renumbered
   if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
   // with no document at all, nothing is said of one: a number or a mark left behind is of nothing
   if (!screen && !saved && !band) return null
-  // the same work, saved again with a lab that sends no marks: the work is named by the later number and no mark, and `saved` is still the document that was read
-  const renumbered = !inHand && !!screen && !band && mark === null && !!saved && rev > (saved.rev ?? 0)
   // clean is the document the work was made on; before any lab is read, this browser's copy of it, which may not say what it was made on
   if (!inHand && screen) {
     if (!same(screen, saved)) return `dirty is false, and the screen is not \`saved\`: rev ${screen.rev} on screen, rev ${saved?.rev} saved`
     // a lab document under another mark than the one the work was made on: the work is named by its mark, and the document is the later one, with no choice to make
-    if (!made && !renumbered && mark !== undefined && !(typeof mark === 'string' && markOf(saved))) return `dirty is false, and the work was made on another than \`saved\`: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved!.rev} and its mark ${named(markOf(saved))}`
+    if (!ofSaved && mark !== undefined && !(typeof mark === 'string' && markOf(saved))) return `dirty is false, and the work was made on another than \`saved\`: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved!.rev} and its mark ${named(markOf(saved))}`
   }
   if (band) {
     // the lab's later document is the band's; `saved` is the one the work was made on, or the band's own
-    if (saved && saved !== band && !made && !(mark === undefined && rev === (saved.rev ?? 0))) return `conflict is up, and \`saved\` is neither what it offers nor what the work was made on: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved.rev} and its mark ${named(markOf(saved))}`
+    if (saved && saved !== band && !ofSaved && !(mark === undefined && rev === (saved.rev ?? 0))) return `conflict is up, and \`saved\` is neither what it offers nor what the work was made on: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved.rev} and its mark ${named(markOf(saved))}`
     return null
   }
   // with no mark there is the document the lab gave, under its own number, or none at all
-  if (mark === null && !made && !renumbered && !(rev === 0 && (saved?.rev ?? 0) === 0 && !markOf(saved))) return `serverMark is null, and serverRev is ${rev} while saved.rev is ${saved?.rev} with the mark ${named(markOf(saved))}`
+  if (mark === null && !ofSaved && !(rev === 0 && (saved?.rev ?? 0) === 0 && !markOf(saved))) return `serverMark is null, and serverRev is ${rev} while saved.rev is ${saved?.rev} with the mark ${named(markOf(saved))}`
   return null
 }
 
