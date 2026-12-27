@@ -5,7 +5,7 @@ import { api, ApiError } from './api'
 import { disk, windowId } from './copies'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { useStore, withGlyphEdit } from './store'
 
 const S = useStore, st = () => S.getState()
@@ -1418,6 +1418,19 @@ test('two addresses in a row: the last one asked for is the one that opens', () 
   urlAt('#/p=c')
   await Promise.all([first, followUrl()])
   expect(st().project.id).toBe('c')
+}))
+test('a typeface opened by the address takes the button of an earlier agent’s save', () => withAddress(async () => {
+  const all = lab()
+  // the lab's history holds what is here: the agent's save was made on it
+  const here = st().project
+  api.revision = async () => here
+  all.a = { ...here, rev: 2, meta: { ...here.meta, designer: 'agente' } }
+  await catchUp()
+  const back = st().toasts.find((t) => t.text.includes('actualizó'))!.action!
+  expect(back.can!()).toBe(true)
+  urlAt('#/p=b')
+  await followUrl()
+  expect([st().project.id, st().past.length, back.can!(), back.run(), st().project.id]).toEqual(['b', 0, false, false, 'b'])
 }))
 test('an address never takes a piece with unsaved changes away', () => withAddress(() => withPiece(async () => {
   type('sin guardar')
