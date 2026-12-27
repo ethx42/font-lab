@@ -85,7 +85,9 @@ let gates: { of: Class; open: () => void }[] = [], slow = new Set<string>()
 /** Waits its turn: `late put` reaches the lab late, `slow put` is answered late. */
 const turn = (how: 'late' | 'slow', of: Class, signal?: AbortSignal | null) => (slow.has(`${how} ${of}`) ? new Promise<void>((open, no) => { gates.push({ of, open }); signal?.addEventListener('abort', () => no(signal.reason)) }) : undefined)
 
-const store = (p: Project) => { there = p; past.set(p.rev, p); ever.add(work(p)) }
+/** The number of each document the lab has given, by its mark. */
+const numbers = new Map<string, number>()
+const store = (p: Project) => { numbers.set(markOf(p), p.rev); there = p; past.set(p.rev, p); ever.add(work(p)) }
 const agent = () => store({ ...there, rev: there.rev + 1, updatedAt: `a${++tok}`, meta: { ...there.meta, designer: `d${tok}` }, glyphEdits: { ...there.glyphEdits, o: { ...there.glyphEdits.o, lsb: tok } } })
 const answer = (body: unknown, document?: unknown, status = 200) => ({ ok: status < 400, status, statusText: '', headers: { get: (h: string) => (h === 'x-document-mark' && document ? markOf(document) : null) }, text: async () => JSON.stringify(body) })
 const checked = (basedOn: unknown, was?: Project) => ((basedOn !== undefined ? basedOn !== markOf(there) : was && work(was) !== work(there)) ? answer({ error: 'otra', rev: there.rev, mark: markOf(there) }, undefined, 409) : null)
@@ -263,7 +265,13 @@ const somewhere = (t: number, screen: boolean) => {
 /** Rule 2. `screen`: whether what only this window holds counts. */
 const outlives = (when: string, screen = true) => { for (const t of track) if (!somewhere(t, screen) && !told.has(t)) { broke(2, `work #${t} is nowhere ${when}`); track.delete(t) } }
 /** Rule 3 holds at every change of the state, not only between steps: a band that is up and gone within a wait is looked at. */
-const offered = () => { const c = st().conflict; if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`) }
+const offered = () => {
+  const c = st().conflict
+  if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`)
+  // and rule 4 in part: a mark names one document, so the window never holds it under another number
+  const n = numbers.get(st().serverMark ?? '')
+  if (onA() && n !== undefined && n !== st().serverRev) broke(4, `made on rev ${st().serverRev}, and the document of that mark is rev ${n}`)
+}
 const look = () => {
   const c = st().conflict, its = onA() ? there : st().project.id === 'b' ? beta : null
   if (c && onA() && !st().dirty && !st().gestureStart && markOf(there) === st().serverMark && work(there) === work(st().project)) broke(5, `a band offers rev ${c.remote.rev} over rev ${there.rev}, which is here`)
@@ -280,7 +288,7 @@ export const play = async (steps: readonly string[]): Promise<Played> => {
   firstSaid.clear()
   tok = dead = 0
   down = refuse = full = false
-  past = new Map(); held.clear()
+  past = new Map(); held.clear(); numbers.clear()
   const none = newProject('local', 'x')
   store({ ...newProject('a', 'F0'), rev: 5, meta: { ...newProject('a', 'F0').meta, designer: 'd0' } })
   S.setState({ project: none, saved: none, serverRev: 0, serverMark: null, dirty: false, saving: false, conflict: null, saveError: null, unsaved: null, server: 'online', readOnly: false, booted: true, gestureStart: null, past: [], future: [], snapshots: [], toasts: [], proposals: [] })
