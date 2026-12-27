@@ -2,6 +2,7 @@
  * How the tests put a store in a state, and read it: one way in and one way out, so that a change of what the stores hold is a change of this file.
  * `seed` refuses a state that says more than this: a document the work was made on (given by the lab, named by its number and mark, unsaid, or none),
  * at most one later document of the lab with or without a choice to make, a save that is out, and whether there is work not saved.
+ * One thing it cannot see: after a save of a piece, `saved` carries no mark, so there a wrong mark at the right number goes unseen.
  */
 import { markOf } from './mark'
 
@@ -27,7 +28,9 @@ export const unsayable = (s: Said): string | null => {
   // What this gives up: with no mark, «saved again» cannot be told from a number that moved while the document did not, which is what a fault of that kind
   // leaves. The net, `ghost` and `safety` are what catch those. A number earlier than `saved`'s stays refused.
   const renumbered = mark === null && !!saved?.rev && rev > saved.rev
-  const ofSaved = made || renumbered
+  // after a save of a piece, `saved` is what was sent under the number of the answer, and only `serverMark` has the answer's mark
+  const answered = typeof mark === 'string' && !!saved?.rev && rev === saved.rev && !markOf(saved)
+  const ofSaved = made || renumbered || answered
   // with no document at all, nothing is said of one: a number or a mark left behind is of nothing, and a save that is out is of the piece that was left
   if (!screen && !saved && !band) return null
   if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
@@ -39,7 +42,7 @@ export const unsayable = (s: Said): string | null => {
   }
   if (band) {
     // the lab's later document is the band's; `saved` is the one the work was made on, or the band's own
-    if (saved && saved !== band && !ofSaved && !(mark === undefined && rev === (saved.rev ?? 0))) return `conflict is up, and \`saved\` is neither what it offers nor what the work was made on: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved.rev} and its mark ${named(markOf(saved))}`
+    if (saved && !(same(saved, band) && saved.rev === band.rev) && !ofSaved && !(mark === undefined && rev === (saved.rev ?? 0))) return `conflict is up, and \`saved\` is neither what it offers nor what the work was made on: serverRev ${rev} and serverMark ${named(mark)}, saved.rev ${saved.rev} and its mark ${named(markOf(saved))}`
     return null
   }
   // with no mark there is the document the lab gave, under its own number, or none at all
