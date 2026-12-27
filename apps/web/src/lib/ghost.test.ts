@@ -1725,3 +1725,118 @@ test('after a save that ends refused, nothing is sent again by itself', async ()
   await Bun.sleep(2100)
   expect([saves().length, lsb(st().project), st().dirty]).toEqual([1, 44, true])
 })
+
+// ---- «Deshacer» in the message of an agent's save ----
+
+const message = () => st().toasts.find((t) => t.text.includes('actualizó'))
+/** Whether the message has its button, as the dashboard asks when it draws it. */
+const offers = () => !!message()?.action && (message()!.action!.can?.() ?? true)
+
+test('a lab with no history: an agent’s save is another version, with a notice and no «Deshacer», and what was here is a snapshot', async () => {
+  agent('uno')
+  past.clear()
+  await catchUp()
+  expect([st().project.meta.designer, message(), st().toasts.filter((t) => t.action?.label === 'Deshacer'), said().includes(REPLACED)]).toEqual(['uno', undefined, [], true])
+  expect([kept().map((p) => p.meta.designer), st().snapshots[0]?.label.startsWith('Lo que tenías aquí, ')]).toEqual([[newProject('a', 'Alfa').meta.designer], true])
+})
+
+test('a piece and a lab with no history: the message keeps its «Deshacer», which brings back what was here', async () => {
+  await openPiece()
+  pieces.clear()
+  pieceSavedByAgent('suya', 6)
+  await settled()
+  expect([lt().comp?.text, offers()]).toEqual(['suya', true])
+  message()!.action!.run()
+  await saveLettering()
+  expect([lt().comp?.text, piece!.text]).toEqual(['mina', 'mina'])
+})
+
+for (const choice of ['mine', 'theirs'] as const) {
+  test(`an edit after an agent’s save takes its button, taking the edit back returns it, and under a band it undoes that save only: «${choice}»`, async () => {
+    const stop = startEvents()
+    const save = async (who: string) => {
+      const from = markOf(there)
+      agent(who)
+      source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from })
+      await settled()
+    }
+    try {
+      const before = st().project.meta.designer
+      await save('A')
+      expect(offers()).toBe(true)
+      st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 33 }))
+      expect(offers()).toBe(false)
+      st().undo()
+      expect(offers()).toBe(true)
+      // the second save arrives before the undo has been sent
+      await save('B')
+      const b = there, sent = saves().length
+      expect([st().conflict?.remote.meta.designer, st().project.meta.designer, st().dirty, offers()]).toEqual(['B', 'A', true, true])
+      message()!.action!.run()
+      await saveNow()
+      expect([st().project.meta.designer, lsb(st().project), st().conflict?.remote.meta.designer, st().dirty, saves().length, offers()]).toEqual([before, undefined, 'B', true, sent, false])
+      await resolveConflict(choice)
+      await settled()
+      if (choice === 'mine') expect([saves().at(-1)!.body.basedOn, there.meta.designer, st().conflict, st().dirty]).toEqual([markOf(b), before, null, false])
+      else expect([saves().length, st().project.meta.designer, there.meta.designer, kept().at(-1)?.meta.designer, st().conflict]).toEqual([sent, 'B', 'B', before, null])
+      expect(offers()).toBe(false)
+    } finally { stop() }
+  })
+
+  test(`a piece, the same under a band: «${choice}»`, async () => {
+    await openPiece()
+    const save = (who: string) => keepPieceThere({ ...piece!, text: who, rev: piece!.rev! + 1 })
+    const from = markOf(piece)
+    save('A')
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: piece!.rev, author: 'agente', mark: markOf(piece), from })
+    await settled()
+    expect([lt().comp?.text, offers()]).toEqual(['A', true])
+    text('mía')
+    expect(offers()).toBe(false)
+    // the edit is saved, so that taking it back is work to save: a piece back at what is saved has nothing to
+    await saveLettering()
+    lt().undo()
+    expect(offers()).toBe(true)
+    save('B')
+    const b = piece!
+    // the save of the undo is refused, and that raises the band
+    await saveLettering()
+    const sent = saves().length
+    expect([lt().conflict?.text, lt().comp?.text, lt().dirty, offers()]).toEqual(['B', 'A', true, true])
+    message()!.action!.run()
+    await saveLettering()
+    expect([lt().comp?.text, lt().conflict?.text, lt().dirty, saves().length, offers()]).toEqual(['mina', 'B', true, sent, false])
+    resolveLetteringConflict(choice)
+    if (choice === 'mine') await saveLettering()
+    await settled()
+    if (choice === 'mine') expect([saves().at(-1)!.body.basedOn, piece!.text, lt().conflict]).toEqual([markOf(b), 'mina', null])
+    else expect([saves().length, lt().comp?.text, piece!.text, lt().past.at(-1)?.comp.text]).toEqual([sent, 'B', 'B', 'mina'])
+    expect(offers()).toBe(false)
+  })
+}
+
+test('an edit that is still there when a second save raises a band: the first message stays without its button', async () => {
+  const stop = startEvents()
+  const save = async (who: string) => {
+    const from = markOf(there)
+    agent(who)
+    source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from })
+    await settled()
+  }
+  try {
+    // made and not sent yet
+    await save('A')
+    st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 33 }))
+    await save('B')
+    expect([st().conflict?.remote.meta.designer, !!message(), offers()]).toEqual(['B', true, false])
+    await resolveConflict('theirs')
+    // in hand: not a step yet, so the button is there, and pressing it takes nothing back
+    st().toasts.splice(0)
+    await save('C')
+    st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 44 }), { transient: true })
+    await save('D')
+    expect([st().conflict?.remote.meta.designer, offers()]).toEqual(['D', true])
+    message()!.action!.run()
+    expect([st().project.meta.designer, lsb(st().project), st().gestureStart, offers()]).toEqual(['C', 44, null, false])
+  } finally { stop() }
+})
