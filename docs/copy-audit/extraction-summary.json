@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 34228,
+    "literals": 34277,
     "text": 3708,
     "rows": 3666,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 69,
       "identifier": 624,
-      "import-specifier": 1468,
+      "import-specifier": 1469,
       "jsx-whitespace": 1553,
       "known-key": 60,
       "literal-union": 3553,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 13344,
+      "test-file": 13392,
       "type-position": 1014,
       "url/path": 192
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 11902,
+      "literals": 11951,
       "text": 1968,
       "rows": 1919,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 513,
+        "import-specifier": 514,
         "jsx-whitespace": 1553,
         "known-key": 25,
         "literal-union": 399,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 3936,
+        "test-file": 3984,
         "type-position": 304,
         "url/path": 47
       },
@@ -193,7 +193,7 @@
           }
         },
         "apps/web/src/components/Chrome.tsx": {
-          "literals": 251,
+          "literals": 252,
           "text": 110,
           "rows": 110,
           "skipped": {
@@ -201,7 +201,7 @@
             "css-class": 43,
             "css-value": 3,
             "dom-attribute": 6,
-            "import-specifier": 9,
+            "import-specifier": 10,
             "jsx-whitespace": 53,
             "literal-union": 2,
             "no-letters": 9,
@@ -842,11 +842,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 999,
+          "literals": 1016,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 999
+            "test-file": 1016
           }
         },
         "apps/web/src/lib/hooks.ts": {
@@ -1259,11 +1259,11 @@
           }
         },
         "apps/web/src/modes/Lettering.test.tsx": {
-          "literals": 226,
+          "literals": 257,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 226
+            "test-file": 257
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
@@ -4647,7 +4647,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1468,
+      "count": 1469,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4977,7 +4977,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 13344,
+      "count": 13392,
       "samples": [
         "node:fs",
         "{line}",
