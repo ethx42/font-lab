@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { checkProject } from './gate'
@@ -123,7 +123,7 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
   const sets = Array.from({ length: o.n }, (_, i) => {
     const rnd = mulberry32(seed + i * 7919)
     const params = { ...base } as unknown as Record<string, number | string>
-    for (const s of PARAM_SPECS) {
+    for (const s of GENES) {
       if (lock.has(s.key) || !paramApplies(p.library, params as unknown as Params, s.key)) continue
       const b = bias[s.key]
       if (s.options) {
@@ -359,7 +359,8 @@ const impl: Impl = {
   run_qa: async ({ lab, projectId }) => {
     const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
       rev: number
-      companion?: { id: string; rev: number; half: string }
+      mark: string
+      companion?: { id: string; rev: number; mark: string; half: string }
       note?: string
       ots: { file: string; pass: boolean; message: string }[]
       fontbakery: { group: string; counts: Record<string, number>; issues: { id: string; status: string; title: string; file: string; messages: string[] }[]; error?: string }[]

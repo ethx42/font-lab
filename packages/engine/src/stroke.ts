@@ -2,6 +2,7 @@ import {
   type Contour, type Pt, type Seg,
   add, sub, mul, norm, leftNormal, intersect, len, lerp, lerpPt, cross, contourArea, reverseContour, near, rad, dot,
 } from './geometry'
+import { type End, edgesOf, gentle } from './edges'
 
 /** Cap at an open stroke end. `angle` = absolute cut-line angle in degrees (0 = horizontal cut, 90 = vertical); omitted = perpendicular. */
 export type Cap = { kind: 'flat'; angle?: number } | { kind: 'round' }
@@ -39,7 +40,7 @@ export type Stroke = {
 }
 
 /** Broad-nib-like thickness model: thick when travelling perpendicular to the stress axis. */
-export type Pen = { V: number; H: number; stress: number }
+export type Pen = { V: number; H: number; stress: number; /** how the edges are worked out: `exact`, from the pen itself (edges.ts); absent, by the older approximation, which saved fonts keep */ edge?: 'exact' }
 
 export const penThickness = (pen: Pen, dir: Pt) => {
   const phi = Math.atan2(dir.y, dir.x) + rad(pen.stress)
@@ -201,6 +202,31 @@ const smoothSides = (s: Stroke, f: NodeFrame[]) => {
   return [side(0), side(1)]
 }
 
+/** What multiplies the pen at a node. Halfway round a curve, a node that says nothing goes between its two neighbours: a reinforcement is spread, not a lump. */
+const timesAt = (s: Stroke, i: number): number => {
+  const nd = s.nodes[i], n = s.nodes.length
+  if (nd.ws !== undefined || nd.w !== undefined || nd.corner || (!s.closed && (i === 0 || i === n - 1))) return nd.ws ?? 1
+  const a = s.segs[(i - 1 + s.segs.length) % s.segs.length], b = s.segs[i % s.segs.length], t = startTangent(s, i % s.segs.length)
+  if (a.kind !== 'C' || b.kind !== 'C' || Math.min(Math.abs(t.x), Math.abs(t.y)) < 0.05) return 1
+  const [p, q] = [s.nodes[(i - 1 + n) % n], s.nodes[(i + 1) % n]]
+  return p.w !== undefined || q.w !== undefined ? 1 : ((p.ws ?? 1) + (q.ws ?? 1)) / 2
+}
+/** The multiplier the engine draws node i with, for whoever writes a skeleton down as numbers. */
+export const timesOf = (s: Stroke, i: number, pen: Pen): number => (isExact(s, pen) ? timesAt(s, i) : s.nodes[i].ws ?? 1)
+/** The edges of a stroke as the pen gives them, and how far the curves that draw them stray. */
+export const exactEdges = (s: Stroke, pen: Pen) =>
+  edgesOf(s.nodes.map(({ p, w, corner }, i) => ({ p, w, m: timesAt(s, i), corner })), s.segs.map((g, i) => (g.kind === 'C' ? [segFrom(s, i), g.c1, g.c2, segTo(s, i)] : null)), !!s.closed, pen, [s.start, s.end].map((c) => ({ angle: c?.kind === 'flat' ? c.angle : undefined, round: c?.kind === 'round' })) as [End, End])
+/** Edges drawn by hand, a rounded elbow and the book roman have their own way. */
+const isExact = (s: Stroke, pen: Pen) => pen.edge === 'exact' && !s.smooth && s.join !== 'round' && s.nodes.every((n) => !n.edge)
+
+/** A stroke is measured to place its accent or its sides, and then built: its edges are the same both times. Strokes are never changed once drawn. */
+const drawn = new WeakMap<Stroke, { pen: Pen; sides: ReturnType<typeof exactEdges>['sides'] }>()
+const edgesOnce = (s: Stroke, pen: Pen) => {
+  const seen = drawn.get(s), sides = seen?.pen === pen ? seen.sides : exactEdges(s, pen).sides
+  if (seen?.pen !== pen) drawn.set(s, { pen, sides })
+  return sides.map((side) => [...side]) as typeof sides
+}
+
 export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   const f = frames(s, pen)
   const n = s.nodes.length
@@ -216,7 +242,8 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
       return rj(j, sd) ? [g, joinArc(s.nodes[j].p, g.p1, at(j, sd, f[j].outT))] : [g]
     })
   }
-  const [left, right] = s.smooth ? smoothSides(s, f) : [side(1), side(-1)]
+  const exact = isExact(s, pen)
+  let [left, right] = exact ? edgesOnce(s, pen) : s.smooth ? smoothSides(s, f) : [side(1), side(-1)]
 
   if (s.closed && s.turn) return s.turn > 0 ? [reverseContour(right), left] : [left, reverseContour(right)]
   if (s.closed) {
@@ -229,12 +256,12 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   const pStart = s.nodes[0].p, pEnd = s.nodes[s.segs.length].p
   const tStart = f[0].outT, tEnd = f[s.segs.length].inT
   // apply angled cuts
-  if (s.start?.kind === 'flat' && s.start.angle !== undefined) {
+  if (!exact && s.start?.kind === 'flat' && s.start.angle !== undefined) {
     const a = s.start.angle
     left[0] = shiftStart(left[0], cutPoint(pStart, left[0].p0, tStart, a))
     right[0] = shiftStart(right[0], cutPoint(pStart, right[0].p0, tStart, a))
   }
-  if (s.end?.kind === 'flat' && s.end.angle !== undefined) {
+  if (!exact && s.end?.kind === 'flat' && s.end.angle !== undefined) {
     const a = s.end.angle
     left[lastL] = shiftEnd(left[lastL], cutPoint(pEnd, left[lastL].p1, tEnd, a))
     right[lastR] = shiftEnd(right[lastR], cutPoint(pEnd, right[lastR].p1, tEnd, a))
@@ -242,6 +269,15 @@ export const expandStroke = (s: Stroke, pen: Pen): Contour[] => {
   const rightRev = reverseContour(right)
   const endCap = capSegs(s.end, pEnd, left[lastL].p1, right[lastR].p1, tEnd)
   const startCap = capSegs(s.start, pStart, right[0].p0, left[0].p0, mul(tStart, -1))
+  // on a straight that tapers the cap leaves each edge the way it goes; a curved edge already ends the way the stroke does
+  if (exact) for (const [cap, a, b, T] of [[endCap, left[lastL], right[lastR], tEnd], [startCap, reverseContour([right[0]])[0], reverseContour([left[0]])[0], mul(tStart, -1)]] as const) {
+    const [first] = cap, last = cap[cap.length - 1]
+    if (first.kind !== 'C' || last.kind !== 'C' || a.kind !== 'L' || b.kind !== 'L') continue
+    // how much an edge leans from the stroke, so that one of almost no length never turns the cap round
+    const n = leftNormal(T), go = (g: Seg) => { const v = sub(g.p1, g.p0); return norm(add(T, mul(n, gentle(dot(v, n) / Math.max(dot(v, T), len(sub(first.p0, last.p1)) / 8))))) }
+    first.c1 = add(first.p0, mul(go(a), len(sub(first.c1, first.p0))))
+    last.c2 = add(last.p1, mul(go(b), len(sub(last.c2, last.p1))))
+  }
   const outline = [...left, ...endCap, ...rightRev, ...startCap]
   return [s.turn ? outline : orient(outline, true)]
 }

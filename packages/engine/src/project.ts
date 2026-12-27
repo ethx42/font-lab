@@ -19,7 +19,7 @@ export type Axis = { tag: string; name: string; min: number; default: number; ma
 export type Master = { id: string; name: string; location: Record<string, number>; params: Params }
 export type Instance = { name: string; location: Record<string, number>; weightClass: number }
 
-export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[Exclude<keyof Params, 'species' | 'mix'>]
+export type NumericParam = { [K in keyof Params]: Params[K] extends number ? K : never }[Exclude<keyof Params, 'species' | 'mix' | 'edge'>]
 export const NUMERIC_PARAMS = PARAM_SPECS.filter((s) => s.interpolable).map((s) => s.key as NumericParam)
 
 /** Skeleton nudge: move node `node` of stroke `stroke` by (dx, dy); handles follow. */
@@ -91,9 +91,9 @@ export const newProject = (id: string, family = 'Untitled Sans'): Project => ({
   brief: { purpose: '', useCases: ['ui'], personality: [], languages: ['es', 'en'], references: '', constraints: '' },
   axes: [{ tag: 'wght', name: 'Weight', min: 300, default: 400, max: 800 }],
   masters: [
-    { id: 'light', name: 'Light', location: { wght: 300 }, params: { ...DEFAULT_PARAMS, weight: 52, contrast: 0.1, joinThin: 0.7 } },
-    { id: 'regular', name: 'Regular', location: { wght: 400 }, params: { ...DEFAULT_PARAMS } },
-    { id: 'bold', name: 'Bold', location: { wght: 800 }, params: { ...DEFAULT_PARAMS, weight: 158, contrast: 0.2, joinThin: 0.52, width: 1.06 } },
+    { id: 'light', name: 'Light', location: { wght: 300 }, params: { ...DEFAULT_PARAMS, edge: 'exact', weight: 52, contrast: 0.1, joinThin: 0.7 } },
+    { id: 'regular', name: 'Regular', location: { wght: 400 }, params: { ...DEFAULT_PARAMS, edge: 'exact' } },
+    { id: 'bold', name: 'Bold', location: { wght: 800 }, params: { ...DEFAULT_PARAMS, edge: 'exact', weight: 158, contrast: 0.2, joinThin: 0.52, width: 1.06 } },
   ],
   instances: [
     { name: 'Light', location: { wght: 300 }, weightClass: 300 },

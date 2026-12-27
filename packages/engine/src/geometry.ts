@@ -12,6 +12,8 @@ export const add = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y })
 export const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y })
 export const mul = (a: Pt, s: number): Pt => ({ x: a.x * s, y: a.y * s })
 export const dot = (a: Pt, b: Pt) => a.x * b.x + a.y * b.y
+/** 0 to 1 with no corners. */
+export const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
 export const cross = (a: Pt, b: Pt) => a.x * b.y - a.y * b.x
 export const len = (a: Pt) => Math.hypot(a.x, a.y)
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t

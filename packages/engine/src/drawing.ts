@@ -199,7 +199,7 @@ const strokeOf = (s: DrawnStroke, c: Ctx, f: (p: Pt) => Pt): { strokes: Stroke[]
   const nodes = on.map((p, i): SkNode => {
     const before = i > 0 ? dirs[i - 1].b : closed ? dirs[n - 1].b : null, after = i < n ? dirs[i].a : null
     const corner = !!before && !!after && before.x * after.x + before.y * after.y < 0.985
-    return { p: f(p), ...(s.ws?.[i] !== undefined && s.ws[i] !== 1 && { ws: s.ws[i] }), ...(corner && { corner }) }
+    return { p: f(p), ...(s.ws?.[i] !== undefined && { ws: s.ws[i] }), ...(corner && { corner }) }
   })
   const sk: SkSeg[] = list.map((g) => (g.kind === 'L' ? { kind: 'L' } : { kind: 'C', c1: f(g.c1), c2: f(g.c2) }))
   const book = c.p.serif === 'bracket', smooth = book && !nodes.some((q) => q.corner) && { smooth: true }
