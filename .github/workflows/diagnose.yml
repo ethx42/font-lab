@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [before, after]
+        code: [after]
         part: [1, 2, 3, 4]
     defaults: { run: { shell: bash } }
     steps:
@@ -17,7 +17,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.10 }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: 0.12.18, python-version: '3.12' }
       - run: bun install --frozen-lockfile
+      - run: uv sync --locked
+        working-directory: pipeline
       - name: The code of main, with the name of its lock files
         if: matrix.code == 'before'
         run: |
