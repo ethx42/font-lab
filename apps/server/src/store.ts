@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
+import { putAway } from './builds'
 import { HttpError, notFound, refusing } from './errors'
 import { answerFor, readJson, writeJson } from './disk'
 import { checkProject } from './gate'
@@ -21,6 +22,8 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 /** What a client says of the document it changes, when it may say nothing. */
 export const madeOn = (mark?: string | null): Basis => (mark === undefined ? { unsaid: true } : { mark })
+
+const releasing = () => new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
 
 /** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
 const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
@@ -155,13 +158,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const remove = (id: string) => withLock(' create', async () => {
     await get(id)
     for (let jobs = busy.get(id); jobs; jobs = busy.get(id)) {
-      if ([...jobs].some((j) => j.long)) throw new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
+      if ([...jobs].some((j) => j.long)) throw releasing()
       await Promise.all([...jobs].map((j) => j.done))
     }
     // nothing awaits between the last check and this: no write can slip in
     leaving.add(id)
     try {
-      const gone = await trash.put(id)
+      // another lab on this folder has no turn here
+      const gone = await putAway(dir(id), () => trash.put(id), (e) => trash.at(e.entry))
+      if (gone === 'busy') throw releasing()
       bus?.emit('project:deleted', gone)
       return gone
     } finally {

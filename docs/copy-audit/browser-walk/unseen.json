@@ -246,5 +246,11 @@
  "web:modes/glyph/Canvas.tsx:12c0f1fb": "not-reached: inner name, never printed; not copy",
  "web:modes/glyph/Canvas.tsx:d27a1f11": "not-reached: inner name, never printed; not copy",
  "web:modes/glyph/Tools.tsx:93e5d4d2": "not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit",
- "web:modes/glyph/Tools.tsx:b022d809": "not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit"
+ "web:modes/glyph/Tools.tsx:b022d809": "not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit",
+ "server:builds.ts:1c071d46": "needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again",
+ "server:builds.ts:d102191b": "needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again",
+ "server:builds.ts:a8be9285": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again",
+ "server:builds.ts:b09131e4": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again",
+ "server:release.ts:aae00304": "needs-external-failure: a full disk, a folder without permission or a compiler that fails; written after the walk, which has not been recorded again",
+ "server:file-lock.ts:3e65509c": "not-reached: SQL that takes a lock, never printed; not copy"
 }

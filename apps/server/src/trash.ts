@@ -27,7 +27,7 @@ const readEntry = (entry: string) => {
 }
 
 /** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up. */
-const move = async (from: string, to: string) => {
+export const move = async (from: string, to: string) => {
   for (let i = 0; ; i++) {
     try {
       return await moveInTurn(from, to, i > 0)
@@ -64,7 +64,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
   // first, so that a try cut short is known by its id and finished by the next one
   await writeJson(join(dir, 'project.json'), { ...(await readJson(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
-  await moveInTurn(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
+  for (const build of ['build', 'build.prev']) await moveInTurn(join(dir, build, 'release.json'), join(dir, build, `release.${was[0]}.json`)).catch(() => {})
   // hundreds of files, a few at a time: each is on the disk before it takes its place, and their folders once, at the end, before any of it leaves the trash
   const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
   await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
@@ -117,5 +117,5 @@ export const trashOf = (root: string) => {
     for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
     return e
   }
-  return { list, ids, put, take, erase }
+  return { list, ids, put, take, erase, at: (entry: string) => join(bin, entry) }
 }

@@ -102,11 +102,12 @@ test('a lab whose process is killed in the middle of a release is said to be off
  * the middle of a job, so the port is free at once and nothing more is written. What an agent is told has to be right in any case.
  */
 test('a lab killed while its Python worker works: a change is sent once, and nobody says that it was made', async () => {
-  const { root, port, kill, ended } = await startLabProcess(), asked = join(root, 'asked.txt'), build = join(root, 'demo', 'build')
+  const { root, port, kill, ended } = await startLabProcess(), asked = join(root, 'asked.txt'), demo = join(root, 'demo')
   const mcp = await startMcp(`http://127.0.0.1:${port}`, { ASKED: asked }, 'asked.fixture.ts')
   undo.push(mcp.stop)
   expect((await mcp.call('get_project')).isError).toBe(false)
-  const files = async () => (await readdir(build, { recursive: true }).catch(() => [])).filter((f) => /\.(ttf|woff2)$/.test(f)).length
+  // a release is made in a folder beside `build`, and takes its place only when it is whole
+  const files = async () => (await readdir(demo, { recursive: true }).catch(() => [])).filter((f) => /^build.*\.(ttf|woff2)$/.test(f)).length
   let built = false
   const release = mcp.call('build_release').finally(() => (built = true))
   // the sign that it works: only Python writes fonts, one after another, and this is the first

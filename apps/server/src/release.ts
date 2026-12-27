@@ -1,15 +1,17 @@
-import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
+import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
 import { findArial } from './config'
+import { writeJson, writeWhole } from './disk'
 import { HttpError } from './errors'
+import { markOf } from './history'
 import { drawRelease } from './ir'
 import type { Store } from './store'
 import type { Half } from './trash'
-import type { Worker } from './worker'
+import { WorkerError, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type Release = { rev: number; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; half: Half } }
+export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
 type WorkerFile = { name: string; path: string; bytes: number; kind: string }
 type FontMetrics = { upm: number; ascent: number; descent: number; lineGap: number; widths: Record<string, number> }
 export type Fallback = { local: string[]; sizeAdjust: number; ascentOverride: number; descentOverride: number; lineGapOverride: number; reference: string }
@@ -194,18 +196,43 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
 
 let arialMetrics: Promise<FontMetrics | undefined> | undefined
 
+/** What a release died of and the way out. The compiler tells the system's errors by their number. */
+const causeOf = (e: unknown, id: string) => {
+  const code = (e as { code?: string }).code ?? { 1: 'EPERM', 13: 'EACCES', 28: 'ENOSPC', 30: 'EROFS' }[/\[Errno (\d+)\]/.exec(String(e))?.[1] ?? '']
+  return code === 'ENOSPC' ? 'el disco está lleno. Libera espacio y vuelve a intentarlo.'
+  : ['EACCES', 'EPERM', 'EROFS'].includes(code ?? '') ? `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
+  : `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
+}
+
 /** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
 export const createReleaser = (store: Store, worker: Worker) => {
   const running = new Map<string, Promise<unknown>>()
   const metrics = async (path: string) => (await worker.request<{ fonts: FontMetrics[] }>('metrics', { paths: [path], chars: CHARS })).fonts[0]
 
-  /** Both halves of a family go out together, whichever is asked for: `mate` is the other one. */
+  const manifestOf = async (id: string): Promise<(Release & { paths: string[] }) | undefined> => {
+    const bytes = await readBuilt(store.dir(id), 'release.json')
+    return bytes && JSON.parse(new TextDecoder().decode(bytes))
+  }
+
+  /**
+   * Both halves of a family go out together, whichever is asked for: `mate` is the other one.
+   * What is released is the document as it was read when it was asked for. Another may take its place meanwhile, and nobody who draws waits for a release: this one still goes in, whole, and says which it is by its mark.
+   */
   const build = async (p: Project, mate?: { project: Project; half: Half }): Promise<Release> => {
     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
     const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
     if (why) throw new HttpError(409, why)
-    const outDir = join(store.dir(p.id), 'build')
-    await rm(outDir, { recursive: true, force: true })
+    try {
+      return (await replaceBuild(store.dir(p.id), (outDir) => fill(p, lead, italic, mate, outDir))).release
+    } catch (e) {
+      const old = await manifestOf(p.id).catch(() => null), kept = typeof old?.rev === 'number' ? ` El release anterior (rev ${old.rev}) sigue intacto.` : ''
+      if (e instanceof HttpError) throw new HttpError(e.status, kept ? e.message.replace(/[^.!?]$/, '$&.') + kept : e.message, e.extra)
+      console.error(e)
+      throw new HttpError(500, `El release no se terminó: ${causeOf(e, p.id)}${kept}`)
+    }
+  }
+
+  const fill = async (p: Project, lead: Project, italic: Project | undefined, mate: { project: Project; half: Half } | undefined, outDir: string) => {
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q)))
     const make = async (ir: FontIR, sibling?: FontIR) => {
       const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true })
@@ -218,7 +245,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const main = await make(ir, leaning), second = leaning && (await make(leaning, ir))
     const files = [...main.files, ...(second?.files ?? [])], raw = [...main.raw, ...(second?.raw ?? [])]
     const regular = main.raw.find((f) => f.kind === 'ttf' && /-(Regular|Italic)\.ttf$/.test(f.name)) ?? main.raw.find((f) => f.kind === 'ttf')
-    if (!regular) throw new HttpError(500, 'release produced no static TTF')
+    if (!regular) throw new WorkerError('release produced no static TTF')
     arialMetrics ??= findArial().then((a) => (a ? metrics(a) : undefined)).catch(() => undefined)
     const fallback = computeFallback(await metrics(regular.path), await arialMetrics)
     const css = fontsCss(ir, main.files, fallback, second)
@@ -227,16 +254,17 @@ export const createReleaser = (store: Store, worker: Worker) => {
       { name: 'specimen.html', data: specimenHtml(lead, ir, italic, leaning), kind: 'html' },
     ]
     for (const e of extra) {
-      await Bun.write(join(outDir, e.name), e.data)
+      await writeWhole(join(outDir, e.name), e.data, true)
       files.push({ name: e.name, bytes: Buffer.byteLength(e.data), kind: e.kind, url: fileUrl(p.id, e.name) })
     }
     const missing = p.blank || mate?.project.blank ? [...new Set([p, ...(mate ? [mate.project] : [])].flatMap((q) => (q.blank ? missingChars(q) : [])))] : []
     const release: Release = {
-      rev: p.rev, at: new Date().toISOString(), files, css, specimenUrl: fileUrl(p.id, 'specimen.html'), fallback, missing,
-      ...(mate && { companion: { id: mate.project.id, family: mate.project.meta.family, rev: mate.project.rev, half: mate.half } }),
+      rev: p.rev, mark: markOf(p), at: new Date().toISOString(), files, css, specimenUrl: fileUrl(p.id, 'specimen.html'), fallback, missing,
+      ...(mate && { companion: { id: mate.project.id, family: mate.project.meta.family, rev: mate.project.rev, mark: markOf(mate.project), half: mate.half } }),
     }
-    await Bun.write(join(outDir, 'release.json'), JSON.stringify({ ...release, paths: raw.map((f) => f.path) }, null, 2))
-    return release
+    // where the files will be, not where they are being made
+    await writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true)
+    return { release, files }
   }
 
   const serial = <T>(id: string, fn: () => Promise<T>): Promise<T> => {
@@ -252,25 +280,30 @@ export const createReleaser = (store: Store, worker: Worker) => {
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
   const qa = (p: Project) => store.using(p.id, async () => {
-    const file = Bun.file(join(store.dir(p.id), 'build', 'release.json'))
-    const last: Release | null = await file.json().catch(() => null)
+    const last = await manifestOf(p.id).catch(() => undefined)
     const mate = (await store.companion(p.id))?.project
-    // an older design, or one that left half of the family out, does not answer for this one
-    if (last?.rev !== p.rev || last.companion?.id !== mate?.id || last.companion?.rev !== mate?.rev) await release(p)
-    return serial(p.id, async () => {
-      const manifest: Release & { paths: string[] } = await file.json()
+    // another document, with the same number or not, or one that left half of the family out, does not answer for this one
+    if (last?.mark !== markOf(p) || last.companion?.mark !== (mate && markOf(mate))) await release(p)
+    return serial(p.id, () => alone(store.dir(p.id), async () => {
+      await inBuild(store.dir(p.id), async () => {})
+      const manifest = (await manifestOf(p.id))!
       const result = await worker.request<{ ots: unknown[]; fontbakery: { issues?: { id: string; status: string }[] }[] }>('qa', {
         paths: manifest.paths.filter((x) => x.endsWith('.ttf')),
         otsPaths: manifest.paths.filter((x) => /\.(ttf|woff2)$/.test(x)),
       })
-      const alone = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
-      const out = { rev: manifest.rev, companion: manifest.companion, ...(alone && { note: ALONE }), ...result }
-      await Bun.write(join(store.dir(p.id), 'build', 'qa.json'), JSON.stringify(out, null, 2))
+      const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
+      const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
+      await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out))
       return out
-    })
+    }))
   }, true)
 
-  return { release, qa }
+  /** Puts right what a cut release left behind. */
+  const settle = async () => {
+    for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
+  }
+
+  return { release, qa, settle }
 }
 
 export type Releaser = ReturnType<typeof createReleaser>
