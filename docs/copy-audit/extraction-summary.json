@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 34672,
+    "literals": 34731,
     "text": 3709,
     "rows": 3667,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 99,
       "svg-path-data": 137,
-      "test-file": 13789,
+      "test-file": 13848,
       "type-position": 1014,
       "url/path": 192
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 12346,
+      "literals": 12405,
       "text": 1969,
       "rows": 1920,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 4381,
+        "test-file": 4440,
         "type-position": 304,
         "url/path": 47
       },
@@ -584,19 +584,19 @@
           }
         },
         "apps/web/src/lib/any-order.fixture.ts": {
-          "literals": 233,
+          "literals": 234,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 233
+            "test-file": 234
           }
         },
         "apps/web/src/lib/any-order.test.ts": {
-          "literals": 181,
+          "literals": 195,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 181
+            "test-file": 195
           }
         },
         "apps/web/src/lib/api.ts": {
@@ -1094,11 +1094,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 819,
+          "literals": 836,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 819
+            "test-file": 836
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -1143,19 +1143,19 @@
           }
         },
         "apps/web/src/lib/state.fixture.test.ts": {
-          "literals": 33,
+          "literals": 59,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 33
+            "test-file": 59
           }
         },
         "apps/web/src/lib/state.fixture.ts": {
-          "literals": 26,
+          "literals": 27,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 26
+            "test-file": 27
           }
         },
         "apps/web/src/lib/store.ts": {
@@ -5003,7 +5003,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 13789,
+      "count": 13848,
       "samples": [
         "node:fs",
         "{line}",
