@@ -28,9 +28,9 @@ export const unsayable = (s: Said): string | null => {
   // leaves. The net, `ghost` and `safety` are what catch those. A number earlier than `saved`'s stays refused.
   const renumbered = mark === null && !!saved?.rev && rev > saved.rev
   const ofSaved = made || renumbered
-  if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
-  // with no document at all, nothing is said of one: a number or a mark left behind is of nothing
+  // with no document at all, nothing is said of one: a number or a mark left behind is of nothing, and a save that is out is of the piece that was left
   if (!screen && !saved && !band) return null
+  if (s.saving && !screen) return 'saving is true, and there is no document to have sent'
   // clean is the document the work was made on; before any lab is read, this browser's copy of it, which may not say what it was made on
   if (!inHand && screen) {
     if (!same(screen, saved)) return `dirty is false, and the screen is not \`saved\`: rev ${screen.rev} on screen, rev ${saved?.rev} saved`
