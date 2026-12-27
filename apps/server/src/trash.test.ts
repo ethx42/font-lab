@@ -107,14 +107,15 @@ test('the ids the bin holds are read from the names of its folders: a new typefa
 
 test('with its id taken it comes back under a free one, and everything inside knows', async () => {
   await mkdir(at('una', 'build'), { recursive: true })
-  await Bun.write(at('una', 'build', 'release.json'), JSON.stringify({ paths: [at('una', 'build', 'x.ttf')] }))
+  // the second is what a change of release cut short leaves
+  for (const build of ['build', 'build.prev']) await Bun.write(at('una', build, 'release.json'), JSON.stringify({ paths: [at('una', 'build', 'x.ttf')] }))
   const { entry } = (await call('DELETE', '/api/projects/una')).body, other = await squat('una', 'Otra')
   const back: Project = (await call('POST', `/api/trash/${entry}/restore`, {})).body
   expect([back.id, back.meta.family, (await call('GET', '/api/projects/una')).body]).toEqual(['una-2', 'Una', other])
   expect((await call('GET', '/api/projects/una-2/lettering/rotulo')).body.source.project).toBe('una-2')
   expect((await call('GET', '/api/projects/una-2/history/0')).body.project.id).toBe('una-2')
   // a release that points into the other project's folder is not taken for its own
-  expect(await readdir(at('una-2', 'build'))).toEqual(['release.una.json'])
+  for (const build of ['build', 'build.prev']) expect(await readdir(at('una-2', build))).toEqual(['release.una.json'])
   const [open] = (await call('GET', '/api/projects/una-2/proposals')).body
   expect([open.projectId, open.id.startsWith('una-2~')]).toEqual(['una-2', true])
   expect((await call('POST', `/api/proposals/${open.id}/accept`, {})).body.project).toMatchObject({ id: 'una-2', rev: 1 })
@@ -188,7 +189,7 @@ describe('nothing brings the folder back', () => {
   test('a real release refuses the delete and leaves its files where they were', async () => {
     await lab.store.create('Fragua', 'fragua')
     const release = call('POST', '/api/projects/fragua/release', {})
-    while (!existsSync(at('fragua', 'build'))) await Bun.sleep(5)
+    while (!(await readdir(at('fragua'))).some((f) => f.startsWith('build'))) await Bun.sleep(5)
     expect((await call('DELETE', '/api/projects/fragua')).status).toBe(409)
     expect((await release).status).toBe(200)
     expect((await call('DELETE', '/api/projects/fragua')).status).toBe(200)

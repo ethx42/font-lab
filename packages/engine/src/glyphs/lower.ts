@@ -259,8 +259,9 @@ export const drawY = (c: Ctx): Drawn => {
   // right arm continues straight into the descender, then turns left into the tail
   const xr = r.x0, xb = r.x1
   const xAt = (y: number) => xr + ((xb - xr) * (c.xh - y)) / c.xh
-  const yq = c.dsc * 0.3
   const bot = c.dsc + c.Ht / 2 - c.os * 0.5
+  // the tail starts high enough for the pen to turn
+  const yq = c.pen.edge === 'exact' ? Math.max(c.dsc * 0.3, bot + c.V) : c.dsc * 0.3
   const xq = xAt(yq)
   const xt = xq - c.w(c.xh * 0.22) - c.V * 0.75
   const dx = xAt(yq - 1) - xq
@@ -291,9 +292,10 @@ export const drawZ = (c: Ctx): Drawn => {
 // ---- extended lowercase ----
 
 export const drawGermandbls = (c: Ctx): Drawn => {
-  const W = c.w(c.xh * 0.6 + c.V * 1.45), x0 = c.V / 2
+  const W0 = c.w(c.xh * 0.6 + c.V * 1.45), W = c.pen.edge === 'exact' ? Math.max(W0, c.V * 3.3) : W0, x0 = c.V / 2
   const top = c.asc + c.os - c.Ht / 2
-  const yw = c.xh * 0.9 + c.V * 0.2
+  // the waist goes down with the weight, in proportion, so that the upper counter stays open and the weights blend
+  const yw = c.pen.edge === 'exact' ? c.xh * 0.92 - c.V * 0.25 : c.xh * 0.9 + c.V * 0.2
   const xr1 = W - c.Vr / 2 - W * 0.1
   const rxU = (xr1 - x0) / 2, cxU = x0 + rxU
   const ryU = (top - yw) * 0.5, cyU = top - ryU

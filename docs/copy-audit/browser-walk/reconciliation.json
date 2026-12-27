@@ -2,7 +2,7 @@
  "totals": {
   "rendered": 18256,
   "renderedBy": {
-   "inventory": 7565,
+   "inventory": 7564,
    "data:glyph-name": 6420,
    "data:punctuation": 1546,
    "fragments": 700,
@@ -34,25 +34,39 @@
    "data:absent-value": 1,
    "data:browser-message": 1,
    "data:cut-sample": 1,
-   "data:signature": 1
+   "data:signature": 1,
+   "unexplained": 1
   },
-  "unexplained": 0,
-  "rows": 3307,
-  "seen": 2786,
+  "unexplained": 1,
+  "rows": 3339,
+  "seen": 2791,
   "unseenBy": {
    "agent-only-path": 168,
-   "needs-data": 116,
-   "log-only": 71,
-   "not-reached": 66,
-   "needs-external-failure": 46,
+   "needs-data": 124,
+   "log-only": 75,
+   "not-reached": 69,
+   "needs-external-failure": 53,
+   "export-only": 26,
    "needs-provider-key": 25,
-   "export-only": 21,
    "unreachable": 7,
    "shown-inside": 1
   },
   "lacking": 0
  },
- "unexplained": [],
+ "unexplained": [
+  {
+   "text": "Usa el mismo terminal/serif en todos los masters.",
+   "channels": [
+    "text"
+   ],
+   "states": [
+    "font-faults"
+   ],
+   "where": [
+    "section.review-g > details.issue > div.fix-row > span.grow"
+   ]
+  }
+ ],
  "fromFragments": [
   {
    "text": ", mira el specimen y propón más contraste en Bold».",
@@ -2974,6 +2988,24 @@
    "reason": "needs-data: a piece that owes letters and passes the rest"
   },
   {
+   "key": "web:components/Inspector.tsx:5fff0e87",
+   "text": "Clásico",
+   "at": "apps/web/src/components/Inspector.tsx:23",
+   "package": "web",
+   "surface": "Inspector",
+   "kind": "label",
+   "reason": "needs-data: the parameter Stroke; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Inspector.tsx:4836dcef",
+   "text": "Exacto",
+   "at": "apps/web/src/components/Inspector.tsx:23",
+   "package": "web",
+   "surface": "Inspector",
+   "kind": "label",
+   "reason": "needs-data: the parameter Stroke; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:components/Inspector.tsx:e0e59554",
    "text": "Editar parámetro",
    "at": "apps/web/src/components/Inspector.tsx:56",
@@ -4288,6 +4320,60 @@
    "reason": "not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file"
   },
   {
+   "key": "server:builds.ts:1c071d46",
+   "text": "Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.",
+   "at": "apps/server/src/builds.ts:55",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:builds.ts:d102191b",
+   "text": "Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.",
+   "at": "apps/server/src/builds.ts:88",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:builds.ts:a8be9285",
+   "text": "release not whole: {name} {0}",
+   "at": "apps/server/src/builds.ts:110",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:builds.ts:b09131e4",
+   "text": "has {size} bytes of {bytes}",
+   "at": "apps/server/src/builds.ts:110",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:builds.ts:ea2370f3",
+   "text": "[font-lab] release: {e}",
+   "at": "apps/server/src/builds.ts:143",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
+   "key": "server:builds.ts:ea2370f3~1",
+   "text": "[font-lab] release: {e}",
+   "at": "apps/server/src/builds.ts:147",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "server:calls.ts:ab9f305f",
    "text": "This was already done, and its answer is no longer kept. Look at the project before you send it again.",
    "at": "apps/server/src/calls.ts:28",
@@ -4407,7 +4493,7 @@
   {
    "key": "server:disk.ts:4a57e10b",
    "text": "[font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0}",
-   "at": "apps/server/src/disk.ts:170",
+   "at": "apps/server/src/disk.ts:176",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4439,6 +4525,15 @@
    "surface": "Drawing tools",
    "kind": "error",
    "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
+   "key": "server:file-lock.ts:3e65509c",
+   "text": "BEGIN EXCLUSIVE",
+   "at": "apps/server/src/file-lock.ts:13",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "reason": "not-reached: SQL that takes a lock, never printed; not copy"
   },
   {
    "key": "server:gate.ts:102d5e4b",
@@ -4495,9 +4590,18 @@
    "reason": "log-only"
   },
   {
+   "key": "server:index.ts:51d0810a",
+   "text": "[font-lab] releases not looked into: {0}",
+   "at": "apps/server/src/index.ts:32",
+   "package": "server",
+   "surface": "Server console",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "server:index.ts:bb5821bc",
    "text": "Font Lab server on http://{hostname}:{port}{0}",
-   "at": "apps/server/src/index.ts:31",
+   "at": "apps/server/src/index.ts:34",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4506,7 +4610,7 @@
   {
    "key": "server:index.ts:1976c4f5",
    "text": " (solo lectura: FONTLAB_READONLY=1)",
-   "at": "apps/server/src/index.ts:31",
+   "at": "apps/server/src/index.ts:34",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4632,7 +4736,7 @@
   {
    "key": "server:lettering/tools.ts:da32baf4",
    "text": "the text changed while this was drawn: letter {index} is now \"{now}\", not \"{read}\". Read the piece again and call again.",
-   "at": "apps/server/src/lettering/tools.ts:92",
+   "at": "apps/server/src/lettering/tools.ts:93",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -4641,7 +4745,7 @@
   {
    "key": "server:lettering/tools.ts:dd8219d5",
    "text": "proposal {proposalId} belongs to {projectId}",
-   "at": "apps/server/src/lettering/tools.ts:107",
+   "at": "apps/server/src/lettering/tools.ts:108",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -4713,7 +4817,7 @@
   {
    "key": "server:release.ts:e8be64ef",
    "text": "Release bloqueado: faltan {length} letras por dibujar ({owed}{0})",
-   "at": "apps/server/src/release.ts:54",
+   "at": "apps/server/src/release.ts:56",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -4722,7 +4826,7 @@
   {
    "key": "server:release.ts:434b99a4",
    "text": "Arial (capsize metrics)",
-   "at": "apps/server/src/release.ts:78",
+   "at": "apps/server/src/release.ts:80",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -4731,20 +4835,83 @@
   {
    "key": "server:release.ts:906a5bf7",
    "text": "local({JSON})",
-   "at": "apps/server/src/release.ts:98",
+   "at": "apps/server/src/release.ts:100",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
    "reason": "export-only"
   },
   {
+   "key": "server:release.ts:f8eecf8e",
+   "text": "el disco está lleno. Libera espacio y vuelve a intentarlo.",
+   "at": "apps/server/src/release.ts:202",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:a792eec4",
+   "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
+   "at": "apps/server/src/release.ts:203",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:b23ee432",
+   "text": "{0}. Vuelve a intentarlo; si se repite, deshaz el último cambio.",
+   "at": "apps/server/src/release.ts:204",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:89c0d2c9",
+   "text": "el compilador falló",
+   "at": "apps/server/src/release.ts:204",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:1a94b87d",
+   "text": " El release anterior (rev {rev}) sigue intacto.",
+   "at": "apps/server/src/release.ts:228",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:aae00304",
+   "text": "El release no se terminó: {causeOf}{kept}",
+   "at": "apps/server/src/release.ts:231",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "error",
+   "reason": "needs-external-failure: a full disk, a folder without permission or a compiler that fails; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:221",
+   "at": "apps/server/src/release.ts:248",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
    "reason": "needs-external-failure: a compile that ends well without a file"
+  },
+  {
+   "key": "server:release.ts:d2d9acc1",
+   "text": "[font-lab] release of {id}: {e}",
+   "at": "apps/server/src/release.ts:303",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "log",
+   "reason": "log-only"
   },
   {
    "key": "server:specs.ts:1cc4bdcc",
@@ -4785,7 +4952,7 @@
   {
    "key": "server:store.ts:9eb3433f",
    "text": "The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.",
-   "at": "apps/server/src/store.ts:26",
+   "at": "apps/server/src/store.ts:29",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -4794,7 +4961,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:127",
+   "at": "apps/server/src/store.ts:130",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4803,7 +4970,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:131",
+   "at": "apps/server/src/store.ts:134",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4812,7 +4979,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:144",
+   "at": "apps/server/src/store.ts:147",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4821,7 +4988,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:146",
+   "at": "apps/server/src/store.ts:149",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4830,7 +4997,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:255",
+   "at": "apps/server/src/store.ts:260",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4839,7 +5006,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:266",
+   "at": "apps/server/src/store.ts:271",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4848,7 +5015,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:282",
+   "at": "apps/server/src/store.ts:287",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -4972,9 +5139,27 @@
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
+   "key": "server:worker.ts:3fba029c",
+   "text": "{name} worker did not start: {e}",
+   "at": "apps/server/src/worker.ts:114",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
+  },
+  {
+   "key": "server:worker.ts:4442698b",
+   "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
+   "at": "apps/server/src/worker.ts:115",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
+  },
+  {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:118",
+   "at": "apps/server/src/worker.ts:125",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4983,7 +5168,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:119",
+   "at": "apps/server/src/worker.ts:126",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4992,7 +5177,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:128",
+   "at": "apps/server/src/worker.ts:135",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5001,7 +5186,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:136",
+   "at": "apps/server/src/worker.ts:143",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5010,7 +5195,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:139",
+   "at": "apps/server/src/worker.ts:146",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5019,7 +5204,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:149",
+   "at": "apps/server/src/worker.ts:156",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5028,7 +5213,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:150",
+   "at": "apps/server/src/worker.ts:157",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5082,16 +5267,61 @@
   {
    "key": "engine:checks.ts:535ae678",
    "text": "construction",
-   "at": "packages/engine/src/checks.ts:110",
+   "at": "packages/engine/src/checks.ts:112",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
    "reason": "not-reached: inner name, never printed; not copy"
   },
   {
+   "key": "engine:checks.ts:a0f2c69a",
+   "text": "edge",
+   "at": "packages/engine/src/checks.ts:112",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "not-reached: inner name, never printed; not copy"
+  },
+  {
+   "key": "engine:checks.ts:a6c5c88e",
+   "text": "Usa la misma opción en todos los masters.",
+   "at": "packages/engine/src/checks.ts:114",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "needs-data: a font whose masters have different options; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "engine:checks.ts:5bb83a4d",
+   "text": "Curvas con quiebres, abolladuras o puntas: {length} glifos",
+   "at": "packages/engine/src/checks.ts:132",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "needs-data: a typeface with uneven curves; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "engine:checks.ts:a0534bc3",
+   "text": "Pasa «Trazo» a exacto: los bordes salen de la pluma. Redibuja la tipografía, así que mírala antes de aceptarlo.",
+   "at": "packages/engine/src/checks.ts:132",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "needs-data: a typeface with uneven curves; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "engine:checks.ts:7c6e158b",
+   "text": "Míralas de cerca en su peso más grueso y retócalas si se nota.",
+   "at": "packages/engine/src/checks.ts:132",
+   "package": "engine",
+   "surface": "Lab checks",
+   "kind": "check",
+   "reason": "needs-data: a typeface with uneven curves; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "engine:checks.ts:4333baea",
    "text": " y sin un master en cada esquina",
-   "at": "packages/engine/src/checks.ts:132",
+   "at": "packages/engine/src/checks.ts:143",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5100,7 +5330,7 @@
   {
    "key": "engine:checks.ts:be289bfd",
    "text": "cambia de estructura",
-   "at": "packages/engine/src/checks.ts:140",
+   "at": "packages/engine/src/checks.ts:151",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5109,7 +5339,7 @@
   {
    "key": "engine:checks.ts:d6a999d8",
    "text": "Coordenadas no numéricas (NaN/∞)",
-   "at": "packages/engine/src/checks.ts:156",
+   "at": "packages/engine/src/checks.ts:167",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5118,7 +5348,7 @@
   {
    "key": "engine:checks.ts:64b73ef8",
    "text": "Un delta o nudge produce geometría inválida; revierte la última edición del glifo.",
-   "at": "packages/engine/src/checks.ts:156",
+   "at": "packages/engine/src/checks.ts:167",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5127,7 +5357,7 @@
   {
    "key": "engine:checks.ts:65bc3b66",
    "text": " Riesgo de overflow en GPOS.",
-   "at": "packages/engine/src/checks.ts:205",
+   "at": "packages/engine/src/checks.ts:216",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5136,7 +5366,7 @@
   {
    "key": "engine:checks.ts:79efea2a",
    "text": "la letra se redibujó",
-   "at": "packages/engine/src/checks.ts:279",
+   "at": "packages/engine/src/checks.ts:290",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5145,7 +5375,7 @@
   {
    "key": "engine:checks.ts:62db84f5",
    "text": " (+{0})",
-   "at": "packages/engine/src/checks.ts:287",
+   "at": "packages/engine/src/checks.ts:298",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -5154,7 +5384,7 @@
   {
    "key": "engine:complete/complete.ts:750a9d1c",
    "text": "los pesos no quedan compatibles",
-   "at": "packages/engine/src/complete/complete.ts:114",
+   "at": "packages/engine/src/complete/complete.ts:117",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5163,7 +5393,7 @@
   {
    "key": "engine:complete/complete.ts:7f94e6dc",
    "text": "el resultado queda vacío",
-   "at": "packages/engine/src/complete/complete.ts:117",
+   "at": "packages/engine/src/complete/complete.ts:120",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5172,7 +5402,7 @@
   {
    "key": "engine:complete/complete.ts:c529da8e",
    "text": "al unir las piezas se cierra o se parte la forma",
-   "at": "packages/engine/src/complete/complete.ts:119",
+   "at": "packages/engine/src/complete/complete.ts:122",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5181,7 +5411,7 @@
   {
    "key": "engine:complete/complete.ts:d90e8dee",
    "text": "al unir las piezas quedan astillas",
-   "at": "packages/engine/src/complete/complete.ts:120",
+   "at": "packages/engine/src/complete/complete.ts:123",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5190,7 +5420,7 @@
   {
    "key": "engine:complete/complete.ts:5b069c8e",
    "text": "ya tiene correcciones tuyas sobre las perillas",
-   "at": "packages/engine/src/complete/complete.ts:129",
+   "at": "packages/engine/src/complete/complete.ts:132",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5199,7 +5429,7 @@
   {
    "key": "engine:complete/complete.ts:2b5ba887",
    "text": "conserva sus correcciones sobre las perillas",
-   "at": "packages/engine/src/complete/complete.ts:131",
+   "at": "packages/engine/src/complete/complete.ts:134",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5208,7 +5438,7 @@
   {
    "key": "engine:complete/complete.ts:750a9d1c~1",
    "text": "los pesos no quedan compatibles",
-   "at": "packages/engine/src/complete/complete.ts:138",
+   "at": "packages/engine/src/complete/complete.ts:141",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5217,7 +5447,7 @@
   {
    "key": "engine:complete/complete.ts:40a45f9e",
    "text": "esta biblioteca ya tiene su propio trazo",
-   "at": "packages/engine/src/complete/complete.ts:149",
+   "at": "packages/engine/src/complete/complete.ts:152",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5226,7 +5456,7 @@
   {
    "key": "engine:complete/complete.ts:b6cbfd81",
    "text": "la romana la dibuja entera, con sus propios remates",
-   "at": "packages/engine/src/complete/complete.ts:150",
+   "at": "packages/engine/src/complete/complete.ts:153",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -5672,6 +5902,33 @@
    "surface": "Change notices",
    "kind": "judge-sentence",
    "reason": "needs-data: more than four lowercase letters that come closer to the grey of the rest in one change"
+  },
+  {
+   "key": "engine:params.ts:b55e22fe",
+   "text": "exact",
+   "at": "packages/engine/src/params.ts:99",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "option",
+   "reason": "not-reached: the value agents send; the Inspector prints its own label"
+  },
+  {
+   "key": "engine:params.ts:077f1a12",
+   "text": "Exacto: los bordes salen de la pluma en cada punto. Las letras de serifa romana casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.",
+   "at": "packages/engine/src/params.ts:99",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "reason": "needs-data: the parameter Stroke; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "engine:params.ts:1c365b21",
+   "text": "Sólo en la construcción monolínea (Sigilo)",
+   "at": "packages/engine/src/params.ts:148",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "warning",
+   "reason": "needs-data: a typeface of solid shapes; written after the walk, which has not been recorded again"
   },
   {
    "key": "engine:perception/colour.ts:e070e49a",
@@ -27590,7 +27847,7 @@
   {
    "key": "web:modes/Release.tsx:2c6cf10a",
    "text": "Solo lectura — demo pública: QA y release están desactivados en este servidor.",
-   "at": "apps/web/src/modes/Release.tsx:132",
+   "at": "apps/web/src/modes/Release.tsx:133",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27601,7 +27858,7 @@
   {
    "key": "web:modes/Release.tsx:82fba57d",
    "text": "QA y release compilan en el servidor. Arráncalo con",
-   "at": "apps/web/src/modes/Release.tsx:134",
+   "at": "apps/web/src/modes/Release.tsx:135",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27612,7 +27869,7 @@
   {
    "key": "web:modes/Release.tsx:5829bc74",
    "text": "bun run dev",
-   "at": "apps/web/src/modes/Release.tsx:134",
+   "at": "apps/web/src/modes/Release.tsx:135",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27626,7 +27883,7 @@
   {
    "key": "web:modes/Release.tsx:4eb119d6",
    "text": "; mientras tanto la revisión sí funciona.",
-   "at": "apps/web/src/modes/Release.tsx:134",
+   "at": "apps/web/src/modes/Release.tsx:135",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27637,7 +27894,7 @@
   {
    "key": "web:modes/Release.tsx:7d6cea2a",
    "text": "Control de calidad",
-   "at": "apps/web/src/modes/Release.tsx:141",
+   "at": "apps/web/src/modes/Release.tsx:142",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27652,7 +27909,7 @@
   {
    "key": "web:modes/Release.tsx:d33ae011",
    "text": "Desactualizado · ",
-   "at": "apps/web/src/modes/Release.tsx:142",
+   "at": "apps/web/src/modes/Release.tsx:143",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27664,7 +27921,7 @@
   {
    "key": "web:modes/Release.tsx:33f70ef6",
    "text": "{0}{ago} · {Math} s",
-   "at": "apps/web/src/modes/Release.tsx:142",
+   "at": "apps/web/src/modes/Release.tsx:143",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27678,7 +27935,7 @@
   {
    "key": "web:modes/Release.tsx:540dcbba",
    "text": "Repetir QA",
-   "at": "apps/web/src/modes/Release.tsx:143",
+   "at": "apps/web/src/modes/Release.tsx:144",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -27692,7 +27949,7 @@
   {
    "key": "web:modes/Release.tsx:5f00b903",
    "text": "Ejecutar QA",
-   "at": "apps/web/src/modes/Release.tsx:143",
+   "at": "apps/web/src/modes/Release.tsx:144",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -27707,7 +27964,7 @@
   {
    "key": "web:modes/Release.tsx:43d9e92d",
    "text": "OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.",
-   "at": "apps/web/src/modes/Release.tsx:146",
+   "at": "apps/web/src/modes/Release.tsx:147",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27722,7 +27979,7 @@
   {
    "key": "web:modes/Release.tsx:0a0b408b",
    "text": "Compilando y revisando. Font Bakery tarda unos segundos…",
-   "at": "apps/web/src/modes/Release.tsx:147",
+   "at": "apps/web/src/modes/Release.tsx:148",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27736,7 +27993,7 @@
   {
    "key": "web:modes/Release.tsx:de3ecbe9",
    "text": "{length} Falla",
-   "at": "apps/web/src/modes/Release.tsx:152",
+   "at": "apps/web/src/modes/Release.tsx:153",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27748,7 +28005,7 @@
   {
    "key": "web:modes/Release.tsx:081196b8~1",
    "text": "Pasa",
-   "at": "apps/web/src/modes/Release.tsx:152",
+   "at": "apps/web/src/modes/Release.tsx:153",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27763,7 +28020,7 @@
   {
    "key": "web:modes/Release.tsx:4016d9cd",
    "text": "OTS",
-   "at": "apps/web/src/modes/Release.tsx:153",
+   "at": "apps/web/src/modes/Release.tsx:154",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27777,7 +28034,7 @@
   {
    "key": "web:modes/Release.tsx:2c34c63b",
    "text": "{length} archivos · {0}",
-   "at": "apps/web/src/modes/Release.tsx:154",
+   "at": "apps/web/src/modes/Release.tsx:155",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27791,7 +28048,7 @@
   {
    "key": "web:modes/Release.tsx:18323390",
    "text": "{fails} fallos de Font Bakery",
-   "at": "apps/web/src/modes/Release.tsx:154",
+   "at": "apps/web/src/modes/Release.tsx:155",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27805,7 +28062,7 @@
   {
    "key": "web:modes/Release.tsx:51ff47ba",
    "text": "sin fallos de Font Bakery",
-   "at": "apps/web/src/modes/Release.tsx:154",
+   "at": "apps/web/src/modes/Release.tsx:155",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27818,7 +28075,7 @@
   {
    "key": "web:modes/Release.tsx:f23a55ec",
    "text": "No está listo para publicar.",
-   "at": "apps/web/src/modes/Release.tsx:156",
+   "at": "apps/web/src/modes/Release.tsx:157",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -27830,7 +28087,7 @@
   {
    "key": "web:modes/Release.tsx:3628aac9",
    "text": "Resuelve los fallos y repite el QA.",
-   "at": "apps/web/src/modes/Release.tsx:156",
+   "at": "apps/web/src/modes/Release.tsx:157",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -27841,7 +28098,7 @@
   {
    "key": "web:modes/Release.tsx:72bcf398",
    "text": "{file}: {message}",
-   "at": "apps/web/src/modes/Release.tsx:158",
+   "at": "apps/web/src/modes/Release.tsx:159",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27852,7 +28109,7 @@
   {
    "key": "web:modes/Release.tsx:b46f644e",
    "text": "Release web",
-   "at": "apps/web/src/modes/Release.tsx:168",
+   "at": "apps/web/src/modes/Release.tsx:169",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -27867,7 +28124,7 @@
   {
    "key": "web:modes/Release.tsx:d33ae011~1",
    "text": "Desactualizado · ",
-   "at": "apps/web/src/modes/Release.tsx:169",
+   "at": "apps/web/src/modes/Release.tsx:170",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27879,7 +28136,7 @@
   {
    "key": "web:modes/Release.tsx:0c3a5e08",
    "text": "{0}rev {rev}",
-   "at": "apps/web/src/modes/Release.tsx:169",
+   "at": "apps/web/src/modes/Release.tsx:170",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27894,7 +28151,7 @@
   {
    "key": "web:modes/Release.tsx:541d8701",
    "text": "Regenerar",
-   "at": "apps/web/src/modes/Release.tsx:170",
+   "at": "apps/web/src/modes/Release.tsx:171",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -27909,7 +28166,7 @@
   {
    "key": "web:modes/Release.tsx:d95e4819",
    "text": "Generar release",
-   "at": "apps/web/src/modes/Release.tsx:170",
+   "at": "apps/web/src/modes/Release.tsx:171",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -27924,7 +28181,7 @@
   {
    "key": "web:modes/Release.tsx:a9176b60",
    "text": "Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.",
-   "at": "apps/web/src/modes/Release.tsx:174",
+   "at": "apps/web/src/modes/Release.tsx:175",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -27939,7 +28196,7 @@
   {
    "key": "web:modes/Release.tsx:194e13da",
    "text": "CSS",
-   "at": "apps/web/src/modes/Release.tsx:192",
+   "at": "apps/web/src/modes/Release.tsx:193",
    "package": "web",
    "surface": "Release mode",
    "kind": "toast",
@@ -27954,7 +28211,7 @@
   {
    "key": "web:modes/Release.tsx:3b6b17a0",
    "text": "Copiar CSS @font-face",
-   "at": "apps/web/src/modes/Release.tsx:192",
+   "at": "apps/web/src/modes/Release.tsx:193",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -27969,7 +28226,7 @@
   {
    "key": "web:modes/Release.tsx:72b3b8af",
    "text": "Abrir specimen",
-   "at": "apps/web/src/modes/Release.tsx:193",
+   "at": "apps/web/src/modes/Release.tsx:194",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -31906,6 +32163,28 @@
    ]
   },
   {
+   "key": "server:builds.ts:952efeec",
+   "text": "project \"{basename}\"",
+   "at": "apps/server/src/builds.ts:29",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "http:error"
+   ]
+  },
+  {
+   "key": "server:builds.ts:cf6f06e2",
+   "text": "is missing",
+   "at": "apps/server/src/builds.ts:110",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "mcp:tool-description"
+   ]
+  },
+  {
    "key": "server:draw.ts:812f015c",
    "text": "glyph \"{name}\" is not in this typeface (get_project lists its glyphs; add_glyph adds one)",
    "at": "apps/server/src/draw.ts:15",
@@ -32362,7 +32641,7 @@
   {
    "key": "server:lettering/tools.ts:c196d2f2",
    "text": "invalid composition: {0}",
-   "at": "apps/server/src/lettering/tools.ts:23",
+   "at": "apps/server/src/lettering/tools.ts:24",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32373,7 +32652,7 @@
   {
    "key": "server:lettering/tools.ts:53cdd880",
    "text": "composition \"{name}\" does not exist yet: patch.text is required to create it",
-   "at": "apps/server/src/lettering/tools.ts:31",
+   "at": "apps/server/src/lettering/tools.ts:32",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32384,7 +32663,7 @@
   {
    "key": "server:lettering/tools.ts:cfcde9a3",
    "text": "index {index} is past the end of \"{text}\"",
-   "at": "apps/server/src/lettering/tools.ts:89",
+   "at": "apps/server/src/lettering/tools.ts:90",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32395,7 +32674,7 @@
   {
    "key": "server:lettering/tools.ts:407e8fa5",
    "text": "name or proposalId is required",
-   "at": "apps/server/src/lettering/tools.ts:110",
+   "at": "apps/server/src/lettering/tools.ts:111",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32406,7 +32685,7 @@
   {
    "key": "server:lettering/tools.ts:9034ced6",
    "text": "unknown tool \"{name}\"",
-   "at": "apps/server/src/lettering/tools.ts:131",
+   "at": "apps/server/src/lettering/tools.ts:133",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32417,7 +32696,7 @@
   {
    "key": "server:lettering/tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/lettering/tools.ts:133",
+   "at": "apps/server/src/lettering/tools.ts:135",
    "package": "server",
    "surface": "Lettering tool answers",
    "kind": "error",
@@ -32472,7 +32751,7 @@
   {
    "key": "server:release.ts:df316e17",
    "text": "…",
-   "at": "apps/server/src/release.ts:54",
+   "at": "apps/server/src/release.ts:56",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32487,7 +32766,7 @@
   {
    "key": "server:release.ts:aeb7aa31",
    "text": "Release bloqueado: {0} el dibujo vacío: {empty}. Dibújalas o quita su dibujo.",
-   "at": "apps/server/src/release.ts:55",
+   "at": "apps/server/src/release.ts:57",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32499,7 +32778,7 @@
   {
    "key": "server:release.ts:9cacfc82",
    "text": "esta letra tiene",
-   "at": "apps/server/src/release.ts:55",
+   "at": "apps/server/src/release.ts:57",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32511,7 +32790,7 @@
   {
    "key": "server:release.ts:3bbe09db",
    "text": "estas letras tienen",
-   "at": "apps/server/src/release.ts:55",
+   "at": "apps/server/src/release.ts:57",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32522,7 +32801,7 @@
   {
    "key": "server:release.ts:75acc575",
    "text": "Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.",
-   "at": "apps/server/src/release.ts:56",
+   "at": "apps/server/src/release.ts:58",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32533,7 +32812,7 @@
   {
    "key": "server:release.ts:e5f525a1",
    "text": "Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.",
-   "at": "apps/server/src/release.ts:62",
+   "at": "apps/server/src/release.ts:64",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32544,7 +32823,7 @@
   {
    "key": "server:release.ts:0b7e1b45",
    "text": "Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.",
-   "at": "apps/server/src/release.ts:63",
+   "at": "apps/server/src/release.ts:65",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32555,7 +32834,7 @@
   {
    "key": "server:release.ts:baef6465",
    "text": "Esta cursiva salió sola. El fallo «ital_axis» dice que falta su redonda: los programas enlazan las dos para que el botón de cursiva funcione. Se quita al publicarla junto a su redonda. Hasta entonces el release no está listo.",
-   "at": "apps/server/src/release.ts:67",
+   "at": "apps/server/src/release.ts:69",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32566,7 +32845,7 @@
   {
    "key": "server:release.ts:2f488a88",
    "text": "Arial (system)",
-   "at": "apps/server/src/release.ts:78",
+   "at": "apps/server/src/release.ts:80",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32577,7 +32856,7 @@
   {
    "key": "server:release.ts:299dccd2",
    "text": "/* {replace} — generated by Font Lab */\n{faces}\n\n/* Metric-matched fallback ({reference}): keeps line boxes and text width stable while the web font loads (no CLS) */\n@font-face {\n  font-family: {fallbackName};\n  src: {local};\n  size-adjust: {sizeAdjust}%;\n  ascent-override: {ascentOverride}%;\n  descent-override: {descentOverride}%;\n  line-gap-override: {lineGapOverride}%;\n}\n\n:root {\n  --font-{psSlug}: {fam}, {fallbackName}, system-ui, sans-serif;\n}\n",
-   "at": "apps/server/src/release.ts:92",
+   "at": "apps/server/src/release.ts:94",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32588,7 +32867,7 @@
   {
    "key": "server:release.ts:46737b8c",
    "text": "/* Variable: one file for every weight {min}–{max} */",
-   "at": "apps/server/src/release.ts:138",
+   "at": "apps/server/src/release.ts:140",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32599,7 +32878,7 @@
   {
    "key": "server:release.ts:a61dbc89",
    "text": "\n/* Static fallbacks for engines without variable font support */\n@supports not (font-variation-settings: normal) {\n{staticFaces}\n}",
-   "at": "apps/server/src/release.ts:140",
+   "at": "apps/server/src/release.ts:142",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32610,7 +32889,7 @@
   {
    "key": "server:release.ts:9e02182a",
    "text": "/* Static styles */\n{staticFaces}",
-   "at": "apps/server/src/release.ts:142",
+   "at": "apps/server/src/release.ts:144",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32621,7 +32900,7 @@
   {
    "key": "server:release.ts:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/server/src/release.ts:158",
+   "at": "apps/server/src/release.ts:160",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32636,7 +32915,7 @@
   {
    "key": "server:release.ts:aa95035c",
    "text": "{esc} — specimen",
-   "at": "apps/server/src/release.ts:164",
+   "at": "apps/server/src/release.ts:166",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32647,7 +32926,7 @@
   {
    "key": "server:release.ts:eb9e67eb",
    "text": "v{esc} · {esc2} · {length} glyphs · rev {rev}",
-   "at": "apps/server/src/release.ts:185",
+   "at": "apps/server/src/release.ts:187",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32658,7 +32937,7 @@
   {
    "key": "server:release.ts:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/server/src/release.ts:185",
+   "at": "apps/server/src/release.ts:187",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32673,7 +32952,7 @@
   {
    "key": "server:release.ts:f2655713",
    "text": "Waterfall",
-   "at": "apps/server/src/release.ts:186",
+   "at": "apps/server/src/release.ts:188",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32684,7 +32963,7 @@
   {
    "key": "server:release.ts:94598c9b",
    "text": "Peso",
-   "at": "apps/server/src/release.ts:187",
+   "at": "apps/server/src/release.ts:189",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32699,7 +32978,7 @@
   {
    "key": "server:release.ts:f4fbe3ae",
    "text": "Fallback match (red = metric-matched Arial/Helvetica)",
-   "at": "apps/server/src/release.ts:189",
+   "at": "apps/server/src/release.ts:191",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32710,7 +32989,7 @@
   {
    "key": "server:release.ts:34899bb5",
    "text": "Glyphs",
-   "at": "apps/server/src/release.ts:190",
+   "at": "apps/server/src/release.ts:192",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -32719,9 +32998,20 @@
    ]
   },
   {
+   "key": "server:release.ts:a720f957",
+   "text": "el laboratorio falló",
+   "at": "apps/server/src/release.ts:204",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "seen": [
+    "save-refused-500"
+   ]
+  },
+  {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:205",
+   "at": "apps/server/src/release.ts:223",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32732,7 +33022,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:205",
+   "at": "apps/server/src/release.ts:223",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32746,7 +33036,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:205",
+   "at": "apps/server/src/release.ts:223",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -32793,9 +33083,20 @@
    ]
   },
   {
+   "key": "server:store.ts:e4316065",
+   "text": "Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.",
+   "at": "apps/server/src/store.ts:26",
+   "package": "server",
+   "surface": "Projects and history",
+   "kind": "error",
+   "seen": [
+    "last-corners"
+   ]
+  },
+  {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:43",
+   "at": "apps/server/src/store.ts:46",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32806,7 +33107,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:51",
+   "at": "apps/server/src/store.ts:54",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32817,7 +33118,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:118",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32828,7 +33129,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:118",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32842,7 +33143,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:115",
+   "at": "apps/server/src/store.ts:118",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32857,7 +33158,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:124",
+   "at": "apps/server/src/store.ts:127",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32868,7 +33169,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:124",
+   "at": "apps/server/src/store.ts:127",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32883,7 +33184,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:140",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32897,7 +33198,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:140",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32912,7 +33213,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:140",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32925,20 +33226,9 @@
    ]
   },
   {
-   "key": "server:store.ts:e4316065",
-   "text": "Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.",
-   "at": "apps/server/src/store.ts:158",
-   "package": "server",
-   "surface": "Projects and history",
-   "kind": "error",
-   "seen": [
-    "last-corners"
-   ]
-  },
-  {
    "key": "server:store.ts:4eab06da~2",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:180",
+   "at": "apps/server/src/store.ts:185",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32949,7 +33239,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:200",
+   "at": "apps/server/src/store.ts:205",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32964,7 +33254,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:204",
+   "at": "apps/server/src/store.ts:209",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -32979,7 +33269,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:206",
+   "at": "apps/server/src/store.ts:211",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -32990,7 +33280,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:236",
+   "at": "apps/server/src/store.ts:241",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33001,7 +33291,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:272",
+   "at": "apps/server/src/store.ts:277",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33204,7 +33494,7 @@
   {
    "key": "server:tools.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/tools.ts:393",
+   "at": "apps/server/src/tools.ts:394",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -33215,7 +33505,7 @@
   {
    "key": "server:tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/tools.ts:404",
+   "at": "apps/server/src/tools.ts:405",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -33591,7 +33881,7 @@
   {
    "key": "engine:checks.ts:46c9db4a",
    "text": "Por dibujar: {length} letras o cifras básicas",
-   "at": "packages/engine/src/checks.ts:70",
+   "at": "packages/engine/src/checks.ts:72",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33603,7 +33893,7 @@
   {
    "key": "engine:checks.ts:f57a8cf6",
    "text": "{list}. La fuente sale solo con lo que hay dibujado.",
-   "at": "packages/engine/src/checks.ts:70",
+   "at": "packages/engine/src/checks.ts:72",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33615,7 +33905,7 @@
   {
    "key": "engine:checks.ts:2eb54df6",
    "text": "Faltan letras o cifras básicas",
-   "at": "packages/engine/src/checks.ts:72",
+   "at": "packages/engine/src/checks.ts:74",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33626,7 +33916,7 @@
   {
    "key": "engine:checks.ts:19f65cf4",
    "text": "{length} alfanuméricos ASCII sin glifo: {list}",
-   "at": "packages/engine/src/checks.ts:72",
+   "at": "packages/engine/src/checks.ts:74",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33637,7 +33927,7 @@
   {
    "key": "engine:checks.ts:89f157dd",
    "text": "Dibuja los glifos base antes de cualquier release.",
-   "at": "packages/engine/src/checks.ts:72",
+   "at": "packages/engine/src/checks.ts:74",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33648,7 +33938,7 @@
   {
    "key": "engine:checks.ts:204f6738",
    "text": "Cobertura {charset}: {0}/{length}",
-   "at": "packages/engine/src/checks.ts:74",
+   "at": "packages/engine/src/checks.ts:76",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33663,7 +33953,7 @@
   {
    "key": "engine:checks.ts:ea01e47f",
    "text": "Sin glifo: {list}",
-   "at": "packages/engine/src/checks.ts:74",
+   "at": "packages/engine/src/checks.ts:76",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33674,7 +33964,7 @@
   {
    "key": "engine:checks.ts:6af14f5d",
    "text": "Completa el set o cambia el charset objetivo del proyecto.",
-   "at": "packages/engine/src/checks.ts:74",
+   "at": "packages/engine/src/checks.ts:76",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33689,7 +33979,7 @@
   {
    "key": "engine:checks.ts:a4e818e9",
    "text": "El release exige Latin Core",
-   "at": "packages/engine/src/checks.ts:75",
+   "at": "packages/engine/src/checks.ts:77",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33704,7 +33994,7 @@
   {
    "key": "engine:checks.ts:84057950",
    "text": "Charset actual: {charset}.",
-   "at": "packages/engine/src/checks.ts:75",
+   "at": "packages/engine/src/checks.ts:77",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33719,7 +34009,7 @@
   {
    "key": "engine:checks.ts:6a4c1ded",
    "text": "Mapeo de caja incompleto",
-   "at": "packages/engine/src/checks.ts:78",
+   "at": "packages/engine/src/checks.ts:80",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33732,7 +34022,7 @@
   {
    "key": "engine:checks.ts:0e176d58",
    "text": "Letras sin su par mayúscula/minúscula (rompe text-transform): {list}",
-   "at": "packages/engine/src/checks.ts:78",
+   "at": "packages/engine/src/checks.ts:80",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33745,7 +34035,7 @@
   {
    "key": "engine:checks.ts:71180f34",
    "text": "Añade el par de caja que falta.",
-   "at": "packages/engine/src/checks.ts:78",
+   "at": "packages/engine/src/checks.ts:80",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33758,7 +34048,7 @@
   {
    "key": "engine:checks.ts:c417b9f7",
    "text": "Ascendente < altura de mayúsculas ({name})",
-   "at": "packages/engine/src/checks.ts:86",
+   "at": "packages/engine/src/checks.ts:88",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33770,7 +34060,7 @@
   {
    "key": "engine:checks.ts:3379e04a",
    "text": "ascender {Math} < capHeight {Math2}.",
-   "at": "packages/engine/src/checks.ts:86",
+   "at": "packages/engine/src/checks.ts:88",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33782,7 +34072,7 @@
   {
    "key": "engine:checks.ts:c9f4f86a",
    "text": "Sube el ascendente al menos a la altura de mayúsculas.",
-   "at": "packages/engine/src/checks.ts:86",
+   "at": "packages/engine/src/checks.ts:88",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33794,7 +34084,7 @@
   {
    "key": "engine:checks.ts:f77cd1b1",
    "text": "Altura de x ≥ mayúsculas ({name})",
-   "at": "packages/engine/src/checks.ts:87",
+   "at": "packages/engine/src/checks.ts:89",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33807,7 +34097,7 @@
   {
    "key": "engine:checks.ts:9ab3c73b",
    "text": "xHeight {Math} ≥ capHeight {Math2}.",
-   "at": "packages/engine/src/checks.ts:87",
+   "at": "packages/engine/src/checks.ts:89",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33820,7 +34110,7 @@
   {
    "key": "engine:checks.ts:9ac0becb",
    "text": "Descendente no negativo ({name})",
-   "at": "packages/engine/src/checks.ts:88",
+   "at": "packages/engine/src/checks.ts:90",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33831,7 +34121,7 @@
   {
    "key": "engine:checks.ts:c62a28c9",
    "text": "descender {descender}.",
-   "at": "packages/engine/src/checks.ts:88",
+   "at": "packages/engine/src/checks.ts:90",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33842,7 +34132,7 @@
   {
    "key": "engine:checks.ts:afb4b9a1",
    "text": "Riesgo de recorte en la variable",
-   "at": "packages/engine/src/checks.ts:98",
+   "at": "packages/engine/src/checks.ts:100",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33857,7 +34147,7 @@
   {
    "key": "engine:checks.ts:d1e91000",
    "text": "Glifos de otros masters exceden win/hhea del master por defecto ({winAsc}/{0}): {list}",
-   "at": "packages/engine/src/checks.ts:98",
+   "at": "packages/engine/src/checks.ts:100",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33872,7 +34162,7 @@
   {
    "key": "engine:checks.ts:5933ef15",
    "text": "Baja acentos/ascendentes en el master extremo o sube el ascendente.",
-   "at": "packages/engine/src/checks.ts:98",
+   "at": "packages/engine/src/checks.ts:100",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33887,7 +34177,7 @@
   {
    "key": "engine:checks.ts:4370c686",
    "text": "Interlineado por defecto {lh} em (objetivo ≈ 1.2)",
-   "at": "packages/engine/src/checks.ts:102",
+   "at": "packages/engine/src/checks.ts:104",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33902,7 +34192,7 @@
   {
    "key": "engine:checks.ts:df5c1310",
    "text": "win/hhea = {winAsc}/{0}.{1}",
-   "at": "packages/engine/src/checks.ts:102",
+   "at": "packages/engine/src/checks.ts:104",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33917,7 +34207,7 @@
   {
    "key": "engine:checks.ts:be09fcf2",
    "text": " Exceden asc/desc: {list}",
-   "at": "packages/engine/src/checks.ts:102",
+   "at": "packages/engine/src/checks.ts:104",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33932,7 +34222,7 @@
   {
    "key": "engine:checks.ts:1bb86afa",
    "text": "Reduce ascendente/descendente o la altura de acentos.",
-   "at": "packages/engine/src/checks.ts:102",
+   "at": "packages/engine/src/checks.ts:104",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33947,7 +34237,7 @@
   {
    "key": "engine:checks.ts:7f1b8e10",
    "text": "Aumenta ascendente/descendente.",
-   "at": "packages/engine/src/checks.ts:102",
+   "at": "packages/engine/src/checks.ts:104",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33960,7 +34250,7 @@
   {
    "key": "engine:checks.ts:46d551da",
    "text": "terminal",
-   "at": "packages/engine/src/checks.ts:110",
+   "at": "packages/engine/src/checks.ts:112",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33975,7 +34265,7 @@
   {
    "key": "engine:checks.ts:a057946e",
    "text": "serif",
-   "at": "packages/engine/src/checks.ts:110",
+   "at": "packages/engine/src/checks.ts:112",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33986,7 +34276,7 @@
   {
    "key": "engine:checks.ts:98be7885",
    "text": "Parámetros discretos distintos entre masters",
-   "at": "packages/engine/src/checks.ts:112",
+   "at": "packages/engine/src/checks.ts:114",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -33997,18 +34287,7 @@
   {
    "key": "engine:checks.ts:56a9aed5",
    "text": "{discrete} cambia(n) la topología; deben ser iguales en toda la familia.",
-   "at": "packages/engine/src/checks.ts:112",
-   "package": "engine",
-   "surface": "Lab checks",
-   "kind": "check",
-   "seen": [
-    "font-faults"
-   ]
-  },
-  {
-   "key": "engine:checks.ts:8d44f018",
-   "text": "Usa el mismo terminal/serif en todos los masters.",
-   "at": "packages/engine/src/checks.ts:112",
+   "at": "packages/engine/src/checks.ts:114",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34019,7 +34298,7 @@
   {
    "key": "engine:checks.ts:db752402",
    "text": "Masters incompatibles para interpolar",
-   "at": "packages/engine/src/checks.ts:120",
+   "at": "packages/engine/src/checks.ts:122",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34030,7 +34309,7 @@
   {
    "key": "engine:checks.ts:b65cd40f",
    "text": "Distinto número de contornos/segmentos o tipos de segmento: {list}",
-   "at": "packages/engine/src/checks.ts:120",
+   "at": "packages/engine/src/checks.ts:122",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34041,7 +34320,7 @@
   {
    "key": "engine:checks.ts:d03a90ba",
    "text": "Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.",
-   "at": "packages/engine/src/checks.ts:120",
+   "at": "packages/engine/src/checks.ts:122",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34052,7 +34331,7 @@
   {
    "key": "engine:checks.ts:e10cfb9a",
    "text": "La variable no se ha comparado con la pantalla",
-   "at": "packages/engine/src/checks.ts:132",
+   "at": "packages/engine/src/checks.ts:143",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34063,7 +34342,7 @@
   {
    "key": "engine:checks.ts:9ff54f30",
    "text": "Con {length} ejes{0} no se comprueba si los pesos intermedios salen como aquí, y pueden apartarse mucho.",
-   "at": "packages/engine/src/checks.ts:132",
+   "at": "packages/engine/src/checks.ts:143",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34074,7 +34353,7 @@
   {
    "key": "engine:checks.ts:c5731c97",
    "text": "Compara a mano los pesos intermedios en el archivo exportado.",
-   "at": "packages/engine/src/checks.ts:132",
+   "at": "packages/engine/src/checks.ts:143",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34085,7 +34364,7 @@
   {
    "key": "engine:checks.ts:94078cac",
    "text": "letra",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34100,7 +34379,7 @@
   {
    "key": "engine:checks.ts:dec79491",
    "text": "letras",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34115,7 +34394,7 @@
   {
    "key": "engine:checks.ts:146fb250",
    "text": "{length} {0} de kerning",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34127,7 +34406,7 @@
   {
    "key": "engine:checks.ts:e79113f5",
    "text": "par",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34138,7 +34417,7 @@
   {
    "key": "engine:checks.ts:b62411a0",
    "text": "pares",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34152,7 +34431,7 @@
   {
    "key": "engine:checks.ts:95cb0bfd",
    "text": " y ",
-   "at": "packages/engine/src/checks.ts:135",
+   "at": "packages/engine/src/checks.ts:146",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34167,7 +34446,7 @@
   {
    "key": "engine:checks.ts:ecd17cc7",
    "text": "Entre masters, {what} no {0} en la variable como en pantalla",
-   "at": "packages/engine/src/checks.ts:139",
+   "at": "packages/engine/src/checks.ts:150",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34182,7 +34461,7 @@
   {
    "key": "engine:checks.ts:5b8a763b",
    "text": "sale",
-   "at": "packages/engine/src/checks.ts:139",
+   "at": "packages/engine/src/checks.ts:150",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34194,7 +34473,7 @@
   {
    "key": "engine:checks.ts:1f6be1f3",
    "text": "salen",
-   "at": "packages/engine/src/checks.ts:139",
+   "at": "packages/engine/src/checks.ts:150",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34208,7 +34487,7 @@
   {
    "key": "engine:checks.ts:c28f0903",
    "text": "{list}. Lo que más se aparta: {name}, {0} en {where}.{1} Los estilos estáticos no cambian.",
-   "at": "packages/engine/src/checks.ts:140",
+   "at": "packages/engine/src/checks.ts:151",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34223,7 +34502,7 @@
   {
    "key": "engine:checks.ts:ab7cab95",
    "text": "{Math} unidades",
-   "at": "packages/engine/src/checks.ts:140",
+   "at": "packages/engine/src/checks.ts:151",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34238,7 +34517,7 @@
   {
    "key": "engine:checks.ts:77c49a4f",
    "text": " Corregir todo haría el archivo demasiado grande.",
-   "at": "packages/engine/src/checks.ts:140",
+   "at": "packages/engine/src/checks.ts:151",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34250,7 +34529,7 @@
   {
    "key": "engine:checks.ts:474daad0",
    "text": "Míralo en los pesos intermedios del archivo exportado; un master más en esa zona lo fija.",
-   "at": "packages/engine/src/checks.ts:141",
+   "at": "packages/engine/src/checks.ts:152",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34265,7 +34544,7 @@
   {
    "key": "engine:checks.ts:cdbbe495",
    "text": "Contornos de área cero",
-   "at": "packages/engine/src/checks.ts:157",
+   "at": "packages/engine/src/checks.ts:168",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34277,7 +34556,7 @@
   {
    "key": "engine:checks.ts:1a73e6fd",
    "text": "Elimina el trazo degenerado o ajusta sus nodos.",
-   "at": "packages/engine/src/checks.ts:157",
+   "at": "packages/engine/src/checks.ts:168",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34289,7 +34568,7 @@
   {
    "key": "engine:checks.ts:4e45e02f",
    "text": "Segmentos menores a 1 unidad",
-   "at": "packages/engine/src/checks.ts:158",
+   "at": "packages/engine/src/checks.ts:169",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34304,7 +34583,7 @@
   {
    "key": "engine:checks.ts:5d8f0cc6",
    "text": "Pueden desaparecer al cuantizar a enteros y romper la compatibilidad: {list}",
-   "at": "packages/engine/src/checks.ts:158",
+   "at": "packages/engine/src/checks.ts:169",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34319,7 +34598,7 @@
   {
    "key": "engine:checks.ts:024840de",
    "text": "Separa o fusiona los nodos casi coincidentes.",
-   "at": "packages/engine/src/checks.ts:158",
+   "at": "packages/engine/src/checks.ts:169",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34334,7 +34613,7 @@
   {
    "key": "engine:checks.ts:b6eef289",
    "text": "Márgenes laterales negativos",
-   "at": "packages/engine/src/checks.ts:167",
+   "at": "packages/engine/src/checks.ts:178",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34349,7 +34628,7 @@
   {
    "key": "engine:checks.ts:1267ab3f",
    "text": "Válido en f/j o diagonales, sospechoso en el resto: {list}",
-   "at": "packages/engine/src/checks.ts:167",
+   "at": "packages/engine/src/checks.ts:178",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34364,7 +34643,7 @@
   {
    "key": "engine:checks.ts:1fc92ad8",
    "text": "Ajusta lsb/rsb del glifo en el modo Ritmo.",
-   "at": "packages/engine/src/checks.ts:167",
+   "at": "packages/engine/src/checks.ts:178",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34379,7 +34658,7 @@
   {
    "key": "engine:checks.ts:c9924f79",
    "text": "Avance nulo o negativo",
-   "at": "packages/engine/src/checks.ts:169",
+   "at": "packages/engine/src/checks.ts:180",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34390,7 +34669,7 @@
   {
    "key": "engine:checks.ts:186634b0",
    "text": "Cifras no tabulares ({name})",
-   "at": "packages/engine/src/checks.ts:174",
+   "at": "packages/engine/src/checks.ts:185",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34405,7 +34684,7 @@
   {
    "key": "engine:checks.ts:d8c12ece",
    "text": "Avances: {figs}",
-   "at": "packages/engine/src/checks.ts:174",
+   "at": "packages/engine/src/checks.ts:185",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34420,7 +34699,7 @@
   {
    "key": "engine:checks.ts:bd5692fd",
    "text": "{name}={Math}",
-   "at": "packages/engine/src/checks.ts:174",
+   "at": "packages/engine/src/checks.ts:185",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34435,7 +34714,7 @@
   {
    "key": "engine:checks.ts:bb332f66",
    "text": "Las cifras por defecto deben compartir un avance (tablas, precios, relojes).",
-   "at": "packages/engine/src/checks.ts:174",
+   "at": "packages/engine/src/checks.ts:185",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34450,7 +34729,7 @@
   {
    "key": "engine:checks.ts:f4e05941",
    "text": "Kerning manual con glifos o clases inexistentes",
-   "at": "packages/engine/src/checks.ts:184",
+   "at": "packages/engine/src/checks.ts:195",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34461,7 +34740,7 @@
   {
    "key": "engine:checks.ts:4cdaad05",
    "text": "Se ignoran al compilar: {list}",
-   "at": "packages/engine/src/checks.ts:184",
+   "at": "packages/engine/src/checks.ts:195",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34472,7 +34751,7 @@
   {
    "key": "engine:checks.ts:5472731a",
    "text": "Borra o renombra esos pares.",
-   "at": "packages/engine/src/checks.ts:184",
+   "at": "packages/engine/src/checks.ts:195",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34483,7 +34762,7 @@
   {
    "key": "engine:checks.ts:abcc51d8",
    "text": "Kerning > 40% del avance ({name})",
-   "at": "packages/engine/src/checks.ts:189",
+   "at": "packages/engine/src/checks.ts:200",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34495,7 +34774,7 @@
   {
    "key": "engine:checks.ts:b5e5ede1",
    "text": "Reduce el par o corrige el espaciado de esos glifos.",
-   "at": "packages/engine/src/checks.ts:189",
+   "at": "packages/engine/src/checks.ts:200",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34507,7 +34786,7 @@
   {
    "key": "engine:checks.ts:aa414f32",
    "text": "{l} der. {value}",
-   "at": "packages/engine/src/checks.ts:196",
+   "at": "packages/engine/src/checks.ts:207",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34522,7 +34801,7 @@
   {
    "key": "engine:checks.ts:057e43e4",
    "text": "{r} izq. {value}",
-   "at": "packages/engine/src/checks.ts:197",
+   "at": "packages/engine/src/checks.ts:208",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34537,7 +34816,7 @@
   {
    "key": "engine:checks.ts:87928853",
    "text": "El kerning compensa espaciado",
-   "at": "packages/engine/src/checks.ts:201",
+   "at": "packages/engine/src/checks.ts:212",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34552,7 +34831,7 @@
   {
    "key": "engine:checks.ts:d5135436",
    "text": "Lados kerneados contra un asta de su caja (H/n): {list}",
-   "at": "packages/engine/src/checks.ts:201",
+   "at": "packages/engine/src/checks.ts:212",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34567,7 +34846,7 @@
   {
    "key": "engine:checks.ts:a7b169f6",
    "text": "Corrige lsb/rsb de esos lados; el kerning automático dejará de repartir la corrección en todos sus pares.",
-   "at": "packages/engine/src/checks.ts:201",
+   "at": "packages/engine/src/checks.ts:212",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34582,7 +34861,7 @@
   {
    "key": "engine:checks.ts:f86f0d17",
    "text": "{max} pares de kerning",
-   "at": "packages/engine/src/checks.ts:205",
+   "at": "packages/engine/src/checks.ts:216",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34597,7 +34876,7 @@
   {
    "key": "engine:checks.ts:c23575c1",
    "text": "Por master: {built}; excepciones: {exceptions}.{0}",
-   "at": "packages/engine/src/checks.ts:205",
+   "at": "packages/engine/src/checks.ts:216",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34612,7 +34891,7 @@
   {
    "key": "engine:checks.ts:3db2d215",
    "text": "I / l / 1 se confunden",
-   "at": "packages/engine/src/checks.ts:239",
+   "at": "packages/engine/src/checks.ts:250",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34627,7 +34906,7 @@
   {
    "key": "engine:checks.ts:4ccfc3e4",
    "text": "Mismo número de contornos y caja casi igual: {similar}.",
-   "at": "packages/engine/src/checks.ts:239",
+   "at": "packages/engine/src/checks.ts:250",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34642,7 +34921,7 @@
   {
    "key": "engine:checks.ts:4fb2777a",
    "text": "{a}≈{b}",
-   "at": "packages/engine/src/checks.ts:239",
+   "at": "packages/engine/src/checks.ts:250",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34657,7 +34936,7 @@
   {
    "key": "engine:checks.ts:e8d4322f",
    "text": "Da cola a la l, serifas o barra a la I, o bandera clara al 1.",
-   "at": "packages/engine/src/checks.ts:239",
+   "at": "packages/engine/src/checks.ts:250",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34672,7 +34951,7 @@
   {
    "key": "engine:checks.ts:9e6d937c",
    "text": "O y 0 se confunden",
-   "at": "packages/engine/src/checks.ts:242",
+   "at": "packages/engine/src/checks.ts:253",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34683,7 +34962,7 @@
   {
    "key": "engine:checks.ts:39f052be",
    "text": "El 0 mide {Math}% del ancho de la O y no tiene marca.",
-   "at": "packages/engine/src/checks.ts:242",
+   "at": "packages/engine/src/checks.ts:253",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34694,7 +34973,7 @@
   {
    "key": "engine:checks.ts:4377f388",
    "text": "Estrecha el 0 (≤ 85% de la O) o añade punto/barra en una variante.",
-   "at": "packages/engine/src/checks.ts:242",
+   "at": "packages/engine/src/checks.ts:253",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34705,7 +34984,7 @@
   {
    "key": "engine:checks.ts:0fa4cf56",
    "text": "Relación x/H {r} fuera de 0.66–0.78 ({name})",
-   "at": "packages/engine/src/checks.ts:246",
+   "at": "packages/engine/src/checks.ts:257",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34719,7 +34998,7 @@
   {
    "key": "engine:checks.ts:9f70b2fc",
    "text": "Para UI conviene una altura de x generosa pero sin aplastar las mayúsculas.",
-   "at": "packages/engine/src/checks.ts:246",
+   "at": "packages/engine/src/checks.ts:257",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34733,7 +35012,7 @@
   {
    "key": "engine:checks.ts:6f41db00",
    "text": "Sube la altura de x.",
-   "at": "packages/engine/src/checks.ts:246",
+   "at": "packages/engine/src/checks.ts:257",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34744,7 +35023,7 @@
   {
    "key": "engine:checks.ts:cdddd88b",
    "text": "Baja la altura de x o sube las mayúsculas.",
-   "at": "packages/engine/src/checks.ts:246",
+   "at": "packages/engine/src/checks.ts:257",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34757,7 +35036,7 @@
   {
    "key": "engine:checks.ts:3711d8a8",
    "text": "Apertura cerrada ({name})",
-   "at": "packages/engine/src/checks.ts:248",
+   "at": "packages/engine/src/checks.ts:259",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34768,7 +35047,7 @@
   {
    "key": "engine:checks.ts:25f27998",
    "text": "aperture {aperture}: c, e, a, s se cierran en tamaños pequeños.",
-   "at": "packages/engine/src/checks.ts:248",
+   "at": "packages/engine/src/checks.ts:259",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34779,7 +35058,7 @@
   {
    "key": "engine:checks.ts:fc3b352d",
    "text": "Sube la apertura a ≥ 0.35 para UI.",
-   "at": "packages/engine/src/checks.ts:248",
+   "at": "packages/engine/src/checks.ts:259",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34790,7 +35069,7 @@
   {
    "key": "engine:checks.ts:57f442d4",
    "text": "Contraformas cerradas en {name}",
-   "at": "packages/engine/src/checks.ts:261",
+   "at": "packages/engine/src/checks.ts:272",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34805,7 +35084,7 @@
   {
    "key": "engine:checks.ts:9dc5c535",
    "text": "Contraforma/asta: {tight} (< 1.0).",
-   "at": "packages/engine/src/checks.ts:261",
+   "at": "packages/engine/src/checks.ts:272",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34820,7 +35099,7 @@
   {
    "key": "engine:checks.ts:4610cad5",
    "text": "Ensancha el master pesado o reduce su peso/contraste.",
-   "at": "packages/engine/src/checks.ts:261",
+   "at": "packages/engine/src/checks.ts:272",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34835,7 +35114,7 @@
   {
    "key": "engine:checks.ts:c6c358b4",
    "text": "remate",
-   "at": "packages/engine/src/checks.ts:265",
+   "at": "packages/engine/src/checks.ts:276",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "label",
@@ -34846,7 +35125,7 @@
   {
    "key": "engine:checks.ts:05970e18",
    "text": "serifa",
-   "at": "packages/engine/src/checks.ts:265",
+   "at": "packages/engine/src/checks.ts:276",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "label",
@@ -34859,7 +35138,7 @@
   {
    "key": "engine:checks.ts:3098cc7e",
    "text": "construcción",
-   "at": "packages/engine/src/checks.ts:265",
+   "at": "packages/engine/src/checks.ts:276",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "label",
@@ -34870,7 +35149,7 @@
   {
    "key": "engine:checks.ts:5e164afc",
    "text": "{length} contornos y {length2} tramos",
-   "at": "packages/engine/src/checks.ts:269",
+   "at": "packages/engine/src/checks.ts:280",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34881,7 +35160,7 @@
   {
    "key": "engine:checks.ts:3deabd70",
    "text": "Retoques en pausa: {list}",
-   "at": "packages/engine/src/checks.ts:278",
+   "at": "packages/engine/src/checks.ts:289",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34892,7 +35171,7 @@
   {
    "key": "engine:checks.ts:7d684444",
    "text": "{name}: se retocó con {count} y ahora tiene {count2} ({0})",
-   "at": "packages/engine/src/checks.ts:279",
+   "at": "packages/engine/src/checks.ts:290",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34903,7 +35182,7 @@
   {
    "key": "engine:checks.ts:36e02bc4",
    "text": "la estructura cambió con {knobs}",
-   "at": "packages/engine/src/checks.ts:279",
+   "at": "packages/engine/src/checks.ts:290",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34914,7 +35193,7 @@
   {
    "key": "engine:checks.ts:10917f47",
    "text": "las perillas",
-   "at": "packages/engine/src/checks.ts:279",
+   "at": "packages/engine/src/checks.ts:290",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34925,7 +35204,7 @@
   {
    "key": "engine:checks.ts:bf0972b0",
    "text": "No se ha borrado nada: vuelven si vuelve la estructura. Si no, retoca de nuevo o quita el retoque.",
-   "at": "packages/engine/src/checks.ts:280",
+   "at": "packages/engine/src/checks.ts:291",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34936,7 +35215,7 @@
   {
    "key": "engine:checks.ts:e4bac062",
    "text": "Dibujos vacíos",
-   "at": "packages/engine/src/checks.ts:284",
+   "at": "packages/engine/src/checks.ts:295",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34949,7 +35228,7 @@
   {
    "key": "engine:checks.ts:1e20dd22",
    "text": "Sin ningún contorno: {list}. No saldrán en la fuente.",
-   "at": "packages/engine/src/checks.ts:284",
+   "at": "packages/engine/src/checks.ts:295",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34962,7 +35241,7 @@
   {
    "key": "engine:checks.ts:403178fb",
    "text": "Dibuja la letra o quita el dibujo para que vuelva la de las perillas.",
-   "at": "packages/engine/src/checks.ts:284",
+   "at": "packages/engine/src/checks.ts:295",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34975,7 +35254,7 @@
   {
    "key": "engine:checks.ts:cee0b0dd",
    "text": "{name}: {detail}{0}",
-   "at": "packages/engine/src/checks.ts:287",
+   "at": "packages/engine/src/checks.ts:298",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34986,7 +35265,7 @@
   {
    "key": "engine:checks.ts:4755a7da",
    "text": " … (+{0} letras)",
-   "at": "packages/engine/src/checks.ts:287",
+   "at": "packages/engine/src/checks.ts:298",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -34997,7 +35276,7 @@
   {
    "key": "engine:checks.ts:9a095839",
    "text": "Dibujos con errores: {list}",
-   "at": "packages/engine/src/checks.ts:288",
+   "at": "packages/engine/src/checks.ts:299",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35009,7 +35288,7 @@
   {
    "key": "engine:checks.ts:95b999a2",
    "text": "Abre la letra y corrige los puntos señalados.",
-   "at": "packages/engine/src/checks.ts:288",
+   "at": "packages/engine/src/checks.ts:299",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35021,7 +35300,7 @@
   {
    "key": "engine:checks.ts:e9f52b85",
    "text": "Dibujos con observaciones: {list}",
-   "at": "packages/engine/src/checks.ts:289",
+   "at": "packages/engine/src/checks.ts:300",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35034,7 +35313,7 @@
   {
    "key": "engine:checks.ts:015406b2",
    "text": "Glifos propios con un nombre que no sirve",
-   "at": "packages/engine/src/checks.ts:293",
+   "at": "packages/engine/src/checks.ts:304",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35045,7 +35324,7 @@
   {
    "key": "engine:checks.ts:29a5367e",
    "text": "{list}: repetido, ya usado por el juego o mal formado. No entran en la fuente.",
-   "at": "packages/engine/src/checks.ts:293",
+   "at": "packages/engine/src/checks.ts:304",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35056,7 +35335,7 @@
   {
    "key": "engine:checks.ts:84ffabb0",
    "text": "Usa nombres como a.ss01, f_i o a.sc.",
-   "at": "packages/engine/src/checks.ts:293",
+   "at": "packages/engine/src/checks.ts:304",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35067,7 +35346,7 @@
   {
    "key": "engine:checks.ts:8bd372d9",
    "text": "Glifos propios que nadie puede escribir",
-   "at": "packages/engine/src/checks.ts:295",
+   "at": "packages/engine/src/checks.ts:306",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35078,7 +35357,7 @@
   {
    "key": "engine:checks.ts:b01b0cb8",
    "text": "{list}: falta la letra de la que salen, y no tienen carácter propio.",
-   "at": "packages/engine/src/checks.ts:295",
+   "at": "packages/engine/src/checks.ts:306",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35089,7 +35368,7 @@
   {
    "key": "engine:checks.ts:c50e9ad7",
    "text": "Dibuja su letra base o dales un carácter.",
-   "at": "packages/engine/src/checks.ts:295",
+   "at": "packages/engine/src/checks.ts:306",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35100,7 +35379,7 @@
   {
    "key": "engine:checks.ts:5578f394",
    "text": "Glifos propios sin dibujar: {length}",
-   "at": "packages/engine/src/checks.ts:297",
+   "at": "packages/engine/src/checks.ts:308",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35111,7 +35390,7 @@
   {
    "key": "engine:checks.ts:8077619c",
    "text": "{list}. No salen en la fuente hasta que tengan dibujo.",
-   "at": "packages/engine/src/checks.ts:297",
+   "at": "packages/engine/src/checks.ts:308",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35122,7 +35401,7 @@
   {
    "key": "engine:checks.ts:27d910d9",
    "text": "Letras sin piel: {length}",
-   "at": "packages/engine/src/checks.ts:310",
+   "at": "packages/engine/src/checks.ts:321",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35133,7 +35412,7 @@
   {
    "key": "engine:checks.ts:8fa74e34",
    "text": "{list}: {join}. Salen como están dibujadas.",
-   "at": "packages/engine/src/checks.ts:310",
+   "at": "packages/engine/src/checks.ts:321",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35144,7 +35423,7 @@
   {
    "key": "engine:checks.ts:3aac31ca",
    "text": "Simplifica su dibujo o baja las perillas de la piel.",
-   "at": "packages/engine/src/checks.ts:310",
+   "at": "packages/engine/src/checks.ts:321",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35155,7 +35434,7 @@
   {
    "key": "engine:checks.ts:77a721af",
    "text": "Piel {label}: una fuente por peso",
-   "at": "packages/engine/src/checks.ts:312",
+   "at": "packages/engine/src/checks.ts:323",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35169,7 +35448,7 @@
   {
    "key": "engine:checks.ts:faa82f18",
    "text": "Dibuja cada peso a su manera, así que la fuente sale en {masters}, sin eje variable. Los pesos intermedios se ven aquí pero no salen en los archivos.",
-   "at": "packages/engine/src/checks.ts:312",
+   "at": "packages/engine/src/checks.ts:323",
    "package": "engine",
    "surface": "Lab checks",
    "kind": "check",
@@ -35183,7 +35462,7 @@
   {
    "key": "engine:complete/complete.ts:e0b13976",
    "text": "falta dibujar {what}",
-   "at": "packages/engine/src/complete/complete.ts:94",
+   "at": "packages/engine/src/complete/complete.ts:97",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35194,7 +35473,7 @@
   {
    "key": "engine:complete/complete.ts:8112cb0b",
    "text": "la {n}",
-   "at": "packages/engine/src/complete/complete.ts:95",
+   "at": "packages/engine/src/complete/complete.ts:98",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35209,7 +35488,7 @@
   {
    "key": "engine:complete/complete.ts:b7e790f2",
    "text": "las proporciones se alejan demasiado de la familia",
-   "at": "packages/engine/src/complete/complete.ts:121",
+   "at": "packages/engine/src/complete/complete.ts:124",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35220,7 +35499,7 @@
   {
    "key": "engine:complete/complete.ts:78742974",
    "text": "la {twin} lleva remates y de cabeza quedarían al revés",
-   "at": "packages/engine/src/complete/complete.ts:143",
+   "at": "packages/engine/src/complete/complete.ts:146",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35235,7 +35514,7 @@
   {
    "key": "engine:complete/complete.ts:a064f43f",
    "text": "la {0} de cabeza",
-   "at": "packages/engine/src/complete/complete.ts:143",
+   "at": "packages/engine/src/complete/complete.ts:146",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35250,7 +35529,7 @@
   {
    "key": "engine:complete/complete.ts:0ade7c2c",
    "text": "9",
-   "at": "packages/engine/src/complete/complete.ts:143",
+   "at": "packages/engine/src/complete/complete.ts:146",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35265,7 +35544,7 @@
   {
    "key": "engine:complete/complete.ts:c1dfd96e",
    "text": "6",
-   "at": "packages/engine/src/complete/complete.ts:143",
+   "at": "packages/engine/src/complete/complete.ts:146",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -35280,7 +35559,7 @@
   {
    "key": "engine:complete/complete.ts:00ded0f4",
    "text": "no comparte piezas con las letras dibujadas",
-   "at": "packages/engine/src/complete/complete.ts:148",
+   "at": "packages/engine/src/complete/complete.ts:151",
    "package": "engine",
    "surface": "Complete alphabet",
    "kind": "description",
@@ -36570,7 +36849,7 @@
   {
    "key": "engine:params.ts:3fa0669e",
    "text": "Altura de x",
-   "at": "packages/engine/src/params.ts:78",
+   "at": "packages/engine/src/params.ts:81",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36585,7 +36864,7 @@
   {
    "key": "engine:params.ts:6a27a795",
    "text": "Proporciones",
-   "at": "packages/engine/src/params.ts:78",
+   "at": "packages/engine/src/params.ts:81",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36600,7 +36879,7 @@
   {
    "key": "engine:params.ts:12f0277f",
    "text": "Mayor altura de x = más legible en tamaños pequeños (UI).",
-   "at": "packages/engine/src/params.ts:78",
+   "at": "packages/engine/src/params.ts:81",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36615,7 +36894,7 @@
   {
    "key": "engine:params.ts:9049fd32",
    "text": "Altura de mayúsculas",
-   "at": "packages/engine/src/params.ts:79",
+   "at": "packages/engine/src/params.ts:82",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36630,7 +36909,7 @@
   {
    "key": "engine:params.ts:6a27a795~1",
    "text": "Proporciones",
-   "at": "packages/engine/src/params.ts:79",
+   "at": "packages/engine/src/params.ts:82",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36645,7 +36924,7 @@
   {
    "key": "engine:params.ts:ecc2d288",
    "text": "Relación x/H típica: 0.68–0.76.",
-   "at": "packages/engine/src/params.ts:79",
+   "at": "packages/engine/src/params.ts:82",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36660,7 +36939,7 @@
   {
    "key": "engine:params.ts:53990324",
    "text": "Ascendentes",
-   "at": "packages/engine/src/params.ts:80",
+   "at": "packages/engine/src/params.ts:83",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36675,7 +36954,7 @@
   {
    "key": "engine:params.ts:6a27a795~2",
    "text": "Proporciones",
-   "at": "packages/engine/src/params.ts:80",
+   "at": "packages/engine/src/params.ts:83",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36690,7 +36969,7 @@
   {
    "key": "engine:params.ts:18851d6b",
    "text": "Suele superar levemente la altura de mayúsculas.",
-   "at": "packages/engine/src/params.ts:80",
+   "at": "packages/engine/src/params.ts:83",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36705,7 +36984,7 @@
   {
    "key": "engine:params.ts:be245abf",
    "text": "Descendentes",
-   "at": "packages/engine/src/params.ts:81",
+   "at": "packages/engine/src/params.ts:84",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36720,7 +36999,7 @@
   {
    "key": "engine:params.ts:6a27a795~3",
    "text": "Proporciones",
-   "at": "packages/engine/src/params.ts:81",
+   "at": "packages/engine/src/params.ts:84",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36735,7 +37014,7 @@
   {
    "key": "engine:params.ts:9c9c93da",
    "text": "Valor negativo (bajo la línea base).",
-   "at": "packages/engine/src/params.ts:81",
+   "at": "packages/engine/src/params.ts:84",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36750,7 +37029,7 @@
   {
    "key": "engine:params.ts:4fb4e008",
    "text": "Ancho",
-   "at": "packages/engine/src/params.ts:82",
+   "at": "packages/engine/src/params.ts:85",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36765,7 +37044,7 @@
   {
    "key": "engine:params.ts:6a27a795~4",
    "text": "Proporciones",
-   "at": "packages/engine/src/params.ts:82",
+   "at": "packages/engine/src/params.ts:85",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36780,7 +37059,7 @@
   {
    "key": "engine:params.ts:48759e4d",
    "text": "Condensada ↔ extendida.",
-   "at": "packages/engine/src/params.ts:82",
+   "at": "packages/engine/src/params.ts:85",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36795,7 +37074,7 @@
   {
    "key": "engine:params.ts:40a2c77d",
    "text": "Peso (asta)",
-   "at": "packages/engine/src/params.ts:83",
+   "at": "packages/engine/src/params.ts:86",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36810,7 +37089,7 @@
   {
    "key": "engine:params.ts:1d0c8304",
    "text": "Color",
-   "at": "packages/engine/src/params.ts:83",
+   "at": "packages/engine/src/params.ts:86",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36825,7 +37104,7 @@
   {
    "key": "engine:params.ts:2637e9f7",
    "text": "Grosor de astas verticales en unidades.",
-   "at": "packages/engine/src/params.ts:83",
+   "at": "packages/engine/src/params.ts:86",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36840,7 +37119,7 @@
   {
    "key": "engine:params.ts:dcfa3a41",
    "text": "Contraste",
-   "at": "packages/engine/src/params.ts:84",
+   "at": "packages/engine/src/params.ts:87",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36855,7 +37134,7 @@
   {
    "key": "engine:params.ts:1d0c8304~1",
    "text": "Color",
-   "at": "packages/engine/src/params.ts:84",
+   "at": "packages/engine/src/params.ts:87",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36870,7 +37149,7 @@
   {
    "key": "engine:params.ts:2e104804",
    "text": "Diferencia entre trazos gruesos y finos.",
-   "at": "packages/engine/src/params.ts:84",
+   "at": "packages/engine/src/params.ts:87",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36885,7 +37164,7 @@
   {
    "key": "engine:params.ts:0adf23e6",
    "text": "Eje de modulación",
-   "at": "packages/engine/src/params.ts:85",
+   "at": "packages/engine/src/params.ts:88",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36900,7 +37179,7 @@
   {
    "key": "engine:params.ts:1d0c8304~2",
    "text": "Color",
-   "at": "packages/engine/src/params.ts:85",
+   "at": "packages/engine/src/params.ts:88",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36915,7 +37194,7 @@
   {
    "key": "engine:params.ts:5d9b3723",
    "text": "0 = racional (vertical); inclinado = humanista.",
-   "at": "packages/engine/src/params.ts:85",
+   "at": "packages/engine/src/params.ts:88",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36930,7 +37209,7 @@
   {
    "key": "engine:params.ts:c3f6a481",
    "text": "Cuadratura",
-   "at": "packages/engine/src/params.ts:86",
+   "at": "packages/engine/src/params.ts:89",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36945,7 +37224,7 @@
   {
    "key": "engine:params.ts:d0f2807c",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:86",
+   "at": "packages/engine/src/params.ts:89",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36960,7 +37239,7 @@
   {
    "key": "engine:params.ts:4a5bdd73",
    "text": "Círculo ↔ superelipse cuadrada.",
-   "at": "packages/engine/src/params.ts:86",
+   "at": "packages/engine/src/params.ts:89",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -36975,7 +37254,7 @@
   {
    "key": "engine:params.ts:41ebd4be",
    "text": "Apertura",
-   "at": "packages/engine/src/params.ts:87",
+   "at": "packages/engine/src/params.ts:90",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -36990,7 +37269,7 @@
   {
    "key": "engine:params.ts:d0f2807c~1",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:87",
+   "at": "packages/engine/src/params.ts:90",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37005,7 +37284,7 @@
   {
    "key": "engine:params.ts:4773e87d",
    "text": "Aberturas de c, e, a, s: abierta = más legible.",
-   "at": "packages/engine/src/params.ts:87",
+   "at": "packages/engine/src/params.ts:90",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37020,7 +37299,7 @@
   {
    "key": "engine:params.ts:3754f768",
    "text": "Overshoot",
-   "at": "packages/engine/src/params.ts:88",
+   "at": "packages/engine/src/params.ts:91",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37035,7 +37314,7 @@
   {
    "key": "engine:params.ts:d0f2807c~2",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:88",
+   "at": "packages/engine/src/params.ts:91",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37050,7 +37329,7 @@
   {
    "key": "engine:params.ts:2e325794",
    "text": "Compensación óptica de curvas (1–3%).",
-   "at": "packages/engine/src/params.ts:88",
+   "at": "packages/engine/src/params.ts:91",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37065,7 +37344,7 @@
   {
    "key": "engine:params.ts:8120c444",
    "text": "Adelgazamiento en uniones",
-   "at": "packages/engine/src/params.ts:89",
+   "at": "packages/engine/src/params.ts:92",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37080,7 +37359,7 @@
   {
    "key": "engine:params.ts:d0f2807c~3",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:89",
+   "at": "packages/engine/src/params.ts:92",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37095,7 +37374,7 @@
   {
    "key": "engine:params.ts:065ab917",
    "text": "Evita manchas en uniones (n, m, a, b).",
-   "at": "packages/engine/src/params.ts:89",
+   "at": "packages/engine/src/params.ts:92",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37110,7 +37389,7 @@
   {
    "key": "engine:params.ts:0cdca4b1",
    "text": "Compensación de curvas",
-   "at": "packages/engine/src/params.ts:90",
+   "at": "packages/engine/src/params.ts:93",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37125,7 +37404,7 @@
   {
    "key": "engine:params.ts:d0f2807c~4",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:90",
+   "at": "packages/engine/src/params.ts:93",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37140,7 +37419,7 @@
   {
    "key": "engine:params.ts:767f59d2",
    "text": "Las curvas necesitan más grosor que las rectas.",
-   "at": "packages/engine/src/params.ts:90",
+   "at": "packages/engine/src/params.ts:93",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37155,7 +37434,7 @@
   {
    "key": "engine:params.ts:a1f52cdc",
    "text": "Terminal",
-   "at": "packages/engine/src/params.ts:91",
+   "at": "packages/engine/src/params.ts:94",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37170,7 +37449,7 @@
   {
    "key": "engine:params.ts:6e7fd825",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:91",
+   "at": "packages/engine/src/params.ts:94",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37185,7 +37464,7 @@
   {
    "key": "engine:params.ts:b9c7b42d",
    "text": "flat",
-   "at": "packages/engine/src/params.ts:91",
+   "at": "packages/engine/src/params.ts:94",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37197,7 +37476,7 @@
   {
    "key": "engine:params.ts:f0590a6d",
    "text": "round",
-   "at": "packages/engine/src/params.ts:91",
+   "at": "packages/engine/src/params.ts:94",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37210,7 +37489,7 @@
   {
    "key": "engine:params.ts:7e127b10",
    "text": "Corte plano o redondeado.",
-   "at": "packages/engine/src/params.ts:91",
+   "at": "packages/engine/src/params.ts:94",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37225,7 +37504,7 @@
   {
    "key": "engine:params.ts:02855917",
    "text": "Corte de terminal",
-   "at": "packages/engine/src/params.ts:92",
+   "at": "packages/engine/src/params.ts:95",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37240,7 +37519,7 @@
   {
    "key": "engine:params.ts:6e7fd825~1",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:92",
+   "at": "packages/engine/src/params.ts:95",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37255,7 +37534,7 @@
   {
    "key": "engine:params.ts:942c1331",
    "text": "0 = perpendicular al trazo, 1 = horizontal (grotesca).",
-   "at": "packages/engine/src/params.ts:92",
+   "at": "packages/engine/src/params.ts:95",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37270,7 +37549,7 @@
   {
    "key": "engine:params.ts:85cfff70",
    "text": "Serifas",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37285,7 +37564,7 @@
   {
    "key": "engine:params.ts:6e7fd825~2",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37300,7 +37579,7 @@
   {
    "key": "engine:params.ts:71f8e797",
    "text": "none",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37312,7 +37591,7 @@
   {
    "key": "engine:params.ts:ef64fc6b",
    "text": "slab",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37325,7 +37604,7 @@
   {
    "key": "engine:params.ts:d9cf7bae",
    "text": "bracket",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37338,7 +37617,7 @@
   {
    "key": "engine:params.ts:75408c37",
    "text": "Sin serifa, egipcia (slab) o romana (bracket).",
-   "at": "packages/engine/src/params.ts:93",
+   "at": "packages/engine/src/params.ts:96",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37353,7 +37632,7 @@
   {
    "key": "engine:params.ts:94cff351",
    "text": "Largo de serifa",
-   "at": "packages/engine/src/params.ts:94",
+   "at": "packages/engine/src/params.ts:97",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37368,7 +37647,7 @@
   {
    "key": "engine:params.ts:6e7fd825~3",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:94",
+   "at": "packages/engine/src/params.ts:97",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37383,7 +37662,7 @@
   {
    "key": "engine:params.ts:72da7683",
    "text": "Proporción del asta.",
-   "at": "packages/engine/src/params.ts:94",
+   "at": "packages/engine/src/params.ts:97",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37398,7 +37677,7 @@
   {
    "key": "engine:params.ts:0bae5e12",
    "text": "Grosor de serifa",
-   "at": "packages/engine/src/params.ts:95",
+   "at": "packages/engine/src/params.ts:98",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37413,7 +37692,7 @@
   {
    "key": "engine:params.ts:6e7fd825~4",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:95",
+   "at": "packages/engine/src/params.ts:98",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37428,7 +37707,7 @@
   {
    "key": "engine:params.ts:a17c64d6",
    "text": "Proporción del trazo fino.",
-   "at": "packages/engine/src/params.ts:95",
+   "at": "packages/engine/src/params.ts:98",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37441,9 +37720,54 @@
    ]
   },
   {
+   "key": "engine:params.ts:4615a740",
+   "text": "Trazo",
+   "at": "packages/engine/src/params.ts:99",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "blank-canvas",
+    "drawing-notices",
+    "fitness",
+    "font-faults"
+   ]
+  },
+  {
+   "key": "engine:params.ts:d0f2807c~5",
+   "text": "Forma",
+   "at": "packages/engine/src/params.ts:99",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:290b7518",
+   "text": "classic",
+   "at": "packages/engine/src/params.ts:99",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "option",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
    "key": "engine:params.ts:722636ff",
    "text": "Construcción",
-   "at": "packages/engine/src/params.ts:96",
+   "at": "packages/engine/src/params.ts:100",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37456,9 +37780,9 @@
    ]
   },
   {
-   "key": "engine:params.ts:d0f2807c~5",
+   "key": "engine:params.ts:d0f2807c~6",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:96",
+   "at": "packages/engine/src/params.ts:100",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37473,7 +37797,7 @@
   {
    "key": "engine:params.ts:69e699bc",
    "text": "solid",
-   "at": "packages/engine/src/params.ts:96",
+   "at": "packages/engine/src/params.ts:100",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37488,7 +37812,7 @@
   {
    "key": "engine:params.ts:264f39ca",
    "text": "line",
-   "at": "packages/engine/src/params.ts:96",
+   "at": "packages/engine/src/params.ts:100",
    "package": "engine",
    "surface": "Parameters",
    "kind": "option",
@@ -37503,7 +37827,7 @@
   {
    "key": "engine:params.ts:9f73407f",
    "text": "Sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).",
-   "at": "packages/engine/src/params.ts:96",
+   "at": "packages/engine/src/params.ts:100",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37518,7 +37842,7 @@
   {
    "key": "engine:params.ts:dd033d1d",
    "text": "Corte fino",
-   "at": "packages/engine/src/params.ts:97",
+   "at": "packages/engine/src/params.ts:101",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37533,7 +37857,7 @@
   {
    "key": "engine:params.ts:6e7fd825~5",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:97",
+   "at": "packages/engine/src/params.ts:101",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37548,7 +37872,7 @@
   {
    "key": "engine:params.ts:6caf643f",
    "text": "Grosor de los cortes que separan las primitivas (0 = sin corte).",
-   "at": "packages/engine/src/params.ts:97",
+   "at": "packages/engine/src/params.ts:101",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37563,7 +37887,7 @@
   {
    "key": "engine:params.ts:5e503b41",
    "text": "Esténcil",
-   "at": "packages/engine/src/params.ts:98",
+   "at": "packages/engine/src/params.ts:102",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37578,7 +37902,7 @@
   {
    "key": "engine:params.ts:6e7fd825~6",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:98",
+   "at": "packages/engine/src/params.ts:102",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37593,7 +37917,7 @@
   {
    "key": "engine:params.ts:3e76619c",
    "text": "Hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.",
-   "at": "packages/engine/src/params.ts:98",
+   "at": "packages/engine/src/params.ts:102",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37608,7 +37932,7 @@
   {
    "key": "engine:params.ts:7b6a42c5",
    "text": "Fractura",
-   "at": "packages/engine/src/params.ts:99",
+   "at": "packages/engine/src/params.ts:103",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37621,9 +37945,9 @@
    ]
   },
   {
-   "key": "engine:params.ts:d0f2807c~6",
+   "key": "engine:params.ts:d0f2807c~7",
    "text": "Forma",
-   "at": "packages/engine/src/params.ts:99",
+   "at": "packages/engine/src/params.ts:103",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -37638,7 +37962,7 @@
   {
    "key": "engine:params.ts:ee5c2e50",
    "text": "0 = curvas de rotunda en facetas suaves, 1 = quiebres de textura en chaflán.",
-   "at": "packages/engine/src/params.ts:99",
+   "at": "packages/engine/src/params.ts:103",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -37653,442 +37977,7 @@
   {
    "key": "engine:params.ts:79f1a027",
    "text": "Crecimiento",
-   "at": "packages/engine/src/params.ts:100",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "breeding-notes",
-    "criadero-lettering",
-    "fitness",
-    "font-faults",
-    "inspector-libraries"
-   ]
-  },
-  {
-   "key": "engine:params.ts:d0f2807c~7",
-   "text": "Forma",
-   "at": "packages/engine/src/params.ts:100",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:d3692dd3",
-   "text": "0 = letra sobria (espinas cortas, ramas retraídas), 1 = letra invadida. Eje GROW.",
-   "at": "packages/engine/src/params.ts:100",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:b4bd5356",
-   "text": "Látigo",
-   "at": "packages/engine/src/params.ts:101",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:1d0c8304~3",
-   "text": "Color",
-   "at": "packages/engine/src/params.ts:101",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:574147ab",
-   "text": "Largo de los látigos que salen de los extremos y se afinan hasta hilo.",
-   "at": "packages/engine/src/params.ts:101",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:1748b712",
-   "text": "Nudo",
-   "at": "packages/engine/src/params.ts:102",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:1d0c8304~4",
-   "text": "Color",
-   "at": "packages/engine/src/params.ts:102",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:df6a79ec",
-   "text": "Contraste entre nudos hinchados en las uniones y cintura cóncava (hueso, tendón).",
-   "at": "packages/engine/src/params.ts:102",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6ca51115",
-   "text": "Ramas",
-   "at": "packages/engine/src/params.ts:103",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6e7fd825~7",
-   "text": "Remates",
-   "at": "packages/engine/src/params.ts:103",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:8db70dcd",
-   "text": "Largo de las ramas de segundo y tercer nivel.",
-   "at": "packages/engine/src/params.ts:103",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:b7acb79b",
-   "text": "Nido",
    "at": "packages/engine/src/params.ts:104",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6e7fd825~8",
-   "text": "Remates",
-   "at": "packages/engine/src/params.ts:104",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:0ba6f10c",
-   "text": "Densidad de los nidos de filamentos en las contraformas.",
-   "at": "packages/engine/src/params.ts:104",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:5a224940",
-   "text": "Goteo",
-   "at": "packages/engine/src/params.ts:105",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "breeding-notes",
-    "criadero-lettering",
-    "fitness",
-    "font-faults",
-    "inspector-libraries"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6e7fd825~9",
-   "text": "Remates",
-   "at": "packages/engine/src/params.ts:105",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:b399a3f4",
-   "text": "Largo de los goteos y tamaño de sus bulbas.",
-   "at": "packages/engine/src/params.ts:105",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:03f782a9",
-   "text": "Garra",
-   "at": "packages/engine/src/params.ts:106",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6e7fd825~10",
-   "text": "Remates",
-   "at": "packages/engine/src/params.ts:106",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:67c73ff9",
-   "text": "Curvatura de los ganchos en las puntas (60° a 120°).",
-   "at": "packages/engine/src/params.ts:106",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:4a3136e2",
-   "text": "Grabado",
-   "at": "packages/engine/src/params.ts:107",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "breeding-notes",
-    "criadero-lettering",
-    "fitness",
-    "font-faults",
-    "inspector-libraries"
-   ]
-  },
-  {
-   "key": "engine:params.ts:1d0c8304~5",
-   "text": "Color",
-   "at": "packages/engine/src/params.ts:107",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:e57b5b0a",
-   "text": "Ancho de las estrías caladas que recorren los trazos gruesos.",
-   "at": "packages/engine/src/params.ts:107",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:b88808fb",
-   "text": "Telarañas",
-   "at": "packages/engine/src/params.ts:108",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:6e7fd825~11",
-   "text": "Remates",
-   "at": "packages/engine/src/params.ts:108",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "engine:params.ts:d41c9994",
-   "text": "grown",
-   "at": "packages/engine/src/params.ts:108",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "option",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:290b7518",
-   "text": "classic",
-   "at": "packages/engine/src/params.ts:108",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "option",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:2733261b",
-   "text": "Cada contraforma cría su telaraña anclada a los trazos (orbe, sector, manto, puente, rocío) o la receta clásica de nidos.",
-   "at": "packages/engine/src/params.ts:108",
-   "package": "engine",
-   "surface": "Parameters",
-   "kind": "hint",
-   "seen": [
-    "font-faults",
-    "inspector-libraries",
-    "palette-commands",
-    "release-results",
-    "review"
-   ]
-  },
-  {
-   "key": "engine:params.ts:15ef3720",
-   "text": "Caos",
-   "at": "packages/engine/src/params.ts:109",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38103,7 +37992,442 @@
   {
    "key": "engine:params.ts:d0f2807c~8",
    "text": "Forma",
+   "at": "packages/engine/src/params.ts:104",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:d3692dd3",
+   "text": "0 = letra sobria (espinas cortas, ramas retraídas), 1 = letra invadida. Eje GROW.",
+   "at": "packages/engine/src/params.ts:104",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:b4bd5356",
+   "text": "Látigo",
+   "at": "packages/engine/src/params.ts:105",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:1d0c8304~3",
+   "text": "Color",
+   "at": "packages/engine/src/params.ts:105",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:574147ab",
+   "text": "Largo de los látigos que salen de los extremos y se afinan hasta hilo.",
+   "at": "packages/engine/src/params.ts:105",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:1748b712",
+   "text": "Nudo",
+   "at": "packages/engine/src/params.ts:106",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:1d0c8304~4",
+   "text": "Color",
+   "at": "packages/engine/src/params.ts:106",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:df6a79ec",
+   "text": "Contraste entre nudos hinchados en las uniones y cintura cóncava (hueso, tendón).",
+   "at": "packages/engine/src/params.ts:106",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6ca51115",
+   "text": "Ramas",
+   "at": "packages/engine/src/params.ts:107",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6e7fd825~7",
+   "text": "Remates",
+   "at": "packages/engine/src/params.ts:107",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:8db70dcd",
+   "text": "Largo de las ramas de segundo y tercer nivel.",
+   "at": "packages/engine/src/params.ts:107",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:b7acb79b",
+   "text": "Nido",
+   "at": "packages/engine/src/params.ts:108",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6e7fd825~8",
+   "text": "Remates",
+   "at": "packages/engine/src/params.ts:108",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:0ba6f10c",
+   "text": "Densidad de los nidos de filamentos en las contraformas.",
+   "at": "packages/engine/src/params.ts:108",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:5a224940",
+   "text": "Goteo",
    "at": "packages/engine/src/params.ts:109",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "breeding-notes",
+    "criadero-lettering",
+    "fitness",
+    "font-faults",
+    "inspector-libraries"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6e7fd825~9",
+   "text": "Remates",
+   "at": "packages/engine/src/params.ts:109",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:b399a3f4",
+   "text": "Largo de los goteos y tamaño de sus bulbas.",
+   "at": "packages/engine/src/params.ts:109",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:03f782a9",
+   "text": "Garra",
+   "at": "packages/engine/src/params.ts:110",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6e7fd825~10",
+   "text": "Remates",
+   "at": "packages/engine/src/params.ts:110",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:67c73ff9",
+   "text": "Curvatura de los ganchos en las puntas (60° a 120°).",
+   "at": "packages/engine/src/params.ts:110",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:4a3136e2",
+   "text": "Grabado",
+   "at": "packages/engine/src/params.ts:111",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "breeding-notes",
+    "criadero-lettering",
+    "fitness",
+    "font-faults",
+    "inspector-libraries"
+   ]
+  },
+  {
+   "key": "engine:params.ts:1d0c8304~5",
+   "text": "Color",
+   "at": "packages/engine/src/params.ts:111",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:e57b5b0a",
+   "text": "Ancho de las estrías caladas que recorren los trazos gruesos.",
+   "at": "packages/engine/src/params.ts:111",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:b88808fb",
+   "text": "Telarañas",
+   "at": "packages/engine/src/params.ts:112",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:6e7fd825~11",
+   "text": "Remates",
+   "at": "packages/engine/src/params.ts:112",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "engine:params.ts:d41c9994",
+   "text": "grown",
+   "at": "packages/engine/src/params.ts:112",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "option",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:290b7518~1",
+   "text": "classic",
+   "at": "packages/engine/src/params.ts:112",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "option",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:2733261b",
+   "text": "Cada contraforma cría su telaraña anclada a los trazos (orbe, sector, manto, puente, rocío) o la receta clásica de nidos.",
+   "at": "packages/engine/src/params.ts:112",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "hint",
+   "seen": [
+    "font-faults",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "engine:params.ts:15ef3720",
+   "text": "Caos",
+   "at": "packages/engine/src/params.ts:113",
+   "package": "engine",
+   "surface": "Parameters",
+   "kind": "label",
+   "seen": [
+    "breeding-notes",
+    "criadero-lettering",
+    "fitness",
+    "font-faults",
+    "inspector-libraries"
+   ]
+  },
+  {
+   "key": "engine:params.ts:d0f2807c~9",
+   "text": "Forma",
+   "at": "packages/engine/src/params.ts:113",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38118,7 +38442,7 @@
   {
    "key": "engine:params.ts:af06ce66",
    "text": "Desorden de ángulos, largos y curvas con semilla fija (0 = orden).",
-   "at": "packages/engine/src/params.ts:109",
+   "at": "packages/engine/src/params.ts:113",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38133,7 +38457,7 @@
   {
    "key": "engine:params.ts:348fbce7",
    "text": "Inclinación",
-   "at": "packages/engine/src/params.ts:110",
+   "at": "packages/engine/src/params.ts:114",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38148,7 +38472,7 @@
   {
    "key": "engine:params.ts:2b3a4f83",
    "text": "Ritmo",
-   "at": "packages/engine/src/params.ts:110",
+   "at": "packages/engine/src/params.ts:114",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38163,7 +38487,7 @@
   {
    "key": "engine:params.ts:d8ecc0f1",
    "text": "Grados (oblicua).",
-   "at": "packages/engine/src/params.ts:110",
+   "at": "packages/engine/src/params.ts:114",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38178,7 +38502,7 @@
   {
    "key": "engine:params.ts:7211ee08",
    "text": "Espaciado",
-   "at": "packages/engine/src/params.ts:111",
+   "at": "packages/engine/src/params.ts:115",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38193,7 +38517,7 @@
   {
    "key": "engine:params.ts:2b3a4f83~1",
    "text": "Ritmo",
-   "at": "packages/engine/src/params.ts:111",
+   "at": "packages/engine/src/params.ts:115",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38208,7 +38532,7 @@
   {
    "key": "engine:params.ts:0323f0dd",
    "text": "Multiplicador de márgenes laterales.",
-   "at": "packages/engine/src/params.ts:111",
+   "at": "packages/engine/src/params.ts:115",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38223,7 +38547,7 @@
   {
    "key": "engine:params.ts:1ac9fc09",
    "text": "Unión de serifa",
-   "at": "packages/engine/src/params.ts:113",
+   "at": "packages/engine/src/params.ts:117",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38238,7 +38562,7 @@
   {
    "key": "engine:params.ts:6e7fd825~12",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:113",
+   "at": "packages/engine/src/params.ts:117",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38253,7 +38577,7 @@
   {
    "key": "engine:params.ts:e3dd9188",
    "text": "Romana: curva entre la serifa y el asta. 0 = en seco (didona), 1 = blanda y con cabezas oblicuas (antigua).",
-   "at": "packages/engine/src/params.ts:113",
+   "at": "packages/engine/src/params.ts:117",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38268,7 +38592,7 @@
   {
    "key": "engine:params.ts:1f7d0869",
    "text": "Punta de serifa",
-   "at": "packages/engine/src/params.ts:114",
+   "at": "packages/engine/src/params.ts:118",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38283,7 +38607,7 @@
   {
    "key": "engine:params.ts:6e7fd825~13",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:114",
+   "at": "packages/engine/src/params.ts:118",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38298,7 +38622,7 @@
   {
    "key": "engine:params.ts:5c56a720",
    "text": "Romana: grosor de la punta. 0 = filo (cuña), 1 = roma, tan gruesa como la serifa.",
-   "at": "packages/engine/src/params.ts:114",
+   "at": "packages/engine/src/params.ts:118",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38313,7 +38637,7 @@
   {
    "key": "engine:params.ts:ce6490af",
    "text": "Gota",
-   "at": "packages/engine/src/params.ts:115",
+   "at": "packages/engine/src/params.ts:119",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38328,7 +38652,7 @@
   {
    "key": "engine:params.ts:6e7fd825~14",
    "text": "Remates",
-   "at": "packages/engine/src/params.ts:115",
+   "at": "packages/engine/src/params.ts:119",
    "package": "engine",
    "surface": "Parameters",
    "kind": "label",
@@ -38343,7 +38667,7 @@
   {
    "key": "engine:params.ts:964feaf4",
    "text": "Romana: remates de a c f g j r y. 0 = corte de pluma, 0.5 = lágrima, 1 = bola.",
-   "at": "packages/engine/src/params.ts:115",
+   "at": "packages/engine/src/params.ts:119",
    "package": "engine",
    "surface": "Parameters",
    "kind": "hint",
@@ -38358,7 +38682,7 @@
   {
    "key": "engine:params.ts:5fe5d7a2",
    "text": "No aplica a esta biblioteca",
-   "at": "packages/engine/src/params.ts:139",
+   "at": "packages/engine/src/params.ts:146",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38369,7 +38693,7 @@
   {
    "key": "engine:params.ts:e7046878",
    "text": "No aplica a la construcción monolínea (Sigilo)",
-   "at": "packages/engine/src/params.ts:140",
+   "at": "packages/engine/src/params.ts:147",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38384,7 +38708,7 @@
   {
    "key": "engine:params.ts:e2c858f5",
    "text": "En deco sólo actúa con terminal redondo (Órbita)",
-   "at": "packages/engine/src/params.ts:141",
+   "at": "packages/engine/src/params.ts:149",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38398,7 +38722,7 @@
   {
    "key": "engine:params.ts:e97c8642",
    "text": "Sólo con serifas romanas",
-   "at": "packages/engine/src/params.ts:142",
+   "at": "packages/engine/src/params.ts:150",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38413,7 +38737,7 @@
   {
    "key": "engine:params.ts:e2b12752",
    "text": "Sólo con serifas",
-   "at": "packages/engine/src/params.ts:143",
+   "at": "packages/engine/src/params.ts:151",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38428,7 +38752,7 @@
   {
    "key": "engine:params.ts:2704a47a",
    "text": "Sólo con terminal plano",
-   "at": "packages/engine/src/params.ts:144",
+   "at": "packages/engine/src/params.ts:152",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",
@@ -38443,7 +38767,7 @@
   {
    "key": "engine:params.ts:5047de09",
    "text": "La romana tiene sus propios remates",
-   "at": "packages/engine/src/params.ts:146",
+   "at": "packages/engine/src/params.ts:154",
    "package": "engine",
    "surface": "Parameters",
    "kind": "warning",

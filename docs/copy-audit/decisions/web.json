@@ -11053,9 +11053,9 @@
   "web:modes/Release.tsx:a9176b60": {
     "id": "export.fonts.description",
     "decision": "change",
-    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen. Each export deletes the previous files before making the new ones.",
-    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen. Cada exportación borra los archivos anteriores antes de crear los nuevos.",
-    "note": "First sentence from L352. The second is true today (B010); it goes when the plan keeps the previous files until the new ones are ready. New wording, not seen by the reviewers."
+    "en": "Files to install (TTF), files for websites (WOFF2) and a specimen.",
+    "es": "Archivos para instalar (TTF), archivos para webs (WOFF2) y un espécimen.",
+    "note": "From L352. An export takes the place of the previous one only when it is whole (B010 is fixed), so there is nothing to warn of. New wording, approved by the owner."
   },
   "web:modes/Release.tsx:a92d4665": {
     "id": "export.fileChecks.fontBakery.group",
@@ -13556,5 +13556,19 @@
     "en": "Could not accept: the lab had another version of {kind, select, piece {this piece} other {this typeface}}. It is on screen now: look at it and accept again.",
     "es": "No se pudo aceptar: el laboratorio tenía otra versión de {kind, select, piece {esta pieza} other {esta tipografía}}. Ya está en pantalla: mírala y vuelve a aceptar.",
     "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+  },
+  "web:components/Inspector.tsx:5fff0e87": {
+    "id": "engine.knob.edge.classic.label",
+    "decision": "keep",
+    "en": "Classic",
+    "es": "Clásico",
+    "note": "Option of Stroke / Trazo (masculine in Spanish). The stored value `classic` does not change. Today the same word is printed for the option of Web style, whose text is engine.knob.webs.classic.label, feminine. New wording, approved by the owner."
+  },
+  "web:components/Inspector.tsx:4836dcef": {
+    "id": "engine.knob.edge.exact.label",
+    "decision": "keep",
+    "en": "Exact",
+    "es": "Exacto",
+    "note": "Option of Stroke / Trazo (masculine in Spanish). The stored value `exact` does not change. New wording, approved by the owner."
   }
 }

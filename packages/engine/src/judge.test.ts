@@ -145,9 +145,11 @@ describe('the Criadero judges with this module, and breeds what it bred before',
   const shut = 'contraformas cegadas en el peso mayor', alike = 'letras que se confunden'
   // taken on main before the rules moved here (cbfe2a7)
   // fonts of their own, not starting points, which are tuned from time to time
-  const roman = { ...lab, masters: lab.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'bracket' as const, contrast: 0.5, stress: -18, xHeight: 455 } })) }
+  // saved then, so with the strokes of then
+  const old: Project = { ...lab, masters: lab.masters.map((m) => ({ ...m, params: { ...m.params, edge: 'classic' as const } })) }
+  const roman = { ...old, masters: old.masters.map((m) => ({ ...m, params: { ...m.params, serif: 'bracket' as const, contrast: 0.5, stress: -18, xHeight: 455 } })) }
   const before: [string, Project, number, number, (string | null)[]][] = [
-    ['sans', lab, 1581316783, 0, [null, null, null, alike, null, null, null, alike, null, null, alike, null]],
+    ['sans', old, 1581316783, 0, [null, null, null, alike, null, null, null, alike, null, null, alike, null]],
     ['roman', roman, 1693683932, 0, [null, null, null, null, null, alike, null, null, null, null, null, null]],
     ['fractura', make('fractura'), 3246635255, 1, [alike, null, null, alike, null, null, shut, shut, alike, null, null, null]],
   ]

@@ -107,7 +107,14 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   const pump = () => {
     if (current || stopped || !queue.length) return
-    if (!proc) start()
+    try {
+      if (!proc) start()
+    } catch (e) {
+      // whoever waits is told, and nothing stays to be done by a compiler that starts later
+      const why = Bun.which(cmd[0]) ? new WorkerError(`${name} worker did not start: ${e}`)
+      : new HttpError(503, 'Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.')
+      return queue.splice(0).forEach((job) => settle(job, (w) => w.reject(why)))
+    }
     const job = queue.shift()!
     const id = nextId++
     current = {
