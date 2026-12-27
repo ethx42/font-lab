@@ -1881,3 +1881,84 @@ test('a piece’s message, with another typeface opened while the lab is being r
   }
   expect(saves()).toEqual([])
 })
+
+// ---- undoing an agent's save of a piece when there was something to redo ----
+
+/** What a piece is here: its text and its finish. */
+const worn = (c: Composition | null | undefined) => `${c?.text} ${c?.finish.kind}`
+const dress = (kind: 'engrave' | 'mono') => lt().edit('Acabado', (c) => ({ ...c, finish: { ...c.finish, kind } }))
+/** Ctrl+Z and Ctrl+Shift+Z, and what each leaves on screen. */
+const walk = (keys: ('undo' | 'redo')[]) => keys.map((k) => (lt()[k](), worn(lt().comp)))
+const agentSaysOf = async (text: string) => {
+  const from = markOf(piece)
+  keepPieceThere({ ...piece!, text, rev: piece!.rev! + 1 })
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: piece!.rev, author: 'agente', mark: markOf(piece), from })
+  await settled()
+}
+const press = async () => {
+  message()!.action!.run()
+  await saveLettering()
+  await settled()
+}
+
+test('a piece with an edit undone: «Deshacer» of an agent’s save puts back what was on screen, and the undone edit is still reached', async () => {
+  await openPiece()
+  const was = worn(lt().comp)
+  dress('engrave')
+  await saveLettering()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  expect([worn(lt().comp), worn(piece), lt().dirty]).toEqual([was, was, false])
+  await agentSaysOf('agente')
+  expect([lt().comp?.text, offers()]).toEqual(['agente', true])
+  const sent = saves().length
+  await press()
+  expect([worn(lt().comp), worn(piece), lt().dirty, worn(lt().saved), message()]).toEqual([was, was, false, was, undefined])
+  expect(saves().slice(sent).map((x) => worn(x.body.composition))).toEqual([was])
+  // the edit that had been undone, then what there was before it: the same piece both ways, and back
+  expect(walk(['undo', 'undo', 'redo', 'redo'])).toEqual(['mina engrave', was, 'mina engrave', was])
+  // and the agent's save is still there to do again
+  expect(walk(['redo'])).toEqual([`agente ${was.split(' ')[1]}`])
+})
+
+test('a piece with two steps undone: the same, and both are still reached', async () => {
+  await openPiece()
+  const was = worn(lt().comp)
+  dress('engrave')
+  text('dos')
+  lt().undo()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  await agentSaysOf('agente')
+  await press()
+  expect([worn(lt().comp), worn(piece)]).toEqual([was, was])
+  expect(walk(['undo', 'undo', 'undo', 'undo'])).toEqual(['mina engrave', 'dos engrave', 'mina engrave', was])
+})
+
+test('a piece with nothing to redo: the agent’s save is one step, as before', async () => {
+  await openPiece()
+  text('mía')
+  await saveLettering()
+  await settled()
+  const was = worn(lt().comp)
+  await agentSaysOf('agente')
+  expect(lt().past.map((e) => e.label)).toEqual(['Texto', 'Cambio remoto (agente)'])
+  await press()
+  expect([worn(lt().comp), worn(piece), lt().past.length]).toEqual([was, was, 1])
+})
+
+test('with a full history and something to redo, the steps stay at 200, the last ones, and «Deshacer» still puts back the screen', async () => {
+  await openPiece()
+  for (let i = 1; i <= 200; i++) text(`t${i}`)
+  lt().undo()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  await agentSaysOf('agente')
+  expect(lt().past.length).toBe(200)
+  await press()
+  expect(lt().comp?.text).toBe('t198')
+  expect(walk(['undo', 'undo', 'undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t199', 't200', 't199', 't198', 't197'])
+})

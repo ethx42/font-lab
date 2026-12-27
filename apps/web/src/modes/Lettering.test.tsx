@@ -325,7 +325,7 @@ test('the message of an agent’s save keeps its «Deshacer» while that save is
   }))
 
 /** An agent's save of the typeface or of the piece, its message on screen, and then a press on its «Deshacer» after `before`. */
-const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stays: boolean) => void) =>
+const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stays: boolean) => void, keys?: (screen: Fake) => Promise<void>) =>
   mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
     const { lettering } = api, typeface = useStore.getState().project, get = lettering.get, list = lettering.list, revision = api.revision
     try {
@@ -339,6 +339,7 @@ const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stay
       await drained()
       const button = screen.all('BUTTON').find((b) => b.textContent === 'Deshacer')!
       before()
+      if (keys) return await keys(screen)
       // pressed as it was drawn
       on(button).onClick({})
       await drained()
@@ -393,7 +394,7 @@ test('the message’s «Deshacer» goes when the piece on screen is another type
   }))
 
 /** Two messages with an action each, the second offered only while its step is the last one. */
-const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>) => Promise<void>) =>
+const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>, give: () => Promise<void>) => Promise<void>) =>
   mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
     let offered = true
     useStore.setState({ toasts: [] })
@@ -402,11 +403,12 @@ const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) =
     await drained()
     const button = (label: string, nth = 0) => screen.all('BUTTON').filter((b) => (b.attributes['aria-label'] ?? b.textContent) === label)[nth]!
     focused = null
-    await run(screen, button, async () => {
-      offered = false
+    const offer = async (now: boolean) => {
+      offered = now
       useStore.setState((s) => ({ past: [...s.past] }))
       await drained()
-    })
+    }
+    await run(screen, button, () => offer(false), () => offer(true))
   })
 
 test('a focused action that goes while its message stays leaves the focus on that message’s «Cerrar»', () =>
@@ -437,4 +439,43 @@ test('a message that closes with its action focused moves no focus to what is go
     useStore.getState().dismissToast(useStore.getState().toasts[1]!.id)
     await drained()
     expect([screen.textContent.includes('Otra.'), taken]).toEqual([false, 0])
+  }))
+
+/**
+ * A key on the button that holds the focus, as Chrome does it (tried in Chrome 159 with real key events): the `keydown` goes up from the button,
+ * and unless a handler prevents it, Enter presses the button, on each repeat too. A space presses on release and only once, so it is not played here.
+ * What this fake leaves out: React's own dispatch, and every default of a key but that press.
+ */
+const enter = (repeat: boolean) => {
+  const button = focused!
+  let prevented = false
+  const event = { key: 'Enter', repeat, preventDefault: () => { prevented = true }, stopPropagation() {} }
+  for (let node: Fake | null = button; node; node = node.parentNode) on(node)?.onKeyDown?.(event)
+  if (!prevented) on(button).onClick(event)
+}
+
+test('a held Enter on «Deshacer» does not go on to press «Cerrar» when the focus moves there, and the message stays', () =>
+  pressAfter('typeface', () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'En la mano' } }), { transient: true }), () => {}, async (screen) => {
+    const button = (label: string) => screen.all('BUTTON').find((b) => (b.attributes['aria-label'] ?? b.textContent) === label)
+    button('Deshacer')!.focus()
+    enter(false)
+    await drained()
+    expect([button('Deshacer'), focused === button('Cerrar')]).toEqual([undefined, true])
+    enter(true)
+    await drained()
+    expect(screen.textContent).toContain('actualizó')
+    // pressed again, and not held, it closes
+    enter(false)
+    await drained()
+    expect(screen.textContent).not.toContain('actualizó')
+  }))
+
+test('a button that comes back does not take the focus from where it is', () =>
+  twoMessages(async (_, button, take, give) => {
+    button('Deshacer').focus()
+    await take()
+    const elsewhere = button('Ver')
+    elsewhere.focus()
+    await give()
+    expect([!!button('Deshacer'), focused === elsewhere]).toEqual([true, true])
   }))
