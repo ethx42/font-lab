@@ -38,6 +38,8 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'work a gone window left, and a browser that is full': { steps: ['twin', 'full', 'close'], shows: [] },
   // FAULT (L0h-2), not wanted: a refused save writes its older work over the newer copy of this browser
   'S8, a fault: a refused save keeps older work over newer': { steps: ['edit', 'late put', 'refuse', 'save', 'edit', 'wait 1000', 'let put', 'crash'], shows: [2] },
+  // FAULT (L0h-2), not wanted: the same, with the newer work one that undo brought back
+  'S8, a fault, again: work that undo brought back, under a refused save': { steps: ['edit', 'edit', 'late put', 'refuse', 'save', 'undo', 'wait 1000', 'let put', 'crash'], shows: [2] },
   // FAULT (L0h-2), not wanted: «Recuperar» puts the recovered work over unsaved work that is kept nowhere else
   'S9, a fault: «Recuperar» over unsaved work': { steps: ['twin', 'refuse', 'close', 'edit', 'recover 0', 'wait 1000', 'close'], shows: [2] },
   // FAULT (L0h-2), not wanted: an edit made while an accept is answered is covered over
