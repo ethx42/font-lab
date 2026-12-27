@@ -124,7 +124,8 @@ const Message = ({ t }: { t: Toast }) => {
     dropped.current = false
   }, [offered])
   return (
-    <div className={`toast ${t.tone ?? ''}`}>
+    // a held Enter presses again at each repeat, and by then the focus may be on another button of the message
+    <div className={`toast ${t.tone ?? ''}`} onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>
       <span className="grow">{t.text}</span>
       {offered && (
         <button ref={action} className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action!.label}</button>
