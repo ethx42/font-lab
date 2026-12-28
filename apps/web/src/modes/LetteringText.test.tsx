@@ -1039,9 +1039,9 @@ test('a proposal of a piece that is not open, accepted and then a word typed bef
   between(async ({ pick, land, there, by, on, screen }) => {
     let accepted = 0
     api.lettering.accept = (async () => (accepted++, { composition: { ...there.get('dos')!, text: 'propuesta', rev: 2 } })) as unknown as typeof api.lettering.accept
-    const prop = { id: 'p1', name: 'dos', title: 'Otra', author: 'agente', baseRev: 1, createdAt: new Date(0).toISOString(), composition: there.get('dos')! }
-    api.lettering.proposals = (async () => [prop]) as typeof api.lettering.proposals
-    await act(async () => useLettering.setState({ proposals: [prop] as never }))
+    const prop = { id: 'p1', name: 'dos', title: 'Otra', author: 'agente', rationale: '', status: 'pending', baseRev: 1, createdAt: new Date(0).toISOString(), composition: there.get('dos')! }
+    api.lettering.proposals = async () => [prop]
+    await act(async () => useLettering.setState({ list: await api.lettering.list('espina'), proposals: [prop] }))
     ACCEPT_HOLD.at = 0
     const field = by('lt-pie-1'), said = useStore.getState().toasts.length
     await button(screen, 'Aceptar').click()
@@ -1049,6 +1049,9 @@ test('a proposal of a piece that is not open, accepted and then a word typed bef
     await land()
     expect([accepted, on(), field.shown, L().proposals.map((p) => p.id), useStore.getState().toasts.length - said]).toEqual([0, 'uno', 'A-unoZ', ['p1'], 0])
     await field.blur()
+    await land()
+    // nothing is left waiting: letting go accepts nothing
+    expect([accepted, on()]).toEqual([0, 'uno'])
     ACCEPT_HOLD.at = 0
     await button(screen, 'Aceptar').click()
     await land()
@@ -1056,7 +1059,11 @@ test('a proposal of a piece that is not open, accepted and then a word typed bef
   }))
 
 /** A piece that this browser keeps and the lab never had, offered over the canvas. */
-const offer = () => act(async () => useLettering.setState({ left: [{ window: 'otra', project: 'espina', comp: { ...newComposition('suelta', 'sol'), rev: 0 }, at: 0 }] as never }))
+const offer = () => {
+  const made = newComposition('suelta', 'sol', { source: { kind: 'liquid' } })
+  const comp: Composition = { ...made, rev: 0, liquid: { ...made.liquid!, caption: { lead: 'suelta-lead', lines: ['de suelta', ''] } } }
+  return act(async () => useLettering.setState({ left: [{ window: 'otra', project: 'espina', comp, at: 0 }] as never }))
+}
 
 test('a kept piece recovered while the last save is out, and a word typed meanwhile: it does not take the place of the word, and is still offered', () =>
   between(async ({ there, by, on, screen, slowSave }) => {

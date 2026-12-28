@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import { DraftField, type Reading } from '../components/DraftField'
 import { Seat } from '../components/Seat'
@@ -124,10 +124,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   return (
     <div className="subbar">
-      <select className="field" value={comp.name} disabled={preview} onChange={(e) => {
-        const to = e.target.value
-        void leavePiece().then((safe) => safe && (to === '+' ? useLettering.setState({ comp: null }) : void openComposition(to)))
-      }} aria-label="Composición">
+      <select className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
