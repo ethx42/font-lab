@@ -13,7 +13,7 @@ import { runTool } from './tools'
 /** A document in the place of another that has its id and its number: a branch, a backup, another folder. */
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
 beforeAll(async () => { root = await mkdtemp(join(tmpdir(), 'fontlab-another-')); lab = createLab({ root, allowAuto: true }); app = createApp(lab) })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 const MARK = 'X-Document-Mark', real = { ...disk }
 const ask = async (method: string, path: string, json?: unknown) => {

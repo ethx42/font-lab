@@ -175,7 +175,7 @@ test('a proposal named by a client is not taken for the one a save applies', asy
     // the piece was saved since: whoever accepts says which one they have in view
     expect((await L.resolve(its.id, 'accepted', c.rev! + 1)).composition?.text).toBe('agent')
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 

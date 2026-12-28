@@ -16,7 +16,7 @@ export const foundry = () => {
   const workers = [createWorker('fidelity-a'), createWorker('fidelity-b')]
   let dir = '', turn = 0
   beforeAll(async () => { dir = await mkdtemp(join(tmpdir(), 'fontlab-fidelity-')) })
-  afterAll(async () => { workers.forEach((w) => w.stop()); await rm(dir, { recursive: true, force: true }) })
+  afterAll(async () => { await Promise.all(workers.map((w) => w.stop())); await rm(dir, { recursive: true, force: true }) })
   return (ir: FontIR, name: string, sibling?: FontIR) => workers[turn++ % 2].request<Built>('build_release', { ir, sibling, outDir: join(dir, name) })
 }
 export const fileOf = (b: Built, kind: string) => b.files.find((f) => f.kind === kind)!
