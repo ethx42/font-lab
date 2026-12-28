@@ -1,13 +1,13 @@
 import { afterEach, beforeAll, afterAll, expect, spyOn, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
-import { chmod, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { chmod, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { createApp } from './app'
 import { createLab } from './lab'
 import { letteringOf } from './lettering/store'
 import { newComposition } from '@lab/lettering'
-import { disk, flush, move, readJson, readText, turns, writeJson, writeWhole } from './disk'
+import { disk, erase, flush, move, readJson, readText, turns, writeJson, writeWhole } from './disk'
 
 let root: string
 const windows = process.platform === 'win32'
@@ -104,7 +104,7 @@ test.skipIf(windows)('a folder the disk fails to keep is told to whoever saves, 
     Object.assign(disk, real)
     expect([(await lab.store.get('fallo')).rev, (await lab.store.history('fallo')).length]).toEqual([0, 1])
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -139,7 +139,7 @@ test.skipIf(windows)('a save is done once its document is in its place: a folder
   } finally {
     warn.mockRestore()
     heard.mockRestore()
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -157,7 +157,7 @@ test.skipIf(windows)('every folder that is made is kept by the one above it', as
     expect((await made(() => pieces.save('uno', c, { author: 'd', message: 'x' }))).has('history')).toBe(true)
     expect((await made(() => lab.store.remove('uno'))).has('chain')).toBe(true)
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -258,4 +258,57 @@ test('the list of a history, which is not a document, is read in its turn; reads
   await move(join(root, 'j'), join(root, 'j-2'))
   held.resolve()
   expect(await reading).toEqual({ n: 1 })
+})
+
+/** Another program that has a file of `dir` open, for `ms`. SQLite opens it as most do in Windows: nobody may take it away meanwhile. */
+const holder = async (dir: string, ms: number) => {
+  await Bun.write(join(dir, 'a', 'otra.ttf'), 'x')
+  const p = Bun.spawn([process.execPath, '-e', `const db = new (require('bun:sqlite').Database)(process.argv[1]); db.run('BEGIN EXCLUSIVE'); console.log('open'); setTimeout(() => process.exit(0), ${ms})`, join(dir, 'a', 'abierta.db')], { stdout: 'pipe', stderr: 'inherit' })
+  await p.stdout.getReader().read()
+  return p
+}
+test('a folder with a file that another program has open for a moment goes', async () => {
+  const dir = join(root, 'abierta'), p = await holder(dir, 600)
+  try {
+    await erase(dir)
+    expect(await readdir(root)).not.toContain('abierta')
+  } finally { p.kill(9); await p.exited }
+}, 20_000)
+
+// the other systems take away a file that is open
+test.skipIf(!windows)('and one that is not let go is told, with the file that refused; the rest is gone', async () => {
+  const dir = join(root, 'tomada'), p = await holder(dir, 60_000)
+  try {
+    expect(await erase(dir).then(() => 'gone', (e) => e)).toMatchObject({ code: 'EBUSY', writing: join(dir, 'a', 'abierta.db') })
+    expect(await readdir(join(dir, 'a'))).not.toContain('otra.ttf')
+  } finally { p.kill(9); await p.exited }
+  await erase(dir)
+}, 30_000)
+
+test('what Windows does not let go is asked for again, for a while; the other systems, and any other failure, are believed at once', async () => {
+  const was = Object.getOwnPropertyDescriptor(process, 'platform')!, dir = join(root, 'sorda'), on = (value: string) => Object.defineProperty(process, 'platform', { ...was, value })
+  /** How many times it was tried, and how it ended. Each try asks twice, before and after going one by one. */
+  const tried = async (code: string, refusals: number) => {
+    let asked = 0
+    disk.rm = (async () => { if (asked++ < refusals * 2) throw refusal(code) }) as typeof disk.rm
+    const t = performance.now(), end = await erase(dir).then(() => 'gone', (e) => [e.code, e.writing])
+    return { asked, end, ms: performance.now() - t }
+  }
+  try {
+    on('win32')
+    for (const code of ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES']) expect(await tried(code, 3)).toMatchObject({ asked: 7, end: 'gone' })
+    const never = await tried('EBUSY', Infinity)
+    expect(never).toMatchObject({ asked: 18, end: ['EBUSY', dir] })
+    expect(never.ms).toBeWithin(2000, 10_000)
+    expect(await tried('EIO', Infinity)).toMatchObject({ asked: 1, end: ['EIO', dir] })
+    on('linux')
+    expect(await tried('EPERM', Infinity)).toMatchObject({ asked: 2, end: ['EPERM', dir] })
+  } finally { Object.defineProperty(process, 'platform', was) }
+}, 30_000)
+
+test('nobody asks Bun to try again: it takes `maxRetries` and does nothing with it, so what is held is refused at once. `erase` is what waits', async () => {
+  const repo = join(import.meta.dir, '../../..'), asking: string[] = []
+  for (const top of ['apps', 'packages', 'scripts']) for await (const f of new Bun.Glob('**/*.{ts,tsx}').scan(join(repo, top)))
+    if (!f.includes('node_modules') && /\bmaxRetries['"]?\s*:/.test(await readFile(join(repo, top, f), 'utf8'))) asking.push(join(top, f))
+  expect(asking).toEqual([])
 })

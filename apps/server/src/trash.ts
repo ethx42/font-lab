@@ -1,6 +1,6 @@
-import { readdir, rm } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { aside, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
+import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
@@ -126,7 +126,7 @@ export const trashOf = (root: string) => {
     const e = await describe(entry)
     if (!e) throw notFound(`trash entry "${entry}"`)
     await move(join(bin, entry), join(bin, `${entry}${GOING}`))
-    for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
+    for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await eraseAll(join(bin, f)).catch(() => {})
     return e
   }
   return { list, ids, put, take, erase }

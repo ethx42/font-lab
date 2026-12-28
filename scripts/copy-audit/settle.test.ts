@@ -6,7 +6,7 @@ import { gitEnv } from './git.fixture'
 
 const WEB = 'docs/copy-audit/decisions/web.json', UNSEEN = 'docs/copy-audit/browser-walk/unseen.json', CODE = 'apps/web/src/a.ts'
 const made: string[] = []
-afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true, maxRetries: 5 })))
+afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })))
 type Files = Record<string, string | null>
 const text = (o: object, indent = 2) => `${JSON.stringify(o, null, indent)}\n`
 

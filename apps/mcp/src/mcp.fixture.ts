@@ -28,11 +28,10 @@ export const startLab = async (opts: { root?: string; allowAuto?: boolean } = {}
   if (!(await lab.store.list()).length) await lab.store.create('Lab Sans', 'demo')
   const stop = async () => {
     const t = performance.now()
-    lab.stop()
-    await server.stop(true)
+    await Promise.all([lab.stop(), server.stop(true)])
     await said('lab', port, t)
   }
-  return { root, url: `http://127.0.0.1:${server.port}`, store: lab.store, stop, remove: () => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }) }
+  return { root, url: `http://127.0.0.1:${server.port}`, store: lab.store, stop, remove: () => rm(root, { recursive: true, force: true }) }
 }
 
 export type Answer = { text: string; isError: boolean; images: number }

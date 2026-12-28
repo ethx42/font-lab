@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { erase } from '../../server/src/disk'
 import { neverMet } from './lab'
 import { probe, startDoor, startMcp } from './mcp.fixture'
 
@@ -53,7 +54,7 @@ test('measured: the port of a listener that stopped, with and without a process 
 /** The lab as it is started for real, on a folder of its own. `ended`: when the last process that holds its error output is over, the lab and all it started. */
 const startLabProcess = async () => {
   const root = await mkdtemp(join(tmpdir(), 'fontlab-gone-'))
-  undo.push(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(() => {}))
+  undo.push(() => erase(root).catch(() => {}))
   const proc = Bun.spawn([process.execPath, '--no-env-file', join(REPO, 'apps/server/src/index.ts')], { cwd: REPO, env: { ...process.env, PORT: '0', HOST: '127.0.0.1', FONTLAB_READONLY: '', FONTLAB_PROJECTS_DIR: root }, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
   const kill = async () => {
     proc.kill(9)

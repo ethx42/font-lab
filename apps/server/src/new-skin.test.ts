@@ -21,7 +21,7 @@ let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof crea
 const post = async (path: string, json: unknown) => { const r = await app.request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) }); return { status: r.status, body: (await r.json()) as any } }
 const tool = (name: string, input: unknown) => post(`/api/tools/${name}`, { projectId: 'x', input })
 beforeAll(async () => { root = await mkdtemp(join(tmpdir(), 'fontlab-skin-')); lab = createLab({ root }); app = createApp(lab); await lab.store.create('X', 'x') })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 test('a skin from outside is listed, proposed with its caution, bounded, accepted and drawn', async () => {
   const plain: Project = await lab.store.get('x')

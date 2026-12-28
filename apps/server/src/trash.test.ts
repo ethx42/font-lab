@@ -33,7 +33,7 @@ beforeAll(async () => {
   app = createApp(lab)
   lab.bus.subscribe((e) => void events.push(e))
 })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 test('delete moves everything to the bin, and restore brings it back the same', async () => {
   const p = await lab.store.create('Una', 'una')

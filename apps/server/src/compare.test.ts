@@ -22,7 +22,7 @@ beforeAll(async () => {
   await lab.store.create('Otra', 'otra')
 })
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   restDrawing()
   await rm(root, { recursive: true, force: true })
 })

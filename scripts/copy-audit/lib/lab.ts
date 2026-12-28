@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, copyFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { erase } from '../../../apps/server/src/disk'
 
 // the lab that runs is the one beside this file, not that of the folder a command was started in
 const REPO = join(import.meta.dir, '../../..')
@@ -36,7 +37,7 @@ export const spawnTree = (cmd: string[], opts: { cwd?: string; env?: Record<stri
   }
   const cleanSync = () => {
     signal('SIGKILL')
-    for (const dir of opts.tempDirs ?? []) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    for (const dir of opts.tempDirs ?? []) rmSync(dir, { recursive: true, force: true })
   }
   const onSignal = () => process.exit(130)
   process.on('exit', cleanSync).once('SIGINT', onSignal).once('SIGTERM', onSignal)
@@ -96,7 +97,7 @@ export const startLab = async (
   const children: ReturnType<typeof spawnTree>[] = []
   const stop = async () => {
     await Promise.all(children.map((child) => child.kill()))
-    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    await erase(root)
   }
 
   const env = {

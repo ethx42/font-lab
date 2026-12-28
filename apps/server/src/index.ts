@@ -41,6 +41,8 @@ const shutdown = () => {
   // asked twice, it does not wait
   if (leaving) process.exit(0)
   leaving = true
+  // no new work while the last one ends
+  void server.stop()
   void lab.stop().finally(() => process.exit(0))
 }
 process.on('SIGINT', shutdown)
