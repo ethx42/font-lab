@@ -1383,6 +1383,9 @@ test('«Guardar ahora» in the palette is a save by hand: a slider still held go
 
 test('a piece made while a step is held is what is saved, not the piece the step was in', () =>
   inLab(async ({ sent }) => {
+    const { put } = api.lettering
+    // the lab of this test has one piece: the new one is taken too
+    api.lettering.put = async (...args) => (args[1].name === 'rotulo' ? put(...args) : (sent.push(args[1]), { ...args[1], rev: 1 }))
     await act(async () => {
       L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true })
       await createComposition('nueva', 'nueva', { kind: 'liquid' })
