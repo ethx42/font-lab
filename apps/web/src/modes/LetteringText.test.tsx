@@ -649,7 +649,8 @@ const between = async (run: (two: Two) => Promise<void>, kind: 'liquid' | 'organ
     list: async () => [...there.values()].map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev })),
     get: async (_: string, name: string) => { if (name === 'dos') await new Promise<void>((r) => waiting.push(r)); return there.get(name)! },
     put: async (_: string, c: Composition) => {
-      sent.push(`${c.name}: ${c.text} ${c.liquid!.caption!.lines[0]}`)
+      // a piece just made has no caption, and an organic one no liquid section
+      sent.push(`${c.name}: ${c.text} ${c.liquid?.caption?.lines[0] ?? ''}`)
       await gate
       if (c.rev !== (there.get(c.name)?.rev ?? 0)) throw new ApiError(409, null, 'rev')
       const saved = { ...c, rev: c.rev! + 1 }
@@ -1079,10 +1080,11 @@ test('a piece that is typed in through every save of the way out is not left', (
   }))
 
 test('a piece made while another one is being read is what stays', () =>
-  between(async ({ pick, land, there, on }) => {
+  between(async ({ pick, land, there, on, sent }) => {
     there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
     await pick('dos')
     await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
+    expect([sent, there.get('tres')!.rev, L().dirty, L().error]).toEqual([['tres: tres '], 1, false, null])
     // saved, so that nothing but the choice itself keeps it on the table
     await act(async () => useLettering.setState((s) => ({ dirty: false, saving: false, error: null, saved: s.comp, serverRev: 1 })))
     await land()
@@ -1244,7 +1246,7 @@ test('a save by hand that waited, with nothing of its own to send, leaves this b
   }))
 
 for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made with the button of the form does not have the keyboard on the list: ${from}`, () =>
-  between(async ({ there, screen, on }) => {
+  between(async ({ there, screen, on, sent }) => {
     there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
     await keyboard(screen, async ({ now, all, name, focused }) => {
       await act(async () => useLettering.setState(from === '«Nueva…»' ? { comp: null } : { composeWith: 'espina' }))
@@ -1253,6 +1255,7 @@ for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made w
       expect(!!now.active).toBe(true)
       await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
       expect([on(), focused() && name(focused()!)]).toEqual(['tres', null])
+      expect([sent, there.get('tres')!.rev, L().dirty, L().error]).toEqual([['tres: tres '], 1, false, null])
     })
   }))
 
