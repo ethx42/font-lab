@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { showNote } from '../lib/show-note'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
 /** What a typed text is worth. `value`: the document can take it as it is typed. `near`: it cannot yet, and gets this if the field is left so. Neither: nothing. `note`: said under the field. */
@@ -114,12 +115,12 @@ const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
 /** A text with rules. Where it has something to say about what is typed, it says it once, under the field. */
 export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
-  const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), says = !!note
+  const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), box = useRef<HTMLInputElement>(null), says = !!note
   // a note goes under its field, past the edge of what scrolls when the field is at it: a note nobody sees says nothing. Once as it appears, so whoever scrolls away from it is let
-  useLayoutEffect(() => { if (says) said.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [says])
+  useLayoutEffect(() => { if (says && said.current && box.current) showNote(said.current, box.current) }, [says])
   return (
     <span className="draft">
-      <input {...rest} {...on} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
+      <input ref={box} {...rest} {...on} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
       <span ref={said} id={noteId} role="status" className="draft-note">{note}</span>
     </span>
   )
