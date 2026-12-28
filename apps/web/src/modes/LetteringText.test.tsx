@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
+import { StatusBar } from '../components/Chrome'
+import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
 import { ACCEPT_HOLD, backUpPiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
@@ -1354,4 +1356,40 @@ test('… and if the save that waited fails with the field held, that is said, a
     expect([field.shown, L().error]).toEqual(['nasqawab', expect.stringContaining('No se pudo guardar')])
     await left()
     expect([textsOf(sent), lab().text, L().dirty, L().error]).toEqual([['nasqaw', 'nasqawa', 'nasqawab'], 'nasqawab', false, null])
+  }))
+
+test('«Guardar» in the status bar is a save by hand: a colour still held goes with it, and the page does not call it saved without it', () =>
+  inLab(({ sent }) => onScreen(createElement(StatusBar), async (screen) => {
+    await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'nasqax' })))
+    // some browsers do not give a colour the keyboard when it is clicked, so nothing says that it was let go
+    await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+    await button(screen, 'Guardar').click()
+    await act(() => sleep(20))
+    expect([sent.map((c) => [c.text, c.finish.ink]), L().dirty, L().gestureStart === L().comp]).toEqual([[['nasqax', '#ff0000']], false, true])
+  })))
+
+test('«Guardar ahora» in the palette is a save by hand: a slider still held goes with it, and the page says saved of what is on screen', () =>
+  inLab(({ sent, lab }) => onScreen(createElement(Fragment, null, createElement(LetteringInspector), createElement(CommandPalette)), async (screen) => {
+    const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
+    await slider.put(String(slider.prop('max')))
+    const held = L().comp!
+    await act(async () => useStore.setState({ paletteOpen: true }))
+    const command = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.role === 'combobox')!)
+    await command.put('Guardar ahora')
+    await command.key('Enter')
+    await act(() => sleep(20))
+    expect([sent.length, sent[0] && JSON.stringify(sent[0].style) + JSON.stringify(sent[0].finish), L().dirty, L().comp === L().gestureStart, lab().rev]).toEqual([1, JSON.stringify(held.style) + JSON.stringify(held.finish), false, true, 4])
+  })))
+
+test('a piece made while a step is held is what is saved, not the piece the step was in', () =>
+  inLab(async ({ sent }) => {
+    const { put } = api.lettering
+    // the lab of this test has one piece: the new one is taken too
+    api.lettering.put = async (...args) => (args[1].name === 'rotulo' ? put(...args) : (sent.push(args[1]), { ...args[1], rev: 1 }))
+    await act(async () => {
+      L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true })
+      await createComposition('nueva', 'nueva', { kind: 'liquid' })
+      await sleep(20)
+    })
+    expect([sent.map((c) => c.name), L().gestureStart]).toEqual([['nueva'], null])
   }))

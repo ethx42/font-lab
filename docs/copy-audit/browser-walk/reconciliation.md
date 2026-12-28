@@ -222,15 +222,15 @@ Data rules:
 | [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:226 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:439 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:439 |
-| warn | apps/web/src/lib/lettering.ts:446 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:446 |
-| save conflict | apps/web/src/lib/lettering.ts:448 |
-| warn | apps/web/src/lib/lettering.ts:457 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:457 |
-| save gave up | apps/web/src/lib/lettering.ts:459 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:565 |
+| warn | apps/web/src/lib/lettering.ts:440 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:440 |
+| warn | apps/web/src/lib/lettering.ts:447 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:447 |
+| save conflict | apps/web/src/lib/lettering.ts:449 |
+| warn | apps/web/src/lib/lettering.ts:458 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:458 |
+| save gave up | apps/web/src/lib/lettering.ts:460 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:566 |
 | [font-lab] offline: | apps/web/src/lib/persistence.ts:212 |
 | [font-lab] save refused: | apps/web/src/lib/persistence.ts:361 |
 | save failed | apps/web/src/lib/persistence.ts:366 |
@@ -1156,49 +1156,49 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Editar lettering | apps/web/src/lib/lettering.ts:428 |
+| Editar lettering | apps/web/src/lib/lettering.ts:429 |
 
 #### needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/lettering.ts:450 |
+| Conflicto de revisión | apps/web/src/lib/lettering.ts:451 |
 
 #### needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:557 |
+| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:558 |
 
 #### needs-data: recovering unsaved changes kept in this browser over the saved piece; the name of that undo step then shows in the tooltip of the undo button and goes with the save (1)
 
 | Text | Source |
 | --- | --- |
-| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:575 |
+| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:576 |
 
 #### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
 
 | Text | Source |
 | --- | --- |
-| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:703 |
+| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:704 |
 
 #### not-reached: fallback for a proposal with no author; the server always names one (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:796 |
+| Un agente | apps/web/src/lib/lettering.ts:797 |
 
 #### needs-data: a piece of drawn letters whose caption is set in another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:867 |
+| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:868 |
 
 #### needs-data: a piece that takes its letters from another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:868 |
+| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:869 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 
