@@ -69,9 +69,9 @@ const samples = (pts: Float64Array, from: number, kinds: string, steps: number) 
   return out
 }
 /** Farthest any sample of `a` lies from the line of `b`, looked for within two segments of its own place; past `stop` it is far enough. Both squared. */
-const reach = (a: Float64Array, b: Float64Array, steps: number, stop: number) => {
+const reach = (a: Float64Array, b: Float64Array, steps: number, stop: number, known = 0) => {
   const n = a.length / 2, span = Math.min(2 * steps, n >> 1)
-  let worst = 0
+  let worst = known
   for (let i = 0; i < n && worst < stop; i++) {
     const x = a[2 * i], y = a[2 * i + 1]
     let best = Infinity
@@ -92,22 +92,26 @@ const apart = (a: Float64Array, b: Float64Array, shape: string, enough: number, 
   // a Bézier strays from another no more than their control points do
   if (far < enough * enough) return 0
   const stop = quick ? enough * enough : Infinity
+  // what is known to be less than the limit is not worth measuring: almost every point is told by the first segment it meets
+  const known = quick ? stop * (1 - 1e-12) : 0
   let worst = 0, from = 0
   for (const kinds of shape.split('|')) {
     const steps = stepsOf(kinds), x = samples(a, from, kinds, steps), y = samples(b, from, kinds, steps)
-    worst = Math.max(worst, reach(x, y, steps, stop), reach(y, x, steps, stop))
+    worst = Math.max(worst, reach(x, y, steps, stop, known), reach(y, x, steps, stop, known))
     if (worst >= stop) break
     for (const k of kinds) from += k === 'L' ? 4 : 8
   }
-  return Math.sqrt(worst)
+  return quick && worst < stop ? 0 : Math.sqrt(worst)
 }
 
 type Axis = ReturnType<typeof probesOf>[number]
 type Distance = { ratio: number; by: number; /** over the limit itself, without the margin kept for the file */ past: boolean }
 /** Something the file blends, a letter or a kerning pair: how far from the engine a blend of some of its drawings ends (1 = the limit), and what a support costs. */
-type Item = { name: string; kind: 'glyph' | 'kern'; cost: number; strays: (at: Loc, mix: [Loc, number][], quick?: boolean) => Distance; fits: (at: Loc) => boolean }
+type Item = { name: string; kind: 'glyph' | 'kern'; cost: number; strays: (at: number, mix: Mix, quick?: boolean) => Distance; fits: (at: number) => boolean }
+/** Places by their number, each with its share. */
+type Mix = [number, number][]
 type Cuts = Record<string, number[]>
-type Pick = { cuts: Cuts; places: Loc[]; v: Verdict }
+type Pick = { cuts: Cuts; places: number[]; v: Verdict }
 type Verdict = { failed: number; worst: Distance & { at: Loc } }
 
 /** The sources a place is blended from, each with its share: the corners of its cell, as the font does it. */
@@ -141,14 +145,14 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
   // a master on every corner, told before drawing anything
   if (axes.reduce((n, a) => n * a.own.length, 1) > p.masters.length || product(axes.map((a) => ({ tag: a.tag, at: a.own }))).some((l) => !p.masters.some((m) => axes.every((a) => m.location[a.tag] === l[a.tag])))) return { ...NONE, known: false }
   const places = product(axes)
-  const drawn = new Map(places.map((l) => {
+  const drawn = places.map((l) => {
     const own = p.masters.findIndex((m) => axes.every((a) => m.location[a.tag] === l[a.tag]))
     const params = own < 0 ? paramsAt(p, l) : p.masters[own].params, glyphs = own < 0 ? buildWithParams(p, params, only) : masters[own]
     const pts = glyphs.map((g) => pointsOf(g.contours)), shapes = glyphs.map((g) => shapeOf(g.contours))
-    return [key(l), { glyphs, pts, shapes, kern: only ? new Map<string, number>() : new Map(kernFor(p, glyphs, params).map((k) => [`${k.left} ${k.right}`, k.value])) }]
-  }))
-  const on = (l: Loc) => drawn.get(key(l))!
-  const owns = p.masters.map((m) => on(Object.fromEntries(axes.map((a) => [a.tag, m.location[a.tag]]))))
+    return { glyphs, pts, shapes, advances: glyphs.map((g) => Math.round(g.advance)), kern: only ? new Map<string, number>() : new Map(kernFor(p, glyphs, params).map((k) => [`${k.left} ${k.right}`, k.value])) }
+  })
+  const numbers = new Map(places.map((l, i) => [key(l), i])), numberOf = (l: Loc) => numbers.get(key(l))!
+  const owns = p.masters.map((m) => drawn[numberOf(Object.fromEntries(axes.map((a) => [a.tag, m.location[a.tag]])))])
   const letters = owns[0].glyphs.flatMap((g: Glyph, i): Item[] => {
     const shape = owns[0].shapes[i]
     // masters that do not blend are another check's business, and no font comes out of them
@@ -156,51 +160,70 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
     const mixed = new Float64Array(owns[0].pts[i].length)
     return [{
       name: g.name, kind: 'glyph', cost: mixed.length,
-      fits: (l) => on(l).shapes[i] === shape,
+      fits: (l) => drawn[l].shapes[i] === shape,
       strays: (at, mix, quick) => {
-        const here = on(at), advance = Math.abs(mix.reduce((s, [l, w]) => s + w * Math.round(on(l).glyphs[i].advance), 0) - Math.round(here.glyphs[i].advance))
+        const here = drawn[at], advance = Math.abs(mix.reduce((s, [l, w]) => s + w * drawn[l].advances[i], 0) - here.advances[i])
         const a = advance / (FAITHFUL.advance - SLACK.advance)
         if (here.shapes[i] !== shape) return { ratio: Infinity, by: Infinity, past: true }
         mixed.fill(0)
-        for (const [l, w] of mix) { const q = on(l).pts[i]; for (let k = 0; k < q.length; k++) mixed[k] += w * q[k] }
+        for (const [l, w] of mix) { const q = drawn[l].pts[i]; for (let k = 0; k < q.length; k++) mixed[k] += w * q[k] }
         const limit = FAITHFUL.outline - SLACK.outline, by = apart(mixed, here.pts[i], shape, limit, quick)
         return a > by / limit ? { ratio: a, by: advance, past: advance >= FAITHFUL.advance } : { ratio: by / limit, by, past: by >= FAITHFUL.outline }
       },
     }]
   })
-  const pairs = [...new Set([...drawn.values()].flatMap((d) => [...d.kern.keys()]))].map((name): Item => ({
-    name, kind: 'kern', cost: PAIR, fits: () => true,
-    strays: (at, mix) => {
-      const by = Math.abs(mix.reduce((s, [l, w]) => s + w * (on(l).kern.get(name) ?? 0), 0) - (on(at).kern.get(name) ?? 0))
-      return { ratio: by / (FAITHFUL.kern - SLACK.kern), by, past: by >= FAITHFUL.kern }
-    },
-  }))
+  const pairs = [...new Set(drawn.flatMap((d) => [...d.kern.keys()]))].map((name): Item => {
+    const values = drawn.map((d) => d.kern.get(name) ?? 0)
+    return {
+      name, kind: 'kern', cost: PAIR, fits: () => true,
+      strays: (at, mix) => {
+        const by = Math.abs(mix.reduce((s, [l, w]) => s + w * values[l], 0) - values[at])
+        return { ratio: by / (FAITHFUL.kern - SLACK.kern), by, past: by >= FAITHFUL.kern }
+      },
+    }
+  })
 
   const all = axes.flatMap((a) => a.at.filter((v) => !a.own.includes(v)).map((v) => ({ tag: a.tag, v })))
+  /** What some cuts mean is the same for every letter: the sources they add, and what each place is blended from. */
+  type Plan = { places: number[]; cells: { at: number; mix: Mix; id: string }[] }
+  const plans = new Map<string, Plan>()
+  const planOf = (cuts: Cuts) => {
+    const id = JSON.stringify(cuts), was = plans.get(id)
+    if (was) return was
+    const cells = places.map((l, at) => ({ at, mix: cellOf(axes, cuts, l).map(([m, w]): [number, number] => [numberOf(m), w]) })).filter((c) => c.mix.length > 1)
+    const plan: Plan = { places: placesOf(axes, cuts).map(numberOf), cells: cells.map((c) => ({ ...c, id: [c.at, ...c.mix.map(([l]) => l)].join(' ') })) }
+    plans.set(id, plan)
+    return plan
+  }
   const judge = (it: Item, cuts: Cuts, seen: Map<string, Distance>): Verdict => {
     const v: Verdict = { failed: 0, worst: { ratio: 0, by: 0, past: false, at: places[0] } }
-    for (const at of places) {
-      const mix = cellOf(axes, cuts, at)
-      if (mix.length === 1) continue
-      const id = `${key(at)}|${mix.map(([l]) => key(l)).join('|')}`
+    for (const { at, mix, id } of planOf(cuts).cells) {
       let s = seen.get(id)
       if (!s) seen.set(id, (s = it.strays(at, mix)))
       if (s.ratio >= 1) v.failed++
-      if (s.ratio > v.worst.ratio) v.worst = { ...s, at }
+      if (s.ratio > v.worst.ratio) v.worst = { ...s, at: places[at] }
     }
     return v
   }
-  const picked = (it: Item, cuts: Cuts, seen: Map<string, Distance>): Pick => ({ cuts, places: placesOf(axes, cuts), v: judge(it, cuts, seen) })
+  const picked = (it: Item, cuts: Cuts, seen: Map<string, Distance>): Pick => ({ cuts, places: planOf(cuts).places, v: judge(it, cuts, seen) })
   /** One axis: the fewest cuts that leave the fewest places out, exactly, since what happens between two sources depends on them alone. */
   const along = (it: Item, seen: Map<string, Distance>): Pick => {
-    const { tag, own, at, named } = axes[0], loc = (v: number) => ({ [tag]: v })
-    const out = (i: number, j: number) => {
+    // with one axis, the number of a place is its position along it
+    const { tag, own, at, named } = axes[0]
+    /** Places left out between two sources; it stops counting past `enough`. */
+    const out = (i: number, j: number, enough: number) => {
       let n = 0
-      for (let k = i + 1; k < j; k++) { const t = (at[k] - at[i]) / (at[j] - at[i]); if (it.strays(loc(at[k]), [[loc(at[i]), 1 - t], [loc(at[j]), t]], true).ratio >= 1) n++ }
+      for (let k = i + 1; k < j && n <= enough; k++) { const t = (at[k] - at[i]) / (at[j] - at[i]); if (it.strays(k, [[i, 1 - t], [j, t]], true).ratio >= 1) n++ }
       return n
     }
-    const between = new Map<number, number>(), gap = (i: number, j: number) => { const id = i * at.length + j; return between.get(id) ?? between.set(id, out(i, j)).get(id)! }
-    const most = it.kind === 'kern' ? at.length : MAX_CUTS, usable = at.map((v) => own.includes(v) || it.fits(loc(v)))
+    const between = new Map<number, { n: number; upTo: number }>(), gap = (i: number, j: number, enough: number) => {
+      const id = i * at.length + j, was = between.get(id)
+      if (was && (was.n <= was.upTo || was.n > enough)) return was.n
+      const n = out(i, j, enough)
+      between.set(id, { n, upTo: enough })
+      return n
+    }
+    const most = it.kind === 'kern' ? at.length : MAX_CUTS, usable = at.map((v, i) => own.includes(v) || it.fits(i))
     // ways[c]: the best chain of sources that ends here with c cuts behind it
     type Way = { left: number; cuts: number[]; named: number }
     const ways: Map<number, Way>[] = [new Map([[0, { left: 0, cuts: [], named: 0 }]])]
@@ -212,7 +235,7 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
         for (const [c, w] of ways[i]) {
           const n = c + (master ? 0 : 1), was = ways[j].get(n)
           if (n > most || (was && w.left > was.left)) continue
-          const way = { left: w.left + gap(i, j), cuts: master ? w.cuts : [...w.cuts, at[j]], named: w.named + (!master && named.has(at[j]) ? 1 : 0) }
+          const way = { left: w.left + gap(i, j, was ? was.left - w.left : Infinity), cuts: master ? w.cuts : [...w.cuts, at[j]], named: w.named + (!master && named.has(at[j]) ? 1 : 0) }
           if (!was || way.left < was.left || (way.left === was.left && way.named > was.named)) ways[j].set(n, way)
         }
         // no chain jumps over a master
@@ -235,7 +258,7 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
     if (it.kind === 'kern' && pick.v.failed) return picked(it, Object.fromEntries(axes.map((a) => [a.tag, a.at.filter((v) => !a.own.includes(v))])), seen)
     return pick
   }
-  const strayed: Strayed[] = [], chosen: { it: Item; places: Loc[]; before: Verdict }[] = []
+  const strayed: Strayed[] = [], chosen: { it: Item; places: number[]; before: Verdict }[] = []
   for (const it of [...letters, ...pairs]) {
     const seen = new Map<string, Distance>(), before = judge(it, {}, seen)
     if (!before.failed) continue
@@ -258,8 +281,8 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
     }
     room -= cost
     for (const l of ls) {
-      if (it.kind === 'glyph') at(l).glyphs[it.name] = glyphToIR(on(l).glyphs.find((g) => g.name === it.name)!)
-      else at(l).kerning.push([...(it.name.split(' ') as [string, string]), on(l).kern.get(it.name) ?? 0])
+      if (it.kind === 'glyph') at(places[l]).glyphs[it.name] = glyphToIR(drawn[l].glyphs.find((g) => g.name === it.name)!)
+      else at(places[l]).kerning.push([...(it.name.split(' ') as [string, string]), drawn[l].kern.get(it.name) ?? 0])
     }
   }
   const order = (l: Loc) => axes.map((a) => l[a.tag])

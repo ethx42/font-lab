@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { outerLibrary, type Project } from '@lab/engine'
+import { libraryOf, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { useFontAt } from '../lib/hooks'
 import { COUNT, GROUPS, SHAPE, breed, changes, dv, knobsOf, lerpProject, mutate, type Group } from '../lib/variations'
@@ -144,6 +144,6 @@ const Grid = ({ sample }: { sample: string }) => {
 
 /** A family whose letters come from a piece has no knob of shape here: they live in the piece. */
 export const Variations = () => {
-  const born = useStore((s) => (knobsOf(s.project).some((k) => SHAPE.includes(k.group)) ? '' : outerLibrary(s.project.library)?.noBreed))
+  const born = useStore((s) => (knobsOf(s.project).some((k) => SHAPE.includes(k.group)) ? '' : libraryOf(s.project.library)?.noBreed))
   return born ? <p className="muted" style={{ padding: 'var(--s5)', maxWidth: 520 }}>{born} Para probar otra versión, cambia la pieza y vuelve a convertirla.</p> : <SkeletonVariations />
 }

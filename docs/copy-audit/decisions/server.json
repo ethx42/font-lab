@@ -306,6 +306,13 @@
     "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "part of one message. L759, with a branch added for files. Branch of this row: trash. In the answer to a tool, add as data the tool that lists the valid ids (B056). {what}: kind of thing, chosen by code; {id}: its id or name; {rev}: number of the revision, ungrouped"
   },
+  "server:app.ts:09dbbe2e": {
+    "id": "server.error.key.bodyTooLarge",
+    "decision": "change",
+    "en": "A request with an Idempotency-Key can carry up to 16 MB, and this one is larger.",
+    "es": "Una petición con Idempotency-Key puede llevar hasta 16 MB, y esta es mayor.",
+    "note": "For whoever writes a client of the API: nothing the MCP server sends comes near. The limit is KEYED_BODY. agent-facing: English only under the current rule"
+  },
   "server:app.ts:0c12234f": {
     "id": "server.error.authorName",
     "decision": "change",
@@ -432,6 +439,13 @@
     "es": "El parámetro de consulta {field} debe ser JSON válido.",
     "note": "part of one message. query parameter of a URL, not a design parameter. {field}: name of the field, never translated: locations or params (today {what})"
   },
+  "server:app.ts:9ced480e": {
+    "id": "server.error.key.long",
+    "decision": "change",
+    "en": "Idempotency-Key is too long: use up to 200 characters.",
+    "es": "Idempotency-Key es demasiado largo: usa hasta 200 caracteres.",
+    "note": "For whoever writes a client of the API; the MCP server never gets it. agent-facing: English only under the current rule"
+  },
   "server:app.ts:9d020e8e": {
     "id": "server.error.originNotAllowed",
     "decision": "change",
@@ -501,6 +515,34 @@
     "en": "The query parameter {field} must be valid JSON.",
     "es": "El parámetro de consulta {field} debe ser JSON válido.",
     "note": "part of one message. query parameter of a URL, not a design parameter. {field}: name of the field, never translated: locations or params (today {what})"
+  },
+  "server:calls.ts:454da6ae": {
+    "id": "server.error.key.forgotten",
+    "decision": "keep",
+    "en": "This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again.",
+    "es": "Esto se vuelve a enviar y el laboratorio ya no conserva claves tan antiguas como puede ser la suya, así que puede que ya se hiciera. Mira el proyecto antes de volver a enviarlo.",
+    "note": "The MCP server says mcp.error.lost in its place. agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:98daba36": {
+    "id": "server.error.key.otherRequest",
+    "decision": "change",
+    "en": "This Idempotency-Key belongs to another request. Use a new one.",
+    "es": "Este Idempotency-Key es de otra petición. Usa uno nuevo.",
+    "note": "For whoever writes a client of the API; the MCP server never gets it. agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:ab9f305f": {
+    "id": "server.error.key.answerGone",
+    "decision": "keep",
+    "en": "This was already done, and its answer is no longer kept. Look at the project before you send it again.",
+    "es": "Esto ya se hizo y su respuesta ya no se conserva. Mira el proyecto antes de volver a enviarlo.",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "server:calls.ts:d725068e": {
+    "id": "server.error.key.restarted",
+    "decision": "keep",
+    "en": "The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again.",
+    "es": "El laboratorio se ha vuelto a arrancar desde que esto se envió por primera vez, así que puede que ya se hiciera. Mira el proyecto antes de volver a enviarlo.",
+    "note": "The MCP server says mcp.error.lost in its place. agent-facing: English only under the current rule"
   },
   "server:config.ts:01a58e92": {
     "id": "agent.setup.baseUrlProtocol.error",
@@ -1085,6 +1127,20 @@
     "es": "",
     "note": "Only glue: {what} is now a whole message of its own (server.error.invalidInput, proposals.changeInvalid.error, server.error.trash.restoreInvalid) and {why} is its reason or its detail."
   },
+  "server:history.ts:36d4bd9f": {
+    "id": "server.error.revisionConflict",
+    "decision": "change",
+    "en": "Nothing was saved: there is a newer revision ({current}) than the one you sent ({sent}).",
+    "es": "No se guardó nada: hay una revisión más nueva ({current}) que la que enviaste ({sent}).",
+    "note": "{sent} = {number}, {current} = {rev} (review log L768). Nothing was saved; the dashboard offers what to do next beside it. One place for typefaces and pieces. agent side: English only under the current rule"
+  },
+  "server:history.ts:6f6a2a0d": {
+    "id": "server.error.document.changed",
+    "decision": "keep",
+    "en": "This was made on another version of the document. Read it again before you save. Nothing was changed.",
+    "es": "Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.",
+    "note": "HTTP: a save, an accept or a restore made on another document than the one there. The dashboard asks what to do instead, and shows it only when it cannot read what the lab has after an accept. New wording, approved by the owner."
+  },
   "server:history.ts:908fd235": {
     "id": "server.log.historyUnreadable",
     "decision": "remove",
@@ -1279,13 +1335,6 @@
     "es": "composition.name no coincide con el nombre de la URL. Envía el mismo nombre en los dos.",
     "note": ""
   },
-  "server:lettering/specs.ts:06572bc5": {
-    "id": "server.tool.lettering.reroll.description",
-    "decision": "change",
-    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode.",
-    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto.",
-    "note": "agent-facing: English only under the current rule"
-  },
   "server:lettering/specs.ts:2580adf8": {
     "id": "server.tool.lettering.seed.description",
     "decision": "change",
@@ -1377,12 +1426,26 @@
     "es": "Exporta una pieza guardada a la carpeta build del proyecto (build/lettering/'<'name>.svg|png|pdf) y devuelve las URL de los archivos. Los anteriores del mismo nombre se reemplazan. El SVG no necesita ningún otro archivo. Los acabados silver y chrome se sombrean píxel a píxel, así que su SVG y su PDF llevan esa imagen a tamaño de impresión; para contornos vectoriales usa mono o engrave.",
     "note": "the quoted '<' is literal, not a tag. agent-facing: English only under the current rule"
   },
+  "server:lettering/specs.ts:c99c4095": {
+    "id": "server.tool.lettering.reroll.description",
+    "decision": "change",
+    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode and the lab allows it: it starts from the saved piece, and the proposal holds the whole piece.",
+    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto, si el laboratorio lo permite: parte de la pieza guardada, y la propuesta contiene la pieza entera.",
+    "note": "agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
+  },
   "server:lettering/specs.ts:d254d994": {
     "id": "server.tool.lettering.export.width.description",
     "decision": "change",
     "en": "Width of the PNG in px (by default, the width of the artboard)",
     "es": "Ancho del PNG en px (por defecto, el de la pieza)",
     "note": "agent-facing: English only under the current rule"
+  },
+  "server:lettering/specs.ts:be581487": {
+    "id": "server.tool.lettering.compose.description",
+    "decision": "change",
+    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode and the lab allows it. Returns an image of the piece: look at it before the next change. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces.",
+    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto, si el laboratorio lo permite. Devuelve una imagen de la pieza: mírala antes del siguiente cambio. El cambio se aplica sobre la pieza guardada, no sobre una propuesta abierta, y una propuesta contiene la pieza entera, no solo tu cambio: pon todos los cambios en un solo patch y, cuando una propuesta corrija otra, di a cuál reemplaza.",
+    "note": "agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "server:lettering/specs.ts:dd3ed24e": {
     "id": "server.tool.lettering.letters.description",
@@ -1425,13 +1488,6 @@
     "en": "Draw a lettering piece as a PNG you can look at: a saved piece (name) or an open or resolved proposal (proposalId). Send one of the two. `patch` tries a change on top without saving it.",
     "es": "Dibuja una pieza de lettering como un PNG que puedes mirar: una pieza guardada (name) o una propuesta, abierta o resuelta (proposalId). Envía una de las dos. `patch` prueba un cambio encima sin guardarlo.",
     "note": "says that one of the two is required (B056); the code applies `patch` to proposals too. agent-facing: English only under the current rule"
-  },
-  "server:lettering/specs.ts:fe2d1567": {
-    "id": "server.tool.lettering.compose.description",
-    "decision": "change",
-    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode. Returns an image of the piece: look at it before the next change.",
-    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto. Devuelve una imagen de la pieza: mírala antes del siguiente cambio.",
-    "note": "agent-facing: English only under the current rule"
   },
   "server:lettering/specs.ts:fead4697": {
     "id": "server.tool.lettering.liquid.description",
@@ -1488,13 +1544,6 @@
     "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief can’t be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
     "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
     "note": "part of one message. L761. Branch of this row: other. Agents also get the validator’s issues as data, in English, so that they can repair the call. {field}: what was being saved, chosen by code; {path}: where the bad value is, such as masters.0.params.weight"
-  },
-  "server:lettering/store.ts:8570ebf0": {
-    "id": "server.error.revisionConflict",
-    "decision": "change",
-    "en": "Nothing was saved: there is a newer revision ({current}) than the one you sent ({sent}).",
-    "es": "No se guardó nada: hay una revisión más nueva ({current}) que la que enviaste ({sent}).",
-    "note": "L768. Nothing was saved; the interface offers what to do in app.conflict.*. Revisions are not grouped. {current}: the saved one, today {have}; {sent}: today {rev}"
   },
   "server:lettering/store.ts:ab934dbf": {
     "id": "server.error.notFound",
@@ -1594,13 +1643,6 @@
     "es": "{source, select, font {{name} · «{text}» · tipografía {project} · {finish} · revisión {rev}} other {{name} · «{text}» · {source} · {finish} · revisión {rev}}}",
     "note": "part of one message. one line per piece. {source}: id of the source: font, liquid, organic (today {0}); {project}: id of the project whose letters it uses; {finish}: id of the finish. agent-facing: English only under the current rule"
   },
-  "server:lettering/tools.ts:6f415c05": {
-    "id": "server.tool.lettering.proposed",
-    "decision": "change",
-    "en": "Created the proposal {id} for this piece: “{title}”. It is saved only if the designer accepts it. The image is attached.",
-    "es": "Se creó la propuesta {id} para esta pieza: «{title}». Solo se guarda si quien diseña la acepta. La imagen va adjunta.",
-    "note": "{title}: English title. agent-facing: English only under the current rule"
-  },
   "server:lettering/tools.ts:75770834": {
     "id": "server.tool.lettering.render.result",
     "decision": "change",
@@ -1657,12 +1699,47 @@
     "es": "El texto cambió mientras se dibujaba: la letra {index} ahora es «{now}», no «{read}». Vuelve a leer la pieza y repite la llamada.",
     "note": "reroll_letter in auto mode refuses with status 409 and writes nothing. {index}: from 0, as the tool takes it; {now}: the letter at that position in the saved text; {read}: the letter there when the tool read the piece. agent-facing: English only under the current rule. New wording, not seen by the reviewers."
   },
+  "server:lettering/tools.ts:dcec5e14": {
+    "id": "server.tool.lettering.proposed.rivals",
+    "decision": "change",
+    "en": "Also open for this piece: {rivals, list}{more, plural, =0 {} other { and {more, number} more}}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
+    "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
+    "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
+  },
   "server:lettering/tools.ts:dd8219d5": {
     "id": "server.error.proposalOtherProject",
     "decision": "change",
     "en": "The proposal “{proposalId}” belongs to the project “{projectId}”. Use that project, or a proposal of this one.",
     "es": "La propuesta «{proposalId}» es del proyecto «{projectId}». Usa ese proyecto o una propuesta de este.",
     "note": "one message for every file that says it (L844)"
+  },
+  "server:lettering/tools.ts:e67d35b9": {
+    "id": "server.tool.lettering.proposed",
+    "decision": "change",
+    "en": "Created the proposal {id} for this piece: “{title}”. It is saved only if the designer accepts it. The image is attached.",
+    "es": "Se creó la propuesta {id} para esta pieza: «{title}». Solo se guarda si quien diseña la acepta. La imagen va adjunta.",
+    "note": "{title}: English title. {note} is server.tool.lettering.proposed.rivals, a sentence of its own after this one, or nothing. agent-facing: English only under the current rule"
+  },
+  "server:lettering/tools.ts:fc429aeb": {
+    "id": "server.tool.lettering.proposed.rivals",
+    "decision": "change",
+    "en": "Also open for this piece: {rivals, list}{more, plural, =0 {} other { and {more, number} more}}. This one does not include their changes, and accepting one puts the others out of date: tell the designer which one to accept.",
+    "es": "También abiertas para esta pieza: {rivals, list}{more, plural, =0 {} other { y {more, number} más}}. Esta no incluye sus cambios, y aceptar una deja desactualizadas las demás: dile a quien diseña cuál aceptar.",
+    "note": "part of one message. {rivals} = ids of the last three proposals; {more} = {0}, how many others. agent-facing: English only under the current rule"
+  },
+  "server:mark.ts:c340c923": {
+    "id": "server.error.document.sayMark",
+    "decision": "keep",
+    "en": "{message} This request did not say which one it was made on: when you repeat it, send in basedOn the mark of the document you read, which comes in the {header} header of that read.",
+    "es": "{message} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera {header} de esa lectura.",
+    "note": "HTTP: a save, an accept or a restore with no basedOn, refused because the history has another document under that number. {message} = server.error.document.changed; {header} = {MARK}. For whoever writes a script: the dashboard does not show it. New wording, approved by the owner on 2026-12-27."
+  },
+  "server:mark.ts:2ab98a8d": {
+    "id": "server.error.invalidInput",
+    "decision": "change",
+    "en": "{field, select, family {That name will not work for a family. Try another one.} brief {The brief can’t be saved like this. Check it and try again.} other {A value is not valid: {path}. Correct it and try again.}}",
+    "es": "{field, select, family {Ese nombre no vale para una familia. Prueba con otro.} brief {El brief no se puede guardar así. Revísalo e inténtalo de nuevo.} other {Hay un valor que no es válido: {path}. Corrígelo e inténtalo de nuevo.}}",
+    "note": "part of one message. L761. Branch of this row: other. Agents also get the validator’s issues as data, in English, so that they can repair the call. {field}: what was being saved, chosen by code; {path}: where the bad value is, such as masters.0.params.weight"
   },
   "server:names.ts:8840a917": {
     "id": "server.log.folderUnreadable",
@@ -1771,10 +1848,10 @@
   },
   "server:release.ts:398f6118": {
     "id": "export.failed.noTtf.error",
-    "decision": "change",
-    "en": "The export failed: no TTF file was made. The previous files are gone. Export again; if it happens again, look at the server’s log.",
-    "es": "La exportación falló: no se creó ningún archivo TTF. Los archivos anteriores ya no están. Vuelve a exportar; si se repite, mira el registro del servidor.",
-    "note": "the previous files are deleted before the new ones are made (B010); drop that sentence when it is fixed"
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Internal: caught by the release, which says export.failed.error with {cause} = compiler, and that the previous export is intact (B010 is fixed). New wording, approved by the owner."
   },
   "server:release.ts:3bbe09db": {
     "id": "export.blocked.emptyDrawing.error",
@@ -2202,6 +2279,13 @@
     "es": "Actualiza la información de la fuente: family, designer, vendor (código de la fundición, cuatro caracteres como máximo), version (como \"1.000\"), license, licenseUrl, description. Envía solo los campos que cambian.",
     "note": "The words after the colon are field names. agent-facing: English only under the current rule"
   },
+  "server:specs.ts:4f753568": {
+    "id": "server.tool.listProposals.description",
+    "decision": "change",
+    "en": "List the proposals for this typeface and for its lettering pieces with their id, status (open, accepted or rejected), author and title. One for a piece says the revision it was made on and the one the piece has now: when they differ it is out of date. Look at it with render_lettering (MCP only).",
+    "es": "Lista las propuestas de esta tipografía y de sus piezas de lettering con su id, estado (open, accepted o rejected), autor y título. La de una pieza dice sobre qué revisión se hizo y cuál tiene la pieza ahora: si no coinciden, está desactualizada. Mírala con render_lettering (solo por MCP).",
+    "note": "The three statuses are values of the contract. render_lettering is not among the tools of the agents of the lab. agent-facing: English only under the current rule"
+  },
   "server:specs.ts:519b9597": {
     "id": "server.tool.generateVariations.param.lock",
     "decision": "change",
@@ -2277,6 +2361,13 @@
     "decision": "change",
     "en": "Only with \"strokes\": id of the master whose heights and widths you drew on (default: the default master)",
     "es": "Solo con \"strokes\": id del máster cuyas alturas y anchos usaste al dibujar (si falta, el máster por defecto)",
+    "note": "agent-facing: English only under the current rule"
+  },
+  "server:specs.ts:7e2a50b9": {
+    "id": "server.tool.getProject.description",
+    "decision": "change",
+    "en": "Read the typeface (project): font info (meta), brief, axes, masters with their parameters, instances, glyph edits (drawings are summarized; read one with get_outline), kerning, OpenType features, the list of glyphs and the number of open proposals (those for lettering pieces are counted apart). In a blank typeface, \"glyphs\" is what is drawn and \"toDraw\" is the rest.",
+    "es": "Lee la tipografía (proyecto): información de la fuente (meta), brief, ejes, másteres con sus parámetros, instancias, ajustes por glifo (los dibujos van resumidos; lee uno con get_outline), kerning, funciones OpenType, lista de glifos y número de propuestas abiertas (las de piezas de lettering se cuentan aparte). En una tipografía vacía, \"glyphs\" es lo que está dibujado y \"toDraw\", lo que falta.",
     "note": "agent-facing: English only under the current rule"
   },
   "server:specs.ts:85c43b94": {
@@ -2369,13 +2460,6 @@
     "en": "Master id (default: the default master; the others are added when they fit)",
     "es": "Id del máster (si falta, el máster por defecto; los demás se añaden cuando caben)",
     "note": "agent-facing: English only under the current rule"
-  },
-  "server:specs.ts:a8c1015e": {
-    "id": "server.tool.listProposals.description",
-    "decision": "change",
-    "en": "List the proposals for this typeface with their id, status (open, accepted or rejected), author and title. Proposals for lettering pieces are not included.",
-    "es": "Lista las propuestas de esta tipografía con su id, estado (open, accepted o rejected), autor y título. No incluye las propuestas de piezas de lettering.",
-    "note": "The three statuses are values of the contract. agent-facing: English only under the current rule"
   },
   "server:specs.ts:afb275da": {
     "id": "server.prompt.drawing.start",
@@ -2501,13 +2585,6 @@
     "decision": "change",
     "en": "Move points of the outline from where they are; null puts the moved points back",
     "es": "Mueve nodos del contorno desde donde están; null devuelve a su sitio los nodos movidos",
-    "note": "agent-facing: English only under the current rule"
-  },
-  "server:specs.ts:e62918cf": {
-    "id": "server.tool.getProject.description",
-    "decision": "change",
-    "en": "Read the typeface (project): font info (meta), brief, axes, masters with their parameters, instances, glyph edits (drawings are summarized; read one with get_outline), kerning, OpenType features, the list of glyphs and the number of open proposals. In a blank typeface, \"glyphs\" is what is drawn and \"toDraw\" is the rest.",
-    "es": "Lee la tipografía (proyecto): información de la fuente (meta), brief, ejes, másteres con sus parámetros, instancias, ajustes por glifo (los dibujos van resumidos; lee uno con get_outline), kerning, funciones OpenType, lista de glifos y número de propuestas abiertas. En una tipografía vacía, \"glyphs\" es lo que está dibujado y \"toDraw\", lo que falta.",
     "note": "agent-facing: English only under the current rule"
   },
   "server:specs.ts:e6636d13": {
@@ -2678,6 +2755,13 @@
     "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
     "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. Thrown while the typeface is being moved to the Trash. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
   },
+  "server:store.ts:4eab06da~2": {
+    "id": "server.error.notFound",
+    "decision": "change",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
+  },
   "server:store.ts:4f11db2a": {
     "id": "server.error.notFound",
     "decision": "change",
@@ -2748,13 +2832,6 @@
     "es": "{half, select, italic {«{family}» ya tiene cursiva.} other {«{family}» ya tiene redonda.}} {action, select, create {Abre esa en lugar de crear otra.} other {Elige otra tipografía para emparejar.}}",
     "note": "part of one message. {half} = italic or upright, the half that {family} already has (review log L740). {action}: create when making the other half, pair when tying two typefaces that exist."
   },
-  "server:store.ts:b5a1da54": {
-    "id": "server.error.revisionConflict",
-    "decision": "change",
-    "en": "Nothing was saved: there is a newer revision ({current}) than the one you sent ({sent}).",
-    "es": "No se guardó nada: hay una revisión más nueva ({current}) que la que enviaste ({sent}).",
-    "note": "{sent} = {rev}, {current} = {rev2} (review log L768). Nothing was saved; the dashboard offers what to do next beside it. Same message for pieces. agent side: English only under the current rule"
-  },
   "server:store.ts:ca10da2e": {
     "id": "server.error.notFound",
     "decision": "change",
@@ -2782,6 +2859,13 @@
     "en": "{op, select, brief {Brief} parameters {Parameters, {master}} drawing {Drawing of “{glyph}”} added {Added glyph “{glyph}”} kerning {Kerning} meta {Font info} other {Skin: {skin}}}",
     "es": "{op, select, brief {Brief} parameters {Parámetros, {master}} drawing {Dibujo de «{glyph}»} added {Glifo añadido «{glyph}»} kerning {Kerning} meta {Información de la fuente} other {Piel: {skin}}}",
     "note": "Default title of a proposal; here op = brief. Saved: code `proposal.title` with {op, target, changes: [{key, from, to}]}; the sentence is said when shown, and the card draws the values (review log L750). Placeholders: {op}, {master}, {glyph}, {skin} (name of the skin)."
+  },
+  "server:tools.ts:0dbdd142": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
   },
   "server:tools.ts:0dcd9cfb": {
     "id": "proposals.title.skinRemoved",
@@ -2883,6 +2967,13 @@
     "en": "Applied as revision {rev} (auto mode): {title}",
     "es": "Aplicado como revisión {rev} (modo auto): {title}",
     "note": "{title} in English. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:b43e3790": {
+    "id": "server.tool.result.autoOff",
+    "decision": "keep",
+    "en": "Nothing was applied: auto mode is off in this lab, so each change is a proposal that waits for the designer. Only the designer turns it on, by setting FONTLAB_ALLOW_AUTO=1 for the server of the lab, the one that “bun run dev” starts; in the MCP config of an agent it does nothing. Drawings are proposals even then.",
+    "es": "No se aplicó nada: «Aplicar sin preguntar» (auto) está desactivado en este laboratorio, así que cada cambio es una propuesta que espera a quien diseña. Solo quien diseña lo activa, poniendo FONTLAB_ALLOW_AUTO=1 al servidor del laboratorio, el que arranca con «bun run dev»; en la configuración MCP de un agente no hace nada. Aun así, los dibujos son siempre propuestas.",
+    "note": "Goes before the answer of a tool that was called in auto mode and left one proposal or more (server.tool.result.proposalCreated and the like). Not said to a run of the app, which is refused with agent.run.autoOff.error. agent-facing: English only under the current rule. «Aplicar sin preguntar» is agent.applyMode.auto.label; auto is the value of the mode in the API. New wording, approved by the owner."
   },
   "server:tools.ts:2ab54cb0": {
     "id": "server.tool.result.proposalCreated",
@@ -3006,6 +3097,13 @@
     "es": "No hay nada que completar: todas las letras que pediste están dibujadas o ya están en la tipografía.",
     "note": "One of three first lines of the answer. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:5c230047": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:5df96399": {
     "id": "server.tool.result.noEffect.adjustments",
     "decision": "change",
@@ -3027,6 +3125,13 @@
     "es": "No existe la piel «{id}». Ids posibles: {skins, list}.",
     "note": "Only set_skin gives it, so agents are the readers. {skins} = {engine}. For people the code is { kind, value, options } (review log L762). agent-facing: English only under the current rule",
     "audience": "agent"
+  },
+  "server:tools.ts:65b624d6": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
   },
   "server:tools.ts:65b6917f": {
     "id": "server.tool.renderSpecimen.result",
@@ -3157,6 +3262,13 @@
     "es": "Volver a la revisión {rev}",
     "note": "Default title of a proposal: a request, not something done. Saved: code `project.restore` with {rev}; said when shown (review log L742)."
   },
+  "server:tools.ts:96e1f30b": {
+    "id": "server.error.proposalOfPiece",
+    "decision": "change",
+    "en": "The proposal “{id}” is for the lettering piece “{name}”. Look at it with render_lettering '{'\"proposalId\": \"{id}\"'}'.",
+    "es": "La propuesta «{id}» es para la pieza de lettering «{name}». Mírala con render_lettering '{'\"proposalId\": \"{id}\"'}'.",
+    "note": "agent-facing: English only under the current rule"
+  },
   "server:tools.ts:986b458e": {
     "id": "server.error.proposalOtherProject",
     "decision": "change",
@@ -3213,6 +3325,20 @@
     "es": "Completar el alfabeto: {group}",
     "note": "Default title. The code adds “: ” and the name of the group after it: now one message. {group} = name of the kind of letters. Saved: code `alphabet.completed` with {group, letters}; said when shown. Not covered by review log L750."
   },
+  "server:tools.ts:a87e5cee": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:a8996ddb": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:a9bfc71a": {
     "id": "server.tool.runQa.result.fontBakery",
     "decision": "change",
@@ -3241,12 +3367,33 @@
     "es": "{id} {group} ({count, plural, one {# letra} other {# letras}})",
     "note": "Item of a list. Placeholders: {group} = {label}, in English; {count} = {length}. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:b58252dd": {
+    "id": "server.tool.listProposals.result.rivals",
+    "decision": "change",
+    "en": "Several open for the same piece ({pieces, list}): each holds the whole piece, so accepting one puts the others out of date.",
+    "es": "Hay varias abiertas para la misma pieza ({pieces, list}): cada una contiene la pieza entera, así que aceptar una deja desactualizadas las demás.",
+    "note": "Said once, before the list. {pieces} = {shared}, names of pieces. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:b5a5bdea": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:bdfae16c": {
     "id": "server.tool.buildRelease.result",
     "decision": "change",
     "en": "{half, select, italic {Exported revision {rev} together with its italic “{id}” (revision {companionRev}), as one family} upright {Exported revision {rev} together with its upright “{id}” (revision {companionRev}), as one family} other {Exported revision {rev}}}: {files, list}. Fallback font: size-adjust {sizeAdjust}%. Specimen: {specimenUrl}{count, plural, =0 {} one {\n\nNot drawn, so left out of the files (# character): {missing}. If only one case of a letter is drawn, typing the other case gives the drawn one.} other {\n\nNot drawn, so left out of the files (# characters): {missing}{more, select, yes { …} other {}}. If only one case of a letter is drawn, typing the other case gives the drawn one.}}\n\nfonts.css:\n{css}",
     "es": "{half, select, italic {Exportada la revisión {rev} junto con su cursiva «{id}» (revisión {companionRev}), como una familia} upright {Exportada la revisión {rev} junto con su redonda «{id}» (revisión {companionRev}), como una familia} other {Exportada la revisión {rev}}}: {files, list}. Fuente de reserva: size-adjust {sizeAdjust}%. Espécimen: {specimenUrl}{count, plural, =0 {} one {\n\nSin dibujar, así que no está en los archivos (# carácter): {missing}. Si solo está dibujada la mayúscula o la minúscula de una letra, al escribir la otra sale la dibujada.} other {\n\nSin dibujar, así que no están en los archivos (# caracteres): {missing}{more, select, yes { …} other {}}. Si solo está dibujada la mayúscula o la minúscula de una letra, al escribir la otra sale la dibujada.}}\n\nfonts.css:\n{css}",
     "note": "part of one message. Placeholders: {half} = italic, upright or none; {id} and {companionRev} = the other half; {files} = items of server.tool.buildRelease.result.file; {specimenUrl} = {baseUrl} and {specimenUrl} together; {count} = characters not drawn; {more} = yes past 120. size-adjust is CSS: its number is printed as it is. agent-facing: English only under the current rule. Placeholders from the other parts: {missing}."
+  },
+  "server:tools.ts:c01a3f73": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
   },
   "server:tools.ts:c1d6f1bb": {
     "id": "proposals.title.change",
@@ -3340,6 +3487,13 @@
     "es": "{sides, plural, one {# lado medido} other {# lados medidos}}: {proposed, plural, one {# propuesto} other {# propuestos}}, {blocked, plural, one {# bloqueado} other {# bloqueados}}, {within} dentro de la diferencia entre los controles, {usual} sin nada que destaque.",
     "note": "Placeholders: {sides} = {length}, {proposed} = {length2}, {blocked} = {length3}, {within} = {length4}, {usual} = {length5}. agent-facing: English only under the current rule"
   },
+  "server:tools.ts:dcffc505": {
+    "id": "server.tool.listProposals.result.piece",
+    "decision": "change",
+    "en": "{id} [{status}] {author}: {title} · lettering piece “{name}”, {base, plural, =0 {made as a new piece} other {made on revision {base, number}}}{state, select, open {, {rev, plural, =0 {not saved yet} other {now at revision {rev, number}}}} gone {, the piece is not there now} other {}}{outdated, select, yes {: out of date} other {}}",
+    "es": "{id} [{status}] {author}: {title} · pieza de lettering «{name}», {base, plural, =0 {hecha como pieza nueva} other {hecha sobre la revisión {base, number}}}{state, select, open {, {rev, plural, =0 {sin guardar todavía} other {ahora en la revisión {rev, number}}}} gone {, la pieza no está ahora} other {}}{outdated, select, yes {: desactualizada} other {}}",
+    "note": "part of one message: one line of the list. {base} = revision it was made on, 0 for a new piece; {rev} = the one the piece has now, only while the proposal is open ({state} = open; gone when the piece was saved and its file is no longer there); {outdated} = yes when they differ. {status} is a value of the contract. agent-facing: English only under the current rule"
+  },
   "server:tools.ts:dd1f0056": {
     "id": "server.tool.runChecks.result.worse.title",
     "decision": "keep",
@@ -3396,6 +3550,13 @@
     "en": "{master} (white of the controls: lowercase {x} ±{xSpread} units, capitals {cap} ±{capSpread} units{state, select, blind {; it does not decide, because its controls show no white to measure} noisy {; it does not decide, because its controls differ by {noise, number, percent}} other {}})",
     "es": "{master} (blanco de los controles: minúsculas {x} ±{xSpread} unidades, mayúsculas {cap} ±{capSpread} unidades{state, select, blind {; no decide, porque sus controles no muestran un blanco que medir} noisy {; no decide, porque sus controles difieren un {noise, number, percent}} other {}})",
     "note": "part of one message; item of a list. Placeholders: {master} = {id}, {xSpread} = {x2}, {capSpread} = {cap2}, {state} = ok, blind or noisy, {noise} = fraction. “Does not decide” = the master has no say in the solution, but its pairs still have to clear. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:f1de9b46": {
+    "id": "server.tool.listProposals.result.outdated",
+    "decision": "keep",
+    "en": "Out of date: the piece has been saved since the revision that proposal was made on. A proposal holds the whole piece, so accepting it would undo what was saved since. If it is yours, propose the change again and say which one it replaces; if not, tell the designer.",
+    "es": "Desactualizada: la pieza se ha guardado desde la revisión sobre la que se hizo esa propuesta. Una propuesta contiene la pieza entera, así que aceptarla desharía lo guardado desde entonces. Si es tuya, vuelve a proponer el cambio y di a cuál reemplaza; si no, díselo a quien diseña.",
+    "note": "Said once, before the list. agent-facing: English only under the current rule"
   },
   "server:tools.ts:f6caf70d": {
     "id": "server.tool.result.drawnImage",
@@ -3543,5 +3704,516 @@
     "en": "A lab process stopped ({worker}). Try again.",
     "es": "Se detuvo un proceso del laboratorio ({worker}). Vuelve a intentarlo.",
     "note": "{worker} = {name}, the name of the process, data (review log L773). The exit code goes in the detail. agent side: English only under the current rule"
+  },
+  "server:builds.ts:1c071d46": {
+    "id": "export.busy.moment.error",
+    "decision": "change",
+    "en": "Another lab open on this same folder is using the export. Try again in a moment.",
+    "es": "Otro laboratorio abierto sobre esta misma carpeta está usando la exportación. Vuelve a intentarlo en un momento.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:builds.ts:d102191b": {
+    "id": "export.busy.error",
+    "decision": "change",
+    "en": "Another lab open on this same folder is exporting or checking this typeface. Wait until it finishes and try again.",
+    "es": "Otro laboratorio abierto sobre esta misma carpeta está exportando o comprobando esta tipografía. Espera a que termine y vuelve a intentarlo.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:builds.ts:a8be9285": {
+    "id": "server.internal.releaseNotWhole",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "part of one message. Which file. Internal: caught by the release, which says its own error. New wording, approved by the owner."
+  },
+  "server:builds.ts:cf6f06e2": {
+    "id": "server.internal.releaseNotWhole",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "part of one message. Not there. Internal: caught by the release, which says its own error. New wording, approved by the owner."
+  },
+  "server:builds.ts:b09131e4": {
+    "id": "server.internal.releaseNotWhole",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "part of one message. Cut short. Internal: caught by the release, which says its own error. New wording, approved by the owner."
+  },
+  "server:builds.ts:ea2370f3": {
+    "id": "server.log.release",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:builds.ts:ea2370f3~1": {
+    "id": "server.log.release",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:file-lock.ts:3e65509c": {
+    "id": "server.internal.lock",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "SQL that takes the lock of a folder, not a text. New wording, approved by the owner."
+  },
+  "server:index.ts:51d0810a": {
+    "id": "server.log.releasesNotSettled",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:release.ts:b23ee432": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. What to do after a failure of the compiler or the lab. New wording, approved by the owner."
+  },
+  "server:release.ts:89c0d2c9": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = compiler. New wording, approved by the owner."
+  },
+  "server:release.ts:a720f957": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = other. New wording, approved by the owner."
+  },
+  "server:release.ts:aae00304": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. The frame. New wording, approved by the owner."
+  },
+  "server:release.ts:d2d9acc1": {
+    "id": "server.log.releaseSettle",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:release.ts:1a94b87d": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {kept} = yes, {rev} = {rev}. The same words follow any other refusal of an export once it has begun: too slow, a feature that does not compile, another lab at work. New wording, approved by the owner."
+  },
+  "server:builds.ts:952efeec": {
+    "id": "server.error.notFound",
+    "decision": "change",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "note": "part of one message. {what} = project, {id} = the name of its folder. Deleted by another lab while its export or its check waited for a turn. New wording, approved by the owner."
+  },
+  "server:worker.ts:3fba029c": {
+    "id": "server.error.worker.failed",
+    "decision": "change",
+    "en": "The lab couldn’t finish this task ({task}). Try again.",
+    "es": "El laboratorio no pudo terminar esta tarea ({task}). Vuelve a intentarlo.",
+    "note": "{task} = {name}, the name of the process, data. {e}, why it could not be run, goes in the detail. New wording, approved by the owner."
+  },
+  "server:worker.ts:4442698b": {
+    "id": "server.error.worker.noUv",
+    "decision": "change",
+    "en": "uv is missing, the program that starts the font compiler. Install it (https://docs.astral.sh/uv/), run “bun run setup” and start the lab again.",
+    "es": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
+    "note": "What to do is what the README says. uv is a product. An export adds that the previous one is intact, as in export.failed.error. New wording, approved by the owner."
+  },
+  "server:builds.ts:4829253b": {
+    "id": "repair.busy.error",
+    "decision": "keep",
+    "en": "Another lab open on this same folder is recovering a file of this typeface. Wait until it finishes and look at it again.",
+    "es": "Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:history.ts:9b5525a1": {
+    "id": "repair.changedSince.error",
+    "decision": "keep",
+    "en": "The damaged file changed after you looked at it. Look at it again before you recover it. Nothing was changed.",
+    "es": "El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:lettering/tools.ts:4a355f64": {
+    "id": "server.tool.listLettering.trouble",
+    "decision": "keep",
+    "en": "{name} · cannot be opened ({kind}): {why}",
+    "es": "{name} · no se puede abrir ({kind}): {why}",
+    "note": "agent-facing: English only under the current rule. {why} is the sentence of the lab. New wording, awaiting the owner's approval."
+  },
+  "server:repair.ts:ced4805f": {
+    "id": "repair.why.word",
+    "decision": "keep",
+    "en": "“{String}”",
+    "es": "«{String}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:cf9dace0": {
+    "id": "repair.why.library",
+    "decision": "keep",
+    "en": "it uses the letters {shown}, which this lab does not have",
+    "es": "usa las letras {shown}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {shown}: the id of the library, in quotation marks. New wording, approved by the owner."
+  },
+  "server:repair.ts:ab3e8203": {
+    "id": "repair.why.skin",
+    "decision": "keep",
+    "en": "it wears the skin {shown}, which this lab does not have",
+    "es": "lleva la piel {shown}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {shown}: the id of the skin, in quotation marks. New wording, approved by the owner."
+  },
+  "server:repair.ts:a6e36efe": {
+    "id": "repair.why.version",
+    "decision": "keep",
+    "en": "it is in version {schemaVersion} of the format, and this lab understands up to {SCHEMA_VERSION}",
+    "es": "es de la versión {schemaVersion} del formato, y este laboratorio entiende hasta la {SCHEMA_VERSION}",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:15df0e7c": {
+    "id": "repair.why.word.unknown",
+    "decision": "keep",
+    "en": "it uses {shown} in {path}, which this lab does not have",
+    "es": "usa {shown} en {path}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {path}: the field, as it is in the file. New wording, approved by the owner."
+  },
+  "server:repair.ts:5fd01e7e": {
+    "id": "repair.subject.typeface",
+    "decision": "keep",
+    "en": "the typeface “{title}”",
+    "es": "la tipografía «{title}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:1e861089": {
+    "id": "repair.subject.piece",
+    "decision": "keep",
+    "en": "the piece “{title}”",
+    "es": "la pieza «{title}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:5cf0f8ed": {
+    "id": "repair.past.unread",
+    "decision": "keep",
+    "en": "Its history cannot be read now: look at it again in a moment.",
+    "es": "Su historial no se deja leer ahora: vuelve a mirarlo en un momento.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:72585906": {
+    "id": "repair.past.none",
+    "decision": "keep",
+    "en": "None of its revisions can be read. Its folder is still on the disk, in case you have a backup of the file.",
+    "es": "Ninguna de sus revisiones se puede leer. Su carpeta sigue en el disco, por si tienes una copia de seguridad del archivo.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:5f28e28b": {
+    "id": "repair.past.one",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, the last one that can be read.",
+    "es": "Su historial conserva la revisión {rev}, la última que se puede leer.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:20c4c63f": {
+    "id": "repair.past.doubt",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, though it is not known whether it was ever saved.",
+    "es": "Su historial conserva la revisión {rev}, aunque no se sabe si llegó a guardarse.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:bdcc1d32": {
+    "id": "server.error.document.newer",
+    "decision": "keep",
+    "en": "This lab cannot open {subject}: {why}. Update the lab to open it. Its file has not been touched.",
+    "es": "Este laboratorio no puede abrir {subject}: {why}. Actualiza el laboratorio para abrirla. Su archivo no se ha tocado.",
+    "note": "{subject}: the typeface or the piece; {why}: what it needs. New wording, approved by the owner."
+  },
+  "server:repair.ts:9d1fac26": {
+    "id": "server.error.document.unclear",
+    "decision": "keep",
+    "en": "This lab does not understand the file of {subject}: “{why}” does not fit. It may come from another version of the lab, or have been changed outside it, and it is not known which. Its file has not been touched: try updating the lab and, if nothing changes, put back a backup copy.",
+    "es": "Este laboratorio no entiende el archivo de {subject}: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él, y no se sabe cuál de las dos. Su archivo no se ha tocado: prueba a actualizar el laboratorio y, si sigue igual, repón una copia de seguridad.",
+    "note": "{why}: the fields that do not fit, as they are in the file. New wording, approved by the owner."
+  },
+  "server:repair.ts:75f52906": {
+    "id": "server.error.document.locked",
+    "decision": "keep",
+    "en": "The lab may not read the file of {subject}. Nothing was changed: let it read {shown} and its folder, and open it again.",
+    "es": "El laboratorio no tiene permiso para leer el archivo de {subject}. No se ha cambiado nada: da permiso de lectura a {shown} y a su carpeta, y vuelve a abrirla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:273683aa": {
+    "id": "server.error.document.disk",
+    "decision": "keep",
+    "en": "The disk did not let the file of {subject} be read{0}. Nothing was changed: check that the disk is connected and open it again.",
+    "es": "El disco no dejó leer el archivo de {subject}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a abrirla.",
+    "note": "{0}: the code of the system, in brackets. New wording, approved by the owner."
+  },
+  "server:repair.ts:b04a1d5d": {
+    "id": "server.error.document.disk",
+    "decision": "keep",
+    "en": " ({code})",
+    "es": " ({code})",
+    "note": "part of one message. New wording, approved by the owner."
+  },
+  "server:repair.ts:e211611e": {
+    "id": "server.log.repair",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:repair.ts:25d1298c": {
+    "id": "server.error.document.trouble",
+    "decision": "keep",
+    "en": "{0} Nothing was changed. {pastOf}",
+    "es": "{0} No se ha cambiado nada. {pastOf}",
+    "note": "{0}: what is wrong; {pastOf}: what its history keeps. New wording, approved by the owner."
+  },
+  "server:repair.ts:83e818dc": {
+    "id": "repair.kind.lost",
+    "decision": "keep",
+    "en": "The file of {subject} is missing, so it cannot be opened.",
+    "es": "Falta el archivo de {subject}, así que no se puede abrir.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:158d13a2": {
+    "id": "repair.kind.damaged",
+    "decision": "keep",
+    "en": "The file of {subject} is damaged and cannot be opened.",
+    "es": "El archivo de {subject} está dañado y no se puede abrir.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:7d36b70b": {
+    "id": "repair.opens.error",
+    "decision": "keep",
+    "en": "{doc} can be opened now: there is no need to recover it.",
+    "es": "Ya se puede abrir {doc}: no hace falta recuperarla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:67f608ed": {
+    "id": "repair.notOffered.error",
+    "decision": "keep",
+    "en": "Revision {chosen} is not one of those that can be recovered. Nothing was changed.",
+    "es": "La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:1ec1e366": {
+    "id": "app.author.label",
+    "decision": "change",
+    "en": "{author, select, designer {You} agent {Agent ({role})} other {Agent over MCP}}",
+    "es": "{author, select, designer {Tú} agent {Agente ({role})} other {Agente por MCP}}",
+    "note": "L760. The id of the author (designer, agent:<role>, agent:claude…) is data: it is saved and compared as it is and never translated; this is the label shown for it. {author}: designer, agent (one of the built-in roles) or anything else; {role}: translated label of the role"
+  },
+  "server:repair.ts:10bdb5dd": {
+    "id": "history.message.recovered",
+    "decision": "keep",
+    "en": "Recovered from revision {rev}",
+    "es": "Recuperada de la revisión {rev}",
+    "note": "Saved in the history, as the other messages of a revision. New wording, approved by the owner."
+  },
+  "server:repair.ts:721e5e9e": {
+    "id": "server.log.repair",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:store.ts:4eab06da~3": {
+    "id": "server.error.notFound",
+    "decision": "change",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
+  },
+  "server:trash.ts:52bd2113": {
+    "id": "trash.restore.damagedTaken.error",
+    "decision": "keep",
+    "en": "“{family}” cannot be opened, and another typeface has its place, “{id}”. Send the other one to the Trash and try again.",
+    "es": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:app.ts:b20219f3": {
+    "id": "project.list.shut.label",
+    "decision": "keep",
+    "en": "{family} (cannot be opened)",
+    "es": "{family} (no se puede abrir)",
+    "note": "The name of a typeface in the menu of a dashboard that does not know of those that cannot be opened. New wording, approved by the owner."
+  },
+  "server:errors.ts:f8eecf8e": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = diskFull. New wording, approved by the owner."
+  },
+  "server:errors.ts:a792eec4": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = noPermission; {folder} = id. New wording, approved by the owner."
+  },
+  "server:repair.ts:be6b84ea": {
+    "id": "repair.left.none",
+    "decision": "keep",
+    "en": "None of the revisions in its history can be read in this lab. Its folder is still on the disk.",
+    "es": "Ninguna de las revisiones de su historial se puede leer en este laboratorio. Su carpeta sigue en el disco.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:ed90be71": {
+    "id": "repair.left.one",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, which this lab reads well.",
+    "es": "Su historial guarda la revisión {rev}, que este laboratorio lee bien.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:ac458b3d": {
+    "id": "repair.left.some",
+    "decision": "keep",
+    "en": "Its history keeps {saves} revisions, and the newest that this lab reads well is {rev}.",
+    "es": "Su historial guarda {saves} revisiones, y la más nueva que este laboratorio lee bien es la {rev}.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:1e55a727": {
+    "id": "repair.past.newer",
+    "decision": "keep",
+    "en": "Its revision {rev}: {why}. Update the lab before you recover it, so as not to lose the latest work.",
+    "es": "Su revisión {rev} {why}: actualiza el laboratorio antes de recuperarla, para no perder lo último.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:bfcf7751": {
+    "id": "repair.past.unclear",
+    "decision": "keep",
+    "en": "Its revision {rev} is whole, but this lab does not understand it: “{why}” does not fit. It does not go back to an earlier one, so as not to lose the latest work.",
+    "es": "Su revisión {rev} está entera, pero este laboratorio no la entiende: no le encaja «{why}». No se vuelve a una anterior, para no perder lo último.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:d6825f04": {
+    "id": "repair.past.choices",
+    "decision": "keep",
+    "en": "Its history keeps revisions {namesOfRevs}, and it is not known whether the newest was ever saved.",
+    "es": "Su historial conserva las revisiones {namesOfRevs}, y no se sabe si la más nueva llegó a guardarse.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:2feaa81f": {
+    "id": "server.error.document.link",
+    "decision": "keep",
+    "en": "The file of {subject} is a link, and the file it leads to is not there. Nothing was changed: connect the disk where it is, or put it back in its place.",
+    "es": "El archivo de {subject} es un enlace, y el archivo al que lleva no está. No se ha cambiado nada: conecta el disco donde está, o vuelve a ponerlo en su sitio.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:431a52c0": {
+    "id": "server.error.document.folder",
+    "decision": "keep",
+    "en": "In the place of the file of {subject} there is a folder, {shown}. Nothing was changed: move it somewhere else and open it again.",
+    "es": "En el lugar del archivo de {subject} hay una carpeta, {shown}. No se ha cambiado nada: llévala a otro sitio y vuelve a abrirla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:a097d1a2": {
+    "id": "repair.failed.error",
+    "decision": "keep",
+    "en": "Could not recover {doc}: {cause}",
+    "es": "No se pudo recuperar {doc}: {cause}",
+    "note": "{cause}: what the disk refused and the way out, one of the causes of export.failed.error. New wording, approved by the owner."
+  },
+  "server:repair.ts:540ab77f": {
+    "id": "repair.left.short",
+    "decision": "keep",
+    "en": "This lab cannot read the {ENOUGH} newest revisions of its history, which keeps {saves}. The others were not looked at.",
+    "es": "Este laboratorio no puede leer las {ENOUGH} revisiones más nuevas de su historial, que guarda {saves}. Las demás no se han mirado.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:e22e9ed4": {
+    "id": "repair.choose.error",
+    "decision": "keep",
+    "en": "It is not known which was the last revision that was saved: it may be {choices}. Nothing was changed.",
+    "es": "No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:1d9ff8c0": {
+    "id": "repair.choose.error",
+    "decision": "keep",
+    "en": " or ",
+    "es": " o la ",
+    "note": "part of one message. Between the revisions it may be. New wording, approved by the owner."
+  },
+  "server:release.ts:39f6417f": {
+    "id": "release.stopped.status",
+    "decision": "keep",
+    "en": "The release was stopped before it finished: no file was changed. You can run it again whenever you like.",
+    "es": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:22cfdea8": {
+    "id": "qa.stopped.status",
+    "decision": "keep",
+    "en": "The QA was stopped before it finished: there is no new result. You can run it again whenever you like.",
+    "es": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:c65a364b": {
+    "id": "qa.stopped.madeRelease",
+    "decision": "keep",
+    "en": " The release it made before checking it (rev {rev}) did stay.",
+    "es": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
+    "note": "part of one message, after qa.stopped.status. New wording, approved by the owner."
+  },
+  "server:release.ts:664ff8b0": {
+    "id": "release.stop.none",
+    "decision": "keep",
+    "en": "There is nothing to stop: that work is not running in this lab.",
+    "es": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:app.ts:9f0c95d1": {
+    "id": "server.error.release.stopKey",
+    "decision": "keep",
+    "en": "key: the Idempotency-Key that the {work} was asked with",
+    "es": "key: la Idempotency-Key con la que se pidió el {work}",
+    "note": "{work}: release or qa. Said to whoever writes a client. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:e04b61bd": {
+    "id": "release.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the release was finished.",
+    "es": "La orden de detenerlo llegó tarde: el release se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:6e40df57": {
+    "id": "qa.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the QA was finished.",
+    "es": "La orden de detenerlo llegó tarde: el QA se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:428e2d41": {
+    "id": "release.stop.failed",
+    "decision": "keep",
+    "en": "There was no need to stop it: it failed by itself. Its own notice says why.",
+    "es": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:worker.ts:e6edfd6b": {
+    "id": "server.error.worker.unended",
+    "decision": "keep",
+    "en": "The process that was doing the work ({name}) could not be stopped, and it may still be running. If the computer is slow, restart it before you do it again.",
+    "es": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
+    "note": "{name}: the internal name of the process. New wording, approved by the owner."
+  },
+  "server:worker.ts:d3648c4b": {
+    "id": "server.log.worker.unended",
+    "decision": "remove",
+    "en": "[{name}] process {pid}, or what it started, could not be ended",
+    "es": "[{name}] process {pid}, or what it started, could not be ended",
+    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
   }
 }

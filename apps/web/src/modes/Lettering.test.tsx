@@ -5,12 +5,15 @@ import { newComposition, type Composition } from '@lab/lettering'
 import { createElement, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { Toasts } from '../components/Chrome'
 import { LetterRail } from '../components/LetterRail'
 import { api } from '../lib/api'
 import { useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
-import { forgetFont, useLettering, type StageRender } from '../lib/lettering'
+import { forgetFont, loadLettering, useLettering, type StageRender } from '../lib/lettering'
 import { useStore } from '../lib/store'
+import { onLetteringEvent } from '../lib/lettering'
+import { catchUp } from '../lib/persistence'
 import { Lettering, LetteringView } from './Lettering'
 
 const stores = [useStore, useLettering, useCriadero] as unknown as { getState: () => object; getInitialState: () => object; setState: (s: object, replace: true) => void }[]
@@ -86,6 +89,8 @@ test('nothing is called missing while the list is unread, nor of the open typefa
   }
 })
 
+/** What holds the focus in it: none, as on the body. */
+let focused: Fake | null = null
 /** Just enough of a document for React to keep a tree in: the markup above is drawn once, this one stays and changes. */
 class Fake {
   childNodes: Fake[] = []
@@ -93,7 +98,7 @@ class Fake {
   attributes: Record<string, string> = {}
   style = { setProperty() {} }
   nodeValue = ''
-  ownerDocument = { nodeType: 9, createElement: (tag: string) => new Fake(tag), createElementNS: (_: string, tag: string) => new Fake(tag), createTextNode: (text: string) => Object.assign(new Fake('#text', 3), { nodeValue: text }), addEventListener() {}, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
+  ownerDocument = { nodeType: 9, createElement: (tag: string) => new Fake(tag), createElementNS: (_: string, tag: string) => new Fake(tag), createTextNode: (text: string) => Object.assign(new Fake('#text', 3), { nodeValue: text }), addEventListener() {}, get activeElement() { return focused }, defaultView: { HTMLIFrameElement: class {}, document: { activeElement: null } } }
   namespaceURI = 'http://www.w3.org/1999/xhtml'
   nodeName: string
   tagName: string
@@ -110,7 +115,15 @@ class Fake {
     child.parentNode = this
     return child
   }
-  removeChild(child: Fake) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child }
+  // as in a page: the focus of what is taken out falls away
+  removeChild(child: Fake) {
+    if (focused && (focused === child || child.holds(focused))) focused = null
+    this.childNodes.splice(this.childNodes.indexOf(child), 1)
+    child.parentNode = null
+    return child
+  }
+  holds(node: Fake): boolean { return this.childNodes.some((c) => c === node || c.holds(node)) }
+  focus() { focused = this }
   setAttribute(name: string, value: unknown) { this.attributes[name] = String(value) }
   removeAttribute(name: string) { delete this.attributes[name] }
   addEventListener() {}
@@ -275,4 +288,194 @@ test('a move with no button held is a release that was not heard: nothing moves,
     hit().onPointerMove(pointer(50, 0))
     hit().onPointerMove(pointer(60, 1))
     expect([letter(), gesture(), useLettering.getState().past.length]).toEqual([0.1, null, 1])
+  }))
+
+test('the message of an agent’s save keeps its «Deshacer» while that save is the last step, and stays without it after', () =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const has = () => [screen.textContent.includes('actualizó'), screen.all('BUTTON').some((b) => b.textContent === 'Deshacer')], { lettering } = api
+    const typeface = useStore.getState().project, get = lettering.get, list = lettering.list, revision = api.revision
+    try {
+      useStore.setState({ toasts: [], past: [], serverRev: 1 })
+      useLettering.setState({ projectId: 'espina', serverRev: 1, past: [], future: [], dirty: false })
+      api.getProject = async () => ({ ...typeface, rev: 2, meta: { ...typeface.meta, designer: 'agente' } })
+      api.revision = async () => typeface
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
+      lettering.list = async () => []
+      const cases: [() => unknown, () => unknown][] = [
+        [() => catchUp(), () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'Mía' } }))],
+        [() => onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' }), () => useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'mía' }))],
+      ]
+      for (const [save, edit] of cases) {
+        useStore.setState({ toasts: [] })
+        await save()
+        await drained()
+        expect(has()).toEqual([true, true])
+        edit()
+        await drained()
+        expect(has()).toEqual([true, false])
+      }
+      // one of another kind does not depend on the steps
+      useStore.getState().toast({ text: 'Creada.', action: { label: 'Ver', run: () => {} } })
+      await drained()
+      expect(screen.all('BUTTON').some((b) => b.textContent === 'Ver')).toBe(true)
+    } finally {
+      Object.assign(lettering, { get, list })
+      api.revision = revision
+    }
+  }))
+
+/** An agent's save of the typeface or of the piece, its message on screen, and then a press on its «Deshacer» after `before`. */
+const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stays: boolean) => void, keys?: (screen: Fake) => Promise<void>) =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const { lettering } = api, typeface = useStore.getState().project, get = lettering.get, list = lettering.list, revision = api.revision
+    try {
+      useStore.setState({ toasts: [], past: [], serverRev: 1, dirty: false, gestureStart: null })
+      useLettering.setState({ projectId: 'espina', serverRev: 1, past: [], future: [], dirty: false, gestureStart: null, composeWith: null })
+      api.getProject = async () => ({ ...typeface, rev: 2, meta: { ...typeface.meta, designer: 'agente' } })
+      api.revision = async () => typeface
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
+      lettering.list = async () => []
+      await (kind === 'typeface' ? catchUp() : onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' }))
+      await drained()
+      const button = screen.all('BUTTON').find((b) => b.textContent === 'Deshacer')!
+      before()
+      if (keys) return await keys(screen)
+      // pressed as it was drawn
+      on(button).onClick({})
+      await drained()
+      check(screen.textContent.includes('actualizó'))
+    } finally {
+      Object.assign(lettering, { get, list })
+      api.revision = revision
+      useLettering.setState({ composeWith: null })
+    }
+  })
+
+test('«Deshacer» that takes the agent’s save back closes its message', () =>
+  pressAfter('typeface', () => {}, (stays) => expect([stays, useStore.getState().project.meta.designer === 'agente']).toEqual([false, false])))
+
+test('a press with a change of the typeface in hand takes nothing back, keeps the change and leaves the message', () =>
+  pressAfter('typeface', () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'En la mano' } }), { transient: true }), (stays) => {
+    const { family, designer } = useStore.getState().project.meta
+    expect([stays, family, designer]).toEqual([true, 'En la mano', 'agente'])
+  }))
+
+test('a press with a change of the piece in hand takes nothing back, keeps the change and leaves the message', () =>
+  pressAfter('piece', () => useLettering.getState().edit('Texto', (c) => ({ ...c, text: 'en la mano' }), { transient: true }), (stays) =>
+    expect([stays, useLettering.getState().comp?.text]).toEqual([true, 'en la mano'])))
+
+test('a press behind the «Componer con…» form takes nothing back and leaves the message', () =>
+  pressAfter('piece', () => useLettering.setState({ composeWith: 'espina' }), (stays) =>
+    expect([stays, useLettering.getState().comp?.text]).toEqual([true, 'agente'])))
+
+test('the message’s «Deshacer» goes when the piece on screen is another typeface’s by name, and is back with its own', () =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    const { lettering } = api, get = lettering.get, list = lettering.list
+    const has = () => screen.all('BUTTON').some((b) => b.textContent === 'Deshacer')
+    try {
+      useStore.setState({ toasts: [] })
+      useLettering.setState({ projectId: 'espina', comp: mono, saved: mono, serverRev: mono.rev ?? 0, serverMark: null, past: [], future: [], dirty: false, gestureStart: null })
+      lettering.get = async () => ({ ...mono, rev: 2, text: 'agente' })
+      lettering.list = async () => []
+      await onLetteringEvent('lettering:updated', { projectId: 'espina', name: mono.name, rev: 2, author: 'agent:x' })
+      await drained()
+      expect(has()).toBe(true)
+      // another typeface while the lab is being reached: the history of the piece does not move
+      useStore.setState({ server: 'connecting' })
+      await loadLettering('otra')
+      await drained()
+      expect(has()).toBe(false)
+      await loadLettering('espina')
+      await drained()
+      expect(has()).toBe(true)
+    } finally {
+      Object.assign(lettering, { get, list })
+    }
+  }))
+
+/** Two messages with an action each, the second offered only while its step is the last one. */
+const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>, give: () => Promise<void>) => Promise<void>) =>
+  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+    let offered = true
+    useStore.setState({ toasts: [] })
+    useStore.getState().toast({ text: 'Una.', tone: 'agent', action: { label: 'Ver', run: () => false } })
+    useStore.getState().toast({ text: 'Otra.', tone: 'agent', action: { label: 'Deshacer', can: () => offered, run: () => false } })
+    await drained()
+    const button = (label: string, nth = 0) => screen.all('BUTTON').filter((b) => (b.attributes['aria-label'] ?? b.textContent) === label)[nth]!
+    focused = null
+    const offer = async (now: boolean) => {
+      offered = now
+      useStore.setState((s) => ({ past: [...s.past] }))
+      await drained()
+    }
+    await run(screen, button, () => offer(false), () => offer(true))
+  })
+
+test('a focused action that goes while its message stays leaves the focus on that message’s «Cerrar»', () =>
+  twoMessages(async (_, button, take) => {
+    button('Deshacer').focus()
+    await take()
+    expect([!!button('Deshacer'), focused === button('Cerrar', 1)]).toEqual([false, true])
+  }))
+
+test('focus elsewhere is left where it was when an action goes', () =>
+  twoMessages(async (_, button, take) => {
+    const elsewhere = button('Ver')
+    elsewhere.focus()
+    await take()
+    expect(focused === elsewhere).toBe(true)
+    // nor is it taken from nowhere
+    focused = null
+    await take()
+    expect(focused === null).toBe(true)
+  }))
+
+test('a message that closes with its action focused moves no focus to what is going', () =>
+  twoMessages(async (screen, button) => {
+    const close = button('Cerrar', 1)
+    let taken = 0
+    close.focus = () => { taken++ }
+    button('Deshacer').focus()
+    useStore.getState().dismissToast(useStore.getState().toasts[1]!.id)
+    await drained()
+    expect([screen.textContent.includes('Otra.'), taken]).toEqual([false, 0])
+  }))
+
+/**
+ * A key on the button that holds the focus, as Chrome does it (tried in Chrome 159 with real key events): the `keydown` goes up from the button,
+ * and unless a handler prevents it, Enter presses the button, on each repeat too. A space presses on release and only once, so it is not played here.
+ * What this fake leaves out: React's own dispatch, and every default of a key but that press.
+ */
+const enter = (repeat: boolean) => {
+  const button = focused!
+  let prevented = false
+  const event = { key: 'Enter', repeat, preventDefault: () => { prevented = true }, stopPropagation() {} }
+  for (let node: Fake | null = button; node; node = node.parentNode) on(node)?.onKeyDown?.(event)
+  if (!prevented) on(button).onClick(event)
+}
+
+test('a held Enter on «Deshacer» does not go on to press «Cerrar» when the focus moves there, and the message stays', () =>
+  pressAfter('typeface', () => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'En la mano' } }), { transient: true }), () => {}, async (screen) => {
+    const button = (label: string) => screen.all('BUTTON').find((b) => (b.attributes['aria-label'] ?? b.textContent) === label)
+    button('Deshacer')!.focus()
+    enter(false)
+    await drained()
+    expect([!!button('Deshacer'), focused === button('Cerrar')]).toEqual([false, true])
+    enter(true)
+    await drained()
+    expect(screen.textContent).toContain('actualizó')
+    // pressed again, and not held, it closes
+    enter(false)
+    await drained()
+    expect(screen.textContent).not.toContain('actualizó')
+  }))
+
+test('a button that comes back does not take the focus from where it is', () =>
+  twoMessages(async (_, button, take, give) => {
+    button('Deshacer').focus()
+    await take()
+    const elsewhere = button('Ver')
+    elsewhere.focus()
+    await give()
+    expect([!!button('Deshacer'), focused === elsewhere]).toEqual([true, true])
   }))

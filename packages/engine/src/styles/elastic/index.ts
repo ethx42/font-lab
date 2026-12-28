@@ -1,7 +1,8 @@
+import { registerLibrary } from '../../libraries'
+import { ORGANIC_ONLY, ROMAN_ONLY, type Ctx } from '../../params'
 import { bounds, mapContour } from '../../geometry'
 import { expandStroke, type Pen } from '../../stroke'
 import type { Glyph } from '../../build'
-import type { Ctx } from '../../params'
 import type { Drawn, GlyphCategory, GlyphDef, Has, Side } from '../../glyphs/types'
 import { type FontIR, type IRMaster, glyphToIR } from '../../ir'
 import { type CubiertaParams, type Location, CUBIERTA_AXES, CUBIERTA_DEFAULTS, atLocation, fromCtx } from './params'
@@ -156,3 +157,11 @@ export const ELASTIC_GLYPHS: GlyphDef[] = CUBIERTA_DEFS.map((d) => ({
 
 /** calt + ss01 for a project using the elastic library (paste into features.extra). */
 export const elasticFeatures = (c: Ctx, has?: Has) => cubiertaFea(joinValues(fromCtx(c)), has)
+
+registerLibrary('elastic', {
+  glyphs: () => ELASTIC_GLYPHS,
+  ignores: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  line: inkMetrics,
+  features: elasticFeatures,
+  partial: true,
+})

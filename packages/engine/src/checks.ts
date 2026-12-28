@@ -1,4 +1,4 @@
-import { outerLibrary } from './libraries'
+import { owesAll } from './libraries'
 import { skinDef } from './skin'
 import { type Contour, contourArea, flatten } from './geometry'
 import type { Glyph } from './build'
@@ -6,6 +6,8 @@ import { type GlyphDef, glyphCodepoints } from './glyphs/types'
 import { kernGroups, type KernPair } from './kerning'
 import { signature } from './drawing'
 import { lintGlyph } from './drawing-lint'
+import { unfairness } from './fairness'
+import { PARAM_SPECS } from './params'
 import { OWN_NAME } from './own-glyphs'
 import { type Strayed, supportsOf } from './supports'
 import { type Master, type Project, allDefs, bare, buildMaster, defaultMaster, defsOf, glyphDefs, isStatic, kernFor, paramsOf } from './project'
@@ -107,9 +109,9 @@ const structure = (g: Glyph) => g.contours.map((c) => c.map((s) => s.kind).join(
 
 export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
   const out: Check[] = []
-  const discrete = (['terminal', 'serif', 'construction'] as const).filter((k) => new Set(built.map((b) => b.master.params[k])).size > 1)
+  const discrete = (['terminal', 'serif', 'construction', 'edge'] as const).filter((k) => new Set(built.map((b) => b.master.params[k])).size > 1)
   if (discrete.length)
-    out.push({ id: 'compat.discrete', severity: 'error', title: 'Parámetros discretos distintos entre masters', detail: `${discrete.join(', ')} cambia(n) la topología; deben ser iguales en toda la familia.`, fix: 'Usa el mismo terminal/serif en todos los masters.' })
+    out.push({ id: 'compat.discrete', severity: 'error', title: 'Parámetros discretos distintos entre masters', detail: `${discrete.map((k) => PARAM_SPECS.find((s) => s.key === k)?.label ?? k).join(', ')} cambia(n) la topología; deben ser iguales en toda la familia.`, fix: 'Usa la misma opción en todos los masters.' })
   const maps = built.map((b) => byName(b.glyphs))
   const names = built[0].glyphs.map((g) => g.name)
   const bad = names.filter((n) => {
@@ -119,6 +121,15 @@ export const checkCompatibility = (built: BuiltMaster[]): Check[] => {
   if (bad.length)
     out.push({ id: 'compat.structure', severity: 'error', title: 'Masters incompatibles para interpolar', detail: `Distinto número de contornos/segmentos o tipos de segmento: ${list(bad)}`, glyphs: bad, fix: 'Revisa sus ajustes y nodos movidos o, si es dibujada, sus trazos y remates: debe tener los mismos contornos y segmentos en todos los masters.' })
   return out
+}
+
+/** Curves that turn where nobody drew it, in the letters the engine makes: a proof marks them on a drawn letter, and nobody else looked at these. */
+export const checkFairness = (p: Project, built: BuiltMaster[]): Check[] => {
+  if (p.brief.intent === 'experimental' || (p.library && p.library !== 'sans')) return []
+  const rough = [...new Set(built.flatMap((b) => b.glyphs.filter((g) => !p.glyphEdits[g.name]?.drawing && unfairness(g.contours).some((u) => u.size > 5)).map((g) => g.name)))]
+  if (!rough.length) return []
+  const classic = p.masters[0].params.edge !== 'exact' && p.masters[0].params.serif !== 'bracket'
+  return [{ id: 'drawing.fair', severity: 'info', title: `Curvas con quiebres, abolladuras o puntas: ${rough.length} glifos`, detail: list(rough), glyphs: rough, fix: classic ? 'Pasa «Trazo» a exacto: los bordes salen de la pluma. Redibuja la tipografía, así que mírala antes de aceptarlo.' : 'Míralas de cerca en su peso más grueso y retócalas si se nota.' }]
 }
 
 /** Whether the variable font gives back what the engine draws between masters, once it has its supports. */
@@ -324,7 +335,7 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p
     ...checkSkin(p, built),
     ...(p.brief.intent === 'experimental' ? [] : checkCoverage(p, built)),
     ...checkMetrics(p, built),
-    ...(isStatic(p) ? [] : [...checkCompatibility(built), ...checkPath(p, built)]),
+    ...(isStatic(p) ? [] : [...checkCompatibility(built), ...checkPath(p, built), ...checkFairness(p, built)]),
     ...checkGeometry(built),
     ...checkDrawings(p, body),
     ...checkSpacing(built),
@@ -333,9 +344,9 @@ export const runChecks = (p: Project, built = buildForChecks(p), defs = defsOf(p
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
 }
 
-/** Latin Core characters a family from an outer library still owes: it may live as a project, but not be released. */
+/** Latin Core characters a family still owes when its library owes them all: it may live as a project, but not be released. */
 export const owedChars = (p: Project): string[] => {
-  if (!outerLibrary(p.library) || p.blank) return []
+  if (!owesAll(p.library) || p.blank) return []
   const drawn = new Set(defsOf(p).flatMap(glyphCodepoints))
   return TARGET_CODEPOINTS['latin-core'].filter((u) => !drawn.has(u)).map((u) => String.fromCodePoint(u))
 }

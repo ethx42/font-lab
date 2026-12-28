@@ -24,7 +24,7 @@ const tool = (name: string, input: unknown, mode = 'propose') => req(`/api/tools
 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-lettering-'))
-  lab = createLab({ root })
+  lab = createLab({ root, allowAuto: true })
   app = createApp(lab)
   await lab.store.create('Lab Sans', 'demo')
 })

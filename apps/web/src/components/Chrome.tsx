@@ -1,7 +1,8 @@
-import { useStore, MODES } from '../lib/store'
+import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useStore, MODES, type Toast } from '../lib/store'
 import { download } from '../lib/copies'
 import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persistence'
-import { diffProjects } from '../lib/proposals'
+import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
@@ -14,17 +15,13 @@ export const Banner = () => {
   const conflict = useStore((s) => s.conflict)
   const project = useStore((s) => s.project)
   const unsaved = useStore((s) => s.unsaved)
+  const serverRev = useStore((s) => s.serverRev)
   if (conflict) {
     const n = diffProjects(project, conflict.remote).length
     return (
       <div className="banner conflict" role="alert">
         <span className="dot magenta" />
-        <span className="grow">
-          {conflict.reason === '409'
-            ? `El servidor tiene una versión más nueva (rev ${conflict.remote.rev}) que no incluye tus últimos cambios.`
-            : `${conflict.author || 'Un agente'} guardó la rev ${conflict.remote.rev} mientras editabas.`}{' '}
-          {n} diferencia{n === 1 ? '' : 's'} con tu copia.
-        </span>
+        <span className="grow">{conflictText(conflict, serverRev, n)}</span>
         <button className="btn" onClick={() => void resolveConflict('theirs')}>Usar la del servidor</button>
         <button className="btn primary" onClick={() => void resolveConflict('mine')}>Mantener la mía</button>
       </div>
@@ -105,20 +102,44 @@ export const StatusBar = () => {
   )
 }
 
+/** What a message's action may depend on: the typeface and the piece. */
+const onDocuments = (changed: () => void) => {
+  const off = [useStore.subscribe(changed), useLettering.subscribe(changed)]
+  return () => off.forEach((end) => end())
+}
+
+const Message = ({ t }: { t: Toast }) => {
+  const dismiss = useStore((s) => s.dismissToast)
+  // asked at every change of a document, whatever its condition reads
+  const offers = () => !!t.action && (t.action.can?.() ?? true)
+  const offered = useSyncExternalStore(onDocuments, offers, offers)
+  const close = useRef<HTMLButtonElement>(null), dropped = useRef(false)
+  // told while the button is still on the page
+  const action = useCallback((button: HTMLButtonElement) => () => {
+    dropped.current = button.ownerDocument.activeElement === button
+  }, [])
+  // not run when the whole message goes: there is nothing to hand the focus to
+  useLayoutEffect(() => {
+    if (dropped.current) close.current?.focus()
+    dropped.current = false
+  }, [offered])
+  return (
+    // a held Enter presses again at each repeat, and by then the focus may be on another button of the message
+    <div className={`toast ${t.tone ?? ''}`} onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>
+      <span className="grow">{t.text}</span>
+      {offered && (
+        <button ref={action} className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action!.label}</button>
+      )}
+      <button ref={close} className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
+    </div>
+  )
+}
+
 export const Toasts = () => {
   const toasts = useStore((s) => s.toasts)
-  const dismiss = useStore((s) => s.dismissToast)
   return (
     <div className="toasts" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.tone ?? ''}`}>
-          <span className="grow">{t.text}</span>
-          {t.action && (
-            <button className="btn sm" onClick={() => (t.action!.run(), dismiss(t.id))}>{t.action.label}</button>
-          )}
-          <button className="btn sm ghost icon" onClick={() => dismiss(t.id)} aria-label="Cerrar"><Ic.X /></button>
-        </div>
-      ))}
+      {toasts.map((t) => <Message key={t.id} t={t} />)}
     </div>
   )
 }

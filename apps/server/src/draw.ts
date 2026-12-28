@@ -1,6 +1,6 @@
 import {
   allDefs, bare, buildMaster, completionPatches, contourArea, drawnNames, contourPoints, contourToSvgPath, contoursToSvgPath, defaultMaster, frameOf, glyphCodepoints, isEmptyDrawing, isSmooth, letterProblem, lintGlyph, mapContour, mapPoints, norm, outlineOf, paramsOf,
-  parsePath, pathContours, penThickness, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
+  parsePath, pathContours, penThickness, timesOf, pointRole, projectDef, resolve, retouchBase, sideBearing, signature, skewX, sub, tidyOutline,
   type Completion, type CompletionGroup, type Contour, type Drawing, type DrawnStroke, type GlyphCategory, type GlyphDef, type Master, type Outline, type OwnGlyph, type Pt, type Project, type Retouch, type Stroke,
 } from '@lab/engine'
 import { badRequest } from './errors'
@@ -40,7 +40,7 @@ const asDrawn = (s: Stroke, q: Params): DrawnStroke => {
   const d = s.segs.map((g, i) => (g.kind === 'L' ? `L${at(s.nodes[(i + 1) % n].p)}` : `C${at(g.c1)} ${at(g.c2)} ${at(s.nodes[(i + 1) % n].p)}`)).join('')
   const ws = s.nodes.map((node, i) => {
     const g = s.segs[Math.min(i, s.segs.length - 1)], from = i < s.segs.length ? node.p : s.nodes[i - 1].p, to = g.kind === 'C' && i < s.segs.length ? g.c1 : s.nodes[(i + 1) % n]?.p ?? node.p
-    return Math.round((node.w ? node.w / penThickness(pen, norm(sub(i < s.segs.length ? to : node.p, from))) : 1) * (node.ws ?? 1) * 100) / 100
+    return Math.round((node.w ? node.w / penThickness(pen, norm(sub(i < s.segs.length ? to : node.p, from))) * (node.ws ?? 1) : timesOf(s, i, pen)) * 100) / 100
   })
   return { d: `M${at(s.nodes[0].p)}${d}${s.closed ? 'Z' : ''}`, ...(ws.some((w) => w !== 1) && { ws }) }
 }

@@ -58,7 +58,7 @@ El servidor MCP en sí está comprobado por stdio (`initialize` → `tools/list`
 | Variable (en la config del harness) | Uso |
 |---|---|
 | `FONTLAB_PROJECT` | proyecto activo al empezar (por defecto `demo`); `use_project` lo cambia para la sesión |
-| `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones) |
+| `FONTLAB_MODE` | `propose` (los cambios son propuestas, por defecto) o `auto` (se aplican como revisiones si el servidor arranca con `FONTLAB_ALLOW_AUTO=1`; si no, quedan como propuestas y la respuesta lo dice) |
 | `FONTLAB_AUTHOR` | autor que queda en el historial, p. ej. `agent:codex` |
 | `FONTLAB_URL` | API del lab (por defecto `http://127.0.0.1:<PORT del .env, o 4317>`); solo loopback salvo `FONTLAB_ALLOW_REMOTE=1` |
 
@@ -130,7 +130,7 @@ OTS PASS en todos los binarios y Font Bakery `universal` con 0 FAIL. Métricas v
 
 ## Seguridad por defecto
 
-El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` del agente integrado exige `FONTLAB_ALLOW_AUTO=1`. Las claves se leen solo del `.env` del repo y cada una va solo al host de su proveedor: `FONTLAB_BASE_URL` (solo desde `.env`) selecciona openai-compatible con `FONTLAB_API_KEY`, y una clave exige https fuera de loopback. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
+El API no tiene autenticación y escucha en `127.0.0.1`. Las rutas que modifican exigen JSON y rechazan orígenes ajenos (`FONTLAB_CORS` para añadir más). Los `include` de OpenType se rechazan. Los agentes proponen por defecto, y el modo `auto` exige que el servidor arranque con `FONTLAB_ALLOW_AUTO=1`: sin eso, una herramienta llamada por MCP o HTTP deja una propuesta y lo dice, y una ejecución en modo `auto` del agente integrado se rechaza. Las claves se leen solo del `.env` del repo y cada una va solo al host de su proveedor: `FONTLAB_BASE_URL` (solo desde `.env`) selecciona openai-compatible con `FONTLAB_API_KEY`, y una clave exige https fuera de loopback. `bun run share:prep` arranca el lab en solo lectura, para demos públicas por túnel (`cloudflared tunnel --url http://localhost:5317`).
 
 Las entradas MCP ejecutan `bun --cwd=<repo> --no-env-file` con un `FONTLAB_URL` explícito, así que nunca se carga un `bunfig.toml` ni un `.env` del directorio desde el que arranca el agente, y el servidor rechaza un `FONTLAB_URL` que no sea loopback salvo `FONTLAB_ALLOW_REMOTE=1`. Regenera las entradas instaladas antes con `bun run mcp:config <harness> --write`.
 
@@ -142,7 +142,7 @@ Las entradas MCP ejecutan `bun --cwd=<repo> --no-env-file` con un `FONTLAB_URL` 
 | Banner «Sin servidor en :4317» | El API está caído: el dashboard usa el motor local y guarda en el navegador. `bun run dev` y el banner desaparece solo. |
 | `uv: command not found`, o falla la fuente real o el release | Instala [uv](https://docs.astral.sh/uv/) y ejecuta `bun run setup`. |
 | `run_qa` tarda minutos | Font Bakery es lento. Corre en su propio worker, así que el tester sigue respondiendo. |
-| Una herramienta MCP dice «server is not reachable» | Arranca el lab (`bun run dev`) o apunta `FONTLAB_URL` al API. |
+| Una herramienta MCP dice «server does not answer» | Arranca el lab (`bun run dev`) o apunta `FONTLAB_URL` al API. |
 | El harness no muestra `font-lab` | Aprueba el servidor del proyecto, o usa `bun run mcp:config <harness> --write` y reinicia el harness. |
 | El panel Agentes dice «Sin configurar» | No hay proveedor en `.env`. `GET /api/agent/status` dice qué falta. |
 

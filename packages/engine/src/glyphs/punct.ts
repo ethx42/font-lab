@@ -6,7 +6,7 @@ import type { Drawn } from './types'
 import { drawA, drawO } from './control'
 import { apt, drawC } from './lower'
 import { CWidth, SWidth, drawUpperC, drawUpperM, drawUpperR, drawUpperT, drawUpperY } from './upper'
-import {
+import { giving,
   bowlFit, diagFit, dot, dotSize, hbar, line, mapStroke, mirror, moveDrawn, openBowl, ring, rot180, rotContour, sCurve, soft, terms, tc,
 } from './shapes'
 
@@ -73,17 +73,16 @@ export const drawExclamdown = (c: Ctx): Drawn => {
 const questionParts = (c: Ctx) => {
   const W = c.w(c.ch * 0.42 + c.V * 1.05)
   const d = dotSize(c)
-  const top = c.ch + c.osC - c.Ht / 2
-  const rx = (W - c.Vr) / 2, cx = W / 2, ry = c.ch * 0.25, cy = top - ry
+  const rx = (W - c.Vr) / 2, cx = W / 2, ry = c.ch * 0.25, ws = giving(c, [rx, ry]), cy = c.ch + c.osC - (c.Ht * ws) / 2 - ry
   const xm = W * 0.47
   const yb = d + Math.max(c.V * 0.55, c.ch * 0.1)
-  const ys = Math.min(cy - ry * 0.9, c.ch * 0.42)
+  const ys0 = Math.min(cy - ry * 0.9, c.ch * 0.42), exact = c.pen.edge === 'exact', ys = exact ? Math.max(ys0, yb + c.V * 0.05) : ys0
   const th = lerp(165, 145, c.p.aperture)
   const p0 = { x: cx + rx * Math.cos((th * Math.PI) / 180), y: cy + ry * Math.sin((th * Math.PI) / 180) }
   const s = sk(p0.x, p0.y)
-    .arc(cx, cy, rx, ry, th, 90, kS(c))
+    .arc(cx, cy, rx, ry, th, 90, kS(c), ws < 1 ? { ws } : {})
     .arc(cx, cy, rx, ry, 90, 0, kS(c), { ws: c.p.roundComp })
-    .curve(pt(cx + rx, cy - ry * 0.55), pt(xm, ys + (cy - ry * 0.4 - ys) * 0.55), xm, ys, { ws: 0.95 })
+    .curve(pt(cx + rx, cy - ry * (exact ? 0.62 : 0.55)), pt(xm, ys + (exact ? (cy - ys) * 0.65 : (cy - ry * 0.4 - ys) * 0.55)), xm, ys, { ws: exact ? 0.9 : 0.95 })
     .line(xm, yb, { ws: 0.9 })
     .done(undefined, soft(c, 0))
   return { s: terms(c, s, 'start'), dt: dot(c, xm, d / 2), xm }
@@ -427,7 +426,8 @@ export const drawOrdmasculine = (c: Ctx): Drawn => ordinal(c, drawO, (m) => m.w(
 // ---- ampersand & at ----
 
 export const drawAmpersand = (c: Ctx): Drawn => {
-  const W = c.w(c.ch * 0.66 + c.V * 1.3)
+  // wide enough for the pen to leave both counters open
+  const W0 = c.w(c.ch * 0.66 + c.V * 1.3), W = c.pen.edge === 'exact' ? Math.max(W0, Math.min(c.V * 4, W0 * 1.2)) : W0
   const top = c.ch + c.osC - c.Ht / 2, bot = -c.osC + c.Ht / 2
   const ryU = c.ch * 0.19, cyU = top - ryU
   const rxU = W * 0.19 + c.V * 0.34, cxU = W * 0.38 + c.V * 0.08

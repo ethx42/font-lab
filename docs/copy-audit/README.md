@@ -1,7 +1,7 @@
 # Copy audit of Font Lab
 
 - **Question** (issue #34): what does every text, name and control of Font Lab say, is it the right name in the right place, and how should the lab ship in English and Spanish?
-- **Answer:** 3,588 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
+- **Answer:** 3,587 inventoried texts, each with a decision; a bilingual glossary of 109 terms; and a typed catalog of our own, with one production build per language ([i18n-decision.md](i18n-decision.md)).
 - **Plan:** [plan.md](plan.md). The part above its `CUT HERE` marker is written to replace the "Action plan" section of issue #35; the rest stays here.
 - **Product code:** none changed.
 - **Read with care:** the reviewers and the findability readers are models, not people. They are a stress test, not user research.
@@ -45,24 +45,27 @@ The scripts are in `scripts/copy-audit/`, with their shared parts in `lib/`, `wa
 
 ## Reproduce it
 
-Run from the root of the repository, with Bun. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
+Run from the root of the repository, with Bun. A command works on the repository it is started in: it refuses a checkout that has its own copy of the tools (run that one), and `walk.ts`, `agent-surface.ts` and `measure.ts`, which run the lab, start only in their own. The first block changes nothing and was run in a fresh clone of this branch at commit `092fa7d`; each command exited 0 and left the tree unchanged. `extract.ts --strict` and `reconcile.ts --check` were run again after the last changes to the data.
 
 ```sh
 bun install
 bun scripts/copy-audit/extract.ts             # rewrites inventory.json and extraction-summary.json
 bun scripts/copy-audit/extract.ts --check     # the two generated JSON files are current
 bun scripts/copy-audit/extract.ts --strict    # the same, and every row is decided
-bun scripts/copy-audit/spanish.ts --check     # spanish-in-code.* are current
-bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory
+bun scripts/copy-audit/spanish.ts --check     # its lexicon still speaks of this code; spanish-in-code.* are a dated list
+bun scripts/copy-audit/reconcile.ts --check   # the recorded walk against the inventory; its two files are current
 bun scripts/copy-audit/findability.ts --check # tasks against trees
+bun scripts/copy-audit/check.ts               # all of them, and no decision went to another row since main
+bun scripts/copy-audit/figures.ts --against origin/main # the rows a change adds, removes, moves or rewords, with their texts
 ```
 
 | Command | What it prints when it passes |
 |---|---|
-| `extract.ts`, `--check`, `--strict` | Last line: `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory |
-| `spanish.ts --check` | A last line of JSON totals |
-| `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`. It reads the recorded `rendered.json`; it does not walk again |
+| `extract.ts`, `--check`, `--strict` | `decisions: N, rows without one: 0, orphans: 0`, where N is the number of rows of the inventory. With `--check` or `--strict`, then `extract.ts: passed` |
+| `spanish.ts --check` | A line of JSON totals, then `spanish.ts: passed` |
+| `reconcile.ts --check` | A JSON of totals with `"unexplained": 0` and `"lacking": 0`, then `reconcile.ts: passed`. It reads the recorded `rendered.json`; it does not walk again |
 | `findability.ts --check` | `35 tasks: no shared words, every target in place, every mode covered` |
+| `check.ts` | Last line: `N rows, compared with <commit>: 0 errors, W warnings`. A warning does not fail it: the walk is a recording, and only another walk clears a recorded text that was reworded. A row without a reason and a reason no longer needed are errors, here and in `reconcile.ts --check` |
 
 The next commands write files or start a lab. They were not run while writing this page.
 
@@ -79,28 +82,28 @@ The next commands write files or start a lab. They were not run while writing th
 
 ### Inventory and decisions
 
-31,262 literals in 369 files; 3,631 are text and make 3,588 rows. 1,984 rows are read by a person, 1,301 by a person and an agent, 303 only by an agent. 543 are saved in data, 245 are read by code, 91 are plurals and 974 carry variables.
+31,307 literals in 370 files; 3,630 are text and make 3,587 rows. 1,983 rows are read by a person, 1,301 by a person and an agent, 303 only by an agent. 543 are saved in data, 245 are read by code, 91 are plurals and 974 carry variables.
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
-| web | 506 | 1,175 | 99 | 126 | 1,906 |
+| web | 505 | 1,175 | 99 | 126 | 1,905 |
 | engine | 127 | 513 | 4 | 55 | 699 |
 | server | 47 | 432 | 0 | 24 | 503 |
 | lettering | 125 | 280 | 0 | 6 | 411 |
 | mcp | 1 | 38 | 0 | 4 | 43 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | **826** | **2,441** | **103** | **218** | **3,588** |
+| **All** | **825** | **2,441** | **103** | **218** | **3,587** |
 
 The rows share 2,508 distinct ids; 2,415 of them belong to rows that are not removed. No row that is not removed lacks English or Spanish.
 
 ### Walk against inventory
 
-91 states. 1,265 records of what agents receive.
+91 states. 1,279 records of what agents receive.
 
 | Direction | Total | Explained or seen | Left over |
 |---|---:|---:|---:|
 | Distinct rendered texts | 18,256 | all, 700 of them only as `fragments` | 0 unexplained |
-| Inventory rows a person can meet | 3,285 | 2,778 seen | 507 not seen, 0 without a reason |
+| Inventory rows a person can meet | 3,284 | 2,777 seen | 507 not seen, 0 without a reason |
 
 The reasons for the 507: agent-only path 159, needs data 108, log only 71, not reached 69, needs an external failure 46, needs a provider key 25, export only 21, unreachable 7, shown inside another 1.
 
@@ -189,7 +192,7 @@ Outside that list, two other deliverables of the issue also come after this page
 
 No two documents are known to disagree on a current number. Two older counts look different and are dated:
 
-- The copy pass read 3,476 entries, not 3,588: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
+- The copy pass read 3,476 entries, not 3,587: the 31 templates without letters were added to the inventory afterwards ([extraction.md](extraction.md), "Templates with no letters"), and the other rows came with later changes of the code. That pass read neither.
 - `i18n/review.md` counts the 1,853 dashboard texts the inventory had before those templates; `i18n-decision.md` says so.
 
 ## What changed outside this folder
