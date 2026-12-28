@@ -1,11 +1,14 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
 import { endTree, type Who } from './ending'
-import { HttpError } from './errors'
+import { HttpError, inWriting } from './errors'
 
+export type Failed = { op: 'writing' | 'reading'; code: string; path: string }
 export class WorkerError extends Error {
-  constructor(message: string, public trace?: string) {
+  /** `failed`: the operation on the disk that failed, when it was one, as the worker knows it. */
+  constructor(message: string, public trace?: string, failed?: Failed) {
     super(message)
+    if (failed) Object.assign(this, { code: failed.code, [failed.op]: failed.path })
   }
 }
 
@@ -73,7 +76,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean; disk?: Failed }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -84,7 +87,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     current = null
     clearTimeout(job.timer)
     // `user`: the request's own input was rejected (e.g. feature code) with a message safe to show the client
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace))))
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
     pump()
   }
 
@@ -188,7 +191,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   return {
     name,
     /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. With `ends` one that had is ended, and it is rejected, with the reason of the signal, once its process is gone. */
-    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal, ends = false) => (await enqueue({ cmd, payload, timeout }, signal, ends)) as T,
+    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal, ends = false) => (await enqueue({ cmd, payload, timeout }, signal, ends).catch((e) => { if (e.writing) return inWriting(e.writing)(e); throw e })) as T,
     get busy() {
       return !!current || queue.length > 0
     },

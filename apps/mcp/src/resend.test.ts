@@ -14,8 +14,8 @@ afterAll(async () => {
   await lab.remove()
 })
 
-// When the lab closes a connection that was used before, Bun's fetch sends the request again by itself. Bun 1.3.10 (CI) does it to a POST and to a GET;
-// 1.4.5 only to a GET, so there the first test passes without the fix and the second still fails.
+// When the lab closes a connection that was used before, Bun's fetch sends the request again by itself. Bun 1.3.10 does it to a POST and to a GET;
+// 1.4.5 and 1.5.0 (CI) only to a GET, so there the first test passes without the fix and the second still fails.
 // The MCP server sends a request again too, four times and with a key the lab knows it by; one more is Bun's
 test('a change whose answer is lost is made once', async () => {
   await mcp.call('get_project')

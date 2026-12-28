@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
-import { HttpError, badRequest, notFound, refusing } from '../errors'
+import { HttpError, badRequest, notFound, refusing, unnoted } from '../errors'
 import { mending } from '../builds'
 import { readJson, writeJson } from '../disk'
 import { appliedIn, readHistory, readSave, replace, type Basis } from '../history'
@@ -208,7 +208,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
         const x = all.find((y) => y.id === pid)!
         Object.assign(x, { status: done === undefined ? status : 'accepted', resolvedAt: new Date().toISOString(), appliedRev: done ?? saved?.rev })
         return { ...x }
-      })
+      }).catch(unnoted(store.root, prop.projectId, saved?.rev))
       bus?.emit(`lettering:proposal-${resolved.status}`, resolved)
       if (resolved.status !== status) throw new HttpError(409, `proposal already ${resolved.status}`)
       return { proposal: resolved, composition: saved }
