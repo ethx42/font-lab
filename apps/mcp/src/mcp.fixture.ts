@@ -20,9 +20,9 @@ const said = async (what: string, port: number, from: number) => {
 }
 
 /** On a port that the system gives, each time: on Windows the port of a lab that stopped is not free while a process that this one started is alive. */
-export const startLab = async (opts: { root?: string } = {}) => {
+export const startLab = async (opts: { root?: string; allowAuto?: boolean } = {}) => {
   const root = opts.root ?? (await mkdtemp(join(tmpdir(), 'fontlab-mcp-')))
-  const lab = createLab({ root }), server = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: createApp(lab).fetch })
+  const lab = createLab({ root, allowAuto: opts.allowAuto }), server = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: createApp(lab).fetch })
   // read now: once stopped, the server says 0
   const port = server.port!
   if (!(await lab.store.list()).length) await lab.store.create('Lab Sans', 'demo')

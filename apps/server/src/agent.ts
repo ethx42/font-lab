@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import { PARAM_SPECS } from '@lab/engine'
-import { ALLOW_AUTO, MODEL, resolveProvider, type Provider } from './config'
+import { MODEL, resolveProvider, type Provider } from './config'
 import { HttpError, badRequest } from './errors'
 import type { Lab } from './lab'
 import { DRAWING_ADVICE, TOOL_SPECS, type ToolName } from './specs'
@@ -154,7 +154,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
           return { name: 'anthropic', api: 'anthropic', model: MODEL, apiKey, vision: true, error: apiKey ? undefined : "In-app agent unavailable: ANTHROPIC_API_KEY is not set in this repo's .env (copy .env.example)." }
         }
       : resolveProvider)
-  const allowAuto = opts.allowAuto ?? ALLOW_AUTO
+  const allowAuto = opts.allowAuto ?? lab.allowAuto
   const runs = new Map<string, Run>()
   const view = ({ controller: _, log, ...r }: Run) => ({ ...r, events: log.length })
 
