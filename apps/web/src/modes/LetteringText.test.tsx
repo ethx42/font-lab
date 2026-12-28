@@ -1448,3 +1448,34 @@ for (const other of [true, false]) test(`the Criadero’s «Proponer» is asked 
       useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
     }
   }))
+
+// an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
+for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
+  test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
+    inLab(async ({ lab }) => {
+      const { put } = api.lettering, refused: unknown[] = []
+      // as the server reads it
+      api.lettering.put = async (...args) => {
+        try {
+          parseComposition(args[1])
+        } catch (e) {
+          refused.push(e)
+          throw new ApiError(400, null, 'no')
+        }
+        return put(...args)
+      }
+      const liquid = newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } })
+      await act(async () => L().edit('Pie', (c) => ({ ...c, source: liquid.source, liquid: { ...liquid.liquid!, caption: { lead: '', lines: ['', ''] } } })))
+      await onScreen(createElement(LetteringInspector), async (screen) => {
+        const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'lt-pie-1')!)
+        await field.focus()
+        if (how === 'composed') {
+          await field.put(typed, true)
+          await act(async () => void (field.prop('onCompositionEnd') as (e: object) => void)({ currentTarget: { value: typed } }))
+        } else await field.put(typed)
+        expect([L().comp!.liquid!.caption!.lines[0], note(screen, field)]).toEqual([kept, 'Caben 48 caracteres: el resto queda fuera.'])
+        await field.blur()
+        await act(async () => { await saveByHand(); await sleep(20) })
+        expect([field.shown, lab().liquid!.caption!.lines[0], refused.length, L().dirty, L().error]).toEqual([kept, kept, 0, false, null])
+      })
+    }))
