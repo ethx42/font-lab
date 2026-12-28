@@ -28,7 +28,7 @@ const drawn = (p: Project, name: string, k = 1) => buildMaster(p, p.masters[k], 
 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-drawing-'))
-  lab = createLab({ root })
+  lab = createLab({ root, allowAuto: true })
   app = createApp(lab)
   await lab.store.create('Lab Sans', 'demo')
 })

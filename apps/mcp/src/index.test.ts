@@ -57,6 +57,12 @@ test('generated entries pin the repo cwd, skip .env files and name a loopback la
   expect(generated('claude-code', '--url', 'http://10.0.0.5:4317', '--allow-remote').entry!.env).toMatchObject({ FONTLAB_URL: 'http://10.0.0.5:4317', FONTLAB_ALLOW_REMOTE: '1' })
 })
 
+test('auto mode says that the server of the lab has to allow it, beside the entry and never in it', () => {
+  const auto = generated('claude-code', '--mode', 'auto'), propose = generated('claude-code')
+  expect(auto.entry!.env).toEqual({ ...propose.entry!.env, FONTLAB_MODE: 'auto' })
+  expect([auto.stderr.includes('FONTLAB_ALLOW_AUTO=1'), propose.stderr.includes('FONTLAB_ALLOW_AUTO')]).toEqual([true, false])
+})
+
 test('committed harness configs skip .env files and set FONTLAB_URL', async () => {
   for (const f of ['.mcp.json', '.cursor/mcp.json', '.gemini/settings.json', '.devin/mcp_config.json', '.agents/mcp_config.json']) {
     const entry = (await Bun.file(join(REPO, f)).json()).mcpServers['font-lab'] as Entry

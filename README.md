@@ -60,7 +60,7 @@ The MCP server itself is checked over raw stdio (`initialize` â†’ `tools/list` â
 | Variable | Purpose |
 |---|---|
 | `FONTLAB_PROJECT` | project active at session start (default `demo`); `use_project` changes it for the session |
-| `FONTLAB_MODE` | `propose` (changes become proposals, the default) or `auto` (applied as new revisions) |
+| `FONTLAB_MODE` | `propose` (changes become proposals, the default) or `auto` (applied as new revisions, if the server runs with `FONTLAB_ALLOW_AUTO=1`; otherwise they stay proposals and the answer says so) |
 | `FONTLAB_AUTHOR` | author recorded in the history, e.g. `agent:codex` |
 | `FONTLAB_URL` | lab API (default `http://127.0.0.1:<PORT from .env, or 4317>`); loopback only unless `FONTLAB_ALLOW_REMOTE=1` |
 
@@ -171,7 +171,7 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 - The API has no auth and binds to `127.0.0.1` (set `HOST` to expose it).
 - Mutating routes require `Content-Type: application/json` and reject foreign `Origin` headers. Add extra origins with `FONTLAB_CORS`.
 - OpenType `include` statements are refused, and release files are served with a script-free CSP.
-- Agents propose by default. Autonomous in-app runs (`mode: "auto"`) are disabled unless `FONTLAB_ALLOW_AUTO=1`.
+- Agents propose by default. Applying changes directly (`mode: "auto"`) needs a server started with `FONTLAB_ALLOW_AUTO=1`. Without it, a tool called over MCP or HTTP leaves a proposal and says so, and an `auto` run of the in-app agent is refused.
 - Provider keys are read only from the repo's `.env` (git-ignored), never from the process environment. Each key goes only to its provider's host: `FONTLAB_BASE_URL` (read from `.env` only) selects openai-compatible with `FONTLAB_API_KEY`, and a key needs https off loopback.
 - MCP entries run `bun --cwd=<repo> --no-env-file` with an explicit `FONTLAB_URL`, so a `bunfig.toml` or `.env` in the agent's launch directory is never loaded, and the server refuses a non-loopback `FONTLAB_URL` unless `FONTLAB_ALLOW_REMOTE=1`. Regenerate entries installed earlier with `bun run mcp:config <harness> --write`.
 - `FONTLAB_READONLY=1` (`bun run share:prep`) answers 403 on every mutating route, for public demos.

@@ -92,11 +92,12 @@ if (remote && !argv.includes('--allow-remote'))
   fail(`--url ${url} is not a loopback host. The lab API has no auth; add --allow-remote to write FONTLAB_ALLOW_REMOTE=1 into the entry.`)
 
 const target = TARGETS[harness!]()
+const optIn = flag('mode') === 'auto' ? '\n# --mode auto applies changes only if the server of the lab, the one that `bun run dev` starts, has FONTLAB_ALLOW_AUTO=1; without it they stay proposals. In this entry that variable does nothing.' : ''
 const snippet = render(target)
 
 if (!argv.includes('--write')) {
   process.stdout.write(snippet)
-  console.error(`\n# ${harness}: ${target.note}${target.file ? `\n# User config: ${target.file} (merge it there, or rerun with --write)` : ''}`)
+  console.error(`\n# ${harness}: ${target.note}${target.file ? `\n# User config: ${target.file} (merge it there, or rerun with --write)` : ''}${optIn}`)
   process.exit(0)
 }
 
@@ -133,4 +134,4 @@ if (target.format === 'json') {
 await mkdir(dirname(file), { recursive: true })
 if (existing) await copyFile(file, `${file}.bak`)
 await Bun.write(file, next)
-console.error(`Wrote ${NAME} to ${file}${existing ? ` (previous version: ${file}.bak)` : ''}. ${target.note}`)
+console.error(`Wrote ${NAME} to ${file}${existing ? ` (previous version: ${file}.bak)` : ''}. ${target.note}${optIn}`)

@@ -270,7 +270,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   // ---- tools (shared registry: MCP server + in-app agent) ---------------------------------
   app.get('/api/tools', (c) => c.json(toolList()))
 
-  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model. */
+  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model; `auto` needs the opt-in of the server (runTool). */
   app.post('/api/tools/:name', async (c) => {
     const b = await body<{ projectId?: string; input?: unknown; mode?: Mode; author?: string }>(c)
     if (!b.projectId) throw badRequest('projectId is required')

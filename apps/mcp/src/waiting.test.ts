@@ -30,7 +30,7 @@ describe('an answer that does not arrive', () => {
   test('in auto mode, where to look is where that tool leaves its change', async () => {
     const auto = await startMcp(gate.url, { FONTLAB_MODE: 'auto' })
     Object.assign(gate, { fault: 'cut', old: true })
-    expect((await auto.call('compose_lettering', { name: 'nasqa', patch: { text: 'ns' } })).text).toContain('Look with list_lettering before')
+    expect((await auto.call('compose_lettering', { name: 'nasqa', patch: { text: 'ns' } })).text).toContain('Look with list_lettering and list_proposals before')
     expect((await auto.call('set_brief', brief('texto'))).text).toContain('Look with list_history and list_proposals before')
     expect((await auto.call('create_project', { family: 'Prueba', start: 'neutra' })).text).toContain('Look with list_projects before')
     await auto.stop()

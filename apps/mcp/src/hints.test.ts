@@ -9,7 +9,7 @@ const connect = async (env?: Record<string, string>) => {
   return mcp
 }
 beforeAll(async () => {
-  lab = await startLab()
+  lab = await startLab({ allowAuto: true })
 })
 afterAll(async () => {
   await Promise.all(servers.map((s) => s.stop()))

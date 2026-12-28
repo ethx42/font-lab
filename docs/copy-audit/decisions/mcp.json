@@ -20,12 +20,12 @@
     "es": "Crea una tipografía (un proyecto nuevo) desde un punto de partida y la deja activa. Nunca toca las que ya existen: si el nombre ya se usa, también por una tipografía borrada que está en la Papelera, la nueva recibe otro id. Solo cuando quien diseña haya pedido una tipografía nueva.",
     "note": "agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:041c8339": {
+  "mcp:index.ts:9c2de0ca": {
     "id": "mcp.tool.modeNote",
     "decision": "change",
-    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
-    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
-    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once if the lab allows auto mode; if not, creates a proposal for the designer.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento si el laboratorio permite el modo auto; si no, crea una propuesta para quien diseña.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "mcp:index.ts:0464a752": {
     "id": "mcp.result.owed",
@@ -118,6 +118,13 @@
     "es": "list_history y list_proposals",
     "note": "Two tool ids, for {places} in mcp.error.lost. agent-facing: English only under the current rule"
   },
+  "mcp:index.ts:abc759dd": {
+    "id": "mcp.error.lost.placesPiece",
+    "decision": "keep",
+    "en": "list_lettering and list_proposals",
+    "es": "list_lettering y list_proposals",
+    "note": "Two tool ids, for {places} in mcp.error.lost, after a change to a piece in auto mode. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
+  },
   "mcp:index.ts:46c72f2f": {
     "id": "mcp.error.lettering.newSource",
     "decision": "change",
@@ -125,12 +132,12 @@
     "es": "Las letras saldrían de «{missing}», que no está en el laboratorio.",
     "note": "Second line, when the call's own patch names the missing typeface, as source or as caption, on a new piece or on one that is there; mcp.tool.useProject.error.available follows on the next. Nothing about deletion: the id is as likely a slip. {missing} = the id the patch gave. agent-facing: English only under the current rule"
   },
-  "mcp:index.ts:4dd3c128": {
+  "mcp:index.ts:a32baf78": {
     "id": "server.prompt.modeRule",
     "decision": "change",
-    "en": "{mode, select, auto {Changes apply at once as new revisions, except drawings, retouches and new glyphs, which are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
-    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
-    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule"
+    "en": "{mode, select, auto {Changes apply at once as new revisions when the lab allows auto mode; when it does not, they create proposals and the answer says so. Drawings, retouches and new glyphs are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
+    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas cuando el laboratorio permite el modo auto; cuando no, crean propuestas y la respuesta lo dice. Los dibujos, los retoques y los glifos nuevos son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
+    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "mcp:index.ts:541e6a49": {
     "id": "mcp.error.lost",
@@ -305,9 +312,9 @@
   "mcp:index.ts:d603343e": {
     "id": "mcp.tool.modeNote",
     "decision": "change",
-    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
-    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
-    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once if the lab allows auto mode; if not, creates a proposal for the designer.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento si el laboratorio permite el modo auto; si no, crea una propuesta para quien diseña.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "mcp:index.ts:d88c0897": {
     "id": "mcp.tool.useProject.description",
@@ -319,9 +326,9 @@
   "mcp:index.ts:dbb2d519": {
     "id": "mcp.tool.modeNote",
     "decision": "change",
-    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once.} other {Creates a proposal for the designer.}}",
-    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento.} other {Crea una propuesta para quien diseña.}}",
-    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule"
+    "en": "{mode, select, always {Always a proposal for the designer.} auto {Applies at once if the lab allows auto mode; if not, creates a proposal for the designer.} other {Creates a proposal for the designer.}}",
+    "es": "{mode, select, always {Siempre es una propuesta para quien diseña.} auto {Se aplica al momento si el laboratorio permite el modo auto; si no, crea una propuesta para quien diseña.} other {Crea una propuesta para quien diseña.}}",
+    "note": "part of one message: a sentence after the description of each tool that changes something (review log L844). {mode} = always for the tools that draw, auto or propose for the rest. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "mcp:index.ts:df58248c": {
     "id": "mcp.tool.listProjects.result.item",
@@ -333,9 +340,9 @@
   "mcp:index.ts:e54e12bf": {
     "id": "server.prompt.modeRule",
     "decision": "change",
-    "en": "{mode, select, auto {Changes apply at once as new revisions, except drawings, retouches and new glyphs, which are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
-    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas, salvo los dibujos, los retoques y los glifos nuevos, que son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
-    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule"
+    "en": "{mode, select, auto {Changes apply at once as new revisions when the lab allows auto mode; when it does not, they create proposals and the answer says so. Drawings, retouches and new glyphs are always proposals.} other {Changes create proposals; the designer accepts or rejects them in the dashboard.}}",
+    "es": "{mode, select, auto {Los cambios se aplican al momento como revisiones nuevas cuando el laboratorio permite el modo auto; cuando no, crean propuestas y la respuesta lo dice. Los dibujos, los retoques y los glifos nuevos son siempre propuestas.} other {Los cambios crean propuestas; quien diseña las acepta o las rechaza en el laboratorio.}}",
+    "note": "part of one message: one sentence with one source, used here and in the prompt of the in-app agent (review log L844). {mode} = auto or propose. agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "mcp:index.ts:e953a5b3": {
     "id": "mcp.tool.listStarts.result.notDrawn",

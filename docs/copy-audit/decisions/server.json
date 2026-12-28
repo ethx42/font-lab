@@ -1429,9 +1429,9 @@
   "server:lettering/specs.ts:c99c4095": {
     "id": "server.tool.lettering.reroll.description",
     "decision": "change",
-    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode: it starts from the saved piece, and the proposal holds the whole piece.",
-    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto: parte de la pieza guardada, y la propuesta contiene la pieza entera.",
-    "note": "agent-facing: English only under the current rule"
+    "en": "Shuffle ONE letter of a piece: it gets a new seed and, if you ask, another scale, rotation or offset. Its neighbors only change where they connect to it. Like compose_lettering, it creates a proposal unless the run is in auto mode and the lab allows it: it starts from the saved piece, and the proposal holds the whole piece.",
+    "es": "Cambia al azar UNA letra de una pieza: le da otra semilla y, si lo pides, otra escala, otro giro u otra posición. Las vecinas solo cambian donde se unen a ella. Como compose_lettering, crea una propuesta salvo en modo auto, si el laboratorio lo permite: parte de la pieza guardada, y la propuesta contiene la pieza entera.",
+    "note": "agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "server:lettering/specs.ts:d254d994": {
     "id": "server.tool.lettering.export.width.description",
@@ -1440,12 +1440,12 @@
     "es": "Ancho del PNG en px (por defecto, el de la pieza)",
     "note": "agent-facing: English only under the current rule"
   },
-  "server:lettering/specs.ts:d87963e4": {
+  "server:lettering/specs.ts:be581487": {
     "id": "server.tool.lettering.compose.description",
     "decision": "change",
-    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode. Returns an image of the piece: look at it before the next change. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces.",
-    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto. Devuelve una imagen de la pieza: mírala antes del siguiente cambio. El cambio se aplica sobre la pieza guardada, no sobre una propuesta abierta, y una propuesta contiene la pieza entera, no solo tu cambio: pon todos los cambios en un solo patch y, cuando una propuesta corrija otra, di a cuál reemplaza.",
-    "note": "agent-facing: English only under the current rule"
+    "en": "Create a lettering piece or change one. `patch` is merged section by section over the current piece, or over the defaults when it is new; a new piece needs patch.text. The result is a proposal for the designer, unless the run is in auto mode and the lab allows it. Returns an image of the piece: look at it before the next change. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces.",
+    "es": "Crea una pieza de lettering o cambia una. `patch` se combina sección por sección con la pieza actual, o con los valores por defecto si es nueva; una pieza nueva necesita patch.text. El resultado es una propuesta para quien diseña, salvo en modo auto, si el laboratorio lo permite. Devuelve una imagen de la pieza: mírala antes del siguiente cambio. El cambio se aplica sobre la pieza guardada, no sobre una propuesta abierta, y una propuesta contiene la pieza entera, no solo tu cambio: pon todos los cambios en un solo patch y, cuando una propuesta corrija otra, di a cuál reemplaza.",
+    "note": "agent-facing: English only under the current rule. New wording, awaiting the owner’s approval."
   },
   "server:lettering/specs.ts:dd3ed24e": {
     "id": "server.tool.lettering.letters.description",
@@ -2967,6 +2967,13 @@
     "en": "Applied as revision {rev} (auto mode): {title}",
     "es": "Aplicado como revisión {rev} (modo auto): {title}",
     "note": "{title} in English. agent-facing: English only under the current rule"
+  },
+  "server:tools.ts:b43e3790": {
+    "id": "server.tool.result.autoOff",
+    "decision": "keep",
+    "en": "Nothing was applied: auto mode is off in this lab, so each change is a proposal that waits for the designer. Only the designer turns it on, by setting FONTLAB_ALLOW_AUTO=1 for the server of the lab, the one that “bun run dev” starts; in the MCP config of an agent it does nothing. Drawings are proposals even then.",
+    "es": "No se aplicó nada: «Aplicar sin preguntar» (auto) está desactivado en este laboratorio, así que cada cambio es una propuesta que espera a quien diseña. Solo quien diseña lo activa, poniendo FONTLAB_ALLOW_AUTO=1 al servidor del laboratorio, el que arranca con «bun run dev»; en la configuración MCP de un agente no hace nada. Aun así, los dibujos son siempre propuestas.",
+    "note": "Goes before the answer of a tool that was called in auto mode and left one proposal or more (server.tool.result.proposalCreated and the like). Not said to a run of the app, which is refused with agent.run.autoOff.error. agent-facing: English only under the current rule. «Aplicar sin preguntar» is agent.applyMode.auto.label; auto is the value of the mode in the API. New wording, approved by the owner."
   },
   "server:tools.ts:2ab54cb0": {
     "id": "server.tool.result.proposalCreated",
