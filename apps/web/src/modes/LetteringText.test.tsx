@@ -5,7 +5,7 @@ import { newComposition, parseComposition, type Composition } from '@lab/letteri
 import { act, createElement } from 'react'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { onLetteringEvent, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
@@ -470,3 +470,162 @@ test('a new piece whose name is taken while its field is empty is renamed as one
     expect([field.shown, ...state(), L().dirty]).toEqual(['nasqa', 'nasqa', [], true, false])
   })
 })
+
+/** The lab holds `rev` 3 and refuses, as the real one, a save made on another. `sent`: what each save carried. `held`: saves stop there until it is called. */
+type Lab = { agent: (text: string) => Promise<void>; lab: () => Composition; sent: Composition[]; hold: () => () => void }
+const inLab = async (run: (lab: Lab) => Promise<void>) => {
+  let there: Composition = { ...piece, rev: 3 }, gate: Promise<void> | undefined
+  const sent: Composition[] = []
+  useLettering.setState({ comp: there, saved: there, serverRev: 3, serverMark: null })
+  Object.assign(api.lettering, {
+    list: async () => [{ name: 'rotulo', text: there.text, source: piece.source, finish: 'mono', rev: there.rev }], get: async () => there,
+    put: async (_: string, c: Composition) => {
+      sent.push(c)
+      await gate
+      if (c.rev !== there.rev) throw new ApiError(409, null, 'rev')
+      return (there = { ...c, rev: there.rev! + 1 })
+    },
+  })
+  await run({
+    sent, lab: () => there,
+    hold: () => {
+      const { promise, resolve } = Promise.withResolvers<void>()
+      gate = promise
+      return () => ((gate = undefined), resolve())
+    },
+    agent: (text) => act(async () => {
+      there = { ...there, text, rev: there.rev! + 1 }
+      onLetteringEvent('lettering:updated', { projectId: 'espina', name: 'rotulo', rev: there.rev, author: 'agente' })
+      await sleep(20)
+    }),
+  })
+}
+const withAgent = (run: (field: ReturnType<typeof textOf>, lab: Lab) => Promise<void>) => inLab((lab) => typing((field) => run(field, lab)))
+const ctrlS = () => act(async () => void (await saveByHand()))
+/** Left, and what is not saved sent. */
+const leaveAndSave = async (field: { blur: () => Promise<void> }) => {
+  await field.blur()
+  await act(async () => { await saveLettering(); await sleep(20) })
+}
+
+test('Ctrl+S in the middle of a word, an agent saves, and the word goes on: the agent’s save is not written over without a question', () =>
+  withAgent(async (field, { agent, lab }) => {
+    await field.type('x')
+    await ctrlS()
+    expect(lab().text).toBe('nasqax')
+    await agent('agente')
+    await field.type('y')
+    await leaveAndSave(field)
+    expect([lab().text, L().conflict?.text, L().comp!.text]).toEqual(['agente', 'agente', 'nasqaxy'])
+  }))
+
+test('… and left with nothing more typed, the agent’s save shows', () =>
+  withAgent(async (field, { agent }) => {
+    await field.type('x')
+    await ctrlS()
+    await agent('agente')
+    await field.blur()
+    await act(() => sleep(20))
+    expect([field.shown, L().comp!.text, L().conflict, L().past.map((e) => e.comp.text)]).toEqual(['agente', 'agente', null, ['nasqa', 'nasqax']])
+  }))
+
+test('… and Ctrl+Z in the field after Ctrl+S is over the designer’s own word: the agent’s save waits, and is asked about', () =>
+  withAgent(async (field, { agent, lab }) => {
+    await field.focus()
+    await field.type('x')
+    await ctrlS()
+    await agent('agente')
+    await field.browserUndo('nasqa')
+    await leaveAndSave(field)
+    expect([lab().text, L().conflict?.text, L().comp!.text]).toEqual(['agente', 'agente', 'nasqa'])
+  }))
+
+test('Ctrl+S in the middle of a word leaves it saved, and each part of the word a step; with nothing more typed, one step and no other save', () =>
+  withAgent(async (field, { sent }) => {
+    await field.type('x')
+    await ctrlS()
+    // the field still holds the step, and what it holds is saved
+    expect([L().dirty, L().gestureStart === L().comp, L().comp!.rev]).toEqual([false, true, 4])
+    await ctrlS()
+    await ctrlS()
+    expect([sent.length, L().past.length]).toEqual([1, 1])
+    await field.type('y')
+    await ctrlS()
+    await field.blur()
+    expect([sent.map((c) => c.text), ...state(), L().dirty]).toEqual([['nasqax', 'nasqaxy'], 'nasqaxy', ['nasqa', 'nasqax'], true, false])
+  }))
+
+test('Ctrl+S while a save is on its way saves what there is by then, without waiting for the field to be left', () =>
+  withAgent(async (field, { sent, lab, hold }) => {
+    const land = hold()
+    await field.type('x')
+    let first!: unknown, second!: unknown
+    await act(async () => void (first = saveByHand()))
+    await field.type('y')
+    await act(async () => void (second = saveByHand()))
+    await act(async () => (land(), await first, await second))
+    expect([sent.map((c) => c.text), lab().text, L().dirty, L().past.map((e) => e.comp.text)]).toEqual([['nasqax', 'nasqaxy'], 'nasqaxy', false, ['nasqa', 'nasqax']])
+  }))
+
+test('no copy is written in this browser for a word that Ctrl+S has just saved', () =>
+  withAgent(async (field) => {
+    const had = globalThis.window
+    Object.assign(had, { addEventListener() {} })
+    const stopSaving = startLetteringAutosave()
+    try {
+      await field.type('x')
+      await ctrlS()
+      // what a copy that could not be written, or one that was, leaves said
+      useLettering.setState({ uncopied: false, copied: null })
+      await act(() => sleep(500))
+      expect([L().uncopied, L().copied]).toEqual([false, null])
+    } finally {
+      stopSaving()
+    }
+  }))
+
+test('a message’s «Deshacer», with the field holding a step that changed nothing since Ctrl+S, takes back what it is about', () =>
+  withAgent(async (field, { agent }) => {
+    await agent('agente')
+    const action = useStore.getState().toasts.at(-1)!.action!
+    await field.type('x')
+    await field.backspace()
+    await ctrlS()
+    expect([L().gestureStart !== null, action.can!()]).toEqual([true, true])
+    await act(async () => void expect(action.run()).toBe(true))
+    expect([L().comp!.text, L().gestureStart]).toEqual(['nasqa', null])
+  }))
+
+test('Ctrl+S in the middle of a drag saves once, and the drag goes on as one more step', () =>
+  inLab(({ sent, lab, agent }) => onScreen(createElement(LetteringInspector), async (screen) => {
+    const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
+    const [min, max] = [String(slider.prop('min')), String(slider.prop('max'))]
+    await slider.put(max)
+    await ctrlS()
+    expect([sent.length, L().past.length, L().dirty, L().gestureStart !== null]).toEqual([1, 1, false, true])
+    const saved = lab()
+    await slider.put(min)
+    await slider.blur()
+    expect([L().past.length, L().past[1]!.comp.layout, L().gestureStart]).toEqual([2, saved.layout, null])
+    // an agent saves while the next drag is held, after its Ctrl+S: it waits, and is asked about if the drag goes on
+    await act(async () => { await saveLettering(); await sleep(20) })
+    await slider.put(max)
+    await ctrlS()
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+    await slider.put(min)
+    await leaveAndSave(slider)
+    expect([lab().text, L().conflict?.text]).toEqual(['agente', 'agente'])
+  })))
+
+test('… and a drag left as Ctrl+S saved it shows what an agent saved meanwhile', () =>
+  inLab(({ agent }) => onScreen(createElement(LetteringInspector), async (screen) => {
+    const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
+    await slider.put(String(slider.prop('max')))
+    await ctrlS()
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+    await slider.blur()
+    await act(() => sleep(20))
+    expect([L().comp!.text, L().conflict, L().past.length]).toEqual(['agente', null, 2])
+  })))
