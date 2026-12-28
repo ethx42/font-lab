@@ -1492,6 +1492,41 @@ test('a note of a field is placed in its row, not from the field’s own edge: t
   expect(seen).toEqual([4, [], 2, []])
 })
 
+// each under its own field and inside its panel. Two fields share the row of the form, and the one with a note is the second: placed from the left of the row it stood under the other.
+// Placed at neither side it starts where its field does and wraps where the row ends; a row of the inspector ends where its field does, and there it is held from that side
+test('a note stands under its own field: in the form where the field starts, in the inspector where it ends', async () => {
+  const form = await css('.lt-empty .draft-note'), row = await css('.prow .draft-note')
+  for (const rule of ['left: auto', 'width: auto']) expect(form).toContain(rule)
+  for (const rule of ['left: auto', 'right: var(--s3)']) expect(row).toContain(rule)
+})
+
+test('a word too long for a note breaks in it: the note of an emptied «Texto» quotes the word, whole', async () => {
+  expect(await css('.draft-note')).toContain('overflow-wrap: anywhere')
+})
+
+test('«Texto» filled to its limit leaves nothing out, so it says nothing, with a character no piece holds among them too', () =>
+  typing(async (field, screen) => {
+    const seen: unknown[] = []
+    for (const typed of ['n'.repeat(40), `${'n'.repeat(20)}\t${'n'.repeat(20)}`, 'n'.repeat(41)]) {
+      await field.put(typed)
+      seen.push([L().comp!.text.length, note(screen, field)])
+    }
+    expect(seen).toEqual([[40, undefined], [40, undefined], [40, 'Caben 40 caracteres: el resto queda fuera.']])
+  }))
+
+test('a note is brought into view when it appears, once: not again at each key while it shows, and the keyboard stays where it is', () =>
+  typing(async (field, screen) => {
+    const said = screen.all('SPAN').find((n) => n.attributes.id !== undefined && n.attributes.class === 'draft-note')! as Fake & { scrollIntoView?: (how: object) => void }
+    const asked: object[] = []
+    said.scrollIntoView = (how) => void asked.push(how)
+    const seen: unknown[] = []
+    for (const typed of ['n'.repeat(40), 'n'.repeat(41), 'n'.repeat(42), 'n'.repeat(43), 'n'.repeat(40), 'n'.repeat(41)]) {
+      await field.put(typed)
+      seen.push(asked.length)
+    }
+    expect([seen, asked[0]]).toEqual([[0, 1, 1, 1, 1, 2], { block: 'nearest', inline: 'nearest' }])
+  }))
+
 // an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
 for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
   test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
