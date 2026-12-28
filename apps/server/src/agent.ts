@@ -183,7 +183,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
       emit(run, 'agent:tool_result', { tool: name, ok: true, text: text.slice(0, 600), images: r.images?.length ?? 0, data: (r.data as { proposalId?: string })?.proposalId ? r.data : undefined })
       return { ok: true, text, images: r.images ?? [] }
     } catch (e) {
-      const message = unsaved(e, lab.store.root, hasChanged()) ?? (e instanceof Error ? e.message : String(e))
+      const message = unsaved(e, lab.store.root, hasChanged(), true) ?? (e instanceof Error ? e.message : String(e))
       emit(run, 'agent:tool_result', { tool: name, ok: false, text: message.slice(0, 600) })
       return fail(message)
     }

@@ -1,7 +1,6 @@
-import { readdir, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { absent, aside, changed, flush, flushFile, makeFolder, readBytes } from './disk'
-import { HttpError, inWriting, notFound } from './errors'
+import { aside, changed, erase, flush, flushFile, listed, makeFolder, readBytes, sizeOf, there } from './disk'
+import { HttpError, notFound } from './errors'
 import { tryLock, waitLock, type FileLock } from './file-lock'
 import { move } from './trash'
 
@@ -9,7 +8,6 @@ import { move } from './trash'
  * A release is made beside the one there is, in build.next-…, and takes its place whole: build → build.prev, build.next-… → build, and build.prev goes.
  * A cut between the first two leaves the old one in build.prev, where it is read until `settle` puts it back.
  */
-const there = (path: string) => stat(path).then(() => true, (e) => { if (absent(e)) return false; throw e })
 
 /** One at a time in the build folder, and only for a moment: to export, or to change the release. */
 const SHORT = '.build.lock'
@@ -49,7 +47,7 @@ const settle = async (dir: string) => {
 const drop = async (build: string, prev: string) => {
   const kept = join(prev, 'lettering'), to = join(build, 'lettering')
   if ((await there(kept)) && !(await there(to))) await move(kept, to)
-  await rm(prev, { recursive: true, force: true })
+  await erase(prev)
 }
 
 /** `fn` while nobody else changes the build folder, in this server or in another. */
@@ -77,10 +75,10 @@ export const readBuilt = async (dir: string, name: string) => {
   return (await readBytes(join(dir, 'build.prev', name))) ?? read()
 }
 
-const clear = async (dir: string) => { for (const f of await readdir(dir)) if (f.startsWith('build.next')) await rm(join(dir, f), { recursive: true, force: true }).catch(inWriting(join(dir, f), dir)) }
+const clear = async (dir: string) => { for (const { name: f } of await listed(dir)) if (f.startsWith('build.next')) await erase(join(dir, f)) }
 /** What a cut release left goes, unless one is being made now, here or in another server. */
 export const settleBuild = async (dir: string) => {
-  if (!(await readdir(dir)).some((f) => f.startsWith('build.'))) return
+  if (!(await listed(dir)).some((f) => f.name.startsWith('build.'))) return
   await inBuild(dir, async () => {})
   const lock = tryLock(lockOf(dir, LONG))
   if (typeof lock === 'object') await clear(dir).finally(lock.free)
@@ -117,13 +115,13 @@ type Files = { name: string; bytes: number }[]
 /** Every file a release says it has, whole. */
 const whole = async (next: string, files: Files) => {
   for (const { name, bytes } of files) {
-    const size = await stat(join(next, name)).then((s) => s.size, () => null)
+    const size = await sizeOf(join(next, name))
     if (size !== bytes) throw new Error(`release not whole: ${name} ${size === null ? 'is missing' : `has ${size} bytes of ${bytes}`}`)
   }
 }
 /** Down to the disk, before the old one goes. */
 const keep = async (folder: string) => {
-  for (const f of await readdir(folder, { withFileTypes: true })) {
+  for (const f of await listed(folder)) {
     const path = join(folder, f.name)
     if (f.isDirectory()) await keep(path)
     else await flushFile(path)
@@ -155,6 +153,6 @@ export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (nex
     }, signal)
     return out
   } finally {
-    await rm(next, { recursive: true, force: true }).catch((e) => console.warn(`[font-lab] release: ${e}`))
+    await erase(next).catch((e) => console.warn(`[font-lab] release: ${e}`))
   }
 }, signal)).then((out) => { changed(); return out })

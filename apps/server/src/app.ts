@@ -39,6 +39,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
 const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
+const onlyReads = (c: Context) => SAFE_METHODS.has(c.req.method) || READ_ONLY_POST.test(c.req.path) || READ_ONLY_TOOLS.has(c.req.path.match(/^\/api\/tools\/([^/]+)$/)?.[1] ?? '')
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -84,9 +85,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   app.use('*', async (c, next) => {
-    if (!readOnly || SAFE_METHODS.has(c.req.method) || READ_ONLY_POST.test(c.req.path)) return next()
-    const tool = c.req.path.match(/^\/api\/tools\/([^/]+)$/)?.[1]
-    if (tool && READ_ONLY_TOOLS.has(tool)) return next()
+    if (!readOnly || onlyReads(c)) return next()
     throw readOnlyError()
   })
 
@@ -119,7 +118,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     if (err instanceof HttpError && err.extra.unended) changed()
     if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
     console.error(err)
-    const why = unsaved(err, store.root, hasChanged())
+    const why = unsaved(err, store.root, hasChanged(), onlyReads(c))
     if (why) return c.json({ error: why }, 500)
     // raw exception text can carry server paths: details stay in the server log
     return c.json({ error: 'Internal server error (see the server log)' }, 500)

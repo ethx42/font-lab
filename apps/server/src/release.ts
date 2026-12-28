@@ -352,7 +352,12 @@ export const createReleaser = (store: Store, worker: Worker) => {
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
   const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await store.get(what) : what, job))
-  const check = (p: Project, job: Job) => store.using(p.id, async () => {
+  const check = (p: Project, job: Job) => checking(p, job).catch((e) => {
+    if (e instanceof HttpError || (job.signal.aborted && e === job.signal.reason)) throw e
+    console.error(e)
+    throw new HttpError(500, `El QA no se terminó: ${causeOf(e, store.root, p.id)}`)
+  })
+  const checking = (p: Project, job: Job) => store.using(p.id, async () => {
     const last = await manifestOf(p.id).catch(() => undefined)
     const mate = (await store.companion(p.id))?.project
     // another document, with the same number or not, or one that left half of the family out, does not answer for this one

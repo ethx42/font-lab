@@ -142,9 +142,9 @@ describe('a release that fails', () => {
 
   test('the compiler running out of disk, or of permission, is not blamed on the design', async () => {
     await lab.store.create('Llena', 'llena', oneWeight)
-    const said = async (error: string) => (await failed(releaser({ request: async () => { throw new WorkerError(`build_release: ${error}`) } })('llena'))).message
-    expect(await said("OSError: [Errno 28] No space left on device: '/x/a.ttf'")).toBe('El release no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.')
-    expect(await said("PermissionError: [Errno 13] Permission denied: '/x/a.ttf'")).toMatch(/no tiene permiso para escribir.*«llena»/)
+    const said = async (error: string, code?: string) => (await failed(releaser({ request: async (_, { outDir }) => { throw new WorkerError(`build_release: ${error}`, undefined, code ? { op: 'writing', code, path: join(outDir, 'a.ttf') } : undefined) } })('llena'))).message
+    expect(await said("OSError: [Errno 28] No space left on device: '/x/a.ttf'", 'ENOSPC')).toBe('El release no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.')
+    expect(await said("PermissionError: [Errno 13] Permission denied: '/x/a.ttf'", 'EACCES')).toMatch(/no tiene permiso para escribir.*«llena»/)
     expect(await said('ValueError: bad outline')).toMatch(/el compilador falló.*deshaz el último cambio/)
   }, 30_000)
 })

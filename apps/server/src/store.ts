@@ -4,7 +4,7 @@ import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project }
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
 import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved } from './errors'
-import { answerFor, aside, changed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
+import { answerFor, aside, changed, listed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
@@ -113,7 +113,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const companion = async (id: string): Promise<{ project: Project; half: Half } | null> => {
     const own = await pairOf(id)
     if (!own) return null
-    const others = (await readdir(root)).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
+    const others = (await listed(root)).map((f) => f.name).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
     for (const [i, other] of others.entries()) {
       const its = pairs[i], project = its?.id === own.id && its.half !== own.half && (await get(other).catch((e) => { if (e instanceof Unopenable) throw e; return null }))
       if (project) return { project, half: its!.half }

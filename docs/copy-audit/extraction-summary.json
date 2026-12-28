@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37009,
-    "text": 3784,
-    "rows": 3742,
+    "literals": 37169,
+    "text": 3786,
+    "rows": 3744,
     "skipped": {
-      "comparison-operand": 1819,
+      "comparison-operand": 1816,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -16,38 +16,38 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 630,
-      "import-specifier": 1497,
+      "import-specifier": 1496,
       "jsx-whitespace": 1553,
-      "known-key": 72,
+      "known-key": 66,
       "literal-union": 3570,
       "locale-format": 22,
       "markup": 85,
       "model-id": 5,
       "no-letters": 1468,
-      "object-key": 509,
+      "object-key": 511,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 25,
       "protocol-field": 32,
-      "python-data": 479,
-      "python-docstring": 23,
+      "python-data": 490,
+      "python-docstring": 26,
       "seed-name": 46,
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 15857,
-      "type-position": 1033,
+      "test-file": 16007,
+      "type-position": 1035,
       "url/path": 210
     }
   },
   "inventory": {
-    "rows": 3742,
+    "rows": 3744,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 26,
-      "server": 617,
+      "server": 619,
       "web": 1919
     },
     "byKind": {
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 425,
+      "error": 427,
       "export": 51,
       "generated-project-data": 189,
       "heading": 32,
@@ -81,12 +81,12 @@
     },
     "byAudience": {
       "agent": 332,
-      "both": 1396,
+      "both": 1398,
       "person": 2014
     },
     "byLanguage": {
       "en": 842,
-      "es": 2594,
+      "es": 2596,
       "mixed": 8,
       "neutral": 298
     },
@@ -94,7 +94,7 @@
     "logicReads": 250,
     "plural": 94,
     "fragment": 525,
-    "withVariables": 1061
+    "withVariables": 1063
   },
   "packages": {
     "web": {
@@ -1528,33 +1528,33 @@
       }
     },
     "server": {
-      "literals": 9427,
-      "text": 610,
-      "rows": 617,
+      "literals": 9573,
+      "text": 612,
+      "rows": 619,
       "skipped": {
-        "comparison-operand": 229,
+        "comparison-operand": 226,
         "css-value": 24,
         "dom-event-name": 33,
         "env-variable": 9,
         "glyph-data": 2,
         "http-header": 33,
         "identifier": 56,
-        "import-specifier": 224,
-        "known-key": 35,
+        "import-specifier": 223,
+        "known-key": 29,
         "literal-union": 228,
         "locale-format": 1,
         "markup": 25,
         "model-id": 5,
         "no-letters": 297,
-        "object-key": 37,
+        "object-key": 39,
         "process-argument": 25,
         "protocol-field": 27,
         "seed-name": 1,
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 7223,
-        "type-position": 110,
+        "test-file": 7373,
+        "type-position": 112,
         "url/path": 151
       },
       "files": {
@@ -1601,7 +1601,7 @@
           }
         },
         "apps/server/src/app.ts": {
-          "literals": 215,
+          "literals": 216,
           "text": 34,
           "rows": 34,
           "skipped": {
@@ -1612,7 +1612,7 @@
             "import-specifier": 24,
             "known-key": 6,
             "literal-union": 28,
-            "no-letters": 12,
+            "no-letters": 13,
             "object-key": 15,
             "string-operation": 3,
             "url/path": 44
@@ -1627,21 +1627,21 @@
           }
         },
         "apps/server/src/builds.test.ts": {
-          "literals": 379,
+          "literals": 383,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 379
+            "test-file": 383
           }
         },
         "apps/server/src/builds.ts": {
-          "literals": 39,
+          "literals": 38,
           "text": 9,
           "rows": 9,
           "skipped": {
             "comparison-operand": 9,
             "identifier": 3,
-            "import-specifier": 6,
+            "import-specifier": 5,
             "no-letters": 1,
             "type-position": 1,
             "url/path": 10
@@ -1786,15 +1786,14 @@
           }
         },
         "apps/server/src/errors.ts": {
-          "literals": 46,
-          "text": 16,
-          "rows": 16,
+          "literals": 39,
+          "text": 17,
+          "rows": 17,
           "skipped": {
-            "comparison-operand": 9,
+            "comparison-operand": 6,
             "import-specifier": 3,
-            "known-key": 6,
-            "no-letters": 4,
-            "object-key": 2,
+            "no-letters": 3,
+            "object-key": 4,
             "type-position": 6
           }
         },
@@ -1848,11 +1847,11 @@
           }
         },
         "apps/server/src/full-disk.test.ts": {
-          "literals": 343,
+          "literals": 489,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 343
+            "test-file": 489
           }
         },
         "apps/server/src/gate.ts": {
@@ -2176,9 +2175,9 @@
           }
         },
         "apps/server/src/release.ts": {
-          "literals": 174,
-          "text": 39,
-          "rows": 46,
+          "literals": 175,
+          "text": 40,
+          "rows": 47,
           "skipped": {
             "comparison-operand": 24,
             "css-value": 18,
@@ -2356,7 +2355,7 @@
           }
         },
         "apps/server/src/worker.ts": {
-          "literals": 39,
+          "literals": 41,
           "text": 16,
           "rows": 16,
           "skipped": {
@@ -2366,7 +2365,7 @@
             "literal-union": 3,
             "no-letters": 2,
             "process-argument": 7,
-            "type-position": 4
+            "type-position": 6
           }
         }
       }
@@ -4733,12 +4732,12 @@
       }
     },
     "pipeline": {
-      "literals": 528,
+      "literals": 542,
       "text": 26,
       "rows": 26,
       "skipped": {
-        "python-data": 479,
-        "python-docstring": 23
+        "python-data": 490,
+        "python-docstring": 26
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -4756,6 +4755,15 @@
             "python-docstring": 14
           }
         },
+        "pipeline/fontlab/disk.py": {
+          "literals": 7,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "python-data": 4,
+            "python-docstring": 3
+          }
+        },
         "pipeline/fontlab/measure.py": {
           "literals": 23,
           "text": 0,
@@ -4766,20 +4774,20 @@
           }
         },
         "pipeline/fontlab/qa.py": {
-          "literals": 83,
+          "literals": 86,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "python-data": 78,
+            "python-data": 81,
             "python-docstring": 5
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 115,
+          "literals": 119,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 110,
+            "python-data": 114,
             "python-docstring": 3
           }
         }
@@ -4790,7 +4798,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1497,
+      "count": 1496,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4800,7 +4808,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1033,
+      "count": 1035,
       "samples": [
         "answered",
         "lost",
@@ -4810,7 +4818,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 509,
+      "count": 511,
       "samples": [
         "Content-Type",
         "Idempotency-Key",
@@ -4820,7 +4828,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1819,
+      "count": 1816,
       "samples": [
         "http:",
         "https:",
@@ -5000,7 +5008,7 @@
     {
       "rule": "known-key",
       "reason": "a bare word that the code uses elsewhere as a key: type member, object key or comparison",
-      "count": 72,
+      "count": 66,
       "samples": [
         "propose",
         "all",
@@ -5100,7 +5108,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 479,
+      "count": 490,
       "samples": [
         "Regular",
         "Italic",
@@ -5110,7 +5118,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 23,
+      "count": 26,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "Build one TT glyph per master with jointly converted quadratic curves.",
@@ -5120,7 +5128,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 15857,
+      "count": 16007,
       "samples": [
         "node:fs",
         "{line}",
@@ -5223,7 +5231,7 @@
   "logicReaders": [
     {
       "file": "apps/server/src/app.ts",
-      "line": 171,
+      "line": 170,
       "how": "the use of a starting point becomes the intent of the new project",
       "rows": 10
     },

@@ -4272,12 +4272,26 @@
     "es": "El QA se terminó, pero su resultado no se guardó: {cause}",
     "note": "{cause}: why the disk did not take it and what to do. New wording, awaiting the owner's approval."
   },
-  "server:errors.ts:b5cb17da": {
+  "server:errors.ts:f9409bd1": {
     "id": "server.error.disk.refused",
     "decision": "keep",
     "en": "the system says that the lab may not write in {place}, and does not say what prevents it. Check the permissions of that place and that no other program has it open, and try again.",
     "es": "el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.",
     "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. {place}: server.error.disk.refused.place or server.error.disk.refused.projects. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:41d53b6f": {
+    "id": "server.error.disk.unread",
+    "decision": "keep",
+    "en": "the lab could not read {place}. Allow it to read there and try again.",
+    "es": "el laboratorio no pudo leer {place}. Da permiso de lectura en ese lugar y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and qa.failed.error. {place}: server.error.disk.refused.place or server.error.disk.refused.projects. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:12d1a1bc": {
+    "id": "qa.failed.error",
+    "decision": "keep",
+    "en": "QA did not finish: {cause}",
+    "es": "El QA no se terminó: {cause}",
+    "note": "{cause}: why it failed and what to do. New wording, awaiting the owner's approval."
   },
   "server:errors.ts:9af3172a": {
     "id": "server.error.disk.refused.place",

@@ -1,14 +1,14 @@
 import { afterAll, afterEach, beforeAll, expect, spyOn, test } from 'bun:test'
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, join, relative, sep } from 'node:path'
 import { newComposition } from '@lab/lettering'
 import { createApp } from './app'
 import { disk } from './disk'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
 import { createReleaser } from './release'
-import { WorkerError } from './worker'
+import { WorkerError, createWorker } from './worker'
 
 /** What the designer and the agents are told when the disk does not take a change, and what is left there. */
 
@@ -283,3 +283,124 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a history
   }
   expect((await all['saves the typeface']()).status).toBe(200)
 })
+
+/** Every operation of the disk goes by a name, the same each time the work is done; `refuse` stops the one of that name, for as long as it is set. */
+const listening = () => {
+  const seen = new Set<string>(), state: { name?: string; code: string; hit: boolean } = { code: '', hit: false }
+  const plain = (path: string) => relative(root, String(path)).split(sep).join('/').replace(/[0-9a-f]{8}(?=\.tmp|\/|$)/g, '#').replace(/history\/(.*\/)?\d+\.json/, 'history/$1N.json')
+  const ask = (name: string) => { seen.add(name); if (name === state.name) throw state.hit = true, refusal(state.code) }
+  for (const op of ['mkdir', 'rm', 'stat', 'list', 'read', 'json', 'append'] as const) disk[op] = (async (path: string, ...rest: unknown[]) => { ask(`${op} ${plain(path)}`); return (real[op] as any)(path, ...rest) }) as never
+  for (const op of ['rename', 'move'] as const) disk[op] = async (from, to) => { ask(`${op} ${plain(String(from))} > ${plain(String(to))}`); return real[op](from, to) }
+  disk.open = (async (path: string, flags: string, mode?: number) => {
+    ask(`open:${flags} ${plain(path)}`)
+    const f = await real.open(path, flags, mode), { writeFile } = f
+    return Object.assign(f, { writeFile: async (x: string) => { ask(`write ${plain(path)}`); return writeFile.call(f, x) }, sync: async () => { ask(`sync ${plain(path)}`) } })
+  }) as typeof disk.open
+  return { seen, state }
+}
+const CAUSES = {
+  ENOSPC: 'el disco está lleno\\. Libera espacio y vuelve a intentarlo\\.',
+  EDQUOT: 'se acabó el espacio que tu usuario tiene asignado en el disco\\. .* y vuelve a intentarlo\\.',
+  EROFS: 'el laboratorio no tiene permiso para escribir en la carpeta de .*: su disco es de solo lectura\\. .* y vuelve a intentarlo\\.',
+  EACCES: 'el sistema dice que el laboratorio no tiene permiso para escribir en .*, y no dice qué lo impide\\. .* y vuelve a intentarlo\\.',
+  EPERM: 'el sistema dice que el laboratorio no tiene permiso para escribir en .*, y no dice qué lo impide\\. .* y vuelve a intentarlo\\.',
+}
+const UNREAD = 'el laboratorio no pudo leer .*\\. Da permiso de lectura en ese lugar y vuelve a intentarlo\\.', LOOKS = /^(stat|list|read|json|open:r) /
+/** What a lab does without: the work is done all the same. */
+const SPARED = [
+  // no lock, the line of a list, and a folder that is opened only to flush it
+  /^\w+ \.locks/, /^append /, /^open:r /,
+  // who could read the document before, and whether there is a pair
+  /^stat (?!.*build\.next).*\.(json|svg|css|html)$/, /^stat .*\/release\.json$/, /^(read|json) tabla\/pair\.json$/,
+  // a piece of its own letters asks nothing of its typeface
+  /^export.*: (read|json) tabla\/project\.json$/,
+  // what is done by then: the document is in its place
+  /^save: sync tabla$/, /^export.*: sync tabla\/build\/lettering$/, /^qa.*: sync tabla\/build$/, /^release: rm /, /^release: (stat|list) tabla\/build\.prev\/lettering$/, /^release after a cut: rm tabla\/build\.next/,
+]
+
+test('whatever the disk refuses in a release, a QA, an export or a save, the answer says what it was', async () => {
+  const name = 'static/x-Regular.ttf', results: Record<string, unknown> = { qa: { ots: [], fontbakery: [] }, metrics: { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] } }
+  const worker = { request: async (cmd: string, q: any) => results[cmd] ?? (await Bun.write(join(q.outDir, name), 'fuente'), { files: [{ name, path: join(q.outDir, name), bytes: 6, kind: 'ttf' }] }) }
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, worker as never) }, { readOnly: false }), url = '/api/projects/tabla'
+  await lab.store.create('Tabla', 'tabla', oneWeight)
+  // the plain finish: the others are painted point by point, a second each time
+  const logo = piece('logo', 'l')
+  expect((await call('PUT', `${url}/lettering/logo`, { ...logo, composition: { ...logo.composition, finish: { ...logo.composition.finish, kind: 'mono' } } })).status).toBe(200)
+  let n = 0
+  const release = () => call('POST', `${url}/release`, {}, on), qa = () => call('POST', `${url}/qa`, {}, on)
+  const take = () => call('POST', '/api/tools/export_lettering', { projectId: 'tabla', input: { name: 'logo', formats: ['svg'] } }, on)
+  const save = async () => { const p = JSON.parse(await readFile(at('tabla', 'project.json'), 'utf8')); return call('PUT', url, { project: { ...p, meta: { ...p.meta, designer: `d${n++}` } }, message: 'x' }, on) }
+  /** A lab that stopped once the new release was in its place, with the pieces still beside the old one. */
+  const cut = async () => { await rm(at('tabla', 'build', 'lettering'), { recursive: true, force: true }); await mkdir(at('tabla', 'build.prev', 'lettering'), { recursive: true }) }
+  const whole = () => rm(at('tabla', 'build.prev'), { recursive: true, force: true })
+  const works = { release: { run: release }, qa: { run: qa }, export: { run: take }, save: { run: save }, 'release after a cut': { run: release, before: cut }, 'qa after a cut': { run: qa, before: cut }, 'export after a cut': { run: take, before: cut } }
+  const wrong: unknown[] = [], sleep = spyOn(Bun, 'sleep').mockImplementation(async () => {}), said: Record<string, number> = {}, met = new Set<string>()
+  try {
+    await release()
+    for (const [work, { run, before = whole }] of Object.entries(works) as [string, { run: typeof release; before?: () => Promise<void> }][]) {
+      Object.assign(disk, real)
+      const { seen, state } = listening()
+      for (let i = 0; i < 2; i++) expect([work, (await before(), await run()).status]).toEqual([work, 200])
+      const start = work.startsWith('release') ? 'El release no se terminó: ' : work.startsWith('qa') ? '(El QA no se terminó|El QA se terminó, pero su resultado no se guardó): ' : 'No se guardó: '
+      const kind = work.split(' ')[0], fresh = [...seen].filter((op) => !met.has(`${kind}: ${op}`) || op.includes('build.prev'))
+      for (const op of fresh) {
+        const looks = LOOKS.test(op), spared = SPARED.some((x) => x.test(op) || x.test(`${work}: ${op}`))
+        for (const code of (looks ? ['EACCES', 'EPERM'] : Object.keys(CAUSES)) as (keyof typeof CAUSES)[]) {
+          await before()
+          Object.assign(state, { name: op, code, hit: false })
+          const { status, body } = await run()
+          state.name = undefined
+          // a document that cannot be opened has its own reason, and Windows one for a folder that does not move
+          const own = /^(read|json) tabla\/(project|lettering\/logo)\.json$/.test(op) ? /^El laboratorio no tiene permiso para leer el archivo de la (tipografía|pieza) / : undefined
+          const moves = process.platform === 'win32' && op.startsWith('move ') && ['EACCES', 'EPERM'].includes(code) ? 'Otro programa tiene abierta la carpeta del proyecto' : undefined
+          const right = !state.hit || spared ? status === 200 : status !== 200 && (own ?? (moves ? new RegExp(moves) : new RegExp(`^${start}${looks ? UNREAD : CAUSES[code]}`))).test(body.error)
+          if (!right) wrong.push([work, op, code, status, body.error])
+          if (state.hit) { said[work] = (said[work] ?? 0) + 1; met.add(`${kind}: ${op}`) }
+        }
+        // nothing of it lasts
+        expect([work, op, (await run()).status]).toEqual([work, op, 200])
+      }
+    }
+  } finally { sleep.mockRestore() }
+  expect(wrong).toEqual([])
+  // the table is as long as the work is: one that no longer listens would pass empty
+  for (const work of Object.keys(works)) expect([work, said[work]! > (work.includes('cut') ? 5 : 30)]).toEqual([work, true])
+}, 240_000)
+
+test('what the worker was doing on the disk is what is told, whichever way the system says no', async () => {
+  await lab.store.create('Taller', 'taller', oneWeight)
+  const said = async (op: 'writing' | 'reading', code: string, path: (outDir: string) => string, work = 'release') => (await call('POST', `/api/projects/taller/${work}`, {}, createApp({ ...lab, releaser: createReleaser(lab.store, { request: async (_: string, q: any) => { throw new WorkerError('x', undefined, { op, code, path: path(q.outDir ?? '') }) } } as never) }, { readOnly: false }))).body.error
+  for (const work of ['release', 'qa']) {
+    for (const [code, why] of Object.entries(CAUSES)) expect(await said('writing', code, (d) => join(d, 'a.ttf'), work)).toMatch(new RegExp(`^El release no se terminó: ${why}`))
+    for (const code of ['EACCES', 'EPERM']) {
+      expect(await said('reading', code, () => at('taller', 'project.json'), work)).toMatch(new RegExp(`^El release no se terminó: ${UNREAD}`))
+      // a font of the system is none of the typeface's
+      expect(await said('reading', code, () => join(root, '..', 'Arial.ttf'), work)).toMatch(/^El release no se terminó: el compilador falló\./)
+    }
+  }
+})
+
+test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the real worker says which operation it was, and a folder of the release before that does not go is named', async () => {
+  const worker = createWorker('prueba'), shut = at('cierra'), closed = join(shut, 'x.ttf')
+  await mkdir(shut)
+  await Bun.write(closed, 'x')
+  try {
+    await chmod(closed, 0)
+    expect(await worker.request('metrics', { paths: [closed] }).catch((e) => e)).toMatchObject({ code: 'EACCES', reading: closed })
+    await chmod(shut, 0o555)
+    const { drawIR } = await import('./ir'), ir = await drawIR(await lab.store.create('Real', 'real', oneWeight)), outDir = join(shut, 'build')
+    expect(await worker.request('build_release', { ir, outDir }).catch((e) => e)).toMatchObject({ code: 'EACCES', writing: outDir, shut: { path: shut } })
+  } finally { await chmod(shut, 0o755); await worker.stop(); await rm(shut, { recursive: true }) }
+
+  const fake = { request: async (cmd: string, q: any) => cmd === 'metrics' ? { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] } : cmd === 'qa' ? { ots: [], fontbakery: [] } : (await Bun.write(join(q.outDir, 'static/x-Regular.ttf'), 'fuente'), { files: [{ name: 'static/x-Regular.ttf', path: join(q.outDir, 'static/x-Regular.ttf'), bytes: 6, kind: 'ttf' }] }) }
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, fake as never) }, { readOnly: false }), ask = (work: string) => call('POST', `/api/projects/real/${work}`, {}, on)
+  expect((await ask('release')).status).toBe(200)
+  await chmod(at('real', 'build', 'static'), 0o555)
+  const warned = spyOn(console, 'warn').mockImplementation(() => {}), why = 'el laboratorio no tiene permiso para escribir en la carpeta «real/build.prev/static», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.'
+  try {
+    expect((await ask('release')).status).toBe(200)
+    expect((await ask('release')).body.error).toStartWith(`El release no se terminó: ${why}`)
+    expect((await ask('qa')).body.error).toBe(`El QA no se terminó: ${why}`)
+  } finally { warned.mockRestore(); await chmod(at('real', 'build.prev', 'static'), 0o755) }
+  expect((await ask('release')).status).toBe(200)
+}, 120_000)
