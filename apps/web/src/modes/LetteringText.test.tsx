@@ -1,13 +1,15 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { newComposition, parseComposition, type Composition } from '@lab/lettering'
+import { LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
 import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
 import { ACCEPT_HOLD, backUpPiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
+import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
@@ -647,7 +649,8 @@ const between = async (run: (two: Two) => Promise<void>, kind: 'liquid' | 'organ
     list: async () => [...there.values()].map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev })),
     get: async (_: string, name: string) => { if (name === 'dos') await new Promise<void>((r) => waiting.push(r)); return there.get(name)! },
     put: async (_: string, c: Composition) => {
-      sent.push(`${c.name}: ${c.text} ${c.liquid!.caption!.lines[0]}`)
+      // a piece just made has no caption, and an organic one no liquid section
+      sent.push(`${c.name}: ${c.text} ${c.liquid?.caption?.lines[0] ?? ''}`)
       await gate
       if (c.rev !== (there.get(c.name)?.rev ?? 0)) throw new ApiError(409, null, 'rev')
       const saved = { ...c, rev: c.rev! + 1 }
@@ -1077,10 +1080,11 @@ test('a piece that is typed in through every save of the way out is not left', (
   }))
 
 test('a piece made while another one is being read is what stays', () =>
-  between(async ({ pick, land, there, on }) => {
+  between(async ({ pick, land, there, on, sent }) => {
     there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
     await pick('dos')
     await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
+    expect([sent, there.get('tres')!.rev, L().dirty, L().error]).toEqual([['tres: tres '], 1, false, null])
     // saved, so that nothing but the choice itself keeps it on the table
     await act(async () => useLettering.setState((s) => ({ dirty: false, saving: false, error: null, saved: s.comp, serverRev: 1 })))
     await land()
@@ -1242,7 +1246,7 @@ test('a save by hand that waited, with nothing of its own to send, leaves this b
   }))
 
 for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made with the button of the form does not have the keyboard on the list: ${from}`, () =>
-  between(async ({ there, screen, on }) => {
+  between(async ({ there, screen, on, sent }) => {
     there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
     await keyboard(screen, async ({ now, all, name, focused }) => {
       await act(async () => useLettering.setState(from === '«Nueva…»' ? { comp: null } : { composeWith: 'espina' }))
@@ -1251,6 +1255,7 @@ for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made w
       expect(!!now.active).toBe(true)
       await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
       expect([on(), focused() && name(focused()!)]).toEqual(['tres', null])
+      expect([sent, there.get('tres')!.rev, L().dirty, L().error]).toEqual([['tres: tres '], 1, false, null])
     })
   }))
 
@@ -1411,3 +1416,66 @@ test('Enter in the form that makes a piece leaves the keyboard where it is, and 
     }
   }))
 })
+
+test('«Mantener la mía» keeps the piece on screen: a colour still held goes with it, and the page does not call it saved without it', () =>
+  between(async ({ screen, there }) => {
+    await act(async () => useLettering.setState({ conflict: { ...there.get('uno')!, text: 'agente' }, dirty: true }))
+    await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+    await button(screen, 'Mantener la mía').click()
+    await act(() => sleep(20))
+    expect([there.get('uno')!.text, there.get('uno')!.finish.ink, L().dirty]).toEqual(['uno', '#ff0000', false])
+  }))
+
+// «Proponer» is `saveCriadero`. In a browser a click on it takes the keyboard from the field, and that ends the step; a browser that gives a colour no keyboard does not
+for (const other of [true, false]) test(`the Criadero’s «Proponer» is asked of the piece on screen: a colour still held is saved first, ${other ? 'with other work unsaved' : 'with nothing else unsaved'}`, () =>
+  inLab(async ({ lab }) => {
+    const asked: string[][] = [], { propose } = api.lettering
+    api.lettering.propose = async () => (asked.push([lab().text, lab().finish.ink]), { text: '', data: { proposalId: 'p1' } })
+    try {
+      if (other) await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'nasqax' })))
+      await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+      const kind = letteringKind(L().comp!)
+      if (typeof kind === 'string') throw new Error(kind)
+      // the tiles are measured here: there are no workers in a test
+      openCriadero({ ...kind, measure: undefined })
+      for (let spins = 0; advanceLitter() && spins < 1000; spins++);
+      expect(litterOf(useCriadero.getState()).done).toBe(true)
+      pick(0)
+      await act(async () => { await saveCriadero(); await sleep(20) })
+      expect([asked, L().dirty]).toEqual([[[other ? 'nasqax' : 'nasqa', '#ff0000']], false])
+    } finally {
+      api.lettering.propose = propose
+      useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
+    }
+  }))
+
+// an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
+for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
+  test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
+    inLab(async ({ lab }) => {
+      const { put } = api.lettering, refused: unknown[] = []
+      // as the server reads it
+      api.lettering.put = async (...args) => {
+        try {
+          parseComposition(args[1])
+        } catch (e) {
+          refused.push(e)
+          throw new ApiError(400, null, 'no')
+        }
+        return put(...args)
+      }
+      const liquid = newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } })
+      await act(async () => L().edit('Pie', (c) => ({ ...c, source: liquid.source, liquid: { ...liquid.liquid!, caption: LiquidCaptionSchema.parse({ lead: '', lines: ['', ''] }) } })))
+      await onScreen(createElement(LetteringInspector), async (screen) => {
+        const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'lt-pie-1')!)
+        await field.focus()
+        if (how === 'composed') {
+          await field.put(typed, true)
+          await act(async () => void (field.prop('onCompositionEnd') as (e: object) => void)({ currentTarget: { value: typed } }))
+        } else await field.put(typed)
+        expect([L().comp!.liquid!.caption!.lines[0], note(screen, field)]).toEqual([kept, 'Caben 48 caracteres: el resto queda fuera.'])
+        await field.blur()
+        await act(async () => { await saveByHand(); await sleep(20) })
+        expect([field.shown, lab().liquid!.caption!.lines[0], refused.length, L().dirty, L().error]).toEqual([kept, kept, 0, false, null])
+      })
+    }))

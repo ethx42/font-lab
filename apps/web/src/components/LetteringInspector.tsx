@@ -1,9 +1,9 @@
-import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider, visible } from '@lab/lettering'
+import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider, CAPTION_LIMIT, typedCaption } from '@lab/lettering'
 import type { ComponentProps } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
 import { typing, useLettering } from '../lib/lettering'
-import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
+import { AcceptNote, setLetter, taking, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 import { DraftField } from './DraftField'
@@ -198,8 +198,10 @@ const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | 
         id={`lt-pie-${id}`}
         className="field"
         value={value}
-        maxLength={48}
-        read={(typed) => ({ value: visible(typed) })}
+        read={(typed) => {
+          const { text, cut } = typedCaption(typed)
+          return taking(text, cut, CAPTION_LIMIT)
+        }}
         gesture={typing('Pie', (c, v) => {
           const now = read(c) ?? fresh()
           return of(now) === v ? c : section.write(c, { caption: { ...now, ...put(now, v) } })

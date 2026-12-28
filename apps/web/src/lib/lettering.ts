@@ -401,7 +401,8 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (!kept && !L.getState().dirty) await dropPiece(projectId, old)
 }
 
-/** The sending, for the store's own use. A person asks for a save with `saveByHand`, which ends the step first: `components/save-door.test.ts` holds that. */
+/** The sending, which takes nothing that is in hand, and is only the store's own: the autosave and its retry (`resave`), the resend after a clash over the same work or
+ * a name taken, a piece just made, and `saveByHand` once it has ended the step. Whatever a person does that saves asks `saveByHand`: `components/save-door.test.ts`. */
 export const saveLettering = async (attempt = 1): Promise<void> => {
   clearTimeout(retry)
   const s = L.getState()
@@ -471,7 +472,7 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   // the other side may have saved again while the strip was open
   if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`), void catchUpLettering()
   L.setState({ serverRev: conflict.rev ?? 0, serverMark: markOf(conflict), saved: conflict, conflict: null, dirty: true })
-  void saveLettering()
+  void saveByHand()
 }
 
 /** Saves by hand, the word being typed and the value being dragged too. The step ends when this is asked, whether or not the sending has to wait:

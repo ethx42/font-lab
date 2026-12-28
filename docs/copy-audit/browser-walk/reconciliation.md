@@ -222,15 +222,15 @@ Data rules:
 | [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:226 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:440 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:440 |
-| warn | apps/web/src/lib/lettering.ts:447 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:447 |
-| save conflict | apps/web/src/lib/lettering.ts:449 |
-| warn | apps/web/src/lib/lettering.ts:458 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:458 |
-| save gave up | apps/web/src/lib/lettering.ts:460 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:566 |
+| warn | apps/web/src/lib/lettering.ts:441 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:441 |
+| warn | apps/web/src/lib/lettering.ts:448 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:448 |
+| save conflict | apps/web/src/lib/lettering.ts:450 |
+| warn | apps/web/src/lib/lettering.ts:459 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:459 |
+| save gave up | apps/web/src/lib/lettering.ts:461 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:567 |
 | [font-lab] offline: | apps/web/src/lib/persistence.ts:212 |
 | [font-lab] save refused: | apps/web/src/lib/persistence.ts:361 |
 | save failed | apps/web/src/lib/persistence.ts:366 |
@@ -672,7 +672,7 @@ Data rules:
 | invalid project id "{base}" | apps/server/src/store.ts:167 |
 | trash entry "{entry}" | apps/server/src/trash.ts:110 |
 | trash entry "{entry}" | apps/server/src/trash.ts:127 |
-| no control characters | packages/lettering/src/liquid/style.ts:10 |
+| no control characters | packages/lettering/src/liquid/style.ts:12 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
 
@@ -798,7 +798,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | sin título | apps/web/src/App.tsx:89 |
-| sin título | apps/web/src/modes/Lettering.tsx:387 |
+| sin título | apps/web/src/modes/Lettering.tsx:388 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
@@ -1156,49 +1156,49 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Editar lettering | apps/web/src/lib/lettering.ts:429 |
+| Editar lettering | apps/web/src/lib/lettering.ts:430 |
 
 #### needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/lettering.ts:451 |
+| Conflicto de revisión | apps/web/src/lib/lettering.ts:452 |
 
 #### needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:558 |
+| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:559 |
 
 #### needs-data: recovering unsaved changes kept in this browser over the saved piece; the name of that undo step then shows in the tooltip of the undo button and goes with the save (1)
 
 | Text | Source |
 | --- | --- |
-| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:576 |
+| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:577 |
 
 #### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
 
 | Text | Source |
 | --- | --- |
-| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:704 |
+| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:705 |
 
 #### not-reached: fallback for a proposal with no author; the server always names one (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:797 |
+| Un agente | apps/web/src/lib/lettering.ts:798 |
 
 #### needs-data: a piece of drawn letters whose caption is set in another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:868 |
+| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:869 |
 
 #### needs-data: a piece that takes its letters from another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:869 |
+| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:870 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 
@@ -1306,43 +1306,43 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Caben {max} caracteres: el resto queda fuera. | apps/web/src/modes/Lettering.tsx:85 |
+| Caben {max} caracteres: el resto queda fuera. | apps/web/src/modes/Lettering.tsx:83 |
 
 #### not-reached: the note under the text of a piece once the field is emptied; the recorded walk was made before the note existed (1)
 
 | Text | Source |
 | --- | --- |
-| Escribe al menos una letra. Si sales, queda «{now}». | apps/web/src/modes/Lettering.tsx:87 |
+| Escribe al menos una letra. Si sales, queda «{now}». | apps/web/src/modes/Lettering.tsx:88 |
 
 #### not-reached: needs an export without a server of a piece made from a font that has not loaded yet (1)
 
 | Text | Source |
 | --- | --- |
-| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:113 |
+| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:114 |
 
 #### needs-data: the bar of a piece that takes its letters from a typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:152 |
+| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:153 |
 
 #### needs-data: an open lettering proposal for a piece that exists, in the inspector's list or previewed on the canvas (1)
 
 | Text | Source |
 | --- | --- |
-| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:343 |
+| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:344 |
 
 #### needs-data: unsaved changes to a piece kept in this browser by a window that closed or moved on before they were saved, then Composición opened again (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:351 |
+| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:352 |
 
 #### needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved (1)
 
 | Text | Source |
 | --- | --- |
-| Descartar | apps/web/src/modes/Lettering.tsx:352 |
+| Descartar | apps/web/src/modes/Lettering.tsx:353 |
 
 #### not-reached: shows only with an empty sample text (1)
 
