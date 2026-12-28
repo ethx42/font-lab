@@ -82,6 +82,11 @@ test('a piece after a marked save, and what is next to it and still refused', ()
   expect(unsayable({ comp: null, saved: six, serverRev: 6, serverMark: null, saving: true })).toContain('saving is true')
 })
 
+test('a typeface moves `saved` with its number and mark: with a mark its `saved` does not carry, it is refused', () => {
+  const six = { rev: 6, text: 'mine' }, answered = { project: six, saved: six, serverMark: 'a'.repeat(32) }
+  for (const serverRev of [6, 7]) expect(unsayable({ ...answered, serverRev })).toContain('the work was made on another than `saved`')
+})
+
 test('a save still out for a piece whose typeface was left can be spoken of', async () => {
   const piece = { ...newComposition('logo', 'nasqa', { seed: 7 }), rev: 3 }, real = { ...api.lettering }, store = useStore.getState(), lettering = useLettering.getState()
   let answer = () => {}, listed = () => {}

@@ -29,7 +29,7 @@ export const unsayable = (s: Said): string | null => {
   // leaves. The net, `ghost` and `safety` are what catch those. A number earlier than `saved`'s stays refused.
   const renumbered = mark === null && !!saved?.rev && rev > saved.rev
   // after a save of a piece, `saved` is what was sent under the number of the answer, and only `serverMark` has the answer's mark
-  const answered = typeof mark === 'string' && !!saved?.rev && rev === saved.rev && !markOf(saved)
+  const answered = !('project' in s) && typeof mark === 'string' && !!saved?.rev && rev === saved.rev && !markOf(saved)
   const ofSaved = made || renumbered || answered
   // with no document at all, nothing is said of one: a number or a mark left behind is of nothing, and a save that is out is of the piece that was left
   if (!screen && !saved && !band) return null
