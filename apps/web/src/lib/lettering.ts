@@ -406,7 +406,10 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
   const s = L.getState()
   // while there is something to choose nothing is sent, as with a typeface: choosing sends it
   if (!s.comp || !s.projectId || s.saving || s.conflict || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
-  const sent = s.comp, onTable = () => ((now) => now.projectId === s.projectId && now.comp?.name === sent.name)(L.getState())
+  // A save carries everything but what is in hand: that is saved when it is let go, or by a save by hand, which first ends the step. So a save by hand
+  // that had to wait leaves what one that did not leaves. Meant for every caller: today only the save by hand that waited and the resend after a 409
+  // get here with something in hand
+  const sent = s.gestureStart ?? s.comp, onTable = () => ((now) => now.projectId === s.projectId && now.comp?.name === sent.name)(L.getState())
   L.setState({ saving: true })
   const done = (rev: number, mark: string | null) => {
     const now = L.getState(), kept = { ...sent, rev }
@@ -485,7 +488,7 @@ const afterSave = async () => {
   // a save on its way does not carry what was done since it left, and nothing else sends it while a step is held
   while (L.getState().saving) await saveLanded()
   queued = undefined
-  // only for the piece it was asked for, as that one is by now
+  // only for the piece it was asked for; what goes is what that one has then, less what is in hand
   if (openSeat() === asked) return send()
 }
 /** What is in hand becomes a step, and whoever held it still does: a new one starts there, so that what others save goes on waiting. */

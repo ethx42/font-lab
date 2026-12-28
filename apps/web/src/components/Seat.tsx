@@ -33,7 +33,8 @@ class Keeper extends Component<{ seat: string }> {
   }
   override getSnapshotBeforeUpdate(was: { seat: string }) {
     const on = was.seat === this.props.seat ? null : page()?.activeElement
-    if (!on || !isControl(on)) return null
+    // only a control of a piece on the page: what the person presses in the form that makes one, or beside the piece, is theirs
+    if (!on || !isControl(on) || !on.closest('[data-piece]')) return null
     this.owed = on
     // the browser moves the panel while the controls change under the keyboard: a row is taller with it, and the old page goes a piece at a time
     const scrolled: Scrolled = []

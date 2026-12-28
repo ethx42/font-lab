@@ -965,7 +965,7 @@ const keyboard = async (screen: Fake, run: (keys: Keys) => Promise<void>) => {
   const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = []
   const seen = (n: Fake) => Object.assign(n, {
     id: n.attributes.id ?? '', type: fieldOf(() => n).prop('type') ?? 'text', dataset: { idle: fieldOf(() => n).prop('data-idle') }, disabled: !!fieldOf(() => n).prop('disabled'),
-    getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => { asked.push(how); now.active = n; for (let el = n.parentElement; el; el = el.parentElement) el.scrollTop = 0 },
+    getAttribute: (k: string) => n.attributes[k] ?? null, focus: (how?: object) => { asked.push(how); now.active = n; for (let el = n.parentElement; el; el = el.parentElement) el.scrollTop = 0 },
   })
   const on = (n: Fake): boolean => n === screen || (!!n.parentNode && on(n.parentNode))
   Object.defineProperty(Fake.prototype, 'isConnected', { configurable: true, get() { return on(this as Fake) } })
@@ -1187,7 +1187,7 @@ test('a Ctrl+S that has to wait ends the step when it is pressed: Escape after i
     expect(field.shown).toBe('nasqa')
   }))
 
-test('… what is typed after that Ctrl+S goes with the save that waited, Escape takes it back to what Ctrl+S saw, and an agent’s save waits while the field is held', () =>
+test('… what is typed after that Ctrl+S stays in hand, as after a save that did not wait: the save that waited carries what was there at the press, and an agent’s save waits while the field is held and is then taken', () =>
   keyed(async (field, { ctrlS, hold, sent, lab, agent }) => {
     const land = hold()
     await field.type('w')
@@ -1196,14 +1196,14 @@ test('… what is typed after that Ctrl+S goes with the save that waited, Escape
     await ctrlS()
     await field.type('z')
     await act(async () => { land(); await sleep(20) })
-    expect(sent.map((c) => c.text)).toEqual(['nasqaw', 'nasqawvz'])
+    expect(sent.map((c) => c.text)).toEqual(['nasqaw', 'nasqawv'])
     await agent('agente')
     expect([L().comp!.text, L().past.length]).toEqual(['nasqawvz', 2])
+    // Escape drops what was never saved: nothing of the person's is left to set against the agent's
     await field.key('Escape')
     await field.blur()
-    expect([field.shown, L().past.map((e) => e.comp.text)]).toEqual(['nasqawv', ['nasqa', 'nasqaw']])
-    await act(async () => { await saveLettering(); await sleep(20) })
-    expect([lab().text, L().conflict?.text]).toEqual(['agente', 'agente'])
+    await act(() => sleep(20))
+    expect([field.shown, L().conflict, sent.length, L().past.map((e) => e.comp.text)]).toEqual(['agente', null, 2, ['nasqa', 'nasqaw', 'nasqawv']])
   }))
 
 /** This browser's store of copies, in memory. */
@@ -1237,4 +1237,121 @@ test('a save by hand that waited, with nothing of its own to send, leaves this b
       stop()
       kept.end()
     }
+  }))
+
+for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made with the button of the form does not have the keyboard on the list: ${from}`, () =>
+  between(async ({ there, screen, on }) => {
+    there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      await act(async () => useLettering.setState(from === '«Nueva…»' ? { comp: null } : { composeWith: 'espina' }))
+      // the button of the form
+      now.active = all('BUTTON').find((n) => name(n) === 'Crear')!
+      expect(!!now.active).toBe(true)
+      await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
+      expect([on(), focused() && name(focused()!)]).toEqual(['tres', null])
+    })
+  }))
+
+test('a button that is not of the piece, gone as another piece comes, leaves the keyboard alone: «Aceptar»', () =>
+  between(async ({ there, screen, on }) => {
+    const prop = { id: 'p1', name: 'nueva', title: 'Otra', author: 'agente', rationale: '', status: 'pending', baseRev: 0, createdAt: new Date(0).toISOString(), composition: there.get('dos')! } as const
+    await act(async () => useLettering.setState({ proposals: [prop] }))
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      now.active = all('BUTTON').find((n) => name(n) === 'Aceptar')!
+      await act(async () => useLettering.setState((s) => ({ proposals: [], comp: { ...s.comp!, name: 'dos' } })))
+      expect([on(), focused() && name(focused()!)]).toEqual(['dos', null])
+    })
+  }))
+
+test('the keyboard is given back once: an arrival after that does not move it again', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      now.active = all('INPUT').find((n) => name(n) === 'lt-pie-1')!
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'dos' } })))
+      expect(focused() && name(focused()!)).toBe('lt-pie-1')
+      // the person leaves the field, and the keyboard is on the page
+      now.active = null
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'uno' } })))
+      expect(focused()).toBeNull()
+    })
+  }))
+
+test('what is not a control does not have the keyboard to give back, though it goes with its piece', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, on, focused }) => {
+      // a row of the inspector, not the control in it
+      const row = screen.all('DIV').find((n) => n.attributes.class === 'prow' && !!n.closest('[data-piece]') && n.all('INPUT').length > 0)!
+      now.active = row
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'dos' } })))
+      expect([on(row), focused()]).toEqual([false, null])
+    })
+  }))
+
+/** As `keyed`, with the autosave at work: what leaving the field sends is sent. */
+const autosaved = (run: (field: ReturnType<typeof textOf>, lab: Lab & { ctrlS: () => Promise<void> }, left: () => Promise<void>) => Promise<void>) =>
+  keyed(async (field, lab) => {
+    const kept = copies()
+    Object.assign(globalThis.window, { addEventListener() {} })
+    const stop = startLetteringAutosave()
+    try {
+      await run(field, lab, async () => { await field.blur(); await act(() => sleep(1100)) })
+    } finally {
+      stop()
+      kept.end()
+    }
+  })
+/** «w», Ctrl+S, «a», and a Ctrl+S that has to wait for the first save; then `meanwhile`, and both saves land. */
+const waited = async (field: ReturnType<typeof textOf>, { ctrlS, hold }: Lab & { ctrlS: () => Promise<void> }, meanwhile: () => Promise<unknown> = async () => {}) => {
+  const land = hold()
+  await field.type('w')
+  await ctrlS()
+  await field.type('a')
+  await ctrlS()
+  await meanwhile()
+  await act(async () => { land(); await sleep(30) })
+}
+const textsOf = (sent: Composition[]) => sent.map((c) => c.text)
+
+for (const escape of [true, false]) test(`a save by hand that waited leaves what one that did not leaves: what was there at the press saved, the rest in hand. ${escape ? 'Escape goes back to what the lab holds' : 'Leaving the field saves the rest, once'}`, () =>
+  autosaved(async (field, keys, left) => {
+    const { sent, lab } = keys
+    await waited(field, keys, () => field.type('b'))
+    expect([textsOf(sent), lab().text, field.shown, L().dirty, L().saving]).toEqual([['nasqaw', 'nasqawa'], 'nasqawa', 'nasqawab', false, false])
+    if (escape) await field.key('Escape')
+    await left()
+    expect([field.shown, lab().text, L().dirty, textsOf(sent).slice(2)]).toEqual(escape ? ['nasqawa', 'nasqawa', false, []] : ['nasqawab', 'nasqawab', false, ['nasqawab']])
+  }))
+
+test('… with nothing typed since that press, an agent’s save is taken on leaving, with no question and no save of ours', () =>
+  autosaved(async (field, keys, left) => {
+    const { sent, lab, agent } = keys
+    await waited(field, keys)
+    await agent('agente')
+    await left()
+    expect([field.shown, lab().text, L().conflict, sent.length]).toEqual(['agente', 'agente', null, 2])
+  }))
+
+test('… with a letter in hand, an agent’s save waits while the field is held, and on leaving ours is refused and both are offered', () =>
+  autosaved(async (field, keys, left) => {
+    const { sent, lab, agent } = keys
+    await waited(field, keys, () => field.type('b'))
+    await agent('agente')
+    expect([field.shown, L().conflict]).toEqual(['nasqawab', null])
+    await left()
+    expect([textsOf(sent), lab().text, field.shown, L().conflict?.text]).toEqual([['nasqaw', 'nasqawa', 'nasqawab'], 'agente', 'nasqawab', 'agente'])
+  }))
+
+test('… and if the save that waited fails with the field held, that is said, and leaving sends everything in one', () =>
+  autosaved(async (field, keys, left) => {
+    const { sent, lab } = keys, { put } = api.lettering
+    let calls = 0
+    api.lettering.put = async (...args) => {
+      if (++calls !== 2) return put(...args)
+      sent.push(args[1])
+      throw new ApiError(500, null, 'x')
+    }
+    await waited(field, keys, () => field.type('b'))
+    expect([field.shown, L().error]).toEqual(['nasqawab', expect.stringContaining('No se pudo guardar')])
+    await left()
+    expect([textsOf(sent), lab().text, L().dirty, L().error]).toEqual([['nasqaw', 'nasqawa', 'nasqawab'], 'nasqawab', false, null])
   }))
