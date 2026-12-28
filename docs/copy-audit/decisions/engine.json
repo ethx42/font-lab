@@ -4988,13 +4988,13 @@
     "decision": "keep",
     "en": "\"sans\" is the engine's own glyph library: sign yours in under another id",
     "es": "«sans» es la biblioteca de glifos del propio motor: registra la tuya con otro id",
-    "note": "`registerLibrary`. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, approved by the owner."
+    "note": "`registerLibrary`. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, awaiting the owner's approval."
   },
   "engine:libraries.ts:0d3e2f06": {
     "id": "engine.library.signIn.taken.error",
     "decision": "keep",
     "en": "The glyph library \"{id}\" is already signed in: use another id",
     "es": "La biblioteca de glifos «{id}» ya está registrada: usa otro id",
-    "note": "`registerLibrary`. {id}: the id of the library. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, approved by the owner."
+    "note": "`registerLibrary`. {id}: the id of the library. Thrown while the code loads: whoever writes a glyph library reads it, not the designer. New wording, awaiting the owner's approval."
   }
 }

@@ -2973,7 +2973,7 @@
     "decision": "keep",
     "en": "Nothing was applied: auto mode is off in this lab, so each change is a proposal that waits for the designer. Only the designer turns it on, by setting FONTLAB_ALLOW_AUTO=1 for the server of the lab, the one that “bun run dev” starts; in the MCP config of an agent it does nothing. Drawings are proposals even then.",
     "es": "No se aplicó nada: «Aplicar sin preguntar» (auto) está desactivado en este laboratorio, así que cada cambio es una propuesta que espera a quien diseña. Solo quien diseña lo activa, poniendo FONTLAB_ALLOW_AUTO=1 al servidor del laboratorio, el que arranca con «bun run dev»; en la configuración MCP de un agente no hace nada. Aun así, los dibujos son siempre propuestas.",
-    "note": "Goes before the answer of a tool that was called in auto mode and left one proposal or more (server.tool.result.proposalCreated and the like). Not said to a run of the app, which is refused with agent.run.autoOff.error. agent-facing: English only under the current rule. «Aplicar sin preguntar» is agent.applyMode.auto.label; auto is the value of the mode in the API. New wording, awaiting the owner’s approval."
+    "note": "Goes before the answer of a tool that was called in auto mode and left one proposal or more (server.tool.result.proposalCreated and the like). Not said to a run of the app, which is refused with agent.run.autoOff.error. agent-facing: English only under the current rule. «Aplicar sin preguntar» is agent.applyMode.auto.label; auto is the value of the mode in the API. New wording, approved by the owner."
   },
   "server:tools.ts:2ab54cb0": {
     "id": "server.tool.result.proposalCreated",
