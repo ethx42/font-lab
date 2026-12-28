@@ -8,7 +8,7 @@ import { useBlobUrl } from '../lib/hooks'
 import {
   acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
-import { DraftField, type Reading } from '../components/DraftField'
+import { DraftField, taking, type Reading } from '../components/DraftField'
 import { KeepKeyboard, Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -79,8 +79,6 @@ const Empty = () => {
 }
 
 const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
-/** What a field with a limit takes of what is typed: what fits, and when some does not, a note that says so. The same note however much is over: it is read aloud when it appears, not at every key. */
-export const taking = (text: string, cut: boolean, max: number): Reading<string> => ({ value: text, note: cut ? `Caben ${max} caracteres: el resto queda fuera.` : undefined })
 const fitting = (typed: string): Reading<string> => {
   const { text, length } = typedText(typed)
   return taking(text, length > LIMITS.text, LIMITS.text)

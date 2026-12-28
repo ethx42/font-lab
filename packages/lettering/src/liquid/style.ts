@@ -1,7 +1,7 @@
 /** Knobs of the liquid species (Spanish labels in the dashboard). Every value scales lengths and radii continuously. */
 import { z } from 'zod'
 import { describeKnobs } from '../knobs'
-import { visible } from '../visible'
+import { visible, whatFits } from '../visible'
 
 const unit = z.number().min(0).max(1)
 /** The longest line of a caption, in UTF-16 units, as `max` counts: the schema and the field that types one share it. */
@@ -12,15 +12,7 @@ const CaptionText = z
   .refine((s) => visible(s) === s, 'no control characters')
 
 /** A line as typed or pasted, made into one a caption can hold, by whole characters; `cut`: some of it did not fit. */
-export const typedCaption = (typed: string) => {
-  const all = visible(typed)
-  let text = ''
-  for (const c of all) {
-    if (text.length + c.length > CAPTION_LIMIT) break
-    text += c
-  }
-  return { text, cut: text !== all }
-}
+export const typedCaption = (typed: string) => whatFits(typed, CAPTION_LIMIT, 'units')
 
 export const LiquidCaptionSchema = z.object({
   /** two lines; the second follows a rule */

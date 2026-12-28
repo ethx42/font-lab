@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { describeKnobs } from './knobs'
 import { GENES, WMAX } from './cppn'
 import { switchPrint } from './liquid-finish'
-import { visible } from './visible'
+import { visible, whatFits } from './visible'
 import { SPECIES_SECTIONS, SPECIES_SOURCES, startSections } from './species/manifest'
 
 export const SCHEMA_VERSION = 1
@@ -23,8 +23,8 @@ const Text = z
 
 /** A text as typed or pasted, made into one a piece can hold: `length` is what was typed, in characters, before the cut to the limit; `blank`, that there is nothing to draw. */
 export const typedText = (typed: string) => {
-  const all = [...visible(typed)], text = all.slice(0, LIMITS.text).join('')
-  return { text, length: all.length, blank: !text.trim() }
+  const { text } = whatFits(typed, LIMITS.text, 'points')
+  return { text, length: [...visible(typed)].length, blank: !text.trim() }
 }
 
 export const SourceSchema = z.discriminatedUnion('kind', [

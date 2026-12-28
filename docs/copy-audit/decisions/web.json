@@ -10644,7 +10644,7 @@
     "es": "Cerrar la vista previa",
     "note": "Neither accepts nor rejects."
   },
-  "web:modes/Lettering.tsx:e0f88c51": {
+  "web:components/DraftField.tsx:e0f88c51": {
     "id": "lettering.piece.text.tooLong.error",
     "decision": "keep",
     "en": "{max} characters fit: the rest is left out.",

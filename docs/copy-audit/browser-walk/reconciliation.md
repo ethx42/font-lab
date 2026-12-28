@@ -126,7 +126,7 @@ Data rules:
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
-| Lettering mode | 73 | 64 | 9 | 0 |
+| Lettering mode | 72 | 64 | 8 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
@@ -199,6 +199,7 @@ Data rules:
 | Italic | 2 | 0 | 2 | 0 |
 | Browser tab | 1 | 1 | 0 | 0 |
 | Liquid typeface | 1 | 1 | 0 | 0 |
+| Text and number fields | 1 | 0 | 1 | 0 |
 
 ### Rows not seen, by reason
 
@@ -799,7 +800,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | sin título | apps/web/src/App.tsx:89 |
-| sin título | apps/web/src/modes/Lettering.tsx:388 |
+| sin título | apps/web/src/modes/Lettering.tsx:386 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
@@ -960,6 +961,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Ya están todas las letras: no queda ninguna por completar. | apps/web/src/components/Complete.tsx:144 |
+
+#### not-reached: the note under the text of a piece, or of a new one, with more characters than a piece holds; the recorded walk was made before the note existed (1)
+
+| Text | Source |
+| --- | --- |
+| Caben {max} caracteres: el resto queda fuera. | apps/web/src/components/DraftField.tsx:7 |
 
 #### needs-data: a piece with letters owed that passes every other check; the coverage check fails the pieces with commissions tried here (1)
 
@@ -1303,47 +1310,41 @@ Data rules:
 | --- | --- |
 | Sin servidor: la composición se renderiza aquí y se guarda en este navegador. | apps/web/src/modes/Lettering.tsx:70 |
 
-#### not-reached: the note under the text of a piece, or of a new one, with more characters than a piece holds; the recorded walk was made before the note existed (1)
-
-| Text | Source |
-| --- | --- |
-| Caben {max} caracteres: el resto queda fuera. | apps/web/src/modes/Lettering.tsx:83 |
-
 #### not-reached: the note under the text of a piece once the field is emptied; the recorded walk was made before the note existed (1)
 
 | Text | Source |
 | --- | --- |
-| Escribe al menos una letra. Si sales, queda «{now}». | apps/web/src/modes/Lettering.tsx:88 |
+| Escribe al menos una letra. Si sales, queda «{now}». | apps/web/src/modes/Lettering.tsx:86 |
 
 #### not-reached: needs an export without a server of a piece made from a font that has not loaded yet (1)
 
 | Text | Source |
 | --- | --- |
-| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:114 |
+| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:112 |
 
 #### needs-data: the bar of a piece that takes its letters from a typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:153 |
+| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:151 |
 
 #### needs-data: an open lettering proposal for a piece that exists, in the inspector's list or previewed on the canvas (1)
 
 | Text | Source |
 | --- | --- |
-| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:344 |
+| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:342 |
 
 #### needs-data: unsaved changes to a piece kept in this browser by a window that closed or moved on before they were saved, then Composición opened again (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:352 |
+| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:350 |
 
 #### needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved (1)
 
 | Text | Source |
 | --- | --- |
-| Descartar | apps/web/src/modes/Lettering.tsx:353 |
+| Descartar | apps/web/src/modes/Lettering.tsx:351 |
 
 #### not-reached: shows only with an empty sample text (1)
 
