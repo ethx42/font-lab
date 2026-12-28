@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import sys
 import time
@@ -25,6 +26,7 @@ class _Ids(ctypes.Structure):
 
 
 _job = None
+_said = False
 
 
 def _kernel():
@@ -60,6 +62,16 @@ def tie():
         _job = job
     except Exception as e:  # it compiles all the same
         print(f"[fontlab] no job object, so what this process starts may outlive it: {e}", file=sys.stderr, flush=True)
+
+
+def introduce():
+    """The first thing a worker does, and only once: its job, and then a line with its number. `job`: false when what it starts may outlive it, null where the system has none."""
+    global _said
+    if _said:
+        return
+    _said = True
+    tie()
+    print(json.dumps({"pid": os.getpid(), "job": _job is not None if sys.platform == "win32" else None}), flush=True)
 
 
 def end_others(limit: float = 5):

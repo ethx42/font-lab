@@ -14,10 +14,11 @@ const VENV = join(PIPELINE_DIR, '.venv', WINDOWS ? 'Scripts/python.exe' : 'bin/p
 let dir: string
 /** As on Windows, where a job of the system ends what Font Bakery started, with one that does this. */
 const job32 = (does: string) => `from fontlab import job, qa\nsys.platform = 'win32'\n${does}`
+const NO_JOB = job32(`def none():\n    raise OSError('no job')\njob._kernel = none`)
 /** Python text of each way in which ending Font Bakery can go wrong. */
 const FAULTS = {
   'nothing goes wrong': '',
-  'the system gives no job': job32(`def none():\n    raise OSError('no job')\njob._kernel = none`),
+  'the system gives no job': NO_JOB,
   'one in the job does not end': job32(`real_others = qa.end_others\nqa.end_others = lambda: (real_others(), time.sleep(5))`),
   'it had ended already': `def gone(*a):\n    raise ProcessLookupError()\nos.killpg = gone\nsubprocess.Popen.kill = gone`,
   'it is not allowed': `def denied(*a):\n    raise PermissionError()\nos.killpg = denied\nsubprocess.Popen.kill = denied`,
@@ -258,7 +259,27 @@ describe('ended as on Windows, where one is ended by the number it said and the 
     const p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), 'is not seen'], { stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' })
     expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ stopped: true, told: ['itself'] })
   }, 60_000)
+
+  test.each([['is deaf', DEAF, true], ['listens', '', false]])('without a job nobody knows what became of what it started, and it is not said to be over: one that %s', async (does, patch, forced) => {
+    const { stopped, gone, told, worker } = await ended(does, `${NO_JOB}\n${patch}`)
+    expect([stopped, gone[0], told]).toEqual([false, true, forced ? ['itself', worker] : []])
+  }, 60_000)
+
+  test('a number that cannot be its own, as 0, which is a whole group, is not signalled', async () => {
+    const p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), 'says a wrong number'], { stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' })
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ stopped: [true, true, true, true], told: Array(4).fill('itself') })
+  }, 60_000)
 })
+
+test('it says who it is before what takes long to import', async () => {
+  await mkdir(join(dir, 'slow/fontTools'), { recursive: true })
+  await Bun.write(join(dir, 'slow/fontTools/__init__.py'), `import os, time\nopen(${JSON.stringify(join(dir, 'worker.pid'))}, 'w').write(str(os.getpid()))\ntime.sleep(100)\n`)
+  const p = start(['uv', 'run', '--quiet', 'python', '-u', '-c', `import runpy, sys\nsys.path.insert(0, ${JSON.stringify(join(dir, 'slow'))})\nrunpy.run_module('fontlab.worker', run_name='__main__', alter_sys=True)`])
+  const pid = await numberOf('worker'), first = p.stdout.getReader().read().then(({ value }) => new TextDecoder().decode(value))
+  const said = await Promise.race([first, Bun.sleep(3_000).then(() => 'nothing')])
+  process.kill(pid, 9)
+  expect(said).toStartWith(`{"pid": ${pid}, `)
+}, 60_000)
 
 test.skipIf(!WINDOWS)('a worker that another program ends takes with it all that it started: the system does it', async () => {
   const p = start(byUv(await script(DEAF)))
@@ -346,7 +367,7 @@ test('all that was asked is answered, in its order, while the input stays open',
   p.stdin.end()
   const [first, ...answers] = out.trim().split('\n').map((l) => JSON.parse(l))
   // before anything else, who it is
-  expect(first).toEqual({ pid: await numberOf('worker') })
+  expect(first).toEqual({ pid: await numberOf('worker'), job: WINDOWS ? true : null })
   expect(answers.map(({ id, ok }) => [id, ok])).toEqual([[0, true], [1, false], [2, true]])
   expect(await p.exited).toBe(0)
 }, 60_000)

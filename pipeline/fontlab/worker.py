@@ -1,10 +1,15 @@
 """JSON-lines worker: one request per line on stdin, one response per line on stdout.
 
-The first line says the number of this process, for whoever has to end it: `uv` and the launcher of the venv may be in between.
+The first line says the number of this process, and whether what it starts ends with it, for whoever has to end it: `uv` and the launcher of the venv may be in between.
 It lives as long as its stdin is open: whoever asks reads the answers before closing it.
 """
 
 from __future__ import annotations
+
+from fontlab.job import introduce
+
+if __name__ == "__main__":
+    introduce()  # before the rest is imported, which may take seconds
 
 import base64
 import json
@@ -17,7 +22,6 @@ import traceback
 from pathlib import Path
 
 from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
-from fontlab.job import tie
 from fontlab.qa import run_qa, stop_children
 
 # web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
@@ -130,8 +134,7 @@ def requests():
 
 
 def main():
-    tie()
-    print(json.dumps({"pid": os.getpid()}), flush=True)
+    introduce()
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in requests():
         line = line.strip()

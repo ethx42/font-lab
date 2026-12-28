@@ -1,6 +1,8 @@
 import type { Subprocess } from 'bun'
 
 type Process = Subprocess<'pipe', 'pipe', 'inherit'>
+/** `job`: whether the system ends with it what it started; null where there is no such thing. */
+export type Who = { pid: number; job: boolean | null }
 /**
  * What a process that was told to end has to do it by itself, and then what it has once it is ended by force (ms).
  * `windows`: for all of it there.
@@ -75,18 +77,20 @@ const endUnix = async (p: Process, closed: () => boolean) => {
  * `uv run` does not pass on that it is ended (0.12.18 only waits for its child), so Python says its number and is ended by it, never while that could be another's:
  * once ours in between is ended by its handle, whoever has the output open is Python, or the launcher that waits for it, and until both are gone the system gives its number to nobody.
  */
-const endWindows = async (p: Process, closed: () => boolean, number: () => number | undefined) => {
+const endWindows = async (p: Process, isClosed: () => boolean, who: () => Who | undefined) => {
   const last = performance.now() + GRACE.windows - GRACE.forced
+  /** Without its job nobody knows what became of what it started. */
+  const all = () => isClosed() && who()?.job !== false
   closeInput(p)
   // it ends by itself, once what it started is gone. One without a number has started nothing, and will find its input closed
-  if (number() !== undefined && (await until(closed, GRACE.itself))) return true
+  if (who() && (await until(isClosed, GRACE.itself))) return all()
   p.kill('SIGKILL')
   if (!(await until(() => !runs(p), GRACE.itself))) return false
-  if (await until(() => closed() || number() !== undefined, last - performance.now()) && !closed() && !(await until(closed, CLOSES))) {
-    signal(number()!, 'SIGKILL')
-    if (await until(closed, GRACE.forced)) await Bun.sleep(CLOSES) // the system has ended the rest with it: their numbers go a moment later
+  if (await until(() => isClosed() || !!who(), last - performance.now()) && !isClosed() && !(await until(isClosed, CLOSES))) {
+    signal(who()!.pid, 'SIGKILL')
+    if (await until(isClosed, GRACE.forced)) await Bun.sleep(CLOSES) // the system has ended the rest with it: their numbers go a moment later
   }
-  return closed()
+  return all()
 }
 
 const ending = new Set<Process>()
@@ -96,11 +100,11 @@ process.on('exit', () => ending.forEach((p) => p.kill()))
 /**
  * Ends a process and all that it started, and answers whether they are gone: by asking first, and by force those that do not listen. The lab goes on meanwhile.
  * `over`: its output closed. Nothing but its own descendants is touched: a number used again by another program is not one of them.
- * `number`: of the process that does the work, once it has said it, when it is not `p`.
+ * `who`: the process that does the work, once it has said so, when it is not `p`.
  */
-export const endTree = async (p: Process, over: Promise<unknown>, number: () => number | undefined = () => undefined): Promise<boolean> => {
+export const endTree = async (p: Process, over: Promise<unknown>, who: () => Who | undefined = () => undefined): Promise<boolean> => {
   let closed = false
   void Promise.allSettled([over, p.exited]).then(() => (closed = true))
   ending.add(p)
-  return (WINDOWS ? endWindows(p, () => closed, number) : endUnix(p, () => closed)).finally(() => ending.delete(p))
+  return (WINDOWS ? endWindows(p, () => closed, who) : endUnix(p, () => closed)).finally(() => ending.delete(p))
 }

@@ -251,10 +251,10 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:376 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:252 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:338 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:57 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:75 |
-| [{name}] output ended | apps/server/src/worker.ts:91 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:146 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:62 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:80 |
+| [{name}] output ended | apps/server/src/worker.ts:96 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:151 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
@@ -284,7 +284,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
-| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:62 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
@@ -556,16 +556,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:92 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:124 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:135 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:136 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:147 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:154 |
-| {name} worker stopped | apps/server/src/worker.ts:162 |
-| Request abandoned | apps/server/src/worker.ts:165 |
-| {name} worker stopped | apps/server/src/worker.ts:177 |
-| {name} worker stopped | apps/server/src/worker.ts:178 |
+| {name} worker stopped | apps/server/src/worker.ts:97 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:129 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:140 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:141 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:152 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:159 |
+| {name} worker stopped | apps/server/src/worker.ts:167 |
+| Request abandoned | apps/server/src/worker.ts:170 |
+| {name} worker stopped | apps/server/src/worker.ts:182 |
+| {name} worker stopped | apps/server/src/worker.ts:183 |
 
 #### export-only (14)
 
@@ -584,7 +584,7 @@ Data rules:
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:100 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:104 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
