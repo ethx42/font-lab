@@ -11,6 +11,8 @@ export type Reply =
   | { state: 'lost'; known: boolean; gone: boolean }
   | { state: 'offline' }
 export type Waiting = { signal?: AbortSignal; onBeat?: () => void }
+/** What Bun's fetch calls a port where nobody listens: the second is its name in older ones. */
+export const isRefused = (code?: string) => code === 'ECONNREFUSED' || code === 'ConnectionRefused'
 
 /**
  * Every `beat` while a request is at work, the lab is asked whether it is there; it is given up only after `silence` without a word from it.
@@ -91,7 +93,7 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000,
           }
           gone = false
         } catch (e) {
-          gone = (e as { code?: string }).code === 'ConnectionRefused'
+          gone = isRefused((e as { code?: string }).code)
           if (gone && !sent) return settle(), { state: 'offline' }
         }
         sent = true

@@ -10,7 +10,7 @@ Trae tu propio agente: cualquier harness MCP (Claude Code, Codex, Cursor/Grok Bu
 
 ## Inicio rápido (5 minutos)
 
-Necesitas [Bun](https://bun.sh) 1.3+ y [uv](https://docs.astral.sh/uv/). uv instala Python 3.12 si falta. Desarrollado y probado en macOS (Apple Silicon).
+Necesitas [Bun](https://bun.sh) 1.5+ (se actualiza con `bun upgrade`) y [uv](https://docs.astral.sh/uv/). uv instala Python 3.12 si falta. Desarrollado y probado en macOS (Apple Silicon).
 
 ```sh
 bun run setup   # bun install, luego uv sync en pipeline/

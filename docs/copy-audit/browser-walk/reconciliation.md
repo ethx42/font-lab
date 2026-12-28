@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3393 rows: 2796 seen, 597 not seen, 0 of them without a reason.
+3394 rows: 2796 seen, 598 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -90,7 +90,7 @@ Data rules:
 | needs-external-failure | 90 |
 | log-only | 79 |
 | not-reached | 69 |
-| needs-provider-key | 25 |
+| needs-provider-key | 26 |
 | export-only | 24 |
 | unreachable | 17 |
 | shown-inside | 1 |
@@ -102,7 +102,7 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 322 | 145 | 177 | 0 |
+| server | 323 | 145 | 178 | 0 |
 | pipeline | 27 | 21 | 6 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -178,7 +178,7 @@ Data rules:
 | SVG safety check | 13 | 0 | 13 | 0 |
 | Lettering species | 12 | 11 | 1 | 0 |
 | Accepted notices | 11 | 10 | 1 | 0 |
-| Agent provider setup | 9 | 0 | 9 | 0 |
+| Agent provider setup | 10 | 0 | 10 | 0 |
 | Commissioned characters | 9 | 9 | 0 | 0 |
 | Lettering letter forms strip | 9 | 9 | 0 | 0 |
 | App shell | 8 | 7 | 1 | 0 |
@@ -241,10 +241,10 @@ Data rules:
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:178 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:157 |
-| [font-lab] no first typeface: {message} | apps/server/src/index.ts:14 |
-| [font-lab] releases not looked into: {0} | apps/server/src/index.ts:32 |
-| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:34 |
-|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:34 |
+| [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
+| [font-lab] releases not looked into: {0} | apps/server/src/index.ts:35 |
+| Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:37 |
+|  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:37 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
@@ -497,7 +497,7 @@ Data rules:
 | los extremos del asta no dan para apoyar un brazo | packages/engine/src/complete/recipes.ts:240 |
 | asta y arco de la h | packages/engine/src/complete/recipes.ts:255 |
 
-#### needs-provider-key (25)
+#### needs-provider-key (26)
 
 | Text | Source |
 | --- | --- |
@@ -517,15 +517,16 @@ Data rules:
 | {error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key. | apps/server/src/agent.ts:296 |
 | projectId and goal are required | apps/server/src/agent.ts:297 |
 | Anthropic API {status}: {message} | apps/server/src/agent.ts:317 |
-| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:58 |
-| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:78 |
-| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:86 |
-| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:87 |
-| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:88 |
-| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:89 |
-| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:90 |
-| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:91 |
-| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:92 |
+| [font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve… | apps/server/src/config.ts:12 |
+| No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:64 |
+| Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:84 |
+| FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:92 |
+| FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and pu… | apps/server/src/config.ts:93 |
+| In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example). | apps/server/src/config.ts:94 |
+| FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1). | apps/server/src/config.ts:95 |
+| FONTLAB_BASE_URL must be http(s): "{customUrl}". | apps/server/src/config.ts:96 |
+| FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:97 |
+| FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:98 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 

@@ -565,6 +565,13 @@
     "es": "FONTLAB_BASE_URL no es una dirección válida: «{url}». Corrígela en el <code>.env</code> del repositorio.",
     "note": "{url}: what the file says, today {customUrl}"
   },
+  "server:config.ts:d2857b25": {
+    "id": "server.log.oldBun",
+    "decision": "keep",
+    "en": "[font-lab] Your Bun is {has} and the lab needs {wants} or later: with yours it can give wrong results. Run “bun upgrade” and start the lab again.",
+    "es": "[font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve a arrancar el laboratorio.",
+    "note": "one line of the server console when it starts on a Bun older than packageManager in package.json; it starts all the same. In Spanish, unlike the rest of the console (L753), because it asks its reader to do something. New wording, awaiting the owner's approval."
+  },
   "server:config.ts:5b8fa21e": {
     "id": "agent.setup.baseUrlMismatch.error",
     "decision": "change",

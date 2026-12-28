@@ -1,7 +1,10 @@
 import { createApp } from './app'
-import { HOST, PORT, READONLY } from './config'
+import { HOST, oldBun, PORT, READONLY } from './config'
 import { HttpError } from './errors'
 import { createLab } from './lab'
+
+const old = oldBun()
+if (old) console.warn(old)
 
 const lab = createLab()
 const firstTypeface = async () => {
