@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { isRefused } from './lab'
+import { neverMet } from './lab'
 import { probe, startDoor, startMcp } from './mcp.fixture'
 
 // What a lab that is gone looks like from outside is up to the system. The lines `[measured]` are read in CI, also when this file passes
@@ -32,7 +32,7 @@ test('a port where nobody listens refuses, with the code by which the MCP server
   await door.stop()
   const tries = [await probe(port), await probe(port), await probe(port)]
   measured(`nobody listens: ${tries.map((t) => `${t.met} after ${t.ms} ms`).join(', ')}`)
-  expect(tries.filter((t) => !isRefused(t.met))).toEqual([])
+  expect(tries.filter((t) => !neverMet({ code: t.met }))).toEqual([])
 }, 30_000)
 
 // It holds nothing of the lab: it says what a stopped listener leaves on this system, which is why the tests never use a port twice

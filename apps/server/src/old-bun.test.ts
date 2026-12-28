@@ -7,9 +7,12 @@ import { packageManager } from '../../../package.json'
 import { oldBun, REPO } from './config'
 
 test('only an older Bun is told, by its number and not by its letters', () => {
-  expect(oldBun('1.3.10', '1.5.0')).toBe('[font-lab] Tu Bun es el 1.3.10 y el laboratorio necesita el 1.5.0 o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve a arrancar el laboratorio.')
+  expect(oldBun('1.3.10', '1.5.0')).toBe('[font-lab] Tu Bun es el 1.3.10 y el laboratorio necesita el 1.5.0 o uno posterior: con el tuyo puede dar resultados equivocados. Actualízalo como lo instalaste («bun upgrade» si fue con el instalador de Bun, «brew upgrade bun» si fue con Homebrew) y vuelve a arrancar el laboratorio.')
   expect(['1.5.0', '1.5.1', '1.10.0', '2.0.0'].map((has) => oldBun(has, '1.5.0'))).toEqual([undefined, undefined, undefined, undefined])
   expect(oldBun('1.9.9', '1.10.0')).toBeString()
+  // one of the builds between releases counts as the release it is named after
+  expect(oldBun('1.5.0-canary.12', '1.5.0')).toBeUndefined()
+  expect(oldBun('1.4.9-canary.1', '1.5.0')).toStartWith('[font-lab] Tu Bun es el 1.4.9-canary.1 ')
   // the setup action of CI and people's tools read the same field
   expect(packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/)
 })

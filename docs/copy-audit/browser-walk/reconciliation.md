@@ -517,7 +517,7 @@ Data rules:
 | {error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key. | apps/server/src/agent.ts:298 |
 | projectId and goal are required | apps/server/src/agent.ts:299 |
 | Anthropic API {status}: {message} | apps/server/src/agent.ts:319 |
-| [font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve… | apps/server/src/config.ts:12 |
+| [font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Actualízalo como lo instalaste… | apps/server/src/config.ts:12 |
 | No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatib… | apps/server/src/config.ts:64 |
 | Unknown FONTLAB_PROVIDER "{requested}" (use {Object}). | apps/server/src/config.ts:84 |
 | FONTLAB_BASE_URL is not a valid URL: "{customUrl}". | apps/server/src/config.ts:92 |

@@ -6,10 +6,10 @@ export const REPO = resolve(import.meta.dir, '../../..')
 export const PIPELINE_DIR = join(REPO, 'pipeline')
 export const PROJECTS_DIR = process.env.FONTLAB_PROJECTS_DIR ?? join(REPO, 'projects')
 export const PORT = Number(process.env.PORT ?? 4317)
-/** What to say when the lab starts on a Bun older than the one it is tested on (`packageManager`, bun@x.y.z). */
+/** What to say when the lab starts on a Bun older than the one it is tested on (`packageManager`, bun@x.y.z). A canary counts as the release it is named after. */
 export const oldBun = (has = Bun.version, wants = packageManager.split('@')[1]) =>
-  Bun.semver.order(has, wants) < 0
-    ? `[font-lab] Tu Bun es el ${has} y el laboratorio necesita el ${wants} o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve a arrancar el laboratorio.`
+  Bun.semver.order(has.split('-')[0]!, wants) < 0
+    ? `[font-lab] Tu Bun es el ${has} y el laboratorio necesita el ${wants} o uno posterior: con el tuyo puede dar resultados equivocados. Actualízalo como lo instalaste («bun upgrade» si fue con el instalador de Bun, «brew upgrade bun» si fue con Homebrew) y vuelve a arrancar el laboratorio.`
     : undefined
 /** The API has no auth: loopback only unless HOST says otherwise. */
 export const HOST = process.env.HOST ?? '127.0.0.1'

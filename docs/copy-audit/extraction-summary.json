@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37292,
+    "literals": 37354,
     "text": 3787,
     "rows": 3745,
     "skipped": {
-      "comparison-operand": 1817,
+      "comparison-operand": 1824,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -33,9 +33,9 @@
       "python-docstring": 30,
       "seed-name": 46,
       "storage-key": 50,
-      "string-operation": 102,
+      "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 16104,
+      "test-file": 16158,
       "type-position": 1035,
       "url/path": 210
     }
@@ -1528,11 +1528,11 @@
       }
     },
     "server": {
-      "literals": 9666,
+      "literals": 9703,
       "text": 612,
       "rows": 619,
       "skipped": {
-        "comparison-operand": 226,
+        "comparison-operand": 230,
         "css-value": 24,
         "dom-event-name": 33,
         "env-variable": 9,
@@ -1551,9 +1551,9 @@
         "protocol-field": 27,
         "seed-name": 1,
         "storage-key": 10,
-        "string-operation": 29,
+        "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 7472,
+        "test-file": 7504,
         "type-position": 112,
         "url/path": 151
       },
@@ -1672,7 +1672,7 @@
           }
         },
         "apps/server/src/config.ts": {
-          "literals": 89,
+          "literals": 90,
           "text": 10,
           "rows": 10,
           "skipped": {
@@ -1684,7 +1684,7 @@
             "model-id": 5,
             "no-letters": 10,
             "object-key": 3,
-            "string-operation": 3,
+            "string-operation": 4,
             "type-position": 8,
             "url/path": 15
           }
@@ -1714,11 +1714,11 @@
           }
         },
         "apps/server/src/disk.ts": {
-          "literals": 33,
+          "literals": 37,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "comparison-operand": 19,
+            "comparison-operand": 23,
             "identifier": 1,
             "import-specifier": 4,
             "literal-union": 5,
@@ -1847,11 +1847,11 @@
           }
         },
         "apps/server/src/full-disk.test.ts": {
-          "literals": 489,
+          "literals": 516,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 489
+            "test-file": 516
           }
         },
         "apps/server/src/gate.ts": {
@@ -2134,11 +2134,11 @@
           }
         },
         "apps/server/src/old-bun.test.ts": {
-          "literals": 38,
+          "literals": 43,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 38
+            "test-file": 43
           }
         },
         "apps/server/src/one-weight.fixture.ts": {
@@ -2379,11 +2379,11 @@
       }
     },
     "mcp": {
-      "literals": 1080,
+      "literals": 1105,
       "text": 57,
       "rows": 57,
       "skipped": {
-        "comparison-operand": 18,
+        "comparison-operand": 21,
         "css-value": 1,
         "dom-event-name": 1,
         "http-header": 4,
@@ -2394,7 +2394,7 @@
         "no-letters": 34,
         "object-key": 3,
         "protocol-field": 5,
-        "test-file": 905,
+        "test-file": 927,
         "type-position": 3,
         "url/path": 12
       },
@@ -2466,19 +2466,19 @@
           }
         },
         "apps/mcp/src/lab.test.ts": {
-          "literals": 94,
+          "literals": 116,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 94
+            "test-file": 116
           }
         },
         "apps/mcp/src/lab.ts": {
-          "literals": 22,
+          "literals": 25,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "comparison-operand": 3,
+            "comparison-operand": 6,
             "dom-event-name": 1,
             "identifier": 3,
             "literal-union": 5,
@@ -4845,7 +4845,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1817,
+      "count": 1824,
       "samples": [
         "http:",
         "https:",
@@ -5005,7 +5005,7 @@
     {
       "rule": "string-operation",
       "reason": "what a split, replace, pad or join works with",
-      "count": 102,
+      "count": 103,
       "samples": [
         ";",
         "/build/",
@@ -5145,7 +5145,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16104,
+      "count": 16158,
       "samples": [
         "node:fs",
         "{line}",

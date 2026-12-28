@@ -4428,8 +4428,8 @@
    "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
   },
   {
-   "key": "server:config.ts:d2857b25",
-   "text": "[font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Ejecuta «bun upgrade» y vuelve a arrancar el laboratorio.",
+   "key": "server:config.ts:c5c59700",
+   "text": "[font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Actualízalo como lo instalaste («bun upgrade» si fue con el instalador de Bun, «brew upgrade bun» si fue con Homebrew) y vuelve a arrancar el laboratorio.",
    "at": "apps/server/src/config.ts:12",
    "package": "server",
    "surface": "Agent provider setup",
