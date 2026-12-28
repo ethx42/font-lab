@@ -1,6 +1,6 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
-import { endTree } from './ending'
+import { endTree, type Who } from './ending'
 import { HttpError } from './errors'
 
 export class WorkerError extends Error {
@@ -16,6 +16,12 @@ type Waiter = { resolve: (v: unknown) => void; reject: (e: Error) => void }
 type Job = { cmd: string; payload: unknown; timeout: number; waiters: Waiter[] }
 type Running = Job & { id: number; timer: ReturnType<typeof setTimeout> }
 
+/** The line with which Python says who it is. To signal 0, or less, is to signal a whole group, and 1 is the system. */
+const introduced = (line: string): Who | undefined => {
+  const [, pid, job] = /^\{"pid": (\d+), "job": (true|false|null)\}\s*$/.exec(line) ?? []
+  return Number.isSafeInteger(Number(pid)) && Number(pid) > 1 && Number(pid) !== process.pid ? { pid: Number(pid), job: JSON.parse(job) } : undefined
+}
+
 const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
 
 /**
@@ -27,6 +33,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   let proc: Subprocess<'pipe', 'pipe', 'inherit'> | null = null
   /** Its output closed: Python is gone too, and not only the `uv` in between. */
   let over: Promise<void> = Promise.resolve()
+  let who: () => Who | undefined = () => undefined
   let current: Running | null = null
   let nextId = 1
   let stopped = false
@@ -49,7 +56,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     const p = proc
     proc = null
     if (!p) return true
-    const ending = endTree(p, over)
+    const ending = endTree(p, over, who)
     endings.add(ending)
     const gone = await ending.finally(() => endings.delete(ending))
     if (!gone) console.error(`[${name}] process ${p.pid}, or what it started, could not be ended`)
@@ -94,7 +101,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   const start = () => {
     const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
+    let said: Who | undefined
     proc = p
+    who = () => said
     over = (async () => {
       const dec = new TextDecoder()
       let buf = ''
@@ -105,7 +114,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
           for (let i = buf.indexOf('\n', seen); i >= 0; i = buf.indexOf('\n')) {
             const line = buf.slice(0, i)
             buf = buf.slice(i + 1)
-            if (proc === p && line.trim()) onLine(line)
+            const me = said ? undefined : introduced(line)
+            if (me) said = me
+            else if (proc === p && line.trim()) onLine(line)
           }
         }
       } finally {
