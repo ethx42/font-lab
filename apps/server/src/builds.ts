@@ -15,9 +15,12 @@ const there = (path: string) => stat(path).then(() => true, (e) => { if (absent(
 const SHORT = '.build.lock'
 /** Held for as long as a release is being made or checked: while it is, what is in build.next-… belongs to someone alive. */
 const LONG = '.release.lock'
+/** Held while a damaged document of the typeface is repaired: the next one to try finds it whole. */
+const MEND = '.repair.lock'
+type Kind = typeof SHORT | typeof LONG | typeof MEND
 /** Beside the typefaces and never inside one: Windows does not move a folder with a file open in it, so whoever deletes one could not hold its lock until it is gone. */
-export const lockOf = (dir: string, kind: typeof SHORT | typeof LONG) => join(dirname(dir), '.locks', `${basename(dir)}${kind}`)
-const waitTurn = async (dir: string, kind: typeof SHORT | typeof LONG, ms: number) => {
+export const lockOf = (dir: string, kind: Kind) => join(dirname(dir), '.locks', `${basename(dir)}${kind}`)
+const waitTurn = async (dir: string, kind: Kind, ms: number) => {
   const path = lockOf(dir, kind)
   // where it cannot be made nothing can be locked either, and the lock says so
   await makeFolder(dirname(path)).catch(() => {})
@@ -26,7 +29,7 @@ const waitTurn = async (dir: string, kind: typeof SHORT | typeof LONG, ms: numbe
 const free = (lock: FileLock) => { if (typeof lock === 'object') lock.free() }
 
 /** Deleted while its turn was waited for: nothing brings its folder back. */
-const present = async (dir: string) => { if (!(await there(join(dir, 'project.json')))) throw notFound(`project "${basename(dir)}"`) }
+const present = async (dir: string) => { if (!(await there(dir))) throw notFound(`project "${basename(dir)}"`) }
 
 const turns = new Map<string, Promise<unknown>>()
 /** Inside this server, where the folder may be one that cannot be locked. */
@@ -100,6 +103,13 @@ export const putAway = async <T>(dir: string, put: () => Promise<T>): Promise<T 
   if (lock === 'busy') return lock
   // both are held until the folder is gone: whoever waits to release or to export finds nothing there
   return inFolder(dir, put).finally(() => free(lock))
+}
+
+/** `fn` while no other lab repairs a document of this typeface. */
+export const mending = async <T>(dir: string, fn: () => Promise<T>) => {
+  const lock = await waitTurn(dir, MEND, 10_000)
+  if (lock === 'busy') throw new HttpError(409, 'Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo.')
+  return fn().finally(() => free(lock))
 }
 
 type Files = { name: string; bytes: number }[]
