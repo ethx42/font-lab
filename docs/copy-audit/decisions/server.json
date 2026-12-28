@@ -3768,20 +3768,6 @@
     "es": "",
     "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
   },
-  "server:release.ts:f8eecf8e": {
-    "id": "export.failed.error",
-    "decision": "change",
-    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
-    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
-    "note": "part of one message. {cause} = diskFull. New wording, approved by the owner."
-  },
-  "server:release.ts:a792eec4": {
-    "id": "export.failed.error",
-    "decision": "change",
-    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
-    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
-    "note": "part of one message. {cause} = noPermission; {folder} = id. New wording, approved by the owner."
-  },
   "server:release.ts:b23ee432": {
     "id": "export.failed.error",
     "decision": "change",
@@ -3844,5 +3830,390 @@
     "en": "uv is missing, the program that starts the font compiler. Install it (https://docs.astral.sh/uv/), run “bun run setup” and start the lab again.",
     "es": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
     "note": "What to do is what the README says. uv is a product. An export adds that the previous one is intact, as in export.failed.error. New wording, approved by the owner."
+  },
+  "server:builds.ts:4829253b": {
+    "id": "repair.busy.error",
+    "decision": "keep",
+    "en": "Another lab open on this same folder is recovering a file of this typeface. Wait until it finishes and look at it again.",
+    "es": "Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:history.ts:9b5525a1": {
+    "id": "repair.changedSince.error",
+    "decision": "keep",
+    "en": "The damaged file changed after you looked at it. Look at it again before you recover it. Nothing was changed.",
+    "es": "El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:lettering/tools.ts:4a355f64": {
+    "id": "server.tool.listLettering.trouble",
+    "decision": "keep",
+    "en": "{name} · cannot be opened ({kind}): {why}",
+    "es": "{name} · no se puede abrir ({kind}): {why}",
+    "note": "agent-facing: English only under the current rule. {why} is the sentence of the lab. New wording, awaiting the owner's approval."
+  },
+  "server:repair.ts:ced4805f": {
+    "id": "repair.why.word",
+    "decision": "keep",
+    "en": "“{String}”",
+    "es": "«{String}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:cf9dace0": {
+    "id": "repair.why.library",
+    "decision": "keep",
+    "en": "it uses the letters {shown}, which this lab does not have",
+    "es": "usa las letras {shown}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {shown}: the id of the library, in quotation marks. New wording, approved by the owner."
+  },
+  "server:repair.ts:ab3e8203": {
+    "id": "repair.why.skin",
+    "decision": "keep",
+    "en": "it wears the skin {shown}, which this lab does not have",
+    "es": "lleva la piel {shown}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {shown}: the id of the skin, in quotation marks. New wording, approved by the owner."
+  },
+  "server:repair.ts:a6e36efe": {
+    "id": "repair.why.version",
+    "decision": "keep",
+    "en": "it is in version {schemaVersion} of the format, and this lab understands up to {SCHEMA_VERSION}",
+    "es": "es de la versión {schemaVersion} del formato, y este laboratorio entiende hasta la {SCHEMA_VERSION}",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:15df0e7c": {
+    "id": "repair.why.word.unknown",
+    "decision": "keep",
+    "en": "it uses {shown} in {path}, which this lab does not have",
+    "es": "usa {shown} en {path}, que este laboratorio no tiene",
+    "note": "part of one message. Inside server.error.document.trouble. {path}: the field, as it is in the file. New wording, approved by the owner."
+  },
+  "server:repair.ts:5fd01e7e": {
+    "id": "repair.subject.typeface",
+    "decision": "keep",
+    "en": "the typeface “{title}”",
+    "es": "la tipografía «{title}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:1e861089": {
+    "id": "repair.subject.piece",
+    "decision": "keep",
+    "en": "the piece “{title}”",
+    "es": "la pieza «{title}»",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:5cf0f8ed": {
+    "id": "repair.past.unread",
+    "decision": "keep",
+    "en": "Its history cannot be read now: look at it again in a moment.",
+    "es": "Su historial no se deja leer ahora: vuelve a mirarlo en un momento.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:72585906": {
+    "id": "repair.past.none",
+    "decision": "keep",
+    "en": "None of its revisions can be read. Its folder is still on the disk, in case you have a backup of the file.",
+    "es": "Ninguna de sus revisiones se puede leer. Su carpeta sigue en el disco, por si tienes una copia de seguridad del archivo.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:5f28e28b": {
+    "id": "repair.past.one",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, the last one that can be read.",
+    "es": "Su historial conserva la revisión {rev}, la última que se puede leer.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:20c4c63f": {
+    "id": "repair.past.doubt",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, though it is not known whether it was ever saved.",
+    "es": "Su historial conserva la revisión {rev}, aunque no se sabe si llegó a guardarse.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:bdcc1d32": {
+    "id": "server.error.document.newer",
+    "decision": "keep",
+    "en": "This lab cannot open {subject}: {why}. Update the lab to open it. Its file has not been touched.",
+    "es": "Este laboratorio no puede abrir {subject}: {why}. Actualiza el laboratorio para abrirla. Su archivo no se ha tocado.",
+    "note": "{subject}: the typeface or the piece; {why}: what it needs. New wording, approved by the owner."
+  },
+  "server:repair.ts:9d1fac26": {
+    "id": "server.error.document.unclear",
+    "decision": "keep",
+    "en": "This lab does not understand the file of {subject}: “{why}” does not fit. It may come from another version of the lab, or have been changed outside it, and it is not known which. Its file has not been touched: try updating the lab and, if nothing changes, put back a backup copy.",
+    "es": "Este laboratorio no entiende el archivo de {subject}: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él, y no se sabe cuál de las dos. Su archivo no se ha tocado: prueba a actualizar el laboratorio y, si sigue igual, repón una copia de seguridad.",
+    "note": "{why}: the fields that do not fit, as they are in the file. New wording, approved by the owner."
+  },
+  "server:repair.ts:75f52906": {
+    "id": "server.error.document.locked",
+    "decision": "keep",
+    "en": "The lab may not read the file of {subject}. Nothing was changed: let it read {shown} and its folder, and open it again.",
+    "es": "El laboratorio no tiene permiso para leer el archivo de {subject}. No se ha cambiado nada: da permiso de lectura a {shown} y a su carpeta, y vuelve a abrirla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:273683aa": {
+    "id": "server.error.document.disk",
+    "decision": "keep",
+    "en": "The disk did not let the file of {subject} be read{0}. Nothing was changed: check that the disk is connected and open it again.",
+    "es": "El disco no dejó leer el archivo de {subject}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a abrirla.",
+    "note": "{0}: the code of the system, in brackets. New wording, approved by the owner."
+  },
+  "server:repair.ts:b04a1d5d": {
+    "id": "server.error.document.disk",
+    "decision": "keep",
+    "en": " ({code})",
+    "es": " ({code})",
+    "note": "part of one message. New wording, approved by the owner."
+  },
+  "server:repair.ts:e211611e": {
+    "id": "server.log.repair",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:repair.ts:25d1298c": {
+    "id": "server.error.document.trouble",
+    "decision": "keep",
+    "en": "{0} Nothing was changed. {pastOf}",
+    "es": "{0} No se ha cambiado nada. {pastOf}",
+    "note": "{0}: what is wrong; {pastOf}: what its history keeps. New wording, approved by the owner."
+  },
+  "server:repair.ts:83e818dc": {
+    "id": "repair.kind.lost",
+    "decision": "keep",
+    "en": "The file of {subject} is missing, so it cannot be opened.",
+    "es": "Falta el archivo de {subject}, así que no se puede abrir.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:158d13a2": {
+    "id": "repair.kind.damaged",
+    "decision": "keep",
+    "en": "The file of {subject} is damaged and cannot be opened.",
+    "es": "El archivo de {subject} está dañado y no se puede abrir.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:7d36b70b": {
+    "id": "repair.opens.error",
+    "decision": "keep",
+    "en": "{doc} can be opened now: there is no need to recover it.",
+    "es": "Ya se puede abrir {doc}: no hace falta recuperarla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:67f608ed": {
+    "id": "repair.notOffered.error",
+    "decision": "keep",
+    "en": "Revision {chosen} is not one of those that can be recovered. Nothing was changed.",
+    "es": "La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:1ec1e366": {
+    "id": "app.author.label",
+    "decision": "change",
+    "en": "{author, select, designer {You} agent {Agent ({role})} other {Agent over MCP}}",
+    "es": "{author, select, designer {Tú} agent {Agente ({role})} other {Agente por MCP}}",
+    "note": "L760. The id of the author (designer, agent:<role>, agent:claude…) is data: it is saved and compared as it is and never translated; this is the label shown for it. {author}: designer, agent (one of the built-in roles) or anything else; {role}: translated label of the role"
+  },
+  "server:repair.ts:10bdb5dd": {
+    "id": "history.message.recovered",
+    "decision": "keep",
+    "en": "Recovered from revision {rev}",
+    "es": "Recuperada de la revisión {rev}",
+    "note": "Saved in the history, as the other messages of a revision. New wording, approved by the owner."
+  },
+  "server:repair.ts:721e5e9e": {
+    "id": "server.log.repair",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "log-only: a line of the server console for whoever runs the lab; stays in English in the code. New wording, approved by the owner."
+  },
+  "server:store.ts:4eab06da~3": {
+    "id": "server.error.notFound",
+    "decision": "change",
+    "en": "{what, select, project {There is no project “{id}”.} revision {“{id}” has no revision {rev}.} proposal {There is no proposal “{id}”.} piece {There is no piece “{id}”.} start {There is no starting point “{id}”.} trash {“{id}” is not in the Trash.} run {There is no agent run “{id}”.} file {That file does not exist. Export again to create it.} other {There is no master “{id}”.}}",
+    "es": "{what, select, project {No existe el proyecto «{id}».} revision {«{id}» no tiene la revisión {rev}.} proposal {No existe la propuesta «{id}».} piece {No existe la pieza «{id}».} start {No existe el punto de partida «{id}».} trash {«{id}» no está en la papelera.} run {No existe la ejecución de agente «{id}».} file {Ese archivo no existe. Vuelve a exportar para crearlo.} other {No existe el máster «{id}».}}",
+    "note": "One message for every “not found” (review log L759); here what = project. Placeholders: {what} = kind, {id}, {rev}. The word “not found” that notFound() adds goes away. For agents the tool adds how to find the valid ones (B056): “See list_projects.” agent side: English only under the current rule"
+  },
+  "server:trash.ts:52bd2113": {
+    "id": "trash.restore.damagedTaken.error",
+    "decision": "keep",
+    "en": "“{family}” cannot be opened, and another typeface has its place, “{id}”. Send the other one to the Trash and try again.",
+    "es": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:app.ts:b20219f3": {
+    "id": "project.list.shut.label",
+    "decision": "keep",
+    "en": "{family} (cannot be opened)",
+    "es": "{family} (no se puede abrir)",
+    "note": "The name of a typeface in the menu of a dashboard that does not know of those that cannot be opened. New wording, approved by the owner."
+  },
+  "server:errors.ts:f8eecf8e": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = diskFull. New wording, approved by the owner."
+  },
+  "server:errors.ts:a792eec4": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {cause} = noPermission; {folder} = id. New wording, approved by the owner."
+  },
+  "server:repair.ts:be6b84ea": {
+    "id": "repair.left.none",
+    "decision": "keep",
+    "en": "None of the revisions in its history can be read in this lab. Its folder is still on the disk.",
+    "es": "Ninguna de las revisiones de su historial se puede leer en este laboratorio. Su carpeta sigue en el disco.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:ed90be71": {
+    "id": "repair.left.one",
+    "decision": "keep",
+    "en": "Its history keeps revision {rev}, which this lab reads well.",
+    "es": "Su historial guarda la revisión {rev}, que este laboratorio lee bien.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:ac458b3d": {
+    "id": "repair.left.some",
+    "decision": "keep",
+    "en": "Its history keeps {saves} revisions, and the newest that this lab reads well is {rev}.",
+    "es": "Su historial guarda {saves} revisiones, y la más nueva que este laboratorio lee bien es la {rev}.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:1e55a727": {
+    "id": "repair.past.newer",
+    "decision": "keep",
+    "en": "Its revision {rev}: {why}. Update the lab before you recover it, so as not to lose the latest work.",
+    "es": "Su revisión {rev} {why}: actualiza el laboratorio antes de recuperarla, para no perder lo último.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:bfcf7751": {
+    "id": "repair.past.unclear",
+    "decision": "keep",
+    "en": "Its revision {rev} is whole, but this lab does not understand it: “{why}” does not fit. It does not go back to an earlier one, so as not to lose the latest work.",
+    "es": "Su revisión {rev} está entera, pero este laboratorio no la entiende: no le encaja «{why}». No se vuelve a una anterior, para no perder lo último.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:d6825f04": {
+    "id": "repair.past.choices",
+    "decision": "keep",
+    "en": "Its history keeps revisions {namesOfRevs}, and it is not known whether the newest was ever saved.",
+    "es": "Su historial conserva las revisiones {namesOfRevs}, y no se sabe si la más nueva llegó a guardarse.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:2feaa81f": {
+    "id": "server.error.document.link",
+    "decision": "keep",
+    "en": "The file of {subject} is a link, and the file it leads to is not there. Nothing was changed: connect the disk where it is, or put it back in its place.",
+    "es": "El archivo de {subject} es un enlace, y el archivo al que lleva no está. No se ha cambiado nada: conecta el disco donde está, o vuelve a ponerlo en su sitio.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:431a52c0": {
+    "id": "server.error.document.folder",
+    "decision": "keep",
+    "en": "In the place of the file of {subject} there is a folder, {shown}. Nothing was changed: move it somewhere else and open it again.",
+    "es": "En el lugar del archivo de {subject} hay una carpeta, {shown}. No se ha cambiado nada: llévala a otro sitio y vuelve a abrirla.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:a097d1a2": {
+    "id": "repair.failed.error",
+    "decision": "keep",
+    "en": "Could not recover {doc}: {cause}",
+    "es": "No se pudo recuperar {doc}: {cause}",
+    "note": "{cause}: what the disk refused and the way out, one of the causes of export.failed.error. New wording, approved by the owner."
+  },
+  "server:repair.ts:540ab77f": {
+    "id": "repair.left.short",
+    "decision": "keep",
+    "en": "This lab cannot read the {ENOUGH} newest revisions of its history, which keeps {saves}. The others were not looked at.",
+    "es": "Este laboratorio no puede leer las {ENOUGH} revisiones más nuevas de su historial, que guarda {saves}. Las demás no se han mirado.",
+    "note": "part of one message. Inside server.error.document.trouble. New wording, approved by the owner."
+  },
+  "server:repair.ts:e22e9ed4": {
+    "id": "repair.choose.error",
+    "decision": "keep",
+    "en": "It is not known which was the last revision that was saved: it may be {choices}. Nothing was changed.",
+    "es": "No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:repair.ts:1d9ff8c0": {
+    "id": "repair.choose.error",
+    "decision": "keep",
+    "en": " or ",
+    "es": " o la ",
+    "note": "part of one message. Between the revisions it may be. New wording, approved by the owner."
+  },
+  "server:release.ts:39f6417f": {
+    "id": "release.stopped.status",
+    "decision": "keep",
+    "en": "The release was stopped before it finished: no file was changed. You can run it again whenever you like.",
+    "es": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:22cfdea8": {
+    "id": "qa.stopped.status",
+    "decision": "keep",
+    "en": "The QA was stopped before it finished: there is no new result. You can run it again whenever you like.",
+    "es": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:c65a364b": {
+    "id": "qa.stopped.madeRelease",
+    "decision": "keep",
+    "en": " The release it made before checking it (rev {rev}) did stay.",
+    "es": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
+    "note": "part of one message, after qa.stopped.status. New wording, approved by the owner."
+  },
+  "server:release.ts:664ff8b0": {
+    "id": "release.stop.none",
+    "decision": "keep",
+    "en": "There is nothing to stop: that work is not running in this lab.",
+    "es": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:app.ts:9f0c95d1": {
+    "id": "server.error.release.stopKey",
+    "decision": "keep",
+    "en": "key: the Idempotency-Key that the {work} was asked with",
+    "es": "key: la Idempotency-Key con la que se pidió el {work}",
+    "note": "{work}: release or qa. Said to whoever writes a client. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:e04b61bd": {
+    "id": "release.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the release was finished.",
+    "es": "La orden de detenerlo llegó tarde: el release se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:6e40df57": {
+    "id": "qa.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the QA was finished.",
+    "es": "La orden de detenerlo llegó tarde: el QA se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:428e2d41": {
+    "id": "release.stop.failed",
+    "decision": "keep",
+    "en": "There was no need to stop it: it failed by itself. Its own notice says why.",
+    "es": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:worker.ts:e6edfd6b": {
+    "id": "server.error.worker.unended",
+    "decision": "keep",
+    "en": "The process that was doing the work ({name}) could not be stopped, and it may still be running. If the computer is slow, restart it before you do it again.",
+    "es": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
+    "note": "{name}: the internal name of the process. New wording, approved by the owner."
+  },
+  "server:worker.ts:d3648c4b": {
+    "id": "server.log.worker.unended",
+    "decision": "remove",
+    "en": "[{name}] process {pid}, or what it started, could not be ended",
+    "es": "[{name}] process {pid}, or what it started, could not be ended",
+    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
   }
 }

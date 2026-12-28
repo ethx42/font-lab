@@ -99,8 +99,8 @@ const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Conte
 
 /** The ids in the lab, as a line to add to an error about one that is not among them. */
 const available = async (asked: Asked) => {
-  const r = await api<Summary[]>('/api/projects', asked)
-  return r.ok && r.body.length ? `\nAvailable projects: ${r.body.map((p) => p.id).join(', ')}` : ''
+  const r = await api<Summary[]>('/api/projects?all=1', asked), ids = r.ok ? r.body.flatMap((p) => (p.trouble ? [] : [p.id])) : []
+  return ids.length ? `\nAvailable projects: ${ids.join(', ')}` : ''
 }
 
 const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
@@ -151,7 +151,7 @@ const image = async (path: string, asked: Asked) => {
 }
 
 type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
-type Summary = { id: string; family: string; rev: number; updatedAt?: string }
+type Summary = { id: string; family: string; rev: number; updatedAt?: string; trouble?: { kind: string; why: string } }
 
 const build = () => {
   const server = new McpServer({ name: 'font-lab', version: '0.2.0' }, { instructions: INSTRUCTIONS })
@@ -160,9 +160,9 @@ const build = () => {
     'list_projects',
     { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
     async (_: object, ctx: ServerContext) => {
-      const r = await api<Summary[]>('/api/projects', asking('list_projects', 'reads', ctx))
+      const r = await api<Summary[]>('/api/projects?all=1', asking('list_projects', 'reads', ctx))
       if (!r.ok) return text(r.error, true)
-      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · rev ${p.rev}`).join('\n') + `\n(* = active project; switch with use_project)`)
+      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · ${p.trouble ? `cannot be opened (${p.trouble.kind}): ${p.trouble.why}` : `rev ${p.rev}`}`).join('\n') + `\n(* = active project; switch with use_project)`)
     },
   )
 
