@@ -90,6 +90,12 @@ export const unnoted = (root: string, id: string, rev?: number) => (e: unknown):
   throw cause ? new HttpError(500, `La propuesta se aplicó (revisión ${rev}), pero no se pudo anotar como aceptada: ${cause} No se aplicará dos veces.`) : e
 }
 
+/** For whoever looks for a proposal in `file`: without its typeface there is none, and a list that cannot be read does not say that. */
+export const unlisted = (file: string) => (e: unknown): never[] => {
+  if (e instanceof HttpError && e.status === 404) return []
+  throw e instanceof SyntaxError ? new HttpError(422, `No se guardó: «${file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.`) : e
+}
+
 export const notFound = (what: string) => new HttpError(404, `${what} not found`)
 export const badRequest = (msg: string) => new HttpError(400, msg)
 export const readOnly = () => new HttpError(403, 'Solo lectura — demo pública: este servidor no acepta cambios.', { readOnly: true })

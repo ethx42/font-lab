@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import * as fs from 'node:fs/promises'
-import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
@@ -433,4 +433,46 @@ test('leftovers that another program holds make nobody wait: neither whoever era
     expect(tries.sort()).toEqual(stuck.flatMap((f) => [f, f]))
   } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
   for (const f of stuck) await rm(at('_papelera', f), { recursive: true, force: true })
+}, 30_000)
+
+test('whoever creates does not wait for one that is being erased and that another program holds', async () => {
+  const p = await lab.store.create('Agarrada', 'agarrada'), { entry } = await lab.store.remove(p.id), real = disk.rm, was = Object.getOwnPropertyDescriptor(process, 'platform')!, { promise: here, resolve } = Promise.withResolvers<void>()
+  let held = true
+  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+  Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+  try {
+    let over = false
+    const erased = lab.store.erase(entry).then(() => (over = true))
+    await here
+    await lab.store.create('Mientras', 'mientras')
+    expect(over).toBe(false)
+    held = false
+    await erased
+    expect(existsSync(at('_papelera', `${entry}.borrando`))).toBe(false)
+  } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
+}, 30_000)
+
+test('one put back by hand while it goes is erased too, without waiting for what is held, and each is told what stays', async () => {
+  const p = await lab.store.create('Devuelta', 'devuelta'), { entry } = await lab.store.remove(p.id), real = disk.rm, was = Object.getOwnPropertyDescriptor(process, 'platform')!, { promise: here, resolve } = Promise.withResolvers<void>()
+  const going = async () => (await readdir(at('_papelera'))).filter((f) => f.startsWith(entry))
+  await cp(at('_papelera', entry), at('copia-devuelta'), { recursive: true })
+  let held = true
+  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); await mkdir(path, { recursive: true }); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+  Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+  const told = { status: 500, message: expect.stringContaining('parte de sus archivos sigue en el disco') }
+  try {
+    const first = lab.store.erase(entry).catch((e) => e)
+    await here
+    await rename(at('copia-devuelta'), at('_papelera', entry))
+    const second = lab.store.erase(entry).catch((e) => e), t = performance.now()
+    await lab.store.create('Entre tanto', 'entre-tanto')
+    expect(performance.now() - t).toBeLessThan(1000)
+    expect((await lab.store.trashed()).some((e) => e.entry === entry)).toBe(false)
+    expect(await first).toMatchObject(told)
+    expect(await second).toMatchObject(told)
+    expect(await going()).toEqual([`${entry}.borrando`])
+    held = false
+    expect(await lab.store.erase(entry)).toMatchObject({ entry })
+    expect(await going()).toEqual([])
+  } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
 }, 30_000)
