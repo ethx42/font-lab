@@ -43,7 +43,7 @@ export const LetteringInspector = () => {
       </div>
       <div className="scroll">
         <Proposals />
-        {comp && !preview && !criadero && <Controls comp={comp} />}
+        {comp && !preview && !criadero && <div data-piece style={{ display: 'contents' }}><Controls comp={comp} /></div>}
       </div>
     </aside>
   )
