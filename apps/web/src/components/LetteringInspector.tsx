@@ -236,23 +236,26 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
   const endGesture = useLettering((s) => s.endGesture)
   const o: LetterOverride = comp.letters[i] ?? {}
   const ch = shownChars(comp)[i], species = speciesOf(comp)
-  const knob = (key: 'scale' | 'rotate' | 'dx' | 'dy' | 'grow' | 'web', label: string, min: number, max: number, step: number, def: number) => (
-    <ParamRow
-      key={key}
-      id={`lt-letter-${key}`}
-      label={label}
-      value={o[key] ?? def}
-      min={min}
-      max={max}
-      step={step}
-      base={def}
-      modified={o[key] !== undefined && o[key] !== def}
-      onChange={(v, transient) => edit(`${label}: letra ${i + 1}`, (c) => setLetter(c, i, { [key]: clamp(v, min, max) }), { transient })}
-      onCommit={() => endGesture()}
-      onHold={() => edit(`${label}: letra ${i + 1}`, (c) => c, { transient: true })}
-      onReset={() => edit(`Restablecer ${label}`, (c) => setLetter(c, i, { [key]: undefined }))}
-    />
-  )
+  const knob = (key: 'scale' | 'rotate' | 'dx' | 'dy' | 'grow' | 'web', label: string, min: number, max: number, step: number, def: number) => {
+    const said = `${label}: letra ${i + 1}`
+    return (
+      <ParamRow
+        key={key}
+        id={`lt-letter-${key}`}
+        label={label}
+        value={o[key] ?? def}
+        min={min}
+        max={max}
+        step={step}
+        base={def}
+        modified={o[key] !== undefined && o[key] !== def}
+        onChange={(v, transient) => edit(said, (c) => setLetter(c, i, { [key]: clamp(v, min, max) }), { transient })}
+        onCommit={() => endGesture()}
+        onHold={() => edit(said, (c) => c, { transient: true })}
+        onReset={() => edit(`Restablecer ${label}`, (c) => setLetter(c, i, { [key]: undefined }))}
+      />
+    )
+  }
   return (
     <Knobs title={`Letra ${i + 1} · “${ch}”`}>
       <div className="prow" style={{ gridTemplateColumns: '1fr auto auto' }}>

@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39637,
-    "text": 3795,
-    "rows": 3753,
+    "literals": 39636,
+    "text": 3794,
+    "rows": 3752,
     "skipped": {
       "comparison-operand": 1828,
       "css-class": 965,
@@ -41,14 +41,14 @@
     }
   },
   "inventory": {
-    "rows": 3753,
+    "rows": 3752,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 27,
       "server": 620,
-      "web": 1926
+      "web": 1925
     },
     "byKind": {
       "agent-prompt": 26,
@@ -65,9 +65,9 @@
       "generated-project-data": 189,
       "heading": 32,
       "hint": 232,
-      "history-message": 218,
+      "history-message": 216,
       "judge-sentence": 84,
-      "label": 835,
+      "label": 836,
       "log": 84,
       "option": 34,
       "other": 36,
@@ -81,26 +81,26 @@
     },
     "byAudience": {
       "agent": 332,
-      "both": 1398,
-      "person": 2023
+      "both": 1396,
+      "person": 2024
     },
     "byLanguage": {
       "en": 844,
-      "es": 2603,
+      "es": 2602,
       "mixed": 8,
       "neutral": 298
     },
-    "persisted": 559,
+    "persisted": 557,
     "logicReads": 250,
     "plural": 94,
     "fragment": 525,
-    "withVariables": 1070
+    "withVariables": 1069
   },
   "packages": {
     "web": {
-      "literals": 14569,
-      "text": 1975,
-      "rows": 1926,
+      "literals": 14568,
+      "text": 1974,
+      "rows": 1925,
       "skipped": {
         "comparison-operand": 782,
         "css-class": 965,
@@ -457,9 +457,9 @@
           }
         },
         "apps/web/src/components/LetteringInspector.tsx": {
-          "literals": 361,
-          "text": 106,
-          "rows": 106,
+          "literals": 360,
+          "text": 105,
+          "rows": 105,
           "skipped": {
             "comparison-operand": 12,
             "css-class": 44,
