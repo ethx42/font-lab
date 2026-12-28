@@ -1472,6 +1472,26 @@ for (const status of [500, 409]) test(`the Criadero’s «Proponer» proposes no
     }
   }))
 
+// the page of the tests measures nothing: what it can hold is that every field with a note stands in a row the stylesheet lays its note out in
+test('a note of a field is placed in its row, not from the field’s own edge: the page, the form of a new piece and «Pie»', async () => {
+  const css = await Bun.file(new URL('../styles.css', import.meta.url)).text()
+  // the rule that hands the note to the row, as `.prow .draft`, and each row the containing block of its note
+  const rows = [...css.matchAll(/^([^{}\n]*\.draft) \{ position: static; \}$/gm)].flatMap((rule) => rule[1].split(', ')).map((one) => one.split(' ').slice(0, -1))
+  for (const row of rows) expect([row.join(' '), new RegExp(`^${row.join(' ').replaceAll('.', '\\.')}( \\.row)? \\{[^}]*position: relative`, 'm').test(css)]).toEqual([row.join(' '), true])
+  const unplaced = (screen: Fake) => screen.all('SPAN').filter((n) => n.attributes.class === 'draft').filter((n) => {
+    const above: string[] = []
+    for (let at = n.parentElement; at; at = at.parentElement) above.push(...(at.attributes.class ?? '').split(' '))
+    return !rows.some((row) => row.every((c) => above.includes(c.slice(1))))
+  }).map((n) => n.all('INPUT')[0].attributes['aria-label'] ?? n.all('INPUT')[0].attributes.id)
+  const liquid = newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } })
+  useLettering.setState({ comp: { ...liquid, liquid: { ...liquid.liquid!, caption: LiquidCaptionSchema.parse({}) } }, composeWith: null })
+  const seen: unknown[] = []
+  await onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), async (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
+  useLettering.setState({ comp: null, composeWith: 'espina' })
+  await onScreen(createElement(Lettering), async (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
+  expect(seen).toEqual([4, [], 2, []])
+})
+
 // an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
 for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
   test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
