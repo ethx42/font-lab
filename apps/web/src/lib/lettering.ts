@@ -195,9 +195,14 @@ export const leavePiece = async () => {
   L.getState().endGesture()
   if (useStore.getState().readOnly) return (await backUpPiece()) || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
   // with something to choose nothing is sent, so there is nothing to try
-  await threeTries(() => ((s) => !!s.comp && (s.saving || (s.dirty && !s.conflict)))(L.getState()), () => L.getState().saving ? saveLanded() : saveLettering())
-  const { comp, dirty, saving, conflict } = L.getState()
-  if (!comp || !(dirty || saving || conflict)) return true
+  await threeTries(() => ((s) => !!s.comp && (s.saving || !!s.gestureStart || (s.dirty && !s.conflict)))(L.getState()), async () => {
+    if (L.getState().saving) return saveLanded()
+    // begun while the last save was on its way
+    await handsOff()
+    if (L.getState().dirty) await saveLettering()
+  })
+  const { comp, dirty, saving, conflict, gestureStart } = L.getState()
+  if (!comp || !(dirty || saving || conflict || gestureStart)) return true
   useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
   return false
 }
@@ -231,6 +236,8 @@ export const openComposition = async (name: string, left?: LeftPiece) => {
     for (;;) {
       const was = L.getState().comp, still = here()
       ;[saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
+      // what a person has in hand ends on its own piece: this one waits, as what an agent saves does
+      await handsOff()
       if (ctrl.signal.aborted) return false
       const { comp, dirty, saving, gestureStart } = L.getState()
       // the same piece, saved or replaced while it was read: what was read is the one of before
@@ -453,10 +460,14 @@ export const saveByHand = async (): Promise<void> => {
   if (gestureStart) L.getState().edit(lastLabel, (c) => c, { transient: true })
   return going
 }
-/** When the save on its way is over, however it ends. */
-const saveLanded = () => new Promise<void>((done) => {
-  const off = L.subscribe((s) => s.saving || (off(), done()))
+const once = (is: (s: LState) => boolean) => new Promise<void>((done) => {
+  if (is(L.getState())) return done()
+  const off = L.subscribe((s) => { if (is(s)) (off(), done()) })
 })
+/** When the save on its way is over, however it ends. */
+const saveLanded = () => once((s) => !s.saving)
+/** When nobody is typing or dragging on the open piece. A save by hand closes the step and opens another at once: that is not letting go. */
+const handsOff = async () => { while (L.getState().gestureStart) await once((s) => !s.gestureStart) }
 
 /** What a text field does to the open piece while it is typed in, as one undo step. `put` gives back the same piece when its text is already that one. */
 export const typing = (label: string, put: (c: Composition, text: string) => Composition) => ({
