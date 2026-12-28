@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 const dir = mkdtempSync(join(tmpdir(), 'runner-')), temp = join(dir, 'temp')
-afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
+afterAll(() => rmSync(dir, { recursive: true, force: true }))
 const put = (file: string, ...lines: string[]) => writeFileSync(join(dir, 'scripts', file), `import { describe, expect, test } from 'bun:test'\n${lines.join('\n')}\n`)
 
 /** The runner on the folder. A runner that does not end says what did not come and what it had printed, which names the files that did finish. */

@@ -180,6 +180,23 @@ test('a list of proposals that cannot be read is not one without the proposal', 
   }
 })
 
+test('what another program has open is told when it is of the one that was asked for, and not when an earlier one left it', async () => {
+  await lab.store.create('Abierta', 'abierta')
+  const { entry } = (await call('DELETE', '/api/projects/abierta')).body, older = `${entry.replace('--2', '--1')}.borrando`, ask = () => call('DELETE', `/api/trash/${entry}`)
+  await Bun.write(at(TRASH, older, 'x'), 'x')
+  let held = `${entry}.borrando`
+  disk.rm = (async (path: string, how: object) => { if (String(path).endsWith(held)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return real.rm(path, how) }) as typeof disk.rm
+  try {
+    expect(await ask()).toEqual({ status: 500, body: { error: expect.stringMatching(/^Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: .*que ningún otro programa lo tenga abierto, y vuelve a intentarlo\.$/) } })
+    held = older
+    // gone by then, but its folder is what a lab that was cut would have left
+    await mkdir(at(TRASH, `${entry}.borrando`), { recursive: true })
+    expect((await ask()).status).toBe(200)
+    await lab.store.settled(5000)
+  } finally { Object.assign(disk, real) }
+  await rm(at(TRASH, older), { recursive: true, force: true })
+}, 30_000)
+
 test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a folder that can be written and not listed: what is erased is gone, what is not is told and can be asked again, and a recovery says what it could not read', async () => {
   const bin = at(TRASH), deleted = async (id: string) => { await lab.store.create('Fuera', id); return (await call('DELETE', `/api/projects/${id}`)).body.entry as string }
   const whole = await deleted('entera')

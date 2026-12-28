@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -8,7 +8,7 @@ import { inBuild, lockOf } from './builds'
 import { disk } from './disk'
 import { tryLock } from './file-lock'
 import { checksOf } from './ir'
-import { createLab } from './lab'
+import { createLab, LEAVING } from './lab'
 import { createReleaser } from './release'
 import { oneWeight } from './one-weight.fixture'
 import { createWorker } from './worker'
@@ -16,7 +16,7 @@ import { createWorker } from './worker'
 /** A release or a QA is stopped by its name, ends with its process and its locks, and the answer says what really happened. */
 
 let root: string, lab: ReturnType<typeof createLab>
-const stops: (() => void)[] = [], dirs: string[] = []
+const stops: (() => Promise<unknown>)[] = [], dirs: string[] = []
 const at = (...p: string[]) => join(root, ...p)
 const folder = async () => { const d = await mkdtemp(join(tmpdir(), 'fontlab-stop-')); dirs.push(d); return d }
 const builds = async (id: string) => (await readdir(at(id))).filter((f) => f.startsWith('build')).sort()
@@ -59,7 +59,7 @@ beforeAll(async () => {
   lab = createLab({ root })
   stops.push(lab.stop)
 })
-afterAll(async () => { stops.forEach((f) => f()); await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))) })
+afterAll(async () => { await Promise.all(stops.map((f) => f())); await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))) })
 
 /** In the place of the compiler: it stays in the job that the file `stuck` names, and writes down its number. */
 const SCRIPT = `import { existsSync, readFileSync, renameSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -319,3 +319,58 @@ test('a page that closes or loses the connection does not stop it', async () => 
     await server.stop(true)
   }
 }, 30_000)
+
+describe('a lab that is stopped answers when nothing of it is left', () => {
+  const own = async () => { const at = await folder(), lab = createLab({ root: at }); stops.push(lab.stop); await lab.store.create('Última', 'ultima', oneWeight); return { lab, dir: join(at, 'ultima') } }
+  const locks = (dir: string) => (['.release.lock', '.build.lock'] as const).map((kind) => { const lock = tryLock(lockOf(dir, kind)); if (typeof lock === 'object') lock.free(); return typeof lock === 'object' ? 'free' : lock })
+  /** A release that waits as it takes its place, with both of its locks. */
+  const takingPlace = async (lab: ReturnType<typeof createLab>) => {
+    const { here, go, wait } = gate(), { move } = disk
+    disk.move = async (from, to) => { if (String(from).includes('build.next')) await wait(); return move(from, to) }
+    const run = createReleaser(lab.store, compiler() as never).release('ultima')
+    await here
+    return { run, go, back: () => { go(); disk.move = move } }
+  }
+
+  test('a release that is taking its place is waited for, with its locks', async () => {
+    const { lab, dir } = await own(), { run, go, back } = await takingPlace(lab)
+    try {
+      const stopped = lab.stop()
+      expect([await within(300, stopped), locks(dir)]).toEqual([-1, ['busy', 'busy']])
+      go()
+      await stopped
+      expect([locks(dir), existsSync(join(dir, 'build', 'release.json'))]).toEqual([['free', 'free'], true])
+      expect((await run).files.length).toBe(3)
+    } finally { back() }
+  }, 30_000)
+
+  test('one that is being drawn is told to end, as when the designer stops it', async () => {
+    const { lab, dir } = await own(), run = lab.releaser.release('ultima').catch((e) => e)
+    await until(() => locks(dir)[0] === 'busy')
+    expect(await within(LEAVING.ms, lab.stop())).not.toBe(-1)
+    expect([locks(dir), (await readdir(dir)).filter((f) => f.startsWith('build')), await run]).toEqual([['free', 'free'], [], expect.objectContaining({ status: 409, extra: { stopped: true, release: undefined } })])
+  }, 30_000)
+
+  test('a save that began is finished', async () => {
+    const { lab, dir } = await own(), { here, go, wait } = gate(), { rename } = disk
+    disk.rename = async (from, to) => { if (to === join(dir, 'project.json')) await wait(); return rename(from, to) }
+    try {
+      const saved = lab.store.save(await lab.store.get('ultima'), { author: 'designer', message: 'x' })
+      await here
+      const stopped = lab.stop()
+      expect(await within(200, stopped)).toBe(-1)
+      go()
+      await stopped
+      expect(JSON.parse(await readFile(join(dir, 'project.json'), 'utf8')).rev).toBe((await saved).rev)
+    } finally { go(); disk.rename = rename }
+  }, 30_000)
+
+  test('what does not end is not waited for without a limit, and the log says what it was', async () => {
+    const { lab } = await own(), { ms } = LEAVING, said = spyOn(console, 'warn').mockImplementation(() => {}), { run, back } = await takingPlace(lab)
+    LEAVING.ms = 200
+    try {
+      expect(await within(5000, lab.stop())).toBeGreaterThanOrEqual(190)
+      expect(said.mock.calls).toEqual([['[font-lab] stopped without waiting any longer for the work under way: ultima']])
+    } finally { LEAVING.ms = ms; said.mockRestore(); back(); await run }
+  }, 30_000)
+})

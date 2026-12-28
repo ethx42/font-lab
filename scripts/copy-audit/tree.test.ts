@@ -9,7 +9,7 @@ import { extractAll } from './lib/inventory'
 import { atRevision, onDisk, slash } from './lib/tree'
 
 const dir = mkdtempSync(join(tmpdir(), 'tree-')), env = gitEnv(dir)
-afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
+afterAll(() => rmSync(dir, { recursive: true, force: true }))
 const git = (...args: string[]) => Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', ...args], { cwd: dir, env }).stdout.toString().trim()
 const commit = (body: string) => { writeFileSync(join(dir, 'package.json'), body); git('add', '-A'); git('commit', '-qm', 'x'); return git('rev-parse', 'HEAD') }
 

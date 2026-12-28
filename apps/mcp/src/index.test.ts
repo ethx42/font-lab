@@ -136,7 +136,7 @@ const withLab = async (run: (s: { root: string; http: (method: string, path: str
     proc.kill()
     await proc.exited
     server.stop(true)
-    lab.stop()
+    await lab.stop()
     await rm(root, { recursive: true, force: true })
   }
 }

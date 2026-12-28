@@ -146,7 +146,7 @@ test('a save with no author or no message, which PUT accepts, stays in the histo
     await rm(join(dir, 'nula', 'history', 'index.jsonl'))
     expect(await told()).toEqual(all)
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -194,7 +194,7 @@ test('a folder where a document should be is no document, for every one who read
     expect([(await lab.store.list()).map((p) => [p.id, p.pair]), (await pieces.list('ficha')).map((c) => c.name)]).toEqual([[['ficha', undefined]], ['rotulo']])
     expect(await pieces.encargos.list(species)).toEqual([])
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -365,7 +365,7 @@ test('opening or restoring a damaged revision answers as it did before documents
     expect(await ask(`/files/servida/build/${'n'.repeat(300)}`)).toEqual([404, { error: 'file not found' }])
   } finally {
     error.mockRestore()
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -390,7 +390,7 @@ test('an app that is read-only over a lab that is not gives the whole history of
     expect((await writer.ask(`${face}/history`))[1].length).toBe(2)
     expect(await tree(dir)).not.toEqual(before)
   } finally {
-    writer.lab.stop()
+    await writer.lab.stop()
   }
 })
 
@@ -400,7 +400,7 @@ test('an app over a read-only lab is read-only, whatever it is told', async () =
     expect(await lab.store.create('No').catch((e) => e.status)).toBe(403)
     for (const app of [createApp(lab), createApp(lab, { readOnly: false })]) expect((await (await app.request('/api/health')).json()).readOnly).toBe(true)
   } finally {
-    lab.stop()
+    await lab.stop()
   }
 })
 
@@ -420,12 +420,12 @@ test('a lab told by its environment that it is read-only writes nothing either',
     // the start of a real server: nothing but the environment says it
     const code = `const { createLab } = await import(${JSON.stringify(join(import.meta.dir, 'lab.ts'))}); const { createApp } = await import(${JSON.stringify(join(import.meta.dir, 'app.ts'))})
       const lab = createLab({ root: ${JSON.stringify(dir)} }), app = createApp(lab), get = async (p) => (await app.request(p)).json()
-      console.log(JSON.stringify([(await get('/api/health')).readOnly, (await get('${face}/history')).length, (await get('${piece}/history')).length])); lab.stop(); process.exit(0)`
+      console.log(JSON.stringify([(await get('/api/health')).readOnly, (await get('${face}/history')).length, (await get('${piece}/history')).length])); await lab.stop(); process.exit(0)`
     const p = Bun.spawn([process.execPath, '-e', code], { env: { ...process.env, FONTLAB_READONLY: '1' }, stdout: 'pipe', stderr: 'pipe' })
     expect((await new Response(p.stdout).text()).trim()).toBe('[true,2,2]')
     expect(await tree(dir)).toEqual(before)
   } finally {
-    writer.lab.stop()
+    await writer.lab.stop()
   }
 }, 30_000)
 
@@ -444,7 +444,7 @@ test('a read-only lab gives the whole history of a bad list and writes nothing; 
     expect(await all(writer)).toEqual(whole)
     for (const f of lists) expect((await Bun.file(f).text()).trim().split('\n').map((l) => JSON.parse(l).rev).length).toBe(2)
   } finally {
-    writer.lab.stop()
-    reader.lab.stop()
+    await writer.lab.stop()
+    await reader.lab.stop()
   }
 })

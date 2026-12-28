@@ -81,14 +81,14 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3419 rows: 2799 seen, 620 not seen, 0 of them without a reason.
+3420 rows: 2799 seen, 621 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
 | needs-data | 125 |
 | needs-external-failure | 109 |
-| log-only | 79 |
+| log-only | 80 |
 | not-reached | 69 |
 | export-only | 26 |
 | needs-provider-key | 26 |
@@ -102,7 +102,7 @@ Data rules:
 | web | 1918 | 1787 | 131 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 347 | 149 | 198 | 0 |
+| server | 348 | 149 | 199 | 0 |
 | pipeline | 28 | 21 | 7 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -122,7 +122,7 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
-| Drawing processes | 80 | 12 | 68 | 0 |
+| Drawing processes | 81 | 12 | 69 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
@@ -202,7 +202,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (79)
+#### log-only (80)
 
 | Text | Source |
 | --- | --- |
@@ -245,10 +245,11 @@ Data rules:
 | [font-lab] releases not looked into: {0} | apps/server/src/index.ts:35 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:37 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:37 |
+| [font-lab] stopped without waiting any longer for the work under way: {left} | apps/server/src/lab.ts:33 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:399 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:404 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:65 |
@@ -546,11 +547,11 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:85 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:90 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:96 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:366 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:391 |
-| {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:147 |
-| No se guardó. | apps/server/src/store.ts:147 |
-| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:135 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:371 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:396 |
+| {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:164 |
+| No se guardó. | apps/server/src/store.ts:164 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:144 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -582,7 +583,7 @@ Data rules:
 | {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
 | el compilador falló | apps/server/src/release.ts:201 |
 |  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:228 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:364 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:369 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -641,7 +642,7 @@ Data rules:
 | multi | apps/web/src/modes/Tester.tsx:84 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:295 |
-| batch | apps/server/src/lab.ts:22 |
+| batch | apps/server/src/lab.ts:25 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
 | cuts | packages/engine/src/supports.ts:266 |
@@ -673,9 +674,9 @@ Data rules:
 | with: a project id | apps/server/src/app.ts:192 |
 | trash entry "{entry}" | apps/server/src/app.ts:212 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:167 |
+| invalid project id "{base}" | apps/server/src/store.ts:184 |
 | trash entry "{entry}" | apps/server/src/trash.ts:110 |
-| trash entry "{entry}" | apps/server/src/trash.ts:127 |
+| trash entry "{entry}" | apps/server/src/trash.ts:135 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
@@ -702,9 +703,9 @@ Data rules:
 | Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:209 |
 | La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:212 |
 | La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:213 |
-|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:254 |
-| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:268 |
-| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:268 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:257 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:273 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:273 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -843,8 +844,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:338 |
-| file | apps/server/src/app.ts:344 |
+| file | apps/server/src/app.ts:339 |
+| file | apps/server/src/app.ts:345 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 
@@ -1382,13 +1383,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:300 |
+| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:305 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:317 |
+| release produced no static TTF | apps/server/src/release.ts:322 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 
@@ -1400,37 +1401,37 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:171 |
+| invalid project id "{id}" | apps/server/src/store.ts:188 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:204 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:221 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:206 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:223 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:328 |
+| changes what is drawn | apps/server/src/store.ts:345 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:339 |
+| proposal already {status} | apps/server/src/store.ts:356 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:355 |
+| proposal already {status} | apps/server/src/store.ts:372 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 

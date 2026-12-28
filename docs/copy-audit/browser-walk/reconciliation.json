@@ -38,13 +38,13 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3419,
+  "rows": 3420,
   "seen": 2799,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 125,
    "needs-external-failure": 109,
-   "log-only": 79,
+   "log-only": 80,
    "not-reached": 69,
    "export-only": 26,
    "needs-provider-key": 26,
@@ -4322,7 +4322,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:338",
+   "at": "apps/server/src/app.ts:339",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4331,7 +4331,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:344",
+   "at": "apps/server/src/app.ts:345",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4808,11 +4808,20 @@
   {
    "key": "server:lab.ts:7f01fe78",
    "text": "batch",
-   "at": "apps/server/src/lab.ts:22",
+   "at": "apps/server/src/lab.ts:25",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
    "reason": "not-reached: inner name, never printed; not copy"
+  },
+  {
+   "key": "server:lab.ts:238df6f4",
+   "text": "[font-lab] stopped without waiting any longer for the work under way: {left}",
+   "at": "apps/server/src/lab.ts:33",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
   },
   {
    "key": "server:lettering/raster.ts:15927b40",
@@ -5096,7 +5105,7 @@
   {
    "key": "server:release.ts:c65a364b",
    "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
-   "at": "apps/server/src/release.ts:254",
+   "at": "apps/server/src/release.ts:257",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5105,7 +5114,7 @@
   {
    "key": "server:release.ts:664ff8b0",
    "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
-   "at": "apps/server/src/release.ts:268",
+   "at": "apps/server/src/release.ts:273",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5114,7 +5123,7 @@
   {
    "key": "server:release.ts:428e2d41",
    "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
-   "at": "apps/server/src/release.ts:268",
+   "at": "apps/server/src/release.ts:273",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5123,7 +5132,7 @@
   {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:300",
+   "at": "apps/server/src/release.ts:305",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5132,7 +5141,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:317",
+   "at": "apps/server/src/release.ts:322",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5141,7 +5150,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:364",
+   "at": "apps/server/src/release.ts:369",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5150,7 +5159,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:366",
+   "at": "apps/server/src/release.ts:371",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5159,7 +5168,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:391",
+   "at": "apps/server/src/release.ts:396",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5168,7 +5177,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:399",
+   "at": "apps/server/src/release.ts:404",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5519,7 +5528,7 @@
   {
    "key": "server:store.ts:17f95d61",
    "text": "{unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
-   "at": "apps/server/src/store.ts:147",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5528,7 +5537,7 @@
   {
    "key": "server:store.ts:2531c822",
    "text": "No se guardó.",
-   "at": "apps/server/src/store.ts:147",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5537,7 +5546,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:167",
+   "at": "apps/server/src/store.ts:184",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5546,7 +5555,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:171",
+   "at": "apps/server/src/store.ts:188",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5555,7 +5564,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:204",
+   "at": "apps/server/src/store.ts:221",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5564,7 +5573,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:206",
+   "at": "apps/server/src/store.ts:223",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5573,7 +5582,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:328",
+   "at": "apps/server/src/store.ts:345",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5582,7 +5591,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:339",
+   "at": "apps/server/src/store.ts:356",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5591,7 +5600,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:355",
+   "at": "apps/server/src/store.ts:372",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5681,7 +5690,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:127",
+   "at": "apps/server/src/trash.ts:135",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5690,7 +5699,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:135",
+   "at": "apps/server/src/trash.ts:144",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -33115,7 +33124,7 @@
   {
    "key": "server:lab.ts:1aa787fe",
    "text": "preview",
-   "at": "apps/server/src/lab.ts:21",
+   "at": "apps/server/src/lab.ts:24",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -33630,7 +33639,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:291",
+   "at": "apps/server/src/release.ts:296",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33641,7 +33650,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:291",
+   "at": "apps/server/src/release.ts:296",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33655,7 +33664,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:291",
+   "at": "apps/server/src/release.ts:296",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33670,7 +33679,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:364",
+   "at": "apps/server/src/release.ts:369",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33682,7 +33691,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:364",
+   "at": "apps/server/src/release.ts:369",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33791,7 +33800,7 @@
   {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:47",
+   "at": "apps/server/src/store.ts:63",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33802,7 +33811,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:48",
+   "at": "apps/server/src/store.ts:64",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33813,7 +33822,7 @@
   {
    "key": "server:store.ts:4eab06da~2",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:54",
+   "at": "apps/server/src/store.ts:71",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33824,7 +33833,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:125",
+   "at": "apps/server/src/store.ts:142",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33835,7 +33844,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:125",
+   "at": "apps/server/src/store.ts:142",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33849,7 +33858,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:125",
+   "at": "apps/server/src/store.ts:142",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33864,7 +33873,7 @@
   {
    "key": "server:store.ts:d9a0f704",
    "text": "«{f}»",
-   "at": "apps/server/src/store.ts:147",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33875,7 +33884,7 @@
   {
    "key": "server:store.ts:95cb0bfd",
    "text": " y ",
-   "at": "apps/server/src/store.ts:147",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33890,7 +33899,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:181",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33901,7 +33910,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:181",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33916,7 +33925,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:200",
+   "at": "apps/server/src/store.ts:217",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33930,7 +33939,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:200",
+   "at": "apps/server/src/store.ts:217",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33945,7 +33954,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:200",
+   "at": "apps/server/src/store.ts:217",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33960,7 +33969,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:253",
+   "at": "apps/server/src/store.ts:270",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33971,7 +33980,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:273",
+   "at": "apps/server/src/store.ts:290",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33986,7 +33995,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:277",
+   "at": "apps/server/src/store.ts:294",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34001,7 +34010,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:279",
+   "at": "apps/server/src/store.ts:296",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34012,7 +34021,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:309",
+   "at": "apps/server/src/store.ts:326",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34023,7 +34032,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:345",
+   "at": "apps/server/src/store.ts:362",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",

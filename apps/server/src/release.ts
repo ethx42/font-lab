@@ -234,6 +234,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
 
   /** What was asked with a name, by kind, project and name: at work, or among the last to end. */
   const asked = new Map<string, { end: () => void; over?: End; ended: Promise<End> }>()
+  /** What stops each one at work, whether it was asked with a name or not. */
+  const working = new Set<() => void>()
   const nameOf = (kind: Work, id: string, key: string) => `${kind}/${id}/${key}`
 
   /** Work that whoever asked for it can stop by its `key` until its result takes its place. It is over when its processes and its locks are free. */
@@ -244,6 +246,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       asked.set(nameOf(kind, id, key), mine)
       for (const [name, { over }] of asked) if (asked.size <= REMEMBERED) break; else if (over) asked.delete(name)
     }
+    working.add(mine.end)
     try {
       const out = await work(job)
       end({ how: 'done' })
@@ -255,6 +258,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
       const message = `${STOPPED[kind]}${left}`
       end({ how: 'stopped', message, release })
       throw new HttpError(409, message, { stopped: true, release })
+    } finally {
+      working.delete(mine.end)
     }
   }
 
@@ -399,7 +404,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
   }
 
-  return { release, qa, stop, settle }
+  return { release, qa, stop, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach((end) => end()), settle }
 }
 
 export type Releaser = ReturnType<typeof createReleaser>

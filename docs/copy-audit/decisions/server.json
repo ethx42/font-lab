@@ -4418,5 +4418,12 @@
     "en": " and ",
     "es": " y ",
     "note": "part of one message. Between the two {files} of project.pair.lost.error. New wording, approved by the owner."
+  },
+  "server:lab.ts:238df6f4": {
+    "id": "server.log.stoppedLate",
+    "decision": "remove",
+    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval.",
+    "en": "[font-lab] stopped without waiting any longer for the work under way: {left}",
+    "es": "[font-lab] stopped without waiting any longer for the work under way: {left}"
   }
 }

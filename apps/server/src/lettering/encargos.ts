@@ -28,11 +28,11 @@ export const encargosOf = (store: Store) => {
   const dir = store.dir('_encargos'), file = (id: string) => join(dir, `${id}.json`)
   const read = async (id: string): Promise<Stored> => (await readJson(file(id))) ?? {}
   const change = (id: string, fn: (all: Stored) => boolean) =>
-    withLock(file(id), async () => {
+    store.under(id, withLock(file(id), async () => {
       const all = await read(id)
       if (!fn(all)) return
       await writeJson(file(id), all)
-    })
+    }))
   const missing = async (c: Composition) => undrawn(c, await Promise.all(speciesOf(c).needs(c).map((f) => store.get(f.project))))
 
   /** Note what a saved piece asks for and does not get. Asking again changes nothing, nor revives a discarded one. */

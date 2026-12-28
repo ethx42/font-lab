@@ -83,7 +83,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
 }
 
 /** The folder work of the bin; the store holds the locks. */
-export const trashOf = (root: string) => {
+export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) => Promise<T>) => {
   const bin = join(root, TRASH)
   const describe = async (entry: string): Promise<TrashEntry | null> => {
     const at = readEntry(entry), seen = at && (await glance(open(typefaceIn(join(bin, entry), at.id!))))
@@ -121,20 +121,30 @@ export const trashOf = (root: string) => {
     await move(from, join(root, id))
     return { ...e, id }
   }
+  /** What earlier tries left behind is tried once, and nobody waits for it: what is still held stays for the next time. */
+  let sweeping = false
+  const sweep = async (left: string[]) => {
+    if (sweeping) return
+    sweeping = true
+    for (const f of left) await eraseAll(join(bin, f), false).catch(() => {})
+    sweeping = false
+  }
   /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. */
   const erase = async (entry: string) => {
-    const name = `${entry}${GOING}`, going = join(bin, name), patience = { maxRetries: 5, retryDelay: 100 }, begun = !!readEntry(entry) && (await there(going)), e = await describe(entry)
+    const name = `${entry}${GOING}`, going = join(bin, name), begun = !!readEntry(entry) && (await there(going)), e = await describe(entry)
     if (!begun && !e) throw notFound(`trash entry "${entry}"`)
     if (e) {
       // the entry is there again: what is left of it makes room
-      if (begun) await eraseAll(going, patience)
+      if (begun) await eraseAll(going)
       await move(join(bin, entry), going)
     }
-    await eraseAll(going, patience).catch((x) => {
-      const cause = diskCause(x, root)
+    await eraseAll(going).catch((x) => {
+      // Windows says EBUSY of what another program has open: for the designer it is one more that may not be written
+      const cause = diskCause(x.code === 'EBUSY' ? { ...x, code: 'EPERM' } : x, root)
       throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
     })
-    for (const f of await readdir(bin).catch(() => [] as string[])) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await eraseAll(join(bin, f), patience).catch(() => {})
+    const left = (await readdir(bin).catch(() => [] as string[])).filter((f) => f !== name && f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length)))
+    void under(TRASH, sweep(left))
     return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
   }
   return { list, ids, put, take, erase }
