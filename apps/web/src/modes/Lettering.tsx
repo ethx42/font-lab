@@ -123,7 +123,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   }
 
   return (
-    <div className="subbar">
+    <div className="subbar" data-piece>
       <select id="lt-piece" className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}

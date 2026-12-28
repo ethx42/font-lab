@@ -33,6 +33,9 @@ export class Fake {
   addEventListener() {}
   removeEventListener() {}
   focus() {}
+  /** Tag names and attributes only: `input, [data-x]`. */
+  matches(selector: string) { return selector.split(', ').some((s) => (s[0] === '[' ? this.hasAttribute(s.slice(1, -1)) : s === this.tagName.toLowerCase())) }
+  closest(selector: string): Fake | null { return this.matches(selector) ? this : this.parentElement?.closest(selector) ?? null }
   scrollTop = 0
   get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
