@@ -38,17 +38,17 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3382,
-  "seen": 2796,
+  "rows": 3393,
+  "seen": 2797,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 124,
-   "needs-external-failure": 89,
-   "log-only": 77,
+   "needs-external-failure": 90,
+   "log-only": 78,
    "not-reached": 69,
    "needs-provider-key": 25,
    "export-only": 24,
-   "unreachable": 9,
+   "unreachable": 17,
    "shown-inside": 1
   },
   "lacking": 0
@@ -4293,9 +4293,18 @@
    "reason": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it"
   },
   {
+   "key": "server:app.ts:9f0c95d1",
+   "text": "key: the Idempotency-Key that the {work} was asked with",
+   "at": "apps/server/src/app.ts:255",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "error",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:297",
+   "at": "apps/server/src/app.ts:306",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4304,7 +4313,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:325",
+   "at": "apps/server/src/app.ts:334",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4313,7 +4322,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:331",
+   "at": "apps/server/src/app.ts:340",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4331,7 +4340,7 @@
   {
    "key": "server:builds.ts:d102191b",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.",
-   "at": "apps/server/src/builds.ts:91",
+   "at": "apps/server/src/builds.ts:92",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4340,7 +4349,7 @@
   {
    "key": "server:builds.ts:4829253b",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo.",
-   "at": "apps/server/src/builds.ts:111",
+   "at": "apps/server/src/builds.ts:112",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4349,7 +4358,7 @@
   {
    "key": "server:builds.ts:a8be9285",
    "text": "release not whole: {name} {0}",
-   "at": "apps/server/src/builds.ts:120",
+   "at": "apps/server/src/builds.ts:121",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4358,7 +4367,7 @@
   {
    "key": "server:builds.ts:b09131e4",
    "text": "has {size} bytes of {bytes}",
-   "at": "apps/server/src/builds.ts:120",
+   "at": "apps/server/src/builds.ts:121",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4367,7 +4376,7 @@
   {
    "key": "server:builds.ts:ea2370f3",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:153",
+   "at": "apps/server/src/builds.ts:154",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4376,7 +4385,7 @@
   {
    "key": "server:builds.ts:ea2370f3~1",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:157",
+   "at": "apps/server/src/builds.ts:158",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4896,18 +4905,81 @@
    "reason": "export-only"
   },
   {
+   "key": "server:release.ts:39f6417f",
+   "text": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
+   "at": "apps/server/src/release.ts:206",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:release.ts:22cfdea8",
+   "text": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
+   "at": "apps/server/src/release.ts:207",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:release.ts:e04b61bd",
+   "text": "La orden de detenerlo llegó tarde: el release se terminó.",
+   "at": "apps/server/src/release.ts:210",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:release.ts:6e40df57",
+   "text": "La orden de detenerlo llegó tarde: el QA se terminó.",
+   "at": "apps/server/src/release.ts:211",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:release.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "apps/server/src/release.ts:224",
+   "at": "apps/server/src/release.ts:226",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
    "reason": "export-only"
   },
   {
+   "key": "server:release.ts:c65a364b",
+   "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
+   "at": "apps/server/src/release.ts:252",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:release.ts:664ff8b0",
+   "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
+   "at": "apps/server/src/release.ts:266",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:release.ts:428e2d41",
+   "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
+   "at": "apps/server/src/release.ts:266",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:227",
+   "at": "apps/server/src/release.ts:298",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -4916,7 +4988,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:244",
+   "at": "apps/server/src/release.ts:315",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -4925,7 +4997,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:299",
+   "at": "apps/server/src/release.ts:376",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5427,9 +5499,27 @@
    "reason": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it"
   },
   {
+   "key": "server:worker.ts:e6edfd6b",
+   "text": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
+   "at": "apps/server/src/worker.ts:13",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "reason": "needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:worker.ts:d3648c4b",
+   "text": "[{name}] process {pid}, or what it started, could not be ended",
+   "at": "apps/server/src/worker.ts:55",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:58",
+   "at": "apps/server/src/worker.ts:73",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5438,7 +5528,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:74",
+   "at": "apps/server/src/worker.ts:89",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5447,7 +5537,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:75",
+   "at": "apps/server/src/worker.ts:90",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5456,7 +5546,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:103",
+   "at": "apps/server/src/worker.ts:118",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5465,7 +5555,7 @@
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:114",
+   "at": "apps/server/src/worker.ts:129",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5474,7 +5564,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:115",
+   "at": "apps/server/src/worker.ts:130",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5483,7 +5573,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:125",
+   "at": "apps/server/src/worker.ts:140",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5492,7 +5582,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:126",
+   "at": "apps/server/src/worker.ts:141",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5501,7 +5591,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:135",
+   "at": "apps/server/src/worker.ts:148",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5510,7 +5600,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:143",
+   "at": "apps/server/src/worker.ts:156",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5519,7 +5609,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:146",
+   "at": "apps/server/src/worker.ts:159",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5528,7 +5618,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:156",
+   "at": "apps/server/src/worker.ts:171",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5537,7 +5627,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:157",
+   "at": "apps/server/src/worker.ts:172",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -32462,7 +32552,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:255",
+   "at": "apps/server/src/app.ts:264",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32473,7 +32563,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:261",
+   "at": "apps/server/src/app.ts:270",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32484,7 +32574,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:296",
+   "at": "apps/server/src/app.ts:305",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32506,7 +32596,7 @@
   {
    "key": "server:builds.ts:cf6f06e2",
    "text": "is missing",
-   "at": "apps/server/src/builds.ts:120",
+   "at": "apps/server/src/builds.ts:121",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -32710,6 +32800,21 @@
    "kind": "error",
    "seen": [
     "mcp:error"
+   ]
+  },
+  {
+   "key": "server:ending.ts:4ec93704",
+   "text": "[font-lab] taskkill ended with {code} after {Math} ms",
+   "at": "apps/server/src/ending.ts:88",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
    ]
   },
   {
@@ -33341,7 +33446,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:219",
+   "at": "apps/server/src/release.ts:289",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33352,7 +33457,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:219",
+   "at": "apps/server/src/release.ts:289",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33366,7 +33471,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:219",
+   "at": "apps/server/src/release.ts:289",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33906,7 +34011,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:65",
+   "at": "apps/server/src/worker.ts:80",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",

@@ -4145,5 +4145,82 @@
     "en": " or ",
     "es": " o la ",
     "note": "part of one message. Between the revisions it may be. New wording, approved by the owner."
+  },
+  "server:release.ts:39f6417f": {
+    "id": "release.stopped.status",
+    "decision": "keep",
+    "en": "The release was stopped before it finished: no file was changed. You can run it again whenever you like.",
+    "es": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:22cfdea8": {
+    "id": "qa.stopped.status",
+    "decision": "keep",
+    "en": "The QA was stopped before it finished: there is no new result. You can run it again whenever you like.",
+    "es": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:c65a364b": {
+    "id": "qa.stopped.madeRelease",
+    "decision": "keep",
+    "en": " The release it made before checking it (rev {rev}) did stay.",
+    "es": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
+    "note": "part of one message, after qa.stopped.status. New wording, approved by the owner."
+  },
+  "server:release.ts:664ff8b0": {
+    "id": "release.stop.none",
+    "decision": "keep",
+    "en": "There is nothing to stop: that work is not running in this lab.",
+    "es": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:app.ts:9f0c95d1": {
+    "id": "server.error.release.stopKey",
+    "decision": "keep",
+    "en": "key: the Idempotency-Key that the {work} was asked with",
+    "es": "key: la Idempotency-Key con la que se pidió el {work}",
+    "note": "{work}: release or qa. Said to whoever writes a client. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:e04b61bd": {
+    "id": "release.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the release was finished.",
+    "es": "La orden de detenerlo llegó tarde: el release se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:6e40df57": {
+    "id": "qa.stop.late",
+    "decision": "keep",
+    "en": "The order to stop it arrived late: the QA was finished.",
+    "es": "La orden de detenerlo llegó tarde: el QA se terminó.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:release.ts:428e2d41": {
+    "id": "release.stop.failed",
+    "decision": "keep",
+    "en": "There was no need to stop it: it failed by itself. Its own notice says why.",
+    "es": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
+    "note": "New wording, approved by the owner."
+  },
+  "server:worker.ts:e6edfd6b": {
+    "id": "server.error.worker.unended",
+    "decision": "keep",
+    "en": "The process that was doing the work ({name}) could not be stopped, and it may still be running. If the computer is slow, restart it before you do it again.",
+    "es": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
+    "note": "{name}: the internal name of the process. New wording, approved by the owner."
+  },
+  "server:worker.ts:d3648c4b": {
+    "id": "server.log.worker.unended",
+    "decision": "remove",
+    "en": "[{name}] process {pid}, or what it started, could not be ended",
+    "es": "[{name}] process {pid}, or what it started, could not be ended",
+    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
+  },
+  "server:ending.ts:4ec93704": {
+    "id": "server.log.ending.taskkill",
+    "decision": "remove",
+    "en": "[font-lab] taskkill ended with {code} after {Math} ms",
+    "es": "[font-lab] taskkill ended with {code} after {Math} ms",
+    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
   }
 }

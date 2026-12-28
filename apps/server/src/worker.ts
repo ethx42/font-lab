@@ -1,5 +1,6 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
+import { endTree } from './ending'
 import { HttpError } from './errors'
 
 export class WorkerError extends Error {
@@ -7,6 +8,9 @@ export class WorkerError extends Error {
     super(message)
   }
 }
+
+/** The work has no answer, and what was doing it is still there. */
+const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, { unended: true })
 
 type Waiter = { resolve: (v: unknown) => void; reject: (e: Error) => void }
 type Job = { cmd: string; payload: unknown; timeout: number; waiters: Waiter[] }
@@ -21,10 +25,14 @@ const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000
 export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] } = {}) => {
   const cmd = opts.cmd ?? ['uv', 'run', '--quiet', 'python', '-u', '-m', 'fontlab.worker']
   let proc: Subprocess<'pipe', 'pipe', 'inherit'> | null = null
+  /** Its output closed: Python is gone too, and not only the `uv` in between. */
+  let over: Promise<void> = Promise.resolve()
   let current: Running | null = null
   let nextId = 1
   let stopped = false
   const queue: Job[] = []
+  /** Processes left that are not gone yet. */
+  const endings = new Set<Promise<boolean>>()
 
   const settle = (job: Job, f: (w: Waiter) => void) => job.waiters.forEach(f)
 
@@ -36,18 +44,25 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     settle(job, (w) => w.reject(err))
   }
 
-  /**
-   * The only way a process is left, whatever the reason. Closing its input is what ends the Python worker: `kill` reaches the process that was
-   * started, which is `uv`, and on Windows it ends without telling Python, that would go on writing beside the next one.
-   */
-  const kill = () => {
+  /** The only way a process is left, whatever the reason, with all that it started. False: some of it is still there. */
+  const kill = async () => {
     const p = proc
     proc = null
-    if (!p) return
-    try {
-      void Promise.resolve(p.stdin.end()).catch(() => {})
-    } catch {}
-    p.kill()
+    if (!p) return true
+    const ending = endTree(p, over)
+    endings.add(ending)
+    const gone = await ending.finally(() => endings.delete(ending))
+    if (!gone) console.error(`[${name}] process ${p.pid}, or what it started, could not be ended`)
+    return gone
+  }
+  /** Ends the work at hand with its process; whoever waits is told once it is gone, or that it could not be. */
+  const cut = (why: Error) => {
+    const job = current
+    if (!job) return
+    current = null
+    clearTimeout(job.timer)
+    void kill().then((gone) => settle(job, (w) => w.reject(gone ? why : unended(name))))
+    pump()
   }
 
   const onLine = (line: string) => {
@@ -73,14 +88,14 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     if (proc !== p) return
     console.error(`[${name}] output ended`)
     fail(new WorkerError(`${name} worker stopped`))
-    kill()
+    void kill()
     if (!stopped) pump()
   }
 
   const start = () => {
     const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
     proc = p
-    void (async () => {
+    over = (async () => {
       const dec = new TextDecoder()
       let buf = ''
       try {
@@ -99,7 +114,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     })().catch((e) => console.error(e))
     void p.exited.then((code) => {
       if (proc !== p) return
-      kill()
+      void kill()
       fail(new WorkerError(`${name} worker exited with code ${code}`))
       if (!stopped) pump()
     })
@@ -123,9 +138,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       timer: setTimeout(() => {
         if (current?.id !== id) return
         console.error(`[${name}] ${job.cmd} exceeded ${job.timeout} ms: restarting`)
-        fail(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`))
-        kill()
-        pump()
+        cut(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`))
       }, job.timeout),
     }
     try {
@@ -133,17 +146,19 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       void proc!.stdin.flush()
     } catch (e) {
       fail(new WorkerError(`${name} worker write failed: ${e}`))
-      kill()
+      void kill()
       pump()
     }
   }
 
-  const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal) =>
+  const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal, ends = false) =>
     new Promise<unknown>((resolve, reject) => {
       if (stopped) return reject(new WorkerError(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
-        if (i >= 0) queue.splice(i, 1), reject(new HttpError(503, 'Request abandoned'))
+        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned'))
+        if (!ends || current?.waiters !== job.waiters) return
+        cut(signal!.reason)
       }
       queue.push(job)
       if (signal?.aborted) return abandon()
@@ -151,23 +166,24 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       pump()
     })
 
-  /** Ends the process and what it was asked; the next request starts another. */
+  /** Ends the process and what it was asked; the next request starts another. It answers once the process is gone, and any other that was ending. */
   const rest = () => {
     queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerError(`${name} worker stopped`))))
     fail(new WorkerError(`${name} worker stopped`))
-    kill()
+    void kill()
+    return Promise.all(endings).then((gone) => gone.every(Boolean))
   }
 
   return {
     name,
-    /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. */
-    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal) => (await enqueue({ cmd, payload, timeout }, signal)) as T,
+    /** `signal`: whoever asked is gone; the job leaves the queue, unless it had started. With `ends` one that had is ended, and it is rejected, with the reason of the signal, once its process is gone. */
+    request: async <T>(cmd: string, payload: unknown = {}, timeout = TIMEOUTS[cmd] ?? 60_000, signal?: AbortSignal, ends = false) => (await enqueue({ cmd, payload, timeout }, signal, ends)) as T,
     get busy() {
       return !!current || queue.length > 0
     },
     stop: () => {
       stopped = true
-      rest()
+      return rest()
     },
     rest,
   }

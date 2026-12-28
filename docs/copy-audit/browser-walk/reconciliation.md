@@ -81,18 +81,18 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3382 rows: 2796 seen, 586 not seen, 0 of them without a reason.
+3393 rows: 2797 seen, 596 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
 | needs-data | 124 |
-| needs-external-failure | 89 |
-| log-only | 77 |
+| needs-external-failure | 90 |
+| log-only | 78 |
 | not-reached | 69 |
 | needs-provider-key | 25 |
 | export-only | 24 |
-| unreachable | 9 |
+| unreachable | 17 |
 | shown-inside | 1 |
 
 ### By package
@@ -102,7 +102,7 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 312 | 145 | 167 | 0 |
+| server | 323 | 146 | 177 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -122,8 +122,8 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
+| Drawing processes | 81 | 13 | 68 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
-| Drawing processes | 78 | 12 | 66 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
 | Lettering mode | 72 | 65 | 7 | 0 |
@@ -140,10 +140,10 @@ Data rules:
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
-| HTTP API | 40 | 19 | 21 | 0 |
+| HTTP API | 41 | 19 | 22 | 0 |
+| Release build and specimen page | 41 | 25 | 16 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
-| Release build and specimen page | 34 | 25 | 9 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
@@ -202,7 +202,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (77)
+#### log-only (78)
 
 | Text | Source |
 | --- | --- |
@@ -236,8 +236,8 @@ Data rules:
 | save failed | apps/web/src/lib/persistence.ts:365 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:153 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:157 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:154 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:158 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:178 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:157 |
@@ -248,12 +248,13 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:299 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:376 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:252 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:338 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:58 |
-| [{name}] output ended | apps/server/src/worker.ts:74 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:125 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:55 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:73 |
+| [{name}] output ended | apps/server/src/worker.ts:89 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:140 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
@@ -425,7 +426,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:111 |
+| Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:112 |
 | el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:26 |
 | el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpet… | apps/server/src/errors.ts:27 |
 | El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada. | apps/server/src/history.ts:113 |
@@ -554,16 +555,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:75 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:103 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:114 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:115 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:126 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:135 |
-| {name} worker stopped | apps/server/src/worker.ts:143 |
-| Request abandoned | apps/server/src/worker.ts:146 |
+| {name} worker stopped | apps/server/src/worker.ts:90 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:118 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:129 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:130 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:141 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:148 |
 | {name} worker stopped | apps/server/src/worker.ts:156 |
-| {name} worker stopped | apps/server/src/worker.ts:157 |
+| Request abandoned | apps/server/src/worker.ts:159 |
+| {name} worker stopped | apps/server/src/worker.ts:171 |
+| {name} worker stopped | apps/server/src/worker.ts:172 |
 
 #### export-only (14)
 
@@ -573,7 +574,7 @@ Data rules:
 | local({JSON}) | apps/server/src/release.ts:100 |
 | {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
 | el compilador falló | apps/server/src/release.ts:201 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:224 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:226 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -663,6 +664,19 @@ Data rules:
 | Cubierta: monoline elastic display type. Roofs, a shared floor line and a calt skyline. | packages/engine/src/styles/elastic/index.ts:129 |
 | Height | packages/engine/src/styles/elastic/params.ts:43 |
 | Roof | packages/engine/src/styles/elastic/params.ts:44 |
+
+#### unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again (8)
+
+| Text | Source |
+| --- | --- |
+| key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:255 |
+| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:206 |
+| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:207 |
+| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:210 |
+| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:211 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:252 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:266 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:266 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -795,28 +809,28 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | agent:claude | apps/server/src/app.ts:27 |
-| agent:claude-code | apps/server/src/app.ts:297 |
+| agent:claude-code | apps/server/src/app.ts:306 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:325 |
-| file | apps/server/src/app.ts:331 |
+| file | apps/server/src/app.ts:334 |
+| file | apps/server/src/app.ts:340 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 
 | Text | Source |
 | --- | --- |
 | Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento. | apps/server/src/builds.ts:58 |
-| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:91 |
+| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:92 |
 
 #### needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again (2)
 
 | Text | Source |
 | --- | --- |
-| release not whole: {name} {0} | apps/server/src/builds.ts:120 |
-| has {size} bytes of {bytes} | apps/server/src/builds.ts:120 |
+| release not whole: {name} {0} | apps/server/src/builds.ts:121 |
+| has {size} bytes of {bytes} | apps/server/src/builds.ts:121 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1334,13 +1348,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:227 |
+| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:298 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:244 |
+| release produced no static TTF | apps/server/src/release.ts:315 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 
@@ -1401,6 +1415,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | not restored | apps/server/src/trash.ts:117 |
+
+#### needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again (1)
+
+| Text | Source |
+| --- | --- |
+| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:13 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
