@@ -1463,9 +1463,9 @@ test('a note of a field is placed in its row, not from the field’s own edge: t
   const liquid = newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } })
   useLettering.setState({ comp: { ...liquid, liquid: { ...liquid.liquid!, caption: LiquidCaptionSchema.parse({}) } }, composeWith: null })
   const seen: unknown[] = []
-  await onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
+  await onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), async (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
   useLettering.setState({ comp: null, composeWith: 'espina' })
-  await onScreen(createElement(Lettering), (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
+  await onScreen(createElement(Lettering), async (screen) => void seen.push(screen.all('SPAN').filter((n) => n.attributes.class === 'draft').length, unplaced(screen)))
   expect(seen).toEqual([4, [], 2, []])
 })
 

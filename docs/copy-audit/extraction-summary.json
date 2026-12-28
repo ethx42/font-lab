@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 38968,
+    "literals": 38994,
     "text": 3788,
     "rows": 3746,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 17709,
+      "test-file": 17735,
       "type-position": 1042,
       "url/path": 210
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 13900,
+      "literals": 13926,
       "text": 1968,
       "rows": 1919,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 5886,
+        "test-file": 5912,
         "type-position": 311,
         "url/path": 47
       },
@@ -245,9 +245,9 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 20,
-          "text": 0,
-          "rows": 0,
+          "literals": 21,
+          "text": 1,
+          "rows": 1,
           "skipped": {
             "comparison-operand": 4,
             "css-class": 2,
@@ -1348,9 +1348,9 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 315,
-          "text": 78,
-          "rows": 73,
+          "literals": 314,
+          "text": 77,
+          "rows": 72,
           "skipped": {
             "comparison-operand": 35,
             "css-class": 50,
@@ -1370,11 +1370,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 911,
+          "literals": 937,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 911
+            "test-file": 937
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -5218,7 +5218,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 17709,
+      "count": 17735,
       "samples": [
         "node:fs",
         "{line}",

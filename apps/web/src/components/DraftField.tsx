@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type CompositionE
 type Box = HTMLInputElement | HTMLTextAreaElement
 /** What a typed text is worth. `value`: the document can take it as it is typed. `near`: it cannot yet, and gets this if the field is left so. Neither: nothing. `note`: said under the field. */
 export type Reading<T> = { value?: T; near?: T; note?: string }
+/** What a field with a limit takes of what is typed: what fits, and when some does not, a note that says so. The same note however much is over: it is read aloud when it appears, not at every key. */
+export const taking = (text: string, cut: boolean, max: number): Reading<string> => ({ value: text, note: cut ? `Caben ${max} caracteres: el resto queda fuera.` : undefined })
 export type Gesture<T> = {
   /** the document gets this value */
   send: (value: T) => void
