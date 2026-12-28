@@ -1516,7 +1516,7 @@ test('«Texto» filled to its limit leaves nothing out, so it says nothing, with
 
 test('a note is brought into view when it appears, once: not again at each key while it shows, and the keyboard stays where it is', () =>
   typing(async (field, screen) => {
-    const said = screen.all('SPAN').find((n) => n.attributes.id !== undefined && n.attributes.class === 'draft-note')! as Fake & { scrollIntoView?: (how: object) => void }
+    const said = screen.all('SPAN').find((n) => n.attributes.id !== undefined && n.attributes.class === 'draft-note')! as unknown as { scrollIntoView?: (how: object) => void }
     const asked: object[] = []
     said.scrollIntoView = (how) => void asked.push(how)
     const seen: unknown[] = []

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
 /** What a typed text is worth. `value`: the document can take it as it is typed. `near`: it cannot yet, and gets this if the field is left so. Neither: nothing. `note`: said under the field. */
