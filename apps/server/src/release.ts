@@ -200,6 +200,8 @@ let arialMetrics: Promise<FontMetrics | undefined> | undefined
 const causeOf = (e: unknown, root: string, id: string) =>
   diskCause(e, root, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
 
+/** Names of checks that an answer quotes. */
+const MOST = 5
 export type Work = 'release' | 'qa'
 /** What a stop, and whoever waited for the work, are told. */
 const STOPPED: Record<Work, string> = {
@@ -352,13 +354,16 @@ export const createReleaser = (store: Store, worker: Worker) => {
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
   const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await store.get(what) : what, job))
-  const check = (p: Project, job: Job) => checking(p, job).catch((e) => {
-    if (e instanceof HttpError || (job.signal.aborted && e === job.signal.reason)) throw e
+  const check = (p: Project, job: Job) => checking(p, job).catch(async (e) => {
+    if (job.signal.aborted && e === job.signal.reason) throw e
+    // the result there is, which is of an earlier QA: whoever still shows one can tell whether it is this, and of which document
+    const kept: { kept?: { rev: number; mark: string } } = await readBuilt(store.dir(p.id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}), () => ({}))
+    if (e instanceof HttpError) throw new HttpError(e.status, e.message, { ...e.extra, ...kept })
     console.error(e)
     // a release that went wrong before has said so: here the worker was checking, and the font may have nothing to do with it
-    const undone = e instanceof WorkerError && `no se pudieron hacer todas las comprobaciones${e.unable ? ` (${new Intl.ListFormat('es').format(e.unable)})` : ''}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
+    const undone = e instanceof WorkerError && `no se pudieron hacer todas las comprobaciones${e.unable ? ` (${new Intl.ListFormat('es').format(e.unable.length > MOST ? [...e.unable.slice(0, MOST), `${e.unable.length - MOST} más`] : e.unable)})` : ''}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
     const cause = diskCause(e, store.root, p.id) ?? (undone || causeOf(e, store.root, p.id))
-    throw new HttpError(500, `El QA no se terminó: ${cause}`)
+    throw new HttpError(500, `El QA no se terminó: ${cause}`, kept)
   })
   const checking = (p: Project, job: Job) => store.using(p.id, async () => {
     const last = await manifestOf(p.id).catch(() => undefined)
@@ -368,12 +373,13 @@ export const createReleaser = (store: Store, worker: Worker) => {
     return serial(p.id, job.signal, () => alone(store.dir(p.id), async () => {
       await inBuild(store.dir(p.id), async () => {}, job.signal)
       const manifest = (await manifestOf(p.id))!
-      const result = await worker.request<{ ots: unknown[]; fontbakery: { issues?: { id: string; status: string }[] }[]; unable?: string[]; disk?: Failed }>('qa', {
+      const { disk: refused, ...result } = await worker.request<{ ots: { pass?: boolean; unable?: boolean }[]; fontbakery: { issues?: { id: string; status: string }[]; error?: string }[]; unable?: string[]; disk?: Failed }>('qa', {
         paths: manifest.paths.filter((x) => x.endsWith('.ttf')),
         otsPaths: manifest.paths.filter((x) => /\.(ttf|woff2)$/.test(x)),
       }, undefined, job.signal, true)
-      // no verdict, good or bad, and the one before stays
-      if (result.unable?.length) throw new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), result.disk, result.unable)
+      // a pass takes every check, and a FAIL only itself. With neither there is no verdict, and the one before stays
+      const fails = result.ots.some((o) => !o.pass && !o.unable) || result.fontbakery.some((g) => !g.error && g.issues?.some((i) => ['FAIL', 'FATAL'].includes(i.status)))
+      if (result.unable?.length && !fails) throw new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), refused, result.unable)
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
       const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
       await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal).catch((e) => {

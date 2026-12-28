@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3416 rows: 2800 seen, 616 not seen, 0 of them without a reason.
+3418 rows: 2801 seen, 617 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -90,7 +90,7 @@ Data rules:
 | needs-external-failure | 109 |
 | log-only | 78 |
 | not-reached | 69 |
-| export-only | 25 |
+| export-only | 26 |
 | needs-provider-key | 25 |
 | unreachable | 17 |
 | shown-inside | 1 |
@@ -102,8 +102,8 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 346 | 149 | 197 | 0 |
-| pipeline | 26 | 21 | 5 | 0 |
+| server | 347 | 150 | 197 | 0 |
+| pipeline | 27 | 21 | 6 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
 ### By surface
@@ -137,8 +137,8 @@ Data rules:
 | Saving and opening | 50 | 39 | 11 | 0 |
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
+| Release build and specimen page | 46 | 27 | 19 | 0 |
 | Lettering knobs | 45 | 41 | 4 | 0 |
-| Release build and specimen page | 45 | 26 | 19 | 0 |
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
@@ -151,7 +151,7 @@ Data rules:
 | Modes and undo history | 29 | 25 | 4 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
-| Font compiler and QA | 26 | 21 | 5 | 0 |
+| Font compiler and QA | 27 | 21 | 6 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
@@ -248,7 +248,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:391 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:397 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:58 |
@@ -544,11 +544,11 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:85 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:90 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:96 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:361 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:383 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:366 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:389 |
 | {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:147 |
 | No se guardó. | apps/server/src/store.ts:147 |
-| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:131 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:135 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -571,7 +571,7 @@ Data rules:
 | apagadas | packages/lettering/src/breed-organic.ts:196 |
 | G{generation} {picks} ({LEVEL_NAME}) | packages/lettering/src/breed-organic.ts:203 |
 
-#### export-only (15)
+#### export-only (16)
 
 | Text | Source |
 | --- | --- |
@@ -579,8 +579,8 @@ Data rules:
 | local({JSON}) | apps/server/src/release.ts:100 |
 | {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
 | el compilador falló | apps/server/src/release.ts:201 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:226 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:359 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:228 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:364 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -589,6 +589,7 @@ Data rules:
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
+| exit {returncode} | pipeline/fontlab/qa.py:162 |
 | unknown cmd {cmd} | pipeline/fontlab/worker.py:101 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
@@ -695,13 +696,13 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:259 |
-| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:206 |
-| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:207 |
-| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:210 |
-| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:211 |
-|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:252 |
-| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:266 |
-| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:266 |
+| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:208 |
+| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:209 |
+| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:212 |
+| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:213 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:254 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:268 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:268 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -1373,13 +1374,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:298 |
+| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:300 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:315 |
+| release produced no static TTF | apps/server/src/release.ts:317 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 

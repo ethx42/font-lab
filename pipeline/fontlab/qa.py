@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import signal
@@ -17,6 +18,7 @@ import shutil
 
 from fontlab.disk import disk, failed
 
+QUOTED = 600  # characters of what a tool says
 SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
 
 
@@ -65,11 +67,11 @@ def stop_children():
 
 
 def _probe(folder: str, room: int) -> dict | None:
-    """What the disk refuses in `folder`: a tool says it only in its own words, so it is asked here."""
+    """The refusal of the disk, if `room` bytes do not go into `folder`: a tool says it only in its own words, so what it was writing is written here."""
     try:
         with disk("writing", folder), tempfile.TemporaryFile(dir=folder) as f:
-            for _ in range(0, room, 1 << 20):
-                f.write(os.urandom(1 << 20))
+            for at in range(0, room, 1 << 20):
+                f.write(os.urandom(min(1 << 20, room - at)))
             f.flush()
             os.fsync(f.fileno())
     except OSError as e:
@@ -86,13 +88,13 @@ def run_ots(path: str) -> dict:
         # the binding's program run here, and not by the binding, so that it ends as everything we start does. With no second path it writes nothing
         proc = run([ots.OTS_SANITIZE, path], timeout=60)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return {**font, "message": f"{type(e).__name__}: {e}"[-2000:], "unable": True, "disk": failed(e)}
-    msg = (proc.stderr or proc.stdout or "").strip()[-2000:]
+        return {**font, "message": f"{type(e).__name__}: {e}"[-QUOTED:], "unable": True, "disk": failed(e)}
+    msg = (proc.stderr or proc.stdout or "").strip()[-QUOTED:]
     # 1 is its no; any other is that of a process that was ended
     return {**font, "pass": proc.returncode == 0, "message": msg or f"exit {proc.returncode}", **({} if proc.returncode in (0, 1) else {"unable": True})}
 
 
-# what `ttx_roundtrip` does, in memory
+# what `ttx_roundtrip` does, in memory; it says how much it would have written
 ROUNDTRIP = """
 import sys
 from io import BytesIO
@@ -106,22 +108,30 @@ try:
     font = TTFont()
     font.importXML(xml)
     font.save(BytesIO())
+    print(xml.getbuffer().nbytes)
 except MemoryError:
     sys.exit(3)
 """
 
 
-def _roundtrips(path: str) -> bool:
-    """False only when the font is to blame."""
+def _roundtrip(path: str) -> int | None:
+    """None when the font fails here too. If not, the bytes that the check had to write, as far as is known."""
     try:
         proc = run([sys.executable, "-c", ROUNDTRIP, path], timeout=120)
     except (OSError, subprocess.TimeoutExpired):
-        return True
-    return proc.returncode not in (0, 1) or not (proc.returncode or proc.stdout.strip() or proc.stderr.strip())
+        return 0
+    if proc.returncode == 0 and not proc.stderr.strip() and proc.stdout.strip().isdigit():
+        return int(proc.stdout)
+    return None if proc.returncode in (0, 1) else 0
+
+
+def _sanitize(path: str) -> int | None:
+    font = run_ots(path)
+    return 0 if font["pass"] or font.get("unable") else None
 
 
 # these two run another program, and call a FAIL of the font whatever goes wrong with it: each is asked again without what may have failed
-AGAIN = {"ttx_roundtrip": _roundtrips, "ots": lambda path: run_ots(path)["pass"]}
+AGAIN = {"ttx_roundtrip": _roundtrip, "ots": _sanitize}
 
 
 def _message(log: dict) -> str:
@@ -138,31 +148,45 @@ def _check_id(check: dict) -> str:
 
 
 def run_fontbakery(paths: list[str], profile: str = "universal", without: list[str] | None = None) -> dict:
-    """`unable`: the checks that could not be made, or all of it. ERROR is Font Bakery's word for one that broke, and says nothing of the font."""
+    """`unable`: the checks that could not be made; with `error`, none of it counts. ERROR is Font Bakery's word for a check that broke, and says nothing of the font."""
     with disk("writing", tempfile.gettempdir()):
         tmp = tempfile.mkdtemp()
     try:
         # its checks write there too
         proc, data = _fontbakery(paths, profile, without, Path(tmp))
-        issues, unable = _issues(data, {Path(p).name: p for p in paths})
-        # 1 when a check is FAIL or worse, and also when it broke; and there is always something that passes
-        counts = data.get("result", {})
-        if proc.returncode != int(any(i["status"] != "WARN" for i in issues)) or not counts.get("PASS") or counts.get("(not finished)"):
-            unable = ["all"]
+        counts = dict(data.get("result", {}))
+        issues, unable, room = _issues(data, {Path(p).name: p for p in paths}, counts)
         out = {"profile": profile, "counts": counts, "issues": issues}
-        if unable:
+        # 1 when a check is FAIL or worse, and also when it broke; and there is always something that passes
+        if proc.returncode != int(any(i["status"] != "WARN" for i in issues)) or not counts.get("PASS") or counts.get("(not finished)"):
+            out |= {"unable": ["all"], "error": (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[-QUOTED:]}
+        elif unable:
             out["unable"] = unable
-            out["disk"] = _probe(tmp, max(16 << 20, 40 * max(os.path.getsize(p) if os.path.exists(p) else 0 for p in paths)))
-        if unable == ["all"]:
-            out["error"] = (proc.stderr or proc.stdout or f"exit {proc.returncode}")[-2000:]
+            (Path(tmp) / "fb.json").unlink()  # it was not there yet
+        if "unable" in out:
+            code = FULL.get(proc.returncode)
+            out["disk"] = {"op": "writing", "code": code, "path": tmp} if code else _probe(tmp, max(room, 1 << 16))
         return out
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# Font Bakery, ending with 100 and the number of the system's error when it cannot write its report
+REPORTS = """
+import runpy, sys, traceback
+sys.argv[0] = "fontbakery"
+try:
+    runpy.run_module("fontbakery", run_name="__main__", alter_sys=True)
+except OSError as e:
+    traceback.print_exc()
+    sys.exit(100 + (e.errno or 0))
+"""
+FULL = {100 + number: name for number, name in errno.errorcode.items() if name in ("ENOSPC", "EDQUOT", "EROFS")}
+
+
 def _fontbakery(paths: list[str], profile: str, without: list[str] | None, tmp: Path) -> tuple[subprocess.CompletedProcess, dict]:
     report = tmp / "fb.json"
-    cmd = [sys.executable, "-m", "fontbakery", f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *(a for c in without or [] for a in ("-x", c)), *paths]
+    cmd = [sys.executable, "-c", REPORTS, f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *(a for c in without or [] for a in ("-x", c)), *paths]
     proc = run(cmd, timeout=600, env={**os.environ, **dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(tmp))})
     try:
         return proc, json.loads(report.read_text(encoding="utf-8"))
@@ -170,8 +194,9 @@ def _fontbakery(paths: list[str], profile: str, without: list[str] | None, tmp: 
         return proc, {}
 
 
-def _issues(data: dict, paths: dict[str, str]) -> tuple[list[dict], list[str]]:
-    issues, unable = [], []
+def _issues(data: dict, paths: dict[str, str], counts: dict[str, int]) -> tuple[list[dict], list[str], int]:
+    """With what could not be checked, and the most that one of those had to write. A FAIL that is not the font's is counted as what it is, a check that broke."""
+    issues, unable, room = [], [], 0
     for section in data.get("sections", []):
         for check in section.get("checks", []):
             status = check.get("result", "")
@@ -179,6 +204,13 @@ def _issues(data: dict, paths: dict[str, str]) -> tuple[list[dict], list[str]]:
                 continue
             logs = [l for l in check.get("logs", []) if l.get("status") in ("FATAL", "ERROR", "FAIL", "WARN")]
             name, file = _check_id(check), Path(check.get("filename") or "").name
+            if name in AGAIN and file in paths and status in ("ERROR", "FAIL"):
+                wrote = AGAIN[name](paths[file])
+                room = max(room, wrote or 0)
+                if status == "FAIL" and wrote is not None:
+                    counts["FAIL"], counts["ERROR"], status = counts.get("FAIL", 1) - 1, counts.get("ERROR", 0) + 1, "ERROR"
+            if status == "ERROR" and name not in unable:
+                unable.append(name)
             issues.append({
                 "id": name,
                 "status": status,
@@ -186,15 +218,13 @@ def _issues(data: dict, paths: dict[str, str]) -> tuple[list[dict], list[str]]:
                 "file": file,
                 "messages": [_message(l)[:600] for l in logs][:4],
             })
-            if (status == "ERROR" or (status == "FAIL" and name in AGAIN and file in paths and AGAIN[name](paths[file]))) and name not in unable:
-                unable.append(name)
     issues.sort(key=lambda i: SEVERITY.index(i["status"]))
-    return issues, unable
+    return issues, unable, room
 
 
 def run_qa(paths: list[str], profiles: list[str] | None = None, ots_paths: list[str] | None = None, without: dict[str, list[str]] | None = None) -> dict:
     """OTS on every shipped binary (`ots_paths`, WOFF2 included); Font Bakery on the TTFs, grouped by folder (static/, variable/) as one family each. `without`: checks a folder leaves out.
-    `unable`: what could not be checked, when there is something; then this is no verdict, whatever the rest says. `disk`: the refusal behind it, if it was the disk."""
+    `unable`: what could not be checked, when there is something; then nothing here is a pass, and a FAIL is one all the same. `disk`: the refusal behind it, if it was the disk."""
     profiles = profiles or ["universal"]
     groups: dict[str, list[str]] = {}
     for p in paths:
@@ -204,5 +234,6 @@ def run_qa(paths: list[str], profiles: list[str] | None = None, ots_paths: list[
     unable = [f"OTS: {o['file']}" for o in checked if o.get("unable")] + [f"Font Bakery: {g['group']}" if u == "all" else f"Font Bakery: {u}" for g in baked for u in g.get("unable", [])]
     out = {"ots": checked, "fontbakery": baked}
     if unable:
-        out |= {"unable": list(dict.fromkeys(unable)), "disk": next((x["disk"] for x in [*checked, *baked] if x.get("disk")), None)}
+        refused = [x.pop("disk", None) for x in [*checked, *baked]]
+        out |= {"unable": list(dict.fromkeys(unable)), "disk": next(filter(None, refused), None)}
     return out

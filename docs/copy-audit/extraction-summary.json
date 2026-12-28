@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37414,
-    "text": 3790,
-    "rows": 3748,
+    "literals": 37495,
+    "text": 3795,
+    "rows": 3753,
     "skipped": {
-      "comparison-operand": 1816,
+      "comparison-operand": 1818,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -23,36 +23,36 @@
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1470,
+      "no-letters": 1471,
       "object-key": 511,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 25,
       "protocol-field": 32,
-      "python-data": 520,
-      "python-docstring": 30,
+      "python-data": 535,
+      "python-docstring": 31,
       "seed-name": 46,
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 16209,
+      "test-file": 16265,
       "type-position": 1035,
-      "url/path": 212
+      "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3748,
+    "rows": 3753,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
-      "pipeline": 26,
-      "server": 623,
+      "pipeline": 27,
+      "server": 627,
       "web": 1919
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 184,
+      "agent-result": 187,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 194,
@@ -60,8 +60,8 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 429,
-      "export": 53,
+      "error": 430,
+      "export": 54,
       "generated-project-data": 189,
       "heading": 32,
       "hint": 232,
@@ -80,21 +80,21 @@
       "warning": 6
     },
     "byAudience": {
-      "agent": 332,
-      "both": 1400,
-      "person": 2016
+      "agent": 335,
+      "both": 1401,
+      "person": 2017
     },
     "byLanguage": {
-      "en": 842,
-      "es": 2599,
+      "en": 845,
+      "es": 2600,
       "mixed": 8,
-      "neutral": 299
+      "neutral": 300
     },
-    "persisted": 562,
+    "persisted": 563,
     "logicReads": 250,
     "plural": 94,
-    "fragment": 526,
-    "withVariables": 1067
+    "fragment": 529,
+    "withVariables": 1070
   },
   "packages": {
     "web": {
@@ -1528,11 +1528,11 @@
       }
     },
     "server": {
-      "literals": 9784,
-      "text": 616,
-      "rows": 623,
+      "literals": 9848,
+      "text": 620,
+      "rows": 627,
       "skipped": {
-        "comparison-operand": 226,
+        "comparison-operand": 228,
         "css-value": 24,
         "dom-event-name": 33,
         "env-variable": 9,
@@ -1545,7 +1545,7 @@
         "locale-format": 2,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 299,
+        "no-letters": 300,
         "object-key": 39,
         "process-argument": 25,
         "protocol-field": 27,
@@ -1553,9 +1553,9 @@
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 7575,
+        "test-file": 7631,
         "type-position": 112,
-        "url/path": 153
+        "url/path": 154
       },
       "files": {
         "apps/server/src/agent-chat.test.ts": {
@@ -2175,11 +2175,11 @@
           }
         },
         "apps/server/src/release.ts": {
-          "literals": 180,
-          "text": 42,
-          "rows": 49,
+          "literals": 184,
+          "text": 43,
+          "rows": 50,
           "skipped": {
-            "comparison-operand": 24,
+            "comparison-operand": 26,
             "css-value": 18,
             "dom-event-name": 1,
             "identifier": 7,
@@ -2192,7 +2192,7 @@
             "process-argument": 3,
             "string-operation": 4,
             "type-position": 6,
-            "url/path": 8
+            "url/path": 9
           }
         },
         "apps/server/src/render.ts": {
@@ -2285,9 +2285,9 @@
           }
         },
         "apps/server/src/tools.ts": {
-          "literals": 239,
-          "text": 103,
-          "rows": 103,
+          "literals": 243,
+          "text": 106,
+          "rows": 106,
           "skipped": {
             "comparison-operand": 21,
             "http-header": 1,
@@ -2295,7 +2295,7 @@
             "import-specifier": 15,
             "known-key": 1,
             "literal-union": 3,
-            "no-letters": 80,
+            "no-letters": 81,
             "object-key": 1,
             "string-operation": 1,
             "type-position": 4,
@@ -2332,11 +2332,11 @@
           }
         },
         "apps/server/src/unable.test.ts": {
-          "literals": 202,
+          "literals": 258,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 202
+            "test-file": 258
           }
         },
         "apps/server/src/variations.test.ts": {
@@ -4741,12 +4741,12 @@
       }
     },
     "pipeline": {
-      "literals": 576,
-      "text": 26,
-      "rows": 26,
+      "literals": 593,
+      "text": 27,
+      "rows": 27,
       "skipped": {
-        "python-data": 520,
-        "python-docstring": 30
+        "python-data": 535,
+        "python-docstring": 31
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -4783,12 +4783,12 @@
           }
         },
         "pipeline/fontlab/qa.py": {
-          "literals": 120,
-          "text": 0,
-          "rows": 0,
+          "literals": 137,
+          "text": 1,
+          "rows": 1,
           "skipped": {
-            "python-data": 111,
-            "python-docstring": 9
+            "python-data": 126,
+            "python-docstring": 10
           }
         },
         "pipeline/fontlab/worker.py": {
@@ -4837,7 +4837,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1816,
+      "count": 1818,
       "samples": [
         "http:",
         "https:",
@@ -4861,7 +4861,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1470,
+      "count": 1471,
       "samples": [
         "../../..",
         "",
@@ -4951,7 +4951,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 212,
+      "count": 213,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -5117,7 +5117,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 520,
+      "count": 535,
       "samples": [
         "Regular",
         "Italic",
@@ -5127,7 +5127,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 30,
+      "count": 31,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "Build one TT glyph per master with jointly converted quadratic curves.",
@@ -5137,7 +5137,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16209,
+      "count": 16265,
       "samples": [
         "node:fs",
         "{line}",
@@ -5154,7 +5154,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 359,
+      "line": 364,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5252,19 +5252,19 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 289,
+      "line": 291,
       "how": "replace \"Release bloqueado:\"",
       "rows": 0
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 289,
+      "line": 291,
       "how": "replaces the opening words to name the other half of the family",
       "rows": 5
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 314,
+      "line": 316,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },

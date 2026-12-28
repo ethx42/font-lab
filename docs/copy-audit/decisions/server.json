@@ -2874,12 +2874,33 @@
     "es": "Quitar la piel",
     "note": "Default title of a proposal. Saved: code `skin.removed`; said when shown. Not covered by review log L750."
   },
-  "server:tools.ts:0e4abe73": {
+  "server:tools.ts:74f42dc7": {
+    "id": "server.tool.runQa.result.unable",
+    "decision": "keep",
+    "en": "Not checked, so not passed either ({count}), among them {checks}. The failures below stand; repeat run_qa once they are solved.",
+    "es": "Sin comprobar, así que tampoco pasan ({count}), entre ellas {checks}. Los fallos de abajo valen; repite run_qa cuando estén resueltos.",
+    "note": "{count}: how many, today {length}; {checks}: the first 12, today {unable}. agent-facing: English only under the current rule. New wording, awaiting the owner's approval."
+  },
+  "server:tools.ts:6fe40d1b": {
+    "id": "server.tool.runQa.result.otsFail.unable",
+    "decision": "keep",
+    "en": "NOT CHECKED",
+    "es": "SIN COMPROBAR",
+    "note": "part of one message. {verdict} of server.tool.runQa.result.otsFail. agent-facing: English only under the current rule. New wording, awaiting the owner's approval."
+  },
+  "server:tools.ts:fd6a5ecb": {
+    "id": "server.tool.runQa.result.otsFail.fail",
+    "decision": "keep",
+    "en": "FAIL",
+    "es": "FAIL",
+    "note": "part of one message. {verdict} of server.tool.runQa.result.otsFail. The status as OTS and Font Bakery print it. agent-facing: English only under the current rule."
+  },
+  "server:tools.ts:2b6bb4a0": {
     "id": "server.tool.runQa.result.otsFail",
     "decision": "change",
-    "en": "  FAIL {file}: {message}",
-    "es": "  FAIL {file}: {message}",
-    "note": "One line per file. FAIL is the status as OTS and Font Bakery print it; {message} is the text of OTS. The line break before it is layout. agent-facing: English only under the current rule"
+    "en": "  {verdict} {file}: {message}",
+    "es": "  {verdict} {file}: {message}",
+    "note": "One line per file. {verdict}: server.tool.runQa.result.otsFail.fail or server.tool.runQa.result.otsFail.unable, today {0}; {message} is the text of OTS. The line break before it is layout. agent-facing: English only under the current rule"
   },
   "server:tools.ts:1013641d": {
     "id": "server.tool.buildRelease.result.file",
@@ -4292,6 +4313,13 @@
     "en": "not all the checks could be made{checks}, so there is no new result. Try again; if it happens again, the reason is in the server log.",
     "es": "no se pudieron hacer todas las comprobaciones{checks}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
     "note": "part of one message. {cause} of qa.failed.error. {checks}: qa.unable.checks, today {0}, or nothing when it is not known which. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:c5a87f32": {
+    "id": "qa.unable.more",
+    "decision": "keep",
+    "en": "{count} more",
+    "es": "{count} más",
+    "note": "part of one message. Last of {checks} in qa.unable.checks, after the first 5. {count}: how many are left out, today {0}. New wording, awaiting the owner's approval."
   },
   "server:release.ts:8fb28f88": {
     "id": "qa.unable.checks",

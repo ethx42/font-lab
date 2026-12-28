@@ -19,7 +19,7 @@ const call = async (method: string, path: string, body: unknown = {}, on = creat
   const r = await on.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(method !== 'GET' && { body: JSON.stringify(body) }) })
   return { status: r.status, body: (await r.json()) as any }
 }
-const refuse = (what: 'read', end: string) => { const was = disk[what] as any; disk[what] = (async (p: string) => { if (p.endsWith(end)) throw Object.assign(new Error('EACCES: /a/path'), { code: 'EACCES' }); return was(p) }) as never }
+const refuse = (path: string) => { const was = disk.read; disk.read = (async (p: string) => { if (p === path) throw Object.assign(new Error('EACCES: /a/path'), { code: 'EACCES' }); return was(p) }) as never }
 
 beforeAll(async () => {
   errors = spyOn(console, 'error').mockImplementation(() => {})
@@ -32,18 +32,18 @@ beforeAll(async () => {
 afterAll(async () => { errors.mockRestore(); await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 /** The real worker with a stand-in for Font Bakery: `report` is what it writes, `code` how it ends. */
-const checker = async (dir: string, report: string | null, code: number, patch = '') => {
+const checker = async (dir: string, report: string | null, code: number, patch = '', first = '') => {
   await mkdir(join(dir, 'fontbakery'), { recursive: true })
   await mkdir(join(dir, 'tmp'))
   await Bun.write(join(dir, 'fontbakery/__init__.py'), '')
-  await Bun.write(join(dir, 'fontbakery/__main__.py'), `import os, sys, tempfile\ntempfile.mkstemp()\nreport = ${JSON.stringify(report)}\n`.replace('= null', '= None') + `if report is not None:\n    open(sys.argv[sys.argv.index('--json') + 1], 'w').write(report)\nos._exit(${code})\n`)
+  await Bun.write(join(dir, 'fontbakery/__main__.py'), `${first}import os, sys, tempfile\ntempfile.mkstemp()\nreport = ${JSON.stringify(report)}\n`.replace('= null', '= None') + `if report is not None:\n    open(sys.argv[sys.argv.index('--json') + 1], 'w').write(report)\nos._exit(${code})\n`)
   await Bun.write(join(dir, 'run.py'), `import errno, os, sys, tempfile\nsys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})\nos.environ['PYTHONPATH'] = ${JSON.stringify(dir)}\nfrom fontlab import qa, worker\ntempfile.tempdir = ${JSON.stringify(join(dir, 'tmp'))}\n${patch}\nworker.main()\n`)
   return createWorker('prueba', { cmd: ['uv', 'run', '--quiet', 'python', '-u', join(dir, 'run.py')] })
 }
-const report = (...checks: [id: string, result: string][]) => JSON.stringify({ result: { PASS: 9 }, sections: [{ checks: checks.map(([id, result]) => ({ key: ['s', `<FontBakeryCheck:${id}>`, []], result, filename: 'FONT', logs: [{ status: result, message: { message: 'x' } }] })) }] })
+const report = (...checks: [id: string, result: string][]) => JSON.stringify({ result: { PASS: 9, ...Object.fromEntries(checks.map(([, result]) => [result, checks.filter((c) => c[1] === result).length])) }, sections: [{ checks: checks.map(([id, result]) => ({ key: ['s', `<FontBakeryCheck:${id}>`, []], result, filename: 'FONT', logs: [{ status: result, message: { message: 'x' } }] })) }] })
 type Qa = { ots: { pass: boolean; unable?: boolean }[]; unable?: string[]; disk?: object | null }
-const asked = async (args: [string | null, number, string?], paths = [font], otsPaths = paths) => {
-  const dir = await mkdtemp(join(tmpdir(), 'fontlab-checker-')), w = await checker(dir, args[0]?.replaceAll('FONT', basename(paths[0]!)) ?? null, args[1], args[2])
+const asked = async (args: [string | null, number, string?, string?], paths = [font], otsPaths = paths) => {
+  const dir = await mkdtemp(join(tmpdir(), 'fontlab-checker-')), w = await checker(dir, args[0]?.replaceAll('FONT', basename(paths[0]!)) ?? null, args[1], args[2], args[3])
   try {
     const out = await w.request<Qa>('qa', { paths, otsPaths })
     expect(await readdir(join(dir, 'tmp'))).toEqual([])
@@ -84,6 +84,11 @@ test('a sanitizer that could not look at the font has said nothing of it, and th
   const killed = await asked([report(), 0, `qa.ots.OTS_SANITIZE = sys.executable`], [font], [await Bun.write(at('muere.ttf'), 'import os\nos._exit(9)').then(() => at('muere.ttf'))])
   expect(killed.unable).toEqual(['OTS: muere.ttf'])
   expect(await asked([null, 1, NOROOM])).toMatchObject({ unable: [ALL], disk: { op: 'writing', code: 'ENOSPC' } })
+    expect(await asked([null, 1, '', `import errno\nraise OSError(errno.ENOSPC, 'x')\n`])).toMatchObject({ unable: [ALL], disk: { op: 'writing', code: 'ENOSPC' } })
+  // a disk is to blame for what did not go in, and not for having less than somebody thought of: this one takes 1 MB
+  const small = `import io\nclass Small(io.BytesIO):\n    def write(self, b):\n        if self.tell() + len(b) > ROOM: raise OSError(errno.ENOSPC, 'x')\n        return super().write(b)\n    def fileno(self): return 0\nos.fsync = lambda n: None\ntempfile.TemporaryFile = lambda **k: Small()`
+  expect(await asked([report(['kern_table', 'ERROR']), 1, small.replace('ROOM', '1 << 20')])).toMatchObject({ unable: ['Font Bakery: kern_table'], disk: null })
+  expect(await asked([report(['ttx_roundtrip', 'FAIL']), 1, small.replace('ROOM', '1 << 17')])).toMatchObject({ unable: ['Font Bakery: ttx_roundtrip'], disk: { code: 'ENOSPC' }, fontbakery: [{ counts: { PASS: 9, FAIL: 0, ERROR: 1 }, issues: [{ status: 'ERROR' }] }] })
 }, 60_000)
 
 test('a QA that could not be done says why, saves nothing, and leaves the one before', async () => {
@@ -91,19 +96,51 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   let answer = async (): Promise<unknown> => ({ ots: [], fontbakery: [] })
   const on = createApp({ ...lab, releaser: createReleaser(lab.store, { request: () => answer() } as never) }, { readOnly: false }), qa = () => call('POST', '/api/projects/prueba/qa', {}, on)
   expect((await qa()).status).toBe(200)
-  const before = await saved(), END = 'así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.'
-  const checks = { ots: [{ file: 'a.ttf', pass: true }], fontbakery: [{ counts: { PASS: 9, FAIL: 1 }, issues: [{ id: 'ttx_roundtrip', status: 'FAIL' }] }], unable: ['OTS: b.ttf', 'Font Bakery: ttx_roundtrip'] }
+  const before = await saved(), { rev, mark } = JSON.parse(before), kept = { rev, mark }, END = 'así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.'
+  const checks = { ots: [{ file: 'a.ttf', pass: true }], fontbakery: [{ counts: { PASS: 9, ERROR: 1 }, issues: [{ id: 'ttx_roundtrip', status: 'ERROR' }] }, { counts: {}, issues: [{ id: 'license', status: 'FAIL' }], error: 'cut' }], unable: ['OTS: b.ttf', 'Font Bakery: ttx_roundtrip'] }
   for (const [give, said] of [
     [async () => ({ ...checks, disk: null }), `El QA no se terminó: no se pudieron hacer todas las comprobaciones (OTS: b.ttf y Font Bakery: ttx_roundtrip), ${END}`],
     [async () => ({ ...checks, disk: { op: 'writing', code: 'ENOSPC', path: tmpdir() } }), 'El QA no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.'],
     [async () => ({ ...checks, disk: { op: 'writing', code: 'EACCES', path: tmpdir() } }), `El QA no se terminó: no se pudieron hacer todas las comprobaciones (OTS: b.ttf y Font Bakery: ttx_roundtrip), ${END}`],
+    [async () => ({ ...checks, unable: Array.from('abcdefg'), disk: null }), `El QA no se terminó: no se pudieron hacer todas las comprobaciones (a, b, c, d, e y 2 más), ${END}`],
     [async () => { throw new WorkerError('qa: TimeoutExpired') }, `El QA no se terminó: no se pudieron hacer todas las comprobaciones, ${END}`],
   ] as const) {
     answer = give
     const r = await qa()
-    expect([r.status, r.body, await saved()]).toEqual([500, { error: said }, before])
+    expect([r.status, r.body, await saved()]).toEqual([500, { error: said, kept }, before])
   }
+  // a FAIL stands by itself, whatever could not be checked beside it
+  for (const failing of [{ ots: [{ file: 'a.ttf', pass: false }] }, { fontbakery: [{ counts: { PASS: 9, FAIL: 1 }, issues: [{ id: 'license', status: 'FAIL' }] }] }]) {
+    answer = async () => ({ ...checks, ...failing, disk: { op: 'writing', code: 'ENOSPC', path: '/a/path' } })
+    const r = await qa()
+    expect([r.status, r.body]).toEqual([200, expect.objectContaining({ ...failing, unable: checks.unable })])
+    expect([JSON.parse(await saved()), 'disk' in r.body]).toEqual([r.body, false])
+  }
+  // and with none kept, none is spoken of
+  await rm(at('prueba', 'build', 'qa.json'))
+  answer = async () => checks
+  expect(Object.keys((await qa()).body)).toEqual(['error'])
 })
+
+test('a released font that is broken fails its QA, and the checks that broke with it are listed and not passed', async () => {
+  const good = await Bun.file(font).bytes(), broken = good.slice(), v = new DataView(broken.buffer), n = v.getUint16(4)
+  const gpos = Array.from({ length: n }, (_, i) => 12 + i * 16).find((x) => new TextDecoder().decode(broken.slice(x, x + 4)) === 'GPOS')!
+  broken.fill(0, v.getUint32(gpos + 8), v.getUint32(gpos + 8) + v.getUint32(gpos + 12))
+  const qa = () => call('POST', '/api/projects/prueba/qa'), statuses = (r: any) => Object.fromEntries(r.body.fontbakery.find((g: { group: string }) => g.group === 'static').issues.filter((i: { status: string }) => i.status !== 'WARN').map((i: { id: string; status: string }) => [i.id, i.status]))
+  try {
+    const passed = await qa()
+    expect([passed.status, passed.body.unable, statuses(passed)]).toEqual([200, undefined, {}])
+    await Bun.write(font, broken)
+    const failed = await qa()
+    expect([failed.status, failed.body.unable, statuses(failed)]).toEqual([200, ['Font Bakery: vtt_volt_data'], { vtt_volt_data: 'ERROR', ots: 'FAIL', ttx_roundtrip: 'FAIL' }])
+    expect(failed.body.ots.filter((o: { pass: boolean }) => !o.pass)).toEqual([{ file: basename(font), pass: false, message: expect.stringContaining('GPOS') }])
+    expect(JSON.parse(await readFile(at('prueba', 'build', 'qa.json'), 'utf8'))).toEqual(failed.body)
+    // most of the checks break with this one: what is said to an agent has an end
+    await Bun.write(font, good.slice(0, good.length >> 1))
+    const { status, body } = await call('POST', '/api/tools/run_qa', { projectId: 'prueba', input: {} })
+    expect([status, body.text.length < 12_000, body.text]).toEqual([200, true, expect.stringMatching(/^QA of release .*\nNot checked, so not passed either \(\d{3}\), among them .*\. .*\nOTS: 11\/12 pass\n  FAIL /)])
+  } finally { await Bun.write(font, good) }
+}, 120_000)
 
 test('a list of proposals that cannot be read is not one without the proposal', async () => {
   const id = 'lista', piece = { composition: newComposition('logo', 'n', {}), message: 'x' }
@@ -114,7 +151,7 @@ test('a list of proposals that cannot be read is not one without the proposal', 
   for (const [pid, path, file] of [[own, '/api/proposals', `${id}/proposals.json`], [set, '/api/lettering-proposals', `${id}/lettering/proposals.json`]]) {
     const good = await readFile(at(file), 'utf8')
     for (const does of ['accept', 'reject']) {
-      refuse('read', file.split('/').slice(1).join('/'))
+      refuse(at(...file.split('/')))
       const shut = await call('POST', `${path}/${pid}/${does}`)
       Object.assign(disk, real)
       expect(shut).toEqual({ status: 500, body: { error: `No se guardó: el laboratorio no pudo leer «${file}», dentro de la carpeta de proyectos. Da permiso de lectura en ese lugar y vuelve a intentarlo.` } })
@@ -145,6 +182,12 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a folder 
   await chmod(join(bin, shut), 0o755)
   expect((await call('DELETE', `/api/trash/${part}`)).status).toBe(200)
   expect([await readdir(bin), (await call('DELETE', `/api/trash/${part}`)).status]).toEqual([[], 404])
+
+  // put back by hand while a part of it was still there
+  const twice = await deleted('doble')
+  await mkdir(join(bin, `${twice}.borrando`))
+  await Bun.write(join(bin, `${twice}.borrando`, 'x'), 'x')
+  expect([(await call('DELETE', `/api/trash/${twice}`)).status, await readdir(bin)]).toEqual([200, []])
 
   await lab.store.create('Rota', 'rota')
   await Bun.write(at('rota', 'project.json'), '{"a')

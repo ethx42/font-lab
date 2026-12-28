@@ -38,15 +38,15 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3416,
-  "seen": 2800,
+  "rows": 3418,
+  "seen": 2801,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 124,
    "needs-external-failure": 109,
    "log-only": 78,
    "not-reached": 69,
-   "export-only": 25,
+   "export-only": 26,
    "needs-provider-key": 25,
    "unreachable": 17,
    "shown-inside": 1
@@ -5033,7 +5033,7 @@
   {
    "key": "server:release.ts:39f6417f",
    "text": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:206",
+   "at": "apps/server/src/release.ts:208",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5042,7 +5042,7 @@
   {
    "key": "server:release.ts:22cfdea8",
    "text": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:207",
+   "at": "apps/server/src/release.ts:209",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5051,7 +5051,7 @@
   {
    "key": "server:release.ts:e04b61bd",
    "text": "La orden de detenerlo llegó tarde: el release se terminó.",
-   "at": "apps/server/src/release.ts:210",
+   "at": "apps/server/src/release.ts:212",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5060,7 +5060,7 @@
   {
    "key": "server:release.ts:6e40df57",
    "text": "La orden de detenerlo llegó tarde: el QA se terminó.",
-   "at": "apps/server/src/release.ts:211",
+   "at": "apps/server/src/release.ts:213",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5069,7 +5069,7 @@
   {
    "key": "server:release.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "apps/server/src/release.ts:226",
+   "at": "apps/server/src/release.ts:228",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5078,7 +5078,7 @@
   {
    "key": "server:release.ts:c65a364b",
    "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
-   "at": "apps/server/src/release.ts:252",
+   "at": "apps/server/src/release.ts:254",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5087,7 +5087,7 @@
   {
    "key": "server:release.ts:664ff8b0",
    "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
-   "at": "apps/server/src/release.ts:266",
+   "at": "apps/server/src/release.ts:268",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5096,7 +5096,7 @@
   {
    "key": "server:release.ts:428e2d41",
    "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
-   "at": "apps/server/src/release.ts:266",
+   "at": "apps/server/src/release.ts:268",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5105,7 +5105,7 @@
   {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:298",
+   "at": "apps/server/src/release.ts:300",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5114,7 +5114,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:315",
+   "at": "apps/server/src/release.ts:317",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5123,7 +5123,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:359",
+   "at": "apps/server/src/release.ts:364",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5132,7 +5132,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:361",
+   "at": "apps/server/src/release.ts:366",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5141,7 +5141,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:383",
+   "at": "apps/server/src/release.ts:389",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5150,7 +5150,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:391",
+   "at": "apps/server/src/release.ts:397",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5672,7 +5672,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:131",
+   "at": "apps/server/src/trash.ts:135",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -8400,6 +8400,15 @@
    "key": "pipeline:pipeline/fontlab/compile.py:f3896098",
    "text": "no master at the default location",
    "at": "pipeline/fontlab/compile.py:399",
+   "package": "pipeline",
+   "surface": "Font compiler and QA",
+   "kind": "error",
+   "reason": "export-only"
+  },
+  {
+   "key": "pipeline:pipeline/fontlab/qa.py:69cc45a5",
+   "text": "exit {returncode}",
+   "at": "pipeline/fontlab/qa.py:162",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -13654,9 +13663,7 @@
    "seen": [
     "drawing-notices",
     "glyph-editor",
-    "glyph-notes",
-    "last-corners",
-    "odd-corners"
+    "glyph-notes"
    ]
   },
   {
@@ -33626,7 +33633,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:289",
+   "at": "apps/server/src/release.ts:291",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33637,7 +33644,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:289",
+   "at": "apps/server/src/release.ts:291",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33651,7 +33658,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:289",
+   "at": "apps/server/src/release.ts:291",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33666,13 +33673,28 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:359",
+   "at": "apps/server/src/release.ts:364",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
    "seen": [
     "complete",
     "topbar"
+   ]
+  },
+  {
+   "key": "server:release.ts:c5a87f32",
+   "text": "{0} más",
+   "at": "apps/server/src/release.ts:364",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "seen": [
+    "drawing-notices",
+    "glyph-editor",
+    "glyph-notes",
+    "last-corners",
+    "odd-corners"
    ]
   },
   {
@@ -34207,7 +34229,7 @@
   {
    "key": "server:tools.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/tools.ts:394",
+   "at": "apps/server/src/tools.ts:396",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34218,7 +34240,7 @@
   {
    "key": "server:tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/tools.ts:405",
+   "at": "apps/server/src/tools.ts:407",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",

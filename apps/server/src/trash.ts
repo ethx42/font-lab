@@ -123,9 +123,13 @@ export const trashOf = (root: string) => {
   }
   /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. */
   const erase = async (entry: string) => {
-    const name = `${entry}${GOING}`, going = join(bin, name), patience = { maxRetries: 5, retryDelay: 100 }, begun = !!readEntry(entry) && (await there(going)), e = begun ? null : await describe(entry)
+    const name = `${entry}${GOING}`, going = join(bin, name), patience = { maxRetries: 5, retryDelay: 100 }, begun = !!readEntry(entry) && (await there(going)), e = await describe(entry)
     if (!begun && !e) throw notFound(`trash entry "${entry}"`)
-    if (e) await move(join(bin, entry), going)
+    if (e) {
+      // the entry is there again: what is left of it makes room
+      if (begun) await eraseAll(going, patience)
+      await move(join(bin, entry), going)
+    }
     await eraseAll(going, patience).catch((x) => {
       const cause = diskCause(x, root)
       throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
