@@ -42053,7 +42053,7 @@
   {
    "key": "lettering:liquid/style.ts:49943fb7",
    "text": "LETTERING · ESPECIE LÍQUIDA",
-   "at": "packages/lettering/src/liquid/style.ts:27",
+   "at": "packages/lettering/src/liquid/style.ts:19",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42064,7 +42064,7 @@
   {
    "key": "lettering:liquid/style.ts:0e0198e3",
    "text": "FORMAS EN TENSIÓN",
-   "at": "packages/lettering/src/liquid/style.ts:27",
+   "at": "packages/lettering/src/liquid/style.ts:19",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42075,7 +42075,7 @@
   {
    "key": "lettering:liquid/style.ts:fec14c0d",
    "text": "Nº",
-   "at": "packages/lettering/src/liquid/style.ts:29",
+   "at": "packages/lettering/src/liquid/style.ts:21",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42086,7 +42086,7 @@
   {
    "key": "lettering:liquid/style.ts:d6c077d2",
    "text": "Tensión",
-   "at": "packages/lettering/src/liquid/style.ts:59",
+   "at": "packages/lettering/src/liquid/style.ts:51",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42101,7 +42101,7 @@
   {
    "key": "lettering:liquid/style.ts:5fe9221a",
    "text": "Contraste: bajo, trazo parejo; alto, vientres hinchados y cuellos de hilo.",
-   "at": "packages/lettering/src/liquid/style.ts:59",
+   "at": "packages/lettering/src/liquid/style.ts:51",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42116,7 +42116,7 @@
   {
    "key": "lettering:liquid/style.ts:ac7046e1",
    "text": "Puntas",
-   "at": "packages/lettering/src/liquid/style.ts:60",
+   "at": "packages/lettering/src/liquid/style.ts:52",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42131,7 +42131,7 @@
   {
    "key": "lettering:liquid/style.ts:a84fd473",
    "text": "Largo y filo de puntas, púas y llamas.",
-   "at": "packages/lettering/src/liquid/style.ts:60",
+   "at": "packages/lettering/src/liquid/style.ts:52",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42146,7 +42146,7 @@
   {
    "key": "lettering:liquid/style.ts:348fbce7",
    "text": "Inclinación",
-   "at": "packages/lettering/src/liquid/style.ts:61",
+   "at": "packages/lettering/src/liquid/style.ts:53",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42161,7 +42161,7 @@
   {
    "key": "lettering:liquid/style.ts:d11bbe78",
    "text": "Cuánto se tumban las letras a la derecha.",
-   "at": "packages/lettering/src/liquid/style.ts:61",
+   "at": "packages/lettering/src/liquid/style.ts:53",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42176,7 +42176,7 @@
   {
    "key": "lettering:liquid/style.ts:7c90c017",
    "text": "Extensión",
-   "at": "packages/lettering/src/liquid/style.ts:62",
+   "at": "packages/lettering/src/liquid/style.ts:54",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42191,7 +42191,7 @@
   {
    "key": "lettering:liquid/style.ts:f43ef954",
    "text": "Estira las letras a lo ancho; el trazo conserva su peso.",
-   "at": "packages/lettering/src/liquid/style.ts:62",
+   "at": "packages/lettering/src/liquid/style.ts:54",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42206,7 +42206,7 @@
   {
    "key": "lettering:liquid/style.ts:d1358d79",
    "text": "Entradas",
-   "at": "packages/lettering/src/liquid/style.ts:63",
+   "at": "packages/lettering/src/liquid/style.ts:55",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42221,7 +42221,7 @@
   {
    "key": "lettering:liquid/style.ts:04872acc",
    "text": "Rúbrica de entrada de la primera letra y salida de la última.",
-   "at": "packages/lettering/src/liquid/style.ts:63",
+   "at": "packages/lettering/src/liquid/style.ts:55",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42236,7 +42236,7 @@
   {
    "key": "lettering:liquid/style.ts:4943f899",
    "text": "Fusión",
-   "at": "packages/lettering/src/liquid/style.ts:64",
+   "at": "packages/lettering/src/liquid/style.ts:56",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42251,7 +42251,7 @@
   {
    "key": "lettering:liquid/style.ts:f0275ea0",
    "text": "Cuánto se derriten las letras vecinas. Por encima de 1 también salva los huecos pequeños entre ellas.",
-   "at": "packages/lettering/src/liquid/style.ts:64",
+   "at": "packages/lettering/src/liquid/style.ts:56",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42266,7 +42266,7 @@
   {
    "key": "lettering:liquid/style.ts:88f454da",
    "text": "Solape",
-   "at": "packages/lettering/src/liquid/style.ts:65",
+   "at": "packages/lettering/src/liquid/style.ts:57",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42281,7 +42281,7 @@
   {
    "key": "lettering:liquid/style.ts:c5c28270",
    "text": "Cuánto se montan unas letras en otras; muy alto resta lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:65",
+   "at": "packages/lettering/src/liquid/style.ts:57",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42296,7 +42296,7 @@
   {
    "key": "lettering:liquid/style.ts:2b3a4f83",
    "text": "Ritmo",
-   "at": "packages/lettering/src/liquid/style.ts:66",
+   "at": "packages/lettering/src/liquid/style.ts:58",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42311,7 +42311,7 @@
   {
    "key": "lettering:liquid/style.ts:bf58155b",
    "text": "Cuánto difieren las letras: ancho, peso, inclinación, altura y ojo, con contraste entre vecinas. 1 iguala la variación de referencia; hasta 2 la exagera y resta lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:66",
+   "at": "packages/lettering/src/liquid/style.ts:58",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42326,7 +42326,7 @@
   {
    "key": "lettering:liquid/style.ts:da1738d8",
    "text": "Equilibrada",
-   "at": "packages/lettering/src/liquid/style.ts:77",
+   "at": "packages/lettering/src/liquid/style.ts:69",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42341,7 +42341,7 @@
   {
    "key": "lettering:liquid/style.ts:c0a9298d",
    "text": "El punto de partida: ritmo claro y buena lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:77",
+   "at": "packages/lettering/src/liquid/style.ts:69",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42356,7 +42356,7 @@
   {
    "key": "lettering:liquid/style.ts:d9fb9691",
    "text": "Hilo",
-   "at": "packages/lettering/src/liquid/style.ts:78",
+   "at": "packages/lettering/src/liquid/style.ts:70",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42371,7 +42371,7 @@
   {
    "key": "lettering:liquid/style.ts:df8fbcf1",
    "text": "Trazo fino y parejo, tumbado y suelto; la más ligera.",
-   "at": "packages/lettering/src/liquid/style.ts:78",
+   "at": "packages/lettering/src/liquid/style.ts:70",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42386,7 +42386,7 @@
   {
    "key": "lettering:liquid/style.ts:7c7ab5d3",
    "text": "Mercurio",
-   "at": "packages/lettering/src/liquid/style.ts:79",
+   "at": "packages/lettering/src/liquid/style.ts:71",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42401,7 +42401,7 @@
   {
    "key": "lettering:liquid/style.ts:60ed4be3",
    "text": "Masa hinchada, ojos pequeños y puntas cortas; la más negra.",
-   "at": "packages/lettering/src/liquid/style.ts:79",
+   "at": "packages/lettering/src/liquid/style.ts:71",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42416,7 +42416,7 @@
   {
    "key": "lettering:liquid/style.ts:16f9bcb8",
    "text": "Vaivén",
-   "at": "packages/lettering/src/liquid/style.ts:80",
+   "at": "packages/lettering/src/liquid/style.ts:72",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42431,7 +42431,7 @@
   {
    "key": "lettering:liquid/style.ts:fce35eff",
    "text": "Letras de pie y estrechas con el ritmo casi al máximo: pesadas y finas, tumbadas y rectas. La que más cuesta leer.",
-   "at": "packages/lettering/src/liquid/style.ts:80",
+   "at": "packages/lettering/src/liquid/style.ts:72",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42446,7 +42446,7 @@
   {
    "key": "lettering:liquid/style.ts:26521fa7",
    "text": "Púas",
-   "at": "packages/lettering/src/liquid/style.ts:81",
+   "at": "packages/lettering/src/liquid/style.ts:73",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42461,7 +42461,7 @@
   {
    "key": "lettering:liquid/style.ts:d39ccaf8",
    "text": "Muy extendida y tumbada, con puntas y rúbricas largas y letras que apenas se tocan.",
-   "at": "packages/lettering/src/liquid/style.ts:81",
+   "at": "packages/lettering/src/liquid/style.ts:73",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42476,7 +42476,7 @@
   {
    "key": "lettering:liquid/style.ts:0dd79352",
    "text": "Fundida",
-   "at": "packages/lettering/src/liquid/style.ts:82",
+   "at": "packages/lettering/src/liquid/style.ts:74",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42491,7 +42491,7 @@
   {
    "key": "lettering:liquid/style.ts:72253038",
    "text": "Las letras se derriten en una sola masa, inclinada hacia atrás.",
-   "at": "packages/lettering/src/liquid/style.ts:82",
+   "at": "packages/lettering/src/liquid/style.ts:74",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
