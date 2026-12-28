@@ -1,9 +1,15 @@
 """JSON-lines worker: one request per line on stdin, one response per line on stdout.
 
+The first line says the number of this process, and whether what it starts ends with it, for whoever has to end it: `uv` and the launcher of the venv may be in between.
 It lives as long as its stdin is open: whoever asks reads the answers before closing it.
 """
 
 from __future__ import annotations
+
+from fontlab.job import introduce
+
+if __name__ == "__main__":
+    introduce()  # before the rest is imported, which may take seconds
 
 import base64
 import json
@@ -92,7 +98,7 @@ def handle(req: dict) -> dict:
     if cmd == "build_release":
         return build_release(p)
     if cmd == "qa":
-        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"))
+        return run_qa(p["paths"], p.get("profiles"), p.get("otsPaths"), p.get("without"))
     if cmd == "metrics":
         return font_metrics(p)
     raise ValueError(f"unknown cmd {cmd}")
@@ -128,6 +134,7 @@ def requests():
 
 
 def main():
+    introduce()
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in requests():
         line = line.strip()

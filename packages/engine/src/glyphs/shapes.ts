@@ -1,8 +1,8 @@
-import { type Box, type Contour, type Pt, pt, lerp, lerpPt, cubicAt, bounds, mapContour, reverseContour, len, sub, mul, norm, deg } from '../geometry'
+import { type Box, type Contour, type Pt, pt, lerp, lerpPt, cubicAt, bounds, mapContour, reverseContour, len, sub, mul, norm, deg, smooth } from '../geometry'
 import type { Ctx } from '../params'
 import { type Cap, type SkNode, type Stroke, expandStroke, penThickness } from '../stroke'
 import type { Drawn } from './types'
-import { sk, onEllipse } from '../skeleton'
+import { sk, onEllipse, fitted, thinned } from '../skeleton'
 
 export type Cub = [Pt, Pt, Pt, Pt]
 type NodeOpts = Omit<SkNode, 'p'>
@@ -70,12 +70,20 @@ export const line = (x0: number, y0: number, x1: number, y1: number, start?: Cap
 /** Straight cubic (keeps a uniform segment type inside curved strokes). */
 export const lineCub = (a: Pt, b: Pt): Cub => [a, lerpPt(a, b, 1 / 3), lerpPt(a, b, 2 / 3), b]
 
+/** What is left of the pen where it crosses the narrow end of an arc it does not fit in (1 when it fits). */
+export const giving = (c: Ctx, ...arcs: [number, number][]) => { const r = c.kScale; return typeof r === 'number' ? 1 : Math.min(...arcs.map(([rx, ry]) => thinned(r, rx, ry))) }
+
 /** Closed elliptical bowl with skeleton radii, sides compensated for roundness. */
-export const bowl = (c: Ctx, cx: number, cy: number, rx: number, ry: number): Stroke =>
-  strokeFromCubics(halves([0, 1, 2, 3].map((q) => quarter(cx, cy, rx, ry, q, c.k))), {
+export const bowl = (c: Ctx, cx: number, cy: number, rx: number, ry: number): Stroke => {
+  const fit = typeof c.kScale === 'number' ? undefined : c.kScale
+  // a pen too wide for its counter gives way inside, at the narrow ends of the oval; the outside stays where it is
+  const less = fit ? 1 - thinned(fit, rx, ry) : 0, tall = smooth(0.5 + ry / rx - 1), ends = 1 - less * tall, sides = 1 - less * (1 - tall)
+  const a = rx + ((1 - sides) * c.Vr) / 2, b = ry + ((1 - ends) * c.Ht) / 2, k = fit ? fitted(fit, a, b) : c.k
+  return strokeFromCubics(halves([0, 1, 2, 3].map((q) => quarter(cx, cy, a, b, q, k))), {
     closed: true,
-    node: (i) => (i % 4 === 0 ? { ws: c.p.roundComp } : {}),
+    node: (i) => (i % 4 === 0 ? { ws: c.p.roundComp * sides } : less && i % 4 === 2 ? { ws: ends } : {}),
   })
+}
 
 /** Skeleton radii for a bowl whose ink spans width W and vertical [yb, yt]. */
 export const bowlFit = (c: Ctx, x0: number, W: number, yb: number, yt: number) => ({
@@ -142,7 +150,9 @@ export const tc = (c: Ctx, d: Pt): Cap => {
   let a = deg(Math.atan2(d.y, d.x)) + 90
   while (a > 90) a -= 180
   while (a <= -90) a += 180
-  const target = Math.abs(d.y) >= Math.abs(d.x) * 0.4 ? 0 : a >= 0 ? 90 : -90
+  const steep = Math.abs(d.y) / Math.max(1e-9, Math.abs(d.x)), side = a >= 0 ? 90 : -90
+  // level or upright, whichever is closer to square; an exact edge goes from one to the other little by little, so that no knob makes the end flip
+  const target = c.pen.edge === 'exact' ? side * (1 - smooth((steep - 0.25) / 0.3)) : steep >= 0.4 ? 0 : side
   const k = lerp(a, target, c.p.terminalCut)
   // keep the cut at least 50° off the travel direction (no long slivers)
   const t = deg(Math.atan2(d.y, d.x))
@@ -170,7 +180,9 @@ export const hbar = (c: Ctx, x0: number, x1: number, y: number, t: number, start
 /** Thickness of a straight diagonal: pen-based, optically lightened; '/' strokes take the contrast. */
 export const diagW = (c: Ctx, dx: number, dy: number, ws = 1) => {
   const base = penThickness(c.pen, norm(pt(dx, dy))) * 0.93
-  return (dx * dy > 0 ? lerp(base, c.H, 0.45) : base) * ws
+  // the rising diagonal is the thin one; through the vertical one turns into the other little by little
+  const rising = c.pen.edge === 'exact' ? smooth(0.5 + (dx * Math.sign(dy)) / Math.max(1e-6, Math.abs(dy)) / 0.2) : dx * dy > 0 ? 1 : 0
+  return lerp(base, c.H, 0.45 * rising) * ws
 }
 /** Heavy diagonal (z, Z, 7, N): stays near stem weight regardless of direction. */
 export const heavyW = (c: Ctx, dx: number, dy: number, ws = 1) =>
@@ -186,7 +198,11 @@ export const halfRun = (w: number, dx: number, dy: number) => (w / 2) * Math.hyp
 export const diagFit = (c: Ctx, xa: number, ya: number, xb: number, yb: number, ea: number, eb: number, heavy = false, ws = 1) => {
   const wf = heavy ? heavyW : diagW
   let hw = c.V / 2
-  for (let i = 0; i < 5; i++) hw = halfRun(wf(c, xb - eb * hw - (xa - ea * hw), yb - ya, ws), xb - eb * hw - (xa - ea * hw), yb - ya)
+  const next = (h: number) => halfRun(wf(c, xb - eb * h - (xa - ea * h), yb - ya, ws), xb - eb * h - (xa - ea * h), yb - ya)
+  if (c.pen.edge === 'exact') {
+    // in a narrow letter each guess overshoots the last one: going half the way it settles
+    for (let i = 0; i < 24; i++) hw = (hw + next(hw)) / 2
+  } else for (let i = 0; i < 5; i++) hw = next(hw)
   const x0 = xa - ea * hw, x1 = xb - eb * hw
   const w = wf(c, x1 - x0, yb - ya, ws)
   return { stroke: line(x0, ya, x1, yb, c.flat(0), c.flat(0), w), x0, x1, w, hw }
@@ -291,6 +307,24 @@ export const sCurve = (c: Ctx, x0: number, W: number, yb: number, yt: number, th
   const hM = (M.x - xu0) * 0.55
   const p1 = onEllipse(cxU, cyU, rxU, ryU, th1)
   const kS = c.kScale, rc = { ws: c.p.roundComp }
+  if (c.pen.edge === 'exact') {
+    // the spine runs straight through its middle: each half has its first handle on the line of the spine, so it bends nothing there,
+    // (a long way out of the round, less when a thin pen would show the turn as a knuckle)
+    // and its second one as long as it takes to bend, where it meets the round, as much as the round does
+    const reach = c.k * lerp(0.82, 1.1, smooth((c.Ht / c.Vr - 0.2) / 0.3)), a = pt(xu0, cyU - ryU * reach), b = pt(xl1, cyL + ryL * reach), mid = lerpPt(a, b, 0.5)
+    const hold = (rx: number) => 1 - ((1 - c.k) * reach * reach * rx) / (c.k * c.k * Math.abs(mid.x - xu0))
+    return terms(
+      c,
+      sk(p1.x, p1.y, { ws: lerp(f, 1, 0.5) })
+        .arc(cxU, cyU, rxU, ryU, th1, 90, kS, { w: th })
+        .arc(cxU, cyU, rxU, ryU, 90, 180, kS, rc)
+        .curve(a, lerpPt(mid, a, hold(rxU)), mid.x, mid.y, { w: spine })
+        .curve(lerpPt(mid, b, hold(rxL)), b, xl1, cyL, rc)
+        .arc(cxL, cyL, rxL, ryL, 0, -90, kS, { w: th })
+        .arc(cxL, cyL, rxL, ryL, 270, th2, kS, { ws: lerp(f, 1, 0.5) })
+        .done(),
+    )
+  }
   return terms(
     c,
     sk(p1.x, p1.y, { ws: lerp(f, 1, 0.5) })
@@ -307,16 +341,16 @@ export const sCurve = (c: Ctx, x0: number, W: number, yb: number, yt: number, th
 /** Stem going from (x, y0) to a hook that turns toward `dir` (+1 right, -1 left) at the end (bottom when yEnd < y0, top otherwise). */
 export const hookStem = (c: Ctx, x: number, y0: number, yEdge: number, dir: 1 | -1, rx: number, ry: number, phi: number, o: { tail?: number; tailY?: number } = {}): Stroke => {
   const up = yEdge > y0
-  const yy = up ? yEdge - c.Ht / 2 : yEdge + c.Ht / 2
+  const rx2 = rx * (o.tail ?? 1.05), ry2 = ry * (o.tailY ?? 1)
+  const ws = giving(c, [rx, ry], [rx2, ry2]), yy = up ? yEdge - (c.Ht * ws) / 2 : yEdge + (c.Ht * ws) / 2
   const cy = up ? yy - ry : yy + ry
   const kS = c.kScale
-  const rx2 = rx * (o.tail ?? 1.05), ry2 = ry * (o.tailY ?? 1)
   const cy2 = up ? yy - ry2 : yy + ry2
   // angles: start side of the first ellipse, then the extreme (top/bottom), then partial toward the terminal
   const a0 = dir > 0 ? 180 : up ? 0 : 360
   const aE = up ? 90 : 270
   const sweep = (up ? 1 : -1) * (dir > 0 ? -1 : 1)
-  const s1 = sk(x, y0).line(x, cy).arc(x + dir * rx, cy, rx, ry, a0, aE, kS)
+  const s1 = sk(x, y0).line(x, cy).arc(x + dir * rx, cy, rx, ry, a0, aE, kS, ws < 1 ? { ws } : {})
   const end = aE + sweep * phi
   return terms(c, s1.arc(x + dir * rx, cy2, rx2, ry2, aE, end, kS).done(c.flat(0)), 'end')
 }

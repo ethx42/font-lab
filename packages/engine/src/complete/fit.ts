@@ -161,7 +161,7 @@ const guess = (now: Params, r: Measures): Params => {
 
 const SHAPE: (keyof Params)[] = ['squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminalCut', 'serifLength', 'serifWeight', 'serifBracket', 'serifTip', 'stress']
 /** What capitals may differ in from the lowercase. */
-const OWN_TO_CAPS: NumericParam[] = ['width', 'weight', 'contrast', 'squareness']
+export const OWN_TO_CAPS: NumericParam[] = ['width', 'weight', 'contrast', 'squareness']
 /** A difference may leave the range of the knob it is added to. */
 const ROOM: Partial<Record<keyof Params, Pick<Range, 'min' | 'max'>>> = { width: { min: 0.4, max: 1.8 }, weight: { min: 20, max: 260 } }
 /** How much a direct measure is trusted over a closer overall picture. */

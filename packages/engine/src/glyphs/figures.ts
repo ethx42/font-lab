@@ -1,10 +1,10 @@
-import { lerp, pt } from '../geometry'
+import { norm, lerp, pt } from '../geometry'
 import type { Ctx } from '../params'
 import { onEllipse, sk } from '../skeleton'
 import type { Stroke } from '../stroke'
 import type { Drawn, Side } from './types'
 import { apt } from './lower'
-import { beak, bowl, bowlFit, diagFit, hbar, rot180, serifT, slab, stem, terms, tc } from './shapes'
+import { beak, bowl, bowlFit, giving, diagFit, hbar, rot180, serifT, slab, stem, terms, tc } from './shapes'
 
 /** Tabular figures: one advance for all ten; ink width derived from it. */
 const margin = (c: Ctx) => (c.xh * 0.1 + c.V * 0.17) * c.p.spacing * 0.9
@@ -83,25 +83,31 @@ export const drawFive = (c: Ctx): Drawn => {
   const ybt = c.ch * 0.6 - c.Ht / 2
   const rx = (W - c.Vr) / 2, cx = c.Vr / 2 + rx, ry = (ybt - bot) / 2, cy = bot + ry
   const th2 = 270 - lerp(52, 36, c.p.aperture)
-  const bw = sk(xs1, yj - c.V * 0.12, { w: c.H * c.p.joinThin })
-    .curve(pt(lerp(xs1, cx, 0.4), ybt), pt(cx - rx * c.k, ybt), cx, ybt)
+  // its two handles share a line: past each other they would bend the bowl back
+  const exact = c.pen.edge === 'exact', reach = exact ? 0.3 : 0.4
+  // thicker where it leaves the stem, upwards: below, it would stick out under it
+  const thin = c.H * c.p.joinThin, w0 = exact ? lerp(thin, c.H, 0.7) : thin
+  const y0 = yj - c.V * 0.12 + (w0 - thin) / 2, out = norm(pt(reach * (cx - xs1), ybt - y0))
+  const bw = sk(xs1, y0, { w: w0 })
+    .curve(pt(lerp(xs1, cx, reach), ybt), pt(exact ? lerp(xs1, cx, 0.45) : cx - rx * c.k, ybt), cx, ybt)
     .arc(cx, cy, rx, ry, 90, 0, kS(c), { ws: c.p.roundComp })
     .arc(cx, cy, rx, ry, 0, -90, kS(c))
     .arc(cx, cy, rx, ry, 270, th2, kS(c))
     .done(c.flat())
-  const st: Stroke = { nodes: [{ p: pt(xs0, c.ch), w: c.V * 0.95 }, { p: pt(xs1, yj - c.V * 0.32), w: c.V * 0.92 }], segs: [{ kind: 'L' }], start: c.flat(0), end: c.flat(0) }
+  // the stem ends where the lower corner of the bowl is, and covers it
+  const foot = exact ? Math.min(yj - c.V * 0.32, y0 - (w0 / 2) * out.x) : yj - c.V * 0.32
+  const st: Stroke = { nodes: [{ p: pt(xs0, c.ch), w: c.V * 0.95 }, { p: pt(xs1, foot), w: c.V * 0.92 }], segs: [{ kind: 'L' }], start: c.flat(0), end: c.flat(0) }
   return fig(c, [st, hbar(c, xs0 - c.V * 0.47, W * 0.93, c.ch - t / 2, t), terms(c, bw, 'end')])
 }
 
 const sixParts = (c: Ctx) => {
   const W = figW(c) * 0.95
-  const top = c.ch + c.osC - c.Ht / 2
   const b = bowlFit(c, 0, W, -c.osC, c.ch * 0.6)
-  const ry2 = top - b.cy
+  const ws = giving(c, [b.rx, c.ch + c.osC - c.Ht / 2 - b.cy]), ry2 = c.ch + c.osC - (c.Ht * ws) / 2 - b.cy
   const phi = lerp(32, 52, c.p.aperture)
   const arm = sk(b.cx - b.rx, b.cy, { ws: c.p.roundComp })
     .arc(b.cx, b.cy, b.rx, ry2, 180, 135, kS(c))
-    .arc(b.cx, b.cy, b.rx, ry2, 135, 90, kS(c))
+    .arc(b.cx, b.cy, b.rx, ry2, 135, 90, kS(c), ws < 1 ? { ws } : {})
     .arc(b.cx, b.cy, b.rx, ry2, 90, 90 - phi, kS(c))
     .done(c.flat(0))
   return { W, strokes: [bowl(c, b.cx, b.cy, b.rx, b.ry), terms(c, arm, 'end')] }

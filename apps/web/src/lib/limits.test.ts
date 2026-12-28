@@ -1,7 +1,8 @@
 /// <reference types="bun" />
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { DRAWING_LIMITS as L, PARAM_LIMITS, PARAM_SPECS, letterProblem, newProject, projectProblem, type Project } from '@lab/engine'
 import { STARTS } from '@lab/lettering'
+import { begin, flat, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 import { addPaths, change, pastePaths, setGrade, setMargin, useDraw } from './drawing'
 import { move, rectangle } from './draw'
@@ -9,9 +10,9 @@ import { glyphSet } from './engine'
 import { glyphProblem } from '../components/AddGlyph'
 import { extent } from '../components/Inspector'
 
-const S = useStore, st = () => S.getState()
+const S = useStore, st = () => flat(S.getState())
 const start = (project: Project) => {
-  S.setState({ project, past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline' })
+  seed(S, { ...begin(project), past: [], future: [], dirty: false, gestureStart: null, glyph: 'n', mode: 'glyph', location: { ...project.masters[0].location }, target: project.masters[0].id, toasts: [], server: 'offline' })
   useDraw.setState({ tool: 'mover', draft: null, fresh: null, note: null, sel: new Set(), loose: new Set() })
 }
 beforeEach(() => start(newProject('x', 'X')))
@@ -53,7 +54,7 @@ describe('what the server would refuse never enters the project', () => {
     paste(squares(450))
     expect([st().project === before, st().toasts.length, useDraw.getState().note]).toEqual([true, 1, null])
     expect(said()).toMatch(/No se pegó: «n».*45\d contornos.*400/)
-    S.setState({ toasts: [] })
+    seed(S, { toasts: [] })
     paste(`<svg><path d="M0 0${Array.from({ length: 9000 }, (_, i) => `L${i % 700}.${1000 + (i % 8999)} ${(i * 7) % 700}.${1000 + (i % 8999)}`).join('')}Z"/></svg>`)
     expect([st().project === before, st().toasts.length]).toEqual([true, 1])
   })
@@ -109,3 +110,5 @@ test('a family name the server would not take', () => {
 test('every slider ends inside what can be stored', () => {
   for (const s of PARAM_SPECS.filter((x) => !x.options)) { const { lo, hi } = extent(s), r = PARAM_LIMITS.get(s.key)!; expect([s.key, lo >= r[0], hi <= r[1]]).toEqual([s.key, true, true]) }
 })
+
+afterEach(noRefusal)

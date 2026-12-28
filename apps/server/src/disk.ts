@@ -78,6 +78,8 @@ const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (q
   }
 }
 
+/** A file takes another name in its folder, as patiently as one takes its place. */
+export const setAside = (from: string, to: string) => patiently(8, held, (quiet) => place([from, to], quiet, () => disk.rename(from, to)), QUIET)
 /** A folder that may be written in and not looked at, or that this system opens for nobody. */
 const shut = (e: unknown) => ['EACCES', 'EPERM', 'EISDIR'].includes(code(e))
 /** What disks over the network, and those a program makes, say when they have no way to do it for a folder. */
@@ -96,6 +98,12 @@ export const flush = async (folder: string) => {
   } finally {
     await f.close()
   }
+}
+
+/** What another program wrote, down to the disk. */
+export const flushFile = async (path: string) => {
+  const f = await disk.open(path, 'r+')
+  await f.sync().finally(() => f.close())
 }
 
 /**
@@ -146,7 +154,7 @@ export const makeFolder = async (path: string) => {
  * whoever saves try again over its own save.
  * `later`: whoever writes many in a folder, or needs to know before going on, calls `flush` for it. What each file holds is on the disk before it takes its place, always.
  */
-export const writeWhole = async (path: string, text: string, later = false) => {
+export const writeWhole = async (path: string, text: string | Uint8Array, later = false) => {
   const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await stat(path).catch(() => null)
   // to put another file in its place asks nothing of a document its owner has locked: ask here
   if (was && !(was.mode & 0o200)) await access(path, constants.W_OK)
@@ -202,6 +210,18 @@ export const readBytes = (path: string) =>
   read(path, disk.read).catch((e) => {
     if (code(e) !== 'ENAMETOOLONG') return unlessNone(path)(e)
   })
+
+/** Its first bytes, for whoever needs no more: a history may be hundreds of large files. */
+export const readHead = (path: string, size: number) =>
+  read(path, async () => {
+    const f = await disk.open(path, 'r')
+    try {
+      const { buffer, bytesRead } = await f.read(new Uint8Array(size), 0, size, 0)
+      return buffer.subarray(0, bytesRead)
+    } finally {
+      await f.close()
+    }
+  }).catch(unlessNone(path))
 
 /** The list of a history, which is lines and not a document: undefined when there is none. */
 export const readText = (path: string) =>

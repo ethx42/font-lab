@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { runChecks, type Check } from './checks'
 import { outlineOf } from './outline-ops'
-import { type Project, buildMaster, newProject, projectToIR } from './project'
+import { type Project, buildMaster, buildWithParams, kernFor, newProject, paramsAt, projectToIR } from './project'
+import { fracturaProject } from './styles/fractura/presets'
 import { organicProject } from './styles/organic/presets'
-import { MAX_CUTS, roomOf, releaseIR, supportsOf } from './supports'
+import { MAX_CUTS, probesOf, roomOf, releaseIR, segmentsOf, supportsOf } from './supports'
 
 const p = newProject('x', 'X'), path = (q: Project): Check | undefined => runChecks(q).find((c) => c.id === 'compat.path')
 const points = (gs: Record<string, { contours: unknown[][] }>) => Object.values(gs).reduce((s, g) => s + g.contours.reduce((a, c) => a + c.length, 0), 0)
@@ -29,6 +30,15 @@ describe('supports of the variable font', () => {
     const only = new Set(['j']), drawn = { ...p, glyphEdits: { j: { drawing: outlineOf(p, 'j') } } } as Project
     expect(supportsOf(p, only).list.length).toBeGreaterThan(0)
     expect(supportsOf(drawn, only)).toEqual({ list: [], strayed: [], known: true })
+  })
+  test('looking for them costs a few times what drawing its places does, not dozens', () => {
+    // almost every letter of a blackletter bends between its two masters: the longest search of all the starts
+    const q = fracturaProject('f', 'F'), masters = q.masters.map((m) => buildMaster(q, m)), [axis] = probesOf(q, segmentsOf(masters))
+    const fastest = (fn: () => void) => Math.min(...Array.from({ length: 4 }, () => { const t = performance.now(); fn(); return performance.now() - t }))
+    const search = fastest(() => supportsOf(q, undefined, masters))
+    const draw = fastest(() => { for (const v of axis.at) { const params = paramsAt(q, { [axis.tag]: v }); kernFor(q, buildWithParams(q, params), params) } })
+    // 38 times before it stopped measuring what it already knew, 12 since
+    expect(search / draw).toBeLessThan(24)
   })
   test('no axis, or a single master: nothing to blend', () => {
     expect(releaseIR({ ...p, axes: [], masters: [p.masters[1]] }).supports).toBeUndefined()
