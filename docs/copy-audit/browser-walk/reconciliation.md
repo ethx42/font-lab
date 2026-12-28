@@ -1075,7 +1075,7 @@ Data rules:
 | --- | --- |
 | Ctrl | apps/web/src/lib/hooks.ts:45 |
 
-#### needs-data: an agent’s save of a piece while there are steps to redo; the name then shows in the tooltip of the undo button; written after the walk, which has not been recorded again (1)
+#### needs-data: an agent’s save of a piece while there are steps to redo; the name shows one step later: after undoing that save the undo tooltip reads «Deshacer: Volver atrás», and after the next undo the redo tooltip reads «Rehacer: Volver atrás»; written after the walk, which has not been recorded again (1)
 
 | Text | Source |
 | --- | --- |
