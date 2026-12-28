@@ -122,7 +122,11 @@ export const useLettering = create<LState>()((set, get) => ({
 
 const L = useLettering
 /** Undo, redo or a gesture that changed nothing ends at the saved piece: nothing to keep, and a save by someone else that was ignored meanwhile shows. With no server there is nobody to ask. */
-const backAtSaved = () => (forgetCopy(), online() && void catchUpLettering())
+const backAtSaved = () => {
+  // a word or a drag half way is in no save yet: this browser's copy of it stays
+  if (!midway(L.getState())) forgetCopy()
+  if (online()) void catchUpLettering()
+}
 /** Whether this state of the piece still has to be saved. A save on its way, or one that failed without an answer, may have left another on the server. */
 const unsaved = (comp: Composition) => ((s) => comp !== s.saved || s.saving || !!s.error || !!s.conflict)(L.getState())
 useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
@@ -727,7 +731,7 @@ export const acceptLetteringProposal = async (pid: string) => {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
     toast('Propuesta de lettering aceptada.')
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
-    const same = open ? still() : now.comp === comp && !now.dirty
+    const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
     if (now.projectId !== projectId || !same) return
     if (!open) L.setState({ comp: null })
     replacePiece(composition, `Aceptar: ${prop.title}`)

@@ -9,7 +9,7 @@ import {
   acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import { DraftField, type Reading } from '../components/DraftField'
-import { Seat } from '../components/Seat'
+import { KeepKeyboard, Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
@@ -370,9 +370,10 @@ export const Lettering = () => {
   useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
   const composeWith = useLettering((s) => s.composeWith)
   useKeys()
-  if (!comp || composeWith) return <><LeftFlag /><Empty key={composeWith} /></>
+  if (!comp || composeWith) return <><KeepKeyboard /><LeftFlag /><Empty key={composeWith} /></>
   return (
     <>
+      <KeepKeyboard />
       <LeftFlag />
       {conflict && (
         <div className="proposal-flag" role="alert">

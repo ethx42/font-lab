@@ -33,9 +33,8 @@ export class Fake {
   addEventListener() {}
   removeEventListener() {}
   focus() {}
-  blur() {}
-  /** Attribute selectors only: `[data-x]`. */
-  closest(selector: string): Fake | null { return this.hasAttribute(selector.slice(1, -1)) ? this : this.parentNode?.closest?.(selector) ?? null }
+  scrollTop = 0
+  get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
   scrollIntoView() {}
   querySelector() { return null }

@@ -959,13 +959,13 @@ test('of two pieces that Ctrl+S waited for, the one open last is saved', () =>
     expect([sent.map((c) => c.name), L().past.length]).toEqual([['rotulo', 'otra'], 1])
   }))
 
-/** The page's own say on where the keyboard is: a control that has gone does not keep it. `left` says, of each one the keyboard was taken off, whether it was still on the page. */
-type Keys = { now: { active: Fake | null }; asked: (object | undefined)[]; left: boolean[]; on: (n: Fake) => boolean; all: (tag: string) => Fake[]; every: () => Fake[]; name: (n: Fake) => string; focused: () => Fake | null }
+/** The page's own say on where the keyboard is: a control that has gone does not keep it. A focus moves what the control is scrolled in, as a browser may. */
+type Keys = { now: { active: Fake | null }; asked: (object | undefined)[]; on: (n: Fake) => boolean; all: (tag: string) => Fake[]; every: () => Fake[]; name: (n: Fake) => string; focused: () => Fake | null }
 const keyboard = async (screen: Fake, run: (keys: Keys) => Promise<void>) => {
-  const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = [], left: boolean[] = []
+  const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = []
   const seen = (n: Fake) => Object.assign(n, {
     id: n.attributes.id ?? '', type: fieldOf(() => n).prop('type') ?? 'text', dataset: { idle: fieldOf(() => n).prop('data-idle') }, disabled: !!fieldOf(() => n).prop('disabled'),
-    getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => (asked.push(how), (now.active = n)), blur: () => (left.push(on(n)), (now.active = null)),
+    getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => { asked.push(how); now.active = n; for (let el = n.parentElement; el; el = el.parentElement) el.scrollTop = 0 },
   })
   const on = (n: Fake): boolean => n === screen || (!!n.parentNode && on(n.parentNode))
   Object.defineProperty(Fake.prototype, 'isConnected', { configurable: true, get() { return on(this as Fake) } })
@@ -974,7 +974,7 @@ const keyboard = async (screen: Fake, run: (keys: Keys) => Promise<void>) => {
   page.document = { get activeElement() { return now.active && on(now.active) ? now.active : null }, querySelectorAll: all, getElementById: (id: string) => every().find((n) => n.id === id) ?? null }
   const name = (n: Fake) => n.attributes.id ?? n.attributes['aria-label'] ?? n.textContent.trim()
   try {
-    await run({ now, asked, left, on, all, every, name, focused: () => (page.document as { activeElement: Fake | null }).activeElement })
+    await run({ now, asked, on, all, every, name, focused: () => (page.document as { activeElement: Fake | null }).activeElement })
   } finally {
     page.document = had
     Reflect.deleteProperty(Fake.prototype, 'isConnected')
@@ -985,7 +985,8 @@ for (const kind of ['liquid', 'organic'] as const) test(`whatever control has th
   between(async ({ pick, land, screen }) => {
     // every group of the inspector open: «Lienzo» starts closed
     await button(screen, 'Lienzo').click()
-    await keyboard(screen, async ({ now, asked, left, on, all, every, name }) => {
+    await keyboard(screen, async ({ now, asked, on, all, every, name }) => {
+      const panel = () => screen.all('DIV').find((n) => n.attributes.class === 'scroll')!
       const other = () => (L().comp!.name === 'uno' ? 'dos' : 'uno'), before = every()
       await pick(other())
       await land()
@@ -996,13 +997,13 @@ for (const kind of ['liquid', 'organic'] as const) test(`whatever control has th
         // a field that does not say that it is idle may hold something half typed
         const typed = tag === 'INPUT' && type !== 'range' && dataset.idle === undefined
         now.active = was
+        panel().scrollTop = 374
         await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: other() } })))
-        expect([called, on(was), now.active && name(now.active)]).toEqual([called, false, typed ? 'lt-piece' : called])
+        // and the panel is where it was, whatever the browser did with it meanwhile
+        expect([called, on(was), now.active && name(now.active), panel().scrollTop]).toEqual([called, false, typed ? 'lt-piece' : called, 374])
       }
       // the panel is not scrolled to it: whoever had scrolled away from it stays where they were
       expect([asked.length > 0, asked.every((how) => (how as { preventScroll?: boolean } | undefined)?.preventScroll)]).toEqual([true, true])
-      // the keyboard leaves each control while the old page is whole: taken away with it on, the browser lays the panel out half emptied and loses its scroll
-      expect([left.length, left.every(Boolean)]).toEqual([inSeats.length, true])
     })
   }, kind))
 
@@ -1020,10 +1021,11 @@ const elsewhere = async (meanwhile: () => Promise<unknown> = async () => {}) => 
 test('the keyboard is not lost when another typeface opens: it goes to the same control of its piece, or stays on the list of pieces', () =>
   between(async ({ screen }) => {
     await keyboard(screen, async ({ now, all, name, focused }) => {
-      for (const [tag, called, project] of [['INPUT', 'lt-pie-1', 'demo'], ['SELECT', 'lt-piece', 'espina']] as const) {
+      for (const [tag, called, project] of [['INPUT', 'lt-pie-1', 'espina'], ['SELECT', 'lt-piece', 'cubierta']] as const) {
+        // loading «demo» is another typeface both times
+        await act(async () => useLettering.setState({ projectId: project }))
         const was = all(tag).find((n) => name(n) === called)!
         now.active = was
-        await act(async () => useLettering.setState({ projectId: project === 'demo' ? 'espina' : 'demo' }))
         await elsewhere()
         expect([L().comp?.name, focused() === was, focused() && name(focused()!)]).toEqual(['uno', false, called])
       }
