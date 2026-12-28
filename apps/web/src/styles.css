@@ -146,6 +146,12 @@ button { cursor: pointer; }
 .draft { position: relative; display: grid; min-width: 0; }
 .draft-note { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: max-content; max-width: 260px; padding: 4px 8px; border-radius: var(--r-ctl); background: var(--raised); color: var(--text); box-shadow: var(--shadow); font-weight: 400; pointer-events: none; }
 .draft-note:empty { padding: 0; box-shadow: none; }
+/* A note is placed in the row of its field and is no wider: from the edge of the field it ran past the panel. It goes over what is below, and takes no click:
+ * in the flow, the rows under it would move as the field is left, from under the click that left it. */
+.prow .draft, .lt-empty .row .draft { position: static; }
+/* under its field, which ends the row */
+.prow .draft-note { left: auto; right: var(--s3); top: calc(100% - 2px); max-width: min(260px, calc(100% - 2 * var(--s3))); }
+.lt-empty .draft-note { max-width: min(260px, 100%); }
 /* below the last row of a bar and no wider: over the next row, or past the end of the bar, it would hide controls that still act */
 .subbar .draft { position: static; }
 .subbar .draft-note { left: var(--s3); top: calc(100% + 1px); max-width: calc(100% - 2 * var(--s3)); }
@@ -621,7 +627,7 @@ pre.css { margin: 0; padding: var(--s3); background: var(--sunken); border-radiu
 .lt-letters .gcell .none { flex: 1; display: grid; place-items: center; font-size: 22px; }
 .lt-empty { max-width: 560px; }
 .lt-empty h3 { margin: 0 0 8px; font-size: 14px; }
-.lt-empty .row { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.lt-empty .row { position: relative; display: flex; gap: var(--s2); margin-top: var(--s3); }
 .lt-empty .row .field, .lt-empty .row .draft { flex: 1; }
 
 /* ---- criadero (selection over the lettering genome) ---------------------------------------- */
