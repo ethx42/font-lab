@@ -1,8 +1,9 @@
 /// <reference types="bun" />
-import { expect, test } from 'bun:test'
+import { afterEach, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { recover, recoverSnapshot } from './persistence'
 import { disk } from './copies'
+import { begin, noRefusal, seed } from './state.fixture'
 import { newSnapshot, snapshotName, useStore, type Snapshot } from './store'
 
 const project = newProject('a', 'Alfa'), DAYS = 86_400_000
@@ -36,7 +37,7 @@ test('one with a name of its own has no kind, and keeps that name', () => {
 
 test('what is made of a snapshot is named as the snapshot is named now', () => {
   const at = Date.now() - 5 * DAYS, s: Snapshot = { id: 's', kind: 'taken', label: `Instantánea ${time(at)}`, project, at }
-  useStore.setState({ project, past: [] })
+  seed(useStore, { ...begin(project), past: [] })
   recoverSnapshot(s)
   expect(useStore.getState().past.at(-1)?.label).toBe(`Recuperar «Instantánea ${dated(at)}»`)
 })
@@ -49,7 +50,7 @@ test('the three places that keep a snapshot with a time say what kind it is', as
     write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
   })
   try {
-    useStore.setState({ project, saved: project, snapshots: [], toasts: [] })
+    seed(useStore, { ...begin(project), snapshots: [], toasts: [] })
     held.set('open/a/w', { at, project: { ...project, meta: { ...project.meta, designer: 'sin guardar' } } })
     await recover('a')
     useStore.getState().takeSnapshot()
@@ -59,3 +60,5 @@ test('the three places that keep a snapshot with a time say what kind it is', as
     Object.assign(disk, real)
   }
 })
+
+afterEach(noRefusal)
