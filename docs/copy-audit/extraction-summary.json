@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 34443,
-    "text": 3711,
-    "rows": 3669,
+    "literals": 34442,
+    "text": 3710,
+    "rows": 3668,
     "skipped": {
       "comparison-operand": 1776,
       "css-class": 966,
@@ -41,14 +41,14 @@
     }
   },
   "inventory": {
-    "rows": 3669,
+    "rows": 3668,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 56,
       "pipeline": 26,
       "server": 545,
-      "web": 1919
+      "web": 1918
     },
     "byKind": {
       "agent-prompt": 26,
@@ -65,42 +65,42 @@
       "generated-project-data": 189,
       "heading": 32,
       "hint": 232,
-      "history-message": 218,
+      "history-message": 217,
       "judge-sentence": 84,
-      "label": 831,
+      "label": 830,
       "log": 79,
       "option": 34,
       "other": 35,
       "placeholder": 14,
       "sample-text": 105,
       "shortcut": 60,
-      "status": 58,
+      "status": 59,
       "toast": 85,
       "tooltip": 165,
       "warning": 6
     },
     "byAudience": {
       "agent": 328,
-      "both": 1336,
+      "both": 1335,
       "person": 2005
     },
     "byLanguage": {
       "en": 831,
-      "es": 2534,
+      "es": 2533,
       "mixed": 8,
       "neutral": 296
     },
-    "persisted": 553,
+    "persisted": 552,
     "logicReads": 249,
     "plural": 92,
     "fragment": 508,
-    "withVariables": 1009
+    "withVariables": 1008
   },
   "packages": {
     "web": {
-      "literals": 12021,
-      "text": 1968,
-      "rows": 1919,
+      "literals": 12020,
+      "text": 1967,
+      "rows": 1918,
       "skipped": {
         "comparison-operand": 781,
         "css-class": 966,
@@ -935,9 +935,9 @@
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 160,
-          "text": 51,
-          "rows": 51,
+          "literals": 159,
+          "text": 50,
+          "rows": 50,
           "skipped": {
             "comparison-operand": 21,
             "dom-event-name": 3,
