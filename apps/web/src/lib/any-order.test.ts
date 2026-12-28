@@ -128,7 +128,16 @@ describe('any order', () => {
   }, 3e6)
 })
 
-test('any order puts back all that it replaced', () => expect(replaced()).toEqual([]))
+test('any order puts back all that it replaced', async () => {
+  // what the lists above left, when they ran
+  if (replaced()[0] !== 'never installed') expect(replaced()).toEqual([])
+  const uninstall = install()
+  try {
+    expect(replaced()).not.toEqual([])
+    await play(['edit', 'close'])
+  } finally { uninstall() }
+  expect(replaced()).toEqual([])
+})
 
 test('an install that throws half way leaves nothing replaced', () => {
   // the disk is the last thing it replaces: all the rest is in place when this makes it throw
