@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3420,
-  "seen": 2799,
+  "rows": 3421,
+  "seen": 2800,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 125,
@@ -3044,7 +3044,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ec437ab6",
    "text": "ink",
-   "at": "apps/web/src/components/LetteringInspector.tsx:175",
+   "at": "apps/web/src/components/LetteringInspector.tsx:176",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17675,7 +17675,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:99",
+   "at": "apps/web/src/components/LetteringInspector.tsx:100",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -17690,7 +17690,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:d23a3d9a",
    "text": "Valor por defecto",
-   "at": "apps/web/src/components/LetteringInspector.tsx:100",
+   "at": "apps/web/src/components/LetteringInspector.tsx:101",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -17705,7 +17705,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:f9689c07",
    "text": "Trazado",
-   "at": "apps/web/src/components/LetteringInspector.tsx:110",
+   "at": "apps/web/src/components/LetteringInspector.tsx:111",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "heading",
@@ -17720,7 +17720,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:5bb98c3f",
    "text": "Línea base",
-   "at": "apps/web/src/components/LetteringInspector.tsx:112",
+   "at": "apps/web/src/components/LetteringInspector.tsx:113",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17735,7 +17735,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:5bb98c3f~1",
    "text": "Línea base",
-   "at": "apps/web/src/components/LetteringInspector.tsx:113",
+   "at": "apps/web/src/components/LetteringInspector.tsx:114",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -17750,7 +17750,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ab31a660",
    "text": "Línea base: {label}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:115",
+   "at": "apps/web/src/components/LetteringInspector.tsx:116",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -17762,7 +17762,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:5f1bffd0",
    "text": "Curvatura",
-   "at": "apps/web/src/components/LetteringInspector.tsx:119",
+   "at": "apps/web/src/components/LetteringInspector.tsx:120",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17776,7 +17776,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:6a7e7cb8",
    "text": "Positivo: arco hacia arriba; negativo: sonrisa.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:119",
+   "at": "apps/web/src/components/LetteringInspector.tsx:120",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -17790,7 +17790,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:cd7e87a3",
    "text": "Ángulo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:120",
+   "at": "apps/web/src/components/LetteringInspector.tsx:121",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17805,7 +17805,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:40a6b5ce",
    "text": "Grados; las letras siguen verticales y bajan en escalera.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:120",
+   "at": "apps/web/src/components/LetteringInspector.tsx:121",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -17817,7 +17817,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:e81a151b",
    "text": "Tracking",
-   "at": "apps/web/src/components/LetteringInspector.tsx:121",
+   "at": "apps/web/src/components/LetteringInspector.tsx:122",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17832,7 +17832,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4c57a6a3",
    "text": "Espacio entre letras (em); negativo las solapa.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:121",
+   "at": "apps/web/src/components/LetteringInspector.tsx:122",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -17847,7 +17847,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:7fd1f061",
    "text": "Capitular",
-   "at": "apps/web/src/components/LetteringInspector.tsx:122",
+   "at": "apps/web/src/components/LetteringInspector.tsx:123",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17862,7 +17862,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:6dafb03e",
    "text": "Escala de la primera letra.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:122",
+   "at": "apps/web/src/components/LetteringInspector.tsx:123",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -17877,7 +17877,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:29ce2309",
    "text": "Caja",
-   "at": "apps/web/src/components/LetteringInspector.tsx:124",
+   "at": "apps/web/src/components/LetteringInspector.tsx:125",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17892,7 +17892,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:29ce2309~1",
    "text": "Caja",
-   "at": "apps/web/src/components/LetteringInspector.tsx:125",
+   "at": "apps/web/src/components/LetteringInspector.tsx:126",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -17907,7 +17907,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:d9649ac3",
    "text": "as-is",
-   "at": "apps/web/src/components/LetteringInspector.tsx:126",
+   "at": "apps/web/src/components/LetteringInspector.tsx:127",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17918,7 +17918,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:346e3ee1",
    "text": "lower",
-   "at": "apps/web/src/components/LetteringInspector.tsx:126",
+   "at": "apps/web/src/components/LetteringInspector.tsx:127",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17929,7 +17929,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:c538c170",
    "text": "upper",
-   "at": "apps/web/src/components/LetteringInspector.tsx:126",
+   "at": "apps/web/src/components/LetteringInspector.tsx:127",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -17940,7 +17940,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:29ce2309~2",
    "text": "Caja",
-   "at": "apps/web/src/components/LetteringInspector.tsx:127",
+   "at": "apps/web/src/components/LetteringInspector.tsx:128",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -17955,7 +17955,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:99840c00",
    "text": "Tal cual",
-   "at": "apps/web/src/components/LetteringInspector.tsx:127",
+   "at": "apps/web/src/components/LetteringInspector.tsx:128",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -17970,7 +17970,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:a9993e36",
    "text": "abc",
-   "at": "apps/web/src/components/LetteringInspector.tsx:127",
+   "at": "apps/web/src/components/LetteringInspector.tsx:128",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -17985,7 +17985,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3c01bdbb",
    "text": "ABC",
-   "at": "apps/web/src/components/LetteringInspector.tsx:127",
+   "at": "apps/web/src/components/LetteringInspector.tsx:128",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18000,7 +18000,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:6b693aba",
    "text": "Emblema: el organismo crece en espejo respecto al eje de la palabra; las letras siguen legibles.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:131",
+   "at": "apps/web/src/components/LetteringInspector.tsx:132",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18015,7 +18015,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:06a40e8b",
    "text": "Espejo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:132",
+   "at": "apps/web/src/components/LetteringInspector.tsx:133",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18030,7 +18030,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:06a40e8b~1",
    "text": "Espejo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:133",
+   "at": "apps/web/src/components/LetteringInspector.tsx:134",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -18045,7 +18045,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:06a40e8b~2",
    "text": "Espejo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:135",
+   "at": "apps/web/src/components/LetteringInspector.tsx:136",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18060,7 +18060,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:65d01948",
    "text": "Simétrico",
-   "at": "apps/web/src/components/LetteringInspector.tsx:135",
+   "at": "apps/web/src/components/LetteringInspector.tsx:136",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18075,7 +18075,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:a6885111",
    "text": "Libre",
-   "at": "apps/web/src/components/LetteringInspector.tsx:135",
+   "at": "apps/web/src/components/LetteringInspector.tsx:136",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18090,7 +18090,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:0d6daedb",
    "text": "Partir de",
-   "at": "apps/web/src/components/LetteringInspector.tsx:143",
+   "at": "apps/web/src/components/LetteringInspector.tsx:144",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18105,7 +18105,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:c6d2e549",
    "text": "Puntos de partida",
-   "at": "apps/web/src/components/LetteringInspector.tsx:144",
+   "at": "apps/web/src/components/LetteringInspector.tsx:145",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -18120,7 +18120,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:174f686e",
    "text": "{title}: {label}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:146",
+   "at": "apps/web/src/components/LetteringInspector.tsx:147",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18131,7 +18131,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:0adc3083",
    "text": "{title}: edición nueva",
-   "at": "apps/web/src/components/LetteringInspector.tsx:154",
+   "at": "apps/web/src/components/LetteringInspector.tsx:155",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18142,7 +18142,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:7b1ad991",
    "text": "Mismos ajustes con las letras nuevas y el ritmo completo. Se puede deshacer.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:154",
+   "at": "apps/web/src/components/LetteringInspector.tsx:155",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18153,7 +18153,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:1cff9322",
    "text": "Pasar a la nueva",
-   "at": "apps/web/src/components/LetteringInspector.tsx:154",
+   "at": "apps/web/src/components/LetteringInspector.tsx:155",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18164,7 +18164,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:943483f9",
    "text": "Acabado",
-   "at": "apps/web/src/components/LetteringInspector.tsx:160",
+   "at": "apps/web/src/components/LetteringInspector.tsx:161",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "heading",
@@ -18179,7 +18179,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:b998e731",
    "text": "Intensidad",
-   "at": "apps/web/src/components/LetteringInspector.tsx:161",
+   "at": "apps/web/src/components/LetteringInspector.tsx:162",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18194,7 +18194,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3cab7cc4",
    "text": "Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:161",
+   "at": "apps/web/src/components/LetteringInspector.tsx:162",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -18209,7 +18209,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:098e653f",
    "text": "Grano",
-   "at": "apps/web/src/components/LetteringInspector.tsx:162",
+   "at": "apps/web/src/components/LetteringInspector.tsx:163",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18224,7 +18224,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:a6f1d35e",
    "text": "Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).",
-   "at": "apps/web/src/components/LetteringInspector.tsx:162",
+   "at": "apps/web/src/components/LetteringInspector.tsx:163",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -18239,7 +18239,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:5bfaadcb",
    "text": "{label}: {label2}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:170",
+   "at": "apps/web/src/components/LetteringInspector.tsx:171",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18250,7 +18250,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:248a20b6",
    "text": "background",
-   "at": "apps/web/src/components/LetteringInspector.tsx:175",
+   "at": "apps/web/src/components/LetteringInspector.tsx:176",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18261,7 +18261,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4e0b1e9b",
    "text": "Tinta",
-   "at": "apps/web/src/components/LetteringInspector.tsx:177",
+   "at": "apps/web/src/components/LetteringInspector.tsx:178",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18276,7 +18276,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:44603f6a",
    "text": "Fondo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:177",
+   "at": "apps/web/src/components/LetteringInspector.tsx:178",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18291,7 +18291,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4e0b1e9b~1",
    "text": "Tinta",
-   "at": "apps/web/src/components/LetteringInspector.tsx:178",
+   "at": "apps/web/src/components/LetteringInspector.tsx:179",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18306,7 +18306,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:44603f6a~1",
    "text": "Fondo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:178",
+   "at": "apps/web/src/components/LetteringInspector.tsx:179",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18321,7 +18321,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/components/LetteringInspector.tsx:182",
+   "at": "apps/web/src/components/LetteringInspector.tsx:183",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "heading",
@@ -18336,7 +18336,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4fb4e008",
    "text": "Ancho",
-   "at": "apps/web/src/components/LetteringInspector.tsx:183",
+   "at": "apps/web/src/components/LetteringInspector.tsx:184",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18351,7 +18351,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:07a65dd6",
    "text": "px",
-   "at": "apps/web/src/components/LetteringInspector.tsx:183",
+   "at": "apps/web/src/components/LetteringInspector.tsx:184",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -18366,7 +18366,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:f46edd02",
    "text": "Alto",
-   "at": "apps/web/src/components/LetteringInspector.tsx:184",
+   "at": "apps/web/src/components/LetteringInspector.tsx:185",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18379,7 +18379,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:07a65dd6~1",
    "text": "px",
-   "at": "apps/web/src/components/LetteringInspector.tsx:184",
+   "at": "apps/web/src/components/LetteringInspector.tsx:185",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -18394,7 +18394,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:29165816",
    "text": "Margen",
-   "at": "apps/web/src/components/LetteringInspector.tsx:185",
+   "at": "apps/web/src/components/LetteringInspector.tsx:186",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18408,7 +18408,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:7e1e30fb",
    "text": "Fracción del lado corto.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:185",
+   "at": "apps/web/src/components/LetteringInspector.tsx:186",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "hint",
@@ -18421,7 +18421,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:205",
+   "at": "apps/web/src/components/LetteringInspector.tsx:206",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18436,7 +18436,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:89c699dd",
    "text": "Línea técnica pequeña bajo la palabra, compuesta en Lab Sans.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:214",
+   "at": "apps/web/src/components/LetteringInspector.tsx:215",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18451,7 +18451,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~1",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:215",
+   "at": "apps/web/src/components/LetteringInspector.tsx:216",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18466,7 +18466,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~2",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:216",
+   "at": "apps/web/src/components/LetteringInspector.tsx:217",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -18481,7 +18481,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~3",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:218",
+   "at": "apps/web/src/components/LetteringInspector.tsx:219",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18496,7 +18496,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4777298c",
    "text": "Con pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:218",
+   "at": "apps/web/src/components/LetteringInspector.tsx:219",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18511,7 +18511,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:770ff44d",
    "text": "Sin pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:218",
+   "at": "apps/web/src/components/LetteringInspector.tsx:219",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18526,7 +18526,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:73f83108",
    "text": "Entrada",
-   "at": "apps/web/src/components/LetteringInspector.tsx:224",
+   "at": "apps/web/src/components/LetteringInspector.tsx:225",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18538,7 +18538,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:83640ebe",
    "text": "Línea 1",
-   "at": "apps/web/src/components/LetteringInspector.tsx:225",
+   "at": "apps/web/src/components/LetteringInspector.tsx:226",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18550,7 +18550,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:760d7c57",
    "text": "Línea 2",
-   "at": "apps/web/src/components/LetteringInspector.tsx:226",
+   "at": "apps/web/src/components/LetteringInspector.tsx:227",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18562,7 +18562,18 @@
   {
    "key": "web:components/LetteringInspector.tsx:d9828429",
    "text": "{label}: letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:249",
+   "at": "apps/web/src/components/LetteringInspector.tsx:250",
+   "package": "web",
+   "surface": "Lettering inspector",
+   "kind": "history-message",
+   "seen": [
+    "lettering-sources"
+   ]
+  },
+  {
+   "key": "web:components/LetteringInspector.tsx:d9828429~1",
+   "text": "{label}: letra {0}",
+   "at": "apps/web/src/components/LetteringInspector.tsx:252",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18573,7 +18584,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:c9428f2d~1",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:251",
+   "at": "apps/web/src/components/LetteringInspector.tsx:253",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18588,7 +18599,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:41543b19",
    "text": "Letra {0} · “{ch}”",
-   "at": "apps/web/src/components/LetteringInspector.tsx:255",
+   "at": "apps/web/src/components/LetteringInspector.tsx:257",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "heading",
@@ -18599,7 +18610,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3ce2702a",
    "text": "Semilla {seed}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:257",
+   "at": "apps/web/src/components/LetteringInspector.tsx:259",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18611,7 +18622,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9027cc5a",
    "text": "global",
-   "at": "apps/web/src/components/LetteringInspector.tsx:257",
+   "at": "apps/web/src/components/LetteringInspector.tsx:259",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18623,7 +18634,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:d8721cb6",
    "text": "Otra semilla: letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:258",
+   "at": "apps/web/src/components/LetteringInspector.tsx:260",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18634,7 +18645,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3c748d3e",
    "text": "Otra semilla para esta letra (R)",
-   "at": "apps/web/src/components/LetteringInspector.tsx:258",
+   "at": "apps/web/src/components/LetteringInspector.tsx:260",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18646,7 +18657,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:048b75ee",
    "text": "Otra",
-   "at": "apps/web/src/components/LetteringInspector.tsx:258",
+   "at": "apps/web/src/components/LetteringInspector.tsx:260",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18658,7 +18669,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:feeedb94",
    "text": "Restablecer letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:259",
+   "at": "apps/web/src/components/LetteringInspector.tsx:261",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18670,7 +18681,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:8ac06e2e",
    "text": "Quitar todos los ajustes de la letra (⌫)",
-   "at": "apps/web/src/components/LetteringInspector.tsx:259",
+   "at": "apps/web/src/components/LetteringInspector.tsx:261",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18682,7 +18693,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:0a1628f5",
    "text": "Escala",
-   "at": "apps/web/src/components/LetteringInspector.tsx:261",
+   "at": "apps/web/src/components/LetteringInspector.tsx:263",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18694,7 +18705,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:8a813f3e",
    "text": "Giro",
-   "at": "apps/web/src/components/LetteringInspector.tsx:262",
+   "at": "apps/web/src/components/LetteringInspector.tsx:264",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18706,7 +18717,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ebbad61c",
    "text": "Desplazar X",
-   "at": "apps/web/src/components/LetteringInspector.tsx:263",
+   "at": "apps/web/src/components/LetteringInspector.tsx:265",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18718,7 +18729,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:e38e397c",
    "text": "Desplazar Y",
-   "at": "apps/web/src/components/LetteringInspector.tsx:264",
+   "at": "apps/web/src/components/LetteringInspector.tsx:266",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18730,7 +18741,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:79f1a027",
    "text": "Crecimiento",
-   "at": "apps/web/src/components/LetteringInspector.tsx:265",
+   "at": "apps/web/src/components/LetteringInspector.tsx:267",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18745,7 +18756,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ce26b924",
    "text": "Telaraña",
-   "at": "apps/web/src/components/LetteringInspector.tsx:266",
+   "at": "apps/web/src/components/LetteringInspector.tsx:268",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18760,7 +18771,7 @@
   {
    "key": "web:components/ParamRow.tsx:c338691b",
    "text": "Modificado respecto a la última versión guardada",
-   "at": "apps/web/src/components/ParamRow.tsx:40",
+   "at": "apps/web/src/components/ParamRow.tsx:42",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "tooltip",
@@ -18775,7 +18786,7 @@
   {
    "key": "web:components/ParamRow.tsx:2216470a",
    "text": "experimental",
-   "at": "apps/web/src/components/ParamRow.tsx:42",
+   "at": "apps/web/src/components/ParamRow.tsx:44",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "label",
@@ -18790,7 +18801,7 @@
   {
    "key": "web:components/ParamRow.tsx:6626f1c3",
    "text": "{label} valor",
-   "at": "apps/web/src/components/ParamRow.tsx:46",
+   "at": "apps/web/src/components/ParamRow.tsx:48",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "aria-label",
@@ -18805,7 +18816,7 @@
   {
    "key": "web:components/ParamRow.tsx:1d3af036",
    "text": "Restablecer",
-   "at": "apps/web/src/components/ParamRow.tsx:56",
+   "at": "apps/web/src/components/ParamRow.tsx:59",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "tooltip",
@@ -18820,7 +18831,7 @@
   {
    "key": "web:components/ParamRow.tsx:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/components/ParamRow.tsx:56",
+   "at": "apps/web/src/components/ParamRow.tsx:59",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "aria-label",
@@ -18835,7 +18846,7 @@
   {
    "key": "web:components/ParamRow.tsx:71850922",
    "text": "Guardado: {fmtNum}",
-   "at": "apps/web/src/components/ParamRow.tsx:65",
+   "at": "apps/web/src/components/ParamRow.tsx:68",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "tooltip",
@@ -18850,7 +18861,7 @@
   {
    "key": "web:components/ParamRow.tsx:e78fbe3e",
    "text": "Propuesta: {fmtNum}",
-   "at": "apps/web/src/components/ParamRow.tsx:66",
+   "at": "apps/web/src/components/ParamRow.tsx:69",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "tooltip",
@@ -18861,7 +18872,7 @@
   {
    "key": "web:components/ParamRow.tsx:59b2271b",
    "text": " (experimental)",
-   "at": "apps/web/src/components/ParamRow.tsx:80",
+   "at": "apps/web/src/components/ParamRow.tsx:83",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "aria-label",

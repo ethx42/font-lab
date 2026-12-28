@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39593,
-    "text": 3794,
-    "rows": 3752,
+    "literals": 39637,
+    "text": 3795,
+    "rows": 3753,
     "skipped": {
       "comparison-operand": 1828,
       "css-class": 965,
@@ -35,20 +35,20 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 18294,
+      "test-file": 18337,
       "type-position": 1049,
       "url/path": 210
     }
   },
   "inventory": {
-    "rows": 3752,
+    "rows": 3753,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 27,
       "server": 620,
-      "web": 1925
+      "web": 1926
     },
     "byKind": {
       "agent-prompt": 26,
@@ -65,7 +65,7 @@
       "generated-project-data": 189,
       "heading": 32,
       "hint": 232,
-      "history-message": 217,
+      "history-message": 218,
       "judge-sentence": 84,
       "label": 835,
       "log": 84,
@@ -81,26 +81,26 @@
     },
     "byAudience": {
       "agent": 332,
-      "both": 1397,
+      "both": 1398,
       "person": 2023
     },
     "byLanguage": {
       "en": 844,
-      "es": 2602,
+      "es": 2603,
       "mixed": 8,
       "neutral": 298
     },
-    "persisted": 558,
+    "persisted": 559,
     "logicReads": 250,
     "plural": 94,
     "fragment": 525,
-    "withVariables": 1069
+    "withVariables": 1070
   },
   "packages": {
     "web": {
-      "literals": 14525,
-      "text": 1974,
-      "rows": 1925,
+      "literals": 14569,
+      "text": 1975,
+      "rows": 1926,
       "skipped": {
         "comparison-operand": 782,
         "css-class": 965,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6471,
+        "test-file": 6514,
         "type-position": 318,
         "url/path": 47
       },
@@ -457,9 +457,9 @@
           }
         },
         "apps/web/src/components/LetteringInspector.tsx": {
-          "literals": 360,
-          "text": 105,
-          "rows": 105,
+          "literals": 361,
+          "text": 106,
+          "rows": 106,
           "skipped": {
             "comparison-operand": 12,
             "css-class": 44,
@@ -596,11 +596,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 235,
+          "literals": 245,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 235
+            "test-file": 245
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -923,11 +923,11 @@
           }
         },
         "apps/web/src/lib/history.test.ts": {
-          "literals": 358,
+          "literals": 371,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 358
+            "test-file": 371
           }
         },
         "apps/web/src/lib/history.ts": {
@@ -1408,11 +1408,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 911,
+          "literals": 931,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 911
+            "test-file": 931
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -5255,7 +5255,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18294,
+      "count": 18337,
       "samples": [
         "node:fs",
         "{line}",

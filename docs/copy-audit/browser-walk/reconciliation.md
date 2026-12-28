@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3420 rows: 2799 seen, 621 not seen, 0 of them without a reason.
+3421 rows: 2800 seen, 621 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -99,7 +99,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1924 | 1789 | 135 | 0 |
+| web | 1925 | 1790 | 135 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 343 | 147 | 196 | 0 |
@@ -118,7 +118,7 @@ Data rules:
 | Glyph mode | 112 | 107 | 5 | 0 |
 | Banners, status bar and shortcuts help | 110 | 109 | 1 | 0 |
 | Inspector | 109 | 105 | 4 | 0 |
-| Lettering inspector | 105 | 104 | 1 | 0 |
+| Lettering inspector | 106 | 105 | 1 | 0 |
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
@@ -632,7 +632,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| ink | apps/web/src/components/LetteringInspector.tsx:175 |
+| ink | apps/web/src/components/LetteringInspector.tsx:176 |
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
