@@ -335,8 +335,8 @@ describe('python worker', () => {
     240_000,
   )
 
-  // Proves the fix only on Bun 1.3.10, the version of CI: there, a file sent as a stream ends the pipe of a drawing process, and the
-  // release after a download waited 600 s. On 1.4.5 it passes without the fix. When CI changes version, see the note beside `bun-version` in ci.yml
+  // Proves the fix only on Bun 1.3.10: there, a file sent as a stream ends the pipe of a drawing process, and the release after a download
+  // is a 500 (it waited 600 s before the lab noticed). On 1.4.5 and on 1.5.0, the version of CI, it passes without the fix too
   test(
     'a release answers after a file of another one is downloaded',
     async () => {

@@ -11,6 +11,12 @@ export type Reply =
   | { state: 'lost'; known: boolean; gone: boolean }
   | { state: 'offline' }
 export type Waiting = { signal?: AbortSignal; onBeat?: () => void }
+/**
+ * Whether a request failed before there was a connection to send it on. Bun's fetch says it by the call that failed, whatever the reason (refused, no such name, no way there);
+ * before 1.4 it had two codes for all of them, and no call. EPROTO is not one: https to a lab that speaks http ends in it, but so does a connection spoiled once the request is there.
+ */
+export const neverMet = ({ code, syscall }: { code?: string; syscall?: string }) =>
+  syscall === 'connect' || syscall === 'getaddrinfo' || code === 'ECONNREFUSED' || code === 'ConnectionRefused' || code === 'FailedToOpenSocket'
 
 /**
  * Every `beat` while a request is at work, the lab is asked whether it is there; it is given up only after `silence` without a word from it.
@@ -91,7 +97,7 @@ export const createLabClient = (base: string, { beat = 5_000, silence = 180_000,
           }
           gone = false
         } catch (e) {
-          gone = (e as { code?: string }).code === 'ConnectionRefused'
+          gone = neverMet(e as { code?: string })
           if (gone && !sent) return settle(), { state: 'offline' }
         }
         sent = true

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { createLabClient } from './lab'
+import { createLabClient, neverMet } from './lab'
 import { startGate, startLab, type Fault } from './mcp.fixture'
 
 let lab: Awaited<ReturnType<typeof startLab>>, gate: ReturnType<typeof startGate>
@@ -105,6 +105,20 @@ const resent = async (health: (asked: number) => Response | Promise<Response>) =
   s.stop(true)
   return { state: r.state, ...(r.state === 'lost' && { known: r.known }), sent, asked }
 }
+test('an address that no name leads to is offline at once: nothing was sent', async () => {
+  const t = performance.now()
+  expect(await createLabClient('http://font-lab.invalid', { pauses: [20_000] })('/work', { method: 'POST', body: '{}' }, {}, true)).toEqual({ state: 'offline' })
+  expect(performance.now() - t).toBeLessThan(20_000)
+}, 40_000)
+test('only a connection that was never made says that nothing was sent', () => {
+  for (const code of ['ECONNREFUSED', 'EHOSTUNREACH', 'EHOSTDOWN', 'ENETUNREACH', 'ETIMEDOUT']) expect([code, neverMet({ code, syscall: 'connect' })]).toEqual([code, true])
+  for (const code of ['ENOTFOUND', 'EAI_AGAIN']) expect([code, neverMet({ code, syscall: 'getaddrinfo' })]).toEqual([code, true])
+  // as Bun 1.3 says them, with no syscall
+  for (const code of ['ConnectionRefused', 'FailedToOpenSocket']) expect([code, neverMet({ code })]).toEqual([code, true])
+  // these can come when the request is already there. EPROTO too: also what https meets where only http is spoken
+  for (const code of ['ECONNRESET', 'EPROTO', 'Malformed_HTTP_Response', 'EHOSTUNREACH']) expect([code, neverMet({ code })]).toEqual([code, false])
+  expect(neverMet({})).toBe(false)
+})
 const well = () => Response.json({}, { headers: { 'X-Lab-Run': 'one' } }), unwell = () => new Response('Unavailable', { status: 503 })
 test('a change is not sent again while the lab does not say which start it is', async () => {
   expect(await resent(unwell)).toEqual({ state: 'lost', known: true, sent: 1, asked: 2 })
