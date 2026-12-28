@@ -1,6 +1,6 @@
 import { readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
+import { aside, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
@@ -35,6 +35,8 @@ export const move = async (from: string, to: string) => {
       return await moveInTurn(from, to, i > 0)
     } catch (e) {
       if (!held(e)) throw e
+      // Windows says the same of a folder that is open and of one that may not be moved; the others do not
+      if (i === 5 && process.platform !== 'win32' && (e as NodeJS.ErrnoException).code !== 'EBUSY') throw e
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')
       await Bun.sleep(100 * 2 ** i)
     }
@@ -115,7 +117,7 @@ export const trashOf = (root: string) => {
       return e
     }
     const inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
-    if (id !== e.id || id !== inside) await relabel(from, [e.id, inside], id)
+    if (id !== e.id || id !== inside) await aside(() => relabel(from, [e.id, inside], id))
     await move(from, join(root, id))
     return { ...e, id }
   }

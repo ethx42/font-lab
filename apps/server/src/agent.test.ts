@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createAgents } from './agent'
+import { disk } from './disk'
 import { createLab } from './lab'
 
 // A local stand-in for POST /v1/messages (streaming): never reaches the real API.
@@ -78,6 +79,21 @@ test('agent loop: look-first gate, image tool results, proposal authored by the 
   expect(proposals).toHaveLength(1)
   expect(proposals[0]).toMatchObject({ author: 'agent:explorer', status: 'open' })
   expect((await lab.store.get('demo')).rev).toBe(0) // propose mode: nothing applied
+})
+
+test('a proposal that the disk does not take is told to the agent as it is to the designer', async () => {
+  const from = script.length, { open } = disk
+  script.push([{ type: 'tool_use', name: 'render_specimen', input: { text: 'noon', size: 48 } }], [propose('stems read light')], [{ type: 'text', text: 'The disk is full.' }])
+  const agents = createAgents(lab, { key: async () => 'test-key' }), before = await lab.store.proposals('demo')
+  disk.open = (async (path: string, flags: string, mode?: number) => { if (flags === 'wx') throw Object.assign(new Error('ENOSPC: /a/path'), { code: 'ENOSPC' }); return open(path, flags, mode) }) as typeof open
+  try {
+    const run = await agents.start({ projectId: 'demo', goal: 'x', role: 'explorer' })
+    for (let i = 0; i < 100 && agents.get(run.id).status === 'running'; i++) await Bun.sleep(50)
+  } finally {
+    disk.open = open
+  }
+  expect(requests[from + 2].body.messages.at(-1)!.content).toMatchObject([{ is_error: true, content: 'No se guardó: el disco está lleno. Libera espacio y vuelve a intentarlo.' }])
+  expect(await lab.store.proposals('demo')).toEqual(before)
 })
 
 test('agent run without a key is a clear 503', async () => {

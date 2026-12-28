@@ -1,7 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
-import { absent, disk, flush, readJson, readText, setAside, writeJson, writeWhole } from './disk'
-import { HttpError, Unopenable, type Trouble } from './errors'
+import { dirname, join } from 'node:path'
+import { absent, aside, disk, flush, readJson, readText, setAside, writeJson, writeWhole } from './disk'
+import { HttpError, Unopenable, behind, type Trouble } from './errors'
 
 export type HistoryEntry = {
   rev: number
@@ -41,9 +41,12 @@ const unlisted = (e: unknown) => console.warn(`[font-lab] history index: ${e ins
  */
 export const saveWithHistory = async (folder: string, entry: HistoryEntry, body: object, document: { path: string; data: unknown }) => {
   const save = { ...entry, ...body }
-  await keepOther(join(folder, `${entry.rev}.json`), save)
-  await writeJson(join(folder, `${entry.rev}.json`), save, true)
-  await flush(folder)
+  // without its document it is no save, and the same one sent again takes its place
+  await aside(async () => {
+    await keepOther(join(folder, `${entry.rev}.json`), save)
+    await writeJson(join(folder, `${entry.rev}.json`), save, true)
+    await flush(folder)
+  })
   await writeJson(document.path, document.data)
   await disk.append(indexOf(folder), JSON.stringify(entry) + '\n').catch(unlisted)
 }
@@ -55,7 +58,7 @@ const says = ({ at: _, ...save }: Record<string, unknown>) => Object.fromEntries
  * Only the very same work, sent again, takes its place.
  */
 const keepOther = async (path: string, save: object) => {
-  if (!(await lstat(path).then(() => true, (e) => { if (absent(e)) return false; throw e }))) return
+  if (!(await lstat(path).then(() => true, (e) => { if (absent(e)) return false; return behind(dirname(path))(e) }))) return
   const was = await readJson(path).catch(() => undefined)
   if (was && typeof was === 'object' && Bun.deepEquals(says(was), says(JSON.parse(JSON.stringify(save))))) return
   await setAside(path, `${path}.${new Date().toISOString().replace(/\W/g, '')}-${crypto.randomUUID().slice(0, 8)}.cortada`)
@@ -102,7 +105,7 @@ export const replace = async <T extends Versioned>({ folder, path, basedOn, read
 }): Promise<T> => {
   const cur = basedOn.damaged === undefined ? await read() : await stillDamaged(read, basedOn.damaged), rev = cur?.rev ?? 0, from = cur && markOf(cur)
   if (basedOn.number !== undefined && basedOn.number !== rev) throw new HttpError(409, basedOn.outdated ?? `rev conflict: you sent rev ${basedOn.number}, current is ${rev}`, { rev })
-  if (basedOn.mark !== undefined ? basedOn.mark !== from : basedOn.unsaid && cur && (await denied(folder, cur, kept.of)))
+  if (basedOn.mark !== undefined ? basedOn.mark !== from : basedOn.unsaid && cur && (await denied(folder, cur, kept.of).catch(behind(folder))))
     throw new Replaced(409, 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.', { rev, mark: from })
   const document = await next(cur)
   await saveWithHistory(folder, entry(document), kept.as(document), { path, data: document })
@@ -161,7 +164,7 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
       // the lines as they were written, those with no number first, and two of a revision in their order
       const place = (e: unknown) => (isEntry(e) ? e.rev : -Number.MAX_VALUE)
       const lines = [...now.kept, ...found.map((e) => ({ line: JSON.stringify(e), said: e }))].sort((a, b) => place(a.said) - place(b.said))
-      await writeWhole(indexOf(folder), lines.map((l) => l.line + '\n').join('')).catch(unlisted)
+      await aside(() => writeWhole(indexOf(folder), lines.map((l) => l.line + '\n').join(''))).catch(unlisted)
     }
     return made(now)
   })
