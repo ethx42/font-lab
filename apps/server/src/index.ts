@@ -1,7 +1,7 @@
 import { createApp } from './app'
 import { HOST, oldBun, PORT, READONLY } from './config'
 import { HttpError } from './errors'
-import { createLab } from './lab'
+import { createLab, LEAVING } from './lab'
 
 const old = oldBun()
 if (old) console.warn(old)
@@ -36,14 +36,28 @@ if (!READONLY) void lab.releaser.settle().catch((e) => console.warn(`[font-lab] 
 
 console.log(`Font Lab server on http://${server.hostname}:${server.port}${READONLY ? ' (solo lectura: FONTLAB_READONLY=1)' : ''}`)
 
-let leaving = false
+/**
+ * One Ctrl-C comes in several copies: the terminal gives it to every program in front, and each `bun run` in between passes on its own. Nothing in a signal says which press it is of,
+ * so what tells them apart is time: the copies are of one instant (up to 3 ms measured, also with every core busy), and no finger presses again within this (ms). It holds wherever keys are pressed by hand:
+ * macOS and Linux send the copies, and Windows tells each program of a console once. Too long costs one more press; too short, a save.
+ */
+const ONE_PRESS = 200
+let leaving = false, again = false
+/** The work under way ends, and its answers leave; the pages that listen for news are let go, or they would hold the server for ever. */
+const leave = async () => {
+  const end = performance.now() + LEAVING.ms, answered = server.stop()
+  await lab.stop()
+  lab.bus.close()
+  await Promise.race([answered, Bun.sleep(Math.max(0, end - performance.now()))])
+}
 const shutdown = () => {
   // asked twice, it does not wait
-  if (leaving) process.exit(0)
+  if (again) process.exit(0)
+  if (leaving) return
   leaving = true
-  // no new work while the last one ends
-  void server.stop()
-  void lab.stop().finally(() => process.exit(0))
+  // two timers and not the clock: after a moment in which nothing was heard, the copies that waited are heard before the second
+  setTimeout(() => setTimeout(() => (again = true), ONE_PRESS / 2), ONE_PRESS / 2)
+  void leave().finally(() => process.exit(0))
 }
 process.on('SIGINT', shutdown)
 process.on('SIGTERM', shutdown)

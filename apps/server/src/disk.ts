@@ -271,10 +271,10 @@ const eraseEach = async (path: string): Promise<void> => {
  * so what did not go is looked for. If nothing refuses by itself it is asked once more: what is gone is no failure, and what was put in meanwhile goes too.
  * Links are not followed, with one limit: Bun gives no way to hold on to a folder, so one that another program changes for a link between looking at it and emptying it is emptied where the link leads.
  *
- * Windows takes away nothing that is open, be it by an antivirus, an indexer or a process that is ending, and says so with any of four codes. There it is tried again for 2.5 s, and then told, with the place that refused.
+ * Windows takes away nothing that is open, be it by an antivirus, an indexer or a process that is ending, and says so with any of four codes. There it is tried again for 2.5 s, and then told, with the place that refused. Not when `patient` is false: nobody waits for that one, and there will be another time.
  * The wait is this one because Bun has none: `rm` takes `maxRetries` and `retryDelay`, and neither 1.3.10 nor 1.5.0 looks at them (measured: EBUSY at once; oven-sh/bun#47879).
  */
-export const erase = (path: string) => patiently(8, (e) => process.platform === 'win32' && refuses(e), () => eraseOnce(path)).catch(inWriting(path, dirname(path), path))
+export const erase = (path: string, patient = true) => patiently(8, (e) => patient && process.platform === 'win32' && refuses(e), () => eraseOnce(path)).catch(inWriting(path, dirname(path), path))
 const refuses = (e: unknown) => ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(code(e))
 const eraseOnce = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
   if (!refuses(e)) throw e

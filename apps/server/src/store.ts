@@ -54,7 +54,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     locks.set(key, run.catch(() => {}))
     return under(key.trim(), run)
   }
-  const trash = trashOf(root)
+  const trash = trashOf(root, under)
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
 

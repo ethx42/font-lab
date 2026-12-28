@@ -308,7 +308,10 @@ test('what Windows does not let go is asked for again, for a while; the other sy
 
 test('nobody asks Bun to try again: it takes `maxRetries` and does nothing with it, so what is held is refused at once. `erase` is what waits', async () => {
   const repo = join(import.meta.dir, '../../..'), asking: string[] = []
+  // the name in any code: with its value, by itself, given later or by a string. A comment, or a sentence between ` as in the name of this test, may say it
+  const asks = (text: string) => new RegExp('(?<![\\w`])max' + 'Retries(?![\\w`])').test(text)
+  for (const code of ['x: 5', "x': 5", ', y }', ' }', ' = 5']) expect(asks(`rm(p, { ${code.startsWith("x'") ? "'" : ''}${'max' + 'Retries'}${code.replace(/^x/, '')}`)).toBe(true)
   for (const top of ['apps', 'packages', 'scripts']) for await (const f of new Bun.Glob('**/*.{ts,tsx}').scan(join(repo, top)))
-    if (!f.includes('node_modules') && /\bmaxRetries['"]?\s*:/.test(await readFile(join(repo, top, f), 'utf8'))) asking.push(join(top, f))
+    if (!f.includes('node_modules') && asks(await readFile(join(repo, top, f), 'utf8'))) asking.push(join(top, f))
   expect(asking).toEqual([])
 })

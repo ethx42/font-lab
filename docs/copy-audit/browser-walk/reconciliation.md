@@ -672,7 +672,7 @@ Data rules:
 | basedOn: {z} | apps/server/src/mark.ts:13 |
 | invalid project id "{base}" | apps/server/src/store.ts:184 |
 | trash entry "{entry}" | apps/server/src/trash.ts:110 |
-| trash entry "{entry}" | apps/server/src/trash.ts:127 |
+| trash entry "{entry}" | apps/server/src/trash.ts:135 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
@@ -840,8 +840,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:338 |
-| file | apps/server/src/app.ts:344 |
+| file | apps/server/src/app.ts:339 |
+| file | apps/server/src/app.ts:345 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 

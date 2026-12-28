@@ -4322,7 +4322,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:338",
+   "at": "apps/server/src/app.ts:339",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4331,7 +4331,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:344",
+   "at": "apps/server/src/app.ts:345",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5672,7 +5672,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:127",
+   "at": "apps/server/src/trash.ts:135",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",

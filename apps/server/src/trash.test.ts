@@ -219,6 +219,7 @@ test('erasing takes one entry off the disk for good, and what an earlier try lef
   await mkdir(at('_papelera', 'apuntes.borrando'))
   const names = async () => (await call('GET', '/api/trash')).body.map((e: { entry: string }) => e.entry)
   expect((await call('DELETE', `/api/trash/${a}`, {})).body.entry).toBe(a)
+  await lab.store.settled(5000)
   expect([existsSync(at('_papelera', a)), existsSync(at('_papelera', `${a}.borrando`)), existsSync(at('_papelera', left)), existsSync(at('_papelera', 'apuntes.borrando'))]).toEqual([false, false, false, true])
   expect([(await names()).includes(a), (await names()).includes(b)]).toEqual([false, true])
   expect([(await call('DELETE', `/api/trash/${a}`, {})).status, (await call('POST', `/api/trash/${a}/restore`, {})).status]).toEqual([404, 404])
@@ -415,3 +416,21 @@ test('a typeface whose id the lab could not open is refused before anything is w
   expect(await store.create('Imposible', 'posible', () => newProject(id, 'Imposible')).then((p) => p.id, (e) => [e.status, e.message])).toEqual([400, `invalid project id "${id}"`])
   expect(await readdir(root)).toEqual([])
 }))
+
+test('leftovers that another program holds make nobody wait: neither whoever erases another one nor whoever creates', async () => {
+  const p = await lab.store.create('Pronto', 'pronto'), { entry } = await lab.store.remove(p.id), real = disk.rm, was = Object.getOwnPropertyDescriptor(process, 'platform')!
+  const stuck = Array.from({ length: 4 }, (_, i) => `atascada--2026010${i + 1}T000000000Z.borrando`), tries: string[] = []
+  for (const f of stuck) await Bun.write(at('_papelera', f, 'a.ttf'), 'x')
+  disk.rm = (async (path: string, how: object) => { const one = stuck.find((f) => String(path).endsWith(f)); if (!one) return real(path, how); tries.push(one); throw Object.assign(new Error('held'), { code: 'EBUSY' }) }) as typeof disk.rm
+  Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+  try {
+    const t = performance.now()
+    await lab.store.erase(entry)
+    await lab.store.create('Otra pronto', 'otra-pronto')
+    expect(performance.now() - t).toBeLessThan(1000)
+    expect(await lab.store.settled(1500)).toEqual([])
+    // each asked before and after going one by one, and not again
+    expect(tries.sort()).toEqual(stuck.flatMap((f) => [f, f]))
+  } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
+  for (const f of stuck) await rm(at('_papelera', f), { recursive: true, force: true })
+}, 30_000)
