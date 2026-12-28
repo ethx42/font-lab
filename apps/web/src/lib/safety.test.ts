@@ -6,7 +6,7 @@ import { disk, windowId } from './copies'
 import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
@@ -702,7 +702,7 @@ test('back at the saved piece by undo or redo, what someone else saved meanwhile
     await Bun.sleep(5)
     expect([lt().comp?.text, lt().dirty, lt().conflict]).toEqual([theirs.text, false, null])
     // the step there was to redo is one more to undo now
-    if (back === 'undo') expect([lt().past.map((e) => e.comp.text), lt().future]).toEqual([['nasqa', 'mía'], []])
+    if (back === 'undo') expect([lt().past.map((e) => e.comp.text), lt().future]).toEqual([['nasqa', 'mía', 'nasqa'], []])
   }
 }))
 
@@ -1030,7 +1030,9 @@ test('undo back to the saved piece and someone else saved meanwhile: theirs show
   lt().undo()
   await settled()
   expect([lt().comp?.text, lt().conflict, lt().dirty, lt().future]).toEqual(['suya', null, false, []])
-  expect([lt().past.map((e) => e.comp.text), toasted('actualizó la pieza').length]).toEqual([['nasqa', 'mía', 'mía 2'], 1])
+  expect([lt().past.map((e) => e.comp.text), toasted('actualizó la pieza').length]).toEqual([['nasqa', 'mía', 'mía 2', 'nasqa'], 1])
+  lt().undo()
+  expect(lt().comp?.text).toBe('nasqa')
   lt().undo()
   expect(lt().comp?.text).toBe('mía 2')
   lt().undo()
@@ -1442,6 +1444,19 @@ test('two addresses in a row: the last one asked for is the one that opens', () 
   urlAt('#/p=c')
   await Promise.all([first, followUrl()])
   expect(st().project.id).toBe('c')
+}))
+test('a typeface opened by the address takes the button of an earlier agent’s save', () => withAddress(async () => {
+  const all = lab()
+  // the lab's history holds what is here: the agent's save was made on it
+  const here = st().project
+  api.revision = async () => here
+  all.a = { ...here, rev: 2, meta: { ...here.meta, designer: 'agente' } }
+  await catchUp()
+  const back = st().toasts.find((t) => t.text.includes('actualizó'))!.action!
+  expect(back.can!()).toBe(true)
+  urlAt('#/p=b')
+  await followUrl()
+  expect([st().project.id, st().past.length, back.can!(), back.run(), st().project.id]).toEqual(['b', 0, false, false, 'b'])
 }))
 test('an address never takes a piece with unsaved changes away', () => withAddress(() => withPiece(async () => {
   type('sin guardar')

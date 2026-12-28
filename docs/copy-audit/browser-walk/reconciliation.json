@@ -39,10 +39,10 @@
   },
   "unexplained": 1,
   "rows": 3393,
-  "seen": 2796,
+  "seen": 2795,
   "unseenBy": {
    "agent-only-path": 168,
-   "needs-data": 124,
+   "needs-data": 125,
    "needs-external-failure": 90,
    "log-only": 79,
    "not-reached": 69,
@@ -2900,7 +2900,7 @@
   {
    "key": "web:components/Chrome.tsx:a179ced8",
    "text": "esas {length} letras",
-   "at": "apps/web/src/components/Chrome.tsx:40",
+   "at": "apps/web/src/components/Chrome.tsx:41",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -3384,9 +3384,18 @@
    "reason": "log-only"
   },
   {
+   "key": "web:lib/lettering.ts:80b9cab0",
+   "text": "Volver atrás",
+   "at": "apps/web/src/lib/lettering.ts:53",
+   "package": "web",
+   "surface": "Lettering mode, saving",
+   "kind": "status",
+   "reason": "needs-data: an agent’s save of a piece while there are steps to redo; the name then shows in the tooltip of the undo button; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:lib/lettering.ts:a1bb01cc",
    "text": "el servidor tardó demasiado",
-   "at": "apps/web/src/lib/lettering.ts:132",
+   "at": "apps/web/src/lib/lettering.ts:138",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3395,7 +3404,7 @@
   {
    "key": "web:lib/lettering.ts:9b858a74",
    "text": "pieza",
-   "at": "apps/web/src/lib/lettering.ts:179",
+   "at": "apps/web/src/lib/lettering.ts:185",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "generated-project-data",
@@ -3404,7 +3413,7 @@
   {
    "key": "web:lib/lettering.ts:30f71955",
    "text": "«{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?",
-   "at": "apps/web/src/lib/lettering.ts:188",
+   "at": "apps/web/src/lib/lettering.ts:194",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "warning",
@@ -3413,7 +3422,7 @@
   {
    "key": "web:lib/lettering.ts:43cc3ae8",
    "text": "{author} actualizó la pieza (rev {now}).",
-   "at": "apps/web/src/lib/lettering.ts:292",
+   "at": "apps/web/src/lib/lettering.ts:297",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3422,7 +3431,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:292",
+   "at": "apps/web/src/lib/lettering.ts:297",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3431,7 +3440,7 @@
   {
    "key": "web:lib/lettering.ts:5ca40061",
    "text": "Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}».",
-   "at": "apps/web/src/lib/lettering.ts:340",
+   "at": "apps/web/src/lib/lettering.ts:345",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3440,7 +3449,7 @@
   {
    "key": "web:lib/lettering.ts:edb27dd3",
    "text": "Editar lettering",
-   "at": "apps/web/src/lib/lettering.ts:379",
+   "at": "apps/web/src/lib/lettering.ts:384",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3449,7 +3458,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:390",
+   "at": "apps/web/src/lib/lettering.ts:395",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3458,7 +3467,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:390",
+   "at": "apps/web/src/lib/lettering.ts:395",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3467,7 +3476,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:397",
+   "at": "apps/web/src/lib/lettering.ts:402",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3476,7 +3485,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:397",
+   "at": "apps/web/src/lib/lettering.ts:402",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3485,7 +3494,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:399",
+   "at": "apps/web/src/lib/lettering.ts:404",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3494,7 +3503,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:401",
+   "at": "apps/web/src/lib/lettering.ts:406",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3503,7 +3512,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:408",
+   "at": "apps/web/src/lib/lettering.ts:413",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3512,7 +3521,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:408",
+   "at": "apps/web/src/lib/lettering.ts:413",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3521,7 +3530,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:410",
+   "at": "apps/web/src/lib/lettering.ts:415",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3530,7 +3539,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:467",
+   "at": "apps/web/src/lib/lettering.ts:472",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3539,7 +3548,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:475",
+   "at": "apps/web/src/lib/lettering.ts:480",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3548,7 +3557,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:485",
+   "at": "apps/web/src/lib/lettering.ts:490",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3557,7 +3566,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:611",
+   "at": "apps/web/src/lib/lettering.ts:616",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3566,7 +3575,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:703",
+   "at": "apps/web/src/lib/lettering.ts:708",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3575,7 +3584,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:774",
+   "at": "apps/web/src/lib/lettering.ts:779",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3584,7 +3593,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:775",
+   "at": "apps/web/src/lib/lettering.ts:780",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3620,7 +3629,7 @@
   {
    "key": "web:lib/persistence.ts:a92e940e",
    "text": "Abrir proyecto",
-   "at": "apps/web/src/lib/persistence.ts:57",
+   "at": "apps/web/src/lib/persistence.ts:58",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -3629,7 +3638,7 @@
   {
    "key": "web:lib/persistence.ts:c35d89be",
    "text": "El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.",
-   "at": "apps/web/src/lib/persistence.ts:141",
+   "at": "apps/web/src/lib/persistence.ts:142",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3638,7 +3647,7 @@
   {
    "key": "web:lib/persistence.ts:f5afb20a",
    "text": "[font-lab] offline:",
-   "at": "apps/web/src/lib/persistence.ts:211",
+   "at": "apps/web/src/lib/persistence.ts:212",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3647,7 +3656,7 @@
   {
    "key": "web:lib/persistence.ts:b15d1dcd",
    "text": "No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.",
-   "at": "apps/web/src/lib/persistence.ts:248",
+   "at": "apps/web/src/lib/persistence.ts:249",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -3656,7 +3665,7 @@
   {
    "key": "web:lib/persistence.ts:ef441353",
    "text": "no projects on a read-only server",
-   "at": "apps/web/src/lib/persistence.ts:292",
+   "at": "apps/web/src/lib/persistence.ts:293",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -3665,7 +3674,7 @@
   {
    "key": "web:lib/persistence.ts:c55303d3",
    "text": "Edición del diseñador",
-   "at": "apps/web/src/lib/persistence.ts:322",
+   "at": "apps/web/src/lib/persistence.ts:323",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -3674,7 +3683,7 @@
   {
    "key": "web:lib/persistence.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/persistence.ts:354",
+   "at": "apps/web/src/lib/persistence.ts:355",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -3683,7 +3692,7 @@
   {
    "key": "web:lib/persistence.ts:4776ca08",
    "text": "[font-lab] save refused:",
-   "at": "apps/web/src/lib/persistence.ts:360",
+   "at": "apps/web/src/lib/persistence.ts:361",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3692,7 +3701,7 @@
   {
    "key": "web:lib/persistence.ts:69efb810",
    "text": "save failed",
-   "at": "apps/web/src/lib/persistence.ts:365",
+   "at": "apps/web/src/lib/persistence.ts:366",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -3701,7 +3710,7 @@
   {
    "key": "web:lib/persistence.ts:d145d2d5",
    "text": "Antes de eliminarse",
-   "at": "apps/web/src/lib/persistence.ts:447",
+   "at": "apps/web/src/lib/persistence.ts:448",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -3710,7 +3719,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:534",
+   "at": "apps/web/src/lib/persistence.ts:535",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -10111,7 +10120,7 @@
   {
    "key": "web:components/Chrome.tsx:37d76c7f",
    "text": "Usar la del servidor",
-   "at": "apps/web/src/components/Chrome.tsx:24",
+   "at": "apps/web/src/components/Chrome.tsx:25",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10123,7 +10132,7 @@
   {
    "key": "web:components/Chrome.tsx:fd3c9984",
    "text": "Mantener la mía",
-   "at": "apps/web/src/components/Chrome.tsx:25",
+   "at": "apps/web/src/components/Chrome.tsx:26",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10135,7 +10144,7 @@
   {
    "key": "web:components/Chrome.tsx:781f47f7",
    "text": "Sin guardar.",
-   "at": "apps/web/src/components/Chrome.tsx:34",
+   "at": "apps/web/src/components/Chrome.tsx:35",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10146,7 +10155,7 @@
   {
    "key": "web:components/Chrome.tsx:d289a068",
    "text": "No se guarda.",
-   "at": "apps/web/src/components/Chrome.tsx:34",
+   "at": "apps/web/src/components/Chrome.tsx:35",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10161,7 +10170,7 @@
   {
    "key": "web:components/Chrome.tsx:f074829c",
    "text": "Hay una copia en este navegador.",
-   "at": "apps/web/src/components/Chrome.tsx:35",
+   "at": "apps/web/src/components/Chrome.tsx:36",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10176,7 +10185,7 @@
   {
    "key": "web:components/Chrome.tsx:2f80419b",
    "text": "Este navegador tampoco pudo guardar una copia.",
-   "at": "apps/web/src/components/Chrome.tsx:35",
+   "at": "apps/web/src/components/Chrome.tsx:36",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10187,7 +10196,7 @@
   {
    "key": "web:components/Chrome.tsx:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/components/Chrome.tsx:37",
+   "at": "apps/web/src/components/Chrome.tsx:38",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10201,7 +10210,7 @@
   {
    "key": "web:components/Chrome.tsx:adec7b4f",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Chrome.tsx:38",
+   "at": "apps/web/src/components/Chrome.tsx:39",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10216,7 +10225,7 @@
   {
    "key": "web:components/Chrome.tsx:a0a36f6c",
    "text": "Se puede deshacer",
-   "at": "apps/web/src/components/Chrome.tsx:39",
+   "at": "apps/web/src/components/Chrome.tsx:40",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10231,7 +10240,7 @@
   {
    "key": "web:components/Chrome.tsx:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/components/Chrome.tsx:39",
+   "at": "apps/web/src/components/Chrome.tsx:40",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10246,7 +10255,7 @@
   {
    "key": "web:components/Chrome.tsx:88d966bb",
    "text": "El resto de tus cambios se guarda",
-   "at": "apps/web/src/components/Chrome.tsx:40",
+   "at": "apps/web/src/components/Chrome.tsx:41",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10257,7 +10266,7 @@
   {
    "key": "web:components/Chrome.tsx:8cb2228d",
    "text": "Deshacer solo {0}",
-   "at": "apps/web/src/components/Chrome.tsx:40",
+   "at": "apps/web/src/components/Chrome.tsx:41",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10268,7 +10277,7 @@
   {
    "key": "web:components/Chrome.tsx:d518c968",
    "text": "«{letters}»",
-   "at": "apps/web/src/components/Chrome.tsx:40",
+   "at": "apps/web/src/components/Chrome.tsx:41",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10283,7 +10292,7 @@
   {
    "key": "web:components/Chrome.tsx:b2775ed4",
    "text": "Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor (",
-   "at": "apps/web/src/components/Chrome.tsx:48",
+   "at": "apps/web/src/components/Chrome.tsx:49",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10297,7 +10306,7 @@
   {
    "key": "web:components/Chrome.tsx:5829bc74",
    "text": "bun run dev",
-   "at": "apps/web/src/components/Chrome.tsx:48",
+   "at": "apps/web/src/components/Chrome.tsx:49",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10311,7 +10320,7 @@
   {
    "key": "web:components/Chrome.tsx:d4191940",
    "text": ").",
-   "at": "apps/web/src/components/Chrome.tsx:48",
+   "at": "apps/web/src/components/Chrome.tsx:49",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10326,7 +10335,7 @@
   {
    "key": "web:components/Chrome.tsx:adec7b4f~1",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Chrome.tsx:50",
+   "at": "apps/web/src/components/Chrome.tsx:51",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10341,7 +10350,7 @@
   {
    "key": "web:components/Chrome.tsx:5358e511",
    "text": "1–7 modos · {MOD}K comandos · / buscar glifo · Instantánea para comparar A/B",
-   "at": "apps/web/src/components/Chrome.tsx:70",
+   "at": "apps/web/src/components/Chrome.tsx:71",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10356,7 +10365,7 @@
   {
    "key": "web:components/Chrome.tsx:5caf4f2d",
    "text": "Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:71",
+   "at": "apps/web/src/components/Chrome.tsx:72",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10371,7 +10380,7 @@
   {
    "key": "web:components/Chrome.tsx:c12f16a0",
    "text": "V mover · P pluma · B trazo · doble clic en un punto: esquina o curva · ⇧ recto · ⌥ rompe el tirador · Espacio+arrastrar mueve el lienzo · {MOD}0 encajar",
-   "at": "apps/web/src/components/Chrome.tsx:72",
+   "at": "apps/web/src/components/Chrome.tsx:73",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10386,7 +10395,7 @@
   {
    "key": "web:components/Chrome.tsx:26e378b5",
    "text": "Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo",
-   "at": "apps/web/src/components/Chrome.tsx:73",
+   "at": "apps/web/src/components/Chrome.tsx:74",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10401,7 +10410,7 @@
   {
    "key": "web:components/Chrome.tsx:bc826198",
    "text": "Clic elige (hasta 2) · ↵ aplica · R nueva tirada · I interpola · B cruza · C Criadero",
-   "at": "apps/web/src/components/Chrome.tsx:74",
+   "at": "apps/web/src/components/Chrome.tsx:75",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10416,7 +10425,7 @@
   {
    "key": "web:components/Chrome.tsx:c30fb42c",
    "text": "QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS",
-   "at": "apps/web/src/components/Chrome.tsx:75",
+   "at": "apps/web/src/components/Chrome.tsx:76",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10431,7 +10440,7 @@
   {
    "key": "web:components/Chrome.tsx:faf4f6fe",
    "text": "Clic elige letra · arrastra mueve · R camada de variantes (con letra elegida: otra semilla) · ⇧R una semilla al azar · ←/→/↑/↓ ajustar (⇧ ×10) · [ ] letra · ⌫ restablecer · C Criadero · {MOD}Z deshacer",
-   "at": "apps/web/src/components/Chrome.tsx:76",
+   "at": "apps/web/src/components/Chrome.tsx:77",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10446,7 +10455,7 @@
   {
    "key": "web:components/Chrome.tsx:7dac8f0c",
    "text": "Clic o 1–9 elige · ⇧ añade un segundo padre (cruce) · doble clic o ↵ nueva camada · R otra tirada · − / + variación · Espacio amplía junto a su padre · ⌫ o {MOD}Z atrás · Esc salir",
-   "at": "apps/web/src/components/Chrome.tsx:77",
+   "at": "apps/web/src/components/Chrome.tsx:78",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10461,7 +10470,7 @@
   {
    "key": "web:components/Chrome.tsx:63b7cd05",
    "text": "Guardado en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10474,7 +10483,7 @@
   {
    "key": "web:components/Chrome.tsx:9b515510",
    "text": "{name} · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10489,7 +10498,7 @@
   {
    "key": "web:components/Chrome.tsx:49bc43fa",
    "text": "Sin servidor: no se guarda",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10500,7 +10509,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10515,7 +10524,7 @@
   {
    "key": "web:components/Chrome.tsx:0a2890ec",
    "text": "Solo lectura · cambios sólo en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10527,7 +10536,7 @@
   {
    "key": "web:components/Chrome.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10540,7 +10549,7 @@
   {
    "key": "web:components/Chrome.tsx:d61b048b",
    "text": "Guardando…",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10555,7 +10564,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692~1",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10570,7 +10579,7 @@
   {
    "key": "web:components/Chrome.tsx:9b515510~1",
    "text": "{name} · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10585,7 +10594,7 @@
   {
    "key": "web:components/Chrome.tsx:63b7cd05~1",
    "text": "Guardado en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:82",
+   "at": "apps/web/src/components/Chrome.tsx:83",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10598,7 +10607,7 @@
   {
    "key": "web:components/Chrome.tsx:0a2890ec~1",
    "text": "Solo lectura · cambios sólo en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:83",
+   "at": "apps/web/src/components/Chrome.tsx:84",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10610,7 +10619,7 @@
   {
    "key": "web:components/Chrome.tsx:b3cf09ed",
    "text": "Solo lectura · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:83",
+   "at": "apps/web/src/components/Chrome.tsx:84",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10621,7 +10630,7 @@
   {
    "key": "web:components/Chrome.tsx:edecf91b",
    "text": "Error al guardar: {saveError}",
-   "at": "apps/web/src/components/Chrome.tsx:84",
+   "at": "apps/web/src/components/Chrome.tsx:85",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10636,7 +10645,7 @@
   {
    "key": "web:components/Chrome.tsx:d61b048b~1",
    "text": "Guardando…",
-   "at": "apps/web/src/components/Chrome.tsx:85",
+   "at": "apps/web/src/components/Chrome.tsx:86",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10651,7 +10660,7 @@
   {
    "key": "web:components/Chrome.tsx:ac46883f",
    "text": "Editando…",
-   "at": "apps/web/src/components/Chrome.tsx:86",
+   "at": "apps/web/src/components/Chrome.tsx:87",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10666,7 +10675,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692~2",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:87",
+   "at": "apps/web/src/components/Chrome.tsx:88",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10681,7 +10690,7 @@
   {
    "key": "web:components/Chrome.tsx:ba0c5018",
    "text": "Guardado · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:88",
+   "at": "apps/web/src/components/Chrome.tsx:89",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10696,7 +10705,7 @@
   {
    "key": "web:components/Chrome.tsx:72af78ad",
    "text": "Guardar ahora ({MOD}S)",
-   "at": "apps/web/src/components/Chrome.tsx:94",
+   "at": "apps/web/src/components/Chrome.tsx:95",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10711,7 +10720,7 @@
   {
    "key": "web:components/Chrome.tsx:a0b626d6",
    "text": "Guardar",
-   "at": "apps/web/src/components/Chrome.tsx:94",
+   "at": "apps/web/src/components/Chrome.tsx:95",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10726,7 +10735,7 @@
   {
    "key": "web:components/Chrome.tsx:e9a28320",
    "text": "Recibiendo cambios en vivo (SSE)",
-   "at": "apps/web/src/components/Chrome.tsx:96",
+   "at": "apps/web/src/components/Chrome.tsx:97",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10741,7 +10750,7 @@
   {
    "key": "web:components/Chrome.tsx:300f7b04",
    "text": "Sin canal de eventos",
-   "at": "apps/web/src/components/Chrome.tsx:96",
+   "at": "apps/web/src/components/Chrome.tsx:97",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10756,7 +10765,7 @@
   {
    "key": "web:components/Chrome.tsx:7a981c2d",
    "text": "En vivo",
-   "at": "apps/web/src/components/Chrome.tsx:98",
+   "at": "apps/web/src/components/Chrome.tsx:99",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10771,7 +10780,7 @@
   {
    "key": "web:components/Chrome.tsx:07728991",
    "text": "Servidor",
-   "at": "apps/web/src/components/Chrome.tsx:98",
+   "at": "apps/web/src/components/Chrome.tsx:99",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10786,7 +10795,7 @@
   {
    "key": "web:components/Chrome.tsx:dc99d54d",
    "text": "Local",
-   "at": "apps/web/src/components/Chrome.tsx:98",
+   "at": "apps/web/src/components/Chrome.tsx:99",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10800,7 +10809,7 @@
   {
    "key": "web:components/Chrome.tsx:55880771",
    "text": "Conectando",
-   "at": "apps/web/src/components/Chrome.tsx:98",
+   "at": "apps/web/src/components/Chrome.tsx:99",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10813,7 +10822,7 @@
   {
    "key": "web:components/Chrome.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Chrome.tsx:115",
+   "at": "apps/web/src/components/Chrome.tsx:133",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -10828,7 +10837,7 @@
   {
    "key": "web:components/Chrome.tsx:b1e454b5",
    "text": "Modos del lienzo",
-   "at": "apps/web/src/components/Chrome.tsx:128",
+   "at": "apps/web/src/components/Chrome.tsx:153",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -10843,7 +10852,7 @@
   {
    "key": "web:components/Chrome.tsx:17d3b44f",
    "text": "{label} ({key})",
-   "at": "apps/web/src/components/Chrome.tsx:130",
+   "at": "apps/web/src/components/Chrome.tsx:155",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10858,7 +10867,7 @@
   {
    "key": "web:components/Chrome.tsx:61b1b969",
    "text": "Empezar una pieza de lettering con las letras de esta fuente",
-   "at": "apps/web/src/components/Chrome.tsx:138",
+   "at": "apps/web/src/components/Chrome.tsx:163",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10873,7 +10882,7 @@
   {
    "key": "web:components/Chrome.tsx:7cc5f167",
    "text": "Componer con esta fuente",
-   "at": "apps/web/src/components/Chrome.tsx:138",
+   "at": "apps/web/src/components/Chrome.tsx:163",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10888,7 +10897,7 @@
   {
    "key": "web:components/Chrome.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10899,7 +10908,7 @@
   {
    "key": "web:components/Chrome.tsx:691d0a4f",
    "text": "Paleta de comandos",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10914,7 +10923,7 @@
   {
    "key": "web:components/Chrome.tsx:925c4d00",
    "text": "Cambiar de modo",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10927,7 +10936,7 @@
   {
    "key": "web:components/Chrome.tsx:6fd646eb",
    "text": "Buscar glifo",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10942,7 +10951,7 @@
   {
    "key": "web:components/Chrome.tsx:ba1b69f8",
    "text": "Glifo anterior / siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10955,7 +10964,7 @@
   {
    "key": "web:components/Chrome.tsx:f9444e59",
    "text": "{MOD}Z  ⇧{MOD}Z",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10968,7 +10977,7 @@
   {
    "key": "web:components/Chrome.tsx:82d581c2",
    "text": "Deshacer / rehacer",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10981,7 +10990,7 @@
   {
    "key": "web:components/Chrome.tsx:17edaa09",
    "text": "{MOD}S",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -10996,7 +11005,7 @@
   {
    "key": "web:components/Chrome.tsx:9e0b65c1",
    "text": "Guardar ahora",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11011,7 +11020,7 @@
   {
    "key": "web:components/Chrome.tsx:f2532e3d",
    "text": "{MOD}B",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11022,7 +11031,7 @@
   {
    "key": "web:components/Chrome.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11037,7 +11046,7 @@
   {
    "key": "web:components/Chrome.tsx:ab412d30",
    "text": "{MOD}J",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11048,7 +11057,7 @@
   {
    "key": "web:components/Chrome.tsx:c7aec090",
    "text": "Panel de agentes",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11061,7 +11070,7 @@
   {
    "key": "web:components/Chrome.tsx:09c84fec",
    "text": "Esta ayuda",
-   "at": "apps/web/src/components/Chrome.tsx:147",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11074,7 +11083,7 @@
   {
    "key": "web:components/Chrome.tsx:77ef9c4d",
    "text": "Espacio + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11087,7 +11096,7 @@
   {
    "key": "web:components/Chrome.tsx:491185e0",
    "text": "Mover el lienzo (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11100,7 +11109,7 @@
   {
    "key": "web:components/Chrome.tsx:90ff8e15",
    "text": "Espacio",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11113,7 +11122,7 @@
   {
    "key": "web:components/Chrome.tsx:cc3d8935",
    "text": "Vista rellena (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11126,7 +11135,7 @@
   {
    "key": "web:components/Chrome.tsx:f2222ed9",
    "text": "{MOD} + / −  /  {MOD}0",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11139,7 +11148,7 @@
   {
    "key": "web:components/Chrome.tsx:afe6b9bb",
    "text": "Zoom / encajar",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11152,7 +11161,7 @@
   {
    "key": "web:components/Chrome.tsx:44cf0a39",
    "text": "Ajustar ±1 / ±10 (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11165,7 +11174,7 @@
   {
    "key": "web:components/Chrome.tsx:fe06eb64",
    "text": "Tab",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11178,7 +11187,7 @@
   {
    "key": "web:components/Chrome.tsx:7b604d55",
    "text": "Siguiente objetivo (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11191,7 +11200,7 @@
   {
    "key": "web:components/Chrome.tsx:1585be19",
    "text": "Glifo anterior / siguiente (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11204,7 +11213,7 @@
   {
    "key": "web:components/Chrome.tsx:2c0df7ac",
    "text": "R  I  B  ↵",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11217,7 +11226,7 @@
   {
    "key": "web:components/Chrome.tsx:3e9e6bb6",
    "text": "Variar · interpolar · cruzar · adoptar",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11230,7 +11239,7 @@
   {
    "key": "web:components/Chrome.tsx:32096c2e",
    "text": "C",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11245,7 +11254,7 @@
   {
    "key": "web:components/Chrome.tsx:4ffc5981",
    "text": "Criadero (Variaciones y Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada",
-   "at": "apps/web/src/components/Chrome.tsx:148",
+   "at": "apps/web/src/components/Chrome.tsx:173",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11258,7 +11267,7 @@
   {
    "key": "web:components/Chrome.tsx:08a13642",
    "text": "V  P  B  R  O",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11271,7 +11280,7 @@
   {
    "key": "web:components/Chrome.tsx:6af53be5",
    "text": "Mover · Pluma · Trazo · Rectángulo · Elipse",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11284,7 +11293,7 @@
   {
    "key": "web:components/Chrome.tsx:75d7a206",
    "text": "Esc  ↵",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11297,7 +11306,7 @@
   {
    "key": "web:components/Chrome.tsx:b85ce5ec",
    "text": "Terminar lo que dibujas",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11310,7 +11319,7 @@
   {
    "key": "web:components/Chrome.tsx:2301504a",
    "text": "⌫  {MOD}Z",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11323,7 +11332,7 @@
   {
    "key": "web:components/Chrome.tsx:cbba675b",
    "text": "Quitar el último punto de la pluma",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11336,7 +11345,7 @@
   {
    "key": "web:components/Chrome.tsx:027261a0",
    "text": "Mover puntos 1 / 10",
-   "at": "apps/web/src/components/Chrome.tsx:151",
+   "at": "apps/web/src/components/Chrome.tsx:176",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11349,7 +11358,7 @@
   {
    "key": "web:components/Chrome.tsx:094301a1",
    "text": "⇧ + clic",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11362,7 +11371,7 @@
   {
    "key": "web:components/Chrome.tsx:beb58136",
    "text": "Sumar puntos a los elegidos",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11375,7 +11384,7 @@
   {
    "key": "web:components/Chrome.tsx:d808a24a",
    "text": "{MOD}A",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11390,7 +11399,7 @@
   {
    "key": "web:components/Chrome.tsx:92e6271e",
    "text": "Elegir todos los puntos",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11403,7 +11412,7 @@
   {
    "key": "web:components/Chrome.tsx:f505c4ca",
    "text": "Doble clic",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11416,7 +11425,7 @@
   {
    "key": "web:components/Chrome.tsx:dc2b6963",
    "text": "Esquina o curva · contorno entero",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11429,7 +11438,7 @@
   {
    "key": "web:components/Chrome.tsx:40226057",
    "text": "⌥ + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11442,7 +11451,7 @@
   {
    "key": "web:components/Chrome.tsx:26fabc78",
    "text": "Mover un tirador sin el otro",
-   "at": "apps/web/src/components/Chrome.tsx:152",
+   "at": "apps/web/src/components/Chrome.tsx:177",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11455,7 +11464,7 @@
   {
    "key": "web:components/Chrome.tsx:29c2eec6",
    "text": "{MOD} + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11468,7 +11477,7 @@
   {
    "key": "web:components/Chrome.tsx:b281685b",
    "text": "Sin imán",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11481,7 +11490,7 @@
   {
    "key": "web:components/Chrome.tsx:3a13aef2",
    "text": "{MOD}C  {MOD}V",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11494,7 +11503,7 @@
   {
    "key": "web:components/Chrome.tsx:ca1e5e88",
    "text": "Copiar y pegar contornos (también SVG)",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11507,7 +11516,7 @@
   {
    "key": "web:components/Chrome.tsx:0a9b16b6",
    "text": "Borrar lo elegido en todos los pesos",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11520,7 +11529,7 @@
   {
    "key": "web:components/Chrome.tsx:fe06eb64~1",
    "text": "Tab",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11533,7 +11542,7 @@
   {
    "key": "web:components/Chrome.tsx:92249458",
    "text": "Punto siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:153",
+   "at": "apps/web/src/components/Chrome.tsx:178",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11546,7 +11555,7 @@
   {
    "key": "web:components/Chrome.tsx:e915670c",
    "text": "Atajos de teclado",
-   "at": "apps/web/src/components/Chrome.tsx:157",
+   "at": "apps/web/src/components/Chrome.tsx:182",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -11561,7 +11570,7 @@
   {
    "key": "web:components/Chrome.tsx:9239ee2c",
    "text": "General",
-   "at": "apps/web/src/components/Chrome.tsx:158",
+   "at": "apps/web/src/components/Chrome.tsx:183",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -11574,7 +11583,7 @@
   {
    "key": "web:components/Chrome.tsx:838e1f1b",
    "text": "Dibujar una letra (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:160",
+   "at": "apps/web/src/components/Chrome.tsx:185",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -11587,7 +11596,7 @@
   {
    "key": "web:components/Chrome.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/components/Chrome.tsx:162",
+   "at": "apps/web/src/components/Chrome.tsx:187",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -23264,7 +23273,7 @@
   {
    "key": "web:lib/lettering.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:103",
+   "at": "apps/web/src/lib/lettering.ts:107",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23276,7 +23285,7 @@
   {
    "key": "web:lib/lettering.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:112",
+   "at": "apps/web/src/lib/lettering.ts:116",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23287,7 +23296,7 @@
   {
    "key": "web:lib/lettering.ts:0d929d32",
    "text": "no hay conexión con el servidor",
-   "at": "apps/web/src/lib/lettering.ts:132",
+   "at": "apps/web/src/lib/lettering.ts:138",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23300,7 +23309,7 @@
   {
    "key": "web:lib/lettering.ts:d949c9db",
    "text": "el servidor falló ({o})",
-   "at": "apps/web/src/lib/lettering.ts:132",
+   "at": "apps/web/src/lib/lettering.ts:138",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23312,7 +23321,7 @@
   {
    "key": "web:lib/lettering.ts:93fc2531",
    "text": "el servidor lo rechazó ({o}): {errText}",
-   "at": "apps/web/src/lib/lettering.ts:132",
+   "at": "apps/web/src/lib/lettering.ts:138",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23323,7 +23332,7 @@
   {
    "key": "web:lib/lettering.ts:b85e282c",
    "text": "No se pudo cargar el lettering: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:170",
+   "at": "apps/web/src/lib/lettering.ts:176",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23334,7 +23343,7 @@
   {
    "key": "web:lib/lettering.ts:1de32308",
    "text": "«{name}» tiene cambios sin guardar: sigue abierta para no perderlos.",
-   "at": "apps/web/src/lib/lettering.ts:195",
+   "at": "apps/web/src/lib/lettering.ts:201",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23345,7 +23354,7 @@
   {
    "key": "web:lib/lettering.ts:c946faa3",
    "text": "No se pudo abrir el proyecto: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:207",
+   "at": "apps/web/src/lib/lettering.ts:213",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23356,7 +23365,7 @@
   {
    "key": "web:lib/lettering.ts:68e5d951",
    "text": "No se pudo abrir «{name}»: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:245",
+   "at": "apps/web/src/lib/lettering.ts:251",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23367,7 +23376,7 @@
   {
    "key": "web:lib/lettering.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/lettering.ts:284",
+   "at": "apps/web/src/lib/lettering.ts:296",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23379,7 +23388,7 @@
   {
    "key": "web:lib/lettering.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/lettering.ts:284",
+   "at": "apps/web/src/lib/lettering.ts:296",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23388,24 +23397,9 @@
    ]
   },
   {
-   "key": "web:lib/lettering.ts:26060e2b",
-   "text": "Deshacer",
-   "at": "apps/web/src/lib/lettering.ts:292",
-   "package": "web",
-   "surface": "Lettering mode, saving",
-   "kind": "button",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:399",
+   "at": "apps/web/src/lib/lettering.ts:404",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -23416,7 +23410,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:410",
+   "at": "apps/web/src/lib/lettering.ts:415",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -23427,7 +23421,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:413",
+   "at": "apps/web/src/lib/lettering.ts:418",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23440,7 +23434,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:413",
+   "at": "apps/web/src/lib/lettering.ts:418",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23451,7 +23445,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:413",
+   "at": "apps/web/src/lib/lettering.ts:418",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23462,7 +23456,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:422",
+   "at": "apps/web/src/lib/lettering.ts:427",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23473,7 +23467,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:467",
+   "at": "apps/web/src/lib/lettering.ts:472",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -23487,7 +23481,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:628",
+   "at": "apps/web/src/lib/lettering.ts:633",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23498,7 +23492,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:632",
+   "at": "apps/web/src/lib/lettering.ts:637",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23509,7 +23503,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:645",
+   "at": "apps/web/src/lib/lettering.ts:650",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23520,7 +23514,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:650",
+   "at": "apps/web/src/lib/lettering.ts:655",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23531,7 +23525,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:654",
+   "at": "apps/web/src/lib/lettering.ts:659",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23542,7 +23536,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:692",
+   "at": "apps/web/src/lib/lettering.ts:697",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23553,7 +23547,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:703",
+   "at": "apps/web/src/lib/lettering.ts:708",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23564,7 +23558,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:703",
+   "at": "apps/web/src/lib/lettering.ts:708",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23575,7 +23569,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:957",
+   "at": "apps/web/src/lib/lettering.ts:962",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23857,7 +23851,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:79",
+   "at": "apps/web/src/lib/persistence.ts:80",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23868,7 +23862,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645~1",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:79",
+   "at": "apps/web/src/lib/persistence.ts:80",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23879,7 +23873,7 @@
   {
    "key": "web:lib/persistence.ts:df3eb6e5",
    "text": "Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester.",
-   "at": "apps/web/src/lib/persistence.ts:98",
+   "at": "apps/web/src/lib/persistence.ts:99",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23890,7 +23884,7 @@
   {
    "key": "web:lib/persistence.ts:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/lib/persistence.ts:98",
+   "at": "apps/web/src/lib/persistence.ts:99",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23905,7 +23899,7 @@
   {
    "key": "web:lib/persistence.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/persistence.ts:186",
+   "at": "apps/web/src/lib/persistence.ts:187",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23917,7 +23911,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:186",
+   "at": "apps/web/src/lib/persistence.ts:187",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -23931,7 +23925,7 @@
   {
    "key": "web:lib/persistence.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:202",
+   "at": "apps/web/src/lib/persistence.ts:203",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -23946,7 +23940,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:206",
+   "at": "apps/web/src/lib/persistence.ts:207",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -23957,7 +23951,7 @@
   {
    "key": "web:lib/persistence.ts:2f5ab07e",
    "text": "Servidor disponible: reconectado.",
-   "at": "apps/web/src/lib/persistence.ts:219",
+   "at": "apps/web/src/lib/persistence.ts:220",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23969,7 +23963,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d~1",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:248",
+   "at": "apps/web/src/lib/persistence.ts:249",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -23980,7 +23974,7 @@
   {
    "key": "web:lib/persistence.ts:2271883b",
    "text": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.",
-   "at": "apps/web/src/lib/persistence.ts:249",
+   "at": "apps/web/src/lib/persistence.ts:250",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -23991,7 +23985,7 @@
   {
    "key": "web:lib/persistence.ts:906deada~1",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:273",
+   "at": "apps/web/src/lib/persistence.ts:274",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -24006,7 +24000,7 @@
   {
    "key": "web:lib/persistence.ts:297ee07a",
    "text": "Solo lectura — demo pública: tus cambios se quedan en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:337",
+   "at": "apps/web/src/lib/persistence.ts:338",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24017,7 +24011,7 @@
   {
    "key": "web:lib/persistence.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/web/src/lib/persistence.ts:362",
+   "at": "apps/web/src/lib/persistence.ts:363",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24028,7 +24022,7 @@
   {
    "key": "web:lib/persistence.ts:b061d27f",
    "text": "el laboratorio no aceptó el cambio",
-   "at": "apps/web/src/lib/persistence.ts:362",
+   "at": "apps/web/src/lib/persistence.ts:363",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24043,7 +24037,7 @@
   {
    "key": "web:lib/persistence.ts:2c4b7706",
    "text": "Sin conexión con el servidor",
-   "at": "apps/web/src/lib/persistence.ts:364",
+   "at": "apps/web/src/lib/persistence.ts:365",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24054,7 +24048,7 @@
   {
    "key": "web:lib/persistence.ts:c8b4b659",
    "text": "El laboratorio falló al guardar. Tus cambios siguen aquí.",
-   "at": "apps/web/src/lib/persistence.ts:379",
+   "at": "apps/web/src/lib/persistence.ts:380",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24065,7 +24059,7 @@
   {
    "key": "web:lib/persistence.ts:c3910b5c",
    "text": "El laboratorio no aceptó el último cambio de «{changed}».",
-   "at": "apps/web/src/lib/persistence.ts:384",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24076,7 +24070,7 @@
   {
    "key": "web:lib/persistence.ts:dfb3eb77",
    "text": "El laboratorio no aceptó los últimos cambios{0}.",
-   "at": "apps/web/src/lib/persistence.ts:384",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24091,7 +24085,7 @@
   {
    "key": "web:lib/persistence.ts:95171726",
    "text": " ({changed}{0})",
-   "at": "apps/web/src/lib/persistence.ts:384",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24103,7 +24097,7 @@
   {
    "key": "web:lib/persistence.ts:163484a7",
    "text": "«{n}»",
-   "at": "apps/web/src/lib/persistence.ts:384",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24114,7 +24108,7 @@
   {
    "key": "web:lib/persistence.ts:df316e17",
    "text": "…",
-   "at": "apps/web/src/lib/persistence.ts:384",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24129,7 +24123,7 @@
   {
    "key": "web:lib/persistence.ts:551473ce",
    "text": "Volver a lo guardado: {letters}",
-   "at": "apps/web/src/lib/persistence.ts:389",
+   "at": "apps/web/src/lib/persistence.ts:390",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24140,7 +24134,7 @@
   {
    "key": "web:lib/persistence.ts:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/lib/persistence.ts:389",
+   "at": "apps/web/src/lib/persistence.ts:390",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24155,7 +24149,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348~1",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:396",
+   "at": "apps/web/src/lib/persistence.ts:397",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -24169,7 +24163,7 @@
   {
    "key": "web:lib/persistence.ts:aa47d2b1",
    "text": "No se puede dejar «{family}»: lo último no está guardado ni en el laboratorio ni en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:397",
+   "at": "apps/web/src/lib/persistence.ts:398",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24180,7 +24174,7 @@
   {
    "key": "web:lib/persistence.ts:57673eec",
    "text": "Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:418",
+   "at": "apps/web/src/lib/persistence.ts:419",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24193,7 +24187,7 @@
   {
    "key": "web:lib/persistence.ts:3ef06a62",
    "text": "«{family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.",
-   "at": "apps/web/src/lib/persistence.ts:448",
+   "at": "apps/web/src/lib/persistence.ts:449",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24204,7 +24198,7 @@
   {
    "key": "web:lib/persistence.ts:4924d6ab",
    "text": "«{family}» se eliminó desde otra ventana. Está en la papelera.",
-   "at": "apps/web/src/lib/persistence.ts:456",
+   "at": "apps/web/src/lib/persistence.ts:457",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24215,7 +24209,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:496",
+   "at": "apps/web/src/lib/persistence.ts:497",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24226,7 +24220,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:532",
+   "at": "apps/web/src/lib/persistence.ts:533",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24237,7 +24231,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:532",
+   "at": "apps/web/src/lib/persistence.ts:533",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24248,7 +24242,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:534",
+   "at": "apps/web/src/lib/persistence.ts:535",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24258,24 +24252,9 @@
    ]
   },
   {
-   "key": "web:lib/persistence.ts:26060e2b",
-   "text": "Deshacer",
-   "at": "apps/web/src/lib/persistence.ts:534",
-   "package": "web",
-   "surface": "Saving and opening",
-   "kind": "button",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:605",
+   "at": "apps/web/src/lib/persistence.ts:606",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24287,7 +24266,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:605",
+   "at": "apps/web/src/lib/persistence.ts:606",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -24298,7 +24277,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:609",
+   "at": "apps/web/src/lib/persistence.ts:610",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24309,7 +24288,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:609",
+   "at": "apps/web/src/lib/persistence.ts:610",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24320,7 +24299,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:609",
+   "at": "apps/web/src/lib/persistence.ts:610",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25721,6 +25700,21 @@
    "key": "web:lib/variations.ts:6e7fd825~1",
    "text": "Remates",
    "at": "apps/web/src/lib/variations.ts:10",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "web:lib/way-back.ts:26060e2b",
+   "text": "Deshacer",
+   "at": "apps/web/src/lib/way-back.ts:12",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
