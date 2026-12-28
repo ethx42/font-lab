@@ -18,7 +18,7 @@ import { createWorker, WorkerError } from './worker'
 /** A release takes the place of the previous one only when it is whole, wherever it stops and whoever else works in the folder. */
 
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
-const labs: { stop: () => void }[] = [], dirs: string[] = []
+const labs: { stop: () => Promise<unknown> }[] = [], dirs: string[] = []
 const at = (...p: string[]) => join(root, ...p)
 const folder = async () => { const d = await mkdtemp(join(tmpdir(), 'fontlab-builds-')); dirs.push(d); return d }
 const builds = async (dir: string) => (await readdir(dir)).filter((f) => f.startsWith('build')).sort()
@@ -31,7 +31,7 @@ beforeAll(async () => {
   labs.push(lab)
   app = createApp(lab)
 })
-afterAll(async () => { labs.forEach((l) => l.stop()); await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))) })
+afterAll(async () => { await Promise.all(labs.map((l) => l.stop())); await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))) })
 
 type Compiler = { request: (cmd: string, p: any) => Promise<any> }
 /** It writes one file per half of the family; `fail` breaks it at that one. */
@@ -340,4 +340,61 @@ describe('two labs on the same folder', () => {
       await Promise.all(started.map((s) => s.stop()))
     }
   }, 180_000)
+  // Windows ends a program without telling it
+  test.skipIf(process.platform === 'win32')('a server that is told to leave in the middle of a release ends it first, and leaves nothing of it', async () => {
+    const dir = await folder(), home = join(dir, 'demo'), server = start(await port(), dir)
+    try {
+      await server.json('GET', '/api/projects')
+      const run = server.json('POST', '/api/projects/demo/release', {}).catch(() => {})
+      while (!(await builds(home)).length) await Bun.sleep(5)
+      const t = performance.now()
+      server.proc.kill('SIGINT')
+      expect(await server.proc.exited).toBe(0)
+      expect(performance.now() - t).toBeLessThan(5000)
+      expect(await builds(home)).toEqual([])
+      await run
+    } finally { await server.stop() }
+  }, 60_000)
+  describe.skipIf(process.platform === 'win32')('a Ctrl-C while a typeface is being saved', () => {
+    /** A server whose saves of `demo` take 700 ms to take their place, one of them on its way, and a page that listens to it. */
+    const saving = async () => {
+      const dir = await folder(), slow = join(await folder(), 'slow.ts'), file = join(dir, 'demo', 'project.json')
+      await Bun.write(slow, `import { disk } from ${JSON.stringify(join(import.meta.dir, 'disk.ts'))}\nconst { rename } = disk\ndisk.rename = async (from, to) => { if (String(to).endsWith('demo/project.json') && process.env.SLOW) await Bun.sleep(700); return rename(from, to) }`)
+      const first = start(await port(), dir)
+      await first.json('GET', '/api/projects')
+      await first.stop()
+      const at = await port(), proc = Bun.spawn([process.execPath, '--no-env-file', '--preload', slow, join(import.meta.dir, 'index.ts')], { env: { ...process.env, SLOW: '1', HOST: '127.0.0.1', PORT: String(at), FONTLAB_PROJECTS_DIR: dir }, stdout: 'pipe', stderr: 'inherit' })
+      await proc.stdout.getReader().read()
+      const page = await fetch(`http://127.0.0.1:${at}/api/events`), news = page.text().catch(() => 'cut')
+      const was = await (await fetch(`http://127.0.0.1:${at}/api/projects/demo`)).json() as any
+      const answer = fetch(`http://127.0.0.1:${at}/api/projects/demo`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: was, message: 'x' }) }).then((r) => r.status, () => 'no answer')
+      const tmp = async () => (await readdir(join(dir, 'demo'))).filter((f) => f.endsWith('.tmp'))
+      while (!(await tmp()).length) await Bun.sleep(5)
+      return { proc, answer, news, was: was.rev as number, tmp, rev: async () => JSON.parse(await readFile(file, 'utf8')).rev as number }
+    }
+
+    test('that arrives twice is one: the save is finished, its answer leaves, and the page that listens does not hold it', async () => {
+      const { proc, answer, news, was, tmp, rev } = await saving(), t = performance.now()
+      try {
+        proc.kill('SIGINT')
+        await Bun.sleep(3)
+        proc.kill('SIGINT')
+        expect([await proc.exited, await answer, await rev(), await tmp()]).toEqual([0, 200, was + 1, []])
+        expect(performance.now() - t).toBeLessThan(3000)
+        expect(await news).toContain('event: project:updated')
+      } finally { proc.kill(9); await proc.exited }
+    }, 30_000)
+
+    test('pressed again ends it at once', async () => {
+      const { proc, answer, was, rev } = await saving(), t = performance.now()
+      try {
+        proc.kill('SIGINT')
+        await Bun.sleep(300)
+        proc.kill('SIGINT')
+        expect(await proc.exited).toBe(0)
+        expect(performance.now() - t).toBeLessThan(600)
+        expect([await answer, await rev()]).toEqual(['no answer', was])
+      } finally { proc.kill(9); await proc.exited }
+    }, 30_000)
+  })
 })

@@ -323,10 +323,11 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
       let seq = 0
       const unsubscribe = lab.bus.subscribe((e) => void stream.writeSSE({ event: e.event, data: JSON.stringify(e.data), id: String(++seq) }).catch(() => {}))
       stream.onAbort(unsubscribe)
+      lab.bus.closed.addEventListener('abort', () => void stream.close(), { once: true })
       await stream.writeSSE({ event: 'hello', data: JSON.stringify({ at: new Date().toISOString() }) })
-      while (!stream.aborted) {
+      while (!stream.aborted && !stream.closed) {
         await stream.sleep(15_000)
-        if (!stream.aborted) await stream.writeSSE({ event: 'ping', data: '{}' }).catch(() => {})
+        if (!stream.aborted && !stream.closed) await stream.writeSSE({ event: 'ping', data: '{}' }).catch(() => {})
       }
       unsubscribe()
     }),

@@ -9,7 +9,7 @@ import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { TOOL_SPECS, type ToolSpec } from './specs'
 
 const roots: string[] = [], labs: ReturnType<typeof createLab>[] = []
-afterAll(async () => { for (const lab of labs) lab.stop(); for (const root of roots) await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { for (const lab of labs) await lab.stop(); for (const root of roots) await rm(root, { recursive: true, force: true }) })
 
 /** A lab with a typeface at revision 1, a piece, and an empty canvas with n o H O drawn. */
 const open = async (allowAuto?: boolean) => {

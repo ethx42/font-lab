@@ -30,7 +30,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 

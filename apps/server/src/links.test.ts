@@ -17,7 +17,7 @@ beforeEach(async () => {
   roots.push((root = await mkdtemp(join(tmpdir(), 'fontlab-links-'))))
   app = createApp((lab = createLab({ root })))
 })
-afterEach(() => { lab.stop(); Object.assign(disk, real) })
+afterEach(async () => { await lab.stop(); Object.assign(disk, real) })
 afterAll(() => Promise.all(roots.map((r) => rm(r, { recursive: true, force: true }))))
 
 /** What reached the disk, in order: `folder` flushed, or a file `placed`. `on` is asked before each flush of a folder, and may hold it or fail. */
@@ -126,7 +126,7 @@ all('the projects folder itself, and what the lab makes above it, are flushed to
     const { id } = await own.store.create('A', 'a'), done = before(seen, `one/two/${id}/history/0.json`)
     expect([['.', 'one', 'one/two', `one/two/${id}`].filter((f) => !done.includes(f)), done.filter((f) => f.startsWith('..'))]).toEqual([[], []])
   } finally {
-    own.stop()
+    await own.stop()
   }
 })
 

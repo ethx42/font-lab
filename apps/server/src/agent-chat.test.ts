@@ -46,7 +46,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   mock.stop(true)
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 

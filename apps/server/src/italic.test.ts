@@ -25,7 +25,7 @@ beforeAll(async () => {
   app = createApp(lab)
   await lab.store.create('Romana', 'romana', STARTS.find((s) => s.id === 'romana')!.make)
 })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 test('the italic is a new project tied to its upright, which stays as it was', async () => {
   const before = await call('GET', '/api/projects/romana'), history = await lab.store.history('romana')
