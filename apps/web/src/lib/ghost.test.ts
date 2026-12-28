@@ -1917,7 +1917,7 @@ test('a piece with an edit undone: «Deshacer» of an agent’s save puts back w
   expect([worn(lt().comp), worn(piece), lt().dirty, worn(lt().saved), offers()]).toEqual([was, was, false, was, false])
   expect(saves().slice(sent).map((x) => worn(x.body.composition))).toEqual([was])
   // the step back from what had been undone, by the name a person reads
-  expect(lt().past.map((e) => e.label)).toEqual(['Acabado', 'Pasos deshechos'])
+  expect(lt().past.map((e) => e.label)).toEqual(['Acabado', 'Volver atrás'])
   // the edit that had been undone, then what there was before it: the same piece both ways, and back
   expect(walk(['undo', 'undo', 'redo', 'redo'])).toEqual(['mina engrave', was, 'mina engrave', was])
   // and the agent's save is still there to do again
