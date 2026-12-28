@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39689,
+    "literals": 39710,
     "text": 3800,
     "rows": 3758,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 18325,
+      "test-file": 18346,
       "type-position": 1048,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14090,
+      "literals": 14102,
       "text": 1970,
       "rows": 1921,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 6053,
+        "test-file": 6065,
         "type-position": 315,
         "url/path": 47
       },
@@ -1170,11 +1170,11 @@
           }
         },
         "apps/web/src/lib/show-note.test.ts": {
-          "literals": 17,
+          "literals": 23,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 17
+            "test-file": 23
           }
         },
         "apps/web/src/lib/show-note.ts": {
@@ -1405,11 +1405,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 973,
+          "literals": 979,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 973
+            "test-file": 979
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -1626,7 +1626,7 @@
       }
     },
     "server": {
-      "literals": 10322,
+      "literals": 10331,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1651,7 +1651,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8091,
+        "test-file": 8100,
         "type-position": 112,
         "url/path": 154
       },
@@ -1804,11 +1804,11 @@
           }
         },
         "apps/server/src/disk.test.ts": {
-          "literals": 287,
+          "literals": 296,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 287
+            "test-file": 296
           }
         },
         "apps/server/src/disk.ts": {
@@ -5275,7 +5275,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18325,
+      "count": 18346,
       "samples": [
         "node:fs",
         "{line}",

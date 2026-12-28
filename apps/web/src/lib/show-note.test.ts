@@ -40,5 +40,19 @@ test('a box only a script can scroll is never moved, inside the panel or around 
 })
 
 test('with no box the person can scroll, nothing moves: not the page either', () => {
-  expect(shown([470, 494], [498, 522], box(0, 500, 'hidden', 300), box(100, 500, 'auto'))).toEqual([0, 0, 0, 0])
+  expect(shown([590, 614], [618, 642], box(0, 500, 'hidden', 300), box(100, 500, 'auto'))).toEqual([0, 0, 0, 0])
+})
+
+test('a panel already scrolled moves on from where it is, counted from inside its border', () => {
+  const scrolled = Object.assign(panel(), { scrollTop: 40, clientTop: 3 })
+  expect(shown([470, 494], [498, 522], scrolled)).toEqual([59, 0, 0])
+})
+
+test('only the nearest box the person can scroll moves: a row its note runs out of is passed by, and what is around the panel stays', () => {
+  const [row, inner, outer] = [box(465, 499, 'visible', 23), box(100, 500, 'scroll', 900), box(0, 400, 'auto', 900)]
+  expect(shown([470, 494], [498, 522], row, inner, outer)).toEqual([0, 22, 0, 0, 0])
+})
+
+test('the page is never moved, whatever it says of itself, with a note past its bottom', () => {
+  expect(shown([590, 614], [618, 642])).toEqual([0, 0])
 })

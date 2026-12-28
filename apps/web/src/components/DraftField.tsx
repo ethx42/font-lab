@@ -120,7 +120,7 @@ export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Om
   useLayoutEffect(() => { if (says && said.current && box.current) showNote(said.current, box.current) }, [says])
   return (
     <span className="draft">
-      <input ref={box} {...rest} {...on} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
+      <input {...rest} {...on} ref={box} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
       <span ref={said} id={noteId} role="status" className="draft-note">{note}</span>
     </span>
   )

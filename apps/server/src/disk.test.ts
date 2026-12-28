@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, afterAll, expect, spyOn, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
-import { chmod, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { createApp } from './app'
@@ -314,4 +314,16 @@ test('nobody asks Bun to try again: it takes `maxRetries` and does nothing with 
   for (const top of ['apps', 'packages', 'scripts']) for await (const f of new Bun.Glob('**/*.{ts,tsx}').scan(join(repo, top)))
     if (!f.includes('node_modules') && asks(await readFile(join(repo, top, f), 'utf8'))) asking.push(join(top, f))
   expect(asking).toEqual([])
+})
+
+test('two that erase the same folder at once: what the other took away first is no failure', async () => {
+  for (let round = 0; round < 40; round++) {
+    const dir = join(root, `juntos-${round}`)
+    await Promise.all(Array.from({ length: 12 }, (_, i) => mkdir(join(dir, `${i}`, 'dentro'), { recursive: true })))
+    // the whole at once is refused, so each goes entry by entry
+    let refused = 0
+    disk.rm = (async (path: string, how: object) => { if (++refused <= 4) throw refusal('ENOTEMPTY'); return real.rm(path, how) }) as typeof disk.rm
+    expect(await Promise.all(Array.from({ length: 4 }, () => erase(dir).then(() => 'gone', (e) => `${e.code} ${e.message}`)))).toEqual(Array(4).fill('gone'))
+    expect(await stat(dir).catch((e) => e.code)).toBe('ENOENT')
+  }
 })
