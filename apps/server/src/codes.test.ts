@@ -183,7 +183,9 @@ test('no route leaves a failure for the designer without its code, however the d
       const r = await send(method, to, few ?? (lettering && method === 'PUT' ? { composition: body.composition, message: 'x' } : body)), said = r.status >= 500 ? await r.json() : void (await r.body?.cancel())
       Object.assign(disk, real)
       if (r.status < 500) continue
-      if (failureOf(said)) coded.add(`${method} ${path}`)
+      const failed = failureOf(said)
+      if (failed) expect(Object.keys(FAILURES)).toContain(failed.code)
+      if (failed) coded.add(`${method} ${path}`)
       else if (JSON.stringify(said) !== JSON.stringify({ error: INTERNAL })) bare.push([how, method, to, said])
       expect(JSON.stringify(said)).not.toContain('/a/path')
     }
@@ -206,4 +208,10 @@ test('a failure that nobody foresaw has no code, and says nothing of the server'
   await lab.store.create('Una', 'una', oneWeight)
   const { status, body } = await ask('POST', '/api/projects/una/preview', {}, { preview: { get: async () => { throw new Error('ENOENT: /a/path/of/the/server') } } })
   expect([status, body]).toEqual([500, { error: INTERNAL }])
+})
+
+test('a failure is read whatever its code, also one of a newer lab; what is not whole is none', () => {
+  const newer = { error: 'Algo que este laboratorio no conoce.', code: 'of-tomorrow', again: true }
+  expect(failureOf({ ...newer, more: 1 })).toEqual(newer)
+  for (const body of [undefined, null, 'x', [], {}, { ...newer, error: 1 }, { ...newer, code: undefined }, { ...newer, again: 'true' }]) expect(failureOf(body)).toBeUndefined()
 })

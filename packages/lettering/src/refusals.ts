@@ -35,14 +35,15 @@ export type FailureCode = keyof typeof FAILURES
 type ByCase = { [C in FailureCode]: (typeof FAILURES)[C] extends 'case' ? C : never }[FailureCode]
 /** A code, and with one that does not tell by itself, whether to send the same again. */
 export type What = Exclude<FailureCode, ByCase> | { code: ByCase; again: boolean }
-export type Failure = { error: string; code: FailureCode; again: boolean }
+/** `code` is open for whoever reads: a newer lab may name what this one does not know, and its `error` and `again` are enough to do the right thing. */
+export type Failure = { error: string; code: FailureCode | (string & {}); again: boolean }
 /** `changed`: something had changed before it failed, so the same request is another one by now. */
 export const failure = (error: string, what: What, changed: boolean): Failure => {
   const { code, again } = typeof what === 'string' ? { code: what, again: FAILURES[what] } : what
   return { error, code, again: again && !changed }
 }
-/** The failure in an answer of the lab; undefined when it is not one, or its code is of another lab. */
+/** The failure in an answer of the lab, whatever its code; undefined when it is not one. */
 export const failureOf = (body: unknown): Failure | undefined => {
   const { error, code, again } = (body ?? {}) as Partial<Failure>
-  return typeof error === 'string' && typeof again === 'boolean' && typeof code === 'string' && Object.hasOwn(FAILURES, code) ? { error, code, again } : undefined
+  return typeof error === 'string' && typeof again === 'boolean' && typeof code === 'string' ? { error, code, again } : undefined
 }
