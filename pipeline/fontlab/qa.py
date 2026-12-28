@@ -15,6 +15,8 @@ from pathlib import Path
 import ots
 import shutil
 
+from fontlab.job import end_others
+
 SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
 
 
@@ -27,7 +29,7 @@ def _end(proc: subprocess.Popen):
     """A child and all that it started. It never fails: at worst something is left."""
     with suppress(Exception):
         if sys.platform == "win32":
-            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+            end_others()  # one is started at a time, so all there is here is of this one
         elif proc.returncode is None:  # not collected yet, so the number is still its own
             os.killpg(proc.pid, signal.SIGKILL)
     with suppress(Exception):
@@ -88,10 +90,10 @@ def _check_id(check: dict) -> str:
     return str(raw).replace("<FontBakeryCheck:", "").rstrip(">")
 
 
-def run_fontbakery(paths: list[str], profile: str = "universal") -> dict:
+def run_fontbakery(paths: list[str], profile: str = "universal", without: list[str] | None = None) -> dict:
     tmp = Path(tempfile.mkdtemp())
     report = tmp / "fb.json"
-    cmd = [sys.executable, "-m", "fontbakery", f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *paths]
+    cmd = [sys.executable, "-m", "fontbakery", f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *(a for c in without or [] for a in ("-x", c)), *paths]
     proc = run(cmd, timeout=600)
     if not report.exists():
         return {"profile": profile, "error": (proc.stderr or proc.stdout)[-2000:], "counts": {}, "issues": []}
@@ -115,13 +117,13 @@ def run_fontbakery(paths: list[str], profile: str = "universal") -> dict:
     return {"profile": profile, "counts": data.get("result", {}), "issues": issues}
 
 
-def run_qa(paths: list[str], profiles: list[str] | None = None, ots_paths: list[str] | None = None) -> dict:
-    """OTS on every shipped binary (`ots_paths`, WOFF2 included); Font Bakery on the TTFs, grouped by folder (static/, variable/) as one family each."""
+def run_qa(paths: list[str], profiles: list[str] | None = None, ots_paths: list[str] | None = None, without: dict[str, list[str]] | None = None) -> dict:
+    """OTS on every shipped binary (`ots_paths`, WOFF2 included); Font Bakery on the TTFs, grouped by folder (static/, variable/) as one family each. `without`: checks a folder leaves out."""
     profiles = profiles or ["universal"]
     groups: dict[str, list[str]] = {}
     for p in paths:
         groups.setdefault(str(Path(p).parent), []).append(p)
     return {
         "ots": [run_ots(p) for p in (ots_paths or paths)],
-        "fontbakery": [{**run_fontbakery(g, pr), "group": Path(k).name} for k, g in groups.items() for pr in profiles],
+        "fontbakery": [{**run_fontbakery(g, pr, (without or {}).get(Path(k).name)), "group": Path(k).name} for k, g in groups.items() for pr in profiles],
     }

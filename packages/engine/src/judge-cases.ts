@@ -16,6 +16,6 @@ export const ids = (fs: Finding[], change: Finding['change']) => fs.filter((f) =
 const q = defaultMaster(lab).params
 const skeleton = (d: string[], side: number): GlyphEdit => ({ drawing: { kind: 'strokes', strokes: d.map((x) => ({ d: x })), ref: frameOf(q), lsb: side, rsb: side } })
 const h = q.weight / 2
-export const tail = skeleton([`M 0 ${q.ascender} L 0 150 C 0 70 40 ${h} 110 ${h} L 150 ${h}`], 70)
-export const bars = skeleton([`M 130 0 L 130 ${q.capHeight}`, `M 0 ${q.capHeight - h} L 260 ${q.capHeight - h}`, `M 0 ${h} L 260 ${h}`], 50)
+export const tail = skeleton([`M 0 ${q.ascender} L 0 150 C 0 70 40 ${h} 110 ${h} L 202 ${h}`], 70)
+export const bars = skeleton([`M 130 0 L 130 ${q.capHeight}`, `M -52 ${q.capHeight - h} L 312 ${q.capHeight - h}`, `M -52 ${h} L 312 ${h}`], 50)
 export const repaired = edit(lab, { l: tail, I: bars })

@@ -1,21 +1,24 @@
 import { resolve, sep } from 'node:path'
 import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
+import { readBuilt } from './builds'
 import { CORS_ORIGINS, READONLY } from './config'
-import { readBytes } from './disk'
-import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
-import { mountLettering } from './lettering/routes'
+import { RepairBody, mountLettering, parse } from './lettering/routes'
+import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { checkComposition, letteringOf } from './lettering/store'
 import { checkProject } from './gate'
 import { parseLocation } from './preview'
 import { renderPng } from './ir'
-import { BriefPatch, Family, ProposalPatchSchema } from './specs'
+import { BriefPatch, Family, ProposalPatchSchema, TOOL_SPECS, effectOf, type ToolSpec } from './specs'
 import { validId } from './store'
 import { runTool, specimen, toolList, type Mode } from './tools'
 
@@ -34,16 +37,22 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
-const READ_ONLY_TOOLS = new Set(['get_project', 'get_outline', 'render_specimen', 'generate_variations', 'run_checks', 'list_history', 'list_proposals', 'list_skins', 'list_lettering', 'list_commissions', 'render_lettering'])
+const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+/** The most that a request with a key may carry: all of it is read before its route sees it. The drawings of a whole alphabet fit. */
+const KEYED_BODY = 16 * 1024 * 1024
 /** API requests slower than this are logged. */
 const SLOW_MS = 2000
 /** Request text in a log line: control characters escaped and the length capped, so a request cannot forge lines or send terminal escapes. */
 const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, encodeURIComponent).slice(0, 200)
 /** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
 const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
+
+/** Before the id of a typeface that cannot be opened, in the list of a page that does not ask for them. No id begins with it. */
+const SHUT = '~'
+const idOf = (c: Context) => { const id = c.req.param('id')!; return id.startsWith(SHUT) ? id.slice(1) : id }
 
 export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
   // read-only when either says so; what is asked through here then reaches a store that writes nothing, in the routes and in the tools
@@ -57,11 +66,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const t0 = performance.now()
     await next()
     const ms = Math.round(performance.now() - t0), { status } = c.res
+    c.header('X-Lab-Run', lab.calls.run)
     if (c.req.path === '/api/events' || (status < 500 && ms <= SLOW_MS)) return
     console[status >= 500 ? 'error' : 'warn'](`[font-lab] ${logSafe(c.req.method)} ${logSafe(new URL(c.req.url).pathname)} ${status} ${ms} ms`)
   })
 
-  app.use('*', cors({ origin: CORS_ORIGINS, exposeHeaders: ['X-Preview-Key', 'X-Preview-Ms', 'X-Preview-Cache'], maxAge: 600 }))
+  app.use('*', cors({ origin: CORS_ORIGINS, exposeHeaders: ['X-Preview-Key', 'X-Preview-Ms', 'X-Preview-Cache', MARK], maxAge: 600 }))
 
   // CSRF: no auth, so non-GET requests must be JSON (forces a CORS preflight) and come from no browser or an allowed origin
   app.use('*', async (c, next) => {
@@ -79,6 +89,30 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     throw readOnlyError()
   })
 
+  // a request with a key is done once, however many times it is sent (calls.ts). In the read-only demo there is nothing to do twice
+  const keyOf = (c: Context) => (readOnly || SAFE_METHODS.has(c.req.method) ? undefined : c.req.header('idempotency-key'))
+  const small = bodyLimit({ maxSize: KEYED_BODY, onError: () => { throw badRequest('Request body too large') } })
+  app.use('/api/*', (c, next) => (keyOf(c) ? small(c, next) : next()))
+  app.use('/api/*', async (c, next) => {
+    const key = keyOf(c)
+    if (!key) return next()
+    if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
+    // read once, for here and for the route: a copy of a request is slow. So a route reads `c.req`, never `c.req.raw`.
+    // Only a request that did not say its size is copied, because a route with a limit of its own counts it again
+    const sized = c.req.header('content-length') !== undefined && c.req.header('transfer-encoding') === undefined
+    const sent = await (sized ? c.req : c.req.raw.clone()).arrayBuffer()
+    // hashed: what is remembered of a key is small, however long its route
+    const { pathname, search } = new URL(c.req.url), print = `${Bun.hash(`${c.req.method} ${pathname}${search}`)} ${Bun.hash(sent)}`
+    let first = false
+    const { status, headers, bytes, before } = await lab.calls.once(key, print, c.req.header('x-lab-run'), async () => {
+      first = true
+      await next()
+      // what was said about the answer goes with it; who may read it is said anew to each that asks
+      return { status: c.res.status, headers: [...c.res.headers].filter(([k]) => !/^(access-control-|vary$)/.test(k)), bytes: new Uint8Array(await c.res.clone().arrayBuffer()) }
+    })
+    if (!first) return new Response(bytes, { status, headers: [...headers, ...(before ? [['Idempotent-Replayed', '1'] as [string, string]] : [])] })
+  })
+
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
     console.error(err)
@@ -89,7 +123,16 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.get('/api/health', (c) => c.json({ ok: true, readOnly, preview: lab.fast.busy ? 'busy' : 'idle', batch: lab.batch.busy ? 'busy' : 'idle' }))
 
   // ---- projects ---------------------------------------------------------------------------
-  app.get('/api/projects', async (c) => c.json(await store.list()))
+  /**
+   * With `?all=1`, every typeface as it is, those that cannot be opened with their `trouble`.
+   * A page that does not ask for them would open the first one, or the last it had, and take the refusal for a lab that is not there. For that page they come last and under another id,
+   * which it has never opened: its menu shows them, and choosing one says why it does not open. With none that opens there is no list it could start from.
+   */
+  app.get('/api/projects', async (c) => {
+    const all = await store.list(), [good, bad] = [all.filter((p) => !p.trouble), all.filter((p) => p.trouble)]
+    if (c.req.query('all') === '1') return c.json(all)
+    return c.json(good.length ? [...good, ...bad.map((p) => ({ ...p, id: `${SHUT}${p.id}`, family: `${p.family} (no se puede abrir)` }))] : [])
+  })
 
   /** The letters of a piece as a new typeface: it must pass the fitness report, and the piece is only read. */
   app.post('/api/projects/from-piece', async (c) => {
@@ -124,14 +167,18 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
-  app.get('/api/projects/:id', async (c) => c.json(await store.get(c.req.param('id'))))
+  app.get('/api/projects/:id', async (c) => { const p = await store.get(idOf(c)); return withMark(c, p, p) })
 
   app.put('/api/projects/:id', async (c) => {
-    const { project, author = 'designer', message = 'Edit' } = await body<{ project?: Project; author?: string; message?: string }>(c)
+    const { project, author = 'designer', message = 'Edit', basedOn } = await body<{ project?: Project; author?: string; message?: string; basedOn?: unknown }>(c)
     if (!project || typeof project.rev !== 'number') throw badRequest('body must be {project, author, message} with project.rev')
     if (project.id !== c.req.param('id')) throw badRequest('project.id does not match the URL')
-    return c.json(await store.save(project, { author, message }))
+    const saved = await withBasis(markIn(basedOn), (mark) => store.save(project, { author, message }, mark))
+    return withMark(c, saved, saved)
   })
+
+  /** A typeface whose file is damaged or lost goes on from a good revision. For the designer: no agent tool reaches it. */
+  app.post('/api/projects/:id/repair', async (c) => { const done = await store.repair(c.req.param('id'), await parse(c, RepairBody)); return withMark(c, done, done.project) })
 
   /** The italic of an upright family, as a new project tied to it. For the designer: no agent tool reaches it. */
   app.post('/api/projects/:id/italic', async (c) => c.json(await store.createItalic(c.req.param('id')), 201))
@@ -144,12 +191,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
 
   /** To the bin (projects/_papelera), whole. For the designer: no agent tool reaches it. */
   app.delete('/api/projects/:id', async (c) => {
-    const gone = await store.remove(c.req.param('id'))
+    const gone = await store.remove(idOf(c))
     for (const run of lab.agents.list()) if (run.projectId === gone.id && run.status === 'running') lab.agents.stop(run.id)
     return c.json(gone)
   })
   /** Pieces of other projects that use its letters: they stay without them if it goes. */
-  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf((await store.get(c.req.param('id'))).id) }))
+  app.get('/api/projects/:id/uses', async (c) => { const id = idOf(c); await store.exists(id); return c.json({ usedBy: await letteringOf(lab).usersOf(id) }) })
   app.get('/api/trash', async (c) => {
     if (readOnly) throw readOnlyError()
     return c.json(await store.trashed())
@@ -163,15 +210,20 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
   /** Erases one deleted project from the disk. For the designer, like the bin itself. */
   app.delete('/api/trash/:entry', async (c) => c.json(await store.erase(c.req.param('entry'))))
-  app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
+  /** One that cannot be opened is back all the same, as it was. */
+  app.post('/api/trash/:entry/restore', async (c) => {
+    const id = await store.bringBack(c.req.param('entry'))
+    return c.json(await store.get(id).catch((e) => { if (e instanceof Unopenable) return { id, trouble: e.trouble }; throw e }))
+  })
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
-  app.get('/api/projects/:id/history/:rev', async (c) => c.json(await store.snapshot(c.req.param('id'), Number(c.req.param('rev')))))
+  app.get('/api/projects/:id/history/:rev', async (c) => { const save = await store.snapshot(c.req.param('id'), Number(c.req.param('rev'))); return withMark(c, save, save?.project) })
 
   app.post('/api/projects/:id/restore', async (c) => {
-    const { rev, author } = await body<{ rev?: number; author?: string }>(c)
+    const { rev, author, basedOn } = await body<{ rev?: number; author?: string; basedOn?: unknown }>(c)
     if (!Number.isInteger(rev)) throw badRequest('rev (integer) is required')
-    return c.json(await store.restore(c.req.param('id'), rev!, author))
+    const restored = await withBasis(markIn(basedOn), (mark) => store.restore(c.req.param('id'), rev!, author, mark))
+    return withMark(c, restored, restored)
   })
 
   // ---- fonts ------------------------------------------------------------------------------
@@ -193,8 +245,17 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   })
 
-  app.post('/api/projects/:id/release', async (c) => c.json(await lab.releaser.release(await store.get(c.req.param('id')))))
-  app.post('/api/projects/:id/qa', async (c) => c.json(await lab.releaser.qa(await store.get(c.req.param('id')))))
+  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?}`, and not a failure: whoever waits asked for it
+  for (const work of ['release', 'qa'] as const) {
+    app.post(`/api/projects/:id/${work}`, async (c) => c.json(await lab.releaser[work](c.req.param('id'), c.req.header('idempotency-key')).catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e })))
+    // the button waits until the release or the QA has been sent: a stop that arrives before it finds nothing, and the work is done
+    /** Body: {key}. It ends that work alone, and answers `{stopped, message, release?}` once it is over. For the designer: no agent tool reaches it. */
+    app.post(`/api/projects/:id/${work}/stop`, async (c) => {
+      const { key } = await body<{ key?: unknown }>(c)
+      if (typeof key !== 'string' || !key) throw badRequest(`key: the Idempotency-Key that the ${work} was asked with`)
+      return c.json(await lab.releaser.stop(work, c.req.param('id'), key))
+    })
+  }
 
   /** PNG via the engine (no compile). Query: text, size, location | locations (a;b;c or JSON array), params (JSON), master, proposal, width. */
   app.get('/api/projects/:id/render.png', async (c) => {
@@ -226,7 +287,10 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     return c.json(await store.propose(c.req.param('id'), parsed.data as Parameters<typeof store.propose>[1]), 201)
   })
 
-  app.post('/api/proposals/:pid/accept', async (c) => c.json(await store.resolve(c.req.param('pid'), 'accepted')))
+  app.post('/api/proposals/:pid/accept', async (c) => {
+    const done = await withBasis(markIn((await body(c)).basedOn), (mark) => store.resolve(c.req.param('pid'), 'accepted', mark))
+    return withMark(c, done, done.project)
+  })
   app.post('/api/proposals/:pid/reject', async (c) => c.json(await store.resolve(c.req.param('pid'), 'rejected')))
 
   // ---- lettering (one-off compositions: projects/<id>/lettering/) ---------------------------
@@ -235,7 +299,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   // ---- tools (shared registry: MCP server + in-app agent) ---------------------------------
   app.get('/api/tools', (c) => c.json(toolList()))
 
-  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model. */
+  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model; `auto` needs the opt-in of the server (runTool). */
   app.post('/api/tools/:name', async (c) => {
     const b = await body<{ projectId?: string; input?: unknown; mode?: Mode; author?: string }>(c)
     if (!b.projectId) throw badRequest('projectId is required')
@@ -272,7 +336,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const rel = decodeURIComponent(new URL(c.req.url).pathname.split('/build/').slice(1).join('/build/'))
     const full = resolve(base, rel)
     // whole and not as a stream: with one, Bun 1.3.10 stops listening to the processes that draw, and the next release never answers
-    const bytes = full.startsWith(base + sep) ? await readBytes(full) : undefined
+    const bytes = full.startsWith(base + sep) ? await readBuilt(store.dir(id), full.slice(base.length + 1)) : undefined
     if (!bytes) throw notFound('file')
     return new Response(bytes, { headers: { 'Content-Type': Bun.file(full).type, 'Cache-Control': 'no-cache', 'Content-Security-Policy': FILES_CSP, 'X-Content-Type-Options': 'nosniff' } })
   })

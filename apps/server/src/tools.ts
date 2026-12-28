@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { checkProject } from './gate'
@@ -10,7 +10,8 @@ import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch
 import { parseLocation, type Location } from './preview'
 import { defaultText, missingIn, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
-import { isLetteringTool } from './lettering/specs'
+import { isLetteringTool, LETTERING_TOOL_SPECS } from './lettering/specs'
+import { letteringOf, type LetteringStore } from './lettering/store'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
 
 export type Mode = 'propose' | 'auto'
@@ -36,7 +37,10 @@ const paramsOn = (p: Project, id: string | undefined, params: Partial<Params>): 
 
 /** The project as a proposal would leave it. */
 const withProposal = async (lab: Lab, p: Project, id: string) => {
-  const projectId = p.id, prop = await lab.store.proposalById(id)
+  const projectId = p.id, prop = await lab.store.proposalById(id).catch(async (e) => {
+    const piece = await letteringOf(lab).proposalById(id).catch(() => null)
+    throw piece ? badRequest(`proposal ${id} is for the lettering piece "${piece.name}": look at it with render_lettering {"proposalId": "${id}"}`) : e
+  })
   if (prop.projectId !== projectId) throw badRequest(`proposal ${id} belongs to ${prop.projectId}`)
   return prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
 }
@@ -61,15 +65,15 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
 /** Whether there is anything for the judge to compare. */
 const changesShapes = (patch: ProposalPatch) => patch.restore !== undefined || !!(patch.masters?.length || patch.glyphEdits || patch.kerning?.manual)
 
-/** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws, adds or takes away letters always does. */
+/** Mutations become proposals (designer gate) unless the call runs in auto mode (see runTool); what draws, adds or takes away letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
-  const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : null
-  if (p) {
+  const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : 'drawn'
+  if (typeof p === 'object') {
     return { text: `Applied as rev ${p.rev} (auto mode): ${title}`, data: { rev: p.rev } }
   }
   const prop = await ctx.lab.store.propose(ctx.projectId, { author: ctx.author, title, rationale, patch })
   return {
-    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}${changesShapes(patch) ? `, and see what it makes worse and better with run_checks {"proposalId": "${prop.id}"}` : ''}.`,
+    text: `Proposal ${prop.id} created ("${title}")${ctx.mode === 'auto' && p === 'drawn' ? ': what changes drawn letters is always a proposal, also in auto mode' : ''}; it applies only when the designer accepts it. Look at it with render_specimen {"proposalId": "${prop.id}"}${changesShapes(patch) ? `, and see what it makes worse and better with run_checks {"proposalId": "${prop.id}"}` : ''}.`,
     data: { proposalId: prop.id },
   }
 }
@@ -119,7 +123,7 @@ export const variations = (p: Project, o: ToolInput<'generate_variations'>) => {
   const sets = Array.from({ length: o.n }, (_, i) => {
     const rnd = mulberry32(seed + i * 7919)
     const params = { ...base } as unknown as Record<string, number | string>
-    for (const s of PARAM_SPECS) {
+    for (const s of GENES) {
       if (lock.has(s.key) || !paramApplies(p.library, params as unknown as Params, s.key)) continue
       const b = bias[s.key]
       if (s.options) {
@@ -169,12 +173,26 @@ const proposeDrawn = async (ctx: ToolCtx, p: Project, name: string, patch: Propo
   return { text: [res.text, ...notes, seen.text, 'The image shows it in context on every master.'].join('\n'), data: { ...(res.data as object), lint: seen.lint }, images: [png(seen.image)] }
 }
 
+type PieceProposal = Awaited<ReturnType<LetteringStore['standing']>>[number]
+/** Made on a piece that somebody has taken away by hand since. */
+const pieceGone = (x: PieceProposal) => x.rev === 0 && x.baseRev > 0
+const pieceLine = (x: PieceProposal) =>
+  `${x.id} [${x.status}] ${x.author}: ${x.title} · lettering piece "${x.name}", ${x.baseRev ? `made on rev ${x.baseRev}` : 'made as a new piece'}${x.rev === undefined ? '' : pieceGone(x) ? ', the piece is not there now' : `, ${x.rev ? `now at rev ${x.rev}` : 'not saved yet'}${x.outdated ? ': out of date' : ''}`}`
+/** What follows from a proposal holding the whole piece, said once and before the list: the text of an agent of the lab may be cut at the end. */
+const pieceNotes = (pieces: PieceProposal[]) => {
+  const current = pieces.filter((x) => x.status === 'open' && !x.outdated), shared = [...new Set(current.map((x) => x.name))].filter((n) => current.filter((x) => x.name === n).length > 1)
+  return [
+    ...(pieces.some((x) => x.outdated && !pieceGone(x)) ? ['Out of date: the piece has been saved since the revision that proposal was made on. A proposal holds the whole piece, so accepting it would undo what was saved since. If it is yours, propose the change again and say which one it replaces; if not, tell the designer.'] : []),
+    ...(shared.length ? [`Several open for the same piece (${shared.join(', ')}): each holds the whole piece, so accepting one puts the others out of date.`] : []),
+  ]
+}
+
 const impl: Impl = {
   get_project: async ({ lab, projectId }) => {
     const p = await lab.store.get(projectId)
-    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length
+    const open = (await lab.store.proposals(projectId)).filter((x) => x.status === 'open').length, pieces = (await letteringOf(lab).standing(projectId, 'open')).length
     const glyphs = defsOf(p).filter((d) => !isEmptyDrawing(p, d.name)).map((d) => d.name), have = new Set(glyphs), toDraw = allDefs(p).map((d) => d.name).filter((n) => !have.has(n))
-    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open }
+    const data = { ...p, glyphEdits: withoutPaths(p.glyphEdits), glyphs, ...(toDraw.length && { toDraw }), openProposals: open, ...(pieces && { openLetteringProposals: pieces }) }
     return { text: compact(data), data }
   },
 
@@ -341,7 +359,8 @@ const impl: Impl = {
   run_qa: async ({ lab, projectId }) => {
     const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
       rev: number
-      companion?: { id: string; rev: number; half: string }
+      mark: string
+      companion?: { id: string; rev: number; mark: string; half: string }
       note?: string
       ots: { file: string; pass: boolean; message: string }[]
       fontbakery: { group: string; counts: Record<string, number>; issues: { id: string; status: string; title: string; file: string; messages: string[] }[]; error?: string }[]
@@ -361,8 +380,13 @@ const impl: Impl = {
   },
 
   list_proposals: async ({ lab, projectId }, { status }) => {
-    const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status)
-    return { text: all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`).join('\n') || 'No proposals.', data: all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)) }
+    const all = (await lab.store.proposals(projectId)).filter((x) => !status || x.status === status), pieces = await letteringOf(lab).standing(projectId, status)
+    const lines = [...pieceNotes(pieces), ...all.map((x) => `${x.id} [${x.status}] ${x.author}: ${x.title}`), ...pieces.map(pieceLine)]
+    return {
+      text: lines.join('\n') || 'No proposals.',
+      // one for a piece changes nothing of the typeface: its patch is empty
+      data: [...all.map((x) => (x.patch.glyphEdits ? { ...x, patch: { ...x.patch, glyphEdits: withoutPaths(x.patch.glyphEdits) } } : x)), ...pieces.map(({ composition: _, ...x }) => ({ ...x, kind: 'lettering', patch: {} }))],
+    }
   },
 
   restore: async (ctx, { rev, title, rationale }) => {
@@ -374,12 +398,26 @@ const impl: Impl = {
 export const isTool = (name: string): name is ToolName => name in TOOL_SPECS
 
 /** Validate input against the shared spec and run the tool. Throws HttpError(400) on invalid input. */
-export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+const run = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
   if (isLetteringTool(name)) return runLetteringTool(ctx, name, input)
   if (!isTool(name)) throw badRequest(`unknown tool "${name}"`)
   const parsed = TOOL_SPECS[name].input.safeParse(input ?? {})
   if (!parsed.success) throw badRequest(`invalid input for ${name}: ${z.prettifyError(parsed.error)}`)
   return (impl[name] as (c: ToolCtx, i: unknown) => Promise<ToolResult>)(ctx, parsed.data)
+}
+
+/** Said before the answer of a call that asked for auto mode and left proposals instead. */
+const AUTO_OFF = 'Nothing was applied: auto mode is off in this lab, so each change is a proposal that waits for the designer. Only the designer turns it on, by setting FONTLAB_ALLOW_AUTO=1 for the server of the lab, the one that `bun run dev` starts; in the MCP config of an agent it does nothing. Drawings are proposals even then.'
+const leftProposals = (name: string, { data }: ToolResult) => {
+  const { proposalId, proposals } = (data ?? {}) as { proposalId?: string; proposals?: unknown[] }
+  return (isLetteringTool(name) ? LETTERING_TOOL_SPECS[name] : TOOL_SPECS[name as ToolName]).mutating && !!(proposalId || proposals?.length)
+}
+
+/** The one door to every tool, over HTTP, MCP and the agent of the app: without the opt-in of the server, auto mode proposes. */
+export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+  if (ctx.mode !== 'auto' || ctx.lab.allowAuto) return run(ctx, name, input)
+  const r = await run({ ...ctx, mode: 'propose' }, name, input)
+  return leftProposals(name, r) ? { ...r, text: `${AUTO_OFF}\n${r.text}` } : r
 }
 
 export const toolList = () => [

@@ -3,7 +3,10 @@ import { mkdirSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startLab } from './lib/lab'
+import { commandRoot } from './lib/tree'
 
+// it runs the lab of its own checkout and records it there
+commandRoot({ own: true })
 const REPO = join(import.meta.dir, '../..')
 const OUT = join(REPO, 'docs/copy-audit/browser-walk')
 const PORT = 4467, RO_PORT = 4468

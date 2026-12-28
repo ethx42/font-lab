@@ -4,6 +4,7 @@ import {
   sideBearing, contoursOf, bounds, skewX, glyphCodepoints, bare, defaultMaster, fullSkin, isSkin, isStatic,
   type Project, type Params, type Glyph, type GlyphDef, type GlyphEdit, type NumericParam, type Ctx, type Pt, type Stroke, type Box, type Drawn,
 } from '@lab/engine'
+import { digest } from './digest'
 
 /** `ink`: set on glyphs a worker built, whose contours are only rebuilt when read (see `hasInk`) */
 export type RGlyph = Glyph & { d: string; ink?: boolean }
@@ -17,18 +18,6 @@ const mixKey = (p: Params) => (p.mix ? MIX + Object.entries(p.mix).sort(([a], [b
 export const paramsKey = (p: Params) => PARAM_SPECS.map((s) => p[s.key]).join('|') + (p.species ? JSON.stringify(p.species) : '') + mixKey(p)
 const knobsKey = (pkey: string) => { const i = pkey.lastIndexOf(MIX); return i < 0 ? pkey : pkey.slice(0, i) }
 
-/** 53-bit content hash (cyrb53): the same text gives the same key here and in a worker. */
-const digest = (s: string) => {
-  let a = 0xdeadbeef, b = 0x41c6ce57
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i)
-    a = Math.imul(a ^ c, 2654435761)
-    b = Math.imul(b ^ c, 1597334677)
-  }
-  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
-  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
-  return `${s.length.toString(36)}.${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`
-}
 /** One value per object, computed the first time it is asked for: edits and projects are never mutated. */
 const once = <K extends object, V>(f: (k: K) => V) => {
   const seen = new WeakMap<K, V>()

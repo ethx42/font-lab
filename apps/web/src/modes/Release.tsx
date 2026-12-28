@@ -114,7 +114,7 @@ export default function Release() {
   const qa = useJob('qa')
   const rel = useJob('release')
   const server = useStore((s) => s.server)
-  const rev = useStore((s) => s.serverRev)
+  const mark = useStore((s) => s.serverMark)
   const dirty = useStore((s) => s.dirty)
   const readOnly = useStore((s) => s.readOnly)
   const online = server === 'online' && !readOnly
@@ -125,8 +125,9 @@ export default function Release() {
   const otsFail = qa.result?.ots.filter((o) => !o.pass) ?? []
   const fails = (qa.result?.fontbakery ?? []).reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0) + (g.counts?.ERROR ?? 0), 0)
   const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined, project = useStore((s) => s.project), fixed = filesOf(project, mate)
-  const stale = (job: { rev?: number; status: string; result?: { companion?: { id: string; rev: number } } }) =>
-    job.status === 'done' && (job.rev !== rev || dirty || job.result?.companion?.id !== mate?.id || job.result?.companion?.rev !== mate?.rev)
+  const stale = (job: { status: string; result?: { mark?: string; companion?: { id: string; rev: number } } }) =>
+    // a number does not name a document, and an answer that says no mark does not say which one it is of
+    job.status === 'done' && (!job.result?.mark || job.result.mark !== mark || dirty || job.result?.companion?.id !== mate?.id || job.result?.companion?.rev !== mate?.rev)
   return (
     <div className="scroll stage-pad" style={{ background: 'var(--app)' }}>
       {readOnly && <p className="muted" style={{ marginTop: 0 }}>Solo lectura — demo pública: QA y release están desactivados en este servidor.</p>}

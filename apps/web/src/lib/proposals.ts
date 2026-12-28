@@ -1,5 +1,6 @@
 import { PARAM_SPECS, fullSkin, isSkin, masterParams, patchLetters, skinDef, type GlyphEdit, type LettersPatch, type Params, type Project, type Skin } from '@lab/engine'
 import type { RawProposal } from './api'
+import type { Conflict } from './store'
 import { editKey } from './engine'
 
 export type Change =
@@ -141,6 +142,14 @@ const skinChanges = (a?: Skin, b?: Skin): Change[] => {
   const knobs = Object.entries(skinDef(a.id).knobs).filter(([k]) => x.knobs[k] !== y.knobs[k]).map(([k, s]): Change => ({ kind: 'skin', label: `${name}: ${s.label}`, from: x.knobs[k], to: y.knobs[k] }))
   return x.seed === y.seed ? knobs : [...knobs, { kind: 'skin', label: `${name}: versión`, from: x.seed, to: y.seed }]
 }
+
+/** What the notice of a conflict says. The count is left out when it is 0: what it counts is not everything that makes two typefaces differ. */
+export const conflictText = ({ reason, author, remote }: Conflict, here: number, n: number) =>
+  remote.rev <= here
+    ? `El laboratorio tiene ahora otra versión de esta tipografía (revisión ${remote.rev}), que no viene de la que tenías aquí${n ? `: ${n} diferencia${n === 1 ? '' : 's'}.` : '.'}`
+    : `${reason === '409'
+      ? `El servidor tiene una versión más nueva (rev ${remote.rev}) que no incluye tus últimos cambios.`
+      : `${author || 'Un agente'} guardó la rev ${remote.rev} mientras editabas.`}${n ? ` ${n} diferencia${n === 1 ? '' : 's'} con tu copia.` : ''}`
 
 export const diffProjects = (a: Project, b: Project): Change[] => {
   const out: Change[] = []

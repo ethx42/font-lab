@@ -48,6 +48,7 @@ beforeEach(() => {
     put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)),
     get: async (k: string) => held.get(k),
     drop: async (k: string) => void held.delete(k),
+    write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
   })
   Fake.all = []
   Fake.jobs = []

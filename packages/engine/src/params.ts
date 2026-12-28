@@ -1,7 +1,8 @@
-import { outerLibrary } from './libraries'
+import { libraryOf } from './libraries'
 import { lerp, rad } from './geometry'
 import type { Cap, Pen } from './stroke'
 import { penThickness } from './stroke'
+import type { Roundness } from './skeleton'
 
 /**
  * The design DNA of a family. Continuous params can differ per master (interpolable);
@@ -23,6 +24,8 @@ type Knobs = {
   weight: number
   contrast: number
   stress: number
+  /** how the edges of the strokes are worked out; absent in fonts saved before edges.ts, which keep their drawing */
+  edge?: 'exact' | 'classic'
   // shape
   squareness: number
   aperture: number
@@ -93,6 +96,7 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'serif', label: 'Serifas', group: 'Remates', options: ['none', 'slab', 'bracket'], interpolable: false, hint: 'Sin serifa, egipcia (slab) o romana (bracket).' },
   { key: 'serifLength', label: 'Largo de serifa', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Proporción del asta.' },
   { key: 'serifWeight', label: 'Grosor de serifa', group: 'Remates', min: 0.3, max: 1.2, step: 0.01, interpolable: true, hint: 'Proporción del trazo fino.' },
+  { key: 'edge', label: 'Trazo', group: 'Forma', options: ['classic', 'exact'], interpolable: false, hint: 'Exacto: los bordes salen de la pluma en cada punto. Las letras de serifa romana casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.' },
   { key: 'construction', label: 'Construcción', group: 'Forma', options: ['solid', 'line'], interpolable: false, hint: 'Sólida por primitivas (Prisma/Órbita) o monolínea (Sigilo).' },
   { key: 'cutWidth', label: 'Corte fino', group: 'Remates', min: 0, max: 30, step: 1, interpolable: true, hint: 'Grosor de los cortes que separan las primitivas (0 = sin corte).' },
   { key: 'stencil', label: 'Esténcil', group: 'Remates', min: 0, max: 60, step: 1, interpolable: true, hint: 'Hueco esténcil extra entre primitivas (0 = sólida). Eje STEN.' },
@@ -115,35 +119,31 @@ export const PARAM_SPECS: ParamSpec[] = [
   { key: 'ball', label: 'Gota', group: 'Remates', min: 0, max: 1, step: 0.01, interpolable: true, hint: 'Romana: remates de a c f g j r y. 0 = corte de pluma, 0.5 = lágrima, 1 = bola.' },
 ]
 
-/** Params a glyph library never reads (probed: changing them leaves glyphs, kerning and metrics untouched). Libraries not listed read everything. */
-const ORGANIC_ONLY: (keyof Params)[] = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs']
-const ROMAN_ONLY: (keyof Params)[] = ['serifBracket', 'serifTip', 'ball']
-const IGNORED: Record<string, (keyof Params)[]> = {
-  sans: ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY],
-  deco: ['stress', 'joinThin', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  elastic: ['ascender', 'descender', 'contrast', 'stress', 'squareness', 'aperture', 'overshoot', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  fractura: ['squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY, ...ROMAN_ONLY],
-  organic: ['contrast', 'stress', 'overshoot', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', 'fracture', ...ROMAN_ONLY],
-}
-const SOLID_ONLY: (keyof Params)[] = ['contrast', 'squareness', 'aperture', 'roundComp', 'cutWidth', 'stencil']
+/** The knobs that are traits of the design, the ones a litter or a set of variations may move. How the edges are worked out is not one. */
+export const GENES = PARAM_SPECS.filter((s) => s.key !== 'edge')
+
+/** Knobs only one library or one construction reads: the rest list them in `ignores`. */
+export const ORGANIC_ONLY = ['grow', 'taper', 'swell', 'branch', 'web', 'drip', 'hook', 'engrave', 'chaos', 'webs'] as const satisfies (keyof Params)[]
+export const ROMAN_ONLY = ['serifBracket', 'serifTip', 'ball'] as const satisfies (keyof Params)[]
+const has = (list: readonly (keyof Params)[] | undefined, key: keyof Params) => !!list?.includes(key)
+const SANS_IGNORES: (keyof Params)[] = ['construction', 'cutWidth', 'stencil', 'fracture', ...ORGANIC_ONLY]
 
 /** Whether this library draws with `key` at all, whatever the other params say. */
 export const libraryReads = (library: string | undefined, key: keyof Params) => {
-  const outer = outerLibrary(library)
-  return outer ? outer.reads.includes(key) : !IGNORED[library ?? 'sans']?.includes(key)
+  const lib = libraryOf(library)
+  return lib?.reads ? has(lib.reads, key) : !has(lib ? lib.ignores : (library ?? 'sans') === 'sans' ? SANS_IGNORES : [], key)
 }
 
 /** Why `key` has no effect for this library and these (family-wide) params, as a one-line hint; undefined when it applies. */
 export const paramInapplicable = (library: string | undefined, p: Params, key: keyof Params): string | undefined => {
   const lib = library ?? 'sans'
   if (!libraryReads(lib, key)) return 'No aplica a esta biblioteca'
-  if (lib === 'deco' && p.construction === 'line' && SOLID_ONLY.includes(key)) return 'No aplica a la construcción monolínea (Sigilo)'
-  if (lib === 'deco' && key === 'squareness' && p.terminal !== 'round') return 'En deco sólo actúa con terminal redondo (Órbita)'
-  if (lib === 'sans' && ROMAN_ONLY.includes(key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
-  if (lib === 'sans' && (key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
-  if (lib === 'sans' && key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
+  if (lib !== 'sans') return libraryOf(lib)?.idle?.(p, key)
+  if (has(ROMAN_ONLY, key) && p.serif !== 'bracket') return 'Sólo con serifas romanas'
+  if ((key === 'serifLength' || key === 'serifWeight') && (p.serif ?? 'none') === 'none') return 'Sólo con serifas'
+  if (key === 'terminalCut' && p.terminal === 'round') return 'Sólo con terminal plano'
   // the cursive letters of an italic are strokes, cut like any other
-  if (lib === 'sans' && key === 'terminalCut' && p.serif === 'bracket' && !p.slant) return 'La romana tiene sus propios remates'
+  if (key === 'terminalCut' && p.serif === 'bracket' && !p.slant) return 'La romana tiene sus propios remates'
 }
 export const paramApplies = (library: string | undefined, p: Params, key: keyof Params) => !paramInapplicable(library, p, key)
 
@@ -185,6 +185,8 @@ export const DEFAULT_PARAMS: Params = {
   engrave: 0.5,
   chaos: 0.4,
   webs: 'grown',
+  // a font that says nothing was saved before the exact strokes, and keeps its drawing
+  edge: 'classic',
 }
 
 /** Resolved drawing context shared by all glyph builders. */
@@ -197,7 +199,7 @@ export type Ctx = {
   Ht: number
   Vr: number
   k: number
-  kScale: number
+  kScale: Roundness
   xh: number
   ch: number
   asc: number
@@ -215,7 +217,7 @@ const KAPPA = 0.5523
 export const resolve = (p: Params): Ctx => {
   const V = p.weight
   const H = Math.max(8, V * (1 - p.contrast))
-  const pen: Pen = { V, H, stress: p.stress }
+  const pen: Pen = { V, H, stress: p.stress, ...(p.edge === 'exact' && { edge: p.edge }) }
   const k = lerp(KAPPA, 0.8, p.squareness)
   const term = (dx: number, dy: number): Cap => {
     if (p.terminal === 'round') return { kind: 'round' }
@@ -223,7 +225,8 @@ export const resolve = (p: Params): Ctx => {
     let a = (Math.atan2(dy, dx) * 180) / Math.PI + 90
     while (a > 90) a -= 180
     while (a <= -90) a += 180
-    return { kind: 'flat', angle: lerp(a, 0, p.terminalCut) }
+    // near a level end, where turning to 0 could go either way, an exact edge keeps its square cut
+    return { kind: 'flat', angle: lerp(a, 0, p.edge === 'exact' ? p.terminalCut * (1 - (a / 90) ** 8) : p.terminalCut) }
   }
   return {
     p,
@@ -233,7 +236,7 @@ export const resolve = (p: Params): Ctx => {
     Ht: penThickness(pen, { x: 1, y: 0 }),
     Vr: penThickness(pen, { x: 0, y: 1 }) * p.roundComp,
     k,
-    kScale: k / KAPPA,
+    kScale: p.edge === 'exact' ? { k, V: V * p.roundComp, H: H * p.roundComp, stress: p.stress } : k / KAPPA,
     xh: p.xHeight,
     ch: p.capHeight,
     asc: p.ascender,

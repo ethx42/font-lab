@@ -1,6 +1,6 @@
 import { clamp, lerp, pt } from '../geometry'
 import type { Ctx } from '../params'
-import { sk } from '../skeleton'
+import { fitted, sk } from '../skeleton'
 import type { Stroke } from '../stroke'
 import type { Drawn } from './types'
 import { drawH, drawUpperO } from './control'
@@ -90,7 +90,7 @@ export const drawUpperF = (c: Ctx): Drawn => {
 export const drawUpperG = (c: Ctx): Drawn => {
   const W = c.w(c.ch * 0.72 + c.V * 1.25)
   const b = bowlFit(c, 0, W, -c.osC, c.ch + c.osC)
-  const q = (i: number) => quarter(b.cx, b.cy, b.rx, b.ry, i, c.k)
+  const k = typeof c.kScale === 'number' ? c.k : fitted(c.kScale, b.rx, b.ry), q = (i: number) => quarter(b.cx, b.cy, b.rx, b.ry, i, k)
   const xR = b.cx + b.rx
   const bh = TM(c)
   const barTop = Math.max(b.cy + 2, c.ch * 0.5 + bh * 0.4)
@@ -111,7 +111,8 @@ export const drawUpperI = (c: Ctx): Drawn => {
 }
 
 export const drawUpperJ = (c: Ctx): Drawn => {
-  const W = c.w(c.ch * 0.36 + c.V * 1.1), x1 = W - c.V / 2
+  // the hook turns in no less than the pen needs
+  const W0 = c.w(c.ch * 0.36 + c.V * 1.1), W = c.pen.edge === 'exact' ? Math.max(W0, (c.V + c.Vr) / 2 + c.V * 1.45) : W0, x1 = W - c.V / 2
   const rx = (x1 - c.Vr / 2) * 0.5
   const ry = clamp(rx * 1.1, c.V, c.ch * 0.35)
   return {

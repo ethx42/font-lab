@@ -1,4 +1,5 @@
-import type { Ctx } from '../../params'
+import { registerLibrary } from '../../libraries'
+import { ORGANIC_ONLY, ROMAN_ONLY, type Ctx } from '../../params'
 import { type Drawn, type GlyphCategory, type GlyphDef, type Has, all } from '../../glyphs/types'
 import { type Contour, pt } from '../../geometry'
 import { type Fx, fx, path, top, bot, out } from './kit'
@@ -106,3 +107,10 @@ export const fracturaFea = (has: Has = all) => {
   return pairs.length ? ['feature ss01 {', '  featureNames { name "Relieve"; };', ...pairs.map((n) => `  sub ${n} by ${ss01Name(n)};`), '} ss01;'].join('\n') : ''
 }
 
+registerLibrary('fractura', {
+  glyphs: () => FRACTURA_GLYPHS,
+  ignores: ['edge', 'squareness', 'aperture', 'joinThin', 'roundComp', 'terminal', 'terminalCut', 'serif', 'serifLength', 'serifWeight', 'construction', 'cutWidth', 'stencil', ...ORGANIC_ONLY, ...ROMAN_ONLY],
+  features: (_, has) => fracturaFea(has),
+  upright: true,
+  partial: true,
+})

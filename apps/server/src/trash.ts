@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path'
 import { flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { namesIn } from './names'
+import type { Trouble } from './errors'
 import { checkProject } from './gate'
+import { glance, open, typefaceIn } from './repair'
 
 /** Deleted projects, whole, beside the others: no project id starts with an underscore. */
 export const TRASH = '_papelera'
@@ -14,7 +16,7 @@ export const pairAt = async (dir: string): Promise<Pair | null> => {
   const p = await jsonAt(join(dir, 'pair.json'))
   return typeof p?.id === 'string' && (p.half === 'upright' || p.half === 'italic') ? { id: p.id, half: p.half } : null
 }
-export type TrashEntry = { entry: string; id: string; family: string; rev: number; deletedAt: string; pair?: Pair }
+export type TrashEntry = { entry: string; id: string; family: string; rev: number; deletedAt: string; pair?: Pair; /** it cannot be opened: a damaged one comes back as it is */ trouble?: Trouble }
 
 /** On its way out: no longer an entry. */
 const GOING = '.borrando'
@@ -27,7 +29,7 @@ const readEntry = (entry: string) => {
 }
 
 /** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up. */
-const move = async (from: string, to: string) => {
+export const move = async (from: string, to: string) => {
   for (let i = 0; ; i++) {
     try {
       return await moveInTurn(from, to, i > 0)
@@ -64,7 +66,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
   // first, so that a try cut short is known by its id and finished by the next one
   await writeJson(join(dir, 'project.json'), { ...(await readJson(join(dir, 'project.json'))), id })
   // its paths lead to the folder of whoever has the old id now: the next release writes another
-  await moveInTurn(join(dir, 'build', 'release.json'), join(dir, 'build', `release.${was[0]}.json`)).catch(() => {})
+  for (const build of ['build', 'build.prev']) await moveInTurn(join(dir, build, 'release.json'), join(dir, build, `release.${was[0]}.json`)).catch(() => {})
   // hundreds of files, a few at a time: each is on the disk before it takes its place, and their folders once, at the end, before any of it leaves the trash
   const folders = new Set<string>(), write = (f: string, data: unknown) => (folders.add(dirname(f)), writeJson(f, data, true))
   await each([...(await readdir(join(dir, 'lettering'), { recursive: true }).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => join(dir, 'lettering', f)), join(dir, 'proposals.json')], async (f) => {
@@ -82,10 +84,10 @@ const relabel = async (dir: string, was: string[], id: string) => {
 export const trashOf = (root: string) => {
   const bin = join(root, TRASH)
   const describe = async (entry: string): Promise<TrashEntry | null> => {
-    const at = readEntry(entry), p = at && (await jsonAt(join(bin, entry, 'project.json')))
-    if (!at || !p) return null
-    const pair = await pairAt(join(bin, entry))
-    return { entry, ...at, family: p.meta?.family ?? at.id, rev: p.rev ?? 0, ...(pair && { pair }) }
+    const at = readEntry(entry), seen = at && (await glance(open(typefaceIn(join(bin, entry), at.id!))))
+    if (!at || !seen) return null
+    const { content: p, title, trouble } = seen, pair = await pairAt(join(bin, entry))
+    return { entry, id: at.id!, deletedAt: at.deletedAt, family: p?.meta.family ?? title ?? at.id!, rev: p?.rev ?? 0, ...(pair && { pair }), ...(trouble && { trouble }) }
   }
   const list = async () =>
     (await Promise.all((await readdir(bin).catch(() => [] as string[])).map(describe))).filter((e): e is TrashEntry => !!e).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
@@ -104,7 +106,15 @@ export const trashOf = (root: string) => {
   const take = async (entry: string, free: (id: string) => Promise<string>) => {
     const e = await describe(entry)
     if (!e) throw notFound(`trash entry "${entry}"`)
-    const id = await free(e.id), from = join(bin, entry), inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
+    const id = await free(e.id), from = join(bin, entry)
+    // one that is whole and not understood stays where it is, with the reason of the door below
+    if (e.trouble && !['newer', 'unclear'].includes(e.trouble.kind)) {
+      // what cannot be read cannot be told of a new id
+      if (id !== e.id) throw new HttpError(409, `«${e.family}» no se puede abrir, y otra tipografía ocupa su sitio, «${e.id}». Manda la otra a la papelera y vuelve a intentarlo.`)
+      await move(from, join(root, id))
+      return e
+    }
+    const inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
     if (id !== e.id || id !== inside) await relabel(from, [e.id, inside], id)
     await move(from, join(root, id))
     return { ...e, id }

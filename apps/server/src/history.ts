@@ -1,6 +1,7 @@
-import { readdir } from 'node:fs/promises'
+import { lstat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { disk, flush, readJson, readText, writeJson, writeWhole } from './disk'
+import { absent, disk, flush, readJson, readText, setAside, writeJson, writeWhole } from './disk'
+import { HttpError, Unopenable, type Trouble } from './errors'
 
 export type HistoryEntry = {
   rev: number
@@ -9,6 +10,8 @@ export type HistoryEntry = {
   at: string
   /** The proposal this save applied: written with the save, so that whoever finds the proposal still open knows it was. */
   proposal?: string
+  /** The revision this save brought back, when it repaired a damaged document. */
+  recovers?: number
 }
 type Alone = <T>(fn: () => Promise<T>) => Promise<T>
 
@@ -34,12 +37,91 @@ const unlisted = (e: unknown) => console.warn(`[font-lab] history index: ${e ins
  *   1. history/<rev>.json, the whole of what is being saved, so that nothing is ever replaced by something kept nowhere. If its folder cannot be flushed the save stops here, with nothing changed;
  *   2. the document;
  *   3. a line of history/index.jsonl, a shorter way of reading what 1 already says. Missing or torn, `readHistory` makes it good.
+ * No save is ever written over another: see `keepOther`.
  */
 export const saveWithHistory = async (folder: string, entry: HistoryEntry, body: object, document: { path: string; data: unknown }) => {
-  await writeJson(join(folder, `${entry.rev}.json`), { ...entry, ...body }, true)
+  const save = { ...entry, ...body }
+  await keepOther(join(folder, `${entry.rev}.json`), save)
+  await writeJson(join(folder, `${entry.rev}.json`), save, true)
   await flush(folder)
   await writeJson(document.path, document.data)
   await disk.append(indexOf(folder), JSON.stringify(entry) + '\n').catch(unlisted)
+}
+
+/** What a save says, without its dates. */
+const says = ({ at: _, ...save }: Record<string, unknown>) => Object.fromEntries(Object.entries(save).map(([k, v]) => [k, v && typeof v === 'object' ? work(v) : v]))
+/**
+ * A save that did not get to its document leaves its number to the next one, and may be all there is of that work: what is there under that number stays beside it, under a name that nothing reads. After a document is set back by hand, it can be a revision that was one.
+ * Only the very same work, sent again, takes its place.
+ */
+const keepOther = async (path: string, save: object) => {
+  if (!(await lstat(path).then(() => true, (e) => { if (absent(e)) return false; throw e }))) return
+  const was = await readJson(path).catch(() => undefined)
+  if (was && typeof was === 'object' && Bun.deepEquals(says(was), says(JSON.parse(JSON.stringify(save))))) return
+  await setAside(path, `${path}.${new Date().toISOString().replace(/\W/g, '')}-${crypto.randomUUID().slice(0, 8)}.cortada`)
+}
+
+/** Which document this is: two with the same mark are the same, number and date included. Worked out from what was read, and stored nowhere. */
+export const markOf = (document: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(document)).digest('hex').slice(0, 32)
+
+/**
+ * The document that a change was made on, as whoever asks for it knows it. A revision number is not enough: two folders, two branches or two labs count from 1 each.
+ *   - `mark`: of the document they had; null when they had none.
+ *   - `number`: its revision, compared too when it is given, and refused with `outdated` when that says it better.
+ *   - `damaged`: there is a file and no document in it, or a past and no file: the digest of what the designer was told about (`Trouble`). Any other basis is refused by whoever reads it.
+ *   - `unsaid`: they cannot tell. It goes on whatever is there, unless its own history says that something else was saved under that number.
+ * One of `mark`, `damaged` and `unsaid` is always there: a number by itself is not a basis.
+ */
+export type Basis = { outdated?: string } & (
+  | { mark: string | null; number?: number; unsaid?: undefined; damaged?: undefined }
+  | { unsaid: true; number?: number; mark?: undefined; damaged?: undefined }
+  | { damaged: string; number?: undefined; mark?: undefined; unsaid?: undefined }
+)
+
+/** Another document took the place of the one a change was made on, and nothing was written. */
+export class Replaced extends HttpError {}
+
+type Versioned = { rev?: number; updatedAt?: string }
+const work = ({ rev: _, updatedAt: __, ...rest }: Versioned) => rest
+
+/**
+ * The only way to put a document in the place of another, and of putting the first one there: whoever calls it says what the change was made on.
+ * Inside the turn of whoever saves here, so nothing comes between the comparison and the save. `emit` is told the marks of both.
+ */
+export const replace = async <T extends Versioned>({ folder, path, basedOn, read, kept, next, entry, emit }: {
+  folder: string
+  path: string
+  basedOn: Basis
+  /** The document there now, or null. One that cannot be opened throws `Unopenable`: it is never null. */
+  read: () => Promise<T | null>
+  /** The document inside a save of the history, and the other way round. */
+  kept: { of: (save: any) => T | undefined; as: (document: T) => object }
+  next: (cur: T | null) => T | Promise<T>
+  entry: (document: T) => HistoryEntry
+  emit?: (document: T, marks: { mark: string; from: string | null }) => void
+}): Promise<T> => {
+  const cur = basedOn.damaged === undefined ? await read() : await stillDamaged(read, basedOn.damaged), rev = cur?.rev ?? 0, from = cur && markOf(cur)
+  if (basedOn.number !== undefined && basedOn.number !== rev) throw new HttpError(409, basedOn.outdated ?? `rev conflict: you sent rev ${basedOn.number}, current is ${rev}`, { rev })
+  if (basedOn.mark !== undefined ? basedOn.mark !== from : basedOn.unsaid && cur && (await denied(folder, cur, kept.of)))
+    throw new Replaced(409, 'Esto se hizo sobre otra versión del documento. Vuelve a leerlo antes de guardar. No se cambió nada.', { rev, mark: from })
+  const document = await next(cur)
+  await saveWithHistory(folder, entry(document), kept.as(document), { path, data: document })
+  emit?.(document, { mark: markOf(document), from })
+  return document
+}
+/** The damaged file is not the one the designer was told about. `now`: how it is, unless it can be opened. */
+export const changedSince = (now?: Trouble) => new Replaced(409, 'El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada.', now && { trouble: now })
+/** Nothing took the place of the damaged file the designer was told about: neither a document nor other damage. */
+const stillDamaged = async (read: () => Promise<unknown>, digest: string) => {
+  const now = await read().then(() => undefined, (e) => { if (e instanceof Unopenable) return e.trouble; throw e })
+  if (now?.digest !== digest) throw changedSince(now)
+  return null
+}
+/** The history has another document under this one's number. A save that is not there, or is damaged, says nothing; one that cannot be read stops the change. */
+const denied = async <T extends Versioned>(folder: string, cur: T, of: (save: any) => T | undefined) => {
+  const save = await readSave(folder, cur.rev ?? 0).catch((e) => { if (!(e instanceof SyntaxError)) throw e })
+  const was = save && of(save)
+  return !!was && !Bun.deepEquals(work(was), work(cur))
 }
 
 const look = async (folder: string, upTo: number) => {
@@ -71,7 +153,7 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
     const now = await look(folder, upTo), found: HistoryEntry[] = []
     for (const rev of now.missing) {
       const path = join(folder, `${rev}.json`), e: unknown = await readJson(path).catch(() => null)
-      if (isEntry(e) && e.rev === rev) found.push({ rev, author: e.author, message: e.message, at: e.at, ...(e.proposal && { proposal: e.proposal }) })
+      if (isEntry(e) && e.rev === rev) found.push({ rev, author: e.author, message: e.message, at: e.at, ...(e.proposal && { proposal: e.proposal }), ...(e.recovers !== undefined && { recovers: e.recovers }) })
       else if (!said.has(path)) said.add(path), console.warn(`[font-lab] history: ${path} cannot be read, and neither can its line: that revision is not in the list`)
     }
     for (const e of found) now.all.set(e.rev, e)

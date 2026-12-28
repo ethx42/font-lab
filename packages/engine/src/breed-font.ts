@@ -7,7 +7,7 @@ import type { Glyph } from './build'
 import { memo, once } from './cache'
 import { mapContour } from './geometry'
 import { examine, strokes, verdict } from './judge'
-import { type ParamSpec, type Params, PARAM_SPECS, paramApplies } from './params'
+import { type ParamSpec, type Params, GENES, paramApplies } from './params'
 import { type GlyphEdit, type NumericParam, type Project, bare, buildWithParams, defaultMaster, glyphDefs, masterParams } from './project'
 import { rasterize } from './perception'
 
@@ -33,7 +33,7 @@ const FLIP: Record<Level, number> = { menos: 0, media: 0.06, mas: 0.12 }
 /** Share of a param's range one move may cross. Heights stay plausible, optical corrections follow no whim, letterspacing is not a design, the posture is not the design. */
 const SPAN: Partial<Record<keyof Params, number>> = { capHeight: 0.4, ascender: 0.4, descender: 0.4, overshoot: 0.25, roundComp: 0.25, spacing: 0.35, slant: 0 }
 
-const [XHEIGHT, CAPITAL, ASCENDER] = (['xHeight', 'capHeight', 'ascender'] as const).map((k) => PARAM_SPECS.find((s) => s.key === k)!)
+const [XHEIGHT, CAPITAL, ASCENDER] = (['xHeight', 'capHeight', 'ascender'] as const).map((k) => GENES.find((s) => s.key === k)!)
 const HEIGHTS = ['xHeight', 'capHeight', 'ascender', 'descender'] as const
 
 const tidy = (v: number) => Number(v.toFixed(6))
@@ -49,7 +49,7 @@ const draws = (seed: number, n: number) =>
 
 // ---- genome → project ---------------------------------------------------------------------
 
-const WEIGHT = PARAM_SPECS.find((s) => s.key === 'weight')!
+const WEIGHT = GENES.find((s) => s.key === 'weight')!
 /** One master's params under the genome. Every param moves by the same amount on every master, which a locked letter's delta undoes
  * exactly, except the weight: it scales with the master (`shift.weight` is in the default master's units), so the Light stays light
  * and the Bold bold, and a master past the range stops at its end. It never moves while a letter is locked. */
@@ -150,7 +150,7 @@ export const lookOf = (glyphs: Glyph[]): number[] => {
 export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean } => {
   const defs = glyphDefs(p.charset, p.library), root = masterParams(defaultMaster(p)), all = p.masters.map(masterParams)
   const alnum = new Set(defs.filter((d) => d.unicode !== null && /[A-Za-z0-9]/.test(String.fromCodePoint(d.unicode))).map((d) => d.name))
-  const numeric = PARAM_SPECS.filter((s) => !s.options), widest = (s: ParamSpec) => (SPAN[s.key] ?? 1) * (s.max! - s.min!)
+  const numeric = GENES.filter((s) => !s.options), widest = (s: ParamSpec) => (SPAN[s.key] ?? 1) * (s.max! - s.min!)
 
   const key = (g: FontGenome) => JSON.stringify([g.shift, g.options, g.held], (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v))
   const exam = memo(200, (k) => { const [shift, options, held] = JSON.parse(k), x = examine(fontProject(p, { shift, options, held }), alnum); return { ...x, look: once(() => lookOf(x.regular.glyphs)) } })
@@ -194,14 +194,14 @@ export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean
   return {
     warm: () => (warmed < warmups.length && warmups[warmed++](), warmed < warmups.length),
     mutate: (g, level, locks, seed) => {
-      const still = frozen(locks), u = draws(seed, PARAM_SPECS.length), options = { ...g.options } as Record<string, unknown>
-      PARAM_SPECS.forEach((s, i) => {
+      const still = frozen(locks), u = draws(seed, GENES.length), options = { ...g.options } as Record<string, unknown>
+      GENES.forEach((s, i) => {
         if (!s.options || still(s) || Math.abs(u[i]) <= 1 - FLIP[level]) return
         const now = options[s.key] ?? root[s.key]
         if (paramApplies(p.library, { ...root, ...options }, s.key)) options[s.key] = s.options.find((o) => o !== now)
       })
       const params = { ...root, ...options } as Params, shift = { ...g.shift }
-      PARAM_SPECS.forEach((s, i) => {
+      GENES.forEach((s, i) => {
         const k = s.key as NumericParam
         if (s.options || still(s) || !paramApplies(p.library, params, k)) return
         // cubed: most params barely move and two or three carry the child, so sisters differ in kind and not only in amount
@@ -227,7 +227,7 @@ export const fontBreed = (p: Project): Breed<FontGenome> & { warm: () => boolean
       const from = (s: ParamSpec) => { const v = u[GROUPS.indexOf(s.group)]; return still(s) || v < -0.25 ? 0 : v > 0.25 ? 1 : 0.5 }
       return {
         shift: clean(Object.fromEntries(numeric.map((s) => { const k = s.key as NumericParam, t = from(s); return [k, settle(s, at(a.shift, k) * (1 - t) + at(b.shift, k) * t)] }))),
-        options: Object.fromEntries(PARAM_SPECS.filter((s) => s.options).flatMap((s) => { const v = (from(s) === 1 ? b : a).options[s.key]; return v === undefined ? [] : [[s.key, v]] })),
+        options: Object.fromEntries(GENES.filter((s) => s.options).flatMap((s) => { const v = (from(s) === 1 ? b : a).options[s.key]; return v === undefined ? [] : [[s.key, v]] })),
         held: hold(a, locks),
       }
     },
@@ -243,7 +243,7 @@ const LEVEL_NAME: Record<Level, string> = { menos: 'Menos', media: 'Media', mas:
 /** How it was reached: the picks (0-based slots) of each generation, the level that bred it and what was held still. */
 export type FontLineage = { generation: number; picks: number[]; level: Level; locks?: readonly string[] }[]
 
-const labelOf = (key: string) => PARAM_SPECS.find((s) => s.key === key)?.label ?? key
+const labelOf = (key: string) => GENES.find((s) => s.key === key)?.label ?? key
 /** A lock as the designer reads it: the param's label, the group, or the letter. */
 const lockName = (id: string) => (id.startsWith('param:') ? labelOf(id.slice(6)) : id.slice(id.indexOf(':') + 1))
 
