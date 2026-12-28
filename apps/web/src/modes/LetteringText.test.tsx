@@ -1393,3 +1393,21 @@ test('a piece made while a step is held is what is saved, not the piece the step
     })
     expect([sent.map((c) => c.name), L().gestureStart]).toEqual([['nueva'], null])
   }))
+
+test('Enter in the form that makes a piece leaves the keyboard where it is, and makes nothing: what is typed next is the field’s', () => {
+  useLettering.setState({ comp: null, composeWith: 'espina' })
+  return onScreen(createElement(Lettering), (screen) => keyboard(screen, async ({ now, all, focused }) => {
+    for (const says of ['Nombre de la composición', 'Texto']) {
+      const node = all('INPUT').find((n) => n.attributes['aria-label'] === says)!, field = fieldOf(() => node)
+      now.active = node
+      await field.focus()
+      await field.put('ab')
+      // the field as the browser hands it to its handler: leaving it takes the keyboard from the page
+      const box = { value: field.shown, tagName: 'INPUT', form: null, select() {}, blur: () => ((now.active = null), void field.blur()) }
+      await field.key('Enter', {}, { currentTarget: box, target: box })
+      expect([says, focused() === node]).toEqual([says, true])
+      await field.put(`${field.shown}g`)
+      expect([says, field.shown, L().comp]).toEqual([says, 'abg', null])
+    }
+  }))
+})
