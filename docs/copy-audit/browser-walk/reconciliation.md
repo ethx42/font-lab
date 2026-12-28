@@ -81,12 +81,12 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3340 rows: 2790 seen, 550 not seen, 0 of them without a reason.
+3341 rows: 2790 seen, 551 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
-| needs-data | 124 |
+| needs-data | 125 |
 | log-only | 75 |
 | not-reached | 69 |
 | needs-external-failure | 53 |
@@ -99,7 +99,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1917 | 1787 | 130 | 0 |
+| web | 1918 | 1787 | 131 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 271 | 140 | 131 | 0 |
@@ -131,7 +131,7 @@ Data rules:
 | Top bar and project menu | 58 | 58 | 0 | 0 |
 | Trash dialog | 55 | 54 | 1 | 0 |
 | Release review list | 53 | 51 | 2 | 0 |
-| Lettering mode, saving | 51 | 27 | 24 | 0 |
+| Lettering mode, saving | 52 | 27 | 25 | 0 |
 | Saving and opening | 49 | 38 | 11 | 0 |
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
@@ -1018,6 +1018,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Ctrl | apps/web/src/lib/hooks.ts:45 |
+
+#### needs-data: an agent’s save of a piece while there are steps to redo; the name then shows in the tooltip of the undo button; written after the walk, which has not been recorded again (1)
+
+| Text | Source |
+| --- | --- |
+| Pasos deshechos | apps/web/src/lib/lettering.ts:53 |
 
 #### needs-external-failure: a save of a piece with no answer until the timeout (1)
 

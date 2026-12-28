@@ -38,11 +38,11 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3340,
+  "rows": 3341,
   "seen": 2790,
   "unseenBy": {
    "agent-only-path": 168,
-   "needs-data": 124,
+   "needs-data": 125,
    "log-only": 75,
    "not-reached": 69,
    "needs-external-failure": 53,
@@ -3382,6 +3382,15 @@
    "surface": "Change notices",
    "kind": "log",
    "reason": "log-only"
+  },
+  {
+   "key": "web:lib/lettering.ts:97e8b44e",
+   "text": "Pasos deshechos",
+   "at": "apps/web/src/lib/lettering.ts:53",
+   "package": "web",
+   "surface": "Lettering mode, saving",
+   "kind": "status",
+   "reason": "needs-data: an agent’s save of a piece while there are steps to redo; the name then shows in the tooltip of the undo button; written after the walk, which has not been recorded again"
   },
   {
    "key": "web:lib/lettering.ts:a1bb01cc",
@@ -22841,10 +22850,10 @@
   {
    "key": "web:lib/lettering.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:53",
+   "at": "apps/web/src/lib/lettering.ts:107",
    "package": "web",
    "surface": "Lettering mode, saving",
-   "kind": "status",
+   "kind": "history-message",
    "seen": [
     "lettering-finishes",
     "lettering-offline"

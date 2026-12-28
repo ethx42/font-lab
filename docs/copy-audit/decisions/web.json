@@ -8264,6 +8264,13 @@
     "es": "{cause, select, timeout {El laboratorio tardó demasiado.} network {No hay conexión con el laboratorio.} server {Algo falló en el laboratorio.} other {El laboratorio lo rechazó.}}",
     "note": "Part of one message. L578, without the status number: names.json (rule errors) sends codes to the detail. The server’s own text is never pasted in (B023). It goes in as {reason} of other messages. Placeholders: {cause} = timeout, network, server (5xx), refused."
   },
+  "web:lib/lettering.ts:97e8b44e": {
+    "id": "history.backFromUndone",
+    "decision": "keep",
+    "en": "Undone steps",
+    "es": "Pasos deshechos",
+    "note": "Name of the one step from what had been undone back to what was on screen, made when someone else’s save of a piece arrives. It shows as {action} of history.undone and history.redone. Agent-facing as history.undone. New wording, awaiting the owner’s approval."
+  },
   "web:lib/lettering.ts:ae9ef189": {
     "id": "history.undone",
     "decision": "change",
