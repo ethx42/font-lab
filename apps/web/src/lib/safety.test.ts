@@ -678,7 +678,7 @@ test('back at the saved piece by undo or redo, what someone else saved meanwhile
     await Bun.sleep(5)
     expect([lt().comp?.text, lt().dirty, lt().conflict]).toEqual([theirs.text, false, null])
     // the step there was to redo is one more to undo now
-    if (back === 'undo') expect([lt().past.map((e) => e.comp.text), lt().future]).toEqual([['nasqa', 'mía'], []])
+    if (back === 'undo') expect([lt().past.map((e) => e.comp.text), lt().future]).toEqual([['nasqa', 'mía', 'nasqa'], []])
   }
 }))
 
@@ -1006,11 +1006,13 @@ test('undo back to the saved piece and someone else saved meanwhile: theirs show
   lt().undo()
   await settled()
   expect([lt().comp?.text, lt().conflict, lt().dirty, lt().future]).toEqual(['suya', null, false, []])
-  expect([lt().past.map((e) => e.comp.text), toasted('actualizó la pieza').length]).toEqual([['nasqa', 'mía', 'mía 2'], 1])
+  expect([lt().past.map((e) => e.comp.text), toasted('actualizó la pieza').length]).toEqual([['nasqa', 'mía', 'mía 2', 'mía', 'nasqa'], 1])
   lt().undo()
-  expect(lt().comp?.text).toBe('mía 2')
+  expect(lt().comp?.text).toBe('nasqa')
   lt().undo()
   expect(lt().comp?.text).toBe('mía')
+  lt().undo()
+  expect(lt().comp?.text).toBe('mía 2')
 }))
 
 test('all saved and one step undone, a save by someone else asks nothing and the piece can be left', () => withPiece(async () => {
