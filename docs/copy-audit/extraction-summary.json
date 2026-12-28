@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 36581,
+    "literals": 36584,
     "text": 3767,
     "rows": 3725,
     "skipped": {
@@ -23,7 +23,7 @@
       "locale-format": 22,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1464,
+      "no-letters": 1463,
       "object-key": 508,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 15474,
+      "test-file": 15478,
       "type-position": 1032,
       "url/path": 206
     }
@@ -2513,7 +2513,7 @@
       }
     },
     "engine": {
-      "literals": 9203,
+      "literals": 9206,
       "text": 712,
       "rows": 712,
       "skipped": {
@@ -2525,13 +2525,13 @@
         "import-specifier": 457,
         "known-key": 3,
         "literal-union": 1864,
-        "no-letters": 514,
+        "no-letters": 513,
         "object-key": 175,
         "opentype-code": 59,
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2049,
+        "test-file": 2053,
         "type-position": 443
       },
       "files": {
@@ -3756,22 +3756,22 @@
           }
         },
         "packages/engine/src/supports.test.ts": {
-          "literals": 55,
+          "literals": 59,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 55
+            "test-file": 59
           }
         },
         "packages/engine/src/supports.ts": {
-          "literals": 29,
+          "literals": 28,
           "text": 2,
           "rows": 2,
           "skipped": {
             "comparison-operand": 7,
             "import-specifier": 4,
             "literal-union": 2,
-            "no-letters": 6,
+            "no-letters": 5,
             "string-operation": 2,
             "type-position": 6
           }
@@ -4833,7 +4833,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1464,
+      "count": 1463,
       "samples": [
         "../../..",
         "",
@@ -5109,7 +5109,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 15474,
+      "count": 15478,
       "samples": [
         "node:fs",
         "{line}",
