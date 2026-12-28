@@ -39,12 +39,12 @@
   },
   "unexplained": 1,
   "rows": 3418,
-  "seen": 2801,
+  "seen": 2800,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 124,
    "needs-external-failure": 109,
-   "log-only": 78,
+   "log-only": 79,
    "not-reached": 69,
    "export-only": 26,
    "needs-provider-key": 25,
@@ -5690,7 +5690,7 @@
   {
    "key": "server:worker.ts:d3648c4b",
    "text": "[{name}] process {pid}, or what it started, could not be ended",
-   "at": "apps/server/src/worker.ts:58",
+   "at": "apps/server/src/worker.ts:65",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5699,7 +5699,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:76",
+   "at": "apps/server/src/worker.ts:83",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5708,7 +5708,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:92",
+   "at": "apps/server/src/worker.ts:99",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5717,7 +5717,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:93",
+   "at": "apps/server/src/worker.ts:100",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5726,7 +5726,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:121",
+   "at": "apps/server/src/worker.ts:132",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5735,7 +5735,7 @@
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:132",
+   "at": "apps/server/src/worker.ts:143",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5744,7 +5744,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:133",
+   "at": "apps/server/src/worker.ts:144",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5753,7 +5753,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:143",
+   "at": "apps/server/src/worker.ts:154",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5762,7 +5762,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:144",
+   "at": "apps/server/src/worker.ts:155",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5771,7 +5771,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:151",
+   "at": "apps/server/src/worker.ts:162",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5780,7 +5780,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:159",
+   "at": "apps/server/src/worker.ts:170",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5789,7 +5789,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:162",
+   "at": "apps/server/src/worker.ts:173",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5798,7 +5798,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:174",
+   "at": "apps/server/src/worker.ts:185",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5807,7 +5807,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:175",
+   "at": "apps/server/src/worker.ts:186",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -8406,9 +8406,18 @@
    "reason": "export-only"
   },
   {
+   "key": "pipeline:pipeline/fontlab/job.py:9405ca47",
+   "text": "[fontlab] no job object, so what this process starts may outlive it: {e}",
+   "at": "pipeline/fontlab/job.py:64",
+   "package": "pipeline",
+   "surface": "Font compiler and QA",
+   "kind": "log",
+   "reason": "log-only"
+  },
+  {
    "key": "pipeline:pipeline/fontlab/qa.py:69cc45a5",
    "text": "exit {returncode}",
-   "at": "pipeline/fontlab/qa.py:163",
+   "at": "pipeline/fontlab/qa.py:164",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -8417,7 +8426,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:3afe6767",
    "text": "unknown cmd {cmd}",
-   "at": "pipeline/fontlab/worker.py:101",
+   "at": "pipeline/fontlab/worker.py:107",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -32990,21 +32999,6 @@
    ]
   },
   {
-   "key": "server:ending.ts:4ec93704",
-   "text": "[font-lab] taskkill ended with {code} after {Math} ms",
-   "at": "apps/server/src/ending.ts:88",
-   "package": "server",
-   "surface": "Drawing processes",
-   "kind": "log",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
    "key": "server:errors.ts:b2b93b4e",
    "text": "{what} not found",
    "at": "apps/server/src/errors.ts:99",
@@ -34251,7 +34245,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:83",
+   "at": "apps/server/src/worker.ts:90",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -45975,7 +45969,7 @@
   {
    "key": "pipeline:pipeline/fontlab/worker.py:a505269e",
    "text": "{__name__}: {e}",
-   "at": "pipeline/fontlab/worker.py:145",
+   "at": "pipeline/fontlab/worker.py:152",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",

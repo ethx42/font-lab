@@ -187,5 +187,12 @@
     "en": "",
     "es": "",
     "note": "Not a message: the wrapper of any exception of Python. It goes to the log and to the detail; people and agents read the general error of the server. An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
+  "pipeline:pipeline/fontlab/job.py:9405ca47": {
+    "id": "engine.log.noJob",
+    "decision": "keep",
+    "en": "[fontlab] no job object, so what this process starts may outlive it: {e}",
+    "es": "[fontlab] no job object, so what this process starts may outlive it: {e}",
+    "note": "Console of the server, on Windows only. A job object is Windows' own name; {e}: what the system said. New wording, awaiting the owner's approval."
   }
 }

@@ -81,14 +81,14 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3418 rows: 2801 seen, 617 not seen, 0 of them without a reason.
+3418 rows: 2800 seen, 618 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
 | needs-data | 124 |
 | needs-external-failure | 109 |
-| log-only | 78 |
+| log-only | 79 |
 | not-reached | 69 |
 | export-only | 26 |
 | needs-provider-key | 25 |
@@ -102,8 +102,8 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 347 | 150 | 197 | 0 |
-| pipeline | 27 | 21 | 6 | 0 |
+| server | 346 | 149 | 197 | 0 |
+| pipeline | 28 | 21 | 7 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
 ### By surface
@@ -122,7 +122,7 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
-| Drawing processes | 81 | 13 | 68 | 0 |
+| Drawing processes | 80 | 12 | 68 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
@@ -149,9 +149,9 @@ Data rules:
 | Projects and history | 30 | 20 | 10 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
+| Font compiler and QA | 28 | 21 | 7 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
-| Font compiler and QA | 27 | 21 | 6 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
@@ -202,7 +202,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (78)
+#### log-only (79)
 
 | Text | Source |
 | --- | --- |
@@ -251,10 +251,10 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:399 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:58 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:76 |
-| [{name}] output ended | apps/server/src/worker.ts:92 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:143 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:65 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:83 |
+| [{name}] output ended | apps/server/src/worker.ts:99 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:154 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
@@ -284,6 +284,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
@@ -589,8 +590,8 @@ Data rules:
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| exit {returncode} | pipeline/fontlab/qa.py:163 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:101 |
+| exit {returncode} | pipeline/fontlab/qa.py:164 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:107 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
@@ -600,16 +601,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:93 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:121 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:132 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:133 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:144 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:151 |
-| {name} worker stopped | apps/server/src/worker.ts:159 |
-| Request abandoned | apps/server/src/worker.ts:162 |
-| {name} worker stopped | apps/server/src/worker.ts:174 |
-| {name} worker stopped | apps/server/src/worker.ts:175 |
+| {name} worker stopped | apps/server/src/worker.ts:100 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:132 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:143 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:144 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:155 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:162 |
+| {name} worker stopped | apps/server/src/worker.ts:170 |
+| Request abandoned | apps/server/src/worker.ts:173 |
+| {name} worker stopped | apps/server/src/worker.ts:185 |
+| {name} worker stopped | apps/server/src/worker.ts:186 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
