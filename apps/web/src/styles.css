@@ -144,7 +144,7 @@ button { cursor: pointer; }
 .field:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px var(--cyan-soft); }
 .field[aria-invalid='true'] { border-color: var(--red); }
 .draft { position: relative; display: grid; min-width: 0; }
-.draft-note { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: max-content; max-width: 260px; padding: 4px 8px; border-radius: var(--r-ctl); background: var(--raised); color: var(--text); box-shadow: var(--shadow); font-weight: 400; pointer-events: none; }
+.draft-note { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: max-content; max-width: 260px; padding: 4px 8px; border-radius: var(--r-ctl); background: var(--raised); color: var(--text); box-shadow: var(--shadow); font-weight: 400; pointer-events: none; overflow-wrap: anywhere; }
 .draft-note:empty { padding: 0; box-shadow: none; }
 /* A note is placed in the row of its field and is no wider: from the edge of the field it ran past the panel. It goes over what is below, and takes no click:
  * in the flow, the rows under it would move as the field is left, from under the click that left it. */
