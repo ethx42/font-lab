@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39579,
+    "literals": 39580,
     "text": 3798,
     "rows": 3756,
     "skipped": {
@@ -23,7 +23,7 @@
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1483,
+      "no-letters": 1484,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 13980,
+      "literals": 13981,
       "text": 1968,
       "rows": 1919,
       "skipped": {
@@ -117,7 +117,7 @@
         "literal-union": 396,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 412,
+        "no-letters": 413,
         "object-key": 53,
         "storage-key": 40,
         "string-operation": 21,
@@ -1156,6 +1156,14 @@
           "rows": 0,
           "skipped": {
             "test-file": 17
+          }
+        },
+        "apps/web/src/lib/show-note.ts": {
+          "literals": 1,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "no-letters": 1
           }
         },
         "apps/web/src/lib/sketch.ts": {
@@ -4972,7 +4980,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1483,
+      "count": 1484,
       "samples": [
         "../../..",
         "",
