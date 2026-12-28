@@ -248,8 +248,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       leaving.delete(id)
     }
   })
-  /** One at a time with the restores: an entry either comes back or goes. */
-  const erase = (entry: string) => withLock(' create', () => trash.erase(entry))
+  /** One at a time with the restores: an entry either comes back or goes. Once it is out of the list nobody waits for its files but whoever asked. */
+  const erase = (entry: string) => under(entry, withLock(' create', () => trash.erase(entry)).then(({ rest }) => rest()))
   /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
   const bringBack = (entry: string) => withLock(' create', async () => {
     const back = await trash.take(entry, (id) => freeId(id, true))

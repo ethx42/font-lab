@@ -236,9 +236,9 @@ Data rules:
 | save failed | apps/web/src/lib/persistence.ts:366 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:152 |
-| [font-lab] release: {e} | apps/server/src/builds.ts:156 |
-| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:197 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:79 |
+| [font-lab] release: {e} | apps/server/src/builds.ts:161 |
+| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:199 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:160 |
 | [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
@@ -428,7 +428,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:110 |
+| Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:119 |
 | el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpet… | apps/server/src/errors.ts:51 |
 | el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:65 |
 | El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada. | apps/server/src/history.ts:116 |
@@ -463,7 +463,7 @@ Data rules:
 |  o la  | apps/server/src/repair.ts:316 |
 | La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada. | apps/server/src/repair.ts:318 |
 | Recuperada de la revisión {rev} | apps/server/src/repair.ts:336 |
-| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:115 |
+| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:117 |
 
 #### needs-data: the reason a completed letter falls back to the knobs: needs an alphabet whose drawn letters have this very flaw (28)
 
@@ -551,7 +551,7 @@ Data rules:
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:396 |
 | {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:164 |
 | No se guardó. | apps/server/src/store.ts:164 |
-| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:144 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -675,8 +675,8 @@ Data rules:
 | trash entry "{entry}" | apps/server/src/app.ts:212 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
 | invalid project id "{base}" | apps/server/src/store.ts:184 |
-| trash entry "{entry}" | apps/server/src/trash.ts:110 |
-| trash entry "{entry}" | apps/server/src/trash.ts:135 |
+| trash entry "{entry}" | apps/server/src/trash.ts:112 |
+| trash entry "{entry}" | apps/server/src/trash.ts:141 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
@@ -851,15 +851,15 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento. | apps/server/src/builds.ts:56 |
-| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:90 |
+| Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento. | apps/server/src/builds.ts:57 |
+| Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo. | apps/server/src/builds.ts:99 |
 
 #### needs-external-failure: a file of a release lost or cut short while it is made; written after the walk, which has not been recorded again (2)
 
 | Text | Source |
 | --- | --- |
-| release not whole: {name} {0} | apps/server/src/builds.ts:119 |
-| has {size} bytes of {bytes} | apps/server/src/builds.ts:119 |
+| release not whole: {name} {0} | apps/server/src/builds.ts:128 |
+| has {size} bytes of {bytes} | apps/server/src/builds.ts:128 |
 
 #### not-reached: contraction before a masculine letter name, taken only by names that begin with «el» (2)
 
@@ -1437,19 +1437,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:40 |
+| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:42 |
 
 #### needs-external-failure: a _papelera folder that the server cannot read (1)
 
 | Text | Source |
 | --- | --- |
-| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:98 |
+| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:100 |
 
 #### needs-external-failure: a folder that cannot be moved back from the trash (1)
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:119 |
+| not restored | apps/server/src/trash.ts:121 |
 
 #### needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again (1)
 

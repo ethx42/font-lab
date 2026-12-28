@@ -1,5 +1,5 @@
 import { basename, dirname, join } from 'node:path'
-import { aside, changed, erase, flush, flushFile, listed, makeFolder, readBytes, sizeOf, there } from './disk'
+import { aside, changed, erase, flush, flushFile, listed, makeFolder, readBytes, refuses, sizeOf, there } from './disk'
 import { HttpError, notFound } from './errors'
 import { tryLock, waitLock, type FileLock } from './file-lock'
 import { move } from './trash'
@@ -37,17 +37,18 @@ const inTurn = <T>(dir: string, fn: () => Promise<T>): Promise<T> => {
   return run
 }
 
-const settle = async (dir: string) => {
+/** Nothing is written in the build folder before this, so what is held is waited for, until `signal`. */
+const settle = async (dir: string, signal?: AbortSignal) => {
   const build = join(dir, 'build'), prev = join(dir, 'build.prev')
   if (!(await there(prev))) return
-  if (await there(build)) await drop(build, prev)
+  if (await there(build)) await drop(build, prev, signal ?? true)
   else await move(prev, build)
 }
-/** The old release goes, but not the pieces exported beside it. */
-const drop = async (build: string, prev: string) => {
+/** The old release goes, but not the pieces exported beside it. What is held is never swept behind anybody's back, as `build.next-…` is: by then this place may hold the only release there is. */
+const drop = async (build: string, prev: string, patient: boolean | AbortSignal) => {
   const kept = join(prev, 'lettering'), to = join(build, 'lettering')
   if ((await there(kept)) && !(await there(to))) await move(kept, to)
-  await erase(prev)
+  await erase(prev, patient)
 }
 
 /** `fn` while nobody else changes the build folder, in this server or in another. */
@@ -63,7 +64,7 @@ const inFolder = <T>(dir: string, fn: () => Promise<T>, signal?: AbortSignal) =>
 })
 /** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile. `signal` stops it before `fn` and never in the middle. */
 export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>, signal?: AbortSignal) => inFolder(dir, async () => {
-  await aside(() => settle(dir))
+  await aside(() => settle(dir, signal)).catch((e) => { signal?.throwIfAborted(); throw e })
   signal?.throwIfAborted()
   return fn(join(dir, 'build'))
 }, signal)
@@ -75,13 +76,21 @@ export const readBuilt = async (dir: string, name: string) => {
   return (await readBytes(join(dir, 'build.prev', name))) ?? read()
 }
 
-const clear = async (dir: string) => { for (const { name: f } of await listed(dir)) if (f.startsWith('build.next')) await erase(join(dir, f)) }
+const warn = (e: unknown) => console.warn(`[font-lab] release: ${e}`)
+/** Who keeps count of what is under way and nobody waits for, so that a lab that stops does. */
+type Later = (run: Promise<unknown>) => unknown
+/** What nobody has a use for goes now if nothing holds it. If something does, whoever is waiting goes on, and it is tried for a while behind their back. */
+const sweep = (path: string, later: Later) => erase(path, false).catch((e) => {
+  if (!refuses(e)) throw e
+  later(erase(path).catch(warn))
+})
+const clear = async (dir: string, later: Later) => { for (const { name: f } of await listed(dir)) if (f.startsWith('build.next')) await sweep(join(dir, f), later) }
 /** What a cut release left goes, unless one is being made now, here or in another server. */
-export const settleBuild = async (dir: string) => {
+export const settleBuild = async (dir: string, later: Later) => {
   if (!(await listed(dir)).some((f) => f.name.startsWith('build.'))) return
   await inBuild(dir, async () => {})
   const lock = tryLock(lockOf(dir, LONG))
-  if (typeof lock === 'object') await clear(dir).finally(lock.free)
+  if (typeof lock === 'object') await clear(dir, later).finally(lock.free)
 }
 
 /** `fn` while no other lab makes or checks a release of this typeface. */
@@ -129,9 +138,9 @@ const keep = async (folder: string) => {
   await flush(folder)
 }
 
-/** `fill` writes a whole release into an empty folder and says which files it has; only if all of them are there, and nobody stopped it with `signal`, does it become the release. */
-export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>, signal?: AbortSignal): Promise<T> => aside(() => alone(dir, async (sure) => {
-  if (sure) await clear(dir)
+/** `fill` writes a whole release into an empty folder and says which files it has; only if all of them are there, and nobody stopped it with `signal`, does it become the release. What is left of one that does not is nobody's wait: `later` has what something holds. */
+export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>, later: Later, signal?: AbortSignal): Promise<T> => aside(() => alone(dir, async (sure) => {
+  if (sure) await clear(dir, later)
   // a name of its own: the compiler of a server that was cut may still be writing in the last one
   const next = join(dir, `build.next-${crypto.randomUUID().slice(0, 8)}`), prev = join(dir, 'build.prev')
   try {
@@ -148,11 +157,11 @@ export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (nex
         if (old) await move(prev, build)
         throw e
       }
-      // it is in its place: nothing after this makes it a release that failed
-      await flush(dir).then(async () => { if (old) await drop(build, prev) }).catch((e) => console.warn(`[font-lab] release: ${e}`))
+      // it is in its place: nothing after this makes it a release that failed, nor one to wait for. What is held of the old one goes before the next
+      await flush(dir).then(async () => { if (old) await drop(build, prev, false) }).catch((e) => console.warn(`[font-lab] release: ${e}`))
     }, signal)
     return out
   } finally {
-    await erase(next).catch((e) => console.warn(`[font-lab] release: ${e}`))
+    await sweep(next, later).catch(warn)
   }
 }, signal)).then((out) => { changed(); return out })

@@ -296,7 +296,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
     if (why) throw new HttpError(409, why)
     try {
-      return (await replaceBuild(store.dir(p.id), (outDir) => fill(p, lead, italic, mate, outDir, signal), signal)).release
+      return (await replaceBuild(store.dir(p.id), (outDir) => fill(p, lead, italic, mate, outDir, signal), (run) => store.under(p.id, run), signal)).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
       const kept = intact(await manifestOf(p.id).catch(() => null))
@@ -401,7 +401,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
 
   /** Puts right what a cut release left behind. */
   const settle = async () => {
-    for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
+    for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id), (run) => store.under(id, run))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
   }
 
   return { release, qa, stop, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach((end) => end()), settle }

@@ -27,6 +27,8 @@ const readEntry = (entry: string) => {
   const m = ENTRY.exec(entry)
   return m && { id: m[1], deletedAt: `${m[2]}-${m[3]}-${m[4]}T${m[5]}:${m[6]}:${m[7]}.${m[8]}Z` }
 }
+/** The entry that a folder on its way out was: one put back by hand and erased again goes beside what was left of it, with a number. */
+const goingOf = (name: string) => { const entry = name.endsWith(GOING) ? name.slice(0, -GOING.length).replace(/\.\d+$/, '') : ''; return readEntry(entry) ? entry : null }
 
 /** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up. */
 export const move = async (from: string, to: string) => {
@@ -129,23 +131,36 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
     for (const f of left) await eraseAll(join(bin, f), false).catch(() => {})
     sweeping = false
   }
-  /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. */
+  /** On their way out now, each by whoever asked for it. */
+  const mine = new Set<string>()
+  /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. The step needs the lock of the store, and what `rest` does, which may wait for what another program holds, does not. */
   const erase = async (entry: string) => {
-    const name = `${entry}${GOING}`, going = join(bin, name), begun = !!readEntry(entry) && (await there(going)), e = await describe(entry)
-    if (!begun && !e) throw notFound(`trash entry "${entry}"`)
+    const first = `${entry}${GOING}`, begun = !!readEntry(entry) && (await there(join(bin, first))), e = await describe(entry)
+    // a trash that cannot be listed still says whether the first is there
+    const names = [...new Set([...(begun ? [first] : []), ...(await readdir(bin).catch(() => [] as string[])).filter((f) => goingOf(f) === entry)])]
+    if (!names.length && !e) throw notFound(`trash entry "${entry}"`)
     if (e) {
-      // the entry is there again: what is left of it makes room
-      if (begun) await eraseAll(going)
-      await move(join(bin, entry), going)
+      // one that is there again takes a name of its own: what is left of it may be held, and nobody waits for that here
+      let going = first
+      for (let n = 2; await there(join(bin, going)); n++) going = `${entry}.${n}${GOING}`
+      await move(join(bin, entry), join(bin, going))
+      names.push(going)
     }
-    await eraseAll(going).catch((x) => {
-      // Windows says EBUSY of what another program has open: for the designer it is one more that may not be written
-      const cause = diskCause(x.code === 'EBUSY' ? { ...x, code: 'EPERM' } : x, root)
-      throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
-    })
-    const left = (await readdir(bin).catch(() => [] as string[])).filter((f) => f !== name && f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length)))
-    void under(TRASH, sweep(left))
-    return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
+    for (const f of names) mine.add(f)
+    const rest = async () => {
+      const went = await Promise.allSettled(names.map((f) => eraseAll(join(bin, f))))
+      for (const f of names) mine.delete(f)
+      const left = (await readdir(bin).catch(() => [] as string[])).filter((f) => !mine.has(f) && !names.includes(f) && goingOf(f))
+      void under(TRASH, sweep(left))
+      const x = went.find((r) => r.status === 'rejected')?.reason
+      if (x) {
+        // Windows says EBUSY of what another program has open: for the designer it is one more that may not be written
+        const cause = diskCause(x.code === 'EBUSY' ? { ...x, code: 'EPERM' } : x, root)
+        throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
+      }
+      return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
+    }
+    return { rest }
   }
   return { list, ids, put, take, erase }
 }

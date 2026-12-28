@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp } from './app'
@@ -199,6 +199,53 @@ describe('while it waits', () => {
     } finally {
       lock.free()
     }
+  }, 30_000)
+
+  test('and what another program has open of it makes nobody wait: it goes when it is let go, and a lab that stops waits for that', async () => {
+    const home = await folder(), own = createLab({ root: home }), dir = join(home, 'tomada'), { here, go, wait } = gate(), was = Object.getOwnPropertyDescriptor(process, 'platform')!, { rm: real } = disk
+    stops.push(own.stop)
+    await own.store.create('Tomada', 'tomada', oneWeight)
+    await Bun.write(join(dir, 'build', 'release.json'), '{"rev":0,"paths":[]}')
+    const r = createReleaser(own.store, compiler((cmd) => (cmd === 'metrics' ? wait() : undefined)) as never), run = r.release('tomada', 'k').catch((e) => e)
+    await here
+    // as Windows says it, for 700 ms
+    let held = true
+    disk.rm = (async (path: string, how: object) => { if (held && String(path).includes('build.next')) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return real(path, how) }) as typeof disk.rm
+    Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+    try {
+      const said = r.stop('release', 'tomada', 'k'), t = performance.now()
+      go()
+      expect(await said).toMatchObject({ stopped: true, release: { rev: 0 } })
+      expect(performance.now() - t).toBeLessThan(400)
+      expect((await run).status).toBe(409)
+      expect((['.release.lock', '.build.lock'] as const).map((kind) => { const lock = tryLock(lockOf(dir, kind)); if (typeof lock === 'object') lock.free(); return typeof lock })).toEqual(['object', 'object'])
+      expect((await own.store.save(await own.store.get('tomada'), { author: 'designer', message: 'x' })).rev).toBe(1)
+      const stopped = own.stop()
+      expect(await within(200, stopped)).toBe(-1)
+      held = false
+      await stopped
+      expect((await readdir(dir)).filter((f) => f.startsWith('build'))).toEqual(['build'])
+    } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
+  }, 30_000)
+
+  test('to put right what is left of an old release: it is told at once too', async () => {
+    const home = await folder(), own = createLab({ root: home }), dir = join(home, 'vieja'), was = Object.getOwnPropertyDescriptor(process, 'platform')!, { rm: real } = disk, { promise: here, resolve } = Promise.withResolvers<void>()
+    stops.push(own.stop)
+    await own.store.create('Vieja', 'vieja', oneWeight)
+    await Bun.write(join(dir, 'build', 'release.json'), '{"rev":0,"paths":[]}')
+    await mkdir(join(dir, 'build.prev'))
+    let tries = 0
+    disk.rm = (async (path: string, how: object) => { if (String(path).endsWith('build.prev')) { if (++tries === 14) resolve(); throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+    Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+    try {
+      const r = createReleaser(own.store, compiler() as never), run = r.release('vieja', 'k').catch((e) => e)
+      // the next wait is of 640 ms, and the one after of 1280
+      await here
+      const t = performance.now()
+      expect(await r.stop('release', 'vieja', 'k')).toMatchObject({ stopped: true, release: { rev: 0 } })
+      expect(performance.now() - t).toBeLessThan(300)
+      expect((await run).status).toBe(409)
+    } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
   }, 30_000)
 
   test('for its letters to be drawn: nothing is compiled, and what others drew there is answered', async () => {
