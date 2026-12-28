@@ -3384,8 +3384,8 @@
    "reason": "log-only"
   },
   {
-   "key": "web:lib/lettering.ts:97e8b44e",
-   "text": "Pasos deshechos",
+   "key": "web:lib/lettering.ts:80b9cab0",
+   "text": "Volver atrás",
    "at": "apps/web/src/lib/lettering.ts:53",
    "package": "web",
    "surface": "Lettering mode, saving",

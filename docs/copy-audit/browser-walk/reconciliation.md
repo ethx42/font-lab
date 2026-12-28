@@ -1023,7 +1023,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Pasos deshechos | apps/web/src/lib/lettering.ts:53 |
+| Volver atrás | apps/web/src/lib/lettering.ts:53 |
 
 #### needs-external-failure: a save of a piece with no answer until the timeout (1)
 
