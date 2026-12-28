@@ -151,7 +151,8 @@ button { cursor: pointer; }
 .prow .draft, .lt-empty .row .draft { position: static; }
 /* under its field, which ends the row */
 .prow .draft-note { left: auto; right: var(--s3); top: calc(100% - 2px); max-width: min(260px, calc(100% - 2 * var(--s3))); }
-.lt-empty .draft-note { max-width: min(260px, 100%); }
+/* two fields share this row: at neither side it starts where its own field does, and wraps where the row ends */
+.lt-empty .draft-note { left: auto; width: auto; max-width: min(260px, 100%); }
 /* below the last row of a bar and no wider: over the next row, or past the end of the bar, it would hide controls that still act */
 .subbar .draft { position: static; }
 .subbar .draft-note { left: var(--s3); top: calc(100% + 1px); max-width: calc(100% - 2 * var(--s3)); }
