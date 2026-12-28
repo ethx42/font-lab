@@ -434,3 +434,20 @@ test('leftovers that another program holds make nobody wait: neither whoever era
   } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
   for (const f of stuck) await rm(at('_papelera', f), { recursive: true, force: true })
 }, 30_000)
+
+test('whoever creates does not wait for one that is being erased and that another program holds', async () => {
+  const p = await lab.store.create('Agarrada', 'agarrada'), { entry } = await lab.store.remove(p.id), real = disk.rm, was = Object.getOwnPropertyDescriptor(process, 'platform')!, { promise: here, resolve } = Promise.withResolvers<void>()
+  let held = true
+  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+  Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
+  try {
+    let over = false
+    const erased = lab.store.erase(entry).then(() => (over = true))
+    await here
+    await lab.store.create('Mientras', 'mientras')
+    expect(over).toBe(false)
+    held = false
+    await erased
+    expect(existsSync(at('_papelera', `${entry}.borrando`))).toBe(false)
+  } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
+}, 30_000)
