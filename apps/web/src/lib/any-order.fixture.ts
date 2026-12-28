@@ -275,9 +275,14 @@ const somewhere = (t: number, screen: boolean) => {
 }
 /** Rule 2. `screen`: whether what only this window holds counts. */
 const outlives = (when: string, screen = true) => { for (const t of track) if (!somewhere(t, screen) && !told.has(t)) { broke(2, `work #${t} is nowhere ${when}`); track.delete(t) } }
+/** Whether this change of the toasts put up an offer of a copy: the last one is an offer, and was not there before. */
+export const offersCopy = (toasts: ReturnType<typeof st>['toasts'], was: ReturnType<typeof st>['toasts']) => {
+  const last = toasts.at(-1)
+  return last?.action?.label === 'Descargar copia' && !was.includes(last)
+}
 /** Rule 3 holds at every change of the state, not only between steps: a band that is up and gone within a wait is looked at. */
 const offered = (s: ReturnType<typeof st>, was: ReturnType<typeof st>) => {
-  if (s.toasts !== was.toasts && s.toasts.at(-1)?.action?.label === 'Descargar copia' && unkept !== undefined) told.add(unkept), (unkept = undefined)
+  if (offersCopy(s.toasts, was.toasts) && unkept !== undefined) told.add(unkept), (unkept = undefined)
   // refused by the lab and kept by no browser: the notice says so, stays, and its «Descargar copia» takes what is on screen
   if (s.unsaved && !s.unsaved.kept && !s.conflict) told.add(lsb(s.project))
   const c = st().conflict

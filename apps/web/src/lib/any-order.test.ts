@@ -7,14 +7,14 @@
  * are looked at). Work lost inside those 400 ms is not looked at, nor a drag still in hand.
  * `full` refuses every write of this browser (a real one may still take a small one). Rule 2 excuses work of which the designer was told that no copy was kept,
  * and offered one («Descargar copia»): a snapshot a full browser refused, once its offer is up, and what is on screen while the notice of a refused save says
- * that this browser kept none. Only the last snapshot refused is remembered for that offer. A refusal that says nothing excuses nothing, with one limit: the
- * excuse does not ask the last toast to be a new one, so an older offer left last when a newer toast goes away would excuse a later silent refusal.
+ * that this browser kept none. Only an offer that was not up before excuses, and only the last snapshot refused is remembered for it: the offer is not matched
+ * to the work it holds.
  * The faults it shows today are the lists marked FAULT below, S7 to S16. S16: with no lab and a full browser, the page says the work is kept in this browser.
  * The drawn lists do fill the browser and stay green over S16 because they do not assert rule 2.
  * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { MIXES, drawn, install, play, replaced, shortest, type Mix, type Rule } from './any-order.fixture'
+import { MIXES, drawn, install, offersCopy, play, replaced, shortest, type Mix, type Rule } from './any-order.fixture'
 import { disk } from './copies'
 
 const env = process.env
@@ -126,6 +126,14 @@ describe('any order', () => {
     for (let seed = 1; seed <= RUNS; seed++) out.push(...(await wrong(seed, mix, seed <= TWICE, told)))
     expect(out.join('\n')).toBe('')
   }, 3e6)
+})
+
+test('only an offer that was not up before excuses refused work', () => {
+  const offer = { id: 1, text: 'no', action: { label: 'Descargar copia', run: () => {} } }, plain = { id: 2, text: 'reconectado' }
+  expect(offersCopy([offer], [])).toBe(true)
+  expect(offersCopy([plain, offer], [plain])).toBe(true)
+  // a newer toast goes away and leaves the older offer last: nothing was said of what was refused since
+  expect(offersCopy([offer], [offer, plain])).toBe(false)
 })
 
 test('any order puts back all that it replaced', async () => {
