@@ -2954,7 +2954,7 @@
   {
    "key": "web:components/DraftField.tsx:e0f88c51",
    "text": "Caben {max} caracteres: el resto queda fuera.",
-   "at": "apps/web/src/components/DraftField.tsx:7",
+   "at": "apps/web/src/components/DraftField.tsx:8",
    "package": "web",
    "surface": "Text and number fields",
    "kind": "error",

@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39668,
+    "literals": 39689,
     "text": 3800,
     "rows": 3758,
     "skipped": {
@@ -16,14 +16,14 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 630,
-      "import-specifier": 1518,
+      "import-specifier": 1519,
       "jsx-whitespace": 1560,
       "known-key": 67,
-      "literal-union": 3583,
+      "literal-union": 3581,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1483,
+      "no-letters": 1484,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 18304,
+      "test-file": 18325,
       "type-position": 1048,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14069,
+      "literals": 14090,
       "text": 1970,
       "rows": 1921,
       "skipped": {
@@ -111,18 +111,18 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 529,
+        "import-specifier": 530,
         "jsx-whitespace": 1560,
         "known-key": 28,
-        "literal-union": 406,
+        "literal-union": 404,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 412,
+        "no-letters": 413,
         "object-key": 53,
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 6032,
+        "test-file": 6053,
         "type-position": 315,
         "url/path": 47
       },
@@ -246,16 +246,15 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 23,
+          "literals": 22,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 4,
             "css-class": 2,
             "dom-attribute": 1,
-            "import-specifier": 1,
+            "import-specifier": 2,
             "jsx-whitespace": 3,
-            "literal-union": 2,
             "no-letters": 1,
             "object-key": 1,
             "type-position": 7
@@ -1170,6 +1169,22 @@
             "test-file": 877
           }
         },
+        "apps/web/src/lib/show-note.test.ts": {
+          "literals": 17,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 17
+          }
+        },
+        "apps/web/src/lib/show-note.ts": {
+          "literals": 1,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "no-letters": 1
+          }
+        },
         "apps/web/src/lib/sketch.ts": {
           "literals": 16,
           "text": 2,
@@ -1390,11 +1405,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 969,
+          "literals": 973,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 969
+            "test-file": 973
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -4930,7 +4945,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1518,
+      "count": 1519,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -4984,7 +4999,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1483,
+      "count": 1484,
       "samples": [
         "../../..",
         "",
@@ -5130,7 +5145,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3583,
+      "count": 3581,
       "samples": [
         "base64",
         "reads",
@@ -5260,7 +5275,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18304,
+      "count": 18325,
       "samples": [
         "node:fs",
         "{line}",
