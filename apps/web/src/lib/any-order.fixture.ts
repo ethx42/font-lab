@@ -89,7 +89,10 @@ const turn = (how: 'late' | 'slow', of: Class, signal?: AbortSignal | null) => (
 
 /** The number of each document the lab has given, by its mark. */
 const numbers = new Map<string, number>()
-const store = (p: Project) => { numbers.set(markOf(p), p.rev); there = p; past.set(p.rev, p); ever.add(work(p)) }
+/** Another document in its place: the history does not hear of it. */
+const replace = (p: Project) => { numbers.set(markOf(p), p.rev); there = p; ever.add(work(p)) }
+/** A save: the history has it too. */
+const store = (p: Project) => { replace(p); past.set(p.rev, p) }
 const agent = () => store({ ...there, rev: there.rev + 1, updatedAt: `a${++tok}`, meta: { ...there.meta, designer: `d${tok}` }, glyphEdits: { ...there.glyphEdits, o: { ...there.glyphEdits.o, lsb: tok } } })
 const answer = (body: unknown, document?: unknown, status = 200) => ({ ok: status < 400, status, statusText: '', headers: { get: (h: string) => (h === 'x-document-mark' && document ? markOf(document) : null) }, text: async () => JSON.stringify(body) })
 const checked = (basedOn: unknown, was?: Project) => ((basedOn !== undefined ? basedOn !== markOf(there) : was && work(was) !== work(there)) ? answer({ error: 'otra', rev: there.rev, mark: markOf(there) }, undefined, 409) : null)
@@ -217,11 +220,11 @@ const STEPS: Record<string, (arg: string) => unknown> = {
   // the first one only: the next of its kind goes on waiting
   next: firstOf,
   agent, down: () => { down = true }, up: () => { down = false }, refuse: () => { refuse = true }, allow: () => { refuse = false }, full: () => { full = true }, room: () => { full = false },
-  // another document with the id: `same`, `lower` or `higher` number; with `-alone` the history of the one before goes too
+  // another document with the id: `same`, `lower` or `higher` number. The history of the one before stays; with `-alone` it goes
   swap: (how) => {
     const rev = Math.max(1, there.rev + { lower: -1, same: 0, higher: 1 }[how.split('-')[0] as 'same'])
     if (how.endsWith('-alone')) past.clear()
-    store({ ...newProject('a', `F${++tok}`), rev, updatedAt: `w${tok}` })
+    replace({ ...newProject('a', `F${++tok}`), rev, updatedAt: `w${tok}` })
   },
   event: () => void catchUp(),
   reconnect: () => void reconnect(), boot: () => void boot(),

@@ -114,6 +114,13 @@ describe('any order', () => {
     expect(differ(a.trace, b.trace)).toBe('')
   })
 
+  test('another document under the same number: the history that stayed tells, and one that went with it does not', async () => {
+    const end = async (swap: string) => JSON.parse((await play(['twin bare', swap, 'close', 'recover 0', 'save', 'wait 5000'])).trace.split('\n').at(-1)!.match(/^end (\[.*?\]) /)![1]!)
+    const kept = await end('swap same'), alone = await end('swap same-alone')
+    // the lab's document and its number at the end: asked about and left as it is, or written over
+    expect([kept.slice(0, 2), alone.slice(0, 2)]).toEqual([['F2//', 5], ['F0/d0/', 6]])
+  })
+
   for (const mix of Object.keys(MIXES) as Mix[]) test(`${RUNS} drawn lists of ${mix}: rules ${ALWAYS.join(', ')} hold`, async () => {
     const out: string[] = [], told = new Set<Rule>()
     for (let seed = 1; seed <= RUNS; seed++) out.push(...(await wrong(seed, mix, seed <= TWICE, told)))
