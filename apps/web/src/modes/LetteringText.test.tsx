@@ -2,10 +2,11 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { newComposition, parseComposition, type Composition } from '@lab/lettering'
-import { act, createElement } from 'react'
+import { act, createElement, Fragment } from 'react'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { backUpPiece, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { disk } from '../lib/copies'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
@@ -628,4 +629,199 @@ test('… and a drag left as Ctrl+S saved it shows what an agent saved meanwhile
     await slider.blur()
     await act(() => sleep(20))
     expect([L().comp!.text, L().conflict, L().past.length]).toEqual(['agente', null, 2])
+  })))
+
+/** Two pieces of the same typeface in a lab, «uno» open in the whole page. `pick` asks for the other in the list; `land` lets its read arrive. */
+type Two = { pick: (name: string) => Promise<void>; land: () => Promise<void>; there: Map<string, Composition>; sent: string[]; slowSave: () => () => void; screen: Fake; by: (id: string) => ReturnType<typeof fieldOf>; on: () => string | undefined }
+const between = async (run: (two: Two) => Promise<void>) => {
+  const made = (name: string, line: string) => ({ ...newComposition(name, name, { seed: 7, source: { kind: 'liquid' }, finish: { kind: 'mono' } }), rev: 1, liquid: { ...newComposition(name, name, { source: { kind: 'liquid' } }).liquid!, caption: { lead: `${name}-lead`, lines: [line, ''] as [string, string] } } }) as Composition
+  const there = new Map([['uno', made('uno', 'A-uno')], ['dos', made('dos', 'B-uno')]]), sent: string[] = [], waiting: (() => void)[] = []
+  let gate: Promise<void> | undefined
+  Object.assign(api.lettering, {
+    list: async () => [...there.values()].map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev })),
+    get: async (_: string, name: string) => { if (name === 'dos') await new Promise<void>((r) => waiting.push(r)); return there.get(name)! },
+    put: async (_: string, c: Composition) => {
+      sent.push(`${c.name}: ${c.text} ${c.liquid!.caption!.lines[0]}`)
+      await gate
+      if (c.rev !== there.get(c.name)!.rev) throw new ApiError(409, null, 'rev')
+      const saved = { ...c, rev: c.rev! + 1 }
+      there.set(c.name, saved)
+      return saved
+    },
+  })
+  const uno = there.get('uno')!
+  useLettering.setState({ projectId: 'espina', comp: uno, saved: uno, serverRev: 1, serverMark: null })
+  await onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), async (screen) => {
+    const list = fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Composición')!)
+    await run({
+      there, sent, screen, on: () => L().comp?.name,
+      by: (id) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === id)!),
+      pick: async (name) => { await list.put(name); await act(() => sleep(5)) },
+      land: () => act(async () => { for (let i = 0; i < 4; i++) { waiting.splice(0).forEach((go) => go()); await sleep(5) } }),
+      slowSave: () => { const { promise, resolve } = Promise.withResolvers<void>(); gate = promise; return () => ((gate = undefined), resolve()) },
+    })
+  })
+}
+const line = (c?: Composition) => c?.liquid?.caption?.lines[0]
+
+test('what is typed in a piece’s caption while another one is on its way stays in its piece, whole, and the other opens as it was', () =>
+  between(async ({ pick, land, there, by, on }) => {
+    const field = by('lt-pie-1')
+    await pick('dos')
+    await field.focus()
+    await field.type('Z')
+    await land()
+    await field.type('Q')
+    await field.blur()
+    await land()
+    expect([on(), field.shown, line(there.get('uno')), line(there.get('dos')), L().past.length]).toEqual(['dos', 'B-uno', 'A-unoZQ', 'B-uno', 0])
+    // and the field is the other piece's from then on
+    await field.type('x')
+    await field.blur()
+    expect(line(L().comp!)).toBe('B-unox')
+  }))
+
+test('Ctrl+S in the middle of that word is not letting go of it', () =>
+  between(async ({ pick, land, there, by, on }) => {
+    const field = by('lt-pie-1')
+    await pick('dos')
+    await field.type('Z')
+    await land()
+    await ctrlS()
+    await land()
+    expect([on(), field.shown]).toEqual(['uno', 'A-unoZ'])
+    await field.type('Q')
+    await field.blur()
+    await land()
+    expect([on(), field.shown, line(there.get('uno')), line(there.get('dos'))]).toEqual(['dos', 'B-uno', 'A-unoZQ', 'B-uno'])
+  }))
+
+test('a drag begun before the other piece arrives ends on its own piece', () =>
+  between(async ({ pick, land, there, by, on }) => {
+    const slider = by('lt-finish-intensity'), was = there.get('dos')!.finish.intensity
+    await pick('dos')
+    await slider.put('0.1')
+    await land()
+    await slider.put('0.2')
+    await slider.blur()
+    await land()
+    expect([on(), there.get('uno')!.finish.intensity, there.get('dos')!.finish.intensity, L().comp!.finish.intensity]).toEqual(['dos', 0.2, was, was])
+  }))
+
+test('what is typed while the piece being left is still being saved is saved too', () =>
+  between(async ({ pick, land, there, by, on, slowSave }) => {
+    const field = by('lt-pie-1'), go = slowSave()
+    await field.type('Y')
+    await field.blur()
+    await pick('dos')
+    await field.type('Z')
+    await act(async () => { go(); await sleep(5) })
+    await land()
+    await field.blur()
+    await land()
+    expect([on(), line(there.get('uno')), line(there.get('dos'))]).toEqual(['dos', 'A-unoYZ', 'B-uno'])
+  }))
+
+test('nothing a person can write or drag in outlives its piece; the list they pick from does', () =>
+  between(async ({ pick, land, screen, by }) => {
+    const inputs = () => screen.all('INPUT'), list = () => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Composición')
+    const before = inputs(), picker = list(), box = fieldOf(() => inputs().find((n) => n.attributes['aria-label'] === 'Intensidad valor')!)
+    expect(before.length).toBeGreaterThan(10)
+    // a number half typed holds no step: only the field has it
+    await box.focus()
+    await box.put('0.33')
+    await pick('dos')
+    await land()
+    expect([inputs().filter((n) => before.includes(n)).map((n) => n.attributes.id ?? n.attributes['aria-label']), list() === picker]).toEqual([[], true])
+    await box.blur()
+    expect([L().comp!.name, L().past.length, by('lt-pie-1').shown]).toEqual(['dos', 0, 'B-uno'])
+  }))
+
+test('a field with the keyboard and nothing typed keeps the keyboard when the other piece arrives: the next letters are its text, not shortcuts', () =>
+  between(async ({ pick, land, there, by }) => {
+    const page = globalThis as unknown as { document?: object }, had = page.document, asked: string[] = []
+    page.document = { activeElement: { id: 'lt-pie-1' }, getElementById: (id: string) => ({ focus: () => void asked.push(id) }) }
+    try {
+      await pick('dos')
+      expect(asked).toEqual([])
+      await land()
+    } finally { page.document = had }
+    expect(asked[0]).toBe('lt-pie-1')
+    const field = by('lt-pie-1')
+    await field.type('x')
+    await field.blur()
+    expect([line(L().comp!), line(there.get('uno'))]).toEqual(['B-unox', 'A-uno'])
+  }))
+
+test('Escape after Ctrl+S goes back to what Ctrl+S saved, and undo to the word before', () =>
+  withAgent(async (field, { sent }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.type('y')
+    await field.key('Escape')
+    await field.blur()
+    expect([field.shown, L().dirty, sent.length]).toEqual(['nasqax', false, 1])
+    await act(async () => L().undo())
+    expect(field.shown).toBe('nasqa')
+  }))
+
+test('Ctrl+S pressed over and over while a save is on its way is one more save, not one each', () =>
+  withAgent(async (field) => {
+    let puts = 0
+    api.lettering.put = (async () => { puts++; await sleep(30); throw new TypeError('Failed to fetch') }) as never
+    await field.type('x')
+    await act(async () => void (await Promise.all(Array.from({ length: 10 }, () => saveByHand()))))
+    expect(puts).toBe(2)
+  }))
+
+test('Ctrl+S that waited for a save does nothing to a piece that took the place of its own', () =>
+  withAgent(async (field, { sent, hold }) => {
+    const land = hold()
+    await field.type('x')
+    let first!: unknown, second!: unknown
+    await act(async () => void (first = saveByHand()))
+    await act(async () => void (second = saveByHand()))
+    const other = { ...newComposition('otra', 'mar'), rev: 9 }
+    await act(async () => useLettering.setState({ comp: other, saved: other, serverRev: 9, dirty: false, gestureStart: null, past: [] }))
+    await act(async () => L().edit('Semilla', (c) => ({ ...c, seed: 8 }), { transient: true }))
+    await act(async () => (land(), await first, await second))
+    expect([sent.map((c) => c.name), L().past.length, L().gestureStart !== null]).toEqual([['rotulo'], 0, true])
+  }))
+
+test('Ctrl+S that fails with the field held leaves the word in this browser’s copy', () =>
+  withAgent(async (field) => {
+    const real = { ...disk }, held = new Map<string, unknown>()
+    Object.assign(disk, {
+      get: async (k: string) => held.get(k), put: async (k: string, v: unknown) => void held.set(k, structuredClone(v)), drop: async (k: string) => void held.delete(k),
+      all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)), read: async (keys: string[]) => keys.map((k) => held.get(k)),
+      write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) v === undefined ? held.delete(k) : held.set(k, structuredClone(v)) },
+    })
+    api.lettering.put = (async () => { throw new ApiError(400, null, 'no') }) as never
+    try {
+      await field.type('x')
+      await ctrlS()
+      expect([L().dirty, L().gestureStart === L().comp]).toEqual([true, true])
+      await act(async () => void (await backUpPiece()))
+      expect([...held.values()].map((v) => (v as { comp?: Composition }).comp?.text)).toEqual(['nasqax'])
+    } finally {
+      Object.assign(disk, real)
+    }
+  }))
+
+test('Ctrl+S with nothing held holds nothing: what an agent saves next shows at once', () =>
+  withAgent(async (field, { agent }) => {
+    await field.type('x')
+    await field.blur()
+    await ctrlS()
+    expect(L().gestureStart).toBe(null)
+    await agent('agente')
+    expect(L().comp!.text).toBe('agente')
+  }))
+
+test('a field left empty in another window says, when a person is back, that the word that would stay is the one an agent saved', () =>
+  inLab(({ agent }) => typing(async (field, screen) => {
+    await field.backspace(5)
+    await field.away()
+    await agent('agente')
+    expect([field.shown, note(screen, field)]).toEqual(['', 'Escribe al menos una letra. Si sales, queda «agente».'])
   })))
