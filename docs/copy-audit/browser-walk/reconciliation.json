@@ -3449,7 +3449,7 @@
   {
    "key": "web:lib/lettering.ts:edb27dd3",
    "text": "Editar lettering",
-   "at": "apps/web/src/lib/lettering.ts:426",
+   "at": "apps/web/src/lib/lettering.ts:427",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3458,7 +3458,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:437",
+   "at": "apps/web/src/lib/lettering.ts:438",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3467,7 +3467,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:437",
+   "at": "apps/web/src/lib/lettering.ts:438",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3476,7 +3476,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:444",
+   "at": "apps/web/src/lib/lettering.ts:445",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3485,7 +3485,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:444",
+   "at": "apps/web/src/lib/lettering.ts:445",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3494,7 +3494,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:446",
+   "at": "apps/web/src/lib/lettering.ts:447",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3503,7 +3503,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:448",
+   "at": "apps/web/src/lib/lettering.ts:449",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3512,7 +3512,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:455",
+   "at": "apps/web/src/lib/lettering.ts:456",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3521,7 +3521,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:455",
+   "at": "apps/web/src/lib/lettering.ts:456",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3530,7 +3530,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:457",
+   "at": "apps/web/src/lib/lettering.ts:458",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3539,7 +3539,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:555",
+   "at": "apps/web/src/lib/lettering.ts:556",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3548,7 +3548,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:563",
+   "at": "apps/web/src/lib/lettering.ts:564",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3557,7 +3557,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:573",
+   "at": "apps/web/src/lib/lettering.ts:574",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3566,7 +3566,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:701",
+   "at": "apps/web/src/lib/lettering.ts:702",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3575,7 +3575,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:794",
+   "at": "apps/web/src/lib/lettering.ts:795",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3584,7 +3584,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:865",
+   "at": "apps/web/src/lib/lettering.ts:866",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3593,7 +3593,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:866",
+   "at": "apps/web/src/lib/lettering.ts:867",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3899,7 +3899,7 @@
   {
    "key": "web:modes/Lettering.tsx:e0f88c51",
    "text": "Caben {max} caracteres: el resto queda fuera.",
-   "at": "apps/web/src/modes/Lettering.tsx:85",
+   "at": "apps/web/src/modes/Lettering.tsx:83",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -3908,7 +3908,7 @@
   {
    "key": "web:modes/Lettering.tsx:d7f5c316",
    "text": "Escribe al menos una letra. Si sales, queda «{now}».",
-   "at": "apps/web/src/modes/Lettering.tsx:87",
+   "at": "apps/web/src/modes/Lettering.tsx:88",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -3917,7 +3917,7 @@
   {
    "key": "web:modes/Lettering.tsx:6269d5be",
    "text": "Fuente aún no cargada",
-   "at": "apps/web/src/modes/Lettering.tsx:113",
+   "at": "apps/web/src/modes/Lettering.tsx:114",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -3926,7 +3926,7 @@
   {
    "key": "web:modes/Lettering.tsx:41e9b256",
    "text": "{from} (no está en el laboratorio)",
-   "at": "apps/web/src/modes/Lettering.tsx:152",
+   "at": "apps/web/src/modes/Lettering.tsx:153",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "option",
@@ -3935,7 +3935,7 @@
   {
    "key": "web:modes/Lettering.tsx:475b385f",
    "text": "Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta.",
-   "at": "apps/web/src/modes/Lettering.tsx:343",
+   "at": "apps/web/src/modes/Lettering.tsx:344",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -3944,7 +3944,7 @@
   {
    "key": "web:modes/Lettering.tsx:c74ae823",
    "text": "«{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador.",
-   "at": "apps/web/src/modes/Lettering.tsx:351",
+   "at": "apps/web/src/modes/Lettering.tsx:352",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -3953,7 +3953,7 @@
   {
    "key": "web:modes/Lettering.tsx:63a77c77",
    "text": "Descartar",
-   "at": "apps/web/src/modes/Lettering.tsx:352",
+   "at": "apps/web/src/modes/Lettering.tsx:353",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -3962,7 +3962,7 @@
   {
    "key": "web:modes/Lettering.tsx:333a3085",
    "text": "sin título",
-   "at": "apps/web/src/modes/Lettering.tsx:387",
+   "at": "apps/web/src/modes/Lettering.tsx:388",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -7706,7 +7706,7 @@
   {
    "key": "lettering:liquid/style.ts:2d40c3ce",
    "text": "no control characters",
-   "at": "packages/lettering/src/liquid/style.ts:10",
+   "at": "packages/lettering/src/liquid/style.ts:12",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "error",
@@ -18394,7 +18394,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:203",
+   "at": "apps/web/src/components/LetteringInspector.tsx:205",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18409,7 +18409,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:89c699dd",
    "text": "Línea técnica pequeña bajo la palabra, compuesta en Lab Sans.",
-   "at": "apps/web/src/components/LetteringInspector.tsx:212",
+   "at": "apps/web/src/components/LetteringInspector.tsx:214",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18424,7 +18424,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~1",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:213",
+   "at": "apps/web/src/components/LetteringInspector.tsx:215",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18439,7 +18439,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~2",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:214",
+   "at": "apps/web/src/components/LetteringInspector.tsx:216",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "aria-label",
@@ -18454,7 +18454,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9318d4f6~3",
    "text": "Pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:216",
+   "at": "apps/web/src/components/LetteringInspector.tsx:218",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18469,7 +18469,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:4777298c",
    "text": "Con pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:216",
+   "at": "apps/web/src/components/LetteringInspector.tsx:218",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18484,7 +18484,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:770ff44d",
    "text": "Sin pie",
-   "at": "apps/web/src/components/LetteringInspector.tsx:216",
+   "at": "apps/web/src/components/LetteringInspector.tsx:218",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18499,7 +18499,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:73f83108",
    "text": "Entrada",
-   "at": "apps/web/src/components/LetteringInspector.tsx:222",
+   "at": "apps/web/src/components/LetteringInspector.tsx:224",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18511,7 +18511,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:83640ebe",
    "text": "Línea 1",
-   "at": "apps/web/src/components/LetteringInspector.tsx:223",
+   "at": "apps/web/src/components/LetteringInspector.tsx:225",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18523,7 +18523,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:760d7c57",
    "text": "Línea 2",
-   "at": "apps/web/src/components/LetteringInspector.tsx:224",
+   "at": "apps/web/src/components/LetteringInspector.tsx:226",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18535,7 +18535,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:d9828429",
    "text": "{label}: letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:247",
+   "at": "apps/web/src/components/LetteringInspector.tsx:249",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18546,7 +18546,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:c9428f2d~1",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:249",
+   "at": "apps/web/src/components/LetteringInspector.tsx:251",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18561,7 +18561,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:41543b19",
    "text": "Letra {0} · “{ch}”",
-   "at": "apps/web/src/components/LetteringInspector.tsx:253",
+   "at": "apps/web/src/components/LetteringInspector.tsx:255",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "heading",
@@ -18572,7 +18572,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3ce2702a",
    "text": "Semilla {seed}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:255",
+   "at": "apps/web/src/components/LetteringInspector.tsx:257",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18584,7 +18584,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:9027cc5a",
    "text": "global",
-   "at": "apps/web/src/components/LetteringInspector.tsx:255",
+   "at": "apps/web/src/components/LetteringInspector.tsx:257",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18596,7 +18596,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:d8721cb6",
    "text": "Otra semilla: letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:256",
+   "at": "apps/web/src/components/LetteringInspector.tsx:258",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18607,7 +18607,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:3c748d3e",
    "text": "Otra semilla para esta letra (R)",
-   "at": "apps/web/src/components/LetteringInspector.tsx:256",
+   "at": "apps/web/src/components/LetteringInspector.tsx:258",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18619,7 +18619,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:048b75ee",
    "text": "Otra",
-   "at": "apps/web/src/components/LetteringInspector.tsx:256",
+   "at": "apps/web/src/components/LetteringInspector.tsx:258",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "button",
@@ -18631,7 +18631,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:feeedb94",
    "text": "Restablecer letra {0}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:257",
+   "at": "apps/web/src/components/LetteringInspector.tsx:259",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "history-message",
@@ -18643,7 +18643,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:8ac06e2e",
    "text": "Quitar todos los ajustes de la letra (⌫)",
-   "at": "apps/web/src/components/LetteringInspector.tsx:257",
+   "at": "apps/web/src/components/LetteringInspector.tsx:259",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "tooltip",
@@ -18655,7 +18655,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:0a1628f5",
    "text": "Escala",
-   "at": "apps/web/src/components/LetteringInspector.tsx:259",
+   "at": "apps/web/src/components/LetteringInspector.tsx:261",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18667,7 +18667,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:8a813f3e",
    "text": "Giro",
-   "at": "apps/web/src/components/LetteringInspector.tsx:260",
+   "at": "apps/web/src/components/LetteringInspector.tsx:262",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18679,7 +18679,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ebbad61c",
    "text": "Desplazar X",
-   "at": "apps/web/src/components/LetteringInspector.tsx:261",
+   "at": "apps/web/src/components/LetteringInspector.tsx:263",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18691,7 +18691,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:e38e397c",
    "text": "Desplazar Y",
-   "at": "apps/web/src/components/LetteringInspector.tsx:262",
+   "at": "apps/web/src/components/LetteringInspector.tsx:264",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18703,7 +18703,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:79f1a027",
    "text": "Crecimiento",
-   "at": "apps/web/src/components/LetteringInspector.tsx:263",
+   "at": "apps/web/src/components/LetteringInspector.tsx:265",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -18718,7 +18718,7 @@
   {
    "key": "web:components/LetteringInspector.tsx:ce26b924",
    "text": "Telaraña",
-   "at": "apps/web/src/components/LetteringInspector.tsx:264",
+   "at": "apps/web/src/components/LetteringInspector.tsx:266",
    "package": "web",
    "surface": "Lettering inspector",
    "kind": "label",
@@ -23564,7 +23564,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:446",
+   "at": "apps/web/src/lib/lettering.ts:447",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -23575,7 +23575,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:457",
+   "at": "apps/web/src/lib/lettering.ts:458",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -23586,7 +23586,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:460",
+   "at": "apps/web/src/lib/lettering.ts:461",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23599,7 +23599,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:460",
+   "at": "apps/web/src/lib/lettering.ts:461",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23610,7 +23610,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:460",
+   "at": "apps/web/src/lib/lettering.ts:461",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -23621,7 +23621,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:469",
+   "at": "apps/web/src/lib/lettering.ts:470",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23632,7 +23632,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:555",
+   "at": "apps/web/src/lib/lettering.ts:556",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -23646,7 +23646,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:718",
+   "at": "apps/web/src/lib/lettering.ts:719",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23657,7 +23657,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:722",
+   "at": "apps/web/src/lib/lettering.ts:723",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23668,7 +23668,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:736",
+   "at": "apps/web/src/lib/lettering.ts:737",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23679,7 +23679,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:741",
+   "at": "apps/web/src/lib/lettering.ts:742",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -23690,7 +23690,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:745",
+   "at": "apps/web/src/lib/lettering.ts:746",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23701,7 +23701,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:783",
+   "at": "apps/web/src/lib/lettering.ts:784",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23712,7 +23712,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:794",
+   "at": "apps/web/src/lib/lettering.ts:795",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -23723,7 +23723,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:794",
+   "at": "apps/web/src/lib/lettering.ts:795",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -23734,7 +23734,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:1048",
+   "at": "apps/web/src/lib/lettering.ts:1049",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -27302,7 +27302,7 @@
   {
    "key": "web:modes/Lettering.tsx:f4a030e6",
    "text": "PNG y PDF necesitan el servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:109",
+   "at": "apps/web/src/modes/Lettering.tsx:110",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -27313,7 +27313,7 @@
   {
    "key": "web:modes/Lettering.tsx:ca5b732a",
    "text": "Plata y Cromo se exportan con el servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:110",
+   "at": "apps/web/src/modes/Lettering.tsx:111",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -27324,7 +27324,7 @@
   {
    "key": "web:modes/Lettering.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/modes/Lettering.tsx:127",
+   "at": "apps/web/src/modes/Lettering.tsx:128",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27339,7 +27339,7 @@
   {
    "key": "web:modes/Lettering.tsx:2ec737f2",
    "text": "+ Nueva…",
-   "at": "apps/web/src/modes/Lettering.tsx:130",
+   "at": "apps/web/src/modes/Lettering.tsx:131",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "option",
@@ -27354,7 +27354,7 @@
   {
    "key": "web:modes/Lettering.tsx:6eeba656~2",
    "text": "Texto",
-   "at": "apps/web/src/modes/Lettering.tsx:140",
+   "at": "apps/web/src/modes/Lettering.tsx:141",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27369,7 +27369,7 @@
   {
    "key": "web:modes/Lettering.tsx:9659d8d2",
    "text": "Fuente de letras",
-   "at": "apps/web/src/modes/Lettering.tsx:146",
+   "at": "apps/web/src/modes/Lettering.tsx:147",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27384,7 +27384,7 @@
   {
    "key": "web:modes/Lettering.tsx:9659d8d2~1",
    "text": "Fuente de letras",
-   "at": "apps/web/src/modes/Lettering.tsx:147",
+   "at": "apps/web/src/modes/Lettering.tsx:148",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27399,7 +27399,7 @@
   {
    "key": "web:modes/Lettering.tsx:83d33da1",
    "text": "Abrir en Tipografía la fuente de estas letras",
-   "at": "apps/web/src/modes/Lettering.tsx:154",
+   "at": "apps/web/src/modes/Lettering.tsx:155",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27412,7 +27412,7 @@
   {
    "key": "web:modes/Lettering.tsx:d3fa0fe7",
    "text": "Ver tipografía",
-   "at": "apps/web/src/modes/Lettering.tsx:154",
+   "at": "apps/web/src/modes/Lettering.tsx:155",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27425,7 +27425,7 @@
   {
    "key": "web:modes/Lettering.tsx:943483f9",
    "text": "Acabado",
-   "at": "apps/web/src/modes/Lettering.tsx:155",
+   "at": "apps/web/src/modes/Lettering.tsx:156",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27440,7 +27440,7 @@
   {
    "key": "web:modes/Lettering.tsx:da3b47e9",
    "text": "Acabado {label}",
-   "at": "apps/web/src/modes/Lettering.tsx:157",
+   "at": "apps/web/src/modes/Lettering.tsx:158",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27452,7 +27452,7 @@
   {
    "key": "web:modes/Lettering.tsx:e11fb9c9",
    "text": "Nueva semilla",
-   "at": "apps/web/src/modes/Lettering.tsx:163",
+   "at": "apps/web/src/modes/Lettering.tsx:164",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27463,7 +27463,7 @@
   {
    "key": "web:modes/Lettering.tsx:c6701968",
    "text": "Nueva semilla global (R sin letra elegida)",
-   "at": "apps/web/src/modes/Lettering.tsx:164",
+   "at": "apps/web/src/modes/Lettering.tsx:165",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27478,7 +27478,7 @@
   {
    "key": "web:modes/Lettering.tsx:a387fe9e",
    "text": "Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)",
-   "at": "apps/web/src/modes/Lettering.tsx:164",
+   "at": "apps/web/src/modes/Lettering.tsx:165",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27493,7 +27493,7 @@
   {
    "key": "web:modes/Lettering.tsx:be0fdaf0",
    "text": "Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)",
-   "at": "apps/web/src/modes/Lettering.tsx:172",
+   "at": "apps/web/src/modes/Lettering.tsx:173",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27508,7 +27508,7 @@
   {
    "key": "web:modes/Lettering.tsx:5b8b9ce6",
    "text": "Criadero",
-   "at": "apps/web/src/modes/Lettering.tsx:174",
+   "at": "apps/web/src/modes/Lettering.tsx:175",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27523,7 +27523,7 @@
   {
    "key": "web:modes/Lettering.tsx:6d4791de",
    "text": "Comprueba si estas letras pueden vivir como tipografía, y qué les falta",
-   "at": "apps/web/src/modes/Lettering.tsx:177",
+   "at": "apps/web/src/modes/Lettering.tsx:178",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27538,7 +27538,7 @@
   {
    "key": "web:modes/Lettering.tsx:84e6cb06",
    "text": "Convertir en tipografía…",
-   "at": "apps/web/src/modes/Lettering.tsx:178",
+   "at": "apps/web/src/modes/Lettering.tsx:179",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27553,7 +27553,7 @@
   {
    "key": "web:modes/Lettering.tsx:634c83bf",
    "text": "Composición + SVG en el navegador",
-   "at": "apps/web/src/modes/Lettering.tsx:184",
+   "at": "apps/web/src/modes/Lettering.tsx:185",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27568,7 +27568,7 @@
   {
    "key": "web:modes/Lettering.tsx:1c6e8be8",
    "text": "{localMs} ms",
-   "at": "apps/web/src/modes/Lettering.tsx:184",
+   "at": "apps/web/src/modes/Lettering.tsx:185",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27583,7 +27583,7 @@
   {
    "key": "web:modes/Lettering.tsx:c156e265",
    "text": "Acabado completo (resvg en el servidor)",
-   "at": "apps/web/src/modes/Lettering.tsx:186",
+   "at": "apps/web/src/modes/Lettering.tsx:187",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27598,7 +27598,7 @@
   {
    "key": "web:modes/Lettering.tsx:1ddf8c10",
    "text": "{finishLabel} (navegador)",
-   "at": "apps/web/src/modes/Lettering.tsx:187",
+   "at": "apps/web/src/modes/Lettering.tsx:188",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27609,7 +27609,7 @@
   {
    "key": "web:modes/Lettering.tsx:a5da9777",
    "text": "{finishLabel}: error",
-   "at": "apps/web/src/modes/Lettering.tsx:187",
+   "at": "apps/web/src/modes/Lettering.tsx:188",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27620,7 +27620,7 @@
   {
    "key": "web:modes/Lettering.tsx:8feba646",
    "text": "svg",
-   "at": "apps/web/src/modes/Lettering.tsx:190",
+   "at": "apps/web/src/modes/Lettering.tsx:191",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27631,7 +27631,7 @@
   {
    "key": "web:modes/Lettering.tsx:9040a7d6",
    "text": "png",
-   "at": "apps/web/src/modes/Lettering.tsx:190",
+   "at": "apps/web/src/modes/Lettering.tsx:191",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27642,7 +27642,7 @@
   {
    "key": "web:modes/Lettering.tsx:ce9f44bc",
    "text": "pdf",
-   "at": "apps/web/src/modes/Lettering.tsx:190",
+   "at": "apps/web/src/modes/Lettering.tsx:191",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27653,7 +27653,7 @@
   {
    "key": "web:modes/Lettering.tsx:79de8bdf",
    "text": "Exportar PDF con la imagen a 4000 px (Mono y Grabado salen en vectores)",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:192",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27668,7 +27668,7 @@
   {
    "key": "web:modes/Lettering.tsx:de555b8e",
    "text": "Exportar PDF vectorial",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:192",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27681,7 +27681,7 @@
   {
    "key": "web:modes/Lettering.tsx:2f94fd35",
    "text": "Exportar {f} con el acabado completo",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:192",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27696,7 +27696,7 @@
   {
    "key": "web:modes/Lettering.tsx:7f4553e6",
    "text": "Mover letra",
-   "at": "apps/web/src/modes/Lettering.tsx:257",
+   "at": "apps/web/src/modes/Lettering.tsx:258",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27707,7 +27707,7 @@
   {
    "key": "web:modes/Lettering.tsx:7f4553e6~1",
    "text": "Mover letra",
-   "at": "apps/web/src/modes/Lettering.tsx:260",
+   "at": "apps/web/src/modes/Lettering.tsx:261",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27718,7 +27718,7 @@
   {
    "key": "web:modes/Lettering.tsx:306d02e3",
    "text": "{char} · letra {0} (arrastra para mover, R para otra semilla)",
-   "at": "apps/web/src/modes/Lettering.tsx:289",
+   "at": "apps/web/src/modes/Lettering.tsx:290",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27733,7 +27733,7 @@
   {
    "key": "web:modes/Lettering.tsx:0f9ceb70",
    "text": "{char}: encargada, aún sin dibujo. No se exporta.",
-   "at": "apps/web/src/modes/Lettering.tsx:294",
+   "at": "apps/web/src/modes/Lettering.tsx:295",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27745,7 +27745,7 @@
   {
    "key": "web:modes/Lettering.tsx:e11fb9c9~1",
    "text": "Nueva semilla",
-   "at": "apps/web/src/modes/Lettering.tsx:325",
+   "at": "apps/web/src/modes/Lettering.tsx:326",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27756,7 +27756,7 @@
   {
    "key": "web:modes/Lettering.tsx:d8721cb6",
    "text": "Otra semilla: letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:325",
+   "at": "apps/web/src/modes/Lettering.tsx:326",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27767,7 +27767,7 @@
   {
    "key": "web:modes/Lettering.tsx:feeedb94",
    "text": "Restablecer letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:329",
+   "at": "apps/web/src/modes/Lettering.tsx:330",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27778,7 +27778,7 @@
   {
    "key": "web:modes/Lettering.tsx:602a8cf6",
    "text": "Mover letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:336",
+   "at": "apps/web/src/modes/Lettering.tsx:337",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27789,7 +27789,7 @@
   {
    "key": "web:modes/Lettering.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/modes/Lettering.tsx:353",
+   "at": "apps/web/src/modes/Lettering.tsx:354",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27804,7 +27804,7 @@
   {
    "key": "web:modes/Lettering.tsx:7541f2c7",
    "text": "El servidor tiene la rev {rev} de “{name}”, que no incluye tus últimos cambios.",
-   "at": "apps/web/src/modes/Lettering.tsx:380",
+   "at": "apps/web/src/modes/Lettering.tsx:381",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -27819,7 +27819,7 @@
   {
    "key": "web:modes/Lettering.tsx:37d76c7f",
    "text": "Usar la del servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:381",
+   "at": "apps/web/src/modes/Lettering.tsx:382",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27831,7 +27831,7 @@
   {
    "key": "web:modes/Lettering.tsx:fd3c9984",
    "text": "Mantener la mía",
-   "at": "apps/web/src/modes/Lettering.tsx:382",
+   "at": "apps/web/src/modes/Lettering.tsx:383",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27843,7 +27843,7 @@
   {
    "key": "web:modes/Lettering.tsx:418b8a55",
    "text": "Propuesta de lettering de {author}: {title}",
-   "at": "apps/web/src/modes/Lettering.tsx:387",
+   "at": "apps/web/src/modes/Lettering.tsx:388",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -27854,7 +27854,7 @@
   {
    "key": "web:modes/Lettering.tsx:95c51e32",
    "text": "un agente",
-   "at": "apps/web/src/modes/Lettering.tsx:387",
+   "at": "apps/web/src/modes/Lettering.tsx:388",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -27869,7 +27869,7 @@
   {
    "key": "web:modes/Lettering.tsx:e089c649",
    "text": "Salir",
-   "at": "apps/web/src/modes/Lettering.tsx:388",
+   "at": "apps/web/src/modes/Lettering.tsx:389",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27884,7 +27884,7 @@
   {
    "key": "web:modes/Lettering.tsx:2b004c12",
    "text": "Rechazar",
-   "at": "apps/web/src/modes/Lettering.tsx:389",
+   "at": "apps/web/src/modes/Lettering.tsx:390",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27899,7 +27899,7 @@
   {
    "key": "web:modes/Lettering.tsx:8f9f7399",
    "text": "Aceptar",
-   "at": "apps/web/src/modes/Lettering.tsx:390",
+   "at": "apps/web/src/modes/Lettering.tsx:391",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27914,7 +27914,7 @@
   {
    "key": "web:modes/Lettering.tsx:5b8b9ce6~1",
    "text": "Criadero",
-   "at": "apps/web/src/modes/Lettering.tsx:405",
+   "at": "apps/web/src/modes/Lettering.tsx:406",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "heading",
@@ -27929,7 +27929,7 @@
   {
    "key": "web:modes/Lettering.tsx:4a7f70db",
    "text": "Volver al lienzo",
-   "at": "apps/web/src/modes/Lettering.tsx:407",
+   "at": "apps/web/src/modes/Lettering.tsx:408",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27944,7 +27944,7 @@
   {
    "key": "web:modes/Lettering.tsx:4f410372",
    "text": "Sin dibujo todavía:",
-   "at": "apps/web/src/modes/Lettering.tsx:421",
+   "at": "apps/web/src/modes/Lettering.tsx:422",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -27957,7 +27957,7 @@
   {
    "key": "web:modes/Lettering.tsx:0ec912bc",
    "text": "· No aparecen en la pieza ni al exportarla.",
-   "at": "apps/web/src/modes/Lettering.tsx:421",
+   "at": "apps/web/src/modes/Lettering.tsx:422",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -42044,7 +42044,7 @@
   {
    "key": "lettering:liquid/style.ts:49943fb7",
    "text": "LETTERING · ESPECIE LÍQUIDA",
-   "at": "packages/lettering/src/liquid/style.ts:14",
+   "at": "packages/lettering/src/liquid/style.ts:27",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42055,7 +42055,7 @@
   {
    "key": "lettering:liquid/style.ts:0e0198e3",
    "text": "FORMAS EN TENSIÓN",
-   "at": "packages/lettering/src/liquid/style.ts:14",
+   "at": "packages/lettering/src/liquid/style.ts:27",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42066,7 +42066,7 @@
   {
    "key": "lettering:liquid/style.ts:fec14c0d",
    "text": "Nº",
-   "at": "packages/lettering/src/liquid/style.ts:16",
+   "at": "packages/lettering/src/liquid/style.ts:29",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "generated-project-data",
@@ -42077,7 +42077,7 @@
   {
    "key": "lettering:liquid/style.ts:d6c077d2",
    "text": "Tensión",
-   "at": "packages/lettering/src/liquid/style.ts:46",
+   "at": "packages/lettering/src/liquid/style.ts:59",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42092,7 +42092,7 @@
   {
    "key": "lettering:liquid/style.ts:5fe9221a",
    "text": "Contraste: bajo, trazo parejo; alto, vientres hinchados y cuellos de hilo.",
-   "at": "packages/lettering/src/liquid/style.ts:46",
+   "at": "packages/lettering/src/liquid/style.ts:59",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42107,7 +42107,7 @@
   {
    "key": "lettering:liquid/style.ts:ac7046e1",
    "text": "Puntas",
-   "at": "packages/lettering/src/liquid/style.ts:47",
+   "at": "packages/lettering/src/liquid/style.ts:60",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42122,7 +42122,7 @@
   {
    "key": "lettering:liquid/style.ts:a84fd473",
    "text": "Largo y filo de puntas, púas y llamas.",
-   "at": "packages/lettering/src/liquid/style.ts:47",
+   "at": "packages/lettering/src/liquid/style.ts:60",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42137,7 +42137,7 @@
   {
    "key": "lettering:liquid/style.ts:348fbce7",
    "text": "Inclinación",
-   "at": "packages/lettering/src/liquid/style.ts:48",
+   "at": "packages/lettering/src/liquid/style.ts:61",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42152,7 +42152,7 @@
   {
    "key": "lettering:liquid/style.ts:d11bbe78",
    "text": "Cuánto se tumban las letras a la derecha.",
-   "at": "packages/lettering/src/liquid/style.ts:48",
+   "at": "packages/lettering/src/liquid/style.ts:61",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42167,7 +42167,7 @@
   {
    "key": "lettering:liquid/style.ts:7c90c017",
    "text": "Extensión",
-   "at": "packages/lettering/src/liquid/style.ts:49",
+   "at": "packages/lettering/src/liquid/style.ts:62",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42182,7 +42182,7 @@
   {
    "key": "lettering:liquid/style.ts:f43ef954",
    "text": "Estira las letras a lo ancho; el trazo conserva su peso.",
-   "at": "packages/lettering/src/liquid/style.ts:49",
+   "at": "packages/lettering/src/liquid/style.ts:62",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42197,7 +42197,7 @@
   {
    "key": "lettering:liquid/style.ts:d1358d79",
    "text": "Entradas",
-   "at": "packages/lettering/src/liquid/style.ts:50",
+   "at": "packages/lettering/src/liquid/style.ts:63",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42212,7 +42212,7 @@
   {
    "key": "lettering:liquid/style.ts:04872acc",
    "text": "Rúbrica de entrada de la primera letra y salida de la última.",
-   "at": "packages/lettering/src/liquid/style.ts:50",
+   "at": "packages/lettering/src/liquid/style.ts:63",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42227,7 +42227,7 @@
   {
    "key": "lettering:liquid/style.ts:4943f899",
    "text": "Fusión",
-   "at": "packages/lettering/src/liquid/style.ts:51",
+   "at": "packages/lettering/src/liquid/style.ts:64",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42242,7 +42242,7 @@
   {
    "key": "lettering:liquid/style.ts:f0275ea0",
    "text": "Cuánto se derriten las letras vecinas. Por encima de 1 también salva los huecos pequeños entre ellas.",
-   "at": "packages/lettering/src/liquid/style.ts:51",
+   "at": "packages/lettering/src/liquid/style.ts:64",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42257,7 +42257,7 @@
   {
    "key": "lettering:liquid/style.ts:88f454da",
    "text": "Solape",
-   "at": "packages/lettering/src/liquid/style.ts:52",
+   "at": "packages/lettering/src/liquid/style.ts:65",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42272,7 +42272,7 @@
   {
    "key": "lettering:liquid/style.ts:c5c28270",
    "text": "Cuánto se montan unas letras en otras; muy alto resta lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:52",
+   "at": "packages/lettering/src/liquid/style.ts:65",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42287,7 +42287,7 @@
   {
    "key": "lettering:liquid/style.ts:2b3a4f83",
    "text": "Ritmo",
-   "at": "packages/lettering/src/liquid/style.ts:53",
+   "at": "packages/lettering/src/liquid/style.ts:66",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42302,7 +42302,7 @@
   {
    "key": "lettering:liquid/style.ts:bf58155b",
    "text": "Cuánto difieren las letras: ancho, peso, inclinación, altura y ojo, con contraste entre vecinas. 1 iguala la variación de referencia; hasta 2 la exagera y resta lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:53",
+   "at": "packages/lettering/src/liquid/style.ts:66",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42317,7 +42317,7 @@
   {
    "key": "lettering:liquid/style.ts:da1738d8",
    "text": "Equilibrada",
-   "at": "packages/lettering/src/liquid/style.ts:64",
+   "at": "packages/lettering/src/liquid/style.ts:77",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42332,7 +42332,7 @@
   {
    "key": "lettering:liquid/style.ts:c0a9298d",
    "text": "El punto de partida: ritmo claro y buena lectura.",
-   "at": "packages/lettering/src/liquid/style.ts:64",
+   "at": "packages/lettering/src/liquid/style.ts:77",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42347,7 +42347,7 @@
   {
    "key": "lettering:liquid/style.ts:d9fb9691",
    "text": "Hilo",
-   "at": "packages/lettering/src/liquid/style.ts:65",
+   "at": "packages/lettering/src/liquid/style.ts:78",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42362,7 +42362,7 @@
   {
    "key": "lettering:liquid/style.ts:df8fbcf1",
    "text": "Trazo fino y parejo, tumbado y suelto; la más ligera.",
-   "at": "packages/lettering/src/liquid/style.ts:65",
+   "at": "packages/lettering/src/liquid/style.ts:78",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42377,7 +42377,7 @@
   {
    "key": "lettering:liquid/style.ts:7c7ab5d3",
    "text": "Mercurio",
-   "at": "packages/lettering/src/liquid/style.ts:66",
+   "at": "packages/lettering/src/liquid/style.ts:79",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42392,7 +42392,7 @@
   {
    "key": "lettering:liquid/style.ts:60ed4be3",
    "text": "Masa hinchada, ojos pequeños y puntas cortas; la más negra.",
-   "at": "packages/lettering/src/liquid/style.ts:66",
+   "at": "packages/lettering/src/liquid/style.ts:79",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42407,7 +42407,7 @@
   {
    "key": "lettering:liquid/style.ts:16f9bcb8",
    "text": "Vaivén",
-   "at": "packages/lettering/src/liquid/style.ts:67",
+   "at": "packages/lettering/src/liquid/style.ts:80",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42422,7 +42422,7 @@
   {
    "key": "lettering:liquid/style.ts:fce35eff",
    "text": "Letras de pie y estrechas con el ritmo casi al máximo: pesadas y finas, tumbadas y rectas. La que más cuesta leer.",
-   "at": "packages/lettering/src/liquid/style.ts:67",
+   "at": "packages/lettering/src/liquid/style.ts:80",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42437,7 +42437,7 @@
   {
    "key": "lettering:liquid/style.ts:26521fa7",
    "text": "Púas",
-   "at": "packages/lettering/src/liquid/style.ts:68",
+   "at": "packages/lettering/src/liquid/style.ts:81",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42452,7 +42452,7 @@
   {
    "key": "lettering:liquid/style.ts:d39ccaf8",
    "text": "Muy extendida y tumbada, con puntas y rúbricas largas y letras que apenas se tocan.",
-   "at": "packages/lettering/src/liquid/style.ts:68",
+   "at": "packages/lettering/src/liquid/style.ts:81",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",
@@ -42467,7 +42467,7 @@
   {
    "key": "lettering:liquid/style.ts:0dd79352",
    "text": "Fundida",
-   "at": "packages/lettering/src/liquid/style.ts:69",
+   "at": "packages/lettering/src/liquid/style.ts:82",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "label",
@@ -42482,7 +42482,7 @@
   {
    "key": "lettering:liquid/style.ts:72253038",
    "text": "Las letras se derriten en una sola masa, inclinada hacia atrás.",
-   "at": "packages/lettering/src/liquid/style.ts:69",
+   "at": "packages/lettering/src/liquid/style.ts:82",
    "package": "lettering",
    "surface": "Liquid knobs and presets",
    "kind": "hint",

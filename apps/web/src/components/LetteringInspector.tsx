@@ -3,10 +3,10 @@ import type { ComponentProps } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
 import { typing, useLettering } from '../lib/lettering'
-import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
+import { AcceptNote, setLetter, taking, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
-import { cutNote, DraftField } from './DraftField'
+import { DraftField } from './DraftField'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
 import { Seat } from './Seat'
@@ -200,7 +200,7 @@ const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | 
         value={value}
         read={(typed) => {
           const { text, cut } = typedCaption(typed)
-          return { value: text, note: cut ? cutNote(CAPTION_LIMIT) : undefined }
+          return taking(text, cut, CAPTION_LIMIT)
         }}
         gesture={typing('Pie', (c, v) => {
           const now = read(c) ?? fresh()

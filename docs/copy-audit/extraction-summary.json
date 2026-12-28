@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 38747,
+    "literals": 38803,
     "text": 3787,
     "rows": 3745,
     "skipped": {
@@ -23,7 +23,7 @@
       "locale-format": 22,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1475,
+      "no-letters": 1476,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 17496,
+      "test-file": 17551,
       "type-position": 1042,
       "url/path": 210
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 13845,
+      "literals": 13900,
       "text": 1968,
       "rows": 1919,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 5831,
+        "test-file": 5886,
         "type-position": 311,
         "url/path": 47
       },
@@ -1370,11 +1370,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 856,
+          "literals": 911,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 856
+            "test-file": 911
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -3868,7 +3868,7 @@
       }
     },
     "lettering": {
-      "literals": 4312,
+      "literals": 4313,
       "text": 411,
       "rows": 411,
       "skipped": {
@@ -3881,7 +3881,7 @@
         "known-key": 5,
         "literal-union": 1068,
         "markup": 54,
-        "no-letters": 219,
+        "no-letters": 220,
         "object-key": 242,
         "pdf-syntax": 40,
         "seed-name": 44,
@@ -4254,14 +4254,14 @@
           }
         },
         "packages/lettering/src/liquid/style.ts": {
-          "literals": 46,
+          "literals": 47,
           "text": 32,
           "rows": 32,
           "skipped": {
             "glyph-data": 2,
             "identifier": 6,
             "import-specifier": 3,
-            "no-letters": 1,
+            "no-letters": 2,
             "type-position": 2
           }
         },
@@ -4940,7 +4940,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1475,
+      "count": 1476,
       "samples": [
         "../../..",
         "",
@@ -5216,7 +5216,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 17496,
+      "count": 17551,
       "samples": [
         "node:fs",
         "{line}",
