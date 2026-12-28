@@ -371,7 +371,7 @@ const impl: Impl = {
       ...(r.note ? [r.note] : []),
       ...(r.unable ? [`Not checked, so not passed either (${r.unable.length}), among them ${r.unable.slice(0, 12).join(', ')}. The failures below stand; repeat run_qa once they are solved.`] : []),
       `OTS: ${r.ots.filter((o) => o.pass).length}/${r.ots.length} pass${r.ots.filter((o) => !o.pass).map((o) => `\n  ${o.unable ? 'NOT CHECKED' : 'FAIL'} ${o.file}: ${o.message}`).join('')}`,
-      ...r.fontbakery.map((g) => `Font Bakery [${g.group}] ${g.error ? `error: ${g.error}` : compact(g.counts)}\n${g.issues.slice(0, 25).map((i) => `  ${i.status} ${i.id} (${i.file}): ${(i.messages[0] ?? i.title).slice(0, 300)}`).join('\n')}`),
+      ...r.fontbakery.map((g) => { const cut = g.issues.slice(25).reduce<Record<string, number>>((n, i) => ({ ...n, [i.status]: (n[i.status] ?? 0) + 1 }), {}); return `Font Bakery [${g.group}] ${g.error ? `error: ${g.error}` : compact(g.counts)}\n${g.issues.slice(0, 25).map((i) => `  ${i.status} ${i.id} (${i.file}): ${(i.messages[0] ?? i.title).slice(0, 300)}`).join('\n')}${g.issues.length > 25 ? `\n  … ${compact(cut)}` : ''}` }),
     ]
     return { text: lines.join('\n'), data: r }
   },

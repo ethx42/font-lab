@@ -248,7 +248,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:397 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:399 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:58 |
@@ -545,7 +545,7 @@ Data rules:
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:90 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:96 |
 | El QA no se terminó: {cause} | apps/server/src/release.ts:366 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:389 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:391 |
 | {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:147 |
 | No se guardó. | apps/server/src/store.ts:147 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:135 |
@@ -589,7 +589,7 @@ Data rules:
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| exit {returncode} | pipeline/fontlab/qa.py:162 |
+| exit {returncode} | pipeline/fontlab/qa.py:163 |
 | unknown cmd {cmd} | pipeline/fontlab/worker.py:101 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)

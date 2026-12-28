@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37495,
-    "text": 3795,
-    "rows": 3753,
+    "literals": 37521,
+    "text": 3796,
+    "rows": 3754,
     "skipped": {
       "comparison-operand": 1818,
       "css-class": 966,
@@ -23,7 +23,7 @@
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1471,
+      "no-letters": 1472,
       "object-key": 511,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,24 +35,24 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 16265,
+      "test-file": 16289,
       "type-position": 1035,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3753,
+    "rows": 3754,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 27,
-      "server": 627,
+      "server": 628,
       "web": 1919
     },
     "byKind": {
       "agent-prompt": 26,
-      "agent-result": 187,
+      "agent-result": 188,
       "agent-tool-description": 112,
       "aria-label": 131,
       "button": 194,
@@ -80,7 +80,7 @@
       "warning": 6
     },
     "byAudience": {
-      "agent": 335,
+      "agent": 336,
       "both": 1401,
       "person": 2017
     },
@@ -88,13 +88,13 @@
       "en": 845,
       "es": 2600,
       "mixed": 8,
-      "neutral": 300
+      "neutral": 301
     },
     "persisted": 563,
     "logicReads": 250,
     "plural": 94,
-    "fragment": 529,
-    "withVariables": 1070
+    "fragment": 530,
+    "withVariables": 1071
   },
   "packages": {
     "web": {
@@ -1528,9 +1528,9 @@
       }
     },
     "server": {
-      "literals": 9848,
-      "text": 620,
-      "rows": 627,
+      "literals": 9874,
+      "text": 621,
+      "rows": 628,
       "skipped": {
         "comparison-operand": 228,
         "css-value": 24,
@@ -1545,7 +1545,7 @@
         "locale-format": 2,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 300,
+        "no-letters": 301,
         "object-key": 39,
         "process-argument": 25,
         "protocol-field": 27,
@@ -1553,7 +1553,7 @@
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 7631,
+        "test-file": 7655,
         "type-position": 112,
         "url/path": 154
       },
@@ -2285,9 +2285,9 @@
           }
         },
         "apps/server/src/tools.ts": {
-          "literals": 243,
-          "text": 106,
-          "rows": 106,
+          "literals": 245,
+          "text": 107,
+          "rows": 107,
           "skipped": {
             "comparison-operand": 21,
             "http-header": 1,
@@ -2295,7 +2295,7 @@
             "import-specifier": 15,
             "known-key": 1,
             "literal-union": 3,
-            "no-letters": 81,
+            "no-letters": 82,
             "object-key": 1,
             "string-operation": 1,
             "type-position": 4,
@@ -2332,11 +2332,11 @@
           }
         },
         "apps/server/src/unable.test.ts": {
-          "literals": 258,
+          "literals": 282,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 258
+            "test-file": 282
           }
         },
         "apps/server/src/variations.test.ts": {
@@ -4861,7 +4861,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1471,
+      "count": 1472,
       "samples": [
         "../../..",
         "",
@@ -5137,7 +5137,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16265,
+      "count": 16289,
       "samples": [
         "node:fs",
         "{line}",

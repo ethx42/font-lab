@@ -111,7 +111,13 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   }
   // a FAIL stands by itself, whatever could not be checked beside it
   for (const failing of [{ ots: [{ file: 'a.ttf', pass: false }] }, { fontbakery: [{ counts: { PASS: 9, FAIL: 1 }, issues: [{ id: 'license', status: 'FAIL' }] }] }]) {
-    answer = async () => ({ ...checks, ...failing, disk: { op: 'writing', code: 'ENOSPC', path: '/a/path' } })
+    // but when the disk refused the lab there is a whole result to be had, and the one there is stays
+    const was = await saved()
+    for (const [code, said] of [['ENOSPC', 'el disco está lleno. Libera espacio y vuelve a intentarlo.'], ['EACCES', `no se pudieron hacer todas las comprobaciones (OTS: b.ttf y Font Bakery: ttx_roundtrip), ${END}`]]) {
+      answer = async () => ({ ...checks, ...failing, disk: { op: 'writing', code, path: tmpdir() } })
+      expect([await qa(), await saved()]).toEqual([{ status: 500, body: { error: `El QA no se terminó: ${said}`, kept } }, was])
+    }
+    answer = async () => ({ ...checks, ...failing, disk: null })
     const r = await qa()
     expect([r.status, r.body]).toEqual([200, expect.objectContaining({ ...failing, unable: checks.unable })])
     expect([JSON.parse(await saved()), 'disk' in r.body]).toEqual([r.body, false])
@@ -121,6 +127,15 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   answer = async () => checks
   expect(Object.keys((await qa()).body)).toEqual(['error'])
 })
+
+test('an agent reads what fails before what could not be checked, and how much was left out', async () => {
+  const broke = Array.from({ length: 60 }, (_, i): [string, string] => [`check_${i}`, 'ERROR'])
+  const { ots, fontbakery: [g] } = (await asked([report(...broke, ['required_tables', 'FAIL'], ['kern_table', 'WARN'], ['contour_count', 'FAIL']), 1])) as any
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, { request: async () => ({ ots, fontbakery: [{ group: 'static', ...g }], unable: ['x'] }) } as never) }, { readOnly: false })
+  const lines = (await call('POST', '/api/tools/run_qa', { projectId: 'prueba', input: {} }, on)).body.text.split('\n').filter((l: string) => /^  (FAIL|ERROR|WARN|…)/.test(l))
+  expect(lines.map((l: string) => l.trim().split(' ')[0])).toEqual(['FAIL', 'FAIL', ...Array(23).fill('ERROR'), '…'])
+  expect(lines.at(-1)).toBe('  … {"ERROR":37,"WARN":1}')
+}, 60_000)
 
 test('a released font that is broken fails its QA, and the checks that broke with it are listed and not passed', async () => {
   const good = await Bun.file(font).bytes(), broken = good.slice(), v = new DataView(broken.buffer), n = v.getUint16(4)

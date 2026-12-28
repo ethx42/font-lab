@@ -5141,7 +5141,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:389",
+   "at": "apps/server/src/release.ts:391",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5150,7 +5150,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:397",
+   "at": "apps/server/src/release.ts:399",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -8408,7 +8408,7 @@
   {
    "key": "pipeline:pipeline/fontlab/qa.py:69cc45a5",
    "text": "exit {returncode}",
-   "at": "pipeline/fontlab/qa.py:162",
+   "at": "pipeline/fontlab/qa.py:163",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",

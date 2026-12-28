@@ -19,7 +19,8 @@ import shutil
 from fontlab.disk import disk, failed
 
 QUOTED = 600  # characters of what a tool says
-SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
+# what is certain of the font goes before the checks that broke
+SEVERITY = ["FATAL", "FAIL", "ERROR", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
 
 
 _children: set[subprocess.Popen] = set()

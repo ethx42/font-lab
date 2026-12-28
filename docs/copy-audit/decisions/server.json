@@ -3494,12 +3494,19 @@
     "es": "Avisos que añade",
     "note": "Heading over a list; the code adds a colon. “It” is the proposal. agent-facing: English only under the current rule"
   },
-  "server:tools.ts:db9f144e": {
+  "server:tools.ts:9913d8f0": {
     "id": "server.tool.runQa.result.fontBakery",
     "decision": "change",
-    "en": "{state, select, error {Font Bakery [{group}] could not run: {error}} other {Font Bakery [{group}] {counts}\n{issues}}}",
-    "es": "{state, select, error {Font Bakery [{group}] no se pudo ejecutar: {error}} other {Font Bakery [{group}] {counts}\n{issues}}}",
-    "note": "part of one message. Placeholders: {state} = error or done, {counts} = JSON with the number of each status, {issues} = lines of server.tool.runQa.result.issue. agent-facing: English only under the current rule. Placeholders from the other parts: {error}."
+    "en": "{state, select, error {Font Bakery [{group}] could not run: {error}} other {Font Bakery [{group}] {counts}\n{issues}{more}}}",
+    "es": "{state, select, error {Font Bakery [{group}] no se pudo ejecutar: {error}} other {Font Bakery [{group}] {counts}\n{issues}{more}}}",
+    "note": "part of one message. Placeholders: {state} = error or done, {counts} = JSON with the number of each status, {issues} = lines of server.tool.runQa.result.issue, the first 25, {more} = server.tool.runQa.result.more or nothing, today {1}. agent-facing: English only under the current rule. Placeholders from the other parts: {error}."
+  },
+  "server:tools.ts:7df6a482": {
+    "id": "server.tool.runQa.result.more",
+    "decision": "keep",
+    "en": "\n  … {counts}",
+    "es": "\n  … {counts}",
+    "note": "part of one message. {more} of server.tool.runQa.result.fontBakery, when there are more than 25 issues. {counts}: JSON with the number of each status that is left out, today {compact}. agent-facing: English only under the current rule. New wording, awaiting the owner's approval."
   },
   "server:tools.ts:dbe733b7": {
     "id": "server.tool.solveSpacing.result.counts",

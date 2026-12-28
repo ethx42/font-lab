@@ -377,9 +377,11 @@ export const createReleaser = (store: Store, worker: Worker) => {
         paths: manifest.paths.filter((x) => x.endsWith('.ttf')),
         otsPaths: manifest.paths.filter((x) => /\.(ttf|woff2)$/.test(x)),
       }, undefined, job.signal, true)
-      // a pass takes every check, and a FAIL only itself. With neither there is no verdict, and the one before stays
+      // a pass takes every check, and a FAIL only itself. With neither there is no verdict, and the one before stays,
+      // as it does when it was the disk that refused the lab: with room there is a whole one
       const fails = result.ots.some((o) => !o.pass && !o.unable) || result.fontbakery.some((g) => !g.error && g.issues?.some((i) => ['FAIL', 'FATAL'].includes(i.status)))
-      if (result.unable?.length && !fails) throw new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), refused, result.unable)
+      const undone = result.unable?.length && new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), refused, result.unable)
+      if (undone && (!fails || refused)) throw undone
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
       const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
       await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal).catch((e) => {
