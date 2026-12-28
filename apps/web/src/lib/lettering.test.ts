@@ -1,4 +1,5 @@
 /// <reference types="bun" />
+import { markOf, marked } from './mark'
 import { afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import { newProject, type Project } from '@lab/engine'
@@ -1380,8 +1381,9 @@ test('a list that cannot be read is given up without a word, and nothing goes on
   expect([lettering.lacking(cartel)?.id, useStore.getState().toasts, useStore.getState().server]).toEqual(['marea', toasts, server])
 }))
 
-test('with a lab that sends no marks, seed accepts whatever the product does next after the same work is saved again', async () => {
-  const s = () => useLettering.getState(), five = { ...piece, rev: 5 }
+for (const marks of [false, true]) test(`with a lab that sends ${marks ? 'marks' : 'no marks'}, seed accepts whatever the product does next after the same work is saved again`, async () => {
+  const m = <T extends object>(d: T): T => (marks ? marked(d, new Bun.CryptoHasher('md5').update(JSON.stringify(d)).digest('hex')) : d)
+  const s = () => useLettering.getState(), five = m(m({ ...piece, rev: 5 }))
   /** `saved` and the number, what is pending, and why `seed` would refuse to speak of it. */
   const rows: unknown[] = []
   const row = (move: string) => {
@@ -1389,14 +1391,14 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
     rows.push([move, saved?.rev, serverRev, [dirty && 'dirty', gestureStart && 'gesture', saving && 'saving', conflict && 'band'].filter(Boolean).join(' '), unsayable(s())])
   }
   const announced = async (doc: Composition) => {
-    api.lettering.get = async () => doc
+    api.lettering.get = async () => m(doc)
     onLetteringEvent('lettering:updated', { projectId: 'espina', name: piece.name, rev: doc.rev!, author: 'agent:x' })
     await until(() => s().serverRev === doc.rev)
   }
   /** Read at 5, then the same work saved again at 6: what every move starts from. */
   const again = async (past: { comp: Composition; label: string }[] = []) => {
-    seed(useLettering, { projectId: 'espina', comp: five, saved: five, serverRev: 5, serverMark: null, past, future: [], gestureStart: null, dirty: false, saving: false, error: null, conflict: null })
-    await announced({ ...piece, rev: 6 })
+    seed(useLettering, { projectId: 'espina', comp: five, saved: five, serverRev: 5, serverMark: markOf(five), past, future: [], gestureStart: null, dirty: false, saving: false, error: null, conflict: null })
+    await announced(m({ ...piece, rev: 6 }))
   }
   const edit = (text: string, transient = false) => s().edit('Texto', (c) => ({ ...c, text }), { transient })
   const refusal = (status: number) => Promise.reject(new ApiError(status, null, 'no'))
@@ -1415,7 +1417,7 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
   await again()
   edit('mía')
   let answer = () => {}
-  api.lettering.put = (_, c) => new Promise((done) => (answer = () => done({ ...c, rev: 7 })))
+  api.lettering.put = (_, c) => new Promise((done) => (answer = () => done(m({ ...c, rev: 7 }))))
   const out = saveLettering()
   row('a save out')
   answer()
@@ -1431,8 +1433,8 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
   await again()
   edit('mía')
   let puts = 0
-  api.lettering.put = async (_, c) => (puts++ ? { ...c, rev: 9 } : refusal(409))
-  api.lettering.get = async () => ({ ...piece, rev: 8 })
+  api.lettering.put = async (_, c) => (puts++ ? m({ ...c, rev: 9 }) : refusal(409))
+  api.lettering.get = async () => (m({ ...piece, rev: 8 }))
   await saveLettering()
   row('a save refused by the same work again, sent once more')
 
@@ -1440,12 +1442,12 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
     await again()
     edit('mía')
     api.lettering.put = async () => refusal(409)
-    api.lettering.get = async () => ({ ...piece, text: 'suya', rev: 7 })
+    api.lettering.get = async () => (m({ ...piece, text: 'suya', rev: 7 }))
     await saveLettering()
   }
   await raised()
   row('a band over a later, different document')
-  api.lettering.put = async (_, c) => ({ ...c, rev: 8 })
+  api.lettering.put = async (_, c) => (m({ ...c, rev: 8 }))
   resolveLetteringConflict('mine')
   await until(() => !s().saving && !s().dirty)
   row('the band answered with mine')
@@ -1454,7 +1456,7 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
   row('the band answered with theirs')
 
   await again()
-  await announced({ ...piece, rev: 7 })
+  await announced(m({ ...piece, rev: 7 }))
   row('the same work a third time')
   edit('mía')
   row('and an edit')
@@ -1472,28 +1474,51 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
   row('and redone')
 
   await again()
-  await announced({ ...piece, text: 'suya', rev: 7 })
+  await announced(m({ ...piece, text: 'suya', rev: 7 }))
   row('another document adopted')
   s().undo()
   row('and undone')
 
   await again()
-  api.lettering.get = async (_, name) => (name === 'otra' ? { ...piece, name: 'otra', rev: 1 } : { ...piece, rev: 6 })
+  api.lettering.get = async (_, name) => (name === 'otra' ? m({ ...piece, name: 'otra', rev: 1 }) : m({ ...piece, rev: 6 }))
   expect(await leavePiece()).toBe(true)
   await openComposition('otra')
   await openComposition(piece.name)
   row('left and opened again')
   await again()
   edit('mía')
-  api.lettering.put = async (_, c) => ({ ...c, rev: 7 })
+  api.lettering.put = async (_, c) => (m({ ...c, rev: 7 }))
   expect(await leavePiece()).toBe(true)
   row('left with an edit, which is saved first')
 
   await again()
-  const { proposed } = proposing(async () => ({ composition: { ...piece, text: 'propuesta', rev: 7 } }))
+  const { proposed } = proposing(async () => ({ composition: m({ ...piece, text: 'propuesta', rev: 7 }) }))
+  api.lettering.get = async () => m({ ...piece, text: 'propuesta', rev: 7 })
   seed(useLettering, { proposals: [{ id: 'espina~L1', name: piece.name, title: 'Más aire', baseRev: 6, composition: proposed }] as never })
   await acceptLetteringProposal('espina~L1')
   row('a proposal accepted')
+
+  const savedAt7 = async () => {
+    await again()
+    edit('mía')
+    api.lettering.put = async (_, c) => m({ ...c, rev: 7 })
+    await saveLettering()
+  }
+  await savedAt7()
+  await announced({ ...s().comp!, rev: 8 })
+  row('saved, and then the same work again')
+  edit('más')
+  row('and an edit')
+  api.lettering.put = async () => refusal(409)
+  api.lettering.get = async () => m({ ...piece, text: 'suya', rev: 9 })
+  await saveLettering()
+  row('and a band')
+  // only a mark tells that a document under an earlier number is another
+  if (marks) {
+    await savedAt7()
+    await announced({ ...s().comp!, rev: 3 })
+    row('saved, and then the same work under an earlier number')
+  }
 
   expect(rows).toEqual([
     ['the same work again', 5, 6, '', null],
@@ -1518,6 +1543,10 @@ test('with a lab that sends no marks, seed accepts whatever the product does nex
     ['left and opened again', 6, 6, '', null],
     ['left with an edit, which is saved first', 7, 7, '', null],
     ['a proposal accepted', 7, 7, '', null],
+    ['saved, and then the same work again', 7, 8, '', null],
+    ['and an edit', 7, 8, 'dirty', null],
+    ['and a band', 7, 8, 'dirty band', null],
+    ...(marks ? [['saved, and then the same work under an earlier number', 7, 3, '', null]] : []),
   ])
 
   // a typeface never gets there: the same event moves its `saved` with the number
