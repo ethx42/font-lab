@@ -17,7 +17,7 @@ export { SAME_LETTER, asGlyph, fitness, type Fitness, type Shape, type FitnessCh
 export { GLYPH_SCALE, liquidGlyphs, type SpeciesGlyph } from './liquid/glyph'
 export { composeLiquid, liquidSource, MAX_LIQUID_POINTS, type LiquidLetterOpts, type LiquidScene } from './liquid/compose'
 export { liquidVariants } from './liquid/letter'
-export { LIQUID_PRESETS, LIQUID_START, LiquidCaptionSchema, LiquidStyleSchema, liquidDefaults, liquidStyle, type LiquidCaption, type LiquidStyle, type LiquidStyleInput } from './liquid/style'
+export { CAPTION_LIMIT, typedCaption, LIQUID_PRESETS, LIQUID_START, LiquidCaptionSchema, LiquidStyleSchema, liquidDefaults, liquidStyle, type LiquidCaption, type LiquidStyle, type LiquidStyleInput } from './liquid/style'
 export { assertSafeSvg, isSafeSvg, UnsafeSvgError } from './sanitize'
 export { hash, stream } from './rng'
 export type { Ribbon, Blob } from './brush'

@@ -110,6 +110,9 @@ type Own = 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultV
 type TextRules = { value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
+/** What a field with a limit says when what is typed does not fit. The same however much is over: it is read aloud when it appears, not at every key. */
+export const cutNote = (max: number) => `Caben ${max} caracteres: el resto queda fuera.`
+
 /** A text with rules. Where it has something to say about what is typed, it says it once, under the field. */
 export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
   const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId()

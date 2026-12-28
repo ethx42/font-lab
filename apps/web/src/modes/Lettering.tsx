@@ -8,7 +8,7 @@ import { useBlobUrl } from '../lib/hooks'
 import {
   acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
-import { DraftField, type Reading } from '../components/DraftField'
+import { DraftField, type Reading, cutNote } from '../components/DraftField'
 import { KeepKeyboard, Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
@@ -79,10 +79,10 @@ const Empty = () => {
 }
 
 const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
-/** What fits of a text. The note is the same however long it is: it is read aloud when it appears, not at every key. */
+/** What fits of a text. */
 const fitting = (typed: string): Reading<string> => {
   const { text, length } = typedText(typed), max = LIMITS.text
-  return { value: text, note: length > max ? `Caben ${max} caracteres: el resto queda fuera.` : undefined }
+  return { value: text, note: length > max ? cutNote(max) : undefined }
 }
 const readText = (typed: string, now: string): Reading<string> => (typedText(typed).blank ? { note: `Escribe al menos una letra. Si sales, queda «${now}».` } : fitting(typed))
 

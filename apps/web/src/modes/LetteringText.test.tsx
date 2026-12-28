@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { newComposition, parseComposition, type Composition } from '@lab/lettering'
+import { LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
 import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
@@ -1465,7 +1465,7 @@ for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['
         return put(...args)
       }
       const liquid = newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } })
-      await act(async () => L().edit('Pie', (c) => ({ ...c, source: liquid.source, liquid: { ...liquid.liquid!, caption: { lead: '', lines: ['', ''] } } })))
+      await act(async () => L().edit('Pie', (c) => ({ ...c, source: liquid.source, liquid: { ...liquid.liquid!, caption: LiquidCaptionSchema.parse({ lead: '', lines: ['', ''] }) } })))
       await onScreen(createElement(LetteringInspector), async (screen) => {
         const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'lt-pie-1')!)
         await field.focus()
