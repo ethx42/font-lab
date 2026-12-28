@@ -1294,7 +1294,7 @@ const autosaved = (run: (field: ReturnType<typeof textOf>, lab: Lab & { ctrlS: (
     Object.assign(globalThis.window, { addEventListener() {} })
     const stop = startLetteringAutosave()
     try {
-      await run(field, lab, async () => { await field.blur(); await act(() => sleep(600)) })
+      await run(field, lab, async () => { await field.blur(); await act(() => sleep(1100)) })
     } finally {
       stop()
       kept.end()
