@@ -1,6 +1,6 @@
 # Decisions: the final wording of every text
 
-One file per package. Each key is a key of `../inventory.json` and each entry decides one of its 3,588 rows. `bun scripts/copy-audit/extract.ts --strict` fails when a row has no decision or a decision has no row. The terms and names come from `../names.json`; `settled.md` tells how the disagreements were resolved, and `copy-pass/README.md` what the last reading of every text changed.
+One file per package. Each key is a key of `../inventory.json` and each entry decides one of its 3,587 rows. `bun scripts/copy-audit/extract.ts --strict` fails when a row has no decision or a decision has no row. The terms and names come from `../names.json`; `settled.md` tells how the disagreements were resolved, and `copy-pass/README.md` what the last reading of every text changed.
 
 ## An entry
 
@@ -70,17 +70,17 @@ One file per package. Each key is a key of `../inventory.json` and each entry de
 
 | Package | keep | change | move | remove | rows |
 |---|---:|---:|---:|---:|---:|
-| web | 504 | 1,177 | 99 | 126 | 1,906 |
+| web | 503 | 1,177 | 99 | 126 | 1,905 |
 | server | 47 | 432 | 0 | 24 | 503 |
 | mcp | 1 | 38 | 0 | 4 | 43 |
 | engine | 127 | 513 | 4 | 55 | 699 |
 | lettering | 125 | 280 | 0 | 6 | 411 |
 | pipeline | 20 | 3 | 0 | 3 | 26 |
-| **All** | 824 | 2,443 | 103 | 218 | 3,588 |
+| **All** | 823 | 2,443 | 103 | 218 | 3,587 |
 
 - 2,506 distinct ids. 2,413 have a wording for the catalog; the other 93 belong only to removed rows.
 - 206 messages gather 686 rows that were pieces of a sentence. 262 more ids are used by several rows with the same text.
-- 3,370 rows keep a wording; 373 of them read the same in both languages: 103 sample texts (letters chosen for their shapes, or a text in its own language), 120 values written into a project or a font (names of styles, families, axes and keywords), 25 keys, and 125 other rows: names of products and trade terms (OTS, Font Bakery, Tracking, Kerning), formats without words, commands and paths.
+- 3,369 rows keep a wording; 373 of them read the same in both languages: 103 sample texts (letters chosen for their shapes, or a text in its own language), 120 values written into a project or a font (names of styles, families, axes and keywords), 25 keys, and 125 other rows: names of products and trade terms (OTS, Font Bakery, Tracking, Kerning), formats without words, commands and paths.
 - 218 rows are removed: ids, keys and glue between fragments that the extractor took for text, console output, dead code, tooltips that repeat the name in view, and texts folded into another message.
 
 The files are formatted as two-space JSON. After a change, run `bun scripts/copy-audit/extract.ts`: `../inventory.json` and `../extraction-summary.json` carry the decisions and are generated.
