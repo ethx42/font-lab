@@ -451,9 +451,18 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
 }
 
 /** Saves by hand, the word being typed and the value being dragged too. With nothing to save it only looks for what others saved. */
-export const saveByHand = async (): Promise<void> => {
+export const saveByHand = (): Promise<void> => (L.getState().saving ? ((asked = openSeat()), (queued ??= afterSave())) : saveHeld())
+/** The save by hand that waits for the one on its way: pressed again meanwhile, it is the same one. */
+let queued: Promise<void> | undefined, asked: string | null = null
+const openSeat = () => (({ projectId, comp }) => (projectId && comp ? seatOf(projectId, comp.name) : null))(L.getState())
+const afterSave = async () => {
   // a save on its way does not carry what was done since it left, and nothing else sends it while a step is held
   while (L.getState().saving) await saveLanded()
+  queued = undefined
+  // only for the piece it was asked for
+  if (openSeat() === asked) return saveHeld()
+}
+const saveHeld = async (): Promise<void> => {
   const { gestureStart, lastLabel } = L.getState()
   L.getState().endGesture()
   const going = L.getState().dirty ? saveLettering() : void backAtSaved()
