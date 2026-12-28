@@ -64,7 +64,7 @@ test('a key written twice, a text without a decision, a decision without a row a
   expect(none.errors).toContain(`${first} is used 2 times`)
   const orphan = await checked(sample(TWO, { ...web, 'web:gone.ts:00000000': open }))
   expect([orphan.code, orphan.errors]).toEqual([1, expect.stringContaining('orphan decision web:gone.ts:00000000')])
-  const odd = await checked(sample(`${TWO}const typing = (x: string) => x.length\nexport const n = typing('Pie')\n`, web))
+  const odd = await checked(sample(`${TWO}const withNoRule = (x: string) => x.length\nexport const n = withNoRule('Pie')\n`, web))
   expect([odd.code, odd.errors]).toEqual([1, expect.stringContaining(`no rule for ${FILE}`)])
 })
 
@@ -177,7 +177,7 @@ test('in GitHub Actions each warning is an annotation, on one line', async () =>
 })
 
 test('a base read with problems is said, since a move may be missed there', async () => {
-  const base = sample(`${TWO}const typing = (x: string) => x.length\nexport const n = typing('Pie')\n`, web)
+  const base = sample(`${TWO}const withNoRule = (x: string) => x.length\nexport const n = withNoRule('Pie')\n`, web)
   const { code, warnings } = await checked(sample(TWO, web), { base })
   expect([code, warnings]).toEqual([0, expect.stringContaining(`the base c0ffee00c was read with 1 problem, so a moved decision may be missed: no rule for ${FILE}`)])
 })
