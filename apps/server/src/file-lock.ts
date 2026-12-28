@@ -19,9 +19,10 @@ export const tryLock = (path: string): FileLock => {
   }
 }
 
-/** The same, for up to `ms` while someone else has it. */
-export const waitLock = async (path: string, ms: number): Promise<FileLock> => {
+/** The same, for up to `ms` while someone else has it, or until `signal`. */
+export const waitLock = async (path: string, ms: number, signal?: AbortSignal): Promise<FileLock> => {
   for (const end = Date.now() + ms; ; await Bun.sleep(20)) {
+    signal?.throwIfAborted()
     const lock = tryLock(path)
     if (lock !== 'busy' || Date.now() > end) return lock
   }

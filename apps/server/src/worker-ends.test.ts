@@ -31,6 +31,8 @@ const SHORT = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate
 const SANITIZER = `import ots\nots.OTS_SANITIZE = sys.executable`
 /** The limit of the sanitizer, which is 1 minute, in 1 s. */
 const SHORT_SANITIZER = `real = subprocess.Popen.communicate\nsubprocess.Popen.communicate = lambda self, input=None, timeout=None: real(self, input, 1 if timeout == 60 else timeout)`
+/** It hears neither the end of its input nor a signal, and it does not end what it started. */
+const DEAF = `import signal\nos._exit = lambda code: time.sleep(100)\nworker.stop_children = lambda: None`
 /** The worker as a file to run, changed by `patch`. Each process writes its number in the folder. */
 const script = async (patch = '') => {
   const file = join(dir, 'tied.py'), at = (name: string) => JSON.stringify(join(dir, `${name}.pid`)), note = (name: string) => `open(${at(name)} + '.part', 'w').write(str(os.getpid())); os.replace(${at(name)} + '.part', ${at(name)})`
@@ -172,8 +174,8 @@ describe('the lab goes on and its worker does not: no two of them write at once'
     await Bun.write(relay, `import { writeFileSync } from 'node:fs'\n${deaf ? "process.on('SIGTERM', () => {})\n" : ''}writeFileSync(${JSON.stringify(join(dir, 'relay.pid'))}, String(process.pid))\nconst p = Bun.spawn([${JSON.stringify(VENV)}, '-u', ${JSON.stringify(file)}], { cwd: ${JSON.stringify(PIPELINE_DIR)}, stdio: ['inherit', 'inherit', 'inherit'], detached: true })\nawait p.exited\n`)
     return [process.execPath, relay]
   }
-  const make = async (how: string) => {
-    const file = await script()
+  const make = async (how: string, patch = '') => {
+    const file = await script(patch)
     return createWorker('sustituido', { cmd: how === 'uv' ? byUv(file) : await between(file, how === 'one that does not listen') })
   }
   test.each([['a job over its limit', 'uv'], ['a job over its limit', 'another process'], ['a job over its limit', 'one that does not listen'], ['the lab lets it rest', 'uv'], ['the lab lets it rest', 'another process'], ['what is in between ends by itself', 'another process']])('%s, through %s', async (why, how) => {
@@ -189,6 +191,61 @@ describe('the lab goes on and its worker does not: no two of them write at once'
     measured(`${why}, through ${how}: ${JSON.stringify(at)}`)
     w.stop()
     expect(Object.entries(at).filter(([, ms]) => ms === null)).toEqual([])
+  }, 60_000)
+
+  test.each([['whoever asked stops it', 'uv'], ['whoever asked stops it', 'another process'], ['whoever asked stops it', 'one that does not listen'], ['a job over its limit', 'uv'], ['the lab lets it rest', 'uv'], ['the lab lets it rest', 'another process']])('Python that does not listen is ended by force, with what it started: %s, through %s', async (why, how) => {
+    const w = await make(how, DEAF), order = new AbortController(), limit = why === 'a job over its limit' ? 6_000 : 90_000
+    // of another lab: nothing is done to it
+    const other = start(byUv(join(dir, 'tied.py')))
+    await rm(join(dir, 'worker.pid'), { force: true })
+    const others = await numberOf('worker')
+    await rm(join(dir, 'worker.pid'))
+    let pids: number[] = []
+    try {
+      await w.request('ping')
+      const lost = w.request('qa', { paths: ['x/a.ttf'], otsPaths: [] }, limit, order.signal, true).catch((e: Error) => e)
+      pids = await Promise.all(CHECKS.map(numberOf))
+      const t = performance.now()
+      if (why === 'whoever asked stops it') order.abort()
+      if (why === 'the lab lets it rest') await Promise.all([w.rest(), lost])
+      const said = (await lost) as Error
+      if (why === 'whoever asked stops it') expect(said).toBe(order.signal.reason)
+      if (why === 'a job over its limit') expect(said.message).toContain('Tardó más de 6 s')
+      measured(`deaf, ${why}, through ${how}: told after ${Math.round(performance.now() - t)} ms`)
+      expect([pids.map(over), over(others)]).toEqual([CHECKS.map(() => true), false])
+      expect(await w.request<object>('ping')).toEqual({ pong: true })
+    } finally {
+      other.kill(9)
+      for (const pid of [others, ...pids]) if (!over(pid)) process.kill(pid, 9)
+      await w.stop()
+    }
+  }, 60_000)
+})
+
+describe('a job that whoever asked for it ends', () => {
+  test.each([['the checks', '', CHECKS], ['a font being sanitized', SANITIZER, ['worker', 'sanitizer']]])('%s: when it says so all of it is gone, and the next one is done', async (what, patch, names) => {
+    const w = createWorker('detenido', { cmd: byUv(await script(patch)) }), order = new AbortController()
+    await w.request('ping')
+    const lost = w.request('qa', { paths: ['x/a.ttf'], otsPaths: patch ? [join(dir, 'stays.ttf')] : [] }, 90_000, order.signal, true).then(() => 'done', (e) => e)
+    const pids = await Promise.all(names.map(numberOf)), next = w.request<object>('ping'), t = performance.now()
+    order.abort()
+    expect(await lost).toBe(order.signal.reason)
+    const told = Math.round(performance.now() - t)
+    // Windows takes a moment to let go of the number of a process that has closed its output
+    for (let i = 0; i < 50 && !pids.every(over); i++) await Bun.sleep(10)
+    measured(`${what} ended: told after ${told} ms`)
+    expect(pids.map(over)).toEqual(names.map(() => true))
+    expect(told).toBeLessThan(7_000)
+    expect(await next).toEqual({ pong: true })
+    w.stop()
+  }, 60_000)
+
+  test('without that, one that had started goes on', async () => {
+    const w = createWorker('seguido', { cmd: byUv(await script()) }), gone = new AbortController()
+    const run = w.request<object>('ping', {}, 30_000, gone.signal)
+    gone.abort()
+    expect(await run).toEqual({ pong: true })
+    w.stop()
   }, 60_000)
 })
 

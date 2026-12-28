@@ -225,8 +225,17 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   })
 
-  app.post('/api/projects/:id/release', async (c) => c.json(await lab.releaser.release(await store.get(c.req.param('id')))))
-  app.post('/api/projects/:id/qa', async (c) => c.json(await lab.releaser.qa(await store.get(c.req.param('id')))))
+  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?}`, and not a failure: whoever waits asked for it
+  for (const work of ['release', 'qa'] as const) {
+    app.post(`/api/projects/:id/${work}`, async (c) => c.json(await lab.releaser[work](c.req.param('id'), c.req.header('idempotency-key')).catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e })))
+    // the button waits until the release or the QA has been sent: a stop that arrives before it finds nothing, and the work is done
+    /** Body: {key}. It ends that work alone, and answers `{stopped, message, release?}` once it is over. For the designer: no agent tool reaches it. */
+    app.post(`/api/projects/:id/${work}/stop`, async (c) => {
+      const { key } = await body<{ key?: unknown }>(c)
+      if (typeof key !== 'string' || !key) throw badRequest(`key: the Idempotency-Key that the ${work} was asked with`)
+      return c.json(await lab.releaser.stop(work, c.req.param('id'), key))
+    })
+  }
 
   /** PNG via the engine (no compile). Query: text, size, location | locations (a;b;c or JSON array), params (JSON), master, proposal, width. */
   app.get('/api/projects/:id/render.png', async (c) => {

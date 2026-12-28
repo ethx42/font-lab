@@ -33,9 +33,12 @@ if (!READONLY) void lab.releaser.settle().catch((e) => console.warn(`[font-lab] 
 
 console.log(`Font Lab server on http://${server.hostname}:${server.port}${READONLY ? ' (solo lectura: FONTLAB_READONLY=1)' : ''}`)
 
+let leaving = false
 const shutdown = () => {
-  lab.stop()
-  process.exit(0)
+  // asked twice, it does not wait
+  if (leaving) process.exit(0)
+  leaving = true
+  void lab.stop().finally(() => process.exit(0))
 }
 process.on('SIGINT', shutdown)
 process.on('SIGTERM', shutdown)

@@ -264,5 +264,14 @@
  "server:release.ts:aae00304": "needs-external-failure: a full disk, a folder without permission or a compiler that fails; written after the walk, which has not been recorded again",
  "server:file-lock.ts:3e65509c": "not-reached: SQL that takes a lock, never printed; not copy",
  "engine:libraries.ts:351468f9": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again",
- "engine:libraries.ts:0d3e2f06": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again"
+ "engine:libraries.ts:0d3e2f06": "unreachable: thrown while the code loads, to whoever writes a glyph library; written after the walk, which has not been recorded again",
+ "server:release.ts:39f6417f": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:22cfdea8": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:c65a364b": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:664ff8b0": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:app.ts:9f0c95d1": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:e04b61bd": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:6e40df57": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:release.ts:428e2d41": "unreachable: the dashboard has no button to stop a release or a QA yet; written after the walk, which has not been recorded again",
+ "server:worker.ts:e6edfd6b": "needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again"
 }

@@ -17,11 +17,11 @@ const SHORT = '.build.lock'
 const LONG = '.release.lock'
 /** Beside the typefaces and never inside one: Windows does not move a folder with a file open in it, so whoever deletes one could not hold its lock until it is gone. */
 export const lockOf = (dir: string, kind: typeof SHORT | typeof LONG) => join(dirname(dir), '.locks', `${basename(dir)}${kind}`)
-const waitTurn = async (dir: string, kind: typeof SHORT | typeof LONG, ms: number) => {
+const waitTurn = async (dir: string, kind: typeof SHORT | typeof LONG, ms: number, signal?: AbortSignal) => {
   const path = lockOf(dir, kind)
   // where it cannot be made nothing can be locked either, and the lock says so
   await makeFolder(dirname(path)).catch(() => {})
-  return waitLock(path, ms)
+  return waitLock(path, ms, signal)
 }
 const free = (lock: FileLock) => { if (typeof lock === 'object') lock.free() }
 
@@ -50,8 +50,8 @@ const drop = async (build: string, prev: string) => {
 }
 
 /** `fn` while nobody else changes the build folder, in this server or in another. */
-const inFolder = <T>(dir: string, fn: () => Promise<T>) => inTurn(dir, async () => {
-  const lock = await waitTurn(dir, SHORT, 10_000)
+const inFolder = <T>(dir: string, fn: () => Promise<T>, signal?: AbortSignal) => inTurn(dir, async () => {
+  const lock = await waitTurn(dir, SHORT, 10_000, signal)
   if (lock === 'busy') throw new HttpError(503, 'Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.')
   try {
     await present(dir)
@@ -60,11 +60,12 @@ const inFolder = <T>(dir: string, fn: () => Promise<T>) => inTurn(dir, async () 
     free(lock)
   }
 })
-/** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile. */
-export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>) => inFolder(dir, async () => {
+/** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile. `signal` stops it before `fn` and never in the middle. */
+export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>, signal?: AbortSignal) => inFolder(dir, async () => {
   await settle(dir)
+  signal?.throwIfAborted()
   return fn(join(dir, 'build'))
-})
+}, signal)
 
 /** A file of the release there is, also in the middle of a change. It takes no lock and writes nothing: the read-only lab looks here too. */
 export const readBuilt = async (dir: string, name: string) => {
@@ -83,8 +84,8 @@ export const settleBuild = async (dir: string) => {
 }
 
 /** `fn` while no other lab makes or checks a release of this typeface. */
-export const alone = async <T>(dir: string, fn: (sure: boolean) => Promise<T>) => {
-  const lock = await waitTurn(dir, LONG, 3000)
+export const alone = async <T>(dir: string, fn: (sure: boolean) => Promise<T>, signal?: AbortSignal) => {
+  const lock = await waitTurn(dir, LONG, 3000, signal)
   if (lock === 'busy') throw new HttpError(409, 'Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.')
   try {
     await present(dir)
@@ -120,8 +121,8 @@ const keep = async (folder: string) => {
   await flush(folder)
 }
 
-/** `fill` writes a whole release into an empty folder and says which files it has; only if all of them are there does it become the release. */
-export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>): Promise<T> => alone(dir, async (sure) => {
+/** `fill` writes a whole release into an empty folder and says which files it has; only if all of them are there, and nobody stopped it with `signal`, does it become the release. */
+export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>, signal?: AbortSignal): Promise<T> => alone(dir, async (sure) => {
   if (sure) await clear(dir)
   // a name of its own: the compiler of a server that was cut may still be writing in the last one
   const next = join(dir, `build.next-${crypto.randomUUID().slice(0, 8)}`), prev = join(dir, 'build.prev')
@@ -141,9 +142,9 @@ export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (nex
       }
       // it is in its place: nothing after this makes it a release that failed
       await flush(dir).then(async () => { if (old) await drop(build, prev) }).catch((e) => console.warn(`[font-lab] release: ${e}`))
-    })
+    }, signal)
     return out
   } finally {
     await rm(next, { recursive: true, force: true }).catch((e) => console.warn(`[font-lab] release: ${e}`))
   }
-})
+}, signal)
