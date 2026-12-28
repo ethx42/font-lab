@@ -80,8 +80,8 @@ const Empty = () => {
 
 const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
 const fitting = (typed: string): Reading<string> => {
-  const { text, length } = typedText(typed)
-  return taking(text, length > LIMITS.text, LIMITS.text)
+  const { text, cut } = typedText(typed)
+  return taking(text, cut, LIMITS.text)
 }
 const readText = (typed: string, now: string): Reading<string> => (typedText(typed).blank ? { note: `Escribe al menos una letra. Si sales, queda «${now}».` } : fitting(typed))
 

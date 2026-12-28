@@ -5,8 +5,8 @@ import { HttpError, inWriting } from './errors'
 
 export type Failed = { op: 'writing' | 'reading'; code: string; path: string }
 export class WorkerError extends Error {
-  /** `failed`: the operation on the disk that failed, when it was one, as the worker knows it. */
-  constructor(message: string, public trace?: string, failed?: Failed) {
+  /** `failed`: the operation on the disk that failed, when it was one, as the worker knows it. `unable`: the checks of a QA that could not be made. */
+  constructor(message: string, public trace?: string, failed?: Failed | null, public unable?: string[]) {
     super(message)
     if (failed) Object.assign(this, { code: failed.code, [failed.op]: failed.path })
   }

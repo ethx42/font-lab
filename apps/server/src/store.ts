@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
-import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved } from './errors'
+import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
 import { answerFor, aside, changed, listed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type HistoryEntry } from './history'
@@ -248,8 +248,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       leaving.delete(id)
     }
   })
-  /** One at a time with the restores: an entry either comes back or goes. */
-  const erase = (entry: string) => withLock(' create', () => trash.erase(entry))
+  /** One at a time with the restores: an entry either comes back or goes. Once it is out of the list nobody waits for its files but whoever asked. */
+  const erase = (entry: string) => under(entry, withLock(' create', () => trash.erase(entry)).then(({ rest }) => rest()))
   /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
   const bringBack = (entry: string) => withLock(' create', async () => {
     const back = await trash.take(entry, (id) => freeId(id, true))
@@ -322,7 +322,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   const proposalById = async (pid: string) => {
     const projectId = pid.split('~')[0]
-    const found = validId(projectId) ? (await proposals(projectId).catch(() => [])).find((x) => x.id === pid) : undefined
+    const found = validId(projectId) ? (await proposals(projectId).catch(unlisted(`${projectId}/proposals.json`))).find((x) => x.id === pid) : undefined
     if (!found) throw notFound(`proposal "${pid}"`)
     return found
   }
