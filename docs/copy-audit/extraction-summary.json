@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37169,
+    "literals": 37252,
     "text": 3786,
     "rows": 3744,
     "skipped": {
@@ -19,7 +19,7 @@
       "import-specifier": 1496,
       "jsx-whitespace": 1553,
       "known-key": 66,
-      "literal-union": 3570,
+      "literal-union": 3571,
       "locale-format": 22,
       "markup": 85,
       "model-id": 5,
@@ -27,15 +27,15 @@
       "object-key": 511,
       "opentype-code": 59,
       "pdf-syntax": 40,
-      "process-argument": 25,
+      "process-argument": 16,
       "protocol-field": 32,
-      "python-data": 490,
-      "python-docstring": 26,
+      "python-data": 516,
+      "python-docstring": 30,
       "seed-name": 46,
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 16007,
+      "test-file": 16068,
       "type-position": 1035,
       "url/path": 210
     }
@@ -46,8 +46,8 @@
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
-      "pipeline": 26,
-      "server": 619,
+      "pipeline": 27,
+      "server": 618,
       "web": 1919
     },
     "byKind": {
@@ -1528,9 +1528,9 @@
       }
     },
     "server": {
-      "literals": 9573,
-      "text": 612,
-      "rows": 619,
+      "literals": 9625,
+      "text": 611,
+      "rows": 618,
       "skipped": {
         "comparison-operand": 226,
         "css-value": 24,
@@ -1541,19 +1541,19 @@
         "identifier": 56,
         "import-specifier": 223,
         "known-key": 29,
-        "literal-union": 228,
+        "literal-union": 229,
         "locale-format": 1,
         "markup": 25,
         "model-id": 5,
         "no-letters": 297,
         "object-key": 39,
-        "process-argument": 25,
+        "process-argument": 16,
         "protocol-field": 27,
         "seed-name": 1,
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 7373,
+        "test-file": 7434,
         "type-position": 112,
         "url/path": 151
       },
@@ -1763,24 +1763,24 @@
           }
         },
         "apps/server/src/ending.fixture.ts": {
-          "literals": 32,
+          "literals": 27,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 32
+            "test-file": 27
           }
         },
         "apps/server/src/ending.ts": {
-          "literals": 30,
-          "text": 1,
-          "rows": 1,
+          "literals": 21,
+          "text": 0,
+          "rows": 0,
           "skipped": {
             "comparison-operand": 2,
             "dom-event-name": 1,
             "import-specifier": 1,
-            "literal-union": 5,
+            "literal-union": 6,
             "no-letters": 2,
-            "process-argument": 13,
+            "process-argument": 4,
             "string-operation": 1,
             "type-position": 4
           }
@@ -2347,11 +2347,11 @@
           }
         },
         "apps/server/src/worker-ends.test.ts": {
-          "literals": 239,
+          "literals": 305,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 239
+            "test-file": 305
           }
         },
         "apps/server/src/worker.ts": {
@@ -4732,12 +4732,12 @@
       }
     },
     "pipeline": {
-      "literals": 542,
-      "text": 26,
-      "rows": 26,
+      "literals": 573,
+      "text": 27,
+      "rows": 27,
       "skipped": {
-        "python-data": 490,
-        "python-docstring": 26
+        "python-data": 516,
+        "python-docstring": 30
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -4764,6 +4764,15 @@
             "python-docstring": 3
           }
         },
+        "pipeline/fontlab/job.py": {
+          "literals": 34,
+          "text": 1,
+          "rows": 1,
+          "skipped": {
+            "python-data": 29,
+            "python-docstring": 4
+          }
+        },
         "pipeline/fontlab/measure.py": {
           "literals": 23,
           "text": 0,
@@ -4774,20 +4783,20 @@
           }
         },
         "pipeline/fontlab/qa.py": {
-          "literals": 86,
+          "literals": 82,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "python-data": 81,
+            "python-data": 77,
             "python-docstring": 5
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 119,
+          "literals": 120,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 114,
+            "python-data": 115,
             "python-docstring": 3
           }
         }
@@ -4998,7 +5007,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3570,
+      "count": 3571,
       "samples": [
         "base64",
         "reads",
@@ -5068,7 +5077,7 @@
     {
       "rule": "process-argument",
       "reason": "a command line or protocol word for a child process",
-      "count": 25,
+      "count": 16,
       "samples": [
         "r+",
         "ps",
@@ -5108,7 +5117,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 490,
+      "count": 516,
       "samples": [
         "Regular",
         "Italic",
@@ -5118,7 +5127,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 26,
+      "count": 30,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "Build one TT glyph per master with jointly converted quadratic curves.",
@@ -5128,7 +5137,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16007,
+      "count": 16068,
       "samples": [
         "node:fs",
         "{line}",

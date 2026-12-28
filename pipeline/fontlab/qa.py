@@ -16,6 +16,7 @@ import ots
 import shutil
 
 from fontlab.disk import disk
+from fontlab.job import end_others
 
 SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
 
@@ -29,7 +30,7 @@ def _end(proc: subprocess.Popen):
     """A child and all that it started. It never fails: at worst something is left."""
     with suppress(Exception):
         if sys.platform == "win32":
-            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+            end_others()  # one is started at a time, so all there is here is of this one
         elif proc.returncode is None:  # not collected yet, so the number is still its own
             os.killpg(proc.pid, signal.SIGKILL)
     with suppress(Exception):

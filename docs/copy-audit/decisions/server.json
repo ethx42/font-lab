@@ -4216,13 +4216,6 @@
     "es": "[{name}] process {pid}, or what it started, could not be ended",
     "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
   },
-  "server:ending.ts:4ec93704": {
-    "id": "server.log.ending.taskkill",
-    "decision": "remove",
-    "en": "[font-lab] taskkill ended with {code} after {Math} ms",
-    "es": "[font-lab] taskkill ended with {code} after {Math} ms",
-    "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
-  },
   "server:errors.ts:8a0b5657": {
     "id": "server.error.disk.quota",
     "decision": "keep",
