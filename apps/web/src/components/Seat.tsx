@@ -4,18 +4,16 @@ import { undoesTyping } from '../lib/nav'
 
 const page = () => (globalThis as { document?: Document }).document
 const view = () => (globalThis as { window?: Window }).window
-const CONTROL = 'input, select, textarea, button'
-/** The list of pieces: no key writes on one from it. */
-const PIECES = 'lt-piece'
+const isControl = (el: Element | null | undefined) => !!el?.matches('input, select, textarea, button')
 /** What a person knows a control by. */
 const nameOf = (el: Element) => el.id || el.getAttribute('aria-label') || el.textContent?.trim()
 
 /** The control with the keyboard went with its piece. On nothing, the next key would be a shortcut that writes on the other piece.
- * It goes to the same control of the other piece; and to the list of pieces if there is none, or if something was half typed: the rest of it is not for the other piece. */
+ * It goes to the same control of the other piece; and to the list of pieces, where no key writes on one, if there is none, or if something was half typed: the rest of it is not for the other piece. */
 const giveBack = (was: Element) => {
   const same = undoesTyping(was) ? [] : [...page()!.querySelectorAll<HTMLElement>(was.tagName)].filter((el) => nameOf(el) === nameOf(was) && !(el as HTMLButtonElement).disabled)
   // the panel is not scrolled to it: whoever had scrolled away from it stays where they were
-  ;(same.length === 1 ? same[0] : page()!.getElementById(PIECES))?.focus({ preventScroll: true })
+  ;(same.length === 1 ? same[0] : page()!.getElementById('lt-piece'))?.focus({ preventScroll: true })
 }
 
 type Scrolled = [Element, number][]
@@ -25,11 +23,17 @@ class Keeper extends Component<{ seat: string }> {
   private owed: Element | null = null
   /** The person has put the keyboard somewhere since: it stays there. */
   private drop = () => { this.owed = null }
-  override componentDidMount() { for (const type of ['pointerdown', 'focusin']) view()?.addEventListener?.(type, this.drop, true) }
-  override componentWillUnmount() { for (const type of ['pointerdown', 'focusin']) view()?.removeEventListener?.(type, this.drop, true) }
+  override componentDidMount() {
+    view()?.addEventListener?.('pointerdown', this.drop, true)
+    view()?.addEventListener?.('focusin', this.drop, true)
+  }
+  override componentWillUnmount() {
+    view()?.removeEventListener?.('pointerdown', this.drop, true)
+    view()?.removeEventListener?.('focusin', this.drop, true)
+  }
   override getSnapshotBeforeUpdate(was: { seat: string }) {
     const on = was.seat === this.props.seat ? null : page()?.activeElement
-    if (!on?.matches(CONTROL)) return null
+    if (!on || !isControl(on)) return null
     this.owed = on
     // the browser moves the panel while the controls change under the keyboard: a row is taller with it, and the old page goes a piece at a time
     const scrolled: Scrolled = []
@@ -41,7 +45,7 @@ class Keeper extends Component<{ seat: string }> {
     if (!this.props.seat) return
     const was = this.owed
     this.owed = null
-    if (was && !page()?.activeElement?.matches(CONTROL)) giveBack(was)
+    if (was && !isControl(page()?.activeElement)) giveBack(was)
     for (const [el, top] of scrolled ?? []) el.scrollTop = top
   }
   override render() { return null }
