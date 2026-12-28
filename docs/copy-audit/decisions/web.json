@@ -13526,7 +13526,7 @@
     "decision": "keep",
     "en": "The lab now has another version.",
     "es": "El laboratorio tiene ahora otra versión.",
-    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, awaiting the owner’s approval."
+    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, approved by the owner on 2026-12-27."
   },
   "web:lib/store.ts:d11aeb2b": {
     "id": "proposals.acceptKind.typefaceThis",
@@ -13543,14 +13543,14 @@
     "decision": "keep",
     "en": "Could not accept: the lab has another version of {kind, select, piece {this piece} other {this typeface}} and it could not be brought here. Try again.",
     "es": "No se pudo aceptar: el laboratorio tiene otra versión de {kind, select, piece {esta pieza} other {esta tipografía}} y no se pudo traer aquí. Vuelve a intentarlo.",
-    "note": "An accept refused because the lab has another document, which did not get here. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+    "note": "An accept refused because the lab has another document, which did not get here. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, approved by the owner on 2026-12-27."
   },
   "web:lib/store.ts:1d284de9": {
     "id": "proposals.acceptChangedAgain.toast",
     "decision": "keep",
     "en": "Could not accept: the lab had another version of {kind, select, piece {this piece} other {this typeface}}. It is on screen now: look at it and accept again.",
     "es": "No se pudo aceptar: el laboratorio tenía otra versión de {kind, select, piece {esta pieza} other {esta tipografía}}. Ya está en pantalla: mírala y vuelve a aceptar.",
-    "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+    "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, approved by the owner on 2026-12-27."
   },
   "web:components/Inspector.tsx:5fff0e87": {
     "id": "engine.knob.edge.classic.label",
