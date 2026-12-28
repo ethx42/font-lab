@@ -363,3 +363,25 @@ test('the Enter that ends a composition runs no command and opens no glyph', asy
     expect(S().glyph).not.toBe('n')
   })
 })
+
+/** Enter in a field of a page with no form; true when the field was left, the keyboard with it. */
+const entered = async (field: ReturnType<typeof fieldOf>) => {
+  const left = mock(() => {}), box = { value: field.shown, tagName: 'INPUT', form: null, select() {}, blur: left }
+  await field.key('Enter', {}, { currentTarget: box, target: box })
+  return left.mock.calls.length > 0
+}
+
+test('Enter leaves a number box whose value the piece gets on leaving, and not the box of the axis, which has given it already', async () => {
+  await onScreen(createElement(TopBar), async (screen) => {
+    const weight = named(screen, 'Valor wght')
+    await weight.focus()
+    expect(await entered(weight)).toBe(false)
+    await weight.put('550')
+    expect([await entered(weight), S().location.wght]).toEqual([false, 550])
+  })
+  await onScreen(createElement(DrawnMargins, { name: 'n' }), async (screen) => {
+    const margin = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith('Izq.'))!.all('INPUT')[0])
+    await margin.focus()
+    expect(await entered(margin)).toBe(true)
+  })
+})
