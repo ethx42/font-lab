@@ -8,11 +8,11 @@ import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
 import { readBuilt } from './builds'
 import { CORS_ORIGINS, READONLY } from './config'
-import { HttpError, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError } from './errors'
 import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
-import { mountLettering } from './lettering/routes'
+import { RepairBody, mountLettering, parse } from './lettering/routes'
 import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { checkComposition, letteringOf } from './lettering/store'
 import { checkProject } from './gate'
@@ -49,6 +49,10 @@ const SLOW_MS = 2000
 const logSafe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, encodeURIComponent).slice(0, 200)
 /** Cloudflare quick tunnel to the Vite dev server: the public read-only demo. */
 const TUNNEL = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
+
+/** Before the id of a typeface that cannot be opened, in the list of a page that does not ask for them. No id begins with it. */
+const SHUT = '~'
+const idOf = (c: Context) => { const id = c.req.param('id')!; return id.startsWith(SHUT) ? id.slice(1) : id }
 
 export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: boolean } = {}) => {
   // read-only when either says so; what is asked through here then reaches a store that writes nothing, in the routes and in the tools
@@ -119,7 +123,16 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.get('/api/health', (c) => c.json({ ok: true, readOnly, preview: lab.fast.busy ? 'busy' : 'idle', batch: lab.batch.busy ? 'busy' : 'idle' }))
 
   // ---- projects ---------------------------------------------------------------------------
-  app.get('/api/projects', async (c) => c.json(await store.list()))
+  /**
+   * With `?all=1`, every typeface as it is, those that cannot be opened with their `trouble`.
+   * A page that does not ask for them would open the first one, or the last it had, and take the refusal for a lab that is not there. For that page they come last and under another id,
+   * which it has never opened: its menu shows them, and choosing one says why it does not open. With none that opens there is no list it could start from.
+   */
+  app.get('/api/projects', async (c) => {
+    const all = await store.list(), [good, bad] = [all.filter((p) => !p.trouble), all.filter((p) => p.trouble)]
+    if (c.req.query('all') === '1') return c.json(all)
+    return c.json(good.length ? [...good, ...bad.map((p) => ({ ...p, id: `${SHUT}${p.id}`, family: `${p.family} (no se puede abrir)` }))] : [])
+  })
 
   /** The letters of a piece as a new typeface: it must pass the fitness report, and the piece is only read. */
   app.post('/api/projects/from-piece', async (c) => {
@@ -154,7 +167,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     return c.json(await store.create(parsed.data, id, make, `Empieza en ${start.label}`, author), 201)
   })
 
-  app.get('/api/projects/:id', async (c) => { const p = await store.get(c.req.param('id')); return withMark(c, p, p) })
+  app.get('/api/projects/:id', async (c) => { const p = await store.get(idOf(c)); return withMark(c, p, p) })
 
   app.put('/api/projects/:id', async (c) => {
     const { project, author = 'designer', message = 'Edit', basedOn } = await body<{ project?: Project; author?: string; message?: string; basedOn?: unknown }>(c)
@@ -163,6 +176,9 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const saved = await withBasis(markIn(basedOn), (mark) => store.save(project, { author, message }, mark))
     return withMark(c, saved, saved)
   })
+
+  /** A typeface whose file is damaged or lost goes on from a good revision. For the designer: no agent tool reaches it. */
+  app.post('/api/projects/:id/repair', async (c) => { const done = await store.repair(c.req.param('id'), await parse(c, RepairBody)); return withMark(c, done, done.project) })
 
   /** The italic of an upright family, as a new project tied to it. For the designer: no agent tool reaches it. */
   app.post('/api/projects/:id/italic', async (c) => c.json(await store.createItalic(c.req.param('id')), 201))
@@ -175,12 +191,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
 
   /** To the bin (projects/_papelera), whole. For the designer: no agent tool reaches it. */
   app.delete('/api/projects/:id', async (c) => {
-    const gone = await store.remove(c.req.param('id'))
+    const gone = await store.remove(idOf(c))
     for (const run of lab.agents.list()) if (run.projectId === gone.id && run.status === 'running') lab.agents.stop(run.id)
     return c.json(gone)
   })
   /** Pieces of other projects that use its letters: they stay without them if it goes. */
-  app.get('/api/projects/:id/uses', async (c) => c.json({ usedBy: await letteringOf(lab).usersOf((await store.get(c.req.param('id'))).id) }))
+  app.get('/api/projects/:id/uses', async (c) => { const id = idOf(c); await store.exists(id); return c.json({ usedBy: await letteringOf(lab).usersOf(id) }) })
   app.get('/api/trash', async (c) => {
     if (readOnly) throw readOnlyError()
     return c.json(await store.trashed())
@@ -194,7 +210,11 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
   /** Erases one deleted project from the disk. For the designer, like the bin itself. */
   app.delete('/api/trash/:entry', async (c) => c.json(await store.erase(c.req.param('entry'))))
-  app.post('/api/trash/:entry/restore', async (c) => c.json(await store.recover(c.req.param('entry'))))
+  /** One that cannot be opened is back all the same, as it was. */
+  app.post('/api/trash/:entry/restore', async (c) => {
+    const id = await store.bringBack(c.req.param('entry'))
+    return c.json(await store.get(id).catch((e) => { if (e instanceof Unopenable) return { id, trouble: e.trouble }; throw e }))
+  })
 
   app.get('/api/projects/:id/history', async (c) => c.json(await store.history(c.req.param('id'))))
   app.get('/api/projects/:id/history/:rev', async (c) => { const save = await store.snapshot(c.req.param('id'), Number(c.req.param('rev'))); return withMark(c, save, save?.project) })
@@ -279,7 +299,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   // ---- tools (shared registry: MCP server + in-app agent) ---------------------------------
   app.get('/api/tools', (c) => c.json(toolList()))
 
-  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model. */
+  /** Body: {projectId, input, mode?, author?}. mode/author are set by the caller's config, not by the model; `auto` needs the opt-in of the server (runTool). */
   app.post('/api/tools/:name', async (c) => {
     const b = await body<{ projectId?: string; input?: unknown; mode?: Mode; author?: string }>(c)
     if (!b.projectId) throw badRequest('projectId is required')

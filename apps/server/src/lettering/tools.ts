@@ -70,7 +70,7 @@ const commit = async (ctx: Ctx, next: Composition, change: (cur: Composition) =>
 const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<N>) => Promise<ToolResult> } = {
   list_lettering: async ({ lab, projectId }) => {
     const all = await letteringOf(lab).list(projectId)
-    return { text: all.map((c) => `${c.name} · "${c.text}" · ${c.source.kind === 'font' ? `font ${c.source.project}` : c.source.kind} · ${c.finish} · rev ${c.rev}`).join('\n') || 'No lettering compositions yet.', data: all }
+    return { text: all.map((c) => c.trouble ? `${c.name} · cannot be opened (${c.trouble.kind}): ${c.trouble.why}` : `${c.name} · "${c.text}" · ${c.source.kind === 'font' ? `font ${c.source.project}` : c.source.kind} · ${c.finish} · rev ${c.rev}`).join('\n') || 'No lettering compositions yet.', data: all }
   },
 
   list_commissions: async ({ lab }, { letters }) => {

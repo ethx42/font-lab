@@ -37,7 +37,7 @@ const INSTRUCTIONS = `Font Lab: a parametric type design lab. The designer keeps
 - Glyphs come from a parametric engine: change params, per-glyph deltas, kerning, metadata and features through the tools. The designer may also draw letters, and so may you, with draw_glyph, add_glyph and complete_alphabet (the rest of the alphabet from n o H O): always as a proposal, whatever the mode. Never write project files by hand. Lettering pieces never store geometry.
 - To draw: ${DRAWING_ADVICE.join(' ')}
 - Lettering (one-off logotypes/titles, e.g. "nasqa"): list_lettering, compose_lettering (patch merged per section), reroll_letter, render_lettering, export_lettering. Always look at the returned preview before the next change.
-- Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions (auto mode), except drawings, retouches and new glyphs, which are always proposals' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
+- Mutating tools ${MODE === 'auto' ? 'apply immediately as new revisions when the lab allows auto mode; when it does not, they create proposals and the answer says so. Drawings, retouches and new glyphs are always proposals' : 'create proposals; the designer accepts or rejects them in the dashboard'}. Give a rationale that cites what you saw.
 - Some calls take minutes (build_release, run_qa, a drawing). If your client stops waiting for one, it goes on in the lab. For a build, its checks or an export, make the same call again. For a change, look first at what it left (list_proposals, list_history, list_projects). If it is not there, it may still be at work: look again after a while, and only if it is still not there make the same call again, with the same arguments.
 - Server: ${BASE}.`
 
@@ -50,7 +50,7 @@ type Asked = { name: string; effect: Effect; ctx: ServerContext; began: number; 
 const asking = (name: string, effect: Effect, ctx: ServerContext): Asked => ({ name, effect, ctx, began: performance.now(), said: 0 })
 /** Where an agent sees whether a change was made. */
 const placesOf = (name: string) =>
-  name === 'create_project' ? 'list_projects' : MODE === 'propose' ? 'list_proposals' : name in LETTERING_TOOL_SPECS ? 'list_lettering' : 'list_history and list_proposals'
+  name === 'create_project' ? 'list_projects' : MODE === 'propose' ? 'list_proposals' : name in LETTERING_TOOL_SPECS ? 'list_lettering and list_proposals' : 'list_history and list_proposals'
 /** The lab was reached and its answer was not: what is known of the call, and what to do. `known`: the lab has it by its key. `gone`: it is not there any more. */
 const lost = ({ name, effect }: Asked, { known, gone } = { known: false, gone: false }) =>
   `The answer to ${name} did not arrive: the connection to the lab was cut, or the lab went silent. ${
@@ -99,8 +99,8 @@ const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Conte
 
 /** The ids in the lab, as a line to add to an error about one that is not among them. */
 const available = async (asked: Asked) => {
-  const r = await api<Summary[]>('/api/projects', asked)
-  return r.ok && r.body.length ? `\nAvailable projects: ${r.body.map((p) => p.id).join(', ')}` : ''
+  const r = await api<Summary[]>('/api/projects?all=1', asked), ids = r.ok ? r.body.flatMap((p) => (p.trouble ? [] : [p.id])) : []
+  return ids.length ? `\nAvailable projects: ${ids.join(', ')}` : ''
 }
 
 const GONE = 'The missing typeface may have been deleted; only the designer deletes or recovers one, in the dashboard.'
@@ -151,7 +151,7 @@ const image = async (path: string, asked: Asked) => {
 }
 
 type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
-type Summary = { id: string; family: string; rev: number; updatedAt?: string }
+type Summary = { id: string; family: string; rev: number; updatedAt?: string; trouble?: { kind: string; why: string } }
 
 const build = () => {
   const server = new McpServer({ name: 'font-lab', version: '0.2.0' }, { instructions: INSTRUCTIONS })
@@ -160,9 +160,9 @@ const build = () => {
     'list_projects',
     { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
     async (_: object, ctx: ServerContext) => {
-      const r = await api<Summary[]>('/api/projects', asking('list_projects', 'reads', ctx))
+      const r = await api<Summary[]>('/api/projects?all=1', asking('list_projects', 'reads', ctx))
       if (!r.ok) return text(r.error, true)
-      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · rev ${p.rev}`).join('\n') + `\n(* = active project; switch with use_project)`)
+      return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · ${p.trouble ? `cannot be opened (${p.trouble.kind}): ${p.trouble.why}` : `rev ${p.rev}`}`).join('\n') + `\n(* = active project; switch with use_project)`)
     },
   )
 
@@ -222,7 +222,7 @@ const build = () => {
     server.registerTool(
       name,
       {
-        description: spec.mutating ? `${spec.description} (${spec.gated ? 'always a proposal for the designer' : MODE === 'auto' ? 'applies immediately' : 'creates a proposal for the designer'})` : spec.description,
+        description: spec.mutating ? `${spec.description} (${spec.gated ? 'always a proposal for the designer' : MODE === 'auto' ? 'applies immediately if the lab allows auto mode; if not, creates a proposal for the designer' : 'creates a proposal for the designer'})` : spec.description,
         // loose: an older client may still send `projectId`
         inputSchema: spec.input.extend({ project: z.string().optional().describe('Project id (default: the active project; see list_projects / use_project)') }).loose(),
         annotations: hintsOf(effect),

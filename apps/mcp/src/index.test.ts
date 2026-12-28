@@ -57,6 +57,12 @@ test('generated entries pin the repo cwd, skip .env files and name a loopback la
   expect(generated('claude-code', '--url', 'http://10.0.0.5:4317', '--allow-remote').entry!.env).toMatchObject({ FONTLAB_URL: 'http://10.0.0.5:4317', FONTLAB_ALLOW_REMOTE: '1' })
 })
 
+test('auto mode says that the server of the lab has to allow it, beside the entry and never in it', () => {
+  const auto = generated('claude-code', '--mode', 'auto'), propose = generated('claude-code')
+  expect(auto.entry!.env).toEqual({ ...propose.entry!.env, FONTLAB_MODE: 'auto' })
+  expect([auto.stderr.includes('FONTLAB_ALLOW_AUTO=1'), propose.stderr.includes('FONTLAB_ALLOW_AUTO')]).toEqual([true, false])
+})
+
 test('committed harness configs skip .env files and set FONTLAB_URL', async () => {
   for (const f of ['.mcp.json', '.cursor/mcp.json', '.gemini/settings.json', '.devin/mcp_config.json', '.agents/mcp_config.json']) {
     const entry = (await Bun.file(join(REPO, f)).json()).mcpServers['font-lab'] as Entry
@@ -184,6 +190,14 @@ test('an error that only quotes the sentence of a missing typeface gets nothing 
   const [said, failed] = await tool(rpc, 'render_lettering', { proposalId: 'project "demo" not found', project: 'espina' })
   expect([said, failed]).toEqual([expect.stringMatching(/^\[project espina\] .*project "demo" not found.+$/), true])
   expect((said as string).split('\n')).toHaveLength(1)
+}), 30_000)
+
+test('a typeface that cannot be opened is listed with what is wrong, and calling a tool on it says the same', () => withLab(async ({ root, http, rpc }) => {
+  await http('POST', '/api/projects', { id: 'espina', family: 'Espina' })
+  await Bun.write(join(root, 'espina', 'project.json'), '{"id": "esp')
+  const why = 'El archivo de la tipografía «Espina» está dañado y no se puede abrir. No se ha cambiado nada. Su historial conserva la revisión 0, la última que se puede leer.'
+  expect((await tool(rpc, 'list_projects', {}))[0]).toContain(`espina · Espina · cannot be opened (damaged): ${why}`)
+  expect(await tool(rpc, 'get_project', { project: 'espina' })).toEqual([`[project espina] ${why}`, true])
 }), 30_000)
 
 test('create_project says that a deleted typeface in the trash keeps its name taken', () => withLab(async ({ rpc }) => {

@@ -2,8 +2,10 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
 import { HttpError, badRequest, notFound, refusing } from '../errors'
+import { mending } from '../builds'
 import { readJson, writeJson } from '../disk'
 import { appliedIn, readHistory, readSave, replace, type Basis } from '../history'
+import { glance, mend, open, pieceIn, type Told } from '../repair'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { madeOn, validId } from '../store'
 import { encargosOf } from './encargos'
@@ -54,23 +56,31 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   const histDir = (id: string, name: string) => join(dir(id), 'history', name)
 
   const check = async (id: string, name?: string) => {
-    await store.get(id)
+    await store.exists(id)
     if (name !== undefined && !validName(name)) throw badRequest(`invalid composition name "${name}"`)
   }
 
+  const look = (id: string, name: string) => open(pieceIn(dir(id), name))
+  /** Null only when there is none and there never was: one that cannot be opened says why. */
   const find = async (id: string, name: string): Promise<Composition | null> => {
     await check(id, name)
-    const c = await readJson(file(id, name))
-    return c === undefined ? null : checkComposition(c)
+    return look(id, name)
   }
 
   const get = async (id: string, name: string) => (await find(id, name)) ?? Promise.reject(notFound(`composition "${name}"`))
 
   const list = async (id: string) => {
     await check(id)
-    const names = (await readdir(dir(id)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter(validName)
-    const all = await Promise.all(names.map((n) => find(id, n).catch(() => null)))
-    return all.filter((c): c is Composition => !!c).map((c) => ({ name: c.name, text: c.text, source: c.source, finish: c.finish.kind, rev: c.rev ?? 0, updatedAt: c.updatedAt }))
+    // one whose file is lost is known by its history
+    const [files, pasts] = await Promise.all([dir(id), join(dir(id), 'history')].map((d) => readdir(d).catch(() => [] as string[])))
+    const names = [...new Set([...files!.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)), ...pasts!])].filter(validName)
+    const rows = (await Promise.all(names.map(async (name) => {
+      const seen = await glance(look(id, name)), c = seen?.content
+      // with nothing of it to read, what a new piece has
+      return seen ? [{ name: seen.trouble ? name : c!.name, text: c?.text ?? '', source: c?.source ?? { kind: 'organic' as const }, finish: c?.finish.kind ?? 'silver' as const, rev: c?.rev ?? 0, updatedAt: c?.updatedAt, ...(seen.trouble && { trouble: seen.trouble }) }] : []
+    }))).flat()
+    // whoever opens the first one finds one that opens
+    return [...rows.filter((r) => !r.trouble), ...rows.filter((r) => r.trouble)]
   }
 
   const kept = {
@@ -79,7 +89,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     as: (composition: Composition) => ({ composition }),
   }
   /** Every save of a piece, the first one too. */
-  const write = async (id: string, name: string, basedOn: Basis, next: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta)) => {
+  const write = async (id: string, name: string, basedOn: Basis, next: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta), written?: () => void) => {
     let told = {}, by!: SaveMeta
     const c = await replace<Composition>({
       folder: histDir(id, name),
@@ -87,12 +97,15 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
       basedOn,
       read: () => find(id, name),
       kept,
-      next: (cur) => ({ ...next(cur), rev: (cur?.rev ?? 0) + 1, updatedAt: new Date().toISOString() }),
+      next: (cur) => ({ ...next(cur), ...(basedOn.damaged === undefined && { rev: (cur?.rev ?? 0) + 1, updatedAt: new Date().toISOString() }) }),
       entry: (c) => {
         by = typeof meta === 'function' ? meta(c) : meta
-        return { rev: c.rev!, author: by.author, message: by.message, at: c.updatedAt!, ...(by.proposal && { proposal: by.proposal }) }
+        return { rev: c.rev!, author: by.author, message: by.message, at: c.updatedAt!, ...(by.proposal && { proposal: by.proposal }), ...(by.recovers !== undefined && { recovers: by.recovers }) }
       },
-      emit: (_, marks) => { told = marks },
+      emit: (_, marks) => {
+        written?.()
+        told = marks
+      },
     })
     // the piece is saved either way: a note that fails is only a missing line in the list
     await encargos.note(id, c).catch((e) => console.warn(`encargos: ${e instanceof Error ? e.message : e}`))
@@ -109,6 +122,16 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
   /** Update of the piece as it is by then (accept / auto mode). */
   const update = (id: string, name: string, fn: (cur: Composition | null) => Composition, meta: SaveMeta | ((c: Composition) => SaveMeta), basedOn: Basis = { unsaid: true }) =>
     store.using(id, () => withLock(`${id}/${name}`, () => write(id, name, basedOn, (cur) => checkComposition({ ...fn(cur), name }), meta)))
+
+  /** As a damaged typeface is (see its store): for the designer, and no tool reaches it. */
+  const repair = (id: string, name: string, told: Told) => store.using(id, () => withLock(`${id}/${name}`, async () => {
+    await check(id, name)
+    return mending(store.dir(id), async () => {
+      const { document: composition, from, kept } = await mend(pieceIn(dir(id), name), told, ({ content, rev, basedOn, meta, written }) =>
+        write(id, name, basedOn, () => ({ ...content, name, rev, updatedAt: meta.at }), meta, written))
+      return { composition, from, kept }
+    })
+  }))
 
   const history = async (id: string, name: string): Promise<HistoryEntry[]> => {
     const { rev = 0 } = await get(id, name)
@@ -200,7 +223,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
     }))).flat()
   }
 
-  const writes = { save, update, propose, resolve }
+  const writes = { save, update, repair, propose, resolve }
   return { get, find, list, usersOf, history, snapshot, proposals, standing, proposalById, dir, encargos, ...(store.readOnly ? refusing(writes) : writes) }
 }
 
