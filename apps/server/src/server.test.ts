@@ -24,7 +24,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 
@@ -302,7 +302,7 @@ describe('python worker', () => {
       }
       const parallel = await Promise.all([320, 480, 640, 780].map(async (w) => bytes(await at(w))))
       expect(new Set(parallel).size).toBe(4)
-      lab.stop() // fresh cache + worker: sequential compiles must match
+      await lab.stop() // fresh cache + worker: sequential compiles must match
       lab = createLab({ root })
       app = createApp(lab)
       for (const [i, w] of [320, 480, 640, 780].entries()) expect(await bytes(await at(w))).toBe(parallel[i])

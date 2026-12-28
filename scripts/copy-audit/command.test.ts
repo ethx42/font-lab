@@ -48,7 +48,7 @@ beforeAll(async () => {
   git('update-ref', 'refs/remotes/origin/main', swapped)
 })
 const made = [dir]
-afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true, maxRetries: 5 })))
+afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })))
 /** A folder of its own, and a repository if it is asked to be one. */
 const folder = (files: Record<string, string> = {}, repo = true) => {
   const at = realpathSync.native(mkdtempSync(join(tmpdir(), 'check-')))

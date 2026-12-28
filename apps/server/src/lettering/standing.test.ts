@@ -16,7 +16,7 @@ beforeAll(async () => {
 })
 afterAll(async () => {
   Object.assign(disk, real)
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 

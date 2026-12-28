@@ -55,7 +55,7 @@ beforeAll(async () => {
   app = createApp(lab)
 })
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 

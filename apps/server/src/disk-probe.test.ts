@@ -254,7 +254,7 @@ test('a typeface saved through the lab while its list, itself and its history ar
     expect(codes).toEqual(Array(10).fill(200))
   } finally {
     watch.restore()
-    lab.stop()
+    await lab.stop()
   }
 }, 60_000)
 

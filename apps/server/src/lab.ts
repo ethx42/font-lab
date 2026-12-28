@@ -9,7 +9,10 @@ import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
 /** `reader` is the store as a read-only app sees it: the same one, and looking writes nothing. `allowAuto`: agents may change a document without the designer. */
-export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; calls: Calls; allowAuto: boolean; baseUrl: string; /** answers once its processes are gone */ stop: () => Promise<unknown> }
+export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; calls: Calls; allowAuto: boolean; baseUrl: string; /** answers once what it started is gone and its locks are free */ stop: () => Promise<unknown> }
+
+/** The most that a lab which stops waits for the work under way, once it has told it to end (ms). */
+export const LEAVING = { ms: 5_000 }
 
 /**
  * Everything the HTTP app, tools and agent share. Two persistent Python workers: `fast` serves interactive
@@ -20,6 +23,17 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
   const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY)
   const fast = createWorker('preview')
   const batch = createWorker('batch')
+  const processes = () => Promise.all([fast.stop(), batch.stop(), restDrawing()])
+  /** An agent and a release are told, and end by themselves; a save that began is finished, and so is a release that is taking its place. */
+  const stop = async () => {
+    for (const run of agents.list()) if (run.status === 'running') agents.stop(run.id)
+    lab.releaser.stopAll()
+    const [left] = await Promise.all([store.settled(LEAVING.ms), processes()])
+    if (!left.length) return
+    console.warn(`[font-lab] stopped without waiting any longer for the work under way: ${left.join(', ')}`)
+    // it may have asked for a drawing since
+    await restDrawing()
+  }
   const lab: Lab = {
     bus,
     store,
@@ -31,7 +45,8 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     calls: createCalls(),
     allowAuto: opts.allowAuto ?? ALLOW_AUTO,
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,
-    stop: () => Promise.all([fast.stop(), batch.stop(), restDrawing()]),
+    stop,
   }
-  return { ...lab, agents: createAgents(lab) }
+  const agents = createAgents(lab)
+  return { ...lab, agents }
 }

@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PIPELINE_DIR } from './config'
+import { erase } from './disk'
 import { createWorker } from './worker'
 
 // The Python worker never outlives whoever started it, and neither does what it started. The worker here is the real one, with two jobs
@@ -94,7 +95,7 @@ afterEach(async () => {
     const pid = f.endsWith('.pid') && Number(readFileSync(join(dir, f), 'utf8'))
     if (pid && !over(pid)) try { process.kill(pid, 9) } catch {}
   }
-  await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(() => {})
+  await erase(dir).catch(() => {})
 })
 
 describe('its input closes, which is what it sees of a lab that is gone', () => {
