@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39580,
+    "literals": 39589,
     "text": 3798,
     "rows": 3756,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 18237,
+      "test-file": 18246,
       "type-position": 1044,
       "url/path": 213
     }
@@ -1607,7 +1607,7 @@
       }
     },
     "server": {
-      "literals": 10322,
+      "literals": 10331,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1632,7 +1632,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8091,
+        "test-file": 8100,
         "type-position": 112,
         "url/path": 154
       },
@@ -1785,11 +1785,11 @@
           }
         },
         "apps/server/src/disk.test.ts": {
-          "literals": 287,
+          "literals": 296,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 287
+            "test-file": 296
           }
         },
         "apps/server/src/disk.ts": {
@@ -5256,7 +5256,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18237,
+      "count": 18246,
       "samples": [
         "node:fs",
         "{line}",
