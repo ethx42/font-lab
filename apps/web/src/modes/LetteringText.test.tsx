@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
+import { LIMITS, LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
 import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
@@ -692,6 +692,27 @@ test('a piece that arrives while a word is being typed in another does not take 
     await field.type('x')
     await field.blur()
     expect(line(L().comp!)).toBe('B-unox')
+  }))
+
+test('a number half typed holds its piece: the other one does not open under it, and the number is this one’s once it is let go', () =>
+  between(async ({ pick, land, there, screen, on }) => {
+    // «Lienzo» starts closed
+    await button(screen, 'Lienzo').click()
+    const named = (tag: string, called: string) => fieldOf(() => screen.all(tag).find((n) => n.attributes['aria-label'] === called)!)
+    const field = named('INPUT', 'Ancho valor'), list = named('SELECT', 'Composición'), width = there.get('dos')!.canvas.width
+    await pick('dos')
+    await field.focus()
+    // nothing yet: the narrowest canvas is wider
+    await field.put('12')
+    await land()
+    expect([on(), list.shown, field.shown, there.get('dos')!.canvas.width]).toEqual(['uno', 'uno', '12', width])
+    await field.blur()
+    await land()
+    expect([on(), L().comp!.canvas.width, there.get('dos')!.canvas.width, L().past.map((e) => e.label)]).toEqual(['uno', LIMITS.minCanvas, width, ['Ancho']])
+    // nothing is left in hand: the other piece opens when chosen
+    await pick('dos')
+    await land()
+    expect([on(), L().gestureStart, there.get('uno')!.canvas.width]).toEqual(['dos', null, LIMITS.minCanvas])
   }))
 
 test('Ctrl+S in the middle of that word is not letting go of it', () =>
