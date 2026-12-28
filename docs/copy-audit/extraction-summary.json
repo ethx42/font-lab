@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37354,
+    "literals": 37357,
     "text": 3787,
     "rows": 3745,
     "skipped": {
-      "comparison-operand": 1824,
+      "comparison-operand": 1823,
       "css-class": 966,
       "css-value": 159,
       "dom-attribute": 219,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 16158,
+      "test-file": 16162,
       "type-position": 1035,
       "url/path": 210
     }
@@ -1528,11 +1528,11 @@
       }
     },
     "server": {
-      "literals": 9703,
+      "literals": 9706,
       "text": 612,
       "rows": 619,
       "skipped": {
-        "comparison-operand": 230,
+        "comparison-operand": 229,
         "css-value": 24,
         "dom-event-name": 33,
         "env-variable": 9,
@@ -1553,7 +1553,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 7504,
+        "test-file": 7508,
         "type-position": 112,
         "url/path": 151
       },
@@ -1714,11 +1714,11 @@
           }
         },
         "apps/server/src/disk.ts": {
-          "literals": 37,
+          "literals": 36,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "comparison-operand": 23,
+            "comparison-operand": 22,
             "identifier": 1,
             "import-specifier": 4,
             "literal-union": 5,
@@ -1847,11 +1847,11 @@
           }
         },
         "apps/server/src/full-disk.test.ts": {
-          "literals": 516,
+          "literals": 520,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 516
+            "test-file": 520
           }
         },
         "apps/server/src/gate.ts": {
@@ -4845,7 +4845,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1824,
+      "count": 1823,
       "samples": [
         "http:",
         "https:",
@@ -5145,7 +5145,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16158,
+      "count": 16162,
       "samples": [
         "node:fs",
         "{line}",

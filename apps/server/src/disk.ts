@@ -258,7 +258,7 @@ export const sizeOf = (path: string) => disk.stat(path).then((s) => s.size, (e) 
 export const listed = (folder: string) => disk.list(folder).catch(inReading(folder))
 /** Takes away what it can, one by one, and throws what the first that does not go says; what is already gone is no failure. */
 const eraseEach = async (path: string): Promise<void> => {
-  const is = await lstat(path).catch(unless(absent))
+  const is = await lstat(path).catch(unless(absent)).catch(inWriting(path, dirname(path)))
   if (!is) return
   if (!is.isDirectory()) return unlink(path).catch(unless(absent)).catch(inWriting(path, dirname(path), path))
   const names = await readdir(path).catch((e) => rmdir(path).then(() => [], () => inReading(path)(e))), refused: unknown[] = []
@@ -268,11 +268,11 @@ const eraseEach = async (path: string): Promise<void> => {
 }
 /**
  * A folder, or a file, goes with all it holds. A refusal inside it is told by Bun 1.3 as EACCES and by 1.5 as ENOTEMPTY, both of the folder that was asked for,
- * so what did not go is looked for. If nothing refuses by itself, ENOTEMPTY was something put in meanwhile, and it is asked once more; any other refusal is told as it came.
+ * so what did not go is looked for. If nothing refuses by itself it is asked once more: what is gone is no failure, and what was put in meanwhile goes too.
+ * Links are not followed, with one limit: Bun gives no way to hold on to a folder, so one that another program changes for a link between looking at it and emptying it is emptied where the link leads.
  */
 export const erase = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
   if (!['EACCES', 'EPERM', 'ENOTEMPTY'].includes(code(e))) throw e
   await eraseEach(path)
-  if (code(e) !== 'ENOTEMPTY') throw e
   await disk.rm(path, { recursive: true, force: true })
 }).catch(inWriting(path, dirname(path), path))

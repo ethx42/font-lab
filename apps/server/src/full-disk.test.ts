@@ -392,7 +392,14 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('what does
   for (const f of others) expect([f, await Bun.file(join(top, f)).exists()]).toEqual([f, false])
   // it could be written in, but nobody can tell what it holds
   expect(await refused(0o333)).toMatchObject({ code: 'EACCES', reading: shut })
+  // it could be listed, but nothing in it can be reached
+  expect(await refused(0o444)).toMatchObject({ code: 'EACCES', writing: join(shut, '5.ttf'), shut: { path: shut, file: false } })
   await erase(top)
+  expect(await there(top)).toBe(false)
+  // an empty one lets nobody look, and goes all the same: what is gone is no failure
+  await mkdir(shut, { recursive: true })
+  await chmod(shut, 0)
+  expect(await erase(top).then(() => 'gone', (e) => e)).toBe('gone')
   expect(await there(top)).toBe(false)
 })
 
