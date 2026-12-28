@@ -21,10 +21,10 @@ const Text = z
   .refine((s) => visible(s) === s, 'no control characters')
   .refine((s) => s.trim().length > 0, 'text is empty')
 
-/** A text as typed or pasted, made into one a piece can hold: `length` is what was typed, in characters, before the cut to the limit; `blank`, that there is nothing to draw. */
+/** A text as typed or pasted, made into one a piece can hold: `cut`, that some of it did not fit; `blank`, that there is nothing to draw. */
 export const typedText = (typed: string) => {
-  const { text } = whatFits(typed, LIMITS.text, 'points')
-  return { text, length: [...visible(typed)].length, blank: !text.trim() }
+  const { text, cut } = whatFits(typed, LIMITS.text, 'points')
+  return { text, cut, blank: !text.trim() }
 }
 
 export const SourceSchema = z.discriminatedUnion('kind', [
