@@ -2,7 +2,8 @@
  * How the tests put a store in a state, and read it: one way in and one way out, so that a change of what the stores hold is a change of this file.
  * `seed` refuses a state that says more than this: a document the work was made on (given by the lab, named by its number and mark, unsaid, or none),
  * at most one later document of the lab with or without a choice to make, a save that is out, and whether there is work not saved.
- * One thing it cannot see: after a save of a piece, `saved` carries no mark, so there a wrong mark at the right number goes unseen.
+ * What it cannot see, and the cost is real: of a piece with a mark, neither a wrong mark nor a wrong number, since its `saved` may be the same work under
+ * others. What ends this is in the product: a piece moving its `saved` with its number and mark, as a typeface does, with the change of the state's shape.
  */
 import { markOf } from './mark'
 
@@ -28,8 +29,9 @@ export const unsayable = (s: Said): string | null => {
   // What this gives up: with no mark, «saved again» cannot be told from a number that moved while the document did not, which is what a fault of that kind
   // leaves. The net, `ghost` and `safety` are what catch those. A number earlier than `saved`'s stays refused.
   const renumbered = mark === null && !!saved?.rev && rev > saved.rev
-  // after a save of a piece, `saved` is what was sent under the number of the answer, and only `serverMark` has the answer's mark
-  const answered = !('project' in s) && typeof mark === 'string' && !!saved?.rev && rev === saved.rev && !markOf(saved)
+  // a piece in a lab that sends marks: the mark names the work's document by itself. `saved` is the same work as it was last read or sent, so it may carry an
+  // earlier number and mark, or none: a save, and the same work saved again, move only `serverRev` and `serverMark`. A typeface moves its `saved` with them
+  const answered = !('project' in s) && !!saved && typeof mark === 'string'
   const ofSaved = made || renumbered || answered
   // with no document at all, nothing is said of one: a number or a mark left behind is of nothing, and a save that is out is of the piece that was left
   if (!screen && !saved && !band) return null

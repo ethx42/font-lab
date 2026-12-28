@@ -65,18 +65,22 @@ test('the same work under a later number from a lab that sends no marks, with wo
 })
 
 test('a band read again is the same band', () => {
-  const later = { rev: 6, text: 'theirs' }, at = { comp: { rev: 5, text: 'mine' }, saved: later, serverRev: 5, serverMark: 'b'.repeat(32), dirty: true }
+  const later = { rev: 6, text: 'theirs' }, mine = { rev: 5, text: 'mine' }, on = { saved: later, serverRev: 5, dirty: true }
   const again = { ...later }, others = { ...later, text: 'others' }, further = { ...later, rev: 7 }
-  expect(unsayable({ ...at, conflict: again })).toBe(null)
-  expect(unsayable({ ...at, conflict: others })).toContain('conflict is up')
-  expect(unsayable({ ...at, conflict: further })).toContain('conflict is up')
+  // where the band is looked at: a piece with no mark, and a typeface
+  for (const at of [{ ...on, comp: mine, serverMark: null }, { ...on, project: mine, serverMark: 'b'.repeat(32) }]) {
+    expect(unsayable({ ...at, conflict: again })).toBe(null)
+    expect(unsayable({ ...at, conflict: others })).toContain('conflict is up')
+    expect(unsayable({ ...at, conflict: further })).toContain('conflict is up')
+  }
 })
 
 test('a piece after a marked save, and what is next to it and still refused', () => {
   const six = { rev: 6, text: 'mine' }, more = { rev: 6, text: 'more' }, answered = { saved: six, serverRev: 6, serverMark: 'a'.repeat(32) }
   expect(unsayable({ comp: six, ...answered })).toBe(null)
   expect(unsayable({ comp: more, ...answered, dirty: true, conflict: { rev: 7 } })).toBe(null)
-  expect(unsayable({ comp: six, ...answered, serverRev: 7 })).toContain('the work was made on another than `saved`')
+  // the same work saved again moves only the number and the mark
+  for (const serverRev of [3, 7]) expect(unsayable({ comp: six, ...answered, serverRev })).toBe(null)
   expect(unsayable({ comp: more, ...answered })).toContain('the screen is not `saved`')
   expect(unsayable({ comp: null, saved: null, serverRev: 5, serverMark: 'a'.repeat(32), saving: true })).toBe(null)
   expect(unsayable({ comp: null, saved: six, serverRev: 6, serverMark: null, saving: true })).toContain('saving is true')
