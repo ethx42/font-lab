@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { access, appendFile, constants, mkdir, open, readFile, readdir, rename, rm, stat } from 'node:fs/promises'
+import { access, appendFile, constants, lstat, mkdir, open, readFile, readdir, rename, rm, rmdir, stat, unlink } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { inReading, inWriting } from './errors'
 
@@ -256,8 +256,23 @@ export const there = (path: string) => disk.stat(path).then(() => true, (e) => {
 export const sizeOf = (path: string) => disk.stat(path).then((s) => s.size, (e) => { if (absent(e)) return null; return inReading(path)(e) })
 /** What a folder holds. */
 export const listed = (folder: string) => disk.list(folder).catch(inReading(folder))
-/** A folder, or a file, goes with all it holds; any folder inside may be the one that does not let go. */
+/** Takes away what it can, one by one, and throws what the first that does not go says; what is already gone is no failure. */
+const eraseEach = async (path: string): Promise<void> => {
+  const is = await lstat(path).catch(unless(absent)).catch(inWriting(path, dirname(path)))
+  if (!is) return
+  if (!is.isDirectory()) return unlink(path).catch(unless(absent)).catch(inWriting(path, dirname(path), path))
+  const names = await readdir(path).catch((e) => rmdir(path).then(() => [], () => inReading(path)(e))), refused: unknown[] = []
+  for (const name of names) await eraseEach(join(path, name)).catch((e) => refused.push(e))
+  if (refused.length) throw refused[0]
+  await rmdir(path).catch(unless(absent)).catch(inWriting(path, dirname(path), path))
+}
+/**
+ * A folder, or a file, goes with all it holds. A refusal inside it is told by Bun 1.3 as EACCES and by 1.5 as ENOTEMPTY, both of the folder that was asked for,
+ * so what did not go is looked for. If nothing refuses by itself it is asked once more: what is gone is no failure, and what was put in meanwhile goes too.
+ * Links are not followed, with one limit: Bun gives no way to hold on to a folder, so one that another program changes for a link between looking at it and emptying it is emptied where the link leads.
+ */
 export const erase = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
-  const inner = await readdir(path, { recursive: true, withFileTypes: true }).catch(() => [])
-  return inWriting(path, dirname(path), path, ...inner.filter((f) => f.isDirectory()).map((f) => join(f.parentPath, f.name)))(e)
-})
+  if (!['EACCES', 'EPERM', 'ENOTEMPTY'].includes(code(e))) throw e
+  await eraseEach(path)
+  await disk.rm(path, { recursive: true, force: true })
+}).catch(inWriting(path, dirname(path), path))

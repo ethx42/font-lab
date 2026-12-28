@@ -38,7 +38,7 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3412,
+  "rows": 3413,
   "seen": 2797,
   "unseenBy": {
    "agent-only-path": 168,
@@ -46,7 +46,7 @@
    "needs-external-failure": 107,
    "log-only": 79,
    "not-reached": 69,
-   "needs-provider-key": 25,
+   "needs-provider-key": 26,
    "export-only": 24,
    "unreachable": 17,
    "shown-inside": 1
@@ -4437,9 +4437,18 @@
    "reason": "agent-only-path: only a request that carries an Idempotency-Key gets it, and the dashboard sends none"
   },
   {
+   "key": "server:config.ts:c5c59700",
+   "text": "[font-lab] Tu Bun es el {has} y el laboratorio necesita el {wants} o uno posterior: con el tuyo puede dar resultados equivocados. Actualízalo como lo instalaste («bun upgrade» si fue con el instalador de Bun, «brew upgrade bun» si fue con Homebrew) y vuelve a arrancar el laboratorio.",
+   "at": "apps/server/src/config.ts:12",
+   "package": "server",
+   "surface": "Agent provider setup",
+   "kind": "error",
+   "reason": "needs-provider-key"
+  },
+  {
    "key": "server:config.ts:f71444a8",
    "text": "No agent provider configured: add one key to this repo's .env ({Object}), or set FONTLAB_PROVIDER=ollama / FONTLAB_BASE_URL for a local or other OpenAI-compatible server. Everything else works without a key, and any MCP harness can drive the lab.",
-   "at": "apps/server/src/config.ts:58",
+   "at": "apps/server/src/config.ts:64",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4448,7 +4457,7 @@
   {
    "key": "server:config.ts:234496ee",
    "text": "Unknown FONTLAB_PROVIDER \"{requested}\" (use {Object}).",
-   "at": "apps/server/src/config.ts:78",
+   "at": "apps/server/src/config.ts:84",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4457,7 +4466,7 @@
   {
    "key": "server:config.ts:2804827d",
    "text": "FONTLAB_BASE_URL is not a valid URL: \"{customUrl}\".",
-   "at": "apps/server/src/config.ts:86",
+   "at": "apps/server/src/config.ts:92",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4466,7 +4475,7 @@
   {
    "key": "server:config.ts:5b8fa21e",
    "text": "FONTLAB_BASE_URL ({origin}) does not match the {name} host ({presetOrigin}). For another server, remove FONTLAB_PROVIDER (or set it to openai-compatible) and put its key, if any, in FONTLAB_API_KEY.",
-   "at": "apps/server/src/config.ts:87",
+   "at": "apps/server/src/config.ts:93",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4475,7 +4484,7 @@
   {
    "key": "server:config.ts:c1a13ba1",
    "text": "In-app agent unavailable: {keyEnv} is not set in this repo's .env (copy .env.example).",
-   "at": "apps/server/src/config.ts:88",
+   "at": "apps/server/src/config.ts:94",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4484,7 +4493,7 @@
   {
    "key": "server:config.ts:8b617e96",
    "text": "FONTLAB_BASE_URL is required for an openai-compatible provider (e.g. http://localhost:1234/v1).",
-   "at": "apps/server/src/config.ts:89",
+   "at": "apps/server/src/config.ts:95",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4493,7 +4502,7 @@
   {
    "key": "server:config.ts:01a58e92",
    "text": "FONTLAB_BASE_URL must be http(s): \"{customUrl}\".",
-   "at": "apps/server/src/config.ts:90",
+   "at": "apps/server/src/config.ts:96",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4502,7 +4511,7 @@
   {
    "key": "server:config.ts:bd7acc17",
    "text": "FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}).",
-   "at": "apps/server/src/config.ts:91",
+   "at": "apps/server/src/config.ts:97",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4511,7 +4520,7 @@
   {
    "key": "server:config.ts:7d731792",
    "text": "FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input.",
-   "at": "apps/server/src/config.ts:92",
+   "at": "apps/server/src/config.ts:98",
    "package": "server",
    "surface": "Agent provider setup",
    "kind": "error",
@@ -4754,7 +4763,7 @@
   {
    "key": "server:index.ts:e89c538b",
    "text": "[font-lab] no first typeface: {message}",
-   "at": "apps/server/src/index.ts:14",
+   "at": "apps/server/src/index.ts:17",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4763,7 +4772,7 @@
   {
    "key": "server:index.ts:51d0810a",
    "text": "[font-lab] releases not looked into: {0}",
-   "at": "apps/server/src/index.ts:32",
+   "at": "apps/server/src/index.ts:35",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4772,7 +4781,7 @@
   {
    "key": "server:index.ts:bb5821bc",
    "text": "Font Lab server on http://{hostname}:{port}{0}",
-   "at": "apps/server/src/index.ts:34",
+   "at": "apps/server/src/index.ts:37",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -4781,7 +4790,7 @@
   {
    "key": "server:index.ts:1976c4f5",
    "text": " (solo lectura: FONTLAB_READONLY=1)",
-   "at": "apps/server/src/index.ts:34",
+   "at": "apps/server/src/index.ts:37",
    "package": "server",
    "surface": "Server console",
    "kind": "log",
@@ -33006,7 +33015,7 @@
   {
    "key": "server:index.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/server/src/index.ts:8",
+   "at": "apps/server/src/index.ts:11",
    "package": "server",
    "surface": "Server console",
    "kind": "generated-project-data",

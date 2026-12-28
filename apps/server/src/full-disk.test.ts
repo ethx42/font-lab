@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
 import { newComposition } from '@lab/lettering'
 import { createApp } from './app'
-import { disk } from './disk'
+import { disk, erase, there } from './disk'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
 import { createReleaser } from './release'
@@ -378,6 +378,41 @@ test('what the worker was doing on the disk is what is told, whichever way the s
       expect(await said('reading', code, () => join(root, '..', 'Arial.ttf'), work)).toMatch(/^El release no se terminó: el compilador falló\./)
     }
   }
+})
+
+test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('what does not let a folder go is found, and the rest of it goes', async () => {
+  const top = at('_borra'), shut = join(top, 'a', 'b', 'c'), others = ['1.ttf', 'a/2.ttf', 'a/b/3.ttf', 'z/4.ttf']
+  const make = async () => { for (const f of [...others, 'a/b/c/5.ttf']) await Bun.write(join(top, f), 'x') }
+  const refused = async (mode: number) => {
+    await make()
+    await chmod(shut, mode)
+    try { return await erase(top).then(() => 'gone', (e) => e) } finally { await chmod(shut, 0o755) }
+  }
+  expect(await refused(0o555)).toMatchObject({ code: 'EACCES', writing: join(shut, '5.ttf'), shut: { path: shut, file: false } })
+  for (const f of others) expect([f, await Bun.file(join(top, f)).exists()]).toEqual([f, false])
+  // it could be written in, but nobody can tell what it holds
+  expect(await refused(0o333)).toMatchObject({ code: 'EACCES', reading: shut })
+  // it could be listed, but nothing in it can be reached
+  expect(await refused(0o444)).toMatchObject({ code: 'EACCES', writing: join(shut, '5.ttf'), shut: { path: shut, file: false } })
+  await erase(top)
+  expect(await there(top)).toBe(false)
+  // an empty one lets nobody look, and goes all the same: what is gone is no failure
+  await mkdir(shut, { recursive: true })
+  await chmod(shut, 0)
+  expect(await erase(top).then(() => 'gone', (e) => e)).toBe('gone')
+  expect(await there(top)).toBe(false)
+})
+
+test('a folder that something is put into while it goes is no question of permission', async () => {
+  const top = at('_llena'), real = disk.rm
+  await Bun.write(join(top, 'a', '1.ttf'), 'x')
+  let asked = 0
+  disk.rm = (async (...how: Parameters<typeof real>) => { if (!asked++) throw refusal('ENOTEMPTY'); return real(...how) }) as typeof disk.rm
+  await erase(top)
+  expect(await there(top)).toBe(false)
+  disk.rm = async () => { throw refusal('ENOTEMPTY') }
+  await Bun.write(join(top, 'a', '1.ttf'), 'x')
+  expect(await erase(top).catch((e) => e)).toMatchObject({ code: 'ENOTEMPTY', writing: top, shut: undefined })
 })
 
 test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the real worker says which operation it was, and a folder of the release before that does not go is named', async () => {
