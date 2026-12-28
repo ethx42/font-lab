@@ -195,9 +195,7 @@ export const leavePiece = async () => {
   L.getState().endGesture()
   if (useStore.getState().readOnly) return (await backUpPiece()) || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
   // with something to choose nothing is sent, so there is nothing to try
-  await threeTries(() => ((s) => !!s.comp && (s.saving || (s.dirty && !s.conflict)))(L.getState()), () => L.getState().saving ? new Promise<void>((done) => {
-    const off = L.subscribe((s) => s.saving || (off(), done()))
-  }) : saveLettering())
+  await threeTries(() => ((s) => !!s.comp && (s.saving || (s.dirty && !s.conflict)))(L.getState()), () => L.getState().saving ? saveLanded() : saveLettering())
   const { comp, dirty, saving, conflict } = L.getState()
   if (!comp || !(dirty || saving || conflict)) return true
   useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
@@ -444,11 +442,21 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   void saveLettering()
 }
 
-/** Saves by hand, the word being typed too. With nothing to save it only looks for what others saved. */
-export const saveByHand = () => {
+/** Saves by hand, the word being typed and the value being dragged too. With nothing to save it only looks for what others saved. */
+export const saveByHand = async (): Promise<void> => {
+  // a save on its way does not carry what was done since it left, and nothing else sends it while a step is held
+  while (L.getState().saving) await saveLanded()
+  const { gestureStart, lastLabel } = L.getState()
   L.getState().endGesture()
-  return L.getState().dirty ? saveLettering() : backAtSaved()
+  const going = L.getState().dirty ? saveLettering() : void backAtSaved()
+  // whoever held the step still does: a new one starts at what is being saved, so that what others save goes on waiting
+  if (gestureStart) L.getState().edit(lastLabel, (c) => c, { transient: true })
+  return going
 }
+/** When the save on its way is over, however it ends. */
+const saveLanded = () => new Promise<void>((done) => {
+  const off = L.subscribe((s) => s.saving || (off(), done()))
+})
 
 /** What a text field does to the open piece while it is typed in, as one undo step. `put` gives back the same piece when its text is already that one. */
 export const typing = (label: string, put: (c: Composition, text: string) => Composition) => ({
@@ -473,6 +481,8 @@ const forgetCopy = () => {
 export const backUpPiece = async () => {
   const { projectId, comp, serverRev, serverMark, dirty, gestureStart } = L.getState(), before = drops
   if (!projectId || !comp || !(dirty || gestureStart) || isGone(projectId)) return true
+  // a step that has changed nothing over a saved piece holds nothing to lose, and what a copy kept of it has been taken back
+  if (!dirty && gestureStart === comp) return forgetCopy(), true
   const kept = await keepPiece(projectId, { ...comp, rev: serverRev }, serverMark), now = L.getState()
   if (now.projectId !== projectId || now.comp?.name !== comp.name) return kept
   L.setState({ uncopied: !kept, ...(kept && before === drops ? { copied: comp } : {}) })
